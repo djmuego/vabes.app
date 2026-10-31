@@ -1,0 +1,54 @@
+{
+  "version": 5,
+  "method": "The owner's exact original 1.000\u20137.000 second window, filtered and quieted without reordering, added silence or repeated calls.",
+  "selection": {
+    "file": "audio_2026-10-31_23-36-04.ogg",
+    "sha256": "7d3799898bb916e3e0832379053f75b89a122e189745ff12e1d9d11fd317c3ce",
+    "startSeconds": 1.0,
+    "endSeconds": 7.0,
+    "endExclusive": true,
+    "sourceSampleRate": 48000,
+    "sourceStartFrame": 48000,
+    "sourceEndFrame": 336000,
+    "sourceFrames": 288000,
+    "durationSeconds": 6.0,
+    "highpassHz": 150,
+    "lowpassHz": 900,
+    "filterOrder": 3,
+    "zeroPhase": true,
+    "fadeInSeconds": 0.045,
+    "fadeOutSeconds": 0.08,
+    "paddingFrames": 0,
+    "pitchShiftSemitones": 0,
+    "repetitions": 0,
+    "sourceSelectionPeak": 0.49293962121009827,
+    "sourceSelectionRms": 0.060690493079270054,
+    "peakReductionDb": -17.6
+  },
+  "sound": {
+    "file": "alert.wav",
+    "durationSeconds": 6.0,
+    "frames": 132300,
+    "peak": 0.06497192,
+    "rms": 0.00767272,
+    "sampleRate": 22050,
+    "channels": 1,
+    "bitsPerSample": 16,
+    "sha256": "27006f0ca6d25f1d412b633713902597730f50eea2341573bac0093cde983330"
+  },
+  "previewFile": "vabes-problem-1s-7s-v5.wav",
+  "preservedHashesBefore": {
+    "event.wav": "8256a6157f959af78c3abbbe839c73739cf5bebb2351d714f3d755a67e9369d5",
+    "attention.wav": "04539cc6f66cc1397f872c47a6ac5e04d471eb2de30fcb61c3c390b70fde74e8",
+    "vabes-natural-call-bright-v4.wav": "533600c529c8129929645c87a7650395bce745deed941c674397568e604eba68",
+    "vabes-natural-call-soft-v4.wav": "04539cc6f66cc1397f872c47a6ac5e04d471eb2de30fcb61c3c390b70fde74e8"
+  },
+  "preservedHashesAfter": {
+    "event.wav": "8256a6157f959af78c3abbbe839c73739cf5bebb2351d714f3d755a67e9369d5",
+    "attention.wav": "04539cc6f66cc1397f872c47a6ac5e04d471eb2de30fcb61c3c390b70fde74e8",
+    "vabes-natural-call-bright-v4.wav": "533600c529c8129929645c87a7650395bce745deed941c674397568e604eba68",
+    "vabes-natural-call-soft-v4.wav": "04539cc6f66cc1397f872c47a6ac5e04d471eb2de30fcb61c3c390b70fde74e8"
+  },
+  "sourceUnchanged": true,
+  "noPlaybackPerformed": true
+}

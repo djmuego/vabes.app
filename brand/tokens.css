@@ -1,0 +1,19 @@
+:root {
+  --vabes-background: #181818;
+  --vabes-surface: #202020;
+  --vabes-raised: #292929;
+  --vabes-active: #333333;
+  --vabes-border: #353535;
+  --vabes-border-strong: #4a4a4a;
+  --vabes-text: #f1efea;
+  --vabes-secondary: #a7a59f;
+  --vabes-dim: #a09e98;
+  --vabes-platinum: #e8e5df;
+  --vabes-champagne: #d6c4a5;
+  --vabes-success: #49b588;
+  --vabes-warning: #dcae45;
+  --vabes-danger: #e3645e;
+  --vabes-limit: #a893dc;
+  --vabes-font-ui: "Inter Variable", "Segoe UI", sans-serif;
+  --vabes-font-code: "JetBrains Mono", Consolas, monospace;
+}

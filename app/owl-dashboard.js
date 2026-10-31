@@ -1,0 +1,231 @@
+/* Dashboard companion: local appearance, native settings, and event reactions. */
+(() => {
+  'use strict';
+  const owl=document.getElementById('brandOwl');
+  if(!owl||!globalThis.VabesSounds)return;
+  const audio=globalThis.VabesSounds,bridge='http://127.0.0.1:7091';
+  const headerStyle=document.createElement('style');headerStyle.textContent='@media(max-width:899px){.bubble{left:-75px!important}}';owl.shadowRoot?.append(headerStyle);
+  const clientId=globalThis.crypto?.randomUUID?.()||'tab-'+Date.now()+'-'+Math.random().toString(36).slice(2);
+  const storage={get(key,fallback){try{return localStorage.getItem('vabes.owl.'+key)??fallback;}catch{return fallback;}},set(key,value){try{localStorage.setItem('vabes.owl.'+key,String(value));}catch{}}};
+  const behaviors=['calm','balanced','active'];
+  let behavior=storage.get('behavior','balanced'),pendingBehavior=false,pendingMotion=false;
+  if(!behaviors.includes(behavior))behavior='balanced';
+  let opacity=Number(storage.get('opacity','1')),pendingOpacity=false,opacityDraft=null,volumeDraft=null;
+  if(!Number.isFinite(opacity))opacity=1;opacity=Math.max(.45,Math.min(1,opacity));
+  let attentionIdleSeconds=Number(storage.get('attentionIdleSeconds','60')),attentionRepeatSeconds=Number(storage.get('attentionRepeatSeconds','300')),attentionMaxCalls=Number(storage.get('attentionMaxCalls','3')),pendingAttention=false,pendingSound=false,hadDataConnection=false;
+  const soundKinds=['event','attention','alert'];
+  const validIdle=value=>Number.isInteger(value)&&value>=30&&value<=600;
+  const validRepeat=value=>Number.isInteger(value)&&(value===0||value>=60&&value<=3600);
+  const validMaxCalls=value=>Number.isInteger(value)&&value>=0&&value<=10;
+  if(!validIdle(attentionIdleSeconds))attentionIdleSeconds=60;if(!validRepeat(attentionRepeatSeconds))attentionRepeatSeconds=300;
+  if(!validMaxCalls(attentionMaxCalls))attentionMaxCalls=3;
+  let lang='ru',enabled=(()=>{try{return localStorage.getItem('tb6.bell')==='1';}catch{return false;}})(),volume=Number(storage.get('volume','.5'));
+  if(!Number.isFinite(volume))volume=.5;
+  let bridgeState=null,bridgeAt=0,heartbeatBusy=false,lastData=null,baseline=false,lastReleases=0,knownAlerts=new Set(),knownDecisions=new Set();
+  let lastNotice='',pendingSettings=false,comicTimer,occurrence=0,flightBaseline=false,lastFlightAt=null,comicSticky=false,waitingAckKey,inAppFlight=null;
+  const passiveIncidents=new Map(),importantIncidents=new Map(),decisionIncidents=new Map();
+  const comic=document.createElement('div');comic.className='owl-event-comic';comic.hidden=true;comic.setAttribute('data-user-content','');comic.setAttribute('role','status');
+  comic.innerHTML='<p></p><button class="owl-comic-close" type="button" aria-label="Закрыть">×</button><div class="owl-comic-actions" hidden><button type="button" data-owl-action="wave"></button><button type="button" data-owl-action="flight"></button></div>';
+  document.querySelector('.brand-perch').append(comic);
+  comic.querySelector('.owl-comic-close').onclick=event=>{event.stopPropagation();reassure();comic.hidden=true;comicSticky=false;clearTimeout(comicTimer);owl.setWaiting?.(false);owl.acknowledge();};
+  const nativeAvailable=()=>!!bridgeState&&Date.now()-bridgeAt<10000;
+  const t=(ru,en)=>lang==='en'?en:ru;
+  audio.setEnabled(enabled);audio.setVolume(volume);
+  const panel=document.createElement('section');panel.id='owlSettings';panel.className='owl-settings';panel.hidden=true;panel.setAttribute('aria-labelledby','owlSettingsTitle');panel.setAttribute('data-user-content','');
+  panel.innerHTML=`<div class="owl-settings-head"><b id="owlSettingsTitle"></b><button type="button" id="owlSettingsClose" aria-label="Закрыть">×</button></div><p id="owlBridgeStatus" class="owl-settings-status"></p><label class="owl-setting-row" for="owlBehavior"><span id="owlBehaviorLabel"></span><select id="owlBehavior"><option value="calm"></option><option value="balanced"></option><option value="active"></option></select></label><p id="owlBehaviorHint" class="owl-settings-hint"></p><label class="owl-setting-row" for="owlOpacity"><span id="owlOpacityLabel"></span><output id="owlOpacityValue"></output></label><input id="owlOpacity" type="range" min="45" max="100" step="5"><p id="owlAppearanceHint" class="owl-settings-hint"></p><label class="owl-setting-row"><span id="owlSoundLabel"></span><input id="owlSoundEnabled" type="checkbox"></label><label class="owl-setting-row" for="owlSoundVolume"><span id="owlVolumeLabel"></span><output id="owlVolumeValue"></output></label><input id="owlSoundVolume" type="range" min="0" max="100" step="5"><div class="owl-preview-label" id="owlPreviewLabel"></div><div class="owl-previews"><button type="button" data-owl-sound="event"></button><button type="button" data-owl-sound="attention"></button><button type="button" data-owl-sound="alert"></button></div><p id="owlSoundHint" class="owl-settings-hint"></p><p id="owlPreviewFeedback" class="owl-settings-hint" role="status"></p>`;
+  document.body.append(panel);
+  const el=id=>document.getElementById(id);
+  function broadcast(){document.dispatchEvent(new CustomEvent('vabes-audio-setting',{detail:{enabled,volume}}));}
+  function applyHeaderMotion(){let motion=true;try{motion=localStorage.getItem('tb6.owlMotion')!=='0';}catch{}const value=motion&&behavior!=='calm'?'on':'off';if(value==='on')owl.removeAttribute('event-only');else owl.setAttribute('event-only','');if(owl.getAttribute('motion')!==value)owl.setAttribute('motion',value);}
+  function motionPreference(){try{return localStorage.getItem('tb6.owlMotion')!=='0';}catch{return true;}}
+  function receiveMotion(value){try{localStorage.setItem('tb6.owlMotion',String(value===false?0:1));}catch{}applyHeaderMotion();}
+  function broadcastMotion(){document.dispatchEvent(new CustomEvent('vabes-owl-motion',{detail:{motion:motionPreference(),pending:pendingMotion}}));}
+  function broadcastBehavior(){document.dispatchEvent(new CustomEvent('vabes-owl-behavior',{detail:{behavior,pending:pendingBehavior}}));}
+  function receiveBehavior(value){const next=behaviors.includes(value)?value:'balanced';if(next!==behavior){owl.acknowledge();behavior=next;}storage.set('behavior',behavior);applyHeaderMotion();}
+  function validOpacity(value){return typeof value==='number'&&Number.isFinite(value)&&value>=.45&&value<=1;}
+  function renderOpacity(value){if(inAppFlight){inAppFlight.perchOpacity=String(value);inAppFlight.avatar.style.opacity=String(value);owl.style.opacity='0';}else owl.style.opacity=String(value);}
+  function previewOpacity(value){if(!validOpacity(value))throw new TypeError('Owl opacity must be between 0.45 and 1');opacityDraft=value;renderOpacity(value);}
+  function broadcastOpacity(){document.dispatchEvent(new CustomEvent('vabes-owl-opacity',{detail:{opacity,pending:pendingOpacity}}));}
+  function receiveOpacity(value){opacity=validOpacity(value)?value:1;storage.set('opacity',opacity);renderOpacity(opacity);}
+  function broadcastAttention(){document.dispatchEvent(new CustomEvent('vabes-owl-attention',{detail:{attentionIdleSeconds,attentionRepeatSeconds,attentionMaxCalls,pending:pendingAttention}}));}
+  function receiveAttention(state){attentionIdleSeconds=validIdle(state.attentionIdleSeconds)?state.attentionIdleSeconds:60;attentionRepeatSeconds=validRepeat(state.attentionRepeatSeconds)?state.attentionRepeatSeconds:300;attentionMaxCalls=validMaxCalls(state.attentionMaxCalls)?state.attentionMaxCalls:3;storage.set('attentionIdleSeconds',attentionIdleSeconds);storage.set('attentionRepeatSeconds',attentionRepeatSeconds);storage.set('attentionMaxCalls',attentionMaxCalls);}
+  function applyNativeMood(){if(!nativeAvailable()||!bridgeState.attentionBored||!lastData)return;const current=classifyNotifications(lastData);if(current.decisions.length&&!current.important.length)owl.setEmotion('bored');}
+  function reassure(){cancelDashboardFlight();if(!nativeAvailable()||!bridgeState.attentionBored&&!bridgeState.attentionWaiting)return;waitingAckKey=bridgeState.attentionCallAt??0;bridgeState.attentionBored=false;bridgeState.attentionWaiting=false;comicSticky=false;clearTimeout(comicTimer);comic.hidden=true;owl.setWaiting?.(false);const current=classifyNotifications(lastData);owl.setStatus({connected:!!lastData,working:Number(lastData?.summary?.working)||0,decisions:current.decisions.length,alerts:current.important.length,warnings:0,bored:false});void request('/acknowledge',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'}).catch(()=>{});}
+  function syncAttentionWaiting(){
+    const state=nativeAvailable()?bridgeState:null,key=state?.attentionCallAt??0,current=classifyNotifications(lastData),issue=current.important[0]?.item,question=current.decisions[0],needsHuman=!!issue||!!question;
+    const waiting=!inAppFlight&&!!state&&state.mode!=='hidden'&&state.flightFlying!==true&&state.attentionWaiting===true&&needsHuman&&waitingAckKey!==key;owl.setWaiting?.(waiting);
+    if(waiting){const reason=String(issue?.text||question?.what||t('Нужна помощь с зависшим циклом.','A stuck cycle needs your help.'));if(document.visibilityState==='visible')showComic(t('Нужен твой ответ. ','Your attention is needed. ')+reason,false,true);}
+    else if(comicSticky){comicSticky=false;comic.hidden=true;clearTimeout(comicTimer);}
+  }
+  function labels(){
+    owl.setAttribute('lang',lang);
+    comic.querySelector('[data-owl-action="wave"]').textContent=t('Помахать','Wave');
+    comic.querySelector('[data-owl-action="wave"]').title=t('Попросить сову коротко помахать крылом','Ask the owl for a short wave');
+    comic.querySelector('[data-owl-action="flight"]').textContent=t('Облёт','Flight');
+    comic.querySelector('[data-owl-action="flight"]').title=t('Проверить циклы и предложить восстановление упавших или зависших. Выключенные вручную и HOLD сохраняются.','Check cycles and offer recovery for crashed or stuck ones. Manually stopped and HOLD cycles stay unchanged.');
+    el('owlSettingsTitle').textContent=t('Vabes · звуки и сова','Vabes · sounds and owl');
+    el('owlSettingsClose').setAttribute('aria-label',t('Закрыть настройки','Close settings'));
+    el('owlBehaviorLabel').textContent=t('Поведение совы','Owl behavior');
+    const behaviorNames={calm:t('Спокойный','Calm'),balanced:t('Заметный','Balanced'),active:t('Активный','Active')};
+    for(const value of behaviors)el('owlBehavior').querySelector('option[value="'+value+'"]').textContent=behaviorNames[value];
+    el('owlBehavior').value=behavior;el('owlBehavior').disabled=pendingBehavior;
+    const shownOpacity=opacityDraft??opacity,shownVolume=volumeDraft??volume;
+    el('owlOpacityLabel').textContent=t('Непрозрачность совы','Owl opacity');el('owlOpacity').value=Math.round(shownOpacity*100);el('owlOpacity').disabled=pendingOpacity;el('owlOpacityValue').textContent=Math.round(shownOpacity*100)+'%';
+    el('owlAppearanceHint').textContent=t('Только сова становится прозрачнее. Облачко и настройки остаются читаемыми. Настольная сова всегда поверх обычных окон.','Only the owl becomes more transparent. Messages and settings stay readable. The desktop owl stays above ordinary windows.');
+    el('owlBehaviorHint').textContent=behavior==='calm'?t('Без движений на события. Облачка и включённые звуки сохраняются.','No event movement. Comic messages and enabled sounds remain.'):behavior==='active'?t('Тихие живые движения. Автополёт — только когда нужен человек и компьютер бездействует. Он ничего не запускает.','Gentle lifelike movement. Automatic flight only when a person is needed and the computer is idle. It starts no agent actions.'):t('Мягкие движения, короткий взмах и подсветка глаз на важное событие. Без звуков в покое.','Gentle movement, a short wave and glowing eyes for important events. No idle sounds.');
+    el('owlSoundLabel').textContent=t('Звуки событий','Event sounds');el('owlVolumeLabel').textContent=t('Громкость','Volume');
+    el('owlPreviewLabel').textContent=t('Прослушать образцы','Preview sounds');
+    const names={event:t('Событие','Event'),attention:t('Нужен человек','Needs you'),alert:t('Проблема','Problem')};
+    panel.querySelectorAll('[data-owl-sound]').forEach(b=>{b.textContent=names[b.dataset.owlSound];b.disabled=pendingSound||!enabled||volume===0;});
+    el('owlSoundEnabled').checked=enabled;el('owlSoundEnabled').disabled=pendingSettings;el('owlSoundVolume').value=Math.round(shownVolume*100);el('owlSoundVolume').disabled=pendingSettings;el('owlVolumeValue').textContent=Math.round(shownVolume*100)+'%';
+    el('owlSoundHint').textContent=t('Без фоновых звуков. Повторы зова ограничены настройками внимания. Свои WAV и интервалы — в разделе «Настройки».','No idle sounds. Attention settings limit repeated calls. Custom WAV files and intervals are in Settings.');
+    el('owlBridgeStatus').textContent=nativeAvailable()?(bridgeState.mode==='hidden'?t('Сова скрыта вручную. Автовозврат и звуки отключены в виджете.','Owl manually hidden. Automatic return and widget sounds are disabled.'):bridgeState.mode==='desktop'?t('Windows-виджет закреплён на рабочем столе. Автопосадка включается в его меню.','Windows owl is pinned to the desktop. Enable automatic docking from its menu.'):t('Связь с Windows-совой есть. Сворачивай табло — она появится внизу справа.','Windows owl connected. Minimize the dashboard and she will appear at the bottom right.')):t('Windows-виджет не подключён. Сова в шапке работает; звуки браузера доступны после нажатия.','Windows widget is not connected. The header owl works; browser audio unlocks after a click.');
+    const bell=el('bell');if(bell){bell.classList.toggle('on',enabled);bell.setAttribute('aria-label',t('Настройки совы и звуков','Owl and sound settings'));bell.title=t('Vabes: три звука событий, громкость и подключение виджета','Vabes: three event sounds, volume, and widget connection');}
+  }
+  async function request(path,options={}){
+    const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),1500);
+    try{const response=await fetch(bridge+path,{...options,signal:controller.signal,cache:'no-store',credentials:'omit'});if(!response.ok)throw new Error('Bridge unavailable');return await response.json();}finally{clearTimeout(timer);}
+  }
+  async function heartbeat(){
+    if(heartbeatBusy)return;heartbeatBusy=true;
+    try{
+      const state=await request('/status');if(state.app!=='VabesOwl')throw new Error('Unexpected bridge');
+      bridgeState=state;bridgeAt=Date.now();
+      if(!pendingBehavior){receiveBehavior(state.behavior);broadcastBehavior();}
+      if(!pendingMotion){receiveMotion(state.motion);broadcastMotion();}
+      if(!pendingOpacity&&opacityDraft===null){receiveOpacity(state.opacity);broadcastOpacity();}
+      if(!pendingAttention)receiveAttention(state);broadcastAttention();applyNativeMood();
+      if(!pendingSettings&&volumeDraft===null){enabled=!!state.sound;volume=Math.max(0,Math.min(1,Number(state.volume)||0));audio.setEnabled(enabled);audio.setVolume(volume);storage.set('volume',volume);broadcast();}
+      const presence=await request('/presence',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({clientId,visible:document.visibilityState==='visible'})});if(typeof presence.attentionWaiting==='boolean')bridgeState.attentionWaiting=presence.attentionWaiting;if(typeof presence.attentionBored==='boolean')bridgeState.attentionBored=presence.attentionBored;
+    }catch{bridgeState=null;}finally{heartbeatBusy=false;syncNativeFlight();syncAttentionWaiting();labels();}
+  }
+  async function setSettings(){
+    if(volumeDraft!==null)volume=volumeDraft;pendingSettings=true;
+    audio.setEnabled(enabled);audio.setVolume(volume);storage.set('volume',volume);broadcast();labels();
+    try{if(nativeAvailable())await request('/settings',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({sound:enabled,volume})});}catch{bridgeState=null;}finally{pendingSettings=false;volumeDraft=null;broadcast();labels();}
+  }
+  async function setBehavior(value){
+    if(!behaviors.includes(value))throw new TypeError('Unsupported owl behavior');
+    if(pendingBehavior)return false;
+    receiveBehavior(value);pendingBehavior=true;broadcastBehavior();labels();
+    try{if(nativeAvailable())await request('/settings',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({behavior:value})});return true;}
+    catch{bridgeState=null;return false;}
+    finally{pendingBehavior=false;broadcastBehavior();labels();}
+  }
+  async function setOpacity(value){
+    if(!validOpacity(value))throw new TypeError('Owl opacity must be between 0.45 and 1');
+    if(pendingOpacity)return false;
+    opacityDraft=value;receiveOpacity(value);pendingOpacity=true;broadcastOpacity();labels();
+    try{if(nativeAvailable())await request('/settings',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({opacity:value})});return true;}
+    catch{bridgeState=null;return false;}
+    finally{pendingOpacity=false;opacityDraft=null;broadcastOpacity();labels();}
+  }
+  async function setMotion(value){
+    if(typeof value!=='boolean')throw new TypeError('Owl motion must be boolean');
+    if(pendingMotion)return false;receiveMotion(value);pendingMotion=true;broadcastMotion();
+    try{if(nativeAvailable())await request('/settings',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({motion:value})});return true;}
+    catch{bridgeState=null;return false;}finally{pendingMotion=false;broadcastMotion();}
+  }
+  async function setAttention(values){
+    if(!values||!validIdle(values.attentionIdleSeconds)||!validRepeat(values.attentionRepeatSeconds)||!validMaxCalls(values.attentionMaxCalls))throw new TypeError('Attention idle must be 30..600 seconds; repeat must be 0 or 60..3600 seconds; maximum calls must be 0..10');
+    if(pendingAttention)return false;receiveAttention(values);pendingAttention=true;broadcastAttention();
+    try{if(nativeAvailable())await request('/settings',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({attentionIdleSeconds,attentionRepeatSeconds,attentionMaxCalls})});return true;}
+    catch{bridgeState=null;return false;}finally{pendingAttention=false;broadcastAttention();}
+  }
+  async function soundAction(action,kind){
+    if(!['import','reset','preview'].includes(action)||!soundKinds.includes(kind))throw new TypeError('Unsupported sound action');
+    if(pendingSound)return false;
+    if(action==='preview'&&(!enabled||volume<=0))return false;
+    if(!nativeAvailable()){if(action==='preview'){await audio.unlock();return audio.play(kind,{preview:true});}return false;}
+    pendingSound=true;broadcastAttention();
+    try{await request('/sounds/'+action,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({kind})});return true;}
+    catch{return false;}finally{pendingSound=false;broadcastAttention();}
+  }
+  function showSettings(){labels();panel.hidden=false;el('bell')?.setAttribute('aria-expanded','true');void audio.unlock();el('owlSettingsClose').focus();}
+  function closeSettings(){panel.hidden=true;el('bell')?.setAttribute('aria-expanded','false');el('bell')?.focus();}
+  el('owlSettingsClose').onclick=closeSettings;
+  el('owlBehavior').onchange=e=>void setBehavior(e.target.value);
+  el('owlOpacity').oninput=e=>{const value=Number(e.target.value)/100;previewOpacity(value);el('owlOpacityValue').textContent=Math.round(value*100)+'%';};
+  el('owlOpacity').onchange=e=>void setOpacity(Number(e.target.value)/100);
+  el('owlSoundEnabled').onchange=e=>{enabled=e.target.checked;void audio.unlock();void setSettings();};
+  el('owlSoundVolume').oninput=e=>{volumeDraft=Number(e.target.value)/100;audio.setVolume(volumeDraft);el('owlVolumeValue').textContent=Math.round(volumeDraft*100)+'%';};
+  el('owlSoundVolume').onchange=()=>void setSettings();
+  panel.querySelectorAll('[data-owl-sound]').forEach(button=>button.onclick=async()=>{
+    const played=await soundAction('preview',button.dataset.owlSound);
+    el('owlPreviewFeedback').textContent=played?(nativeAvailable()?t('Запрос на прослушивание передан Windows-сове.','Preview requested from the Windows owl.'):t('Образец воспроизведён.','Preview played.')):!enabled?t('Включи звуки, чтобы прослушать образец.','Enable sounds to hear a preview.'):volume===0?t('Увеличь громкость выше нуля.','Raise the volume above zero.'):t('Нажми ещё раз после окончания текущего образца.','Try again after the current preview ends.');
+  });
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.hidden){closeSettings();e.stopPropagation();}});
+  document.addEventListener('pointerdown',e=>{if(!panel.hidden&&!panel.contains(e.target)&&!e.target.closest('#bell'))closeSettings();});
+  document.addEventListener('pointerdown',()=>void audio.unlock(),{capture:true});
+  document.addEventListener('keydown',()=>void audio.unlock(),{capture:true});
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')reassure();else cancelDashboardFlight();void heartbeat();});
+  addEventListener('resize',cancelDashboardFlight);addEventListener('scroll',cancelDashboardFlight,{passive:true});globalThis.visualViewport?.addEventListener?.('resize',cancelDashboardFlight);globalThis.visualViewport?.addEventListener?.('scroll',cancelDashboardFlight);
+  addEventListener('pagehide',()=>{cancelDashboardFlight();void fetch(bridge+'/presence',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({clientId,visible:false}),keepalive:true,credentials:'omit'}).catch(()=>{});});
+  // Resource waiting is informational; unexpected failures and owner questions are actionable.
+  function normalized(value){return String(value||'').toLowerCase().replace(/\d+(?:[.,]\d+)*/g,'#').replace(/\s+/g,' ').trim();}
+  function decisionKey(item,index){return [String(item.key||item.project||''),String(item.id??item.what??index),String(item.since||'')].join('|');}
+  function protectedLane(lane){return !!lane&&(['off','stopping','hold'].includes(lane.power)||['hold','cap'].includes(lane.state)||lane.pendingRestart===true);}
+  function resourceKind(text){return /\b(?:ram|memory)\b|памят|оператив/i.test(text)?'memory':/\bdisk\b|диск/i.test(text)?'disk':/\bslots?\b|слот|machine busy|машина занята/i.test(text)?'slot':/\bcpu\b|процессор/i.test(text)?'cpu':/\bquotas?\b|квот|дневн.{0,14}лимит|cap reached/i.test(text)?'quota':/ресурс|resource/i.test(text)?'resource':null;}
+  function explicitResourceWait(text){return /machine busy|машина занята|waiting.{0,25}(slot|memory|ram|resource)|жд[еёу]т.{0,30}(слот|памят|ресурс)|ожида.{0,25}(слот|памят|ресурс)|тяж[её]лые задачи ждут/i.test(text);}
+  function classifyNotifications(data){
+    const decisions=(data?.decisions||[]).filter(item=>!item.answered),important=[],passive=[],lanes=data?.lanes||[],redLanes=new Set();
+    const add=(item,lane)=>{
+      if(item.level==='red'&&lane)redLanes.add(String(lane.n));if(protectedLane(lane)||item.level==='gray')return;
+      const text=String(item.text||''),entity=lane||item.n!=null?'lane:'+String(lane?.n??item.n):'entity:'+normalized(item.who||'computer'),action=String(item.action||'');
+      const duplicate=action==='dedupe'||/duplicates?|лишние копии|одновременно|запущен.{0,12}раза/i.test(text),kind=resourceKind(text),wait=explicitResourceWait(text);
+      let cause=null;if(item.level==='red'&&duplicate)cause='duplicate';
+      else if(wait){passive.push({key:entity+':'+(kind||'wait'),item});return;}
+      else if(item.level==='red'&&(lane?.power==='down'||lane?.state==='stuck'||action==='restart'||action==='start'))cause=lane?.power==='down'?'down':lane?.state==='stuck'?'stuck':action;
+      else if(item.level==='red'&&/fatal|crash|terminated|out of memory|ошибка запуска|без отч[её]та|упал|авар/i.test(text))cause='log:'+normalized(text);
+      else if(kind){passive.push({key:entity+':'+kind,item});return;}
+      else if(item.level==='red')cause=action==='log'?'log:'+normalized(text):'alert:'+normalized(text);
+      if(cause)important.push({key:entity+':'+cause,item});
+    };
+    for(const item of data?.attention||[]){const lane=lanes.find(value=>String(value.n)===String(item.n)&&item.n!=null);add(item,lane);}
+    for(const lane of lanes){if(protectedLane(lane)||redLanes.has(String(lane.n)))continue;const alerts=(lane.alerts||[]).filter(item=>item.level==='red');if(alerts.length){for(const item of alerts)add({...item,n:lane.n},lane);continue;}if(Number(lane.dup)>1)add({level:'red',action:'dedupe',text:'Duplicate agent processes',n:lane.n},lane);else if(lane.power==='down')add({level:'red',action:'start',text:String(lane.note||'Agent process stopped unexpectedly'),n:lane.n},lane);else if(lane.state==='stuck')add({level:'red',action:'restart',text:String(lane.note||'Agent is stuck'),n:lane.n},lane);}
+    return {decisions,important:[...new Map(important.map(item=>[item.key,item])).values()],passive:[...new Map(passive.map(item=>[item.key,item])).values()]};
+  }
+  function freshIncidents(items,ledger){const now=Date.now(),active=new Set(items.map(item=>item.key)),fresh=[];for(const item of items){const previous=ledger.get(item.key);if(!previous){if(baseline)fresh.push(item);ledger.set(item.key,{clearSince:null});}else{if(previous.clearSince!==null&&now-previous.clearSince>=30000&&baseline)fresh.push(item);previous.clearSince=null;}}for(const [key,entry]of ledger)if(!active.has(key)&&entry.clearSince===null)entry.clearSince=now;return fresh;}
+  function dashboardMotionAllowed(){return document.visibilityState==='visible'&&!owl.hidden&&owl.style.visibility!=='hidden'&&behavior!=='calm'&&owl.getAttribute('motion')!=='off'&&!owl.reduced?.matches&&bridgeState?.mode!=='hidden'&&!bridgeState?.flightFlying;}
+  function cancelDashboardFlight(){const flight=inAppFlight;if(!flight)return;inAppFlight=null;if(typeof cancelAnimationFrame==='function')cancelAnimationFrame(flight.frame);flight.portal.remove();owl.style.opacity=flight.perchOpacity;owl.style.pointerEvents=flight.perchPointerEvents;}
+  function showImportantNotice(kind,message,eventId){if(document.visibilityState!=='visible')return;owl.pulse();owl.wave();showComic(message);if(!nativeAvailable())void audio.play(kind,{eventId});}
+  function startDashboardFlight(kind,message,eventId,incidentKey){
+    if(inAppFlight){if(kind==='alert'||inAppFlight.kind!=='alert'){inAppFlight.kind=kind;inAppFlight.message=message;inAppFlight.eventId=eventId;inAppFlight.incidentKey=incidentKey;inAppFlight.avatar.setEmotion(kind==='alert'?'alert':'attention');}return true;}
+    if(!dashboardMotionAllowed()||typeof requestAnimationFrame!=='function'||!owl.getBoundingClientRect)return false;
+    const rect=owl.getBoundingClientRect(),viewport=globalThis.visualViewport,width=viewport?.width||globalThis.innerWidth||document.documentElement?.clientWidth,height=viewport?.height||globalThis.innerHeight||document.documentElement?.clientHeight;if(!(rect.width>0&&rect.height>0&&width>rect.width+16&&height>rect.height+16))return false;
+    const avatar=document.createElement('vabes-owl');if(typeof avatar.setStatus!=='function'||!avatar.button)return false;
+    const portal=document.createElement('div');portal.setAttribute('aria-hidden','true');portal.className='owl-dashboard-flight';Object.assign(portal.style,{position:'fixed',inset:'0',pointerEvents:'none',zIndex:'100',background:'transparent'});avatar.setAttribute('lang',lang);avatar.setAttribute('event-only','');avatar.setAttribute('size',String(rect.width));avatar.setAttribute('motion','on');avatar.setAttribute('aria-hidden','true');avatar.button.tabIndex=-1;avatar.button.addEventListener('click',event=>{event.preventDefault();event.stopImmediatePropagation();reassure();},{capture:true});Object.assign(avatar.style,{position:'absolute',left:rect.left+'px',top:rect.top+'px',margin:'0',width:rect.width+'px',height:rect.height+'px',pointerEvents:'auto',opacity:String(opacityDraft??opacity)});portal.append(avatar);document.body.append(portal);avatar.setStatus(owl.state||{});avatar.setEmotion(kind==='alert'?'alert':'attention');avatar.setFlight(1);avatar.pulse(5);
+    const offsetLeft=viewport?.offsetLeft||0,offsetTop=viewport?.offsetTop||0,margin=8,left=offsetLeft+margin,top=offsetTop+margin,right=left+width-rect.width-2*margin,bottom=top+height-rect.height-2*margin,clamp=(value,min,max)=>Math.max(min,Math.min(max,value)),home={x:clamp(rect.left,left,right),y:clamp(rect.top,top,bottom)},c1={x:clamp(home.x+Math.min(260,width*.4),left,right),y:clamp(home.y+35,top,bottom)},c2={x:clamp(home.x-Math.min(90,width*.2),left,right),y:clamp(home.y+Math.min(230,height*.32),top,bottom)};
+    const flight={portal,avatar,kind,message,eventId,incidentKey,perchOpacity:owl.style.opacity,perchPointerEvents:owl.style.pointerEvents,frame:0,started:performance.now()};inAppFlight=flight;owl.style.opacity='0';owl.style.pointerEvents='none';comic.hidden=true;clearTimeout(comicTimer);comicSticky=false;owl.setWaiting?.(false);
+    const frame=now=>{if(inAppFlight!==flight)return;const current=classifyNotifications(lastData),incident=flight.kind==='alert'?current.important.find(item=>'alert:'+item.key===flight.incidentKey)?.item:current.decisions.find((item,index)=>'decision:'+decisionKey(item,index)===flight.incidentKey),anchor=owl.getBoundingClientRect(),currentWidth=globalThis.visualViewport?.width||globalThis.innerWidth||document.documentElement?.clientWidth,currentHeight=globalThis.visualViewport?.height||globalThis.innerHeight||document.documentElement?.clientHeight,layoutChanged=currentWidth!==width||currentHeight!==height||(globalThis.visualViewport?.offsetLeft||0)!==offsetLeft||(globalThis.visualViewport?.offsetTop||0)!==offsetTop||['left','top','width','height'].some(key=>Math.abs(anchor[key]-rect[key])>.5);if(layoutChanged||!dashboardMotionAllowed()||!incident){cancelDashboardFlight();return;}flight.message=(flight.kind==='alert'?t('Нужна твоя помощь. ','Your help is needed. '):t('Есть вопрос к тебе. ','A quick question for you. '))+String(incident.text||incident.what||'');const progress=Math.min(1,Math.max(0,(now-flight.started)/4200)),p=progress*progress*(3-2*progress),q=1-p,x=q*q*q*home.x+3*q*q*p*c1.x+3*q*p*p*c2.x+p*p*p*home.x,y=q*q*q*home.y+3*q*q*p*c1.y+3*q*p*p*c2.y+p*p*p*home.y;avatar.style.left=x+'px';avatar.style.top=y+'px';avatar.style.transform='rotate('+Math.sin(progress*Math.PI*2)*7+'deg)';if(progress>=1){const notice={kind:flight.kind,message:flight.message,eventId:flight.eventId};cancelDashboardFlight();showImportantNotice(notice.kind,notice.message,notice.eventId);syncAttentionWaiting();}else flight.frame=requestAnimationFrame(frame);};flight.frame=requestAnimationFrame(frame);return true;
+  }
+  function showComic(message,manual=false,sticky=false){if(comicSticky&&!sticky&&!manual)return;comicSticky=sticky;comic.querySelector('p').textContent=String(message).slice(0,140);comic.querySelector('.owl-comic-close').setAttribute('aria-label',t('Закрыть уведомление','Close notification'));comic.querySelector('.owl-comic-actions').hidden=!manual;comic.hidden=false;clearTimeout(comicTimer);if(!sticky)comicTimer=setTimeout(()=>comic.hidden=true,5000);}
+  function syncNativeFlight(){const state=nativeAvailable()?bridgeState:null,flying=state?.flightFlying===true;if(flying||state?.mode==='hidden')cancelDashboardFlight();owl.style.visibility=flying?'hidden':'';owl.button.tabIndex=flying?-1:0;if(flying)owl.setAttribute('aria-hidden','true');else owl.removeAttribute('aria-hidden');comic.querySelector('[data-owl-action="flight"]').disabled=flightBusy||state?.flightBusy===true;if(!state)return;const at=state.flightAt||null;if(flightBaseline&&at&&at!==lastFlightAt&&state.flightSummary)showComic(String(state.flightSummary));lastFlightAt=at;flightBaseline=true;}
+  function manualStatus(){reassure();owl.close();owl.acknowledge();const d=lastData;if(!d)return showComic(t('Табло не отвечает. Жду связи.','Dashboard disconnected. Waiting for connection.'),true);const current=classifyNotifications(d),question=current.decisions[0],issue=current.important[0]?.item||current.passive[0]?.item;showComic(issue?String(issue.text||t('Есть проблема. Загляни в табло.','An issue needs checking.')):question?t('Нужен твой ответ. ','Your answer is needed. ')+String(question.what||''):Number(d.summary?.working)>0?t('Агенты за делом. Всё под наблюдением.','Agents are working. I’m keeping an eye out.'):t('Сейчас всё спокойно. Я рядом.','All calm for now. I’m here.'),true);}
+  let flightBusy=false;
+  comic.querySelector('[data-owl-action="wave"]').onclick=event=>{event.stopPropagation();if(owl.getAttribute('motion')==='off')return showComic(t('Движение совы выключено в настройках.','Owl motion is disabled in Settings.'),true);owl.wave();clearTimeout(comicTimer);comicTimer=setTimeout(()=>comic.hidden=true,5000);};
+  comic.querySelector('[data-owl-action="flight"]').onclick=async event=>{event.stopPropagation();if(flightBusy||bridgeState?.flightBusy)return;if(!nativeAvailable())return showComic(t('Для облёта запусти Windows-виджет Vabes.','Start the Vabes Windows widget to request a flight.'),true);flightBusy=true;const button=event.currentTarget;button.disabled=true;try{await request('/flight',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});showComic(t('Запрос на облёт передан Windows-сове.','Flight request sent to the Windows owl.'),true);}catch{showComic(t('Облёт недоступен. Проверь Windows-виджет.','Flight is unavailable. Check the Windows widget.'),true);}finally{flightBusy=false;button.disabled=bridgeState?.flightBusy===true;}};
+  let clickTimer;
+  owl.button.addEventListener('click',e=>{e.stopImmediatePropagation();if(e.detail>1)return;clearTimeout(clickTimer);clickTimer=setTimeout(manualStatus,550);},{capture:true});
+  owl.button.addEventListener('dblclick',async e=>{e.preventDefault();e.stopImmediatePropagation();clearTimeout(clickTimer);reassure();comic.hidden=true;owl.close();if(nativeAvailable()){try{await request('/dashboard',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});}catch{showComic(t('Не удалось открыть окно. Проверь Windows-виджет.','Could not open the window. Check the Windows widget.'));}}else showComic(t('Для сворачивания окна запусти Windows-виджет.','Start the Windows widget to toggle the window.'));},{capture:true});
+  owl.button.addEventListener('contextmenu',e=>{e.preventDefault();e.stopImmediatePropagation();clearTimeout(clickTimer);comic.hidden=true;owl.close();showSettings();});
+  owl.button.addEventListener('keydown',e=>{if(e.key==='ContextMenu'||e.shiftKey&&e.key==='F10'){e.preventDefault();e.stopPropagation();showSettings();}});
+  function update(data,nextLang){
+    lang=nextLang==='en'?'en':'ru';labels();
+    if(!data){cancelDashboardFlight();lastData=null;owl.setStatus({connected:false});syncAttentionWaiting();if(hadDataConnection&&behavior!=='calm'&&owl.getAttribute('motion')!=='off')owl.glitch?.();hadDataConnection=false;return;}hadDataConnection=true;
+    const current=classifyNotifications(data),decisions=current.decisions,important=current.important,newAlerts=new Set(important.map(item=>item.key)),newDecisions=new Set(decisions.map(decisionKey)),freshAlerts=freshIncidents(important,importantIncidents),freshDecisions=freshIncidents(decisions.map((item,index)=>({key:decisionKey(item,index),item})),decisionIncidents).map(entry=>entry.item),passive=freshIncidents(current.passive,passiveIncidents);
+    const releases=Number(data.summary?.releasesToday)||0,released=baseline&&releases>lastReleases,needsHuman=!!important.length||!!decisions.length,kind=baseline?(freshAlerts.length?'alert':freshDecisions.length?'attention':released&&!needsHuman?'event':null):null;
+    if(kind)occurrence++;const eventId=kind==='alert'?'alert:'+freshAlerts.map(item=>item.key).join(';')+':'+occurrence:kind==='attention'?'decision:'+freshDecisions.map(decisionKey).join(';')+':'+occurrence:kind==='event'?'release:'+new Date(data.now||Date.now()).toDateString()+':'+releases:null;
+    const state={connected:true,working:Number(data.summary?.working)||0,total:(data.lanes||[]).length,decisions:decisions.length,alerts:important.length,warnings:0,bored:needsHuman&&nativeAvailable()&&!!bridgeState.attentionBored};
+    if(kind&&kind!=='event'){lastNotice=eventId;state.notificationId=lastNotice;}if(kind==='event'){state.event='success';state.eventId=eventId;}
+    lastData=data;owl.setStatus(state);if(!baseline)owl.acknowledge();if(!needsHuman)cancelDashboardFlight();
+    if(kind==='alert'||kind==='attention'){const item=kind==='alert'?freshAlerts[0].item:freshDecisions[0],heading=kind==='alert'?t('Нужна твоя помощь. ','Your help is needed. '):t('Есть вопрос к тебе. ','A quick question for you. '),message=heading+String(item.text||item.what||'');const incidentKey=kind==='alert'?'alert:'+freshAlerts[0].key:'decision:'+decisionKey(item,decisions.indexOf(item));if(!startDashboardFlight(kind,message,eventId,incidentKey))showImportantNotice(kind,message,eventId);}
+    else if(kind==='event'){owl.pulse();showComic(t('Есть новый выпуск. Хорошая работа!','A new release is out. Nice work!'));if(!nativeAvailable())void audio.play('event',{eventId});}
+    else if(passive.length&&!inAppFlight&&!comicSticky&&document.visibilityState==='visible')showComic(String(passive[0].item.text||t('Агенты ожидают ресурсы.','Agents are waiting for resources.')));
+    knownAlerts=newAlerts;knownDecisions=newDecisions;lastReleases=releases;baseline=true;applyNativeMood();syncAttentionWaiting();
+  }
+  owl.addEventListener('vabes-hide',()=>{cancelDashboardFlight();owl.hidden=false;owl.show();});
+  owl.addEventListener('vabes-minimize',()=>owl.setAttribute('size','72'));
+  globalThis.VabesDashboard=Object.freeze({update,openSettings:showSettings,setBehavior,applyHeaderMotion,setMotion,setOpacity,previewOpacity,setAttention,soundAction,reassure,offline(nextLang){lang=nextLang==='en'?'en':'ru';update(null,lang);},get status(){return {nativeConnected:nativeAvailable(),nativeMode:bridgeState?.mode||null,enabled,volume:volumeDraft??volume,behavior,behaviorSaving:pendingBehavior,motion:motionPreference(),motionSaving:pendingMotion,opacity:opacityDraft??opacity,opacitySaving:pendingOpacity,attentionIdleSeconds,attentionRepeatSeconds,attentionMaxCalls,attentionSaving:pendingAttention,attentionWaiting:nativeAvailable()&&!!bridgeState.attentionWaiting,attentionBored:nativeAvailable()&&!!bridgeState.attentionBored,attentionAttempts:nativeAvailable()?Number(bridgeState.attentionAttempts)||0:0,soundBusy:pendingSound,customSounds:nativeAvailable()?bridgeState.customSounds||{}:{},baseline,clientId};}});
+  renderOpacity(opacity);applyHeaderMotion();labels();void heartbeat();setInterval(()=>{if(document.visibilityState==='visible'||nativeAvailable())void heartbeat();},4000);
+})();

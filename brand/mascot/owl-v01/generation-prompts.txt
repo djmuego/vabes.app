@@ -1,0 +1,22 @@
+Method: built-in imagegen
+
+MASTER
+Use the attached VABES concept exploration board strictly as the identity reference. Develop ONLY character number 08, the OWL, into a polished production mascot image. Do not include the other nine options.
+One full-body original owl superhero, centered, shown slightly three-quarter front, no cropping. Preserve the concept 08 identity precisely: broad angular ear-tuft / brow silhouette, huge expressive warm amber-gold round eyes with dark pupils, small gold beak, sculpted platinum and ivory geometric plumage, dark charcoal folded wings that resemble a cape, tiny gold talons, small champagne V insignia on chest. Intelligent, kind, watchful nocturnal guardian for premium coding-agent software. Gentle confident expression, eyes open, both wings resting near body, little feet visible. Short approachable proportions from board, not a realistic wild owl and not a new costume. Premium satin 3D collectible render; clean soft studio shading. Restrained Vabes palette: platinum #e8e5df, charcoal #292929, warm offwhite #f1efea, small champagne #d6c4a5 accents. Keep the eye warmth; no saturated superhero costume.
+CRITICAL OUTPUT: actual transparent background with alpha. No floor, no backdrop, no rectangle, no scenery, no environment, no cast shadow outside the silhouette, no checkerboard drawn in. Clean antialiased silhouette, generous transparent padding on all four sides. One character only, no text, labels, numbers, logos around the figure, or extra small mascot. The chest V is part of costume. Square portrait asset suitable for a transparent desktop widget and a website.
+
+WAVE SHEET (V1, archived; production animation now uses the vector rig)
+Create a production animation SPRITE SHEET of the attached owl superhero mascot. Preserve this exact owl's identity, materials, proportions, chest V insignia, huge amber eyes, platinum angular brow, charcoal cape-wings and gold feet. Do not redesign it.
+ONE sheet, transparent alpha background, exactly 4 equal columns by 2 equal rows, EIGHT evenly sized square cells. Entire canvas aspect ratio exactly 2:1, ideally 2048x1024. No gutters, no outer border, no margins outside the cells. Each cell has its own generous transparent padding. Full owl visible with no cropping in EVERY cell.
+The owl stays at EXACTLY the same screen scale, facing direction, torso position, head position, feet baseline and lighting in all cells. Torso upright, feet planted in the lower quarter of each cell. Body centered in each square; sufficient room for the raised wing. Only its LEFT wing (on the viewer's RIGHT) changes pose in a friendly hello wave. Right wing/viewer-left rests. Arms are bird wings with feather tips, NOT hands or fingers. Stable clean professional animation layout.
+Read left-to-right top row, then left-to-right bottom row:
+Frame 1: both wings resting, neutral friendly owl.
+Frame 2: viewer-right wing begins lifting outward about 25 degrees.
+Frame 3: viewer-right wing opens about 60 degrees.
+Frame 4: viewer-right wing raised about 105 degrees, waving high beside the head.
+Frame 5: raised wing rocks slightly outward in greeting, roughly 85 degrees.
+Frame 6: wing back to raised about 105 degrees.
+Frame 7: wing lowers to about 45 degrees.
+Frame 8: both wings back resting, matching frame 1 as closely as possible.
+Expression remains kind and confident; tiny natural eye blink in frame 5 optional, otherwise stable eyes. No text, numbers, labels, panel lines, stars, effects, motion lines, scenery, floor, shadows outside silhouette, extra props or characters. Each cell contains exactly one owl, so there are exactly eight owls on the sheet.
+ACTUAL TRANSPARENT BACKGROUND, NOT a painted checkerboard. Crisp alpha edge, no opaque background. This is a technical sprite sheet for CSS and a Windows transparent widget, therefore precise cell placement and consistent scale are essential.

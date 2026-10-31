@@ -1,0 +1,131 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Net;
+using System.Net.Sockets;
+using System.Text;
+using System.Threading;
+using System.Threading.Tasks;
+using System.Web.Script.Serialization;
+
+namespace VabesCompanion {
+  // Loopback-only dashboard UI and explicit recovery requests. A short lease prevents stale
+  // browser tabs from leaving the desktop companion hidden indefinitely.
+  public sealed class PresenceLeases {
+    readonly Dictionary<string,DateTime> visible=new Dictionary<string,DateTime>();
+    readonly object gate=new object();
+    public bool Set(string client,bool isVisible,DateTime now) {
+      if(string.IsNullOrEmpty(client)||client.Length>96)return false;
+      lock(gate) {
+        Expire(now);
+        if(!isVisible){visible.Remove(client);return true;}
+        if(!visible.ContainsKey(client)&&visible.Count>=32)return false;
+        visible[client]=now.AddSeconds(14);return true;
+      }
+    }
+    void Expire(DateTime now) {var expired=new List<string>();foreach(var p in visible)if(p.Value<=now)expired.Add(p.Key);foreach(string key in expired)visible.Remove(key);}
+    public bool HasVisible(DateTime now){lock(gate){Expire(now);return visible.Count>0;}}
+  }
+  public sealed class OwlBridge:IDisposable {
+    readonly TcpListener server;
+    readonly SemaphoreSlim slots=new SemaphoreSlim(6,6);
+    readonly PresenceLeases leases=new PresenceLeases();
+    readonly Func<object> status;
+    readonly Action changed;
+    readonly Action<bool?,double?,string,double?,int?,int?,bool?,int?> settings;
+    readonly Action dashboard;
+    readonly Action flight;
+    readonly Action<string,string> soundAction;
+    readonly Action acknowledge;
+    volatile bool stopped;
+    public bool Running {get;private set;}
+    public bool DashboardVisible {get{return leases.HasVisible(DateTime.UtcNow);}}
+    public OwlBridge(Func<object> getStatus,Action presenceChanged,Action<bool?,double?,string,double?,int?,int?,bool?,int?> applySettings,Action toggleDashboard=null,Action requestFlight=null,Action<string,string> changeSound=null,Action acknowledgeAttention=null):this(getStatus,presenceChanged,applySettings,toggleDashboard,requestFlight,changeSound,acknowledgeAttention,7091){}
+    internal OwlBridge(Func<object> getStatus,Action presenceChanged,Action<bool?,double?,string,double?,int?,int?,bool?,int?> applySettings,Action toggleDashboard,Action requestFlight,int port):this(getStatus,presenceChanged,applySettings,toggleDashboard,requestFlight,null,null,port){}
+    internal OwlBridge(Func<object> getStatus,Action presenceChanged,Action<bool?,double?,string,double?,int?,int?,bool?,int?> applySettings,Action toggleDashboard,Action requestFlight,Action<string,string> changeSound,Action acknowledgeAttention,int port){status=getStatus;changed=presenceChanged;settings=applySettings;dashboard=toggleDashboard;flight=requestFlight;soundAction=changeSound;acknowledge=acknowledgeAttention;server=new TcpListener(IPAddress.Loopback,port);}
+    internal int BoundPort {get{return ((IPEndPoint)server.LocalEndpoint).Port;}}
+    public void Start(){try{server.Start(8);Running=true;Task.Factory.StartNew(Accept,TaskCreationOptions.LongRunning);}catch(SocketException){Running=false;}}
+    public static bool AllowedOrigin(string origin){return origin=="http://127.0.0.1:7090"||origin=="http://localhost:7090";}
+    void Accept(){while(!stopped){try{var client=server.AcceptTcpClient();if(!slots.Wait(0)){client.Close();continue;}Task.Factory.StartNew(delegate{try{Handle(client);}finally{client.Close();slots.Release();}});}catch(SocketException){if(stopped)return;}catch(ObjectDisposedException){return;}}}
+    static string Header(Stream stream){var bytes=new List<byte>();int last=0;while(bytes.Count<8192){int b=stream.ReadByte();if(b<0)throw new IOException();bytes.Add((byte)b);last=((last<<8)|b);if(last==0x0d0a0d0a)return Encoding.ASCII.GetString(bytes.ToArray());}throw new IOException("Header too large");}
+    static void DrainSmallBody(Stream stream,Dictionary<string,string> headers){int length;if(!headers.ContainsKey("Content-Length")||!int.TryParse(headers["Content-Length"],out length)||length<1||length>1024)return;var buffer=new byte[length];int read=0;while(read<length){int n=stream.Read(buffer,read,length-read);if(n==0)break;read+=n;}}
+    void Handle(TcpClient client){
+      try{
+        client.ReceiveTimeout=2500;client.SendTimeout=2500;var stream=client.GetStream();string[] lines=Header(stream).Split(new string[]{"\r\n"},StringSplitOptions.None);
+        string[] request=lines[0].Split(' ');if(request.Length!=3)return;
+        string method=request[0],path=request[1];var headers=new Dictionary<string,string>(StringComparer.OrdinalIgnoreCase);
+        for(int i=1;i<lines.Length;i++){int n=lines[i].IndexOf(':');if(n>0){string key=lines[i].Substring(0,n).Trim();if(headers.ContainsKey(key)){Reply(stream,400,null,new{ok=false});return;}headers[key]=lines[i].Substring(n+1).Trim();}}
+        string origin=headers.ContainsKey("Origin")?headers["Origin"]:null;
+        if(origin!=null&&!AllowedOrigin(origin)){DrainSmallBody(stream,headers);Reply(stream,403,null,new{ok=false});return;}
+        bool soundRoute=path=="/sounds/import"||path=="/sounds/preview"||path=="/sounds/reset";
+        if(path!="/status"&&path!="/presence"&&path!="/settings"&&path!="/dashboard"&&path!="/flight"&&path!="/acknowledge"&&!soundRoute){Reply(stream,404,origin,new{ok=false});return;}
+        if(headers.ContainsKey("Transfer-Encoding")){Reply(stream,400,origin,new{ok=false});return;}
+        if(method=="OPTIONS"){
+          if(origin==null){Reply(stream,403,null,new{ok=false});return;}
+          string asked=headers.ContainsKey("Access-Control-Request-Method")?headers["Access-Control-Request-Method"]:"";
+          string requestedHeaders=headers.ContainsKey("Access-Control-Request-Headers")?headers["Access-Control-Request-Headers"]:"";
+          if((path!="/status"&&asked!="POST")||(path=="/status"&&asked!="GET")||(requestedHeaders!=""&&!requestedHeaders.Equals("content-type",StringComparison.OrdinalIgnoreCase))){Reply(stream,403,origin,new{ok=false});return;}
+          Reply(stream,204,origin,null);return;
+        }
+        if(path=="/status"&&method=="GET"){Reply(stream,200,origin,status());return;}
+        if(path=="/status"||method!="POST"){Reply(stream,405,origin,new{ok=false});return;}
+        if(origin==null){DrainSmallBody(stream,headers);Reply(stream,403,null,new{ok=false});return;}
+        string type=headers.ContainsKey("Content-Type")?headers["Content-Type"]:"";int length;
+        if(!type.Split(';')[0].Trim().Equals("application/json",StringComparison.OrdinalIgnoreCase)||!headers.ContainsKey("Content-Length")||!int.TryParse(headers["Content-Length"],out length)||length<1||length>1024){Reply(stream,400,origin,new{ok=false});return;}
+        var data=new byte[length];int read=0;while(read<length){int n=stream.Read(data,read,length-read);if(n==0)throw new IOException();read+=n;}
+        Dictionary<string,object> body;
+        try{body=new JavaScriptSerializer().Deserialize<Dictionary<string,object>>(new UTF8Encoding(false,true).GetString(data));}catch{Reply(stream,400,origin,new{ok=false});return;}
+        if(soundRoute){
+          object kind;if(body==null||body.Count!=1||!body.TryGetValue("kind",out kind)||!(kind is string)||((string)kind!="event"&&(string)kind!="attention"&&(string)kind!="alert")||soundAction==null){Reply(stream,400,origin,new{ok=false});return;}
+          soundAction(path.Substring("/sounds/".Length),(string)kind);Reply(stream,200,origin,new{ok=true,requested=true});return;
+        }
+        if(path=="/dashboard"||path=="/flight"||path=="/acknowledge"){
+          var action=path=="/dashboard"?dashboard:path=="/flight"?flight:acknowledge;
+          if(body==null||body.Count!=0||action==null){Reply(stream,400,origin,new{ok=false});return;}
+          action();Reply(stream,200,origin,new{ok=true,requested=true});return;
+        }
+        if(path=="/settings"){
+          if(body==null||body.Count==0){Reply(stream,400,origin,new{ok=false});return;}
+          bool? sound=null;double? volume=null;string behavior=null;double? opacity=null;int? idle=null,repeat=null,maxCalls=null;bool? motion=null;
+          foreach(var item in body){
+            if(item.Key=="sound"&&item.Value is bool)sound=(bool)item.Value;
+            else if(item.Key=="motion"&&item.Value is bool)motion=(bool)item.Value;
+            else if(item.Key=="volume"&&(item.Value is int||item.Value is long||item.Value is decimal||item.Value is double)){
+              double value=Convert.ToDouble(item.Value);if(double.IsNaN(value)||double.IsInfinity(value)||value<0||value>1){Reply(stream,400,origin,new{ok=false});return;}volume=value;
+            }else if(item.Key=="opacity"&&(item.Value is int||item.Value is long||item.Value is decimal||item.Value is double)){
+              double value=Convert.ToDouble(item.Value);if(!AllowedOpacity(value)){Reply(stream,400,origin,new{ok=false});return;}opacity=value;
+            }else if((item.Key=="attentionIdleSeconds"||item.Key=="attentionRepeatSeconds")&&(item.Value is int||item.Value is long)){
+              long value=Convert.ToInt64(item.Value);if(item.Key=="attentionIdleSeconds"){if(!AllowedAttentionIdle(value)){Reply(stream,400,origin,new{ok=false});return;}idle=(int)value;}else{if(!AllowedAttentionRepeat(value)){Reply(stream,400,origin,new{ok=false});return;}repeat=(int)value;}
+            }else if(item.Key=="attentionMaxCalls"&&(item.Value is int||item.Value is long)){long value=Convert.ToInt64(item.Value);if(!AllowedAttentionMax(value)){Reply(stream,400,origin,new{ok=false});return;}maxCalls=(int)value;}else if(item.Key=="behavior"&&item.Value is string&&((string)item.Value=="calm"||(string)item.Value=="balanced"||(string)item.Value=="active"))behavior=(string)item.Value;
+            else{Reply(stream,400,origin,new{ok=false});return;}
+          }
+          settings(sound,volume,behavior,opacity,idle,repeat,motion,maxCalls);Reply(stream,200,origin,status());return;
+        }
+        if(body==null||!body.ContainsKey("clientId")||!(body["clientId"] is string)||!body.ContainsKey("visible")||!(body["visible"] is bool)||!leases.Set((string)body["clientId"],(bool)body["visible"],DateTime.UtcNow)){Reply(stream,400,origin,new{ok=false});return;}
+        changed();Reply(stream,200,origin,status());
+      }catch(IOException){}catch(SocketException){}catch(ObjectDisposedException){}catch(Exception){}
+    }
+    static void Reply(Stream stream,int code,string origin,object body){
+      var data=body==null?new byte[0]:Encoding.UTF8.GetBytes(new JavaScriptSerializer().Serialize(body));
+      var h=new StringBuilder("HTTP/1.1 "+code+" "+(code==200?"OK":code==204?"No Content":"Request Rejected")+"\r\nContent-Type: application/json; charset=utf-8\r\nCache-Control: no-store\r\nConnection: close\r\nContent-Length: "+data.Length+"\r\nX-Content-Type-Options: nosniff\r\n");
+      if(origin!=null&&AllowedOrigin(origin))h.Append("Access-Control-Allow-Origin: "+origin+"\r\nVary: Origin\r\nAccess-Control-Allow-Methods: GET, POST, OPTIONS\r\nAccess-Control-Allow-Headers: Content-Type\r\nAccess-Control-Max-Age: 60\r\n");
+      h.Append("\r\n");byte[] head=Encoding.ASCII.GetBytes(h.ToString());stream.Write(head,0,head.Length);stream.Write(data,0,data.Length);
+    }
+    public void Dispose(){stopped=true;Running=false;server.Stop();}
+    public static bool AllowedOpacity(double value){return !double.IsNaN(value)&&!double.IsInfinity(value)&&value>=0.45&&value<=1;}
+    public static bool AllowedAttentionIdle(long value){return value>=30&&value<=600;}
+    public static bool AllowedAttentionMax(long value){return value>=0&&value<=10;}
+    public static bool AllowedAttentionRepeat(long value){return value==0||(value>=60&&value<=3600);}
+    public static void SelfTest(){
+      if(!AllowedOrigin("http://127.0.0.1:7090")||!AllowedOrigin("http://localhost:7090")||AllowedOrigin("https://vabes.app")||AllowedOrigin("http://127.0.0.1:7090.evil.test"))throw new Exception("Origin checks failed");
+      var leases=new PresenceLeases();var t=DateTime.UtcNow;
+      if(!leases.Set("tab-a",true,t)||!leases.HasVisible(t))throw new Exception("Visible lease failed");
+      leases.Set("tab-b",true,t);leases.Set("tab-a",false,t);if(!leases.HasVisible(t))throw new Exception("Multiple tab lease failed");
+      if(leases.HasVisible(t.AddSeconds(15)))throw new Exception("Lease expiry failed");
+      if(leases.Set(new string('x',97),true,t))throw new Exception("Client limit failed");
+      if(!AllowedOpacity(0.45)||!AllowedOpacity(0.75)||!AllowedOpacity(1)||AllowedOpacity(0.44)||AllowedOpacity(1.01)||AllowedOpacity(double.NaN)||AllowedOpacity(double.PositiveInfinity))throw new Exception("Opacity range checks failed");
+      if(!AllowedAttentionIdle(30)||!AllowedAttentionIdle(600)||AllowedAttentionIdle(29)||AllowedAttentionIdle(601)||!AllowedAttentionRepeat(0)||!AllowedAttentionRepeat(60)||!AllowedAttentionRepeat(3600)||AllowedAttentionRepeat(-1)||AllowedAttentionRepeat(59)||AllowedAttentionRepeat(3601))throw new Exception("Attention range checks failed");
+      if(!AllowedAttentionMax(0)||!AllowedAttentionMax(10)||AllowedAttentionMax(-1)||AllowedAttentionMax(11))throw new Exception("Attention call limit failed");
+    }
+  }
+}

@@ -1,0 +1,261 @@
+{
+  "_comment": "Табло циклов (архитектор 31.10, v6). Читает loop.log / config.json / STOP / loop.pid каждого цикла; пишет только STOP (кнопки и защита), dailyMaxIterations/capSince в config.json (лимиты с табло), OWNER-ANSWERS.md (ответы владельца) и журнал владельца в D:\\project\\logs\\_journal. Добавить цикл = добавить строку в lanes.",
+  "port": 7090,
+  "lanes": [
+    {
+      "n": 1,
+      "project": "Луна",
+      "lane": "Cursor A",
+      "role": "выпуск + код",
+      "vendor": "cursor",
+      "dir": "D:\\project\\AI-Assistant-Luna\\tools\\cursor-loop",
+      "key": "luna",
+      "letter": "A",
+      "launcher": "D:\\project\\_ПУЛЬТ\\Циклы\\Цикл — Cursor.cmd"
+    },
+    {
+      "n": 2,
+      "project": "Луна",
+      "lane": "Cursor B",
+      "role": "код",
+      "vendor": "cursor",
+      "dir": "D:\\project\\AI-Assistant-Luna\\tools\\cursor-loop-b",
+      "key": "luna",
+      "letter": "B",
+      "launcher": "D:\\project\\_ПУЛЬТ\\Циклы\\Луна — Цикл Cursor B.cmd"
+    },
+    {
+      "n": 3,
+      "project": "Луна",
+      "lane": "Codex",
+      "role": "ревью + код",
+      "vendor": "codex",
+      "dir": "D:\\project\\AI-Assistant-Luna\\tools\\codex-loop",
+      "key": "luna",
+      "letter": "C",
+      "launcher": "D:\\project\\_ПУЛЬТ\\Циклы\\Цикл — Codex.cmd"
+    },
+    {
+      "n": 4,
+      "project": "Луна",
+      "lane": "Sonnet",
+      "role": "код + ревью",
+      "vendor": "claude",
+      "dir": "D:\\project\\AI-Assistant-Luna\\tools\\claude-sonnet-loop",
+      "key": "luna",
+      "letter": "S",
+      "launcher": "D:\\project\\_ПУЛЬТ\\Циклы\\Цикл — Claude Sonnet.cmd"
+    },
+    {
+      "n": 5,
+      "project": "Все проекты",
+      "lane": "Opus",
+      "role": "архитектор",
+      "vendor": "claude",
+      "dir": "D:\\project\\AI-Assistant-Luna\\tools\\claude-loop",
+      "key": "luna",
+      "letter": "O",
+      "launcher": "D:\\project\\_ПУЛЬТ\\Циклы\\Цикл — Claude Opus.cmd"
+    },
+    {
+      "n": 6,
+      "project": "WebMoon",
+      "lane": "Cursor A",
+      "role": "выпуск + код",
+      "vendor": "cursor",
+      "dir": "D:\\project\\webmoon\\tools\\cursor-loop",
+      "key": "webmoon",
+      "letter": "A",
+      "launcher": "D:\\project\\_ПУЛЬТ\\Циклы\\WebMoon — Цикл Cursor.cmd"
+    },
+    {
+      "n": 7,
+      "project": "WebMoon",
+      "lane": "Cursor B",
+      "role": "код (CRM)",
+      "vendor": "cursor",
+      "dir": "D:\\project\\webmoon\\tools\\cursor-loop-b",
+      "key": "webmoon",
+      "letter": "B",
+      "launcher": "D:\\project\\_ПУЛЬТ\\Циклы\\WebMoon — Цикл Cursor B.cmd"
+    },
+    {
+      "n": 8,
+      "project": "WebMoon",
+      "lane": "Codex",
+      "role": "ревью + код",
+      "vendor": "codex",
+      "dir": "D:\\project\\webmoon\\tools\\codex-loop",
+      "key": "webmoon",
+      "letter": "C",
+      "launcher": "D:\\project\\_ПУЛЬТ\\Циклы\\WebMoon — Цикл Codex.cmd"
+    },
+    {
+      "n": 9,
+      "project": "WebMoon",
+      "lane": "Sonnet",
+      "role": "код + ревью",
+      "vendor": "claude",
+      "dir": "D:\\project\\webmoon\\tools\\claude-sonnet-loop",
+      "key": "webmoon",
+      "letter": "S",
+      "launcher": "D:\\project\\_ПУЛЬТ\\Циклы\\WebMoon — Цикл Sonnet.cmd"
+    },
+    {
+      "n": 10,
+      "project": "WebMoon",
+      "lane": "SEO",
+      "role": "статьи",
+      "vendor": "cursor",
+      "dir": "D:\\project\\webmoon\\tools\\seo-loop",
+      "key": "webmoon",
+      "letter": "SEO",
+      "launcher": "D:\\project\\_ПУЛЬТ\\Циклы\\WebMoon — Цикл SEO.cmd"
+    },
+    {
+      "n": 11,
+      "project": "Red Hub",
+      "lane": "Cursor",
+      "role": "выпуск + код",
+      "vendor": "cursor",
+      "dir": "D:\\project\\Red-Hub-Pro\\github-repository\\tools\\cursor-loop",
+      "key": "redhub",
+      "letter": "A",
+      "launcher": "D:\\project\\_ПУЛЬТ\\Циклы\\Red-Hub — Цикл Cursor.cmd"
+    },
+    {
+      "n": 12,
+      "project": "Red Hub",
+      "lane": "Codex",
+      "role": "ревью + код",
+      "vendor": "codex",
+      "dir": "D:\\project\\Red-Hub-Pro\\github-repository\\tools\\codex-loop",
+      "key": "redhub",
+      "letter": "C",
+      "launcher": "D:\\project\\_ПУЛЬТ\\Циклы\\Red-Hub — Цикл Codex.cmd"
+    },
+    {
+      "n": 13,
+      "project": "Red Hub",
+      "lane": "Sonnet",
+      "role": "код + ревью",
+      "vendor": "claude",
+      "dir": "D:\\project\\Red-Hub-Pro\\github-repository\\tools\\claude-sonnet-loop",
+      "key": "redhub",
+      "letter": "S",
+      "launcher": "D:\\project\\_ПУЛЬТ\\Циклы\\Red-Hub — Цикл Sonnet.cmd"
+    }
+  ],
+  "locks": {
+    "machineSlotsDir": "%LOCALAPPDATA%\\luna-loops",
+    "lunaReleaseLock": "D:\\project\\AI-Assistant-Luna\\.locks\\heavy-lock",
+    "lunaStandLock": "D:\\project\\AI-Assistant-Luna\\luna\\.stand-lock"
+  },
+  "disk": "D:\\",
+  "projects": {
+    "luna": {
+      "claims": "D:\\project\\AI-Assistant-Luna\\.dispatch\\claims",
+      "mapDocs": [
+        "D:\\project\\AI-Assistant-Luna\\Obsibian\\90 Источники\\Спеки архитектора\\План ноябрь 30.10.md",
+        "D:\\project\\AI-Assistant-Luna\\Obsibian\\90 Источники\\Спеки архитектора\\DR-FIX 28.10.md",
+        "D:\\project\\AI-Assistant-Luna\\.dispatch\\NEXT-31-10.md",
+        "D:\\project\\AI-Assistant-Luna\\Obsibian\\90 Источники\\Спеки архитектора\\Cursor board.md"
+      ],
+      "statusFile": "D:\\project\\AI-Assistant-Luna\\.dispatch\\status.json",
+      "name": "Луна",
+      "questionsFile": "D:\\project\\AI-Assistant-Luna\\Obsibian\\Вопросы.md"
+    },
+    "webmoon": {
+      "claims": "D:\\project\\webmoon\\.dispatch\\claims",
+      "mapDocs": [
+        "D:\\project\\webmoon\\BOARD.md",
+        "D:\\project\\webmoon\\tools\\seo-loop\\SEO_BOARD.md"
+      ],
+      "statusFile": "D:\\project\\webmoon\\.dispatch\\status.json",
+      "name": "WebMoon",
+      "questionsFile": "D:\\project\\webmoon\\QUESTIONS.md"
+    },
+    "redhub": {
+      "claims": "D:\\project\\Red-Hub-Pro\\.dispatch\\claims",
+      "mapDocs": [
+        "D:\\project\\Red-Hub-Pro\\github-repository\\BOARD.md",
+        "D:\\project\\Red-Hub-Pro\\github-repository\\tools\\cursor-loop\\QUEUE.md",
+        "D:\\project\\Red-Hub-Pro\\PROJECT_MAP.md"
+      ],
+      "statusFile": "D:\\project\\Red-Hub-Pro\\.dispatch\\status.json",
+      "name": "Red Hub",
+      "questionsFile": "D:\\project\\Red-Hub-Pro\\github-repository\\BOARD.md"
+    }
+  },
+  "pult": "D:\\project\\_ПУЛЬТ",
+  "apps": [
+    {
+      "id": "luna-stand",
+      "group": "Луна",
+      "title": "Луна — запустить стенд",
+      "file": "Луна — запуск.cmd"
+    },
+    {
+      "id": "luna-freeze",
+      "group": "Луна",
+      "title": "Заморозка перед показом",
+      "file": "Заморозка перед показом.cmd",
+      "confirm": "Остановит все циклы Луны перед показом (текущие итерации доработают). Продолжить?"
+    },
+    {
+      "id": "luna-deps",
+      "group": "Луна",
+      "title": "Докачать зависимости",
+      "file": "Зависимости (докачать пакеты).cmd"
+    },
+    {
+      "id": "rh-work",
+      "group": "Red Hub",
+      "title": "Рабочая версия",
+      "file": "Red-Hub — Рабочая.cmd",
+      "confirm": "Рабочая версия Red Hub — боевые данные и токен. Запустить?"
+    },
+    {
+      "id": "rh-dev",
+      "group": "Red Hub",
+      "title": "Версия разработки",
+      "file": "Red-Hub — Разработка.cmd"
+    },
+    {
+      "id": "rh-test",
+      "group": "Red Hub",
+      "title": "Тест владельца",
+      "file": "Red-Hub — Тест владельца.cmd"
+    },
+    {
+      "id": "setup",
+      "group": "Сервис",
+      "title": "Настроить циклы (агент настройки)",
+      "file": "НАСТРОИТЬ циклы для всех проектов.cmd",
+      "confirm": "Запустит мастер настройки циклов для всех проектов. Обычно не нужно — циклы уже настроены. Продолжить?"
+    },
+    {
+      "id": "shortcuts",
+      "group": "Сервис",
+      "title": "Ярлыки на рабочий стол",
+      "file": "Ярлыки на рабочий стол.cmd"
+    },
+    {
+      "id": "console",
+      "group": "Сервис",
+      "title": "Пульт в консоли (запасной)",
+      "file": "Циклы — ПУЛЬТ (консоль).cmd"
+    }
+  ],
+  "guard": {
+    "_comment": "Защита от дурака: burstIters итераций за burstMin минут без результата (или repeatSame одинаковых подряд) → авто-STOP; повтор за 2 ч → HOLD. capMax — потолок дневного лимита с табло, capConfirm — выше этого табло переспрашивает.",
+    "burstIters": 6,
+    "burstMin": 30,
+    "shortIterMin": 4,
+    "repeatSame": 4,
+    "autoStop": true,
+    "capMax": 200,
+    "capConfirm": 100
+  },
+  "telegramDir": "%LOCALAPPDATA%\\luna-loops"
+}

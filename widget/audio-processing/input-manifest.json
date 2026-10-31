@@ -1,0 +1,20 @@
+[
+  {
+    "file": "audio_2026-10-31_23-33-12.ogg",
+    "sampleRate": 48000,
+    "channels": 1,
+    "durationSeconds": 1.5535,
+    "peak": 0.35712191462516785,
+    "rms": 0.05023881877996635,
+    "sha256": "d665f77629b0661869ffb5c107f9c23651c541073df7ebe6b6de19a5854d5d10"
+  },
+  {
+    "file": "audio_2026-10-31_23-36-04.ogg",
+    "sampleRate": 48000,
+    "channels": 1,
+    "durationSeconds": 17.4335,
+    "peak": 0.49293962121009827,
+    "rms": 0.0665875624570197,
+    "sha256": "7d3799898bb916e3e0832379053f75b89a122e189745ff12e1d9d11fd317c3ce"
+  }
+]

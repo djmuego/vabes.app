@@ -1,0 +1,47 @@
+[
+  {
+    "start": 6.21,
+    "end": 6.7,
+    "duration": 0.4900000000000002,
+    "rms": 0.13348907717887087,
+    "peak": 0.49293962121009827,
+    "ridge_median_hz": 304.6875,
+    "ridge_minmax_hz": [
+      246.09375,
+      351.5625
+    ],
+    "energy_220_500_fraction": 0.9742214331254723,
+    "energy_above_1000_fraction": 0.004217473592443167,
+    "estimated_snr_db_vs_nearby_bg": 22.95444250935601
+  },
+  {
+    "start": 11.25,
+    "end": 11.84,
+    "duration": 0.5899999999999999,
+    "rms": 0.13152668137436835,
+    "peak": 0.4445442259311676,
+    "ridge_median_hz": 328.125,
+    "ridge_minmax_hz": [
+      246.09375,
+      351.5625
+    ],
+    "energy_220_500_fraction": 0.9829243536835852,
+    "energy_above_1000_fraction": 0.002720223704285222,
+    "estimated_snr_db_vs_nearby_bg": 22.825805140587452
+  },
+  {
+    "start": 15.25,
+    "end": 15.85,
+    "duration": 0.5999999999999996,
+    "rms": 0.12830303216105424,
+    "peak": 0.4322466552257538,
+    "ridge_median_hz": 328.125,
+    "ridge_minmax_hz": [
+      269.53125,
+      363.28125
+    ],
+    "energy_220_500_fraction": 0.9761420184304008,
+    "energy_above_1000_fraction": 0.0030835645496312836,
+    "estimated_snr_db_vs_nearby_bg": 22.610266296118112
+  }
+]
