@@ -1,0 +1,126 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import crypto from 'node:crypto';
+import { spawn } from 'node:child_process';
+
+const PROVIDERS = [{ id: 'claude', name: 'Claude Code' }, { id: 'codex', name: 'Codex' }, { id: 'cursor', name: 'Cursor' }, { id: 'gemini', name: 'Gemini CLI' }, { id: 'opencode', name: 'OpenCode' }];
+const ROLES = ['architect', 'coder', 'reviewer'];
+const FAILURES = {
+  'invalid-project': 'Проверь название, ключ и папку проекта.', 'invalid-folder': 'Выбери существующую папку проекта или цикла.',
+  'project-exists': 'Проект с таким ключом или папкой уже добавлен.', 'project-not-found': 'Проект не найден.', 'legacy-read-only': 'Этот проект задан основной конфигурацией. Его файлы и настройки сохранены.',
+  'invalid-cycle': 'Для импорта нужны config.json, cursor-loop.ps1 и существующий лаунчер CMD, BAT или PS1.', 'cycle-exists': 'Этот цикл уже подключён.', 'cycle-not-found': 'Цикл не найден.',
+  'invalid-provider': 'Выбери исполнителя и роль.', 'invalid-repository': 'Укажи адрес репозитория без паролей и токенов.',
+  'cycle-running': 'Сначала останови цикл. Удаление записи не завершает процессы.', 'project-has-cycles': 'Перед сменой папки отключи связанные циклы.', 'managed-unavailable': 'Управляемый запуск этого исполнителя пока недоступен. Можно импортировать существующий цикл.',
+  'registry-read-error': 'Не удалось прочитать личный список проектов. Файл не перезаписан.', 'registry-write-error': 'Не удалось сохранить личный список проектов.',
+};
+const fail = code => { throw Object.assign(new Error(FAILURES[code]), { code }); };
+const samePath = value => path.resolve(value).toLocaleLowerCase('en-US');
+function folder(value) {
+  if (typeof value !== 'string' || !path.isAbsolute(value) || /[\x00-\x1f"]/.test(value)) fail('invalid-folder');
+  const absolute = path.resolve(value);
+  try { if (absolute === path.parse(absolute).root || !fs.statSync(absolute).isDirectory()) fail('invalid-folder'); return fs.realpathSync.native(absolute); } catch { fail('invalid-folder'); }
+}
+function repository(value) {
+  if (value == null || value === '') return '';
+  if (typeof value !== 'string' || value.length > 300) fail('invalid-repository');
+  if (/^git@[A-Za-z0-9.-]+:[\w./-]+(?:\.git)?$/.test(value)) return value;
+  try { const url = new URL(value); if (url.protocol === 'https:' && !url.username && !url.password && !url.search && !url.hash) return url.href; } catch {}
+  fail('invalid-repository');
+}
+const slug = name => name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 48) || 'project';
+
+export function createProjectRegistry({ file, legacyProjects = {}, legacyLanes = [], now = () => Date.now(), createManagedCycle = null, managedProviders = () => [], providerDetails = () => [], isRunning = cycle => { try { const pid = Number(fs.readFileSync(path.join(cycle.folder, 'loop.pid'), 'utf8').trim()); if (!Number.isSafeInteger(pid) || pid < 1) return false; process.kill(pid, 0); return true; } catch (e) { return e.code === 'EPERM'; } } }) {
+  const read = () => {
+    let data; try { data = JSON.parse(fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, '')); } catch (e) { if (e.code === 'ENOENT') return { version: 1, projects: [], cycles: [], nextLane: Math.max(1000, ...legacyLanes.map(l => Number(l.n) + 1)) }; fail('registry-read-error'); }
+    if (!data || data.version !== 1 || !Array.isArray(data.projects) || !Array.isArray(data.cycles) || !Number.isSafeInteger(data.nextLane) || data.nextLane < 1) fail('registry-read-error');
+    if (data.projects.some(p => !p || typeof p.key !== 'string' || !/^[a-z][a-z0-9-]{0,47}$/.test(p.key) || Object.hasOwn(legacyProjects, p.key) || typeof p.name !== 'string' || typeof p.folder !== 'string' || !path.isAbsolute(p.folder)) || new Set(data.projects.map(p => p.key)).size !== data.projects.length) fail('registry-read-error');
+    const keys = new Set([...Object.keys(legacyProjects), ...data.projects.map(p => p.key)]);
+    if (data.cycles.some(c => !c || !keys.has(c.project) || !Number.isSafeInteger(c.n) || c.n < 1 || typeof c.id !== 'string' || typeof c.folder !== 'string' || !path.isAbsolute(c.folder) || !PROVIDERS.some(p => p.id === c.provider) || !ROLES.includes(c.role)) || new Set(data.cycles.map(c => c.n)).size !== data.cycles.length) fail('registry-read-error');
+    return data;
+  };
+  const write = data => {
+    const temporary = file + '.' + crypto.randomBytes(6).toString('hex') + '.tmp';
+    try { fs.mkdirSync(path.dirname(file), { recursive: true, mode: 0o700 }); fs.writeFileSync(temporary, JSON.stringify(data, null, 2) + '\n', { encoding: 'utf8', mode: 0o600 }); fs.renameSync(temporary, file); }
+    catch { try { fs.unlinkSync(temporary); } catch {} fail('registry-write-error'); }
+  };
+  const merged = data => {
+    const projects = { ...legacyProjects };
+    for (const project of data.projects) projects[project.key] = { name: project.name, folder: project.folder, repository: project.repository, statusFile: path.join(project.folder, '.dispatch', 'status.json'), questionsFile: path.join(project.folder, '.dispatch', 'QUESTIONS.md'), claims: path.join(project.folder, '.dispatch', 'claims'), mapDocs: [] };
+    const lanes = [...legacyLanes, ...data.cycles.filter(c => projects[c.project]).map(c => ({ n: c.n, key: c.project, project: projects[c.project].name, lane: c.name, role: c.role, vendor: c.provider, letter: c.letter, dir: c.folder, launcher: c.launcher, imported: !c.managed, managed: c.managed === true, registryId: c.id }))];
+    return { projects, lanes };
+  };
+  const status = () => {
+    let data, errorCode = null; try { data = read(); } catch (e) { data = { projects: [], cycles: [] }; errorCode = e.code; }
+    const user = new Map(data.projects.map(p => [p.key, p])); const combined = merged(data);
+    const projects = Object.entries(combined.projects).map(([key, project]) => ({ key, name: project.name || key, folder: project.folder || '', repository: project.repository || '', source: user.has(key) ? 'user' : 'legacy', editable: user.has(key), gitDetected: !!project.folder && fs.existsSync(path.join(project.folder, '.git')),
+      cycles: combined.lanes.filter(l => l.key === key).map(l => ({ id: l.registryId || 'legacy-' + l.n, n: l.n, name: l.lane, provider: l.vendor, role: l.role, folder: l.dir, launcher: l.launcher || '', source: l.registryId ? 'user' : 'legacy', managed: !!l.managed, stopped: fs.existsSync(path.join(l.dir, 'STOP')), monitoring: true, canStart: l.managed ? fs.existsSync(path.join(l.dir, 'config.json')) : !!l.launcher && fs.existsSync(l.launcher), connection: 'configured' })) }));
+    const supported = managedProviders();
+    const details = providerDetails();
+    return { projects, providers: PROVIDERS.map(p => ({ ...p, managed: supported.includes(p.id), auth: 'not-checked', ...details.find(d => d.id === p.id) })), roles: ROLES, errorCode, capabilities: { createProject: true, importExistingCycle: true, managedCycleCreation: !!createManagedCycle && supported.length > 0, supportedProviders: supported, folderPicker: process.platform === 'win32' } };
+  };
+  const result = extra => ({ ok: true, projectRegistry: status(), ...extra });
+  const mutate = operation => { try { const data = read(), extra = operation(data); write(data); return result(extra); } catch (e) { return { ok: false, errorCode: FAILURES[e.code] ? e.code : 'invalid-project', message: FAILURES[e.code] || FAILURES['invalid-project'], projectRegistry: status() }; } };
+  const create = input => mutate(data => {
+    if (!input || typeof input.name !== 'string' || !input.name.trim() || input.name.trim().length > 80) fail('invalid-project');
+    if (input.key !== undefined && typeof input.key !== 'string') fail('invalid-project');
+    const name = input.name.trim(), root = folder(input.folder); let key = input.key || slug(name);
+    if (typeof key !== 'string' || !/^[a-z][a-z0-9-]{0,47}$/.test(key)) fail('invalid-project');
+    if (data.projects.some(p => samePath(p.folder) === samePath(root))) fail('project-exists');
+    const exists = candidate => Object.hasOwn(legacyProjects, candidate) || data.projects.some(p => p.key === candidate);
+    if (!input.key && exists(key)) { const base = key.slice(0, 40); let suffix = 2; while (exists(base + '-' + suffix)) suffix++; key = base + '-' + suffix; }
+    if (exists(key)) fail('project-exists');
+    data.projects.push({ key, name, folder: root, repository: repository(input.repository), createdAt: new Date(now()).toISOString() }); return { key };
+  });
+  const update = input => mutate(data => {
+    const project = data.projects.find(p => p.key === input?.key); if (!project) fail(Object.hasOwn(legacyProjects, input?.key) ? 'legacy-read-only' : 'project-not-found');
+    if (input.name !== undefined) { if (typeof input.name !== 'string' || !input.name.trim() || input.name.trim().length > 80) fail('invalid-project'); project.name = input.name.trim(); }
+    if (input.folder !== undefined) { const root = folder(input.folder); if (samePath(root) !== samePath(project.folder) && data.cycles.some(c => c.project === project.key)) fail('project-has-cycles'); if (data.projects.some(p => p.key !== project.key && samePath(p.folder) === samePath(root))) fail('project-exists'); project.folder = root; }
+    if (input.repository !== undefined) project.repository = repository(input.repository); return { key: project.key };
+  });
+  const remove = input => mutate(data => { const project = data.projects.find(p => p.key === input?.key); if (!project) fail(Object.hasOwn(legacyProjects, input?.key) ? 'legacy-read-only' : 'project-not-found'); if (data.cycles.some(c => c.project === project.key && isRunning(c))) fail('cycle-running'); data.projects = data.projects.filter(p => p.key !== project.key); data.cycles = data.cycles.filter(c => c.project !== project.key); return { removed: project.key, filesDeleted: false }; });
+  const importCycle = input => mutate(data => {
+    if (!Object.hasOwn(legacyProjects, input?.project) && !data.projects.some(p => p.key === input?.project)) fail('project-not-found');
+    if (!PROVIDERS.some(p => p.id === input.provider) || !ROLES.includes(input.role)) fail('invalid-provider');
+    if (input.start !== undefined && typeof input.start !== 'boolean') fail('invalid-cycle');
+    const root = folder(input.folder); if ([...legacyLanes.map(l => l.dir), ...data.cycles.map(c => c.folder)].some(p => samePath(p) === samePath(root))) fail('cycle-exists');
+    let launcher; try { launcher = path.resolve(input.launcher); if (!path.isAbsolute(input.launcher) || /[\x00-\x1f"%]/.test(input.launcher) || !/\.(cmd|bat|ps1)$/i.test(launcher) || !fs.statSync(launcher).isFile() || !fs.statSync(path.join(root, 'config.json')).isFile() || !fs.statSync(path.join(root, 'cursor-loop.ps1')).isFile()) fail('invalid-cycle'); } catch { fail('invalid-cycle'); }
+    const id = crypto.randomUUID(), n = data.nextLane++, name = typeof input.name === 'string' && input.name.trim() ? input.name.trim().slice(0, 80) : PROVIDERS.find(p => p.id === input.provider).name + ' · ' + input.role;
+    const cycle = { id, n, project: input.project, name, provider: input.provider, role: input.role, letter: input.role === 'architect' ? 'O' : input.role === 'reviewer' ? 'R' : 'C', folder: root, launcher, createdAt: new Date(now()).toISOString() };
+    data.cycles.push(cycle); return { cycle: { id, n, canStart: true }, startRequested: input.start === true };
+  });
+  const createCycle = input => mutate(data => {
+    const project = data.projects.find(p => p.key === input?.project) || legacyProjects[input?.project]; if (!project) fail('project-not-found');
+    if (!createManagedCycle || !managedProviders().includes(input.provider)) fail('managed-unavailable'); if (!ROLES.includes(input.role)) fail('invalid-provider');
+    if (input.start !== undefined && typeof input.start !== 'boolean') fail('invalid-cycle');
+    const projectFolder = project.folder || (project.statusFile ? path.dirname(path.dirname(project.statusFile)) : null); if (!projectFolder) fail('invalid-folder');
+    const id = crypto.randomUUID(), n = data.nextLane++, name = typeof input.name === 'string' && input.name.trim() ? input.name.trim().slice(0, 80) : PROVIDERS.find(p => p.id === input.provider).name + ' · ' + input.role;
+    const created = createManagedCycle({ id, directory: path.join(path.dirname(file), 'cycles', id), projectFolder: folder(projectFolder), provider: input.provider, role: input.role, model: input.model, prompt: input.prompt, name });
+    data.cycles.push({ id, n, project: input.project, name, provider: input.provider, role: input.role, letter: input.role === 'architect' ? 'O' : input.role === 'reviewer' ? 'R' : 'C', folder: created.folder || created.directory, launcher: created.launcher || '', managed: true, createdAt: new Date(now()).toISOString() });
+    return { cycle: { id, n, canStart: true, managed: true, initialStopped: true }, startRequested: input.start === true };
+  });
+  const removeCycle = input => mutate(data => { const cycle = data.cycles.find(c => c.id === input?.id); if (!cycle) fail('cycle-not-found'); if (isRunning(cycle)) fail('cycle-running'); data.cycles = data.cycles.filter(c => c.id !== input.id); return { removed: input.id, filesDeleted: false }; });
+  const apply = config => { try { Object.assign(config, merged(read())); return true; } catch { return false; } };
+  return { status, create, update, remove, importCycle, createCycle, removeCycle, apply };
+}
+
+let pickerBusy = false, pickerCancel = null;
+export function cancelProjectFolder() { if (pickerCancel) pickerCancel(); return { ok: true, cancelled: true }; }
+export async function pickProjectFolder({ spawnImpl = spawn, platform = process.platform } = {}) {
+  if (platform !== 'win32') return { ok: false, errorCode: 'picker-unavailable', message: 'Выбери папку вручную.' };
+  if (pickerBusy) return { ok: false, errorCode: 'picker-busy', message: 'Окно выбора папки уже открыто.' };
+  pickerBusy = true;
+  try {
+    return await new Promise(resolve => {
+      // A hidden console can hide or strand its first unowned modal window.
+      // Give the actual picker an invisible, centered topmost GUI owner.
+      const script = '[Console]::OutputEncoding=New-Object System.Text.UTF8Encoding($false);Add-Type -AssemblyName System.Windows.Forms;$owner=New-Object System.Windows.Forms.Form;$owner.Width=1;$owner.Height=1;$owner.Opacity=0;$owner.ShowInTaskbar=$false;$owner.TopMost=$true;$owner.StartPosition="CenterScreen";$dialog=New-Object System.Windows.Forms.FolderBrowserDialog;$dialog.Description="Vabes: select project or existing cycle folder";$dialog.ShowNewFolderButton=$false;try{$owner.Show();$owner.BringToFront();$owner.Activate();if($dialog.ShowDialog($owner) -eq [System.Windows.Forms.DialogResult]::OK){[Console]::Write($dialog.SelectedPath)}}finally{$dialog.Dispose();$owner.Close();$owner.Dispose()}';
+      const child = spawnImpl('powershell.exe', ['-NoLogo', '-NoProfile', '-NonInteractive', '-STA', '-WindowStyle', 'Hidden', '-Command', script], { windowsHide: true, stdio: ['ignore', 'pipe', 'ignore'] });
+      let output = '', finished = false; const done = result => { if (finished) return; finished = true; clearTimeout(timer); resolve(result); };
+      const timer = setTimeout(() => { child.kill(); done({ ok: false, errorCode: 'picker-timeout', message: 'Выбор папки отменён по времени. Путь можно ввести вручную.' }); }, 65_000);
+      pickerCancel = () => { done({ ok: true, cancelled: true }); child.kill(); };
+      child.stdout.on('data', data => { output += data; if (output.length > 8192) { child.kill(); done({ ok: false, errorCode: 'picker-error' }); } });
+      child.on('error', () => done({ ok: false, errorCode: 'picker-error', message: 'Не удалось открыть выбор папки.' }));
+      child.on('close', code => done(code === 0 ? output.trim() ? { ok: true, path: output.trim(), cancelled: false } : { ok: true, cancelled: true } : { ok: false, errorCode: 'picker-error', message: 'Не удалось выбрать папку.' }));
+    });
+  } catch { return { ok: false, errorCode: 'picker-error', message: 'Не удалось открыть выбор папки.' }; } finally { pickerBusy = false; pickerCancel = null; }
+}

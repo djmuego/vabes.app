@@ -19,3 +19,6 @@
 *.woff2 binary
 *.zip binary
 *.exe binary
+
+# Preserve the owner-provided source bytes and its recorded SHA-256.
+"Obsidian/90 Источники/Методика ведения проекта — исходник 01.11.txt" -text -whitespace

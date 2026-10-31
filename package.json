@@ -1,0 +1,16 @@
+{
+  "name": "vabes-app",
+  "version": "7.2.1",
+  "private": true,
+  "description": "Local Vabes control panel and server-side reports",
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "fontkit": "2.0.4",
+    "pdfkit": "0.20.2"
+  },
+  "scripts": {
+    "test": "node --test"
+  }
+}

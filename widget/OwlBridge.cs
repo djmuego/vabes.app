@@ -26,6 +26,7 @@ namespace VabesCompanion {
     void Expire(DateTime now) {var expired=new List<string>();foreach(var p in visible)if(p.Value<=now)expired.Add(p.Key);foreach(string key in expired)visible.Remove(key);}
     public bool HasVisible(DateTime now){lock(gate){Expire(now);return visible.Count>0;}}
   }
+  public sealed class OwlMotionSettings {public bool? IdleWalk;public int? IdleWalkDistance;}
   public sealed class OwlBridge:IDisposable {
     readonly TcpListener server;
     readonly SemaphoreSlim slots=new SemaphoreSlim(6,6);
@@ -37,12 +38,17 @@ namespace VabesCompanion {
     readonly Action flight;
     readonly Action<string,string> soundAction;
     readonly Action acknowledge;
+    readonly Func<OwlAudioSettings,bool> audioSettings;
+    readonly Action<string,bool,int> flightLease;
+    readonly Action<OwlMotionSettings> motionSettings;
     volatile bool stopped;
     public bool Running {get;private set;}
     public bool DashboardVisible {get{return leases.HasVisible(DateTime.UtcNow);}}
-    public OwlBridge(Func<object> getStatus,Action presenceChanged,Action<bool?,double?,string,double?,int?,int?,bool?,int?> applySettings,Action toggleDashboard=null,Action requestFlight=null,Action<string,string> changeSound=null,Action acknowledgeAttention=null):this(getStatus,presenceChanged,applySettings,toggleDashboard,requestFlight,changeSound,acknowledgeAttention,7091){}
-    internal OwlBridge(Func<object> getStatus,Action presenceChanged,Action<bool?,double?,string,double?,int?,int?,bool?,int?> applySettings,Action toggleDashboard,Action requestFlight,int port):this(getStatus,presenceChanged,applySettings,toggleDashboard,requestFlight,null,null,port){}
-    internal OwlBridge(Func<object> getStatus,Action presenceChanged,Action<bool?,double?,string,double?,int?,int?,bool?,int?> applySettings,Action toggleDashboard,Action requestFlight,Action<string,string> changeSound,Action acknowledgeAttention,int port){status=getStatus;changed=presenceChanged;settings=applySettings;dashboard=toggleDashboard;flight=requestFlight;soundAction=changeSound;acknowledge=acknowledgeAttention;server=new TcpListener(IPAddress.Loopback,port);}
+    public OwlBridge(Func<object> getStatus,Action presenceChanged,Action<bool?,double?,string,double?,int?,int?,bool?,int?> applySettings,Action toggleDashboard=null,Action requestFlight=null,Action<string,string> changeSound=null,Action acknowledgeAttention=null,Func<OwlAudioSettings,bool> applyAudioSettings=null,Action<string,bool,int> setFlightLease=null,Action<OwlMotionSettings> applyMotionSettings=null):this(getStatus,presenceChanged,applySettings,toggleDashboard,requestFlight,changeSound,acknowledgeAttention,applyAudioSettings,setFlightLease,applyMotionSettings,7091){}
+    internal OwlBridge(Func<object> getStatus,Action presenceChanged,Action<bool?,double?,string,double?,int?,int?,bool?,int?> applySettings,Action toggleDashboard,Action requestFlight,int port):this(getStatus,presenceChanged,applySettings,toggleDashboard,requestFlight,null,null,null,null,port){}
+    internal OwlBridge(Func<object> getStatus,Action presenceChanged,Action<bool?,double?,string,double?,int?,int?,bool?,int?> applySettings,Action toggleDashboard,Action requestFlight,Action<string,string> changeSound,Action acknowledgeAttention,int port):this(getStatus,presenceChanged,applySettings,toggleDashboard,requestFlight,changeSound,acknowledgeAttention,null,null,port){}
+    internal OwlBridge(Func<object> getStatus,Action presenceChanged,Action<bool?,double?,string,double?,int?,int?,bool?,int?> applySettings,Action toggleDashboard,Action requestFlight,Action<string,string> changeSound,Action acknowledgeAttention,Func<OwlAudioSettings,bool> applyAudioSettings,Action<string,bool,int> setFlightLease,int port):this(getStatus,presenceChanged,applySettings,toggleDashboard,requestFlight,changeSound,acknowledgeAttention,applyAudioSettings,setFlightLease,null,port){}
+    internal OwlBridge(Func<object> getStatus,Action presenceChanged,Action<bool?,double?,string,double?,int?,int?,bool?,int?> applySettings,Action toggleDashboard,Action requestFlight,Action<string,string> changeSound,Action acknowledgeAttention,Func<OwlAudioSettings,bool> applyAudioSettings,Action<string,bool,int> setFlightLease,Action<OwlMotionSettings> applyMotionSettings,int port){status=getStatus;changed=presenceChanged;settings=applySettings;dashboard=toggleDashboard;flight=requestFlight;soundAction=changeSound;acknowledge=acknowledgeAttention;audioSettings=applyAudioSettings;flightLease=setFlightLease;motionSettings=applyMotionSettings;server=new TcpListener(IPAddress.Loopback,port);}
     internal int BoundPort {get{return ((IPEndPoint)server.LocalEndpoint).Port;}}
     public void Start(){try{server.Start(8);Running=true;Task.Factory.StartNew(Accept,TaskCreationOptions.LongRunning);}catch(SocketException){Running=false;}}
     public static bool AllowedOrigin(string origin){return origin=="http://127.0.0.1:7090"||origin=="http://localhost:7090";}
@@ -58,7 +64,7 @@ namespace VabesCompanion {
         string origin=headers.ContainsKey("Origin")?headers["Origin"]:null;
         if(origin!=null&&!AllowedOrigin(origin)){DrainSmallBody(stream,headers);Reply(stream,403,null,new{ok=false});return;}
         bool soundRoute=path=="/sounds/import"||path=="/sounds/preview"||path=="/sounds/reset";
-        if(path!="/status"&&path!="/presence"&&path!="/settings"&&path!="/dashboard"&&path!="/flight"&&path!="/acknowledge"&&!soundRoute){Reply(stream,404,origin,new{ok=false});return;}
+        if(path!="/status"&&path!="/presence"&&path!="/settings"&&path!="/dashboard"&&path!="/flight"&&path!="/acknowledge"&&path!="/sounds/flight"&&!soundRoute){Reply(stream,404,origin,new{ok=false});return;}
         if(headers.ContainsKey("Transfer-Encoding")){Reply(stream,400,origin,new{ok=false});return;}
         if(method=="OPTIONS"){
           if(origin==null){Reply(stream,403,null,new{ok=false});return;}
@@ -75,8 +81,12 @@ namespace VabesCompanion {
         var data=new byte[length];int read=0;while(read<length){int n=stream.Read(data,read,length-read);if(n==0)throw new IOException();read+=n;}
         Dictionary<string,object> body;
         try{body=new JavaScriptSerializer().Deserialize<Dictionary<string,object>>(new UTF8Encoding(false,true).GetString(data));}catch{Reply(stream,400,origin,new{ok=false});return;}
+        if(path=="/sounds/flight"){
+          string leaseClient;bool playing;int milliseconds;if(flightLease==null||!ParseFlightLease(body,out leaseClient,out playing,out milliseconds)){Reply(stream,400,origin,new{ok=false});return;}
+          flightLease(leaseClient,playing,milliseconds);Reply(stream,200,origin,new{ok=true,requested=true});return;
+        }
         if(soundRoute){
-          object kind;if(body==null||body.Count!=1||!body.TryGetValue("kind",out kind)||!(kind is string)||((string)kind!="event"&&(string)kind!="attention"&&(string)kind!="alert")||soundAction==null){Reply(stream,400,origin,new{ok=false});return;}
+          object kind;if(body==null||body.Count!=1||!body.TryGetValue("kind",out kind)||!(kind is string)||!CustomOwlSounds.ValidRole((string)kind)||soundAction==null){Reply(stream,400,origin,new{ok=false});return;}
           soundAction(path.Substring("/sounds/".Length),(string)kind);Reply(stream,200,origin,new{ok=true,requested=true});return;
         }
         if(path=="/dashboard"||path=="/flight"||path=="/acknowledge"){
@@ -86,9 +96,16 @@ namespace VabesCompanion {
         }
         if(path=="/settings"){
           if(body==null||body.Count==0){Reply(stream,400,origin,new{ok=false});return;}
-          bool? sound=null;double? volume=null;string behavior=null;double? opacity=null;int? idle=null,repeat=null,maxCalls=null;bool? motion=null;
+          bool? sound=null;double? volume=null;string behavior=null;double? opacity=null;int? idle=null,repeat=null,maxCalls=null;bool? motion=null;var audio=new OwlAudioSettings();bool hasAudio=false;var walk=new OwlMotionSettings();bool hasWalk=false;
           foreach(var item in body){
-            if(item.Key=="sound"&&item.Value is bool)sound=(bool)item.Value;
+            if(item.Key=="idleWalk"||item.Key=="idleWalkDistance"){if(!ParseWalkSetting(item.Key,item.Value,walk)){Reply(stream,400,origin,new{ok=false});return;}hasWalk=true;}
+            else if(item.Key=="flightSound"&&item.Value is bool){audio.FlightSound=(bool)item.Value;hasAudio=true;}
+            else if(item.Key=="soundTheme"&&item.Value is string&&((string)item.Value=="owl"||(string)item.Value=="system")){audio.Theme=(string)item.Value;hasAudio=true;}
+            else if(item.Key=="soundAssignments"){
+              var map=item.Value as Dictionary<string,object>;if(map==null||map.Count==0||map.Count>5){Reply(stream,400,origin,new{ok=false});return;}audio.Assignments=new Dictionary<string,string>();
+              foreach(var choice in map){if(!CustomOwlSounds.ValidRole(choice.Key)||!(choice.Value is string)||((string)choice.Value!="custom"&&!CustomOwlSounds.ValidId((string)choice.Value))){Reply(stream,400,origin,new{ok=false});return;}audio.Assignments[choice.Key]=(string)choice.Value;}hasAudio=true;
+            }
+            else if(item.Key=="sound"&&item.Value is bool)sound=(bool)item.Value;
             else if(item.Key=="motion"&&item.Value is bool)motion=(bool)item.Value;
             else if(item.Key=="volume"&&(item.Value is int||item.Value is long||item.Value is decimal||item.Value is double)){
               double value=Convert.ToDouble(item.Value);if(double.IsNaN(value)||double.IsInfinity(value)||value<0||value>1){Reply(stream,400,origin,new{ok=false});return;}volume=value;
@@ -99,7 +116,9 @@ namespace VabesCompanion {
             }else if(item.Key=="attentionMaxCalls"&&(item.Value is int||item.Value is long)){long value=Convert.ToInt64(item.Value);if(!AllowedAttentionMax(value)){Reply(stream,400,origin,new{ok=false});return;}maxCalls=(int)value;}else if(item.Key=="behavior"&&item.Value is string&&((string)item.Value=="calm"||(string)item.Value=="balanced"||(string)item.Value=="active"))behavior=(string)item.Value;
             else{Reply(stream,400,origin,new{ok=false});return;}
           }
-          settings(sound,volume,behavior,opacity,idle,repeat,motion,maxCalls);Reply(stream,200,origin,status());return;
+          if(hasWalk&&motionSettings==null){Reply(stream,400,origin,new{ok=false});return;}
+          if(hasAudio&&(audioSettings==null||!audioSettings(audio))){Reply(stream,400,origin,new{ok=false});return;}
+          if(hasWalk)motionSettings(walk);settings(sound,volume,behavior,opacity,idle,repeat,motion,maxCalls);Reply(stream,200,origin,status());return;
         }
         if(body==null||!body.ContainsKey("clientId")||!(body["clientId"] is string)||!body.ContainsKey("visible")||!(body["visible"] is bool)||!leases.Set((string)body["clientId"],(bool)body["visible"],DateTime.UtcNow)){Reply(stream,400,origin,new{ok=false});return;}
         changed();Reply(stream,200,origin,status());
@@ -112,6 +131,9 @@ namespace VabesCompanion {
       h.Append("\r\n");byte[] head=Encoding.ASCII.GetBytes(h.ToString());stream.Write(head,0,head.Length);stream.Write(data,0,data.Length);
     }
     public void Dispose(){stopped=true;Running=false;server.Stop();}
+    internal static bool ParseFlightLease(Dictionary<string,object> body,out string client,out bool playing,out int milliseconds){client=null;playing=false;milliseconds=0;if(body==null||body.Count!=3||!body.ContainsKey("clientId")||!(body["clientId"] is string)||!body.ContainsKey("playing")||!(body["playing"] is bool)||!body.ContainsKey("leaseMs")||!(body["leaseMs"] is int))return false;client=(string)body["clientId"];playing=(bool)body["playing"];milliseconds=(int)body["leaseMs"];return FlightSoundLeases.ValidClient(client)&&milliseconds>=1000&&milliseconds<=8000;}
+    internal static bool ParseWalkSetting(string key,object value,OwlMotionSettings result){if(result==null)return false;if(key=="idleWalk"&&value is bool){result.IdleWalk=(bool)value;return true;}if(key=="idleWalkDistance"&&(value is int||value is long)&&AllowedWalkDistance(Convert.ToInt64(value))){result.IdleWalkDistance=Convert.ToInt32(value);return true;}return false;}
+    public static bool AllowedWalkDistance(long value){return value>=5&&value<=24;}
     public static bool AllowedOpacity(double value){return !double.IsNaN(value)&&!double.IsInfinity(value)&&value>=0.45&&value<=1;}
     public static bool AllowedAttentionIdle(long value){return value>=30&&value<=600;}
     public static bool AllowedAttentionMax(long value){return value>=0&&value<=10;}
@@ -126,6 +148,8 @@ namespace VabesCompanion {
       if(!AllowedOpacity(0.45)||!AllowedOpacity(0.75)||!AllowedOpacity(1)||AllowedOpacity(0.44)||AllowedOpacity(1.01)||AllowedOpacity(double.NaN)||AllowedOpacity(double.PositiveInfinity))throw new Exception("Opacity range checks failed");
       if(!AllowedAttentionIdle(30)||!AllowedAttentionIdle(600)||AllowedAttentionIdle(29)||AllowedAttentionIdle(601)||!AllowedAttentionRepeat(0)||!AllowedAttentionRepeat(60)||!AllowedAttentionRepeat(3600)||AllowedAttentionRepeat(-1)||AllowedAttentionRepeat(59)||AllowedAttentionRepeat(3601))throw new Exception("Attention range checks failed");
       if(!AllowedAttentionMax(0)||!AllowedAttentionMax(10)||AllowedAttentionMax(-1)||AllowedAttentionMax(11))throw new Exception("Attention call limit failed");
+      if(!AllowedWalkDistance(5)||!AllowedWalkDistance(16)||!AllowedWalkDistance(24)||AllowedWalkDistance(4)||AllowedWalkDistance(25))throw new Exception("Walk distance validation failed");
+      string client;bool playing;int ms;var lease=new Dictionary<string,object>{{"clientId","tab-1"},{"playing",true},{"leaseMs",8000}};if(!ParseFlightLease(lease,out client,out playing,out ms)||!playing||ms!=8000)throw new Exception("Flight lease parser failed");lease["leaseMs"]=8001;if(ParseFlightLease(lease,out client,out playing,out ms))throw new Exception("Long flight lease accepted");lease["leaseMs"]=1000;lease["path"]="arbitrary";if(ParseFlightLease(lease,out client,out playing,out ms))throw new Exception("Unexpected flight lease fields accepted");
     }
   }
 }

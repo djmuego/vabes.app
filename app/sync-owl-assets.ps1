@@ -1,18 +1,33 @@
+﻿[CmdletBinding()]
+param([switch]$ValidateOnly)
 $ErrorActionPreference = 'Stop'
 $projectRoot = Split-Path -Parent $PSScriptRoot
 $htmlPath = Join-Path $PSScriptRoot 'index.html'
-$audioMap = @{}
-foreach ($name in @('event','attention','alert')) {
-    $bytes = [IO.File]::ReadAllBytes((Join-Path $projectRoot "widget\sounds\$name.wav"))
-    $audioMap[$name] = 'data:audio/wav;base64,' + [Convert]::ToBase64String($bytes)
+$roles = @('event','attention','alert','success','flight')
+$catalogPath = Join-Path $projectRoot 'widget\sounds\bank-catalog.json'
+$catalog = [IO.File]::ReadAllText($catalogPath) | ConvertFrom-Json
+if ((@($catalog.roles) -join ',') -ne ($roles -join ',')) { throw 'Sound bank roles do not match the supported contract.' }
+$expectedIds = @(); foreach ($family in @('owl','system')) { foreach ($role in $roles) { $expectedIds += "$family-$role" } }
+$audioMap = @{}; $safeEntries = @()
+foreach ($entry in @($catalog.entries)) {
+    $bankId = [string]$entry.id
+    if ($bankId -notin $expectedIds -or $audioMap.ContainsKey($bankId)) { throw 'Sound bank contains an unsupported or duplicate ID.' }
+    $bytes = [IO.File]::ReadAllBytes((Join-Path $projectRoot "widget\sounds\library\$bankId.wav"))
+    if ($bytes.Length -lt 44 -or [Text.Encoding]::ASCII.GetString($bytes,0,4) -ne 'RIFF') { throw "Invalid sound bank WAV: $bankId" }
+    $audioMap[$bankId] = 'data:audio/wav;base64,' + [Convert]::ToBase64String($bytes)
+    $safeEntries += [ordered]@{ id=$bankId; family=[string]$entry.family; role=[string]$entry.role; name=[ordered]@{ru=[string]$entry.name.ru;en=[string]$entry.name.en}; file="library/$bankId.wav"; loop=[bool]$entry.loop; durationSeconds=[double]$entry.durationSeconds; peak=[double]$entry.peak; rms=[double]$entry.rms }
 }
-$parts = @('widget\owl-art.js','widget\vabes-owl.js','widget\owl-sounds.js','app\owl-dashboard.js')
-$scripts = @('globalThis.VabesOwlAudioAssets = ' + ($audioMap | ConvertTo-Json -Compress) + ';')
+if ($audioMap.Count -ne 10) { throw 'The sound bank must contain exactly ten WAV files.' }
+$defaultMap = [ordered]@{}; foreach ($role in $roles) { $bankId=[string]$catalog.defaultByRole.$role; if ($bankId -notin $expectedIds) { throw 'Invalid default sound assignment.' }; $defaultMap[$role]=$bankId }
+$safeCatalog = [ordered]@{version=[int]$catalog.version;roles=$roles;defaultByRole=$defaultMap;entries=$safeEntries}
+$parts = @('widget\owl-art.js','widget\vabes-owl.js','widget\owl-sounds.js','app\owl-dashboard.js','app\flow-home.js')
+$scripts = @('globalThis.VabesOwlAudioAssets = ' + ($audioMap | ConvertTo-Json -Depth 5 -Compress) + ';','globalThis.VabesSoundCatalog = ' + ($safeCatalog | ConvertTo-Json -Depth 8 -Compress) + ';','for (const [role,id] of Object.entries(globalThis.VabesSoundCatalog.defaultByRole)) globalThis.VabesOwlAudioAssets[role] = globalThis.VabesOwlAudioAssets[id];')
 foreach ($part in $parts) { $scripts += [IO.File]::ReadAllText((Join-Path $projectRoot $part)) }
+if ($ValidateOnly) { Write-Output 'Validated ten embedded bank WAVs, five roles, catalog, aliases, and script sources. HTML was not changed.'; return }
 $content = "<!-- VABES_OWL_ASSETS_START -->`n<script>`n" + ($scripts -join "`n") + "`n</script>`n<!-- VABES_OWL_ASSETS_END -->"
 $html = [IO.File]::ReadAllText($htmlPath)
 $pattern = '(?s)<!-- VABES_OWL_ASSETS_START -->.*?<!-- VABES_OWL_ASSETS_END -->'
 if ($html -match $pattern) { $html = [regex]::Replace($html,$pattern,[Text.RegularExpressions.MatchEvaluator]{ param($match) $content }) }
 else { $position = $html.IndexOf('<script>'); if ($position -lt 0) { throw 'Dashboard script marker missing.' }; $html = $html.Insert($position,$content+"`n") }
 [IO.File]::WriteAllText($htmlPath,$html,[Text.UTF8Encoding]::new($false))
-Write-Output 'Embedded the current Vabes vector, audio, and dashboard bridge assets.'
+Write-Output 'Embedded the Vabes owl, ten sound bank WAVs, catalog, and dashboard bridge assets.'

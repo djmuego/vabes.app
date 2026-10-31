@@ -1,0 +1,389 @@
+{
+  "version": 6,
+  "privateOriginalDirectory": "originals/v6/",
+  "format": "PCM16 mono 22050 Hz",
+  "method": "Natural source contours, no pitch shift or cloned owl synthesis; gentle filtering/noise attenuation/compression; original system tones composed locally.",
+  "auditionLimitation": "The model input does not support audio; no loudspeaker playback was performed. Signal analysis and all metering are verified; final perceptual audition is pending.",
+  "recipes": {
+    "owl-event": {
+      "source": "audio_2026-10-31_23-33-12.ogg",
+      "sourceSha256": "d665f77629b0661869ffb5c107f9c23651c541073df7ebe6b6de19a5854d5d10",
+      "startSeconds": 0.805,
+      "endSeconds": 1.435,
+      "highpassHz": 320,
+      "lowpassHz": 3250,
+      "extraHighHarmonicSofteningHz": 2800,
+      "pitchShiftSemitones": 0,
+      "compressionRatio": 2.1,
+      "fadeSeconds": [
+        0.035,
+        0.06
+      ],
+      "paddingSeconds": [
+        0.025,
+        0.045
+      ],
+      "selectionReasonRu": "Короткий высокий щебет: нейтральное событие, без длинного хвоста."
+    },
+    "owl-attention": {
+      "source": "audio_2026-11-01_02-16-10.ogg",
+      "sourceSha256": "ec99cd36dad4d8bdfe8d44ab8b4c1323e7e00c88d06f942bb47c81db38562870",
+      "startSeconds": 1.56,
+      "endSeconds": 2.52,
+      "highpassHz": 140,
+      "lowpassHz": 2500,
+      "extraHighHarmonicSofteningHz": null,
+      "pitchShiftSemitones": 0,
+      "compressionRatio": 2.1,
+      "fadeSeconds": [
+        0.04,
+        0.085
+      ],
+      "paddingSeconds": [
+        0.025,
+        0.045
+      ],
+      "selectionReasonRu": "Один протяжный низкий зов с естественным колебанием: приглашение владельцу."
+    },
+    "owl-alert": {
+      "source": "audio_2026-11-01_02-16-07.ogg",
+      "sourceSha256": "4b61b47eba64af2cef2d8323c0f91eeffd47408651fe558c588f766892241a0e",
+      "startSeconds": 1.94,
+      "endSeconds": 2.66,
+      "highpassHz": 150,
+      "lowpassHz": 2600,
+      "extraHighHarmonicSofteningHz": null,
+      "pitchShiftSemitones": 0,
+      "compressionRatio": 2.1,
+      "fadeSeconds": [
+        0.025,
+        0.08
+      ],
+      "paddingSeconds": [
+        0.025,
+        0.055
+      ],
+      "selectionReasonRu": "Более собранная пульсирующая фраза, отдельная от приглашения; короткий проблемный сигнал вместо прежних шести секунд."
+    },
+    "owl-success": {
+      "source": "audio_2026-11-01_02-16-00.ogg",
+      "sourceSha256": "192d43473dd472a2ab69a10abd90a8727dc6db283f10f8f481fb6082270a7724",
+      "startSeconds": 6.69,
+      "endSeconds": 7.61,
+      "highpassHz": 240,
+      "lowpassHz": 3100,
+      "extraHighHarmonicSofteningHz": null,
+      "pitchShiftSemitones": 0,
+      "compressionRatio": 2.1,
+      "fadeSeconds": [
+        0.04,
+        0.1
+      ],
+      "paddingSeconds": [
+        0.025,
+        0.055
+      ],
+      "selectionReasonRu": "Светлая трель около 760 Гц: подтверждённый результат, без победной фанфары."
+    },
+    "owl-flight": {
+      "source": "audio_2026-11-01_02-15-46.ogg",
+      "sourceSha256": "7d3799898bb916e3e0832379053f75b89a122e189745ff12e1d9d11fd317c3ce",
+      "startSeconds": 14.16,
+      "endSeconds": 16.26,
+      "highpassHz": 130,
+      "lowpassHz": 1700,
+      "extraHighHarmonicSofteningHz": null,
+      "pitchShiftSemitones": 0,
+      "compressionRatio": 2.1,
+      "fadeSeconds": [
+        0.1,
+        0.14
+      ],
+      "paddingSeconds": [
+        0.2,
+        0.3
+      ],
+      "selectionReasonRu": "Низкая последовательность коротких естественных фраз с промежутками; петля тише событий и с бесшумным стыком."
+    },
+    "system-event": {
+      "composition": "Original sine-bell score with restrained harmonics, exponential decays and raised-cosine fades.",
+      "notes": [
+        {
+          "startSeconds": 0.025,
+          "frequencyHz": 659.255,
+          "durationSeconds": 0.43
+        }
+      ]
+    },
+    "system-attention": {
+      "composition": "Original sine-bell score with restrained harmonics, exponential decays and raised-cosine fades.",
+      "notes": [
+        {
+          "startSeconds": 0.025,
+          "frequencyHz": 523.251,
+          "durationSeconds": 0.38
+        },
+        {
+          "startSeconds": 0.36500000000000005,
+          "frequencyHz": 783.991,
+          "durationSeconds": 0.49
+        }
+      ]
+    },
+    "system-alert": {
+      "composition": "Original sine-bell score with restrained harmonics, exponential decays and raised-cosine fades.",
+      "notes": [
+        {
+          "startSeconds": 0.025,
+          "frequencyHz": 440,
+          "durationSeconds": 0.31
+        },
+        {
+          "startSeconds": 0.30500000000000005,
+          "frequencyHz": 587.33,
+          "durationSeconds": 0.32
+        },
+        {
+          "startSeconds": 0.595,
+          "frequencyHz": 440,
+          "durationSeconds": 0.35
+        }
+      ]
+    },
+    "system-success": {
+      "composition": "Original sine-bell score with restrained harmonics, exponential decays and raised-cosine fades.",
+      "notes": [
+        {
+          "startSeconds": 0.025,
+          "frequencyHz": 523.251,
+          "durationSeconds": 0.43
+        },
+        {
+          "startSeconds": 0.205,
+          "frequencyHz": 659.255,
+          "durationSeconds": 0.43
+        },
+        {
+          "startSeconds": 0.385,
+          "frequencyHz": 783.991,
+          "durationSeconds": 0.57
+        }
+      ]
+    },
+    "system-flight": {
+      "composition": "Original two airy rounded pulses with deterministic filtered noise and silent breathing gaps; no sampled system sound."
+    }
+  },
+  "metering": {
+    "owl-event": {
+      "id": "owl-event",
+      "loop": false,
+      "durationSeconds": 0.7,
+      "frames": 15435,
+      "sampleRate": 22050,
+      "channels": 1,
+      "bitsPerSample": 16,
+      "peak": 0.580017,
+      "peakDbFS": -4.73,
+      "rms": 0.153646,
+      "rmsDbFS": -16.27,
+      "activeRms": 0.176655,
+      "peak25msRms": 0.262298,
+      "dcOffset": -1.37e-05,
+      "boundaryStart": 0.0,
+      "boundaryEnd": 0.0,
+      "clippedSamples": 0,
+      "highFrequencyEnergyAbove4kFraction": 3.3e-05,
+      "sha256": "e4209d49abf8f83cf2227b11d2caeef3e035b88e6732211bd53cb4f53b095383"
+    },
+    "owl-attention": {
+      "id": "owl-attention",
+      "loop": false,
+      "durationSeconds": 1.029977,
+      "frames": 22711,
+      "sampleRate": 22050,
+      "channels": 1,
+      "bitsPerSample": 16,
+      "peak": 0.639984,
+      "peakDbFS": -3.88,
+      "rms": 0.198467,
+      "rmsDbFS": -14.05,
+      "activeRms": 0.219694,
+      "peak25msRms": 0.337289,
+      "dcOffset": -1.34e-05,
+      "boundaryStart": 0.0,
+      "boundaryEnd": 0.0,
+      "clippedSamples": 0,
+      "highFrequencyEnergyAbove4kFraction": 0.0,
+      "sha256": "7c477d3180dbcc4f61a83912a55bebb1e17a28f6178c93b6a7b37e619626b2a9"
+    },
+    "owl-alert": {
+      "id": "owl-alert",
+      "loop": false,
+      "durationSeconds": 0.8,
+      "frames": 17640,
+      "sampleRate": 22050,
+      "channels": 1,
+      "bitsPerSample": 16,
+      "peak": 0.670013,
+      "peakDbFS": -3.48,
+      "rms": 0.216724,
+      "rmsDbFS": -13.28,
+      "activeRms": 0.253404,
+      "peak25msRms": 0.356251,
+      "dcOffset": -1.368e-05,
+      "boundaryStart": 0.0,
+      "boundaryEnd": 0.0,
+      "clippedSamples": 0,
+      "highFrequencyEnergyAbove4kFraction": 0.0,
+      "sha256": "9754b36a5593265e1b5f08f2e585bd2c22044506d7009b80849a6bce90f7df7f"
+    },
+    "owl-success": {
+      "id": "owl-success",
+      "loop": false,
+      "durationSeconds": 1.0,
+      "frames": 22050,
+      "sampleRate": 22050,
+      "channels": 1,
+      "bitsPerSample": 16,
+      "peak": 0.609985,
+      "peakDbFS": -4.29,
+      "rms": 0.221826,
+      "rmsDbFS": -13.08,
+      "activeRms": 0.245925,
+      "peak25msRms": 0.347464,
+      "dcOffset": -1.405e-05,
+      "boundaryStart": 0.0,
+      "boundaryEnd": 0.0,
+      "clippedSamples": 0,
+      "highFrequencyEnergyAbove4kFraction": 0.0,
+      "sha256": "5479c6414599026846c990979e8d22cc3160ca9ff9d780dbc132c755be94d050"
+    },
+    "owl-flight": {
+      "id": "owl-flight",
+      "loop": true,
+      "durationSeconds": 2.6,
+      "frames": 57330,
+      "sampleRate": 22050,
+      "channels": 1,
+      "bitsPerSample": 16,
+      "peak": 0.299988,
+      "peakDbFS": -10.46,
+      "rms": 0.076983,
+      "rmsDbFS": -22.27,
+      "activeRms": 0.11563,
+      "peak25msRms": 0.178038,
+      "dcOffset": -1.278e-05,
+      "boundaryStart": 0.0,
+      "boundaryEnd": 0.0,
+      "clippedSamples": 0,
+      "highFrequencyEnergyAbove4kFraction": 0.0,
+      "sha256": "a1549cb7af0919f0043e0d27f648c576ad64aff42338502b12a0b649b66e29dd"
+    },
+    "system-event": {
+      "id": "system-event",
+      "loop": false,
+      "durationSeconds": 0.52,
+      "frames": 11466,
+      "sampleRate": 22050,
+      "channels": 1,
+      "bitsPerSample": 16,
+      "peak": 0.590027,
+      "peakDbFS": -4.58,
+      "rms": 0.230797,
+      "rmsDbFS": -12.74,
+      "activeRms": 0.266577,
+      "peak25msRms": 0.40816,
+      "dcOffset": -1.172e-05,
+      "boundaryStart": 0.0,
+      "boundaryEnd": 0.0,
+      "clippedSamples": 0,
+      "highFrequencyEnergyAbove4kFraction": 0.0,
+      "sha256": "a056841d824ffd3a9b1a3e3447c7a5afc29c0845f0f4884c4dad52a4f40d2b3b"
+    },
+    "system-attention": {
+      "id": "system-attention",
+      "loop": false,
+      "durationSeconds": 0.929977,
+      "frames": 20506,
+      "sampleRate": 22050,
+      "channels": 1,
+      "bitsPerSample": 16,
+      "peak": 0.630005,
+      "peakDbFS": -4.01,
+      "rms": 0.249553,
+      "rmsDbFS": -12.06,
+      "activeRms": 0.274732,
+      "peak25msRms": 0.435169,
+      "dcOffset": -1.469e-05,
+      "boundaryStart": 0.0,
+      "boundaryEnd": 0.0,
+      "clippedSamples": 0,
+      "highFrequencyEnergyAbove4kFraction": 0.0,
+      "sha256": "4d7ef2b2228c864e1c81f6994c8af6faf5ee8ba481a4ea23fffe1f96aba836b5"
+    },
+    "system-alert": {
+      "id": "system-alert",
+      "loop": false,
+      "durationSeconds": 1.02,
+      "frames": 22491,
+      "sampleRate": 22050,
+      "channels": 1,
+      "bitsPerSample": 16,
+      "peak": 0.660004,
+      "peakDbFS": -3.61,
+      "rms": 0.262443,
+      "rmsDbFS": -11.62,
+      "activeRms": 0.286169,
+      "peak25msRms": 0.455117,
+      "dcOffset": -1.74e-05,
+      "boundaryStart": 0.0,
+      "boundaryEnd": 0.0,
+      "clippedSamples": 0,
+      "highFrequencyEnergyAbove4kFraction": 0.0,
+      "sha256": "d9a682271cffe2870c8a6759c8e280ee41fc874e4cbeb28f173011869557c9ba"
+    },
+    "system-success": {
+      "id": "system-success",
+      "loop": false,
+      "durationSeconds": 1.089977,
+      "frames": 24034,
+      "sampleRate": 22050,
+      "channels": 1,
+      "bitsPerSample": 16,
+      "peak": 0.610016,
+      "peakDbFS": -4.29,
+      "rms": 0.204844,
+      "rmsDbFS": -13.77,
+      "activeRms": 0.23293,
+      "peak25msRms": 0.325985,
+      "dcOffset": -1.364e-05,
+      "boundaryStart": 0.0,
+      "boundaryEnd": 0.0,
+      "clippedSamples": 0,
+      "highFrequencyEnergyAbove4kFraction": 0.0,
+      "sha256": "0ee7b8e60a9838a9451e93f15a48a009436c2e0ab778789406acaf65a87c4a0f"
+    },
+    "system-flight": {
+      "id": "system-flight",
+      "loop": true,
+      "durationSeconds": 2.6,
+      "frames": 57330,
+      "sampleRate": 22050,
+      "channels": 1,
+      "bitsPerSample": 16,
+      "peak": 0.290009,
+      "peakDbFS": -10.75,
+      "rms": 0.068325,
+      "rmsDbFS": -23.31,
+      "activeRms": 0.114777,
+      "peak25msRms": 0.157374,
+      "dcOffset": -8.02e-06,
+      "boundaryStart": 0.0,
+      "boundaryEnd": 0.0,
+      "clippedSamples": 0,
+      "highFrequencyEnergyAbove4kFraction": 0.000139,
+      "sha256": "5d28c6ba2eafe9b704e7f6e734f01f47d6144e353f1900239f815e7338b0f969"
+    }
+  }
+}

@@ -6,6 +6,7 @@ $source = Join-Path $PSScriptRoot 'VabesWidget.cs'
 $references = @('WPF\PresentationFramework.dll','WPF\PresentationCore.dll','WPF\WindowsBase.dll','System.Xaml.dll','System.Windows.Forms.dll','System.Drawing.dll','System.Web.Extensions.dll','System.Net.Http.dll','System.Xml.dll','System.Xml.Linq.dll')
 $compilerArgs = @('/nologo','/target:winexe',"/out:$targetExe") + ($references | ForEach-Object { '/r:' + (Join-Path $framework $_) }) + @($source,(Join-Path $PSScriptRoot 'OwlAvatar.cs'),(Join-Path $PSScriptRoot 'OwlBridge.cs'),(Join-Path $PSScriptRoot 'DashboardWindow.cs'),(Join-Path $PSScriptRoot 'FlightAssist.cs'))
 $compilerArgs += (Join-Path $PSScriptRoot 'CustomOwlSounds.cs')
+$compilerArgs += (Join-Path $PSScriptRoot 'OwlFlightMotion.cs')
 $iconPath = Join-Path $PSScriptRoot 'VabesWidget.ico'
 if (Test-Path -LiteralPath $iconPath) { $compilerArgs += '/win32icon:' + $iconPath }
 & $compiler @compilerArgs

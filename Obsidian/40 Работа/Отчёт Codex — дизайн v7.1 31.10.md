@@ -1,13 +1,13 @@
 ---
 title: "Отчёт Codex — дизайн v7.1 31.10"
 date: 2026-10-31
-tags: [vibis, отчёт, дизайн]
+tags: [vabes, отчёт, дизайн]
 status: выполнено
 ---
 
 # Дизайн табло v7.1 — отчёт
 
-Дизайн реализован в `D:\project\vibes.app\app\index.html`. Основание: [[Задание vibis.app — дизайн v7.1 31.10]] и просьба владельца перенести цель под описание каждого проекта. Проверено в отдельном встроенном браузере Chromium на `http://127.0.0.1:7099`. Сервер продолжает сообщать исходную версию 7.0.2: v7.1 — версия интерфейса, сервер не менялся.
+Дизайн реализован в `D:\project\vibes.app\app\index.html`. Основание: [[Задание vabes.app — дизайн v7.1 31.10]] и просьба владельца перенести цель под описание каждого проекта. Проверено в отдельном встроенном браузере Chromium на `http://127.0.0.1:7099`. Сервер продолжает сообщать исходную версию 7.0.2: v7.1 — версия интерфейса, сервер не менялся.
 
 ## Что изменено
 
@@ -48,14 +48,14 @@ status: выполнено
 
 | Раздел | 1920×1080 | 1600×900 | 1366×768 | 1100×800 | 900×700 |
 |---|---|---|---|---|---|
-| Решения | [PASS](../../.tmp/shots/decisions-1920x1080.png) | [PASS](../../.tmp/shots/decisions-1600x900.png) | [PASS](../../.tmp/shots/decisions-1366x768.png) | [PASS](../../.tmp/shots/decisions-1100x800.png) | [PASS](../../.tmp/shots/decisions-900x700.png) |
-| Тревоги | [PASS](../../.tmp/shots/alerts-1920x1080.png) | [PASS](../../.tmp/shots/alerts-1600x900.png) | [PASS](../../.tmp/shots/alerts-1366x768.png) | [PASS](../../.tmp/shots/alerts-1100x800.png) | [PASS](../../.tmp/shots/alerts-900x700.png) |
-| Обзор | [PASS](../../.tmp/shots/overview-1920x1080.png) | [PASS](../../.tmp/shots/overview-1600x900.png) | [PASS](../../.tmp/shots/overview-1366x768.png) | [PASS](../../.tmp/shots/overview-1100x800.png) | [PASS](../../.tmp/shots/overview-900x700.png) |
-| Циклы | [PASS](../../.tmp/shots/lanes-1920x1080.png) | [PASS](../../.tmp/shots/lanes-1600x900.png) | [PASS](../../.tmp/shots/lanes-1366x768.png) | [PASS](../../.tmp/shots/lanes-1100x800.png) | [PASS](../../.tmp/shots/lanes-900x700.png) |
-| Архив работ | [PASS](../../.tmp/shots/archive-1920x1080.png) | [PASS](../../.tmp/shots/archive-1600x900.png) | [PASS](../../.tmp/shots/archive-1366x768.png) | [PASS](../../.tmp/shots/archive-1100x800.png) | [PASS](../../.tmp/shots/archive-900x700.png) |
-| Токены | [PASS](../../.tmp/shots/tokens-1920x1080.png) | [PASS](../../.tmp/shots/tokens-1600x900.png) | [PASS](../../.tmp/shots/tokens-1366x768.png) | [PASS](../../.tmp/shots/tokens-1100x800.png) | [PASS](../../.tmp/shots/tokens-900x700.png) |
-| Логи | [PASS](../../.tmp/shots/logs-1920x1080.png) | [PASS](../../.tmp/shots/logs-1600x900.png) | [PASS](../../.tmp/shots/logs-1366x768.png) | [PASS](../../.tmp/shots/logs-1100x800.png) | [PASS](../../.tmp/shots/logs-900x700.png) |
-| Пульт | [PASS](../../.tmp/shots/pult-1920x1080.png) | [PASS](../../.tmp/shots/pult-1600x900.png) | [PASS](../../.tmp/shots/pult-1366x768.png) | [PASS](../../.tmp/shots/pult-1100x800.png) | [PASS](../../.tmp/shots/pult-900x700.png) |
+| Решения | [PASS](../../.tmp/shots/decisions-1920 x1080.png) | [PASS](../../.tmp/shots/decisions-1600 x900.png) | [PASS](../../.tmp/shots/decisions-1366 x768.png) | [PASS](../../.tmp/shots/decisions-1100 x800.png) | [PASS](../../.tmp/shots/decisions-900 x700.png) |
+| Тревоги | [PASS](../../.tmp/shots/alerts-1920 x1080.png) | [PASS](../../.tmp/shots/alerts-1600 x900.png) | [PASS](../../.tmp/shots/alerts-1366 x768.png) | [PASS](../../.tmp/shots/alerts-1100 x800.png) | [PASS](../../.tmp/shots/alerts-900 x700.png) |
+| Обзор | [PASS](../../.tmp/shots/overview-1920 x1080.png) | [PASS](../../.tmp/shots/overview-1600 x900.png) | [PASS](../../.tmp/shots/overview-1366 x768.png) | [PASS](../../.tmp/shots/overview-1100 x800.png) | [PASS](../../.tmp/shots/overview-900 x700.png) |
+| Циклы | [PASS](../../.tmp/shots/lanes-1920 x1080.png) | [PASS](../../.tmp/shots/lanes-1600 x900.png) | [PASS](../../.tmp/shots/lanes-1366 x768.png) | [PASS](../../.tmp/shots/lanes-1100 x800.png) | [PASS](../../.tmp/shots/lanes-900 x700.png) |
+| Архив работ | [PASS](../../.tmp/shots/archive-1920 x1080.png) | [PASS](../../.tmp/shots/archive-1600 x900.png) | [PASS](../../.tmp/shots/archive-1366 x768.png) | [PASS](../../.tmp/shots/archive-1100 x800.png) | [PASS](../../.tmp/shots/archive-900 x700.png) |
+| Токены | [PASS](../../.tmp/shots/tokens-1920 x1080.png) | [PASS](../../.tmp/shots/tokens-1600 x900.png) | [PASS](../../.tmp/shots/tokens-1366 x768.png) | [PASS](../../.tmp/shots/tokens-1100 x800.png) | [PASS](../../.tmp/shots/tokens-900 x700.png) |
+| Логи | [PASS](../../.tmp/shots/logs-1920 x1080.png) | [PASS](../../.tmp/shots/logs-1600 x900.png) | [PASS](../../.tmp/shots/logs-1366 x768.png) | [PASS](../../.tmp/shots/logs-1100 x800.png) | [PASS](../../.tmp/shots/logs-900 x700.png) |
+| Пульт | [PASS](../../.tmp/shots/pult-1920 x1080.png) | [PASS](../../.tmp/shots/pult-1600 x900.png) | [PASS](../../.tmp/shots/pult-1366 x768.png) | [PASS](../../.tmp/shots/pult-1100 x800.png) | [PASS](../../.tmp/shots/pult-900 x700.png) |
 
 
 Дополнительно: `overview-full-1600.png` (все проекты), `project-goal-1600x900.png` (положение цели), `pult-full-1600.png` (все группы), `lanes-resized-1920x1080.png`, `mobile-menu-720x900.png`, `overview-390x844.png`. Контактные листы `contact-*.jpg` используются для визуальной сверки.
@@ -70,7 +70,7 @@ status: выполнено
 
 - Рабочая страница: `app/index.html`.
 - Резервная копия до правок: `app/index.html.bak-v7.0`.
-- До: **115,962 байт**. После: **144,145 байт**. Разница: **+28,183 байт**.
+- До: **115, 962 байт**. После: **144, 145 байт**. Разница: **+28, 183 байт**.
 - Новых зависимостей, сборщика и внешних ресурсов не добавлено. Сервер, конфигурация, запуск и внешние проекты не редактировались.
 
 ## Что осталось

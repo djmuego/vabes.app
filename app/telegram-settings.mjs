@@ -13,28 +13,28 @@ const MESSAGES = {
     'invalid-settings': 'Проверь формат настроек.', 'invalid-token': 'Проверь формат токена BotFather.',
     'invalid-chat': 'Укажи @имя_канала или числовой ID канала.', 'invalid-time': 'Время должно быть в формате ЧЧ:ММ, от 00:00 до 23:59.',
     'invalid-timezone': 'Укажи действительный часовой пояс IANA.', 'invalid-projects': 'Выбери хотя бы один существующий проект.',
-    'invalid-language': 'Поддерживаются русский и английский языки отчёта.', 'verification-required': 'Сначала сохрани настройки и проверь подключение.',
+    'invalid-language': 'Поддерживаются русский и английский языки отчёта.', 'invalid-report-range': 'Укажи обе даты ГГГГ-ММ-ДД по порядку. Максимальный период - 366 дней включительно.', 'verification-required': 'Сначала сохрани настройки и проверь подключение.',
     'not-configured': 'Сохрани токен бота и канал.', 'auth-failed': 'Telegram отклонил токен. Проверь его в BotFather.',
     'chat-not-found': 'Канал не найден или бот не имеет к нему доступа.', 'not-channel': 'Для ежедневного отчёта нужен Telegram-канал.',
     'bot-not-admin': 'Добавь бота администратором канала.', 'posting-forbidden': 'Разреши боту публиковать сообщения в канале.',
     'telegram-rate-limit': 'Telegram временно ограничил запросы. Повтор будет отложен.', 'telegram-unavailable': 'Telegram временно недоступен.',
     'network-error': 'Не удалось соединиться с Telegram.', timeout: 'Telegram не ответил вовремя.',
     'settings-read-error': 'Не удалось прочитать локальные настройки Telegram.', 'settings-write-error': 'Не удалось сохранить локальные настройки Telegram.',
-    'report-error': 'Не удалось сформировать отчёт.',
+    'report-error': 'Не удалось сформировать PDF-отчёт.', 'report-too-large': 'PDF слишком большой для отправки. Сократи период или выбери меньше проектов.',
   },
   en: {
     saved: 'Telegram settings saved.', verified: 'The bot and channel posting permission are verified. No message was sent.',
     'invalid-settings': 'Check the settings format.', 'invalid-token': 'Check the BotFather token format.',
     'invalid-chat': 'Enter a channel @username or numeric channel ID.', 'invalid-time': 'Use HH:MM from 00:00 to 23:59.',
     'invalid-timezone': 'Enter a valid IANA time zone.', 'invalid-projects': 'Select at least one existing project.',
-    'invalid-language': 'Reports support Russian and English.', 'verification-required': 'Save the settings and verify the connection first.',
+    'invalid-language': 'Reports support Russian and English.', 'invalid-report-range': 'Enter both dates as YYYY-MM-DD in order. The maximum inclusive period is 366 days.', 'verification-required': 'Save the settings and verify the connection first.',
     'not-configured': 'Save your bot token and channel.', 'auth-failed': 'Telegram rejected the token. Check it with BotFather.',
     'chat-not-found': 'The channel was not found or the bot cannot access it.', 'not-channel': 'Daily reports require a Telegram channel.',
     'bot-not-admin': 'Add the bot as a channel administrator.', 'posting-forbidden': 'Allow the bot to post in the channel.',
     'telegram-rate-limit': 'Telegram temporarily limited requests. A retry will be delayed.', 'telegram-unavailable': 'Telegram is temporarily unavailable.',
     'network-error': 'Could not connect to Telegram.', timeout: 'Telegram did not respond in time.',
     'settings-read-error': 'Could not read local Telegram settings.', 'settings-write-error': 'Could not save local Telegram settings.',
-    'report-error': 'Could not build the report.',
+    'report-error': 'Could not build the PDF report.', 'report-too-large': 'The PDF is too large to send. Choose a shorter period or fewer projects.',
   },
 };
 
@@ -84,7 +84,7 @@ export function buildDailyTelegramReport({ day, timeZone, projects, events, lang
   return secretSafe(lines.join('\n'));
 }
 
-export function createTelegramSettings({ file, stateFile, getProjects, getEvents, fetchImpl = globalThis.fetch, now = () => Date.now(), log = () => {} }) {
+export function createTelegramSettings({ file, stateFile, getProjects, getEvents, getPdfReport, fetchImpl = globalThis.fetch, now = () => Date.now(), log = () => {} }) {
   let dailyBusy = false;
   const successfulInProcess = new Set();
   const read = (filename) => {
@@ -119,13 +119,13 @@ export function createTelegramSettings({ file, stateFile, getProjects, getEvents
         configured: TOKEN_PATTERN.test(c.token) && CHAT_PATTERN.test(c.chatId), tokenConfigured: !!c.token,
         chatId: CHAT_PATTERN.test(c.chatId) ? c.chatId : '', chat: CHAT_PATTERN.test(c.chatId) ? c.chatId.replace(/^(-?\d{4})\d+(\d{2})$/, '$1…$2') : null,
         daily: /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(c.daily) ? c.daily : DEFAULTS.daily, timeZone, enabled: c.enabled, projectMode: c.projectMode === 'selected' ? 'selected' : 'all', projects: c.projects.filter(k => projectList().some(p => p.key === k)),
-        availableProjects: projectList(), language: c.language,
+        availableProjects: projectList(), language: c.language, reportFormat: 'pdf',
         verification: { ok, checkedAt: iso(v.checkedAt), errorCode: ok ? null : verificationError, message: ok ? message('verified', c.language) : verificationError ? message(verificationError, c.language) : message('verification-required', c.language), botUsername: ok ? secretSafe(v.botUsername).slice(0, 64) : null, chatTitle: ok ? secretSafe(v.chatTitle).slice(0, 120) : null },
         lastSent: iso(st.lastSent), lastError: errorCode ? message(errorCode, c.language) : null, lastErrorCode: errorCode,
         nextAttemptAt: iso(st.schedule?.nextAttemptAt), lastReportDay: /^\d{4}-\d{2}-\d{2}$/.test(st.lastReportDay || '') ? st.lastReportDay : null,
       };
     } catch (e) {
-      return { ...DEFAULTS, configured: false, tokenConfigured: false, chat: null, availableProjects: projectList(), verification: { ok: false, checkedAt: null, errorCode: 'settings-read-error', message: message('settings-read-error', 'ru'), botUsername: null, chatTitle: null }, lastSent: null, lastError: message('settings-read-error', 'ru'), lastErrorCode: 'settings-read-error', nextAttemptAt: null, lastReportDay: null };
+      return { ...DEFAULTS, configured: false, tokenConfigured: false, chat: null, availableProjects: projectList(), reportFormat: 'pdf', verification: { ok: false, checkedAt: null, errorCode: 'settings-read-error', message: message('settings-read-error', 'ru'), botUsername: null, chatTitle: null }, lastSent: null, lastError: message('settings-read-error', 'ru'), lastErrorCode: 'settings-read-error', nextAttemptAt: null, lastReportDay: null };
     }
   };
   const result = (key = 'saved') => { const telegram = publicStatus(); return { ok: true, telegram, message: message(key, telegram.language) }; };
@@ -164,13 +164,14 @@ export function createTelegramSettings({ file, stateFile, getProjects, getEvents
       return result();
     } catch (e) { return failure(e); }
   };
-  const request = async (c, method, payload = {}) => {
+  const request = async (c, method, payload = {}, multipart = false) => {
     let response;
     try {
-      response = await fetchImpl(`https://api.telegram.org/bot${c.token}/${method}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(payload), signal: AbortSignal.timeout(15_000) });
+      response = await fetchImpl(`https://api.telegram.org/bot${c.token}/${method}`, { method: 'POST', ...(multipart ? {} : { headers: { 'content-type': 'application/json' } }), body: multipart ? payload : JSON.stringify(payload), signal: AbortSignal.timeout(multipart ? 60_000 : 15_000) });
     } catch (e) { throw new TelegramSettingsError(['AbortError', 'TimeoutError'].includes(e?.name) ? 'timeout' : 'network-error', c.language); }
     let body;
     try { body = await response.json(); } catch { throw new TelegramSettingsError('telegram-unavailable', c.language); }
+    if (!body || typeof body !== 'object') throw new TelegramSettingsError('telegram-unavailable', c.language);
     if (!response.ok || body.ok !== true) {
       const code = Number(body.error_code || response.status);
       const error = code === 401 ? 'auth-failed' : code === 429 ? 'telegram-rate-limit' : code === 403 ? 'posting-forbidden' : code === 400 && /chat not found/i.test(String(body.description || '')) ? 'chat-not-found' : 'telegram-unavailable';
@@ -220,6 +221,42 @@ export function createTelegramSettings({ file, stateFile, getProjects, getEvents
       return true;
     } catch (e) { recordError(e); throw e; }
   };
+  const makePdf = async options => {
+    try {
+      if (typeof getPdfReport !== 'function') throw new Error('PDF renderer is unavailable');
+      const pdf = await getPdfReport(options);
+      if (!pdf || !(pdf.buffer instanceof Uint8Array) || Buffer.from(pdf.buffer).subarray(0, 5).toString('ascii') !== '%PDF-') throw new Error('Invalid PDF');
+      if (pdf.buffer.length > 49 * 1024 * 1024) throw new TelegramSettingsError('report-too-large', options.language);
+      return pdf;
+    } catch (e) { if (e instanceof TelegramSettingsError) throw e; throw new TelegramSettingsError(['invalid-report-range', 'invalid-timezone'].includes(e?.code) ? e.code : 'report-error', options.language); }
+  };
+  const sendDocument = async (pdf, { capturedConfig = null, recordDelivery = true } = {}) => {
+    const c = capturedConfig || config();
+    if (!TOKEN_PATTERN.test(c.token) || !CHAT_PATTERN.test(c.chatId)) throw new TelegramSettingsError('not-configured', c.language);
+    try {
+      if (!pdf || !(pdf.buffer instanceof Uint8Array) || Buffer.from(pdf.buffer).subarray(0, 5).toString('ascii') !== '%PDF-') throw new TelegramSettingsError('report-error', c.language);
+      if (pdf.buffer.length > 49 * 1024 * 1024) throw new TelegramSettingsError('report-too-large', c.language);
+      let filename = String(pdf.filename || 'vabes-report.pdf').replace(/[^a-zA-Z0-9._-]/g, '-').replace(/\.{2,}/g, '_').replace(/^\.+/, '').slice(0, 110);
+      if (!filename.toLowerCase().endsWith('.pdf')) filename += '.pdf';
+      const form = new FormData();
+      form.set('chat_id', c.chatId); form.set('document', new Blob([pdf.buffer], { type: 'application/pdf' }), filename);
+      form.set('caption', secretSafe(pdf.caption || 'Vabes PDF').slice(0, 900));
+      await request(c, 'sendDocument', form, true);
+      if (recordDelivery) { const st = read(stateFile); st.lastSent = new Date(now()).toISOString(); st.lastError = null; st.lastErrorCode = null; write(stateFile, st); }
+      return true;
+    } catch (e) { recordError(e); throw e; }
+  };
+  const sendReport = async (options = {}) => {
+    const c = config();
+    if (!TOKEN_PATTERN.test(c.token) || !CHAT_PATTERN.test(c.chatId)) throw new TelegramSettingsError('not-configured', c.language);
+    try {
+      const days = Math.max(1, Math.min(90, Math.round(Number(options.days) || 1)));
+      const events = await getEvents({ days, project: options.project, day: options.day, from: options.from, to: options.to, timeZone: options.timeZone || c.timeZone });
+      const pdf = await makePdf({ events, projects: projectList(), days, project: options.project || 'all', day: options.day || null, from: options.from, to: options.to, timeZone: options.timeZone || c.timeZone, language: options.language === 'en' ? 'en' : options.language === 'ru' ? 'ru' : c.language, includeOwner: true, now: now() });
+      if (fingerprint(config()) !== fingerprint(c)) throw new TelegramSettingsError('verification-required', c.language);
+      return await sendDocument(pdf, { capturedConfig: c });
+    } catch (e) { const safe = e instanceof TelegramSettingsError ? e : new TelegramSettingsError(['invalid-report-range', 'invalid-timezone'].includes(e?.code) ? e.code : 'report-error', c.language); recordError(safe); throw safe; }
+  };
   const tick = async () => {
     if (dailyBusy) return { skipped: 'busy' };
     dailyBusy = true;
@@ -240,8 +277,8 @@ export function createTelegramSettings({ file, stateFile, getProjects, getEvents
       write(stateFile, st);
       try {
         let events;
-        try { events = await getEvents(); if (!Array.isArray(events)) throw new Error(); } catch { throw new TelegramSettingsError('report-error', c.language); }
-        const text = buildDailyTelegramReport({ day, timeZone: c.timeZone, projects, events, language: c.language });
+        try { events = await getEvents({ days: 3 }); if (!Array.isArray(events)) throw new Error(); } catch { throw new TelegramSettingsError('report-error', c.language); }
+        const pdf = await makePdf({ day, timeZone: c.timeZone, projects, events, language: c.language, includeOwner: false, now: now() });
         const current = config(), beforeDelivery = read(stateFile);
         if (!current.enabled || !verified(current, beforeDelivery) || deliveryVersion(current) !== deliveryVersion(c)) {
           if (beforeDelivery.schedule?.reportKey === reportKey) {
@@ -250,7 +287,7 @@ export function createTelegramSettings({ file, stateFile, getProjects, getEvents
           }
           return { skipped: 'settings-changed' };
         }
-        await send(text, { capturedConfig: c, recordDelivery: false });
+        await sendDocument(pdf, { capturedConfig: c, recordDelivery: false });
         successfulInProcess.add(reportKey);
         const success = read(stateFile);
         success.lastSent = new Date(now()).toISOString(); success.lastError = null; success.lastErrorCode = null;
@@ -273,5 +310,5 @@ export function createTelegramSettings({ file, stateFile, getProjects, getEvents
     } catch (e) { recordError(e); log(`telegram daily error: ${MESSAGES.ru[e.code] ? e.code : 'telegram-unavailable'}`); return { sent: false, errorCode: e.code || 'telegram-unavailable' }; }
     finally { dailyBusy = false; }
   };
-  return { publicStatus, configure, verify, tick, send };
+  return { publicStatus, configure, verify, tick, send, sendDocument, sendReport };
 }

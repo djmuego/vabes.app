@@ -1,5 +1,5 @@
-// vibes.app — табло и пульт AI-циклов (архитектор 31.10). Папка продукта: D:\project\vibes.app (app\ — код, launch\ — запуск, .tmp\ — журналы).
-// node monitor.mjs → http://127.0.0.1:7090 (только этот компьютер). JSON: /api/status, /api/lane?n=N. Управление: POST /api/control (токен страницы).
+// Vabes local cycle dashboard. Physical workspace: D:\project\vibes.app.
+// Read-only status routes; control uses the page token and an allowed local Origin.
 import http from 'node:http';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -7,7 +7,11 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import crypto from 'node:crypto';
 import { createTelegramSettings } from './telegram-settings.mjs';
-import { createAttentionSettings, attentionDecisionEligible, appendAttentionHandoff } from './attention-settings.mjs';
+import { createPdfReport, normalizeReportPeriod } from './pdf-report.mjs';
+import { createAttentionSettings, createAttentionIncidents, attentionDecisionEligible, appendAttentionHandoff } from './attention-settings.mjs';
+import { detectProviderLimit, providerLimitLabel } from './provider-limit.mjs';
+import { createProjectRegistry, pickProjectFolder, cancelProjectFolder } from './project-registry.mjs';
+import { createManagedCycleFiles, managedProviderStatus } from './managed-loop.mjs';
 import { spawn as rawSpawn, execFileSync } from 'node:child_process';
 function spawn(cmd, args, opts) { const c = rawSpawn(cmd, args, opts); c.on('error', (e) => { console.error('spawn error', cmd, e.message); slog(`spawn error ${cmd}: ${e.message}`); }); return c; }
 
@@ -19,8 +23,10 @@ const LOGS = process.env.LOGS_ROOT || 'D:\\project\\logs';
 const LT = path.join(LOGS, '_tools');
 const LINE = /^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2})\S*\s+(.*)$/;
 const IS_WIN = process.platform === 'win32';
-const VERSION = '7.1.4'; const STARTED = Date.now();
+const VERSION = '7.2.1'; const STARTED = Date.now();
 const TMP = path.join(here, '..', '.tmp'); try { fs.mkdirSync(TMP, { recursive: true }); } catch {}
+const projectRegistry = createProjectRegistry({ file: process.env.VABES_PROJECTS_FILE || path.join(process.env.LOCALAPPDATA || path.join(os.homedir(), '.local', 'share'), 'Vabes', 'projects.json'), legacyProjects: cfg.projects || {}, legacyLanes: cfg.lanes || [], createManagedCycle: createManagedCycleFiles, managedProviders: () => ['codex'], providerDetails: managedProviderStatus });
+projectRegistry.apply(cfg);
 const SRVLOG = process.env.LOOPS_MONITOR_LOG || path.join(TMP, 'loops-monitor-server.log');
 // Секреты (токены ботов, ключи API, приватные ключи) никогда не попадают в доски, OWNER-ANSWERS и журнал сервера.
 const SECRET_RX = /\b\d{8,10}:[A-Za-z0-9_-]{30,}\b|\bsk-[A-Za-z0-9_-]{20,}\b|\bgh[pousr]_[A-Za-z0-9]{30,}\b|\bAKIA[0-9A-Z]{16}\b|\bxox[baprs]-[A-Za-z0-9-]{20,}\b|-----BEGIN [A-Z ]*PRIVATE KEY-----/g;
@@ -181,6 +187,11 @@ function laneStatus(l, now, P) {
   const stopTxt = readText(path.join(l.dir, 'STOP'));
   const pid = Number((readText(path.join(l.dir, 'loop.pid')) || '').trim()) || 0;
   const { lines, iters: results, open, mtime } = P;
+  const lastIteration = results[results.length - 1];
+  const providerOutput = tail(latestIterLog(l, open?.start || lastIteration?.t), 64 * 1024);
+  const providerLimit = detectProviderLimit({ provider: l.vendor, now, latestAttemptAt: open?.start || lastIteration?.start || 0,
+    successAt: Math.max(0, ...results.filter(r => r.type !== 'NONE' && (r.exit === 0 || r.exit == null)).map(r => r.t)),
+    entries: [...lines.map(x => ({ at: x.t, text: x.s })), { at: providerOutput.mtime, text: providerOutput.lines.join('\n') }] });
   const last = lines[lines.length - 1];
   const dayStart = new Date(); dayStart.setHours(0, 0, 0, 0);
   let capFrom = dayStart.getTime(); if (conf.capSince) { const cs = new Date(conf.capSince).getTime(); if (cs > capFrom && cs <= now) capFrom = cs; }
@@ -207,8 +218,10 @@ function laneStatus(l, now, P) {
   const intended = !!stopTxt && !/HOLD/.test(stopTxt);
   if (/HOLD/.test(stopTxt || '')) stopWhy = 'HOLD — ждёт решения владельца'; else if (intended && !procAlive) stopWhy = 'выключен кнопкой';
   // power: on / stopping / off (выключен намеренно) / hold / down (упал или не запущен)
-  const power = procAlive ? (stopTxt ? 'stopping' : 'on') : (/HOLD/.test(stopTxt || '') ? 'hold' : intended ? 'off' : 'down');
+  let power = procAlive ? (stopTxt ? 'stopping' : 'on') : (/HOLD/.test(stopTxt || '') ? 'hold' : intended ? 'off' : 'down');
   if (state === 'stopped' || state === 'hold') note = stopWhy;
+  const quotaWaiting = providerLimit && !stopTxt && !pendingRestart.has(l.n);
+  if (quotaWaiting) { state = 'provider-limit'; power = 'limited'; note = providerLimitLabel(providerLimit); }
   if (procAlive && stopTxt) note += ' · остановится после итерации';
   if (pendingRestart.has(l.n)) note += ' · перезапуск после итерации';
   const strong = {}; results.slice(-6).filter((r) => r.type === 'BLOCKED' && /нужна сильная/.test(r.text)).forEach((r) => { strong[r.item] = (strong[r.item] || 0) + 1; });
@@ -218,10 +231,12 @@ function laneStatus(l, now, P) {
   if (power === 'down') alerts.push({ level: 'red', text: `остановлен: ${stopWhy}`, action: 'start' });
   if (power === 'off') alerts.push({ level: 'gray', text: 'выключен кнопкой', action: 'start' });
   if (power === 'hold') alerts.push({ level: 'gray', text: stopWhy, action: null });
+  if (quotaWaiting) alerts.push({ level: 'amber', text: note, action: null, kind: 'provider-limit' });
   const g = guardCheck(l, results, conf);
+  if (quotaWaiting) g.burst = null;
   if (streakBlocked >= 2 && !g.burst) alerts.push({ level: 'orange', text: `буксует: ${streakBlocked} блока подряд — ${results[results.length - 1].text}`, action: 'log' });
   if (strongStuck && procAlive) alerts.push({ level: 'orange', text: `снова и снова отдаёт «сильной модели» одну задачу (${strongStuck[0]}) — убери её из списка цикла или отдай архитектору; перезапуск не поможет`, action: 'log' });
-  if (streakNone >= 2 && procAlive) alerts.push({ level: 'red', text: `${streakNone} итерации подряд без отчёта — ошибка запуска`, action: 'log' });
+  if (streakNone >= 2 && procAlive && !quotaWaiting) alerts.push({ level: 'red', text: `${streakNone} итерации подряд без отчёта — ошибка запуска`, action: 'log' });
   if (g.dup > 1) alerts.push({ level: 'red', text: `цикл запущен ${g.dup} раза одновременно — лишние копии жгут лимит`, action: 'dedupe' });
   if (g.burst) alerts.push({ level: 'red', text: g.burst, action: procAlive ? 'restart' : 'log' });
   if (/AUTO-STOP/.test(stopTxt || '')) alerts.push({ level: 'orange', text: 'остановлен защитой: ' + clean(stopTxt.split(/\r?\n/)[0]).replace(/^AUTO-STOP[^:]*:\s*/, '').slice(0, 140), action: 'log' });
@@ -230,7 +245,7 @@ function laneStatus(l, now, P) {
     n: l.n, key: l.key, project: l.project, lane: l.lane, role: l.role, vendor: l.vendor, letter: l.letter, dup: g.dup, guard: g.burst || null,
     pauseSec: Number(conf.pauseSeconds || conf.pauseSec || 0) || null,
     model: conf.model || '', cap: Number(conf.dailyMaxIterations || 0), doneToday: today.length, capUsed, hopsToday, capFrom, byType, hours,
-    state, power, note, alerts, procAlive, inIteration, iterMin, timeoutMin, pendingRestart: pendingRestart.has(l.n),
+    state, power, note, alerts, providerLimit: quotaWaiting ? providerLimit : null, procAlive, inIteration, iterMin, timeoutMin, pendingRestart: pendingRestart.has(l.n),
     task: (state === 'working' || state === 'stuck') ? currentTask(l, inIteration ? open.start : 0) : null,
     waiting: (state === 'idle' || state === 'pause' || state === 'cap') ? ((WAIT[l.key] || {})[l.letter] || '') : '',
     lastResult: recent[0] || null, logAgeMin: mtime ? Math.round((now - mtime) / 60000) : null, recent,
@@ -248,7 +263,7 @@ const guardEvents = []; const guardSeen = new Map();
 function laneProcs(l) {
   const loops = (PROCS && PROCS.loops) || []; const d = l.dir.toLowerCase();
   // 7.1.4: список процессов кэшируется 30 с — после kill проверяем, что PID ещё жив, иначе «перезапуск» отказывался запускать цикл («процесс найден»)
-  return loops.filter((p) => (String(p.cmd || '').toLowerCase().includes(d + '\\cursor-loop.ps1') || String(p.cmd || '').toLowerCase().includes(d + '/cursor-loop.ps1')) && (!p.pid || alive(Number(p.pid))));
+  return loops.filter((p) => (l.managed ? String(p.cmd || '').toLowerCase().includes('managed-loop.mjs') && String(p.cmd || '').toLowerCase().includes(d) : String(p.cmd || '').toLowerCase().includes(d + '\\cursor-loop.ps1') || String(p.cmd || '').toLowerCase().includes(d + '/cursor-loop.ps1')) && (!p.pid || alive(Number(p.pid))));
 }
 function guardCheck(l, results0, conf) {
   const now = Date.now(); const dup = laneProcs(l).length; const after = guardSeen.get(l.n) || 0;
@@ -277,7 +292,7 @@ function guardTick() {
       fs.writeFileSync(sf, txt); guardSeen.set(l.n, Date.now());
       const ev = { t: Date.now(), n: l.n, project: l.project, lane: l.lane, text: txt }; guardEvents.unshift(ev); if (guardEvents.length > 50) guardEvents.pop();
       slog(`GUARD lane ${l.n}: ${txt}`); appendOwnerLog(l.key, `защита остановила цикл №${l.n} ${l.lane}: ${st.guard}`);
-      askArchitect(l.key, `ASK ARCHITECT · GUARD · lane ${l.n} ${l.lane} (${l.project}) · ${st.guard} · stopped by the board ${stampLocal()} — read the lane log (${path.join(l.dir, 'logs', 'loop.log')}), fix the queue/plan or reassign the item, then create an empty file RESTART in ${l.dir} (the board restarts the lane within a minute)`);
+      if (attentionSettings.publicStatus().source === 'legacy') askArchitect(l.key, `ASK ARCHITECT · GUARD · lane ${l.n} ${l.lane} (${l.project}) · ${st.guard} · stopped by the board ${stampLocal()} — read the lane log (${path.join(l.dir, 'logs', 'loop.log')}), fix the queue/plan or reassign the item, then create an empty file RESTART in ${l.dir} (the board restarts the lane within a minute)`);
     } catch (e) { slog('guard error ' + e.message); }
   }
   try { idleBackoffTick(); } catch (e) { slog('idle backoff error ' + e.message); }
@@ -327,19 +342,24 @@ function restartFlagsTick() {
 // Owner-timeout handoff obeys the saved policy and preserves owner-only permissions.
 function escalatedDecision(key, d) {
   const t = readText(answersFile(key)); if (!t || !d.id) return null;
+  const marker = `[VABES-OWNER-TIMEOUT:${crypto.createHash('sha256').update(`${key}\0${d.id}\0${d.since}`).digest('hex').slice(0, 24)}]`;
+  if (t.includes(marker + '\n') || t.includes(marker + '\r\n')) return { at: Date.parse(d.since) || Date.now() };
   const re = new RegExp('^- (\\d{4}-\\d{2}-\\d{2} \\d{2}:\\d{2}) · ТАБЛО: решение ' + reEsc(d.id) + ' передано архитектору[^\\r\\n]*\\r?\\n', 'gm');
-  const matches = [...t.matchAll(re)]; const m = matches[matches.length - 1]; if (!m) return null;
+  const matches = [...t.matchAll(re)]; const m = matches[matches.length - 1]; if (!m || m[0].includes('[VABES-OWNER-TIMEOUT:')) return null;
   const at = new Date(m[1].replace(' ', 'T')).getTime(); if (d.since && at < new Date(d.since).getTime() - 60000) return null; return { at };
 }
+let attentionIncidents;
 function escalateStaleDecisions() {
   const policy = attentionSettings.publicStatus(); if (!policy.enabled || policy.lastErrorCode) return;
+  attentionIncidents ??= createAttentionIncidents({ file: path.join(TMP, 'attention-incidents.json') });
+  const incidents = attentionIncidents(cfg.lanes.map(l => laneStatus(l, Date.now())));
   for (const [key, pr] of Object.entries(cfg.projects || {})) {
     if (!pr.questionsFile || !fs.existsSync(pr.questionsFile)) continue;
     const st = readJson(pr.statusFile);
-    for (const d of (st && st.decisions) || []) {
+    for (const d of [...((st && st.decisions) || []), ...incidents.filter(i => i.key === key)]) {
       if (!attentionDecisionEligible(policy, d, Date.now()) || answeredDecision(key, d) || escalatedDecision(key, d)) continue;
       try {
-        const outcome = appendAttentionHandoff({ key, decision: d, questionsFile: pr.questionsFile, answersFile: answersFile(key), afterMinutes: policy.afterMinutes, stamp: stampLocal(), cleanText: value => maskSecrets(clean(value)) });
+        const outcome = appendAttentionHandoff({ key, decision: d, questionsFile: pr.questionsFile, answersFile: answersFile(key), afterMinutes: policy.afterMinutes, mode: policy.mode, stamp: stampLocal(), cleanText: value => maskSecrets(clean(value)) });
         if (outcome.handedOff && !outcome.already) slog(`escalated ${key}/${d.id} to architect${outcome.recovered ? ' (handoff marker recovered)' : ''}`);
       } catch { slog(`attention handoff failed for ${key}/${d.id}; will retry`); }
     }
@@ -379,7 +399,7 @@ function machine() {
 let PROCS = null;
 function refreshProcs() {
   if (!IS_WIN) return;
-  const ps = "$top = Get-Process | Group-Object ProcessName | ForEach-Object { [pscustomobject]@{ n=$_.Name; c=$_.Count; mb=[math]::Round((($_.Group | Measure-Object WorkingSet64 -Sum).Sum)/1MB) } } | Sort-Object mb -Descending | Select-Object -First 12; $loops = @(Get-CimInstance Win32_Process -Filter \"Name='powershell.exe'\" | Where-Object { $_.CommandLine -like '*cursor-loop.ps1*' } | ForEach-Object { [pscustomobject]@{ pid=$_.ProcessId; cmd=$_.CommandLine } }); [pscustomobject]@{ top=@($top); loops=$loops } | ConvertTo-Json -Compress -Depth 3";
+  const ps = "$top = Get-Process | Group-Object ProcessName | ForEach-Object { [pscustomobject]@{ n=$_.Name; c=$_.Count; mb=[math]::Round((($_.Group | Measure-Object WorkingSet64 -Sum).Sum)/1MB) } } | Sort-Object mb -Descending | Select-Object -First 12; $loops = @(Get-CimInstance Win32_Process -Filter \"Name='powershell.exe' OR Name='node.exe'\" | Where-Object { $_.CommandLine -like '*cursor-loop.ps1*' -or $_.CommandLine -like '*managed-loop.mjs*' } | ForEach-Object { [pscustomobject]@{ pid=$_.ProcessId; cmd=$_.CommandLine } }); [pscustomobject]@{ top=@($top); loops=$loops } | ConvertTo-Json -Compress -Depth 3";
   try {
     const c = rawSpawn('powershell.exe', ['-NoLogo', '-NoProfile', '-NonInteractive', '-WindowStyle', 'Hidden', '-Command', ps], { windowsHide: true });
     let out = ''; c.stdout.on('data', (b) => { out += b; }); c.on('error', () => {});
@@ -425,7 +445,7 @@ function status() {
   const decisions = projects.flatMap((p) => ((p.status && p.status.decisions) || []).map((d) => ({ ...d, project: p.name, key: p.key, answered: answeredDecision(p.key, d), escalated: escalatedDecision(p.key, d) }))).sort((a, b) => String(a.since || '').localeCompare(String(b.since || '')));
   let TOKS = {}; try { TOKS = tokensToday(); } catch (e) { slog('tokens error ' + e.message); }
   lanes.forEach((l) => { l.tokensToday = TOKS[l.n] || null; });
-  const power = PROJ.map(([key, name]) => ({ key, name, ...lamp(lanes.filter((l) => l.key === key)) }));
+  const power = Object.entries(cfg.projects || {}).map(([key, project]) => ({ key, name: project.name || key, ...lamp(lanes.filter((l) => l.key === key)) }));
   power.push({ key: 'all', name: 'Все', ...lamp(lanes) });
   const count = (f) => lanes.filter(f).length;
   const L2 = logsState(); m.logs = L2.sync ? { at: L2.sync.at, sizeGB: L2.sync.sizeGB } : null;
@@ -443,7 +463,7 @@ function status() {
   const sum = { working: count((l) => l.state === 'working'), idle: count((l) => l.state === 'idle' || l.state === 'pause'), cap: count((l) => l.state === 'cap'), stopped: count((l) => l.state === 'stopped' || l.state === 'hold'), stuck: count((l) => l.state === 'stuck'), attention: attention.filter((a) => a.level !== 'gray').length, warn: lanes.filter((l) => (l.alerts || []).some((a) => a.level !== 'gray')).length, releasesToday: releasesToday.length, blockedToday: blockedToday.length, unitsToday: lanes.reduce((a, l) => a + l.doneToday, 0) };
   return {
     version: VERSION, started: STARTED, now, machine: m, logs: L2, bottlenecks: neck, apps: (cfg.apps || []).map((a) => ({ id: a.id, group: a.group, title: a.title, confirm: a.confirm || null, ok: !!findPult(a.file) })), attention, decisions, projects, power, lanes, feed, releasesToday, blockedToday,
-    summary: sum, telegram: tgStatus(), attentionPolicy: attentionSettings.publicStatus(), guard: { ...GUARD, events: guardEvents.slice(0, 10), dups: lanes.filter((l) => l.dup > 1).map((l) => l.n) },
+    summary: sum, telegram: tgStatus(), projectRegistry: projectRegistry.status(), attentionPolicy: attentionSettings.publicStatus(), guard: { ...GUARD, events: guardEvents.slice(0, 10), dups: lanes.filter((l) => l.dup > 1).map((l) => l.n) },
     caps: { total: lanes.reduce((a, l) => a + (l.cap || 0), 0), used: lanes.reduce((a, l) => a + (l.capUsed || 0), 0) }, tokens: TOKS,
   };
 }
@@ -486,7 +506,9 @@ function launcherOf(l) { if (l.launcher && fs.existsSync(l.launcher)) return l.l
 function laneRunning(l) { const pid = Number((readText(path.join(l.dir, 'loop.pid')) || '').trim()) || 0; const last = tail(path.join(l.dir, 'logs', 'loop.log'), 4096).lines.filter(Boolean).pop() || ''; return alive(pid) && !/loop finished|exiting/.test(last); }
 function launch(l) { // запуск лаунчера скрыто: без окон, cmd закрывается сам, когда цикл остановится
   if (laneProcs(l).length) return 'уже запущен (процесс найден) — второй раз не запускаю';
+  if (l.managed) { spawn(process.execPath, [path.join(here, 'managed-loop.mjs'), '--cycle', l.dir], { detached: true, windowsHide: true, stdio: 'ignore' }).unref(); return 'управляемый цикл запущен'; }
   const lf = launcherOf(l); if (!lf) return 'нет лаунчера ' + (l.launcher || '');
+  if (l.imported && /\.ps1$/i.test(lf)) { spawn('powershell.exe', ['-NoLogo', '-NoProfile', '-NonInteractive', '-WindowStyle', 'Hidden', '-ExecutionPolicy', 'Bypass', '-File', lf], { detached: true, windowsHide: true, stdio: 'ignore' }).unref(); return 'запущен'; }
   spawn('cmd.exe', ['/d', '/s', '/c', `""${lf}""`], { windowsVerbatimArguments: true, detached: true, windowsHide: true, stdio: 'ignore' }).unref();
   return 'запущен';
 }
@@ -501,8 +523,8 @@ function stopLane(l) { pendingRestart.delete(l.n); const sf = path.join(l.dir, '
 function killLane(l) {
   if (!IS_WIN) return 'не Windows';
   const pid = Number((readText(path.join(l.dir, 'loop.pid')) || '').trim()) || 0; if (!pid || !alive(pid)) return 'gone';
-  const ps = "$p=Get-CimInstance Win32_Process -Filter ('ProcessId='+[int]$env:LANE_PID); if(-not $p){'gone';exit}; if($p.CommandLine -notlike ('*'+$env:LANE_DIR+'*cursor-loop.ps1*')){'foreign';exit}; $t=$p.ProcessId; $pp=Get-CimInstance Win32_Process -Filter ('ProcessId='+[int]$p.ParentProcessId); if($pp -and $pp.Name -eq 'cmd.exe' -and $pp.CommandLine -like '*.cmd*'){$t=$pp.ProcessId}; taskkill /PID $t /T /F | Out-Null; 'killed'";
-  try { return execFileSync('powershell.exe', ['-NoLogo', '-NoProfile', '-NonInteractive', '-WindowStyle', 'Hidden', '-Command', ps], { env: { ...process.env, LANE_PID: String(pid), LANE_DIR: l.dir }, windowsHide: true, timeout: 20000, encoding: 'utf8' }).trim(); } catch (e) { return 'kill error: ' + e.message; }
+  const ps = "$p=Get-CimInstance Win32_Process -Filter ('ProcessId='+[int]$env:LANE_PID); if(-not $p){'gone';exit}; $valid=if($env:MANAGED_LOOP -eq '1'){$p.Name -eq 'node.exe' -and $p.CommandLine -like '*managed-loop.mjs*' -and $p.CommandLine -like ('*'+$env:LANE_DIR+'*')}else{$p.CommandLine -like ('*'+$env:LANE_DIR+'*cursor-loop.ps1*')}; if(-not $valid){'foreign';exit}; $t=$p.ProcessId; $pp=Get-CimInstance Win32_Process -Filter ('ProcessId='+[int]$p.ParentProcessId); if($pp -and $pp.Name -eq 'cmd.exe' -and $pp.CommandLine -like '*.cmd*'){$t=$pp.ProcessId}; taskkill /PID $t /T /F | Out-Null; 'killed'";
+  try { return execFileSync('powershell.exe', ['-NoLogo', '-NoProfile', '-NonInteractive', '-WindowStyle', 'Hidden', '-Command', ps], { env: { ...process.env, LANE_PID: String(pid), LANE_DIR: l.dir, MANAGED_LOOP: l.managed ? '1' : '0' }, windowsHide: true, timeout: 20000, encoding: 'utf8' }).trim(); } catch (e) { return 'kill error: ' + e.message; }
 }
 function restartLane(l) {
   const st = laneStatus(l, Date.now());
@@ -564,9 +586,19 @@ function runSync(force) {
   psHidden(SYNC, [], path.join(LT, 'sync-run.log')); slog('sync-logs started'); return 'сбор логов запущен';
 }
 if (IS_WIN) { setTimeout(() => runSync(), 20000); setInterval(() => runSync(), 15 * 60000); }
+function projectMutation(result) { if (!result.ok) return result; projectRegistry.apply(cfg); if (result.startRequested === true && result.cycle) { const lane = cfg.lanes.find(l => l.n === result.cycle.n); result.startResult = lane ? startLane(lane) : 'цикл не найден'; } return result; }
 function act(body) {
   const l = body.lane ? cfg.lanes.find((x) => x.n === Number(body.lane)) : null;
   switch (body.action) {
+    case 'project-status': return [{ ok: true, projectRegistry: projectRegistry.status() }];
+    case 'project-pick-folder': return [{ async: true, run: () => pickProjectFolder() }];
+    case 'project-pick-cancel': return [cancelProjectFolder()];
+    case 'project-create': return [projectMutation(projectRegistry.create(body))];
+    case 'project-update': return [projectMutation(projectRegistry.update(body))];
+    case 'project-delete': return [projectMutation(projectRegistry.remove(body))];
+    case 'project-cycle-import': return [projectMutation(projectRegistry.importCycle(body))];
+    case 'project-cycle-create': return [projectMutation(projectRegistry.createCycle(body))];
+    case 'project-cycle-remove': return [projectMutation(projectRegistry.removeCycle(body))];
     case 'open-log': return [openPath(l && path.join(l.dir, 'logs', 'loop.log'))];
     case 'open-iter': return [openPath(l && latestIterLog(l))];
     case 'open-dir': return [openPath(l && l.dir)];
@@ -585,7 +617,7 @@ function act(body) {
       return [`${a.title}: запускаю`];
     }
     case 'save-report': { const f = saveReport(); openPath(f); return [`отчёт сохранён: ${f}`]; }
-    case 'save-archive': { const f = saveArchive({ days: body.days, project: body.project, day: body.day }); openPath(f, true); return [`отчёт сохранён: ${f}`]; }
+    case 'save-archive': { const f = saveArchive({ days: body.days, project: body.project, day: body.day, from: body.from, to: body.to }); openPath(f, true); return [`отчёт сохранён: ${f}`]; }
     case 'journal': return [addJournal(body.text)];
     case 'answer': return [answerDecision(body)];
     case 'cap': return setCap(body);
@@ -598,7 +630,7 @@ function act(body) {
     case 'tg-verify': return [{ async: true, run: () => telegram.verify() }];
     case 'tg-open': return [tgOpen()];
     case 'tg-test': return [{ async: true, run: () => tgSend('✅ Табло циклов: связь с Telegram работает. Отчёты будут приходить сюда.').then(() => 'Telegram: сообщение доставлено') }];
-    case 'tg-send': return [{ async: true, run: () => tgSend(tgReport({ days: body.days || 1, project: body.project, day: body.day })).then(() => 'отчёт отправлен в Telegram') }];
+    case 'tg-send': return [{ async: true, run: () => telegram.sendReport({ days: body.days || 1, project: body.project, day: body.day, from: body.from, to: body.to, language: body.language, timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone }).then(() => (body.language || tgStatus().language) === 'en' ? 'PDF report sent to Telegram' : 'PDF-отчёт отправлен в Telegram') }];
     case 'logs-open-export': { const e = readJson(path.join(LT, 'last-export.json')); return [openPath(e && e.zip, true)]; }
     default: return control(body);
   }
@@ -668,26 +700,33 @@ function addJournal(text) {
 function readJournal(fromT) { const t = readText(JOURNAL); if (!t) return []; return t.split(/\r?\n/).filter(Boolean).map((x) => { try { return JSON.parse(x); } catch { return null; } }).filter((j) => j && new Date(j.at).getTime() >= fromT); }
 
 // ---------- история работ (архив) ----------
-function history(days) {
-  const d = Math.max(1, Math.min(90, Number(days) || 7)); const from = new Date(); from.setHours(0, 0, 0, 0); from.setDate(from.getDate() - (d - 1)); const fromT = from.getTime();
+function history(days, options = {}) {
+  const d = Math.max(1, Math.min(90, Number(days) || 7)); const from = new Date(); from.setHours(0, 0, 0, 0); from.setDate(from.getDate() - (d - 1));
+  const explicitRange = options.from !== undefined || options.to !== undefined;
+  const range = explicitRange ? normalizeReportPeriod({ from: options.from, to: options.to, timeZone: options.timeZone || Intl.DateTimeFormat().resolvedOptions().timeZone }) : null;
+  const fromT = range ? Date.parse(range.start + 'T00:00:00Z') - 2 * 86400000 : from.getTime(), toT = range ? Date.parse(range.end + 'T23:59:59Z') + 2 * 86400000 : Infinity;
+  const formatter = range ? new Intl.DateTimeFormat('sv-SE', { timeZone: range.timeZone, year: 'numeric', month: '2-digit', day: '2-digit' }) : null;
+  const eventDay = t => formatter ? formatter.format(new Date(t)) : new Date(t).toLocaleDateString('sv-SE');
+  const inRange = t => Number.isFinite(t) && t >= fromT && t <= toT && (!range || eventDay(t) >= range.start && eventDay(t) <= range.end);
   RU = {}; WAIT = {}; for (const [key, pr] of Object.entries(cfg.projects || {})) { const st = readJson(pr.statusFile); RU[key] = (st && st.tasks) || {}; WAIT[key] = (st && st.waiting) || {}; }
   const events = [];
   for (const l of cfg.lanes) {
     const conf = readJson(path.join(l.dir, 'config.json')) || {}; const model = conf.model || (l.vendor === 'cursor' ? 'auto' : '');
-    const P = parseLog(l, 8 * 1024 * 1024);
-    for (const r of P.iters) { if (r.t < fromT) continue; const x = decorate(l.key, r); const { k } = itemRefs(l.key, r.item); const pk = cfg.projects?.[k] ? k : l.key;
-      events.push({ t: r.t, date: new Date(r.t).toLocaleDateString('sv-SE'), n: l.n, key: pk, project: (cfg.projects?.[pk]?.name) || l.project, lane: l.lane, vendor: l.vendor, model, type: r.type, item: r.item, ru: x.ru, title: x.title, text: r.text, dur: r.dur, exit: r.exit, raw: r.raw }); }
+    const P = parseLog(l, range ? Number.MAX_SAFE_INTEGER : 8 * 1024 * 1024);
+    for (const r of P.iters) { if (!inRange(r.t)) continue; const x = decorate(l.key, r); const { k } = itemRefs(l.key, r.item); const pk = cfg.projects?.[k] ? k : l.key;
+      events.push({ t: r.t, date: eventDay(r.t), n: l.n, key: pk, project: (cfg.projects?.[pk]?.name) || l.project, lane: l.lane, vendor: l.vendor, model, type: r.type, item: r.item, ru: x.ru, title: x.title, text: r.text, dur: r.dur, exit: r.exit, raw: r.raw }); }
   }
-  for (const j of readJournal(fromT)) { const t = new Date(j.at).getTime(); events.push({ t, date: new Date(t).toLocaleDateString('sv-SE'), n: null, key: 'owner', project: 'Алекс', lane: '', vendor: '', model: '', type: 'OWNER', item: '', ru: '', title: '', text: j.text, dur: null, exit: null, raw: j.text }); }
+  const journal = readJournal(fromT).filter(j => inRange(new Date(j.at).getTime()));
+  for (const j of journal) { const t = new Date(j.at).getTime(); events.push({ t, date: eventDay(t), n: null, key: 'owner', project: 'Алекс', lane: '', vendor: '', model: '', type: 'OWNER', item: '', ru: '', title: '', text: j.text, dur: null, exit: null, raw: j.text }); }
   events.sort((a, b) => b.t - a.t);
-  const daysList = []; for (let i = 0; i < d; i++) { const x = new Date(from); x.setDate(from.getDate() + i); daysList.push(x.toLocaleDateString('sv-SE')); }
-  return { from: from.toISOString(), days: daysList, events, journal: readJournal(fromT) };
+  const daysList = []; for (let i = 0; i < (range ? range.span : d); i++) { const x = range ? new Date(range.start + 'T12:00:00Z') : new Date(from); if (range) { x.setUTCDate(x.getUTCDate() + i); daysList.push(x.toISOString().slice(0, 10)); } else { x.setDate(from.getDate() + i); daysList.push(x.toLocaleDateString('sv-SE')); } }
+  return { from: range ? range.start + 'T00:00:00.000Z' : from.toISOString(), ...(range ? { range: { from: range.start, to: range.end, timeZone: range.timeZone } } : {}), days: daysList, events, journal };
 }
 const USEFUL = new Set(['RELEASE', 'REVIEW', 'IMPLEMENT', 'FIX', 'REBASE', 'PLAN', 'DECIDE', 'POSTREVIEW', 'LANES', 'MAP', 'STATUS', 'OWNER']);
-function archiveText(opts, html) {
-  const H = history(opts.days); let ev = H.events.filter((e) => (!opts.project || opts.project === 'all' || e.key === opts.project || e.key === 'owner') && (!opts.day || e.date === opts.day));
+function archiveText(opts, html, H = history(opts.days, opts)) {
+  let ev = H.events.filter((e) => (!opts.project || opts.project === 'all' || e.key === opts.project || e.key === 'owner') && (H.range || !opts.day || e.date === opts.day));
   const dates = [...new Set(ev.map((e) => e.date))].sort(); const fmt = (x) => x.split('-').reverse().join('.');
-  const per = opts.day ? fmt(opts.day) : dates.length > 1 ? `${fmt(dates[0])} — ${fmt(dates[dates.length - 1])}` : fmt(dates[0] || new Date().toLocaleDateString('sv-SE'));
+  const per = H.range ? H.range.from === H.range.to ? fmt(H.range.from) : `${fmt(H.range.from)} — ${fmt(H.range.to)}` : opts.day ? fmt(opts.day) : dates.length > 1 ? `${fmt(dates[0])} — ${fmt(dates[dates.length - 1])}` : fmt(dates[0] || new Date().toLocaleDateString('sv-SE'));
   const B = html ? (x) => `<b>${x}</b>` : (x) => x; const L = [B(`Отчёт по проектам · ${per}`), ''];
   for (const [key, pr] of Object.entries(cfg.projects || {})) {
     if (opts.project && opts.project !== 'all' && opts.project !== key) continue; const a = ev.filter((e) => e.key === key); if (!a.length) continue;
@@ -700,15 +739,17 @@ function archiveText(opts, html) {
   return L.join('\n');
 }
 function archiveMd(opts) {
-  const H = history(opts.days); const ev = H.events.filter((e) => (!opts.project || opts.project === 'all' || e.key === opts.project || e.key === 'owner') && (!opts.day || e.date === opts.day) && e.type !== 'IDLE' && e.type !== 'NONE');
-  const md = ['# ' + archiveText(opts, false).split('\n')[0], '', archiveText(opts, false).split('\n').slice(2).join('\n'), '', '## Хроника', '', '| Дата | Время | Проект · цикл | Нейросеть · модель | Действие | Задача | Что именно |', '|---|---|---|---|---|---|---|'];
+  const H = history(opts.days, opts); const ev = H.events.filter((e) => (!opts.project || opts.project === 'all' || e.key === opts.project || e.key === 'owner') && (H.range || !opts.day || e.date === opts.day) && e.type !== 'IDLE' && e.type !== 'NONE');
+  const summary = archiveText(opts, false, H).split('\n');
+  const md = ['# ' + summary[0], '', summary.slice(2).join('\n'), '', '## Хроника', '', '| Дата | Время | Проект · цикл | Нейросеть · модель | Действие | Задача | Что именно |', '|---|---|---|---|---|---|---|'];
   const TLs = Object.fromEntries(Object.entries(TYPES).map(([k, v]) => [k, v[0]])); TLs.OWNER = 'Алекс';
   for (const e of ev) md.push(`| ${e.date.split('-').reverse().join('.')} | ${new Date(e.t).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' })} | ${e.project}${e.lane ? ' · ' + e.lane : ''} | ${e.vendor ? e.vendor + (e.model ? ' · ' + e.model : '') : '—'} | ${TLs[e.type] || e.type} | ${e.item || ''} | ${(e.ru || e.title || e.text || '').replace(/\|/g, '/')} |`);
   return md.join('\n') + '\n';
 }
 function saveArchive(opts) {
+  const period = opts.from !== undefined || opts.to !== undefined ? normalizeReportPeriod({ from: opts.from, to: opts.to, timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone }) : null;
   const dir = path.join(LOGS, '_reports-archive'); fs.mkdirSync(dir, { recursive: true });
-  const f = path.join(dir, `${new Date().toLocaleDateString('sv-SE')}_${opts.project && opts.project !== 'all' ? opts.project + '_' : ''}${opts.day ? opts.day : (opts.days || 7) + 'd'}.md`);
+  const f = path.join(dir, `${new Date().toLocaleDateString('sv-SE')}_${opts.project && opts.project !== 'all' ? opts.project + '_' : ''}${period ? period.start + '--' + period.end : opts.day ? opts.day : (opts.days || 7) + 'd'}.md`);
   fs.writeFileSync(f, archiveMd(opts), 'utf8'); return f;
 }
 
@@ -720,7 +761,7 @@ function tgProjects() {
   for (const lane of cfg.lanes || []) if (lane.key && !projects.has(lane.key)) projects.set(lane.key, { key: lane.key, name: lane.project || lane.key });
   return [...projects.values()];
 }
-const telegram = createTelegramSettings({ file: TGFILE, stateFile: TGSTATE, getProjects: tgProjects, getEvents: () => history(4).events, log: slog });
+const telegram = createTelegramSettings({ file: TGFILE, stateFile: TGSTATE, getProjects: tgProjects, getEvents: (options = {}) => history(Math.min(90, Math.max(4, (Number(options.days) || 2) + 2)), options).events, getPdfReport: createPdfReport, log: slog });
 function tgStatus() { return telegram.publicStatus(); }
 function tgOpen() {
   fs.mkdirSync(TGDIR, { recursive: true });
@@ -865,6 +906,16 @@ setInterval(() => { const d = new Date(); if (d.getHours() === 23 && d.getMinute
 // ---------- HTTP ----------
 const html = () => fs.readFileSync(path.join(here, 'index.html'), 'utf8').replace('__TOKEN__', TOKEN);
 function sendJson(res, obj, code = 200) { res.writeHead(code, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' }); res.end(JSON.stringify(obj)); }
+function reportOptions(search, defaultDays = 1) {
+  return { days: search.get('days') || defaultDays, project: search.get('project') || 'all', day: search.get('day') || null,
+    from: search.has('from') ? search.get('from') : undefined, to: search.has('to') ? search.get('to') : undefined,
+    timeZone: search.get('timeZone') || Intl.DateTimeFormat().resolvedOptions().timeZone, language: search.get('language') === 'en' ? 'en' : 'ru' };
+}
+function reportRequestError(res, error, language) {
+  const code = ['invalid-report-range', 'invalid-timezone'].includes(error?.code) ? error.code : 'report-error';
+  const message = code === 'invalid-report-range' ? language === 'en' ? 'Enter both ISO dates in order, spanning no more than 366 inclusive days.' : 'Укажи обе даты ГГГГ-ММ-ДД по порядку, не более 366 дней включительно.' : code === 'invalid-timezone' ? language === 'en' ? 'Invalid time zone.' : 'Неверный часовой пояс.' : language === 'en' ? 'Could not create the report.' : 'Не удалось сформировать отчёт.';
+  return sendJson(res, { errorCode: code, message }, 400);
+}
 // CORS только для чтения (GET /api/status, /api/lane) — для Луны (C1). Управление (POST) никогда не открывается для других сайтов.
 const CORS_OK = new Set(['http://127.0.0.1:5173', 'http://localhost:5173', 'luna://app']);
 function cors(req, res) { const o = req.headers.origin; if (o && CORS_OK.has(o)) { res.setHeader('Access-Control-Allow-Origin', o); res.setHeader('Vary', 'Origin'); } }
@@ -873,7 +924,17 @@ const server = http.createServer((req, res) => {
     if (req.method === 'GET' && req.url.startsWith('/api/status')) { cors(req, res); return sendJson(res, status()); }
     if (req.method === 'GET' && req.url.startsWith('/api/lane')) { cors(req, res); const n = Number(new URL(req.url, 'http://x').searchParams.get('n')); const d = laneDetail(n); return d ? sendJson(res, d) : sendJson(res, { error: 'нет такого цикла' }, 404); }
     if (req.method === 'GET' && req.url.startsWith('/api/tokens')) { cors(req, res); const d = new URL(req.url, 'http://x').searchParams.get('days'); return sendJson(res, tokensReport(d)); }
-    if (req.method === 'GET' && req.url.startsWith('/api/history')) { cors(req, res); const d = new URL(req.url, 'http://x').searchParams.get('days'); return sendJson(res, history(d)); }
+    if (req.method === 'GET' && req.url.startsWith('/api/history')) { cors(req, res); const options = reportOptions(new URL(req.url, 'http://x').searchParams, 7); try { return sendJson(res, history(options.days, options)); } catch (e) { return reportRequestError(res, e, options.language); } }
+    if (req.method === 'GET' && req.url.split('?')[0] === '/api/report.pdf') {
+      const origin = req.headers.origin || '';
+      if (req.headers['x-loops-token'] !== TOKEN || (origin && !/^http:\/\/(127\.0\.0\.1|localhost):\d+$/.test(origin))) { res.writeHead(403); return res.end('forbidden'); }
+      const options = reportOptions(new URL(req.url, 'http://x').searchParams);
+      return void (async () => { try {
+        normalizeReportPeriod(options);
+        const report = await createPdfReport({ ...options, projects: tgProjects(), events: history(options.days, options).events });
+        res.writeHead(200, { 'content-type': 'application/pdf', 'content-disposition': `attachment; filename="${report.filename}"`, 'content-length': report.buffer.length, 'cache-control': 'no-store' }); res.end(report.buffer);
+      } catch (e) { reportRequestError(res, e, options.language); } })();
+    }
     if (req.method === 'GET' && req.url.startsWith('/fonts/')) {
       const name = path.basename(req.url.split('?')[0]); const f = path.join(here, 'fonts', name);
       if (!/^[a-z0-9\-]+\.woff2$/.test(name) || !fs.existsSync(f)) { res.writeHead(404); return res.end(); }

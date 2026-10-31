@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// rename-brand.mjs — единая замена имени продукта на «Vibis» по всему проекту: содержимое файлов И имена файлов/папок.
+// rename-brand.mjs — единая замена имени продукта на «Vabes» по всему проекту: содержимое файлов И имена файлов/папок.
 // В самом скрипте старые имена не записаны целиком (собираются из частей), поэтому он сам чистый.
 //
 //   node launch\rename-brand.mjs                 пробный прогон: ничего не меняет, показывает план
@@ -22,10 +22,10 @@ const ROOT = path.resolve(rootArg ? rootArg.slice(7) : path.join(path.dirname(SE
 
 // ---- правила замены (старые написания собираются из частей) ----
 const j = (...p) => p.join('');
-const OLD = [j('va', 'bes'), j('vi', 'bes'), j('vi', 'pers')];
+const OLD = [j('vi', 'bis'), j('vi', 'bes'), j('vi', 'pers')];
 const cap = (s) => s[0].toUpperCase() + s.slice(1);
-const MAP = [[new RegExp(j('VI', 'BE-'), 'g'), 'VIBIS-'], [new RegExp(j('VI', 'BI-'), 'g'), 'VIBIS-']];
-for (const w of OLD) MAP.push([new RegExp(w.toUpperCase(), 'g'), 'VIBIS'], [new RegExp(cap(w), 'g'), 'Vibis'], [new RegExp(w, 'g'), 'vibis']);
+const MAP = [[new RegExp(j('VI', 'BE-'), 'g'), 'VABES-'], [new RegExp(j('VI', 'BI-'), 'g'), 'VABES-']];
+for (const w of OLD) MAP.push([new RegExp(w.toUpperCase(), 'g'), 'VABES'], [new RegExp(cap(w), 'g'), 'Vabes'], [new RegExp(w, 'g'), 'vabes']);
 const LEFT = new RegExp(OLD.join('|'), 'i');
 const applyMap = (s) => MAP.reduce((t, [re, to]) => t.replace(re, to), s);
 // абсолютный путь корневой папки (её переименовывает владелец сам): <...>project\<старое имя>.app
@@ -55,7 +55,7 @@ function transform(text, ext) {
   const stash = [];
   const keep = (m) => { stash.push(m); return '\u0001' + (stash.length - 1) + '\u0001'; };
   let t = text.replace(B64_RE, keep);                       // base64 не трогаем
-  const protectPaths = !PATHS && !DOC_EXT.has(ext);          // в коде корневой путь пока оставляем рабочим
+  const protectPaths = !PATHS;          // в коде корневой путь пока оставляем рабочим
   if (protectPaths) t = t.replace(PATH_RE, keep);
   t = applyMap(t);
   return t.replace(/\u0001(\d+)\u0001/g, (_, i) => stash[Number(i)]);
