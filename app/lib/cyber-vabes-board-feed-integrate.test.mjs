@@ -124,3 +124,46 @@ test('deliberate mutation: busy guard must block play in dispatch source', () =>
   const broken = src.replace('puppet.isBusy()', 'false');
   assert.doesNotMatch(broken, /isBusy\(\)/);
 });
+
+test('detach then reattach handles new feed rows', () => {
+  const sandbox = loadBrowserRuntimes();
+  const plays = [];
+  const puppet = { play(n) { plays.push(n); }, isBusy: () => false };
+  const attach = () =>
+    sandbox.globalThis.VabesCyberHomeBoard.attachCyberHomeBoardListener(puppet, () => false);
+  let detach = attach();
+  sandbox.globalThis.VabesCyberStatusFeed.emitNewCyberStatusFeedRows(
+    [{ t: 1, n: 1, type: 'IDLE', text: 'CLAIM K W91 files: a.mjs' }],
+    { quietMode: false },
+  );
+  assert.deepEqual(plays, ['sigTask']);
+  detach();
+  sandbox.globalThis.VabesCyberStatusFeed.emitNewCyberStatusFeedRows(
+    [{ t: 2, n: 1, type: 'REVIEW', text: 'ARCHITECT DECISION W91: GO' }],
+    { quietMode: false },
+  );
+  assert.deepEqual(plays, ['sigTask']);
+  detach = attach();
+  sandbox.globalThis.VabesCyberStatusFeed.emitNewCyberStatusFeedRows(
+    [{ t: 3, n: 1, type: 'REVIEW', text: 'ARCHITECT DECISION W91: GO' }],
+    { quietMode: false },
+  );
+  assert.deepEqual(plays, ['sigTask', 'sigGo']);
+  detach();
+});
+
+test('double detach is idempotent', () => {
+  const sandbox = loadBrowserRuntimes();
+  const plays = [];
+  const detach = sandbox.globalThis.VabesCyberHomeBoard.attachCyberHomeBoardListener(
+    { play(n) { plays.push(n); }, isBusy: () => false },
+    () => false,
+  );
+  detach();
+  assert.doesNotThrow(() => detach());
+  sandbox.globalThis.VabesCyberStatusFeed.emitNewCyberStatusFeedRows(
+    [{ t: 1, n: 1, type: 'IMPLEMENT', text: 'npm test 1/1 passed' }],
+    { quietMode: false },
+  );
+  assert.equal(plays.length, 0);
+});
