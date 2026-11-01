@@ -240,7 +240,7 @@ globalThis.speechSynthesis?.addEventListener?.('voiceschanged',()=>{});
 /* ---------- позывной (W89, шаг 1): «Сова, …» голосом, только по явному включению ---------- */
 const WAKE_DEFAULT={enabled:false,name:''};
 function wakeCfg(){const w=get('wake',WAKE_DEFAULT)||WAKE_DEFAULT;return {enabled:w.enabled===true,name:String(w.name||'').trim().slice(0,24)};}
-function wakeNames(){const n=wakeCfg().name.toLowerCase();const base=lang()==='en'?['owl','hey owl','vabes']:['сова','совушка','вабес','вайбс'];return [...new Set([n,...base].filter(Boolean))];}
+function wakeNames(){const w=wakeCfg();const W=globalThis.VabesOwlWakeNames;if(W?.buildOwlChatWakeNames)return W.buildOwlChatWakeNames(lang(),w.name);const n=w.name.toLowerCase();const base=lang()==='en'?['owl','hey owl']:['сова','совушка'];return [...new Set([n,...base].filter(Boolean))];}
 // «Сова, что происходит?» → «что происходит?»; «сова» → '' (ждём следующую фразу); нет позывного → null.
 function parseWake(transcript,names){const raw=String(transcript||'').replace(/\s+/g,' ').trim();if(!raw)return null;const low=raw.toLowerCase();for(const name of names){const re=new RegExp('(^|[^\\p{L}])'+name.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?=$|[^\\p{L}])','u'),m=re.exec(low);if(!m)continue;const start=m.index+m[1].length;if(low.slice(0,start).trim().split(' ').filter(Boolean).length>2)continue;return raw.slice(start+name.length).replace(/^[\s,.:;!?—-]+/,'').trim();}return null;}
 const wake={rec:null,active:false,restartTimer:0,pill:null,pausedUntil:0};
