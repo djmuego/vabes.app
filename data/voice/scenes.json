@@ -1,0 +1,1294 @@
+{
+  "schemaVersion": 1,
+  "status": "storyboard-proposal",
+  "characters": [
+    "01-vabes",
+    "02-bid",
+    "03-ada",
+    "04-ori",
+    "05-evi",
+    "06-sofa",
+    "07-pip",
+    "08-patch"
+  ],
+  "scenes": [
+    {
+      "id": "sc01",
+      "titleRu": "План королевского размера",
+      "participants": [
+        "01-vabes"
+      ],
+      "trigger": "scene.idle",
+      "steps": [
+        "Большая карта раскрывается.",
+        "Вабес выбирает одну карточку.",
+        "Карта аккуратно складывается."
+      ],
+      "variants": [
+        {
+          "id": "sc01-v1",
+          "turns": [
+            {
+              "hero": "01-vabes",
+              "lineId": "vabes-170"
+            }
+          ]
+        },
+        {
+          "id": "sc01-v2",
+          "turns": [
+            {
+              "hero": "01-vabes",
+              "lineId": "vabes-171"
+            }
+          ]
+        }
+      ],
+      "maxSeconds": 8,
+      "teacherTakeawayRu": "Сначала желаемый результат.",
+      "mode": "decorative",
+      "cancelOn": [
+        "critical-event",
+        "owner-speaking",
+        "focused-input",
+        "modal",
+        "hidden",
+        "quiet"
+      ],
+      "stageOnly": true,
+      "affectsWorkState": false,
+      "voiceRouting": {
+        "mode": "ordered-line-turns",
+        "speakerSource": "variant.turns[].hero, matching the referenced line.hero",
+        "eventReporterIsDefaultOnly": true,
+        "suppressGenericEventAnnouncementWhileSceneOwnsPlayback": true,
+        "audioQueue": "one shared non-overlapping queue; owner speech preempts decorative turns",
+        "skipRatherThanQueueStaleScene": true
+      }
+    },
+    {
+      "id": "sc02",
+      "titleRu": "Кофейная скобка",
+      "participants": [
+        "03-ada"
+      ],
+      "trigger": "scene.coffee",
+      "steps": [
+        "Ада поправляет скобку на игрушечном экране.",
+        "Ловит чашку, не глядя.",
+        "Улыбается и убирает реквизит."
+      ],
+      "variants": [
+        {
+          "id": "sc02-v1",
+          "turns": [
+            {
+              "hero": "03-ada",
+              "lineId": "ada-012"
+            }
+          ]
+        },
+        {
+          "id": "sc02-v2",
+          "turns": [
+            {
+              "hero": "03-ada",
+              "lineId": "ada-013"
+            }
+          ]
+        }
+      ],
+      "maxSeconds": 8,
+      "teacherTakeawayRu": null,
+      "mode": "decorative",
+      "cancelOn": [
+        "critical-event",
+        "owner-speaking",
+        "focused-input",
+        "modal",
+        "hidden",
+        "quiet"
+      ],
+      "stageOnly": true,
+      "affectsWorkState": false,
+      "voiceRouting": {
+        "mode": "ordered-line-turns",
+        "speakerSource": "variant.turns[].hero, matching the referenced line.hero",
+        "eventReporterIsDefaultOnly": true,
+        "suppressGenericEventAnnouncementWhileSceneOwnsPlayback": true,
+        "audioQueue": "one shared non-overlapping queue; owner speech preempts decorative turns",
+        "skipRatherThanQueueStaleScene": true
+      }
+    },
+    {
+      "id": "sc03",
+      "titleRu": "Проверка лупы",
+      "participants": [
+        "05-evi"
+      ],
+      "trigger": "scene.idle",
+      "steps": [
+        "Эви осматривает лупу.",
+        "Находит отпечаток.",
+        "Протирает и поднимает бровь."
+      ],
+      "variants": [
+        {
+          "id": "sc03-v1",
+          "turns": [
+            {
+              "hero": "05-evi",
+              "lineId": "evi-012"
+            }
+          ]
+        },
+        {
+          "id": "sc03-v2",
+          "turns": [
+            {
+              "hero": "05-evi",
+              "lineId": "evi-013"
+            }
+          ]
+        }
+      ],
+      "maxSeconds": 8,
+      "teacherTakeawayRu": null,
+      "mode": "decorative",
+      "cancelOn": [
+        "critical-event",
+        "owner-speaking",
+        "focused-input",
+        "modal",
+        "hidden",
+        "quiet"
+      ],
+      "stageOnly": true,
+      "affectsWorkState": false,
+      "voiceRouting": {
+        "mode": "ordered-line-turns",
+        "speakerSource": "variant.turns[].hero, matching the referenced line.hero",
+        "eventReporterIsDefaultOnly": true,
+        "suppressGenericEventAnnouncementWhileSceneOwnsPlayback": true,
+        "audioQueue": "one shared non-overlapping queue; owner speech preempts decorative turns",
+        "skipRatherThanQueueStaleScene": true
+      }
+    },
+    {
+      "id": "sc04",
+      "titleRu": "Корона по расписанию",
+      "participants": [
+        "04-ori",
+        "01-vabes"
+      ],
+      "trigger": "scene.partner",
+      "steps": [
+        "Ори приносит расписание короны.",
+        "Вабес достаёт бумажную.",
+        "Они одновременно поправляют свои короны."
+      ],
+      "variants": [
+        {
+          "id": "sc04-v1",
+          "turns": [
+            {
+              "hero": "04-ori",
+              "lineId": "ori-012"
+            },
+            {
+              "hero": "01-vabes",
+              "lineId": "vabes-172"
+            }
+          ]
+        },
+        {
+          "id": "sc04-v2",
+          "turns": [
+            {
+              "hero": "04-ori",
+              "lineId": "ori-013"
+            },
+            {
+              "hero": "01-vabes",
+              "lineId": "vabes-173"
+            }
+          ]
+        }
+      ],
+      "maxSeconds": 8,
+      "teacherTakeawayRu": null,
+      "mode": "decorative",
+      "cancelOn": [
+        "critical-event",
+        "owner-speaking",
+        "focused-input",
+        "modal",
+        "hidden",
+        "quiet"
+      ],
+      "stageOnly": true,
+      "affectsWorkState": false,
+      "voiceRouting": {
+        "mode": "ordered-line-turns",
+        "speakerSource": "variant.turns[].hero, matching the referenced line.hero",
+        "eventReporterIsDefaultOnly": true,
+        "suppressGenericEventAnnouncementWhileSceneOwnsPlayback": true,
+        "audioQueue": "one shared non-overlapping queue; owner speech preempts decorative turns",
+        "skipRatherThanQueueStaleScene": true
+      }
+    },
+    {
+      "id": "sc05",
+      "titleRu": "Тест печенья",
+      "participants": [
+        "07-pip",
+        "03-ada"
+      ],
+      "trigger": "scene.partner",
+      "steps": [
+        "Пип подкрадывается к банке.",
+        "Ада передвигает её другой лапкой.",
+        "Пип получает небольшое печенье."
+      ],
+      "variants": [
+        {
+          "id": "sc05-v1",
+          "turns": [
+            {
+              "hero": "07-pip",
+              "lineId": "pip-012"
+            },
+            {
+              "hero": "03-ada",
+              "lineId": "ada-014"
+            }
+          ]
+        },
+        {
+          "id": "sc05-v2",
+          "turns": [
+            {
+              "hero": "07-pip",
+              "lineId": "pip-013"
+            },
+            {
+              "hero": "03-ada",
+              "lineId": "ada-015"
+            }
+          ]
+        }
+      ],
+      "maxSeconds": 8,
+      "teacherTakeawayRu": null,
+      "mode": "decorative",
+      "cancelOn": [
+        "critical-event",
+        "owner-speaking",
+        "focused-input",
+        "modal",
+        "hidden",
+        "quiet"
+      ],
+      "stageOnly": true,
+      "affectsWorkState": false,
+      "voiceRouting": {
+        "mode": "ordered-line-turns",
+        "speakerSource": "variant.turns[].hero, matching the referenced line.hero",
+        "eventReporterIsDefaultOnly": true,
+        "suppressGenericEventAnnouncementWhileSceneOwnsPlayback": true,
+        "audioQueue": "one shared non-overlapping queue; owner speech preempts decorative turns",
+        "skipRatherThanQueueStaleScene": true
+      }
+    },
+    {
+      "id": "sc06",
+      "titleRu": "Соединение без магии",
+      "participants": [
+        "08-patch",
+        "02-bid"
+      ],
+      "trigger": "scene.partner",
+      "steps": [
+        "Патч достаёт декоративную ленту.",
+        "Бид показывает подходящий разъём.",
+        "Патч прячет ленту и рассматривает схему."
+      ],
+      "variants": [
+        {
+          "id": "sc06-v1",
+          "turns": [
+            {
+              "hero": "08-patch",
+              "lineId": "patch-012"
+            },
+            {
+              "hero": "02-bid",
+              "lineId": "bid-012"
+            }
+          ]
+        },
+        {
+          "id": "sc06-v2",
+          "turns": [
+            {
+              "hero": "08-patch",
+              "lineId": "patch-013"
+            },
+            {
+              "hero": "02-bid",
+              "lineId": "bid-013"
+            }
+          ]
+        }
+      ],
+      "maxSeconds": 8,
+      "teacherTakeawayRu": "Сначала проверить интерфейс соединения.",
+      "mode": "decorative",
+      "cancelOn": [
+        "critical-event",
+        "owner-speaking",
+        "focused-input",
+        "modal",
+        "hidden",
+        "quiet"
+      ],
+      "stageOnly": true,
+      "affectsWorkState": false,
+      "voiceRouting": {
+        "mode": "ordered-line-turns",
+        "speakerSource": "variant.turns[].hero, matching the referenced line.hero",
+        "eventReporterIsDefaultOnly": true,
+        "suppressGenericEventAnnouncementWhileSceneOwnsPlayback": true,
+        "audioQueue": "one shared non-overlapping queue; owner speech preempts decorative turns",
+        "skipRatherThanQueueStaleScene": true
+      }
+    },
+    {
+      "id": "sc07",
+      "titleRu": "Передача на ревью",
+      "participants": [
+        "03-ada",
+        "05-evi"
+      ],
+      "trigger": "task.ready",
+      "steps": [
+        "Ада показывает карточку изменения.",
+        "Эви принимает карточку.",
+        "Рядом остаётся настоящий статус проверки."
+      ],
+      "variants": [
+        {
+          "id": "sc07-v1",
+          "turns": [
+            {
+              "hero": "03-ada",
+              "lineId": "ada-016"
+            },
+            {
+              "hero": "05-evi",
+              "lineId": "evi-014"
+            }
+          ]
+        },
+        {
+          "id": "sc07-v2",
+          "turns": [
+            {
+              "hero": "03-ada",
+              "lineId": "ada-017"
+            },
+            {
+              "hero": "05-evi",
+              "lineId": "evi-015"
+            }
+          ]
+        }
+      ],
+      "maxSeconds": 8,
+      "teacherTakeawayRu": null,
+      "mode": "evidence-or-explicit-lesson",
+      "cancelOn": [
+        "critical-event",
+        "owner-speaking",
+        "focused-input",
+        "modal",
+        "hidden",
+        "quiet"
+      ],
+      "stageOnly": true,
+      "affectsWorkState": false,
+      "voiceRouting": {
+        "mode": "ordered-line-turns",
+        "speakerSource": "variant.turns[].hero, matching the referenced line.hero",
+        "eventReporterIsDefaultOnly": true,
+        "suppressGenericEventAnnouncementWhileSceneOwnsPlayback": true,
+        "audioQueue": "one shared non-overlapping queue; owner speech preempts decorative turns",
+        "skipRatherThanQueueStaleScene": true
+      }
+    },
+    {
+      "id": "sc08",
+      "titleRu": "Опыт близнецов",
+      "participants": [
+        "07-pip",
+        "08-patch"
+      ],
+      "trigger": "scene.partner",
+      "steps": [
+        "Пип предлагает игрушечный опыт.",
+        "Патч записывает условия.",
+        "Близнецы синхронно смотрят на результат."
+      ],
+      "variants": [
+        {
+          "id": "sc08-v1",
+          "turns": [
+            {
+              "hero": "07-pip",
+              "lineId": "pip-014"
+            },
+            {
+              "hero": "08-patch",
+              "lineId": "patch-014"
+            }
+          ]
+        },
+        {
+          "id": "sc08-v2",
+          "turns": [
+            {
+              "hero": "07-pip",
+              "lineId": "pip-015"
+            },
+            {
+              "hero": "08-patch",
+              "lineId": "patch-015"
+            }
+          ]
+        }
+      ],
+      "maxSeconds": 8,
+      "teacherTakeawayRu": "Повторять с теми же условиями.",
+      "mode": "decorative",
+      "cancelOn": [
+        "critical-event",
+        "owner-speaking",
+        "focused-input",
+        "modal",
+        "hidden",
+        "quiet"
+      ],
+      "stageOnly": true,
+      "affectsWorkState": false,
+      "voiceRouting": {
+        "mode": "ordered-line-turns",
+        "speakerSource": "variant.turns[].hero, matching the referenced line.hero",
+        "eventReporterIsDefaultOnly": true,
+        "suppressGenericEventAnnouncementWhileSceneOwnsPlayback": true,
+        "audioQueue": "one shared non-overlapping queue; owner speech preempts decorative turns",
+        "skipRatherThanQueueStaleScene": true
+      }
+    },
+    {
+      "id": "sc09",
+      "titleRu": "Библиотечный шёпот",
+      "participants": [
+        "06-sofa",
+        "07-pip",
+        "08-patch"
+      ],
+      "trigger": "scene.trio",
+      "steps": [
+        "Близнецы шепчутся в огромной тучке.",
+        "Софа складывает тучку в закладку.",
+        "Все трое заглядывают в книгу."
+      ],
+      "variants": [
+        {
+          "id": "sc09-v1",
+          "turns": [
+            {
+              "hero": "06-sofa",
+              "lineId": "sofa-012"
+            },
+            {
+              "hero": "07-pip",
+              "lineId": "pip-016"
+            }
+          ]
+        },
+        {
+          "id": "sc09-v2",
+          "turns": [
+            {
+              "hero": "08-patch",
+              "lineId": "patch-016"
+            },
+            {
+              "hero": "06-sofa",
+              "lineId": "sofa-013"
+            }
+          ]
+        }
+      ],
+      "maxSeconds": 8,
+      "teacherTakeawayRu": null,
+      "mode": "decorative",
+      "cancelOn": [
+        "critical-event",
+        "owner-speaking",
+        "focused-input",
+        "modal",
+        "hidden",
+        "quiet"
+      ],
+      "stageOnly": true,
+      "affectsWorkState": false,
+      "voiceRouting": {
+        "mode": "ordered-line-turns",
+        "speakerSource": "variant.turns[].hero, matching the referenced line.hero",
+        "eventReporterIsDefaultOnly": true,
+        "suppressGenericEventAnnouncementWhileSceneOwnsPlayback": true,
+        "audioQueue": "one shared non-overlapping queue; owner speech preempts decorative turns",
+        "skipRatherThanQueueStaleScene": true
+      }
+    },
+    {
+      "id": "sc10",
+      "titleRu": "Последний кусочек",
+      "participants": [
+        "02-bid",
+        "03-ada",
+        "05-evi"
+      ],
+      "trigger": "scene.trio",
+      "steps": [
+        "Ада замечает последний кусок игрушечной пиццы.",
+        "Эви прикидывает получателей.",
+        "Бид достаёт три маленьких тарелки."
+      ],
+      "variants": [
+        {
+          "id": "sc10-v1",
+          "turns": [
+            {
+              "hero": "03-ada",
+              "lineId": "ada-018"
+            },
+            {
+              "hero": "05-evi",
+              "lineId": "evi-016"
+            }
+          ]
+        },
+        {
+          "id": "sc10-v2",
+          "turns": [
+            {
+              "hero": "02-bid",
+              "lineId": "bid-014"
+            },
+            {
+              "hero": "03-ada",
+              "lineId": "ada-019"
+            }
+          ]
+        }
+      ],
+      "maxSeconds": 8,
+      "teacherTakeawayRu": null,
+      "mode": "decorative",
+      "cancelOn": [
+        "critical-event",
+        "owner-speaking",
+        "focused-input",
+        "modal",
+        "hidden",
+        "quiet"
+      ],
+      "stageOnly": true,
+      "affectsWorkState": false,
+      "voiceRouting": {
+        "mode": "ordered-line-turns",
+        "speakerSource": "variant.turns[].hero, matching the referenced line.hero",
+        "eventReporterIsDefaultOnly": true,
+        "suppressGenericEventAnnouncementWhileSceneOwnsPlayback": true,
+        "audioQueue": "one shared non-overlapping queue; owner speech preempts decorative turns",
+        "skipRatherThanQueueStaleScene": true
+      }
+    },
+    {
+      "id": "sc11",
+      "titleRu": "Разбираем проверку",
+      "participants": [
+        "01-vabes",
+        "03-ada",
+        "05-evi"
+      ],
+      "trigger": "review.no_go",
+      "steps": [
+        "Герои рассматривают точную карточку проверки.",
+        "Лента праздника превращается в указатель.",
+        "Вабес показывает один следующий шаг."
+      ],
+      "variants": [
+        {
+          "id": "sc11-v1",
+          "turns": [
+            {
+              "hero": "05-evi",
+              "lineId": "evi-017"
+            },
+            {
+              "hero": "01-vabes",
+              "lineId": "vabes-174"
+            }
+          ]
+        },
+        {
+          "id": "sc11-v2",
+          "turns": [
+            {
+              "hero": "03-ada",
+              "lineId": "ada-020"
+            },
+            {
+              "hero": "01-vabes",
+              "lineId": "vabes-175"
+            }
+          ]
+        }
+      ],
+      "maxSeconds": 8,
+      "teacherTakeawayRu": "Разбирать результат, не оценивать человека.",
+      "mode": "evidence-or-explicit-lesson",
+      "cancelOn": [
+        "critical-event",
+        "owner-speaking",
+        "focused-input",
+        "modal",
+        "hidden",
+        "quiet"
+      ],
+      "stageOnly": true,
+      "affectsWorkState": false,
+      "voiceRouting": {
+        "mode": "ordered-line-turns",
+        "speakerSource": "variant.turns[].hero, matching the referenced line.hero",
+        "eventReporterIsDefaultOnly": true,
+        "suppressGenericEventAnnouncementWhileSceneOwnsPlayback": true,
+        "audioQueue": "one shared non-overlapping queue; owner speech preempts decorative turns",
+        "skipRatherThanQueueStaleScene": true
+      }
+    },
+    {
+      "id": "sc12",
+      "titleRu": "Просьба с результатом",
+      "participants": [
+        "06-sofa",
+        "07-pip",
+        "08-patch"
+      ],
+      "trigger": "school.opened",
+      "steps": [
+        "Пип приносит гору желаний.",
+        "Софа показывает три учебные карточки.",
+        "Патч выбирает пример проверки."
+      ],
+      "variants": [
+        {
+          "id": "sc12-v1",
+          "turns": [
+            {
+              "hero": "07-pip",
+              "lineId": "pip-017"
+            },
+            {
+              "hero": "06-sofa",
+              "lineId": "sofa-014"
+            }
+          ]
+        },
+        {
+          "id": "sc12-v2",
+          "turns": [
+            {
+              "hero": "08-patch",
+              "lineId": "patch-017"
+            },
+            {
+              "hero": "06-sofa",
+              "lineId": "sofa-015"
+            }
+          ]
+        }
+      ],
+      "maxSeconds": 8,
+      "teacherTakeawayRu": "Цель, ограничения, критерий готовности.",
+      "mode": "evidence-or-explicit-lesson",
+      "cancelOn": [
+        "critical-event",
+        "owner-speaking",
+        "focused-input",
+        "modal",
+        "hidden",
+        "quiet"
+      ],
+      "stageOnly": true,
+      "affectsWorkState": false,
+      "voiceRouting": {
+        "mode": "ordered-line-turns",
+        "speakerSource": "variant.turns[].hero, matching the referenced line.hero",
+        "eventReporterIsDefaultOnly": true,
+        "suppressGenericEventAnnouncementWhileSceneOwnsPlayback": true,
+        "audioQueue": "one shared non-overlapping queue; owner speech preempts decorative turns",
+        "skipRatherThanQueueStaleScene": true
+      }
+    },
+    {
+      "id": "sc13",
+      "titleRu": "Четыре взгляда на план",
+      "participants": [
+        "01-vabes",
+        "04-ori",
+        "03-ada",
+        "05-evi"
+      ],
+      "trigger": "activity.planning",
+      "steps": [
+        "Ори показывает порядок.",
+        "Ада выбирает первый шаг.",
+        "Эви выделяет допущение.",
+        "Вабес объединяет карточки."
+      ],
+      "variants": [
+        {
+          "id": "sc13-v1",
+          "turns": [
+            {
+              "hero": "04-ori",
+              "lineId": "ori-014"
+            },
+            {
+              "hero": "03-ada",
+              "lineId": "ada-021"
+            }
+          ]
+        },
+        {
+          "id": "sc13-v2",
+          "turns": [
+            {
+              "hero": "05-evi",
+              "lineId": "evi-018"
+            },
+            {
+              "hero": "01-vabes",
+              "lineId": "vabes-176"
+            }
+          ]
+        }
+      ],
+      "maxSeconds": 8,
+      "teacherTakeawayRu": null,
+      "mode": "evidence-or-explicit-lesson",
+      "cancelOn": [
+        "critical-event",
+        "owner-speaking",
+        "focused-input",
+        "modal",
+        "hidden",
+        "quiet"
+      ],
+      "stageOnly": true,
+      "affectsWorkState": false,
+      "voiceRouting": {
+        "mode": "ordered-line-turns",
+        "speakerSource": "variant.turns[].hero, matching the referenced line.hero",
+        "eventReporterIsDefaultOnly": true,
+        "suppressGenericEventAnnouncementWhileSceneOwnsPlayback": true,
+        "audioQueue": "one shared non-overlapping queue; owner speech preempts decorative turns",
+        "skipRatherThanQueueStaleScene": true
+      }
+    },
+    {
+      "id": "sc14",
+      "titleRu": "Бумажный дождь",
+      "participants": [
+        "02-bid",
+        "06-sofa",
+        "07-pip",
+        "08-patch"
+      ],
+      "trigger": "scene.quartet",
+      "steps": [
+        "Появляются бумажные конфетти без знаков тревоги.",
+        "Бид раскрывает зонт.",
+        "Близнецы достают два крошечных зонта.",
+        "Софа убирает всю бумагу в коробку."
+      ],
+      "variants": [
+        {
+          "id": "sc14-v1",
+          "turns": [
+            {
+              "hero": "07-pip",
+              "lineId": "pip-018"
+            },
+            {
+              "hero": "02-bid",
+              "lineId": "bid-015"
+            }
+          ]
+        },
+        {
+          "id": "sc14-v2",
+          "turns": [
+            {
+              "hero": "08-patch",
+              "lineId": "patch-018"
+            },
+            {
+              "hero": "06-sofa",
+              "lineId": "sofa-016"
+            }
+          ]
+        }
+      ],
+      "maxSeconds": 8,
+      "teacherTakeawayRu": null,
+      "mode": "decorative",
+      "cancelOn": [
+        "critical-event",
+        "owner-speaking",
+        "focused-input",
+        "modal",
+        "hidden",
+        "quiet"
+      ],
+      "stageOnly": true,
+      "affectsWorkState": false,
+      "voiceRouting": {
+        "mode": "ordered-line-turns",
+        "speakerSource": "variant.turns[].hero, matching the referenced line.hero",
+        "eventReporterIsDefaultOnly": true,
+        "suppressGenericEventAnnouncementWhileSceneOwnsPlayback": true,
+        "audioQueue": "one shared non-overlapping queue; owner speech preempts decorative turns",
+        "skipRatherThanQueueStaleScene": true
+      }
+    },
+    {
+      "id": "sc15",
+      "titleRu": "Командный портрет",
+      "participants": [
+        "03-ada",
+        "02-bid",
+        "04-ori",
+        "05-evi"
+      ],
+      "trigger": "scene.quartet",
+      "steps": [
+        "Герои выстраиваются перед нарисованной камерой.",
+        "По таймеру смотрят в другую сторону.",
+        "Эви указывает на объектив.",
+        "Все улыбаются, камера исчезает."
+      ],
+      "variants": [
+        {
+          "id": "sc15-v1",
+          "turns": [
+            {
+              "hero": "04-ori",
+              "lineId": "ori-015"
+            },
+            {
+              "hero": "05-evi",
+              "lineId": "evi-019"
+            }
+          ]
+        },
+        {
+          "id": "sc15-v2",
+          "turns": [
+            {
+              "hero": "02-bid",
+              "lineId": "bid-016"
+            },
+            {
+              "hero": "03-ada",
+              "lineId": "ada-022"
+            }
+          ]
+        }
+      ],
+      "maxSeconds": 8,
+      "teacherTakeawayRu": null,
+      "mode": "decorative",
+      "cancelOn": [
+        "critical-event",
+        "owner-speaking",
+        "focused-input",
+        "modal",
+        "hidden",
+        "quiet"
+      ],
+      "stageOnly": true,
+      "affectsWorkState": false,
+      "voiceRouting": {
+        "mode": "ordered-line-turns",
+        "speakerSource": "variant.turns[].hero, matching the referenced line.hero",
+        "eventReporterIsDefaultOnly": true,
+        "suppressGenericEventAnnouncementWhileSceneOwnsPlayback": true,
+        "audioQueue": "one shared non-overlapping queue; owner speech preempts decorative turns",
+        "skipRatherThanQueueStaleScene": true
+      }
+    },
+    {
+      "id": "sc16",
+      "titleRu": "Кофейная эстафета",
+      "participants": [
+        "01-vabes",
+        "02-bid",
+        "03-ada",
+        "04-ori",
+        "05-evi",
+        "06-sofa",
+        "07-pip",
+        "08-patch"
+      ],
+      "trigger": "scene.team",
+      "steps": [
+        "Чашки проходят по короткой цепочке.",
+        "Вабесу достаётся крошечная.",
+        "Близнецы приносят себе какао.",
+        "Все возвращаются на места."
+      ],
+      "variants": [
+        {
+          "id": "sc16-v1",
+          "turns": [
+            {
+              "hero": "01-vabes",
+              "lineId": "vabes-177"
+            },
+            {
+              "hero": "02-bid",
+              "lineId": "bid-017"
+            }
+          ]
+        },
+        {
+          "id": "sc16-v2",
+          "turns": [
+            {
+              "hero": "07-pip",
+              "lineId": "pip-019"
+            },
+            {
+              "hero": "06-sofa",
+              "lineId": "sofa-017"
+            }
+          ]
+        }
+      ],
+      "maxSeconds": 8,
+      "teacherTakeawayRu": null,
+      "mode": "decorative",
+      "cancelOn": [
+        "critical-event",
+        "owner-speaking",
+        "focused-input",
+        "modal",
+        "hidden",
+        "quiet"
+      ],
+      "stageOnly": true,
+      "affectsWorkState": false,
+      "voiceRouting": {
+        "mode": "ordered-line-turns",
+        "speakerSource": "variant.turns[].hero, matching the referenced line.hero",
+        "eventReporterIsDefaultOnly": true,
+        "suppressGenericEventAnnouncementWhileSceneOwnsPlayback": true,
+        "audioQueue": "one shared non-overlapping queue; owner speech preempts decorative turns",
+        "skipRatherThanQueueStaleScene": true
+      }
+    },
+    {
+      "id": "sc17",
+      "titleRu": "Отмечаем конкретный шаг",
+      "participants": [
+        "01-vabes",
+        "02-bid",
+        "03-ada",
+        "04-ori",
+        "05-evi",
+        "06-sofa",
+        "07-pip",
+        "08-patch"
+      ],
+      "trigger": "review.go",
+      "steps": [
+        "У точной подтверждённой проверки появляется маленькая лента.",
+        "Эви ставит отметку.",
+        "Ада коротко радуется.",
+        "Вабес кивает, герои возвращаются к покою."
+      ],
+      "variants": [
+        {
+          "id": "sc17-v1",
+          "turns": [
+            {
+              "hero": "05-evi",
+              "lineId": "evi-020"
+            },
+            {
+              "hero": "03-ada",
+              "lineId": "ada-023"
+            }
+          ]
+        },
+        {
+          "id": "sc17-v2",
+          "turns": [
+            {
+              "hero": "01-vabes",
+              "lineId": "vabes-178"
+            },
+            {
+              "hero": "04-ori",
+              "lineId": "ori-016"
+            }
+          ]
+        }
+      ],
+      "maxSeconds": 8,
+      "teacherTakeawayRu": null,
+      "mode": "evidence-or-explicit-lesson",
+      "cancelOn": [
+        "critical-event",
+        "owner-speaking",
+        "focused-input",
+        "modal",
+        "hidden",
+        "quiet"
+      ],
+      "stageOnly": true,
+      "affectsWorkState": false,
+      "voiceRouting": {
+        "mode": "ordered-line-turns",
+        "speakerSource": "variant.turns[].hero, matching the referenced line.hero",
+        "eventReporterIsDefaultOnly": true,
+        "suppressGenericEventAnnouncementWhileSceneOwnsPlayback": true,
+        "audioQueue": "one shared non-overlapping queue; owner speech preempts decorative turns",
+        "skipRatherThanQueueStaleScene": true
+      }
+    },
+    {
+      "id": "sc18",
+      "titleRu": "Секрет из картона",
+      "participants": [
+        "01-vabes",
+        "02-bid",
+        "03-ada",
+        "04-ori",
+        "05-evi",
+        "06-sofa",
+        "07-pip",
+        "08-patch"
+      ],
+      "trigger": "school.opened",
+      "steps": [
+        "Близнецы показывают огромный игрушечный ключ.",
+        "Эви заменяет его на учебную карточку.",
+        "Софа подписывает пример.",
+        "Вабес приглашает прочитать объяснение."
+      ],
+      "variants": [
+        {
+          "id": "sc18-v1",
+          "turns": [
+            {
+              "hero": "01-vabes",
+              "lineId": "vabes-179"
+            },
+            {
+              "hero": "05-evi",
+              "lineId": "evi-021"
+            }
+          ]
+        },
+        {
+          "id": "sc18-v2",
+          "turns": [
+            {
+              "hero": "07-pip",
+              "lineId": "pip-020"
+            },
+            {
+              "hero": "08-patch",
+              "lineId": "patch-019"
+            }
+          ]
+        }
+      ],
+      "maxSeconds": 8,
+      "teacherTakeawayRu": "В учебных материалах использовать вымышленные ключи.",
+      "mode": "evidence-or-explicit-lesson",
+      "cancelOn": [
+        "critical-event",
+        "owner-speaking",
+        "focused-input",
+        "modal",
+        "hidden",
+        "quiet"
+      ],
+      "stageOnly": true,
+      "affectsWorkState": false,
+      "voiceRouting": {
+        "mode": "ordered-line-turns",
+        "speakerSource": "variant.turns[].hero, matching the referenced line.hero",
+        "eventReporterIsDefaultOnly": true,
+        "suppressGenericEventAnnouncementWhileSceneOwnsPlayback": true,
+        "audioQueue": "one shared non-overlapping queue; owner speech preempts decorative turns",
+        "skipRatherThanQueueStaleScene": true
+      }
+    },
+    {
+      "id": "sc19",
+      "titleRu": "Совы заканчивают день",
+      "participants": [
+        "01-vabes",
+        "02-bid",
+        "03-ada",
+        "04-ori",
+        "05-evi",
+        "06-sofa",
+        "07-pip",
+        "08-patch"
+      ],
+      "trigger": "scene.rest",
+      "steps": [
+        "По явному выбору пользователя открывается отдых персонажей.",
+        "Близнецы подпрыгивают.",
+        "Короткий общий поклон.",
+        "Сова надевает маску сна; рабочие циклы сохраняют настоящий статус."
+      ],
+      "variants": [
+        {
+          "id": "sc19-v1",
+          "turns": [
+            {
+              "hero": "01-vabes",
+              "lineId": "vabes-180"
+            },
+            {
+              "hero": "07-pip",
+              "lineId": "pip-021"
+            }
+          ]
+        },
+        {
+          "id": "sc19-v2",
+          "turns": [
+            {
+              "hero": "06-sofa",
+              "lineId": "sofa-018"
+            },
+            {
+              "hero": "08-patch",
+              "lineId": "patch-020"
+            }
+          ]
+        }
+      ],
+      "maxSeconds": 8,
+      "teacherTakeawayRu": null,
+      "mode": "decorative",
+      "cancelOn": [
+        "critical-event",
+        "owner-speaking",
+        "focused-input",
+        "modal",
+        "hidden",
+        "quiet"
+      ],
+      "stageOnly": true,
+      "affectsWorkState": false,
+      "voiceRouting": {
+        "mode": "ordered-line-turns",
+        "speakerSource": "variant.turns[].hero, matching the referenced line.hero",
+        "eventReporterIsDefaultOnly": true,
+        "suppressGenericEventAnnouncementWhileSceneOwnsPlayback": true,
+        "audioQueue": "one shared non-overlapping queue; owner speech preempts decorative turns",
+        "skipRatherThanQueueStaleScene": true
+      }
+    },
+    {
+      "id": "sc20",
+      "titleRu": "Танец на четыре лапки",
+      "participants": [
+        "01-vabes",
+        "03-ada",
+        "04-ori",
+        "05-evi"
+      ],
+      "trigger": "scene.dance",
+      "steps": [
+        "Появляется маленькая сцена.",
+        "Ори показывает первый шаг.",
+        "Вабес делает слишком торжественный поворот.",
+        "Ада и Эви синхронно поправляют движение.",
+        "Поклон и возврат на жёрдочки."
+      ],
+      "variants": [
+        {
+          "id": "sc20-v1",
+          "turns": [
+            {
+              "hero": "04-ori",
+              "lineId": "ori-017"
+            },
+            {
+              "hero": "01-vabes",
+              "lineId": "vabes-181"
+            }
+          ]
+        },
+        {
+          "id": "sc20-v2",
+          "turns": [
+            {
+              "hero": "03-ada",
+              "lineId": "ada-024"
+            },
+            {
+              "hero": "05-evi",
+              "lineId": "evi-022"
+            }
+          ]
+        }
+      ],
+      "maxSeconds": 8,
+      "teacherTakeawayRu": null,
+      "mode": "decorative",
+      "cancelOn": [
+        "critical-event",
+        "owner-speaking",
+        "focused-input",
+        "modal",
+        "hidden",
+        "quiet"
+      ],
+      "stageOnly": true,
+      "affectsWorkState": false,
+      "voiceRouting": {
+        "mode": "ordered-line-turns",
+        "speakerSource": "variant.turns[].hero, matching the referenced line.hero",
+        "eventReporterIsDefaultOnly": true,
+        "suppressGenericEventAnnouncementWhileSceneOwnsPlayback": true,
+        "audioQueue": "one shared non-overlapping queue; owner speech preempts decorative turns",
+        "skipRatherThanQueueStaleScene": true
+      }
+    }
+  ]
+}

@@ -1,0 +1,90 @@
+{
+  "schemaVersion": 1,
+  "status": "design-not-runtime-integrated",
+  "effectsAreCosmetic": true,
+  "rules": [
+    {
+      "event": "scene.coffee",
+      "delta": {
+        "fuel": 10,
+        "social": 4
+      },
+      "reaction": "short shared coffee scene; no real task/control calls",
+      "recipientPolicy": "validated scene participants only",
+      "applyOnceKey": "event evidence/scene instance + rule event + recipient hero; replay/polling/render switches never reapply"
+    },
+    {
+      "event": "scene.rest",
+      "delta": {
+        "energy": 12,
+        "play": 4
+      },
+      "reaction": "owner explicitly requested mascot rest; real lanes keep actual state",
+      "recipientPolicy": "validated scene participants only",
+      "applyOnceKey": "event evidence/scene instance + rule event + recipient hero; replay/polling/render switches never reapply"
+    },
+    {
+      "event": "school.lesson_complete",
+      "delta": {
+        "purpose": 6,
+        "recognition": 4
+      },
+      "reaction": "acknowledge that lesson only, no fake certification",
+      "recipientPolicy": "explicit participating learner hero only",
+      "applyOnceKey": "event evidence/scene instance + rule event + recipient hero; replay/polling/render switches never reapply"
+    },
+    {
+      "event": "review.go",
+      "delta": {
+        "order": 5,
+        "recognition": 3
+      },
+      "reaction": "exact verified scope only",
+      "recipientPolicy": "heroes bound to the verified reviewed task; no binding means no delta",
+      "applyOnceKey": "event evidence/scene instance + rule event + recipient hero; replay/polling/render switches never reapply"
+    },
+    {
+      "event": "review.no_go",
+      "delta": {
+        "order": -2
+      },
+      "reaction": "curious investigation, not blame or panic",
+      "recipientPolicy": "heroes bound to the verified reviewed task; no binding means no delta",
+      "applyOnceKey": "event evidence/scene instance + rule event + recipient hero; replay/polling/render switches never reapply"
+    },
+    {
+      "event": "scene.partner",
+      "delta": {
+        "social": 5,
+        "play": 4
+      },
+      "reaction": "one bounded scene then calm",
+      "recipientPolicy": "validated scene participants only",
+      "applyOnceKey": "event evidence/scene instance + rule event + recipient hero; replay/polling/render switches never reapply"
+    },
+    {
+      "event": "ui.quiet",
+      "delta": {},
+      "reaction": "cancel decorative audio/motion; preserve configured critical-wake policy",
+      "recipientPolicy": "no delta",
+      "applyOnceKey": "event evidence/scene instance + rule event + recipient hero; replay/polling/render switches never reapply"
+    }
+  ],
+  "noStateChangeOn": [
+    "hover",
+    "like",
+    "cosmetic-whip",
+    "coffee",
+    "sleep-animation"
+  ],
+  "cosmeticStatePolicy": {
+    "clamp": [
+      0,
+      100
+    ],
+    "missingRecipient": "skip delta",
+    "replay": "no delta",
+    "workflowEffects": false,
+    "noStateChangeOnMeaning": "no operational/agent/control state change; coffee/rest may change only the cosmetic values explicitly listed above"
+  }
+}

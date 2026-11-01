@@ -1,0 +1,191 @@
+{
+  "schemaVersion": 1,
+  "packageId": "logo-lineup-v01",
+  "status": "two_concepts_ready_owner_review_pending",
+  "ownerAccepted": false,
+  "runtimeIntegration": false,
+  "publication": false,
+  "brand": "vabes.app",
+  "visibleChestSequence": "VABES.APP",
+  "characterCount": 8,
+  "separateDotAfterCharacter": 5,
+  "generationMethod": "Built-in image_gen; no CLI/API fallback",
+  "successfulGenerations": 2,
+  "preflightRejectedRequests": 1,
+  "preflightRejection": "Eight referenced paths rejected before generation; maximum is five. Existing QA catalog reused as an identity sheet.",
+  "sourcePixelsEditedAfterGeneration": false,
+  "outputCopiesByteIdenticalToGeneratedFiles": true,
+  "outputs": [
+    {
+      "path": "01-cartoon-vabes-app.png",
+      "width": 2103,
+      "height": 748,
+      "mode": "RGBA",
+      "bytes": 1109166,
+      "sha256": "744ccedef23c0a30ed02306058ab0ffb169078a332fea8f2ed2b3386b85241f0",
+      "alpha0": 1062840,
+      "alpha255": 978,
+      "partialAlpha": 509226,
+      "transparentFraction": 0.6756581506938141,
+      "nonzeroAlphaBounds": [
+        0,
+        22,
+        2073,
+        748
+      ]
+    },
+    {
+      "path": "02-chibi-vabes-app.png",
+      "width": 2172,
+      "height": 724,
+      "mode": "RGBA",
+      "bytes": 2246197,
+      "sha256": "f7edf930b1510301e9750b5754d2aec244c744118d59099aad3e7cd7236d55b1",
+      "alpha0": 772461,
+      "alpha255": 921,
+      "partialAlpha": 799146,
+      "transparentFraction": 0.49122241384573123,
+      "nonzeroAlphaBounds": [
+        0,
+        19,
+        2172,
+        690
+      ]
+    }
+  ],
+  "source2d": [
+    {
+      "id": "01-vabes",
+      "letter": "V",
+      "path": "brand\\agents\\cartoon-team-v01\\art\\01-vabes.svg",
+      "sha256": "f6314d4355c790b674bcd0c58f02354bfb6e15f1f236318ed660cf445a8478cb"
+    },
+    {
+      "id": "04-ori",
+      "letter": "A",
+      "path": "brand\\agents\\cartoon-team-v01\\art\\04-ori.svg",
+      "sha256": "8f698ad8a46cb581d2cd089679026afa35c6b10473b1ba5f7def4151748a1a67"
+    },
+    {
+      "id": "02-bid",
+      "letter": "B",
+      "path": "brand\\agents\\cartoon-team-v01\\art\\02-bid.svg",
+      "sha256": "87870e7639647ffa6c263d85f7d4ef9317522de5cde32dea5ded3030fe878178"
+    },
+    {
+      "id": "05-evi",
+      "letter": "E",
+      "path": "brand\\agents\\cartoon-team-v01\\art\\05-evi.svg",
+      "sha256": "2ceb73fb245a2737bad7f9ef00ce106dacd5a2adc614b0c4a8ba03f9be4d02fb"
+    },
+    {
+      "id": "06-sofa",
+      "letter": "S",
+      "path": "brand\\agents\\cartoon-team-v01\\art\\06-sofa.svg",
+      "sha256": "dc650c89e1bdcc21701e0a4a8ba22f48fa6be6f8e994641eb8fc18b1969aefaf"
+    },
+    {
+      "id": "03-ada",
+      "letter": "A",
+      "path": "brand\\agents\\cartoon-team-v01\\art\\03-ada.svg",
+      "sha256": "6032fed88e828358bf186f66974cd400d5632d327ef375a2dbf7d28ed6850cdd"
+    },
+    {
+      "id": "07-pip",
+      "letter": "P",
+      "path": "brand\\agents\\cartoon-team-v01\\art\\07-pip.svg",
+      "sha256": "c7ea207c2dca36ceaa36c4c618b0b5767833d2bde4d52c46cc82c5b1cccb94e1"
+    },
+    {
+      "id": "08-patch",
+      "letter": "P",
+      "path": "brand\\agents\\cartoon-team-v01\\art\\08-patch.svg",
+      "sha256": "ded57cef591ea92273ad3f11a514ac591ce815014e540479b958e9e36313f397"
+    }
+  ],
+  "source2dHashesUnchanged": true,
+  "source3d": [
+    {
+      "id": "01-vabes",
+      "path": "brand\\agents\\chibi-team-v01\\01-vabes\\master.png",
+      "sha256": "f907be236c20c20962636ddf7ee60d435f6194cc141dad2a09818134762df894",
+      "matchesCanonicalManifest": true
+    },
+    {
+      "id": "02-bid",
+      "path": "brand\\agents\\chibi-team-v01\\02-bid\\master-transparent.png",
+      "sha256": "ab6414f335e45e6853b67e9ce7aee8f78576504ee87d8d9e4e87f5f0fe5c28f9",
+      "matchesCanonicalManifest": true
+    },
+    {
+      "id": "03-ada",
+      "path": "brand\\agents\\chibi-team-v01\\03-ada\\master-transparent-v2.png",
+      "sha256": "1b03d3b84cb5291a9ba2d5e35005a4fce3f13256d207c35049004767ade0cc1c",
+      "matchesCanonicalManifest": true
+    },
+    {
+      "id": "04-ori",
+      "path": "brand\\agents\\chibi-team-v01\\04-ori\\master-transparent.png",
+      "sha256": "e8a8bbb35be7c879f650d156ba8d5c385909f32516a4554d5f21ab318471d507",
+      "matchesCanonicalManifest": true
+    },
+    {
+      "id": "05-evi",
+      "path": "brand\\agents\\chibi-team-v01\\05-evi\\master-transparent.png",
+      "sha256": "03acbb88e4c067d1ea8e1f39b3568e52a2087eb2fdd021ace1319bd261a95e3b",
+      "matchesCanonicalManifest": true
+    },
+    {
+      "id": "06-sofa",
+      "path": "brand\\agents\\chibi-team-v01\\06-sofa\\master-transparent.png",
+      "sha256": "e0e225e7b1d8d7771fc573608bb6181cf453e8e106ba144be7640fd06d72411c",
+      "matchesCanonicalManifest": true
+    },
+    {
+      "id": "07-pip",
+      "path": "brand\\agents\\chibi-team-v01\\07-pip\\master-transparent.png",
+      "sha256": "0830958914924cadd93e9e3ca22921493e410424c4ca42e4d60c773ed238b4a5",
+      "matchesCanonicalManifest": true
+    },
+    {
+      "id": "08-patch",
+      "path": "brand\\agents\\chibi-team-v01\\08-patch\\master-transparent.png",
+      "sha256": "3a354bc0658d697e9d8c9441ff0e912c014ecf119eb52df879485e65cd30e539",
+      "matchesCanonicalManifest": true
+    }
+  ],
+  "source3dHashesUnchanged": true,
+  "order": [
+    "01-vabes",
+    "04-ori",
+    "02-bid",
+    "05-evi",
+    "06-sofa",
+    "dot",
+    "03-ada",
+    "07-pip",
+    "08-patch"
+  ],
+  "logoOnlyVariant": {
+    "characterId": "04-ori",
+    "originalInitial": "O",
+    "logoChestInitial": "A",
+    "scope": "Concept composition only. No original artwork, registry, app identity or operational role changed."
+  },
+  "browserCompositeQA": {
+    "images": 2,
+    "surfaces": [
+      "light",
+      "dark",
+      "CSS checkerboard"
+    ],
+    "decodes": 6,
+    "networkRequests": 0,
+    "visibleRedYellowFringes": false,
+    "report": "../../../.tmp/logo-lineup-v01-qa/browser.json",
+    "contactSheet": "../../../.tmp/logo-lineup-v01-qa/composites.png",
+    "interiorAlphaNote": "Most opaque-looking foreground pixels use alpha253/254; actual browser composites were reviewed. No pixel normalization or cropping was performed."
+  },
+  "prompts": "prompts.json",
+  "inputReference": "2d-reference-lineup.svg and 2d-reference-lineup.png are native-source reference compositions, not additional selected logo concepts."
+}

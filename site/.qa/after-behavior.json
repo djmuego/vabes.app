@@ -1,0 +1,197 @@
+[
+  {
+    "case": "controls-navigation-en",
+    "errors": [],
+    "blocked": []
+  },
+  {
+    "case": "controls-navigation-ru",
+    "errors": [],
+    "blocked": []
+  },
+  {
+    "case": "reduced-motion-manual-steps",
+    "errors": [],
+    "blocked": []
+  },
+  {
+    "case": "full-page-en-1440",
+    "metrics": {
+      "language": "en",
+      "title": "Vabes — More building. Less babysitting.",
+      "viewport": [
+        1440,
+        1000
+      ],
+      "document": [
+        1440,
+        5197
+      ],
+      "hero": {
+        "x": 56,
+        "y": 88,
+        "width": 1328,
+        "height": 935.28125,
+        "top": 88,
+        "right": 1384,
+        "bottom": 1023.28125,
+        "left": 56
+      },
+      "h1": {
+        "x": 56,
+        "y": 184,
+        "width": 699.59375,
+        "height": 171.375,
+        "top": 184,
+        "right": 755.59375,
+        "bottom": 355.375,
+        "left": 56
+      },
+      "heroText": "More building.Less babysitting.",
+      "horizontalOverflow": false,
+      "bodyOverflow": "visible",
+      "headingCount": 1,
+      "links": [],
+      "imageFailures": [],
+      "untranslatedKeys": []
+    },
+    "errors": [],
+    "blocked": []
+  },
+  {
+    "case": "full-page-ru-1440",
+    "metrics": {
+      "language": "ru",
+      "title": "Vabes — Больше создавать. Меньше отвлекаться.",
+      "viewport": [
+        1440,
+        1000
+      ],
+      "document": [
+        1440,
+        5082
+      ],
+      "hero": {
+        "x": 56,
+        "y": 88,
+        "width": 1328,
+        "height": 918.90625,
+        "top": 88,
+        "right": 1384,
+        "bottom": 1006.90625,
+        "left": 56
+      },
+      "h1": {
+        "x": 56,
+        "y": 200.59375,
+        "width": 699.59375,
+        "height": 138.40625,
+        "top": 200.59375,
+        "right": 755.59375,
+        "bottom": 339,
+        "left": 56
+      },
+      "heroText": "Больше создавать.Меньше отвлекаться.",
+      "horizontalOverflow": false,
+      "bodyOverflow": "visible",
+      "headingCount": 1,
+      "links": [],
+      "imageFailures": [],
+      "untranslatedKeys": []
+    },
+    "errors": [],
+    "blocked": []
+  },
+  {
+    "case": "full-page-en-1366",
+    "metrics": {
+      "language": "en",
+      "title": "Vabes — More building. Less babysitting.",
+      "viewport": [
+        1366,
+        768
+      ],
+      "document": [
+        1366,
+        4968
+      ],
+      "hero": {
+        "x": 40,
+        "y": 70,
+        "width": 1286,
+        "height": 743.3125,
+        "top": 70,
+        "right": 1326,
+        "bottom": 813.3125,
+        "left": 40
+      },
+      "h1": {
+        "x": 40,
+        "y": 133,
+        "width": 682.546875,
+        "height": 133.75,
+        "top": 133,
+        "right": 722.546875,
+        "bottom": 266.75,
+        "left": 40
+      },
+      "heroText": "More building.Less babysitting.",
+      "horizontalOverflow": false,
+      "bodyOverflow": "visible",
+      "headingCount": 1,
+      "links": [],
+      "imageFailures": [],
+      "untranslatedKeys": []
+    },
+    "errors": [],
+    "blocked": []
+  },
+  {
+    "case": "full-page-ru-390",
+    "metrics": {
+      "language": "ru",
+      "title": "Vabes — Больше создавать. Меньше отвлекаться.",
+      "viewport": [
+        390,
+        844
+      ],
+      "document": [
+        390,
+        7302
+      ],
+      "hero": {
+        "x": 18,
+        "y": 92.59375,
+        "width": 354,
+        "height": 1422.765625,
+        "top": 92.59375,
+        "right": 372,
+        "bottom": 1515.359375,
+        "left": 18
+      },
+      "h1": {
+        "x": 18,
+        "y": 157.09375,
+        "width": 354,
+        "height": 70.09375,
+        "top": 157.09375,
+        "right": 372,
+        "bottom": 227.1875,
+        "left": 18
+      },
+      "heroText": "Больше создавать.Меньше отвлекаться.",
+      "horizontalOverflow": false,
+      "bodyOverflow": "visible",
+      "headingCount": 1,
+      "links": [],
+      "imageFailures": [],
+      "untranslatedKeys": []
+    },
+    "errors": [],
+    "blocked": []
+  },
+  {
+    "case": "static-site-only-no-cursor-network-audio",
+    "pass": true
+  }
+]

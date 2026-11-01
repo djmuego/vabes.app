@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 320" fill="none" aria-hidden="true" class="vmt-art" data-material="spectral-plumage" data-design="hologram-v3">
+<defs>
+ <linearGradient id="cartoon-evi-pearl-plumage" x1="103" y1="58" x2="220" y2="261" gradientUnits="userSpaceOnUse"><stop stop-color="#b7c4f5"/><stop offset=".32" stop-color="#746caa"/><stop offset=".7" stop-color="#524a84"/><stop offset="1" stop-color="#283e65"/></linearGradient>
+ <linearGradient id="cartoon-evi-pearl-breast" x1="126" y1="165" x2="185" y2="260" gradientUnits="userSpaceOnUse"><stop stop-color="#edf6ff"/><stop offset=".32" stop-color="#c7c7ee"/><stop offset=".72" stop-color="#9797cf"/><stop offset="1" stop-color="#6d7fb3"/></linearGradient>
+ <linearGradient id="cartoon-evi-pearl-wing" x1="99" y1="172" x2="129" y2="263" gradientUnits="userSpaceOnUse"><stop stop-color="#9ca6d8"/><stop offset=".35" stop-color="#6e66a5"/><stop offset=".8" stop-color="#3c426f"/><stop offset="1" stop-color="#6caac7" stop-opacity=".7"/></linearGradient>
+ <linearGradient id="cartoon-evi-pearl-wing-light" x1="105" y1="177" x2="127" y2="246" gradientUnits="userSpaceOnUse"><stop stop-color="#e2e6ff"/><stop offset=".55" stop-color="#a8a3dc"/><stop offset="1" stop-color="#72d8ee" stop-opacity=".64"/></linearGradient>
+ <linearGradient id="cartoon-evi-pearl-feather" x1="148" y1="174" x2="166" y2="260" gradientUnits="userSpaceOnUse"><stop stop-color="#f2f7ff"/><stop offset=".53" stop-color="#d0d0f3"/><stop offset="1" stop-color="#9cace0" stop-opacity=".78"/></linearGradient>
+ <linearGradient id="cartoon-evi-pearl-edge" x1="84" y1="55" x2="231" y2="251" gradientUnits="userSpaceOnUse"><stop stop-color="#a7ecf9"/><stop offset=".35" stop-color="#e8e9ff"/><stop offset=".66" stop-color="#c2acff"/><stop offset="1" stop-color="#75e1f3"/></linearGradient>
+ <linearGradient id="cartoon-evi-pearl-face-pearl" x1="111" y1="74" x2="181" y2="168" gradientUnits="userSpaceOnUse"><stop stop-color="#fafaff"/><stop offset=".38" stop-color="#e6e9ff"/><stop offset=".77" stop-color="#c8caf0"/><stop offset="1" stop-color="#a5b6db"/></linearGradient>
+ <linearGradient id="cartoon-evi-pearl-face-shade" x1="95" y1="86" x2="151" y2="168" gradientUnits="userSpaceOnUse"><stop stop-color="#dceef9"/><stop offset=".6" stop-color="#c3c1eb"/><stop offset="1" stop-color="#9f9ecb"/></linearGradient>
+ <linearGradient id="cartoon-evi-pearl-crest" x1="94" y1="40" x2="148" y2="111" gradientUnits="userSpaceOnUse"><stop stop-color="#e9ffff" stop-opacity=".78"/><stop offset=".4" stop-color="#a5cef4"/><stop offset=".7" stop-color="#a799e0"/><stop offset="1" stop-color="#706b9e"/></linearGradient>
+ <linearGradient id="cartoon-evi-pearl-eye-white" x1="0" y1="0" x2=".6" y2="1"><stop stop-color="#e8ddfa"/><stop offset="1" stop-color="#c1d6ef"/></linearGradient>
+ <radialGradient id="cartoon-evi-pearl-iris" cx=".43" cy=".37" r=".64"><stop stop-color="#0d1740"/><stop offset=".49" stop-color="#263f7b"/><stop offset=".63" stop-color="#5c7ed1"/><stop offset=".81" stop-color="#71deef"/><stop offset=".93" stop-color="#b4eff8"/><stop offset="1" stop-color="#5876b3"/></radialGradient>
+ <linearGradient id="cartoon-evi-pearl-beak-crystal" x1="151" y1="132" x2="170" y2="155" gradientUnits="userSpaceOnUse"><stop stop-color="#f3ffff"/><stop offset=".4" stop-color="#9aeaf1"/><stop offset="1" stop-color="#638cb3"/></linearGradient>
+ <linearGradient id="cartoon-evi-pearl-talon" x1="125" y1="260" x2="135" y2="280" gradientUnits="userSpaceOnUse"><stop stop-color="#d7e5f7"/><stop offset=".5" stop-color="#a4aed4"/><stop offset="1" stop-color="#6c82ae"/></linearGradient>
+ <filter id="cartoon-evi-pearl-light" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation=".9" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+ <clipPath id="cartoon-evi-pearl-eye-left"><path d="M82 113C89 94 109 89 126 99Q142 107 143 122C137 144 105 150 89 133Q82 125 82 113Z"/></clipPath>
+ <clipPath id="cartoon-evi-pearl-eye-right"><path d="M176 113C183 94 203 89 220 99Q236 107 237 122C231 144 199 150 183 133Q176 125 176 113Z"/></clipPath>
+</defs>
+<g data-part="anchor-light"><ellipse cx="160" cy="279" rx="47" ry="3" fill="#727ca8" opacity=".25"/></g>
+<g data-part="hover">
+ <path d="M142 244Q137 265 143 273L160 263L178 273Q183 257 177 243" fill="url(#cartoon-evi-pearl-plumage)" stroke="#7776a5" stroke-width="1.1"/>
+ <g data-part="feet-left"><path d="M127 256L126 269M136 258L135 270" stroke="#a6b9dc" stroke-width="4.1" stroke-linecap="round"/><path d="M128 269Q117 264 111 271Q108 277 111 280Q114 272 121 274L125 276Q123 268 131 268Q139 269 137 279Q142 275 140 271Q150 269 151 276Q155 269 146 267Q138 264 128 269Z" fill="url(#cartoon-evi-pearl-talon)" stroke="#68799f" stroke-width="1"/><path d="M113 270Q119 267 124 271M129 269Q134 268 135 273M142 268L147 270" stroke="#effaff" stroke-width="1" stroke-linecap="round"/></g>
+ <g data-part="feet-right"><path d="M184 258L184 270M194 256L195 269" stroke="#a6b9dc" stroke-width="4.1" stroke-linecap="round"/><path d="M184 269Q174 264 168 269Q164 272 168 278Q168 272 176 273L181 276Q179 268 187 268Q195 269 194 279Q200 275 198 271Q209 269 209 280Q214 274 208 269Q198 264 190 268Z" fill="url(#cartoon-evi-pearl-talon)" stroke="#68799f" stroke-width="1"/><path d="M170 270Q175 267 180 271M184 269Q190 268 192 273M201 269L207 271" stroke="#effaff" stroke-width="1" stroke-linecap="round"/></g>
+ <g data-part="torso">
+  <path data-part="body-core" d="M122 154Q160 142 198 154C223 174 228 210 211 237Q192 261 160 267Q128 261 109 237C92 210 97 174 122 154Z" fill="url(#cartoon-evi-pearl-plumage)" stroke="#656693" stroke-width="1.6"/>
+  <path data-part="body-shell" d="M128 163Q160 156 192 163Q211 195 193 230Q181 251 160 260Q139 251 127 230Q109 195 128 163Z" fill="url(#cartoon-evi-pearl-breast)" stroke="#c8cdf0" stroke-width=".9"/>
+  <g data-part="wing-left">
+   <path d="M121 163C100 159 86 179 88 204Q91 240 123 262Q123 232 137 202Q144 179 121 163Z" fill="url(#cartoon-evi-pearl-wing)" stroke="#5e6594" stroke-width="1.6"/>
+   <path d="M117 170Q96 175 95 195Q108 196 127 180Q132 174 117 170Z" fill="url(#cartoon-evi-pearl-wing-light)" stroke="#d2d8f3" stroke-width=".85"/>
+   <path d="M127 183Q109 195 96 194Q93 207 103 218Q111 210 126 202Q138 191 127 183Z" fill="url(#cartoon-evi-pearl-wing)" stroke="#c7c7ec" stroke-width=".8"/>
+   <path d="M130 198Q116 208 103 215Q101 231 114 241Q116 223 128 214Q136 205 130 198Z" fill="url(#cartoon-evi-pearl-wing-light)" fill-opacity=".72" stroke="#b9c6eb" stroke-width=".8"/>
+   <path d="M128 213Q117 226 114 238L123 258Q122 238 132 224Z" fill="url(#cartoon-evi-pearl-wing)" stroke="#92d2e4" stroke-width="1"/>
+   <path d="M94 188Q88 221 115 249" stroke="#a0f2f9" stroke-opacity=".8" stroke-width="1.2" stroke-linecap="round"/>
+   <path d="M107 178Q102 184 101 188M116 195L110 203M123 214L119 221" stroke="#e0eaff" stroke-opacity=".6" stroke-width=".9" stroke-linecap="round"/>
+  </g>
+  <g data-part="wing-right">
+   <path d="M199 163C220 159 234 179 232 204Q229 240 197 262Q197 232 183 202Q176 179 199 163Z" fill="url(#cartoon-evi-pearl-wing)" stroke="#5e6594" stroke-width="1.6"/>
+   <path d="M203 170Q224 175 225 195Q212 196 193 180Q188 174 203 170Z" fill="url(#cartoon-evi-pearl-wing-light)" stroke="#d2d8f3" stroke-width=".85"/>
+   <path d="M193 183Q211 195 224 194Q227 207 217 218Q209 210 194 202Q182 191 193 183Z" fill="url(#cartoon-evi-pearl-wing)" stroke="#c7c7ec" stroke-width=".8"/>
+   <path d="M190 198Q204 208 217 215Q219 231 206 241Q204 223 192 214Q184 205 190 198Z" fill="url(#cartoon-evi-pearl-wing-light)" fill-opacity=".72" stroke="#b9c6eb" stroke-width=".8"/>
+   <path d="M192 213Q203 226 206 238L197 258Q198 238 188 224Z" fill="url(#cartoon-evi-pearl-wing)" stroke="#92d2e4" stroke-width="1"/>
+   <path d="M226 188Q232 221 205 249" stroke="#a0f2f9" stroke-opacity=".8" stroke-width="1.2" stroke-linecap="round"/>
+   <path d="M213 178Q218 184 219 188M204 195L210 203M197 214L201 221" stroke="#e0eaff" stroke-opacity=".6" stroke-width=".9" stroke-linecap="round"/>
+  </g>
+  <path d="M128 167Q146 161 160 173Q174 161 192 167L182 192Q169 190 160 202Q151 190 138 192Z" fill="url(#cartoon-evi-pearl-feather)" stroke="#b3b5df" stroke-width=".85"/>
+  <path d="M134 190Q150 185 160 199Q171 185 186 190L178 214Q169 210 160 225Q151 210 142 214Z" fill="url(#cartoon-evi-pearl-feather)" stroke="#abaed9" stroke-width=".85"/>
+  <path d="M141 214Q153 211 160 224Q168 211 179 214L173 237Q166 234 160 247Q154 234 147 237Z" fill="url(#cartoon-evi-pearl-feather)" stroke="#a6add8" stroke-width=".8"/>
+  <path d="M149 238Q160 232 171 238L160 258Z" fill="url(#cartoon-evi-pearl-feather)" stroke="#a5b4df" stroke-width=".8"/>
+  <path d="M144 171L151 185M176 171L169 185M146 197L152 208M174 197L168 208M153 221L156 231M167 221L164 231" stroke="#f9faff" stroke-opacity=".5" stroke-width=".9" stroke-linecap="round"/>
+  <g data-part="light-segments" stroke="url(#cartoon-evi-pearl-edge)" stroke-linecap="round">
+   <g data-part="segment-upper"><path d="M138 191Q150 188 160 201Q170 188 182 191" stroke-width="1.35"/></g>
+   <g data-part="segment-lower"><path d="M147 236Q155 235 160 246Q165 235 173 236" stroke-width="1.2"/></g>
+  </g>
+  <g data-part="light-flow"><path d="M160 198L164 205L160 212L156 205Z" fill="#e3ffff" stroke="#7cdce9" stroke-width=".7"/><path d="M159 200L159 206" stroke="#fff" stroke-width=".9"/></g>
+  <g data-part="signal-light" opacity="0" filter="url(#cartoon-evi-pearl-light)"><path d="M96 201Q100 227 119 248M224 201Q220 227 201 248M140 191Q151 190 160 201Q169 190 180 191" stroke="#b6f8ff" stroke-width="1.8" stroke-linecap="round"/></g>
+ <g data-part="identity-badge" data-initial="E" transform="translate(160 220)"><path d="M14 -17H-12V17H14M-12 0H9" stroke="#18242d" stroke-opacity=".18" stroke-width="8.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M14 -17H-12V17H14M-12 0H9" stroke="#e7ffff" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round"/></g></g>
+ <g data-part="head-lift"><g data-part="head-yaw"><g data-part="head">
+  <path d="M86 77Q83 56 111 53Q135 44 160 57Q187 44 210 54Q238 58 236 79C254 109 244 143 221 159Q197 178 160 173Q124 178 99 159C74 142 66 108 86 77Z" fill="url(#cartoon-evi-pearl-plumage)" stroke="#64658f" stroke-width="1.8"/>
+  <g data-part="crest-left">
+   <path d="M107 76C77 79 64 56 67 31Q77 50 96 48Q123 49 132 69L113 79Z" fill="url(#cartoon-evi-pearl-crest)" stroke="#7da8cf" stroke-width="1.2"/>
+   <path d="M114 71C91 65 84 49 83 38Q93 51 109 52Q123 54 132 69" fill="#b4d9f2" fill-opacity=".73" stroke="#d5faff" stroke-width="1"/>
+   <path d="M68 33Q73 61 107 71M84 42Q94 60 118 66" stroke="#d4fbff" stroke-width="1.1" stroke-linecap="round"/>
+  </g>
+  <g data-part="crest-right">
+   <path d="M213 76C242 74 255 49 250 23Q242 44 224 46Q202 49 190 69L207 79Z" fill="url(#cartoon-evi-pearl-crest)" stroke="#7da8cf" stroke-width="1.2"/>
+   <path d="M207 70Q231 60 233 35Q221 51 211 52Q198 55 190 69" fill="#c5c5ed" fill-opacity=".82" stroke="#d4eaff" stroke-width="1"/>
+   <path d="M249 27Q247 57 214 70M232 39Q224 59 201 67" stroke="#ccfaff" stroke-width="1.1" stroke-linecap="round"/>
+  </g>
+  <path d="M88 82Q105 61 130 75Q149 86 160 107Q170 85 191 74Q217 61 235 83C249 107 235 141 208 154Q181 167 160 169Q137 165 112 154C85 140 72 106 88 82Z" fill="url(#cartoon-evi-pearl-face-shade)" stroke="url(#cartoon-evi-pearl-edge)" stroke-width="1.4"/>
+  <path d="M89 88Q106 67 129 81Q146 91 152 113L153 149Q131 162 109 148Q85 135 82 113Q80 99 89 88Z" fill="url(#cartoon-evi-pearl-face-pearl)"/>
+  <path d="M231 88Q214 67 191 81Q174 91 168 113L167 149Q189 162 211 148Q235 135 238 113Q240 99 231 88Z" fill="url(#cartoon-evi-pearl-face-pearl)"/>
+  <path d="M123 64Q144 53 160 67Q178 52 198 64Q183 64 172 90L160 117L148 90Q138 68 123 64Z" fill="url(#cartoon-evi-pearl-crest)" stroke="#b6bedf" stroke-width=".8"/>
+  <path d="M143 67Q154 71 160 91Q165 72 177 67L160 109Z" fill="#d8e4f8" fill-opacity=".65"/>
+  <path d="M84 103Q80 131 104 147L121 154M236 103Q240 131 216 147L199 154" stroke="#f0f5ff" stroke-width="1.5" stroke-linecap="round"/>
+  <path d="M97 148L104 159L119 159L128 167L144 165L160 173L176 165L192 167L201 159L216 159L223 148Q198 161 173 151L160 144L147 151Q122 161 97 148Z" fill="url(#cartoon-evi-pearl-face-shade)" stroke="#a7aed9" stroke-width=".8"/>
+  <path d="M112 156L121 160M130 161L139 163M208 156L199 160M190 161L181 163" stroke="#e3edff" stroke-width="1" stroke-linecap="round"/>
+  <g data-part="brow-left"><path d="M79 103Q94 80 117 86Q132 88 140 99Q112 84 94 98L83 108Z" fill="#9f9ac8"/><path d="M82 102Q105 80 134 95" stroke="#f7f6ff" stroke-width="1.5" stroke-linecap="round"/></g>
+  <g data-part="brow-right"><path d="M241 103Q226 80 203 86Q188 88 180 99Q208 84 226 98L237 108Z" fill="#9f9ac8"/><path d="M238 102Q215 80 186 95" stroke="#f7f6ff" stroke-width="1.5" stroke-linecap="round"/></g>
+  <path d="M82 113C89 94 109 89 126 99Q142 107 143 122C137 144 105 150 89 133Q82 125 82 113Z" fill="#263052" stroke="#544d87" stroke-width="2.1"/>
+ <g data-part="eye-left" clip-path="url(#cartoon-evi-pearl-eye-left)"><path d="M82 113C89 94 109 89 126 99Q142 107 143 122C137 144 105 150 89 133Q82 125 82 113Z" fill="url(#cartoon-evi-pearl-eye-white)"/>
+  <g data-part="gaze-left"><ellipse cx="113" cy="120" rx="23.5" ry="28" fill="url(#cartoon-evi-pearl-iris)"/>
+   <ellipse cx="113" cy="121" rx="13.3" ry="20" fill="#111a3e"/><ellipse cx="114" cy="122" rx="10" ry="16.8" fill="#080e29"/>
+   <path d="M94 127Q101 144 116 144" stroke="#b1fcff" stroke-opacity=".8" stroke-width="1.4" stroke-linecap="round"/>
+   <ellipse cx="106" cy="107" rx="5.2" ry="6.5" fill="#f8ffff" transform="rotate(28 106 107)"/><circle cx="121" cy="129" r="2.1" fill="#c5eaff"/>
+  </g></g>
+ <path d="M82 113C89 94 109 89 126 99Q138 105 143 118" stroke="#343257" stroke-width="3.1" stroke-linecap="round"/>
+ <path d="M83 111Q76 108 74 101M87 105Q80 100 80 96" stroke="#49416d" stroke-width="1.8" stroke-linecap="round"/>
+ <g data-part="lid-left" opacity="0"><path d="M82 113C89 94 109 89 126 99Q142 107 143 122C137 144 105 150 89 133Q82 125 82 113Z" fill="url(#cartoon-evi-pearl-face-pearl)"/><path d="M84 115Q113 139 141 118" stroke="#504477" stroke-width="2.7" stroke-linecap="round"/></g>
+  <path d="M176 113C183 94 203 89 220 99Q236 107 237 122C231 144 199 150 183 133Q176 125 176 113Z" fill="#263052" stroke="#544d87" stroke-width="2.1"/>
+ <g data-part="eye-right" clip-path="url(#cartoon-evi-pearl-eye-right)"><path d="M176 113C183 94 203 89 220 99Q236 107 237 122C231 144 199 150 183 133Q176 125 176 113Z" fill="url(#cartoon-evi-pearl-eye-white)"/>
+  <g data-part="gaze-right"><ellipse cx="207" cy="120" rx="23.5" ry="28" fill="url(#cartoon-evi-pearl-iris)"/>
+   <ellipse cx="207" cy="121" rx="13.3" ry="20" fill="#111a3e"/><ellipse cx="208" cy="122" rx="10" ry="16.8" fill="#080e29"/>
+   <path d="M188 127Q195 144 210 144" stroke="#b1fcff" stroke-opacity=".8" stroke-width="1.4" stroke-linecap="round"/>
+   <ellipse cx="200" cy="107" rx="5.2" ry="6.5" fill="#f8ffff" transform="rotate(28 200 107)"/><circle cx="215" cy="129" r="2.1" fill="#c5eaff"/>
+  </g></g>
+ <path d="M176 113C183 94 203 89 220 99Q232 105 237 118" stroke="#343257" stroke-width="3.1" stroke-linecap="round"/>
+ <path d="M236 112Q243 108 245 101M231 105Q238 100 239 96" stroke="#49416d" stroke-width="1.8" stroke-linecap="round"/>
+ <g data-part="lid-right" opacity="0"><path d="M176 113C183 94 203 89 220 99Q236 107 237 122C231 144 199 150 183 133Q176 125 176 113Z" fill="url(#cartoon-evi-pearl-face-pearl)"/><path d="M178 115Q207 139 235 118" stroke="#504477" stroke-width="2.7" stroke-linecap="round"/></g>
+  <ellipse data-part="mouth" cx="160" cy="153" rx="5" ry="6" fill="#494c78" opacity="0"/>
+  <path data-part="jaw" d="M153 149L160 161L167 149" fill="#8ba6cd" stroke="#6c86ab" stroke-width=".7"/>
+  <g data-part="beak"><path d="M160 126Q168 130 171 139L160 158L149 139Q151 130 160 126Z" fill="url(#cartoon-evi-pearl-beak-crystal)" stroke="#7d9fbd" stroke-width="1"/><path d="M160 129L159 152L152 138Z" fill="#f4ffff" fill-opacity=".8"/><path d="M161 132L168 139L162 150Z" fill="#6baac3" fill-opacity=".6"/><path d="M154 136L157 133" stroke="#fff" stroke-width="1" stroke-linecap="round"/></g>
+  <g data-part="sparkle" filter="url(#cartoon-evi-pearl-light)"><path d="M78 69V74M75.5 71.5H80.5M234 57V62M231.5 59.5H236.5" stroke="#e0faff" stroke-width=".8"/><circle cx="218" cy="151" r="1.2" fill="#e1e0ff"/></g>
+ </g></g></g>
+</g></svg>

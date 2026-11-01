@@ -1,0 +1,114 @@
+{
+  "schemaVersion": 1,
+  "sourceRegistry": "brand/agents/team-registry-v01.json",
+  "sourceRoster": "eight-hero-2026-11-01",
+  "characters": [
+    {
+      "id": "01-vabes",
+      "identityId": "vabes",
+      "nameRu": "Vabes",
+      "nameEn": "Vabes",
+      "displayOrdinal": 1,
+      "rank": 1,
+      "group": "main",
+      "roleRu": "Главный архитектор · продукт",
+      "roleEn": "Architecture and product",
+      "relationships": {}
+    },
+    {
+      "id": "02-bid",
+      "identityId": "bid",
+      "nameRu": "Bid",
+      "nameEn": "Bid",
+      "displayOrdinal": 2,
+      "rank": 5,
+      "group": "main",
+      "roleRu": "Инженерия · DevOps",
+      "roleEn": "Engineering and DevOps",
+      "relationships": {}
+    },
+    {
+      "id": "03-ada",
+      "identityId": "ada",
+      "nameRu": "Ada",
+      "nameEn": "Ada",
+      "displayOrdinal": 3,
+      "rank": 4,
+      "group": "main",
+      "roleRu": "Разработка · инструменты",
+      "roleEn": "Development and tools",
+      "relationships": {}
+    },
+    {
+      "id": "04-ori",
+      "identityId": "ori",
+      "nameRu": "Ori",
+      "nameEn": "Ori",
+      "displayOrdinal": 4,
+      "rank": 3,
+      "group": "main",
+      "roleRu": "Планы · оркестрация",
+      "roleEn": "Planning and orchestration",
+      "relationships": {}
+    },
+    {
+      "id": "05-evi",
+      "identityId": "evi",
+      "nameRu": "Evi",
+      "nameEn": "Evi",
+      "displayOrdinal": 5,
+      "rank": 2,
+      "group": "main",
+      "roleRu": "Ревью · безопасность",
+      "roleEn": "Review and security",
+      "relationships": {}
+    },
+    {
+      "id": "06-sofa",
+      "identityId": "sofa",
+      "nameRu": "Sofa",
+      "nameEn": "Sofa",
+      "displayOrdinal": 6,
+      "rank": 6,
+      "group": "reserve",
+      "roleRu": "Документация · знания",
+      "roleEn": "Documentation and knowledge",
+      "relationships": {
+        "youngerBrothers": [
+          "07-pip",
+          "08-patch"
+        ]
+      }
+    },
+    {
+      "id": "07-pip",
+      "identityId": "pip",
+      "nameRu": "Pip",
+      "nameEn": "Pip",
+      "displayOrdinal": 7,
+      "rank": 7,
+      "group": "reserve",
+      "roleRu": "Тестирование · дежурство",
+      "roleEn": "QA and on-call",
+      "relationships": {
+        "olderSibling": "06-sofa",
+        "twinOf": "08-patch"
+      }
+    },
+    {
+      "id": "08-patch",
+      "identityId": "patch",
+      "nameRu": "Patch",
+      "nameEn": "Patch",
+      "displayOrdinal": 8,
+      "rank": 7,
+      "group": "reserve",
+      "roleRu": "Отладка · интеграции",
+      "roleEn": "Debugging and integrations",
+      "relationships": {
+        "olderSibling": "06-sofa",
+        "twinOf": "07-pip"
+      }
+    }
+  ]
+}

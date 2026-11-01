@@ -1,0 +1,236 @@
+{
+  "checkedAt": "2026-10-31T23:36:44.659Z",
+  "url": "https://vabes.app/ru/",
+  "scope": "one public home readiness check at two widths; no controls or forms used",
+  "views": [
+    {
+      "language": "ru",
+      "title": "Больше создавать. Меньше отвлекаться. — Vabes",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "headerLinks": [
+        {
+          "text": "Главная",
+          "href": "/ru/"
+        },
+        {
+          "text": "Возможности",
+          "href": "/ru/features/"
+        },
+        {
+          "text": "Как начать",
+          "href": "/ru/start/"
+        },
+        {
+          "text": "Методика",
+          "href": "/ru/method/"
+        },
+        {
+          "text": "Тарифы",
+          "href": "/ru/pricing/"
+        },
+        {
+          "text": "Блог",
+          "href": "/ru/journal/"
+        },
+        {
+          "text": "Помощь",
+          "href": "/ru/help/"
+        },
+        {
+          "text": "О продукте",
+          "href": "/ru/about/"
+        }
+      ],
+      "personas": [
+        {
+          "id": "natural",
+          "svg": true,
+          "material": "natural",
+          "parts": []
+        },
+        {
+          "id": "robot",
+          "svg": true,
+          "material": "titanium",
+          "parts": [
+            "shadow",
+            "feet-left",
+            "feet-right",
+            "torso",
+            "core-halo",
+            "core",
+            "head-lift",
+            "head-yaw",
+            "head",
+            "brow-left",
+            "brow-right",
+            "eye-left",
+            "gaze-left",
+            "eye-right",
+            "gaze-right",
+            "lid-left",
+            "lid-right",
+            "mouth",
+            "jaw",
+            "beak"
+          ]
+        },
+        {
+          "id": "hologram",
+          "svg": true,
+          "material": "light-volume",
+          "parts": [
+            "aura",
+            "anchor-light",
+            "hover",
+            "torso",
+            "body-core",
+            "body-shell",
+            "light-segments",
+            "segment-upper",
+            "segment-lower",
+            "light-flow",
+            "signal-light",
+            "head-lift",
+            "head-yaw",
+            "head",
+            "brow-left",
+            "brow-right",
+            "eye-left",
+            "gaze-left",
+            "eye-right",
+            "gaze-right",
+            "lid-left",
+            "lid-right",
+            "mouth",
+            "jaw",
+            "beak",
+            "sparkle"
+          ]
+        }
+      ],
+      "fallbacks": 0,
+      "status": 200,
+      "url": "https://vabes.app/ru/",
+      "screenshot": "D:\\project\\vabes.app\\site\\.qa\\multipage-v1\\deployed-home-ru.png"
+    },
+    {
+      "language": "ru",
+      "title": "Больше создавать. Меньше отвлекаться. — Vabes",
+      "width": 390,
+      "scrollWidth": 390,
+      "headerLinks": [
+        {
+          "text": "Главная",
+          "href": "/ru/"
+        },
+        {
+          "text": "Возможности",
+          "href": "/ru/features/"
+        },
+        {
+          "text": "Как начать",
+          "href": "/ru/start/"
+        },
+        {
+          "text": "Методика",
+          "href": "/ru/method/"
+        },
+        {
+          "text": "Тарифы",
+          "href": "/ru/pricing/"
+        },
+        {
+          "text": "Блог",
+          "href": "/ru/journal/"
+        },
+        {
+          "text": "Помощь",
+          "href": "/ru/help/"
+        },
+        {
+          "text": "О продукте",
+          "href": "/ru/about/"
+        }
+      ],
+      "personas": [
+        {
+          "id": "natural",
+          "svg": true,
+          "material": "natural",
+          "parts": []
+        },
+        {
+          "id": "robot",
+          "svg": true,
+          "material": "titanium",
+          "parts": [
+            "shadow",
+            "feet-left",
+            "feet-right",
+            "torso",
+            "core-halo",
+            "core",
+            "head-lift",
+            "head-yaw",
+            "head",
+            "brow-left",
+            "brow-right",
+            "eye-left",
+            "gaze-left",
+            "eye-right",
+            "gaze-right",
+            "lid-left",
+            "lid-right",
+            "mouth",
+            "jaw",
+            "beak"
+          ]
+        },
+        {
+          "id": "hologram",
+          "svg": true,
+          "material": "light-volume",
+          "parts": [
+            "aura",
+            "anchor-light",
+            "hover",
+            "torso",
+            "body-core",
+            "body-shell",
+            "light-segments",
+            "segment-upper",
+            "segment-lower",
+            "light-flow",
+            "signal-light",
+            "head-lift",
+            "head-yaw",
+            "head",
+            "brow-left",
+            "brow-right",
+            "eye-left",
+            "gaze-left",
+            "eye-right",
+            "gaze-right",
+            "lid-left",
+            "lid-right",
+            "mouth",
+            "jaw",
+            "beak",
+            "sparkle"
+          ]
+        }
+      ],
+      "fallbacks": 0,
+      "status": 200,
+      "url": "https://vabes.app/ru/",
+      "screenshot": "D:\\project\\vabes.app\\site\\.qa\\multipage-v1\\deployed-mobile-ru.png"
+    }
+  ],
+  "errors": [],
+  "badAssets": [],
+  "blocked": [],
+  "ok": true,
+  "finishedAt": "2026-10-31T23:36:53.318Z"
+}

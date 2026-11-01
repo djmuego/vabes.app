@@ -1,0 +1,143 @@
+{
+  "schema_version": 1,
+  "actor": "Evi",
+  "created_at_utc": "2026-11-01T07:51:06Z",
+  "request": "Create transparent-background siblings for existing owl master and turnaround images; preserve all existing original files.",
+  "skill": "C:/Users/alex/.codex/skills/.system/imagegen/SKILL.md",
+  "editing_method": "Built-in ImageGen only; one independent exact edit target per call. No CLI/API fallback or pixel-editing postprocess.",
+  "validation_method": "Visual inspection with view_image plus read-only Pillow decoding for dimensions and alpha statistics; SHA-256 checks.",
+  "assets": [
+    {
+      "asset": "master",
+      "use_case": "background-extraction",
+      "operation": "Remove studio background only",
+      "tool": "image_gen.imagegen",
+      "mode": "RGBA",
+      "transparent_background": true,
+      "referenced_image_paths": [
+        "D:/project/vabes.app/brand/agents/chibi-team-v01/05-evi/master.png"
+      ],
+      "prompt": "Use case: background-extraction\nAsset type: transparent PNG character cutout.\nInput image 1 is the exact edit target: Evi master.png. Treat its pixels and design as authoritative, not as inspiration for a new rendering.\nPrimary request: remove ONLY the grey studio background, floor, cast shadow, and vignette and replace these areas with genuine transparent PNG alpha. Remove the backdrop also inside visible gaps between feathers, hands/fingers, arms, body, and legs. No checkerboard painted into the image.\nInvariants: preserve the EXACT owl identity, round head shape, original pose, expression, composition, framing, original colors, black-and-white feather pattern and detail, materials, green-and-white armor, green chest letter E, green monocle lens and hardware, solid opaque armor, tiny three-finger hands/claws, feet, and every character part. Retain all original lighting on the character. Soft clean feather edges without grey halo or fringe. The solid body and armor should have fully opaque alpha, with soft alpha confined to the outline feathers. Change only backdrop; no redesign, rerender, new pose, cropping, text, or extra elements. Keep the full original canvas composition.",
+      "source": {
+        "path": "D:\\project\\vabes.app\\brand\\agents\\chibi-team-v01\\05-evi\\master.png",
+        "sha256_before": "4bb93e89e8caaa69df742238813844f7d2f334a13df3115b6710ad835a79f42c",
+        "sha256_after": "4bb93e89e8caaa69df742238813844f7d2f334a13df3115b6710ad835a79f42c",
+        "unchanged": true,
+        "width": 1254,
+        "height": 1254,
+        "mode": "RGB"
+      },
+      "generated_path": "C:\\Users\\alex\\.codex\\generated_images\\01a19612-7b4b-7882-8426-78912234a841\\exec-f3cdb8d3-1450-4347-87ff-7a67f99744b0.png",
+      "saved_path": "D:\\project\\vabes.app\\brand\\agents\\chibi-team-v01\\05-evi\\master-transparent.png",
+      "sha256": "03acbb88e4c067d1ea8e1f39b3568e52a2087eb2fdd021ace1319bd261a95e3b",
+      "bytes": 1742698,
+      "width": 1254,
+      "height": 1254,
+      "alpha": {
+        "minimum": 0,
+        "maximum": 255,
+        "transparent": 812199,
+        "partial": 759420,
+        "opaque": 897,
+        "near_opaque_ge_250": 709998,
+        "total": 1572516,
+        "corners": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "dimensions_match_source": true,
+      "visual_validation": {
+        "inspected_original_and_saved_output": true,
+        "character_identity_retained": true,
+        "pose_and_framing_retained": true,
+        "grey_studio_background_and_cast_shadow_removed": true,
+        "turnaround_four_figures_retained": null,
+        "chest_letter_retained": "E",
+        "distinctive_feature_retained": "Green monocle lens and hardware",
+        "notes": "No major identity drift or persistent studio background observed. Generated result has genuine transparent alpha; foreground interiors are predominantly near-opaque alpha 253/255, rather than uniformly 255. This is a built-in output limitation and has not been modified by code."
+      },
+      "correction_attempts": 0
+    },
+    {
+      "asset": "turnaround",
+      "use_case": "background-extraction",
+      "operation": "Remove studio background only",
+      "tool": "image_gen.imagegen",
+      "mode": "RGBA",
+      "transparent_background": true,
+      "referenced_image_paths": [
+        "D:/project/vabes.app/brand/agents/chibi-team-v01/05-evi/turnaround.png"
+      ],
+      "prompt": "Use case: background-extraction\nAsset type: transparent PNG four-view character turnaround.\nInput image 1 is the exact edit target: Evi turnaround.png. Its existing pixels and character design are authoritative, not inspiration for a new render.\nPrimary request: remove ONLY the grey studio backdrop, floor, cast shadows, and vignette; replace those pixels with genuine transparent PNG alpha, including backdrop visible between feathers, fingers, arms, bodies, legs and between the four figures. No checkerboard painted into the image.\nInvariants: preserve all FOUR figures in their exact original positions and view angles (front, side, back, three-quarter), same complete canvas and framing, exact original owl identity and round head shape, expression, pose, original black-and-white feather pattern and detail, colors, materials, green-and-white armor, green chest letter E wherever visible, green monocle lens and hardware wherever visible, tiny three-finger hands/claws and feet. Preserve any existing view labels verbatim if present. Soft clean feather edges without grey fringe. Keep original character lighting. The solid character bodies and armor should be fully opaque alpha; soft alpha belongs only at the feather outlines. Change only background: no redesign, rerender, cropping, repositioning, missing figure, new expression, text, or extra elements.",
+      "source": {
+        "path": "D:\\project\\vabes.app\\brand\\agents\\chibi-team-v01\\05-evi\\turnaround.png",
+        "sha256_before": "4abbbe5ae73378b3295b58cb22fb7313969bf4a16346d8f7e203118ba400a670",
+        "sha256_after": "4abbbe5ae73378b3295b58cb22fb7313969bf4a16346d8f7e203118ba400a670",
+        "unchanged": true,
+        "width": 1983,
+        "height": 793,
+        "mode": "RGB"
+      },
+      "generated_path": "C:\\Users\\alex\\.codex\\generated_images\\01a19612-7b4b-7882-8426-78912234a841\\exec-d86fc040-6acd-427a-80a2-b60b8034116b.png",
+      "saved_path": "D:\\project\\vabes.app\\brand\\agents\\chibi-team-v01\\05-evi\\turnaround-transparent.png",
+      "sha256": "c23b35d2481e8d57d465a468afffc462694c89648ddf47142dd6518e55b00391",
+      "bytes": 2349987,
+      "width": 1983,
+      "height": 793,
+      "alpha": {
+        "minimum": 0,
+        "maximum": 255,
+        "transparent": 631586,
+        "partial": 938987,
+        "opaque": 1946,
+        "near_opaque_ge_250": 828107,
+        "total": 1572519,
+        "corners": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "dimensions_match_source": true,
+      "visual_validation": {
+        "inspected_original_and_saved_output": true,
+        "character_identity_retained": true,
+        "pose_and_framing_retained": true,
+        "grey_studio_background_and_cast_shadow_removed": true,
+        "turnaround_four_figures_retained": true,
+        "chest_letter_retained": "E",
+        "distinctive_feature_retained": "Green monocle lens and hardware",
+        "notes": "No major identity drift or persistent studio background observed. Generated result has genuine transparent alpha; foreground interiors are predominantly near-opaque alpha 253/255, rather than uniformly 255. This is a built-in output limitation and has not been modified by code."
+      },
+      "correction_attempts": 0
+    }
+  ],
+  "protected_originals": [
+    {
+      "path": "D:\\project\\vabes.app\\brand\\agents\\chibi-team-v01\\05-evi\\master.png",
+      "bytes": 2247356,
+      "sha256_before": "4bb93e89e8caaa69df742238813844f7d2f334a13df3115b6710ad835a79f42c",
+      "sha256_after": "4bb93e89e8caaa69df742238813844f7d2f334a13df3115b6710ad835a79f42c",
+      "unchanged": true
+    },
+    {
+      "path": "D:\\project\\vabes.app\\brand\\agents\\chibi-team-v01\\05-evi\\provenance.json",
+      "bytes": 5620,
+      "sha256_before": "484032f0854afe7a7c960cc4310e23074019b09a242fb0e7836b5f8595f361c6",
+      "sha256_after": "484032f0854afe7a7c960cc4310e23074019b09a242fb0e7836b5f8595f361c6",
+      "unchanged": true
+    },
+    {
+      "path": "D:\\project\\vabes.app\\brand\\agents\\chibi-team-v01\\05-evi\\turnaround.png",
+      "bytes": 2643706,
+      "sha256_before": "4abbbe5ae73378b3295b58cb22fb7313969bf4a16346d8f7e203118ba400a670",
+      "sha256_after": "4abbbe5ae73378b3295b58cb22fb7313969bf4a16346d8f7e203118ba400a670",
+      "unchanged": true
+    }
+  ],
+  "scope": "Only master-transparent.png, turnaround-transparent.png, and this transparency-provenance.json were created in this actor directory. Original images, drafts, and original provenance were not overwritten."
+}

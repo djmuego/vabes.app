@@ -1,0 +1,7 @@
+# W89-LIVE-OWL-BIND-ROOT-INTEG review
+
+- Candidate: `cursor/W89-LIVE-OWL-BIND-ROOT-INTEG` at `e81e2db3a9461cc8a66fb83e0f3372aadefef913` (branch HEAD verified).
+- Verdict: **NO-GO for integrating this lifecycle-unsafe bridge as an accepted source slice.** This commit embeds the W89 bridge into `app/index.html` and connects it to `owl-chat` playback hooks, so the already-reproduced lifecycle gap in the bridge now applies to the served source as well.
+- Evidence: embedded `createOwlChatVoiceLiveBridge` in `app/index.html` retains `rec.onerror = () => {}` and `rec.onend` rearms recognition whenever the session is live; the bridge has no `visibilitychange`, `pagehide`/unload, or permission-denial cleanup/release wiring. Its `stopLiveRecognition()` is reached by explicit stop/release only. Thus hidden-tab speech stopping does not guarantee recognition release, and failures can leave no recoverable UI state.
+- Scope: source review only. No tests rerun, runtime/browser/microphone/provider actions, deploy or process actions. Root checkout HEAD is a different branch (`fc4e287...`) and has unrelated working changes; none were edited.
+- Next bounded task for K: on the current W89 source owner branch, add idempotent release on hidden visibility and pagehide, route permission/errors into a recoverable state, cancel pending rearm timers, and add fake event-driven lifecycle tests for duplicate cleanup, hide/show, pagehide and permission denial. Rebuild/embed only after those focused checks pass; submit a newer READY SHA. No live microphone/provider test.

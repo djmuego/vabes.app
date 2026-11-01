@@ -1,0 +1,9 @@
+# P0 monitor root integration review — bad61a79
+
+- Reviewed at local machine time: 2026-11-01T17:27:11+07:00 (Asia/Bangkok)
+- Verified READY branch tip: bad61a79d18db8688c1234320bf9a876a3e162fd (cursor/P0-MONITOR-ROOT-INTEG)
+- Verdict: SCOPED GO for safe negative/unknown classification at the monitor call site; no GO for recognizing a true provider quota refusal or for runtime activation.
+- Evidence: pp/monitor.mjs calls esolveMonitorProviderLimit using iteration-log lines + mtime; pp/lib/monitor-provider-limit.mjs rejects missing/stale/non-JSONL evidence, then runs the documented classifier; pp/provider-limit-integration.test.mjs exercises the production laneStatus source and verifies old quoted fixture/ordinary error text does not trigger provider-limit, with STOP/dedupe and cap remaining independent. pp/lib/monitor-provider-limit.test.mjs verifies generic text and JSONL without schema-proven refusal remain null. The generic Codex event schema still lacks a supported typed quota discriminator per the existing P0-LIMIT-SIGNAL decision.
+- Guard / STOP-HOLD: the reviewed monitor source retains the 7.3.1 guard block and STOP/HOLD branch; no clear evidence here of guard removal. No runtime process was inspected or changed.
+- Validation boundary: READY evidence says tests passed; this review did not rerun checks. Runtime/server/restart status is unverified and must not be inferred from source integration.
+- Next bounded task for K: continue the next independent manifest task. Keep true quota classification unknown until a documented structured current-invocation signal exists; preserve STOP/HOLD. No further P0 monitor work at this SHA.

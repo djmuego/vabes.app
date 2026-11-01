@@ -1,0 +1,81 @@
+{
+  "status": "hulls only; no baked energy connectors",
+  "alpha_note": "Raw PNG floor near253; canonical standalone SVG includes existing opaque floor underlay",
+  "assets": [
+    {
+      "file": "01-classic.png",
+      "sha256": "7c6530b99b92133eafe5192825d8d71b63170cad16312575d4e7f4c51fef6fbc",
+      "size": [
+        1536,
+        1024
+      ],
+      "alpha": [
+        0,
+        254
+      ],
+      "lower_canvas_alpha_max": 1,
+      "lower_canvas_pixels_gt10": 0,
+      "canonical": "01-classic-opaque.svg"
+    },
+    {
+      "file": "02-sealed.png",
+      "sha256": "a53f69d9723e8aba53f9ac3acad432acc58659c72fc7c450179cfbc4c4d9d6d2",
+      "size": [
+        1536,
+        1024
+      ],
+      "alpha": [
+        0,
+        254
+      ],
+      "lower_canvas_alpha_max": 1,
+      "lower_canvas_pixels_gt10": 0,
+      "canonical": "02-sealed-opaque.svg"
+    },
+    {
+      "file": "03-compact.png",
+      "sha256": "a1c5b87010494701f150cbc89b53bb2af2795ef5ce227770c14141a96d12ffc9",
+      "size": [
+        1536,
+        1024
+      ],
+      "alpha": [
+        0,
+        254
+      ],
+      "lower_canvas_alpha_max": 1,
+      "lower_canvas_pixels_gt10": 0,
+      "canonical": "03-compact-opaque.svg"
+    },
+    {
+      "file": "04-honeycomb.png",
+      "sha256": "918165420059ed372305d5b740156c2780632145a0f400d12b0aee7f9a9a962d",
+      "size": [
+        1536,
+        1024
+      ],
+      "alpha": [
+        0,
+        254
+      ],
+      "lower_canvas_alpha_max": 1,
+      "lower_canvas_pixels_gt10": 0,
+      "canonical": "04-honeycomb-opaque.svg"
+    },
+    {
+      "file": "05-flagship.png",
+      "sha256": "9e8f4a5979b2f7fe6ad8e942bfd5eba527c7b93588988643b19bc7295cca5521",
+      "size": [
+        1536,
+        1024
+      ],
+      "alpha": [
+        0,
+        254
+      ],
+      "lower_canvas_alpha_max": 1,
+      "lower_canvas_pixels_gt10": 0,
+      "canonical": "05-flagship-opaque.svg"
+    }
+  ]
+}

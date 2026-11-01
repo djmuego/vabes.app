@@ -1,0 +1,7 @@
+{
+  "task": "OWNER-ENERGY-LIFE",
+  "status": "RELEASED",
+  "owner": "Codex desktop",
+  "scope": "Blue energy bundles, feather sphere edges, opaque black ship floor, real-event sphere-to-ship UI pipeline, layout presets",
+  "result": "Delivered on 7090; 34 tests and browser QA passed; evidence .tmp/owner-energy-life-20261101/result.json"
+}

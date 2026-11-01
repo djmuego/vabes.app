@@ -1,0 +1,38 @@
+[
+  {
+    "path": "01-cartoon-vabes-app.png",
+    "width": 2103,
+    "height": 748,
+    "mode": "RGBA",
+    "bytes": 1109166,
+    "sha256": "744ccedef23c0a30ed02306058ab0ffb169078a332fea8f2ed2b3386b85241f0",
+    "alpha0": 1062840,
+    "alpha255": 978,
+    "partialAlpha": 509226,
+    "transparentFraction": 0.6756581506938141,
+    "nonzeroAlphaBounds": [
+      0,
+      22,
+      2073,
+      748
+    ]
+  },
+  {
+    "path": "02-chibi-vabes-app.png",
+    "width": 2172,
+    "height": 724,
+    "mode": "RGBA",
+    "bytes": 2246197,
+    "sha256": "f7edf930b1510301e9750b5754d2aec244c744118d59099aad3e7cd7236d55b1",
+    "alpha0": 772461,
+    "alpha255": 921,
+    "partialAlpha": 799146,
+    "transparentFraction": 0.49122241384573123,
+    "nonzeroAlphaBounds": [
+      0,
+      19,
+      2172,
+      690
+    ]
+  }
+]

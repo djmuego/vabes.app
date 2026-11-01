@@ -1,0 +1,145 @@
+/* Public companion chooser and profile, using the established site-v2 brand tokens. */
+.companion-picker{min-width:0}
+.companion-picker [hidden]{display:none!important}
+.companion-picker .companion-choose{grid-template-columns:minmax(0,44fr) minmax(0,56fr);align-items:stretch;overflow:hidden;border-radius:30px}
+.companion-picker .atelier-stage{padding:24px 22px 26px;justify-content:center;min-width:0}
+.companion-picker .atelier-caption{align-self:flex-start;font-size:9px;line-height:1.5;letter-spacing:.13em}
+.companion-picker .atelier-figure{width:min(100%,320px);height:auto;aspect-ratio:1;margin:18px auto 7px;overflow:visible;flex:none}
+.companion-picker .atelier-figure vabes-owl{position:absolute;inset:0;width:100%!important;height:100%!important;max-width:100%;max-height:100%}
+.companion-picker .team-reference{position:absolute;inset:0;width:100%;height:100%;max-width:100%;object-fit:contain}
+.companion-picker .atelier-thought{max-width:95%;top:0;right:0}
+.companion-picker .companion-stage-identity{text-align:center;max-width:100%}
+.companion-picker .atelier-state{font-size:clamp(24px,2.5vw,32px);line-height:1.2;letter-spacing:-.035em;margin:0 0 6px}
+.companion-picker .atelier-detail{font-size:12px;line-height:1.65;min-height:0;max-width:34ch;margin:0 auto;color:var(--muted)}
+.companion-picker .team-model-status{font-size:9px;line-height:1.6;max-width:38ch;margin:10px 0 0;color:var(--dim)}
+.companion-picker .atelier-actions{margin-top:16px;gap:6px}
+.companion-picker .atelier-actions .chip-btn{font-size:11px;padding:8px 11px}
+.companion-picker .team-reference-views{margin-top:15px}
+.companion-picker .atelier-panel{padding:27px 28px;border-left:1px solid var(--line);border-top:0;justify-content:center;min-width:0}
+.companion-roster-heading{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:23px}
+.companion-roster-heading .eyebrow{font-size:9px;letter-spacing:.13em;margin:0}
+.companion-picker .team-style-row{margin:0;gap:5px;flex-wrap:nowrap}
+.companion-picker .team-style-row .chip-btn{font-size:10px;padding:7px 11px;white-space:nowrap}
+.companion-picker .atelier-label{font-size:9px;letter-spacing:.12em;line-height:1.5;margin:0 0 12px}
+.companion-picker .team-main-formation{gap:8px}
+.companion-picker .team-main-formation .appearance{padding:10px 6px;gap:4px;border-radius:15px}
+.companion-picker .team-main-formation .team-thumb{width:44px;height:44px}
+.companion-picker .team-main-formation .appearance[data-rank="1"] .team-thumb{width:min(90px,100%);height:auto;aspect-ratio:1}
+.companion-picker .team-main-formation .appearance b{font-size:12px;line-height:1.35}
+.companion-picker .team-main-formation .appearance[data-rank="1"] b{font-size:15px}
+.companion-picker .team-main-formation .appearance-role{font-size:9px;line-height:1.5;overflow-wrap:break-word}
+.companion-picker .team-main-formation .team-group{font-size:8px;line-height:1.5}
+.companion-picker .team-reserve-heading{margin:19px 0 10px!important}
+.companion-picker .team-reserve-list .appearance{padding:8px 5px;border-radius:11px;min-height:57px}
+.companion-picker .team-reserve-list .team-thumb{width:27px;height:27px}
+.companion-picker .team-reserve-list .appearance b{font-size:10px;gap:4px}
+.companion-picker .team-reserve-list .team-group{font-size:8px;line-height:1.45}
+.companion-next{display:inline-flex;align-self:flex-start;margin-top:20px;font-size:11px}
+.companion-picker .companion-motion-drawer{grid-column:1/-1;border-top:1px solid var(--line);padding:14px 25px;background:color-mix(in srgb,var(--glass) 55%,transparent)}
+.companion-motion-drawer summary{font-size:11px;line-height:1.6;color:var(--muted);cursor:pointer;list-style-position:inside}
+.companion-motion-content{display:grid;grid-template-columns:1fr 1.15fr;gap:28px;padding:22px 0 5px}
+.companion-picker .companion-motion-content .mood-row{gap:6px}
+.companion-picker .companion-motion-content .chip-btn{font-size:10px;padding:7px 10px}
+.companion-picker .companion-motion-content .activity-row{grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.companion-picker .companion-motion-content .activity{padding:8px 3px;font-size:8px;border-radius:12px}
+.companion-picker .companion-motion-content .activity img{width:30px;height:30px}
+.companion-picker .companion-motion-content .activity span{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.companion-meet{padding-top:38px;margin-top:36px;border-top:1px solid var(--line);scroll-margin-top:120px}
+.companion-meet-heading{margin-bottom:24px}
+.companion-meet-heading .eyebrow{font-size:10px;margin:0 0 12px}
+.companion-meet-heading h3{font-size:clamp(27px,3vw,40px);font-weight:500;line-height:1.2;letter-spacing:-.045em;margin:0}
+.companion-meet-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--line);border-radius:24px;overflow:hidden;background:var(--glass)}
+.companion-meet-card{min-width:0;padding:27px 25px 29px}
+.companion-meet-card+.companion-meet-card{border-left:1px solid var(--line)}
+.companion-meet-card h4{font-size:14px;font-weight:550;line-height:1.5;margin:0 0 22px;color:var(--text);letter-spacing:-.01em}
+.companion-picker .team-selected-rank{font-size:10px;line-height:1.6;margin:0 0 8px}
+.companion-picker .team-selected-role{font-size:12px;line-height:1.75;color:var(--muted);margin:0 0 13px}
+.companion-profile .appearance-skills{justify-content:flex-start;flex-wrap:wrap;gap:5px;margin:0}
+.companion-profile .appearance-skills i{font-size:9px;line-height:1.5;padding:4px 7px;white-space:normal}
+.companion-picker .team-character-motto{font-size:14px;line-height:1.7;margin:21px 0 10px;color:var(--gold);font-weight:550}
+.companion-picker .team-character-story{font-size:12px;line-height:1.85;margin:0;padding:0;border:0;color:var(--muted)}
+.companion-picker .team-greeting-caption{font-size:16px;line-height:1.85;font-weight:400;color:var(--text);margin:0;padding:0;border:0;max-width:none;letter-spacing:-.015em}
+.companion-greeting .team-greeting-caption::before{content:'“';display:block;font-size:37px;line-height:.75;color:var(--gold);font-family:Georgia,serif;margin:0 0 13px}
+.companion-picker .team-greeting-actions{gap:6px;margin-top:24px}
+.companion-picker .team-greeting-actions .chip-btn{font-size:11px;padding:8px 12px}
+.companion-picker .team-greeting-state{font-size:10px;line-height:1.7;color:var(--dim);margin:13px 0 0}
+.companion-choice{display:flex;flex-direction:column;align-items:flex-start;background:color-mix(in srgb,var(--gold) 3%,transparent)}
+.companion-choice>.eyebrow{font-size:9px;line-height:1.6;margin:0 0 12px}
+.companion-meet-card.companion-choice h4{font-size:30px;line-height:1.2;letter-spacing:-.04em;margin:0 0 16px}
+.companion-choice-copy{font-size:12px;line-height:1.85;color:var(--muted);margin:0 0 22px}
+.companion-choice .team-save-actions{display:flex;flex-direction:column;align-items:stretch;gap:12px;width:100%;margin:0}
+.companion-picker .companion-choose-button{width:100%;font-size:12px;line-height:1.5;padding:12px 14px;border-radius:9px;color:var(--ink-on-gold);background:var(--gold);border:1px solid var(--gold);font-weight:550}
+.companion-picker .companion-choose-button:disabled{opacity:.38;cursor:default}
+.companion-cancel{align-self:center;font-size:10px;line-height:1.6;color:var(--muted);padding:0;border:0;background:transparent;cursor:pointer}
+.team-choice-feedback{font-size:10px;line-height:1.75;color:var(--gold);margin:14px 0 0}
+.team-choice-feedback:empty{display:none}
+.companion-choice-scope{font-size:10px;line-height:1.8;color:var(--dim);margin:22px 0 0}
+.companion-picker[data-style="3d-reference"] .atelier-figure{cursor:default}
+@media(max-width:1000px){
+ .companion-meet-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .companion-profile{grid-column:1/-1}
+ .companion-profile-inner{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px}
+ .companion-profile-personality .team-character-motto{margin-top:0}
+ .companion-profile+.companion-meet-card{border-left:0;border-top:1px solid var(--line)}
+ .companion-choice{border-top:1px solid var(--line)}
+ .companion-meet-card{padding:24px}
+ .companion-picker .atelier-stage{padding:21px 18px 23px}
+ .companion-picker .atelier-panel{padding:23px 20px}
+ .companion-roster-heading{display:block;margin-bottom:19px}
+ .companion-roster-heading .eyebrow{margin-bottom:12px}
+ .companion-picker .team-style-row{justify-content:flex-start}
+ .companion-picker .team-main-formation{gap:6px}
+ .companion-picker .team-main-formation .appearance{padding:9px 4px;border-radius:12px}
+ .companion-picker .team-main-formation .team-thumb{width:40px;height:40px}
+ .companion-picker .team-main-formation .appearance[data-rank="1"] .team-thumb{width:min(74px,100%);height:auto}
+ .companion-picker .team-main-formation .appearance b{font-size:11px}
+ .companion-picker .team-main-formation .appearance-role{font-size:8px}
+ .companion-picker .team-main-formation .team-group{font-size:7px}
+ .companion-picker .team-reserve-list .team-thumb{width:24px;height:24px}
+ .companion-picker .team-reserve-list .appearance b{font-size:9px}
+ .companion-picker .team-reserve-list .team-group{font-size:7px}
+ .companion-picker .atelier-actions .chip-btn{font-size:10px;padding:7px 9px}
+}
+@media(max-width:699px){
+ .companion-picker .companion-choose{grid-template-columns:1fr;border-radius:25px}
+ .companion-picker .atelier-stage{padding:22px 20px 23px}
+ .companion-picker .atelier-caption{align-self:center}
+ .companion-picker .atelier-figure{width:min(100%,270px);margin-top:16px}
+ .companion-picker .atelier-panel{border-left:0;border-top:1px solid var(--line);padding:23px 20px}
+ .companion-roster-heading{display:flex;justify-content:space-between;align-items:center}
+ .companion-roster-heading .eyebrow{margin:0}
+ .companion-picker .team-style-row{justify-content:flex-end}
+ .companion-picker .team-main-formation .team-thumb{width:44px;height:44px}
+ .companion-picker .team-main-formation .appearance[data-rank="1"] .team-thumb{width:min(84px,100%)}
+ .companion-picker .team-main-formation .appearance b{font-size:12px}
+ .companion-picker .team-main-formation .appearance-role{font-size:9px}
+ .companion-picker .team-main-formation .team-group{font-size:8px}
+ .companion-picker .team-reserve-list .appearance b{font-size:10px}
+ .companion-picker .team-reserve-list .team-group{font-size:8px}
+ .companion-motion-content{grid-template-columns:1fr;gap:22px}
+ .companion-picker .companion-motion-drawer{padding:14px 20px}
+ .companion-meet{margin-top:29px;padding-top:29px;scroll-margin-top:105px}
+ .companion-meet-heading{margin-bottom:20px}
+}
+@media(max-width:600px){
+ .companion-meet-grid{grid-template-columns:1fr;border-radius:22px}
+ .companion-profile-inner{display:block}
+ .companion-profile-personality .team-character-motto{margin-top:20px}
+ .companion-meet-card{padding:25px 22px}
+ .companion-meet-card+.companion-meet-card{border-left:0;border-top:1px solid var(--line)}
+ .companion-meet-card h4{margin-bottom:19px}
+ .companion-picker .team-character-story{font-size:13px}
+ .companion-picker .team-greeting-caption{font-size:16px}
+ .companion-choice .team-save-actions{max-width:350px}
+}
+@media(max-width:360px){
+ .companion-picker .atelier-stage,.companion-picker .atelier-panel{padding-left:16px;padding-right:16px}
+ .companion-picker .team-main-formation .appearance-role{font-size:8px}
+ .companion-picker .team-main-formation .team-group{font-size:7px}
+ .companion-picker .team-reserve-list .appearance b{font-size:9px}
+ .companion-picker .team-reserve-list .team-group{font-size:7px}
+ .companion-roster-heading{gap:9px}
+ .companion-picker .team-style-row .chip-btn{padding:7px 9px;font-size:9px}
+ .companion-meet-card{padding:23px 19px}
+}
+@media(prefers-reduced-motion:reduce){.companion-picker *{scroll-behavior:auto;transition:none!important;animation:none!important}}

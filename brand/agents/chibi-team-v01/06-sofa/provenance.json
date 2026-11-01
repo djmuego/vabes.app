@@ -1,0 +1,42 @@
+{
+  "owner": "owl_storyboards",
+  "character": "Sofa",
+  "selected_source_number": 4,
+  "status": "Experimental 2D modeling references; not actual 3D models or approved runtime assets",
+  "tool": "image_gen.imagegen (built-in)",
+  "artifacts": {
+    "master": {
+      "path": "D:\\project\\vabes.app\\brand\\agents\\chibi-team-v01\\06-sofa\\master.png",
+      "source_image": "C:\\Users\\alex\\.codex\\generated_images\\01a193ea-29a4-7690-a49b-c3792c4a763c\\exec-ab974685-e966-4cc0-b516-84ad4b8b5e37.png",
+      "identity_reference": "C:/Users/alex/.codex/generated_images/01a19395-d518-7fa2-8125-1d05c80f431d/exec-ab8c42f0-33d3-405e-a58d-36bf0ec8459c.png",
+      "exact_prompt": "Use case: stylized-concept. Create ONE full-body FRONT NEUTRAL MASTER for Sofa, using ONLY character NUMBER4 (row ONE, column FOUR) from the supplied5-column x3-row numbered character selection board as identity reference. Ignore all other14 characters. Sofa is a distinct spectacled owl with rich brown feathers, bold WHITE SPECTACLE FACIAL MARKINGS around huge amber eyes, a small black beak, rounded soft brow and friendly slightly nerdy comical personality. She wears large ROUND BRONZE/AMBER GLASSES, clear lenses showing both amber eyes fully. Glasses are a distinct wearable component with round rims and temple arms, not fused into face. Deep INDIGO NAVY armor with warm BRONZE trim, a few broad simple readable plates, and a LARGE SINGLE pale-blue or bronze CAPITAL S centered on the front chest. Preserve source4's unique spectacled owl face and glasses rather than creating a generic owl or leader clone. Premium kind clever knowledge/documentation companion, no scowl. Chibi anatomy: oversized head about45-50% of full height, compact short owl torso, short legs and broad robotic owl talon feet, short feathered arms ending in THREE-FINGER robot hands (three digits total incl thumb). Relaxed neutral A-pose, both arms slightly away, all hands/joints clear; head upright and level. Simplify feather details into readable rounded clumps instead of noisy microscopic fur, strong cute silhouette at small widget size, not tall human superhero. Orthographic-like direct front view on uniform medium-light GREY STUDIO background, even soft diffuse neutral lighting, no cast shadow hiding feet. Full entire head/body/hands/feet inside frame with generous margins. No book, pen, tablet or held prop; they will be separate future accessories. No capes/weapons/HUD, no other characters, no text except single chest S, no watermark.",
+      "sha256": "427471541d812aa735dd8fd8a5986bbbff29bf67cb3fe6ed24e4e20fbfbb162d",
+      "dimensions": [
+        1254,
+        1254
+      ],
+      "mode": "RGB",
+      "original_preserved": true
+    },
+    "turnaround": {
+      "path": "D:\\project\\vabes.app\\brand\\agents\\chibi-team-v01\\06-sofa\\turnaround.png",
+      "source_image": "C:\\Users\\alex\\.codex\\generated_images\\01a193ea-29a4-7690-a49b-c3792c4a763c\\exec-9c1c4837-e761-4e46-bca3-3770563008f3.png",
+      "identity_reference": "D:/project/vabes.app/brand/agents/chibi-team-v01/06-sofa/master.png",
+      "exact_prompt": "Use case: stylized-concept / 2D modeling reference turnaround. Use the supplied SOFA master as the exact character identity, anatomy and material reference. Create ONE WIDE LANDSCAPE SHEET with exactly FOUR distinct full-body views in one horizontal row, common scale and grounded baseline: LEFT TO RIGHT FRONT0°yaw, TRUE SIDE PROFILE90°yaw, BACK180°yaw fully facing away, FRONT THREE-QUARTER with unmistakable45°YAW OF BOTH HEAD AND TORSO. Head upright and level in every view, not tilted; fourth view must not be another almost-front pose. Show off-center beak, foreshortened far eye, visible side depth of torso, perspective compression of chest S and far hand partly hidden naturally. Keep matching neutral A-pose, short arms slightly away, no acting pose changes. Preserve SAME Sofa: round brown spectacled owl, bold white spectacle-pattern facial markings, huge amber eyes, small black beak, round bronze/amber glasses with clear lenses and separate visible temples, deep indigo/navy broad simple armor plates with warm bronze trim, large pale-blue capital S on FRONT chest only. Body short compact CHIBI, head45-50% height, short owl legs, robot talon feet, short feathered arms and THREE-FINGER robot hands. Coherent simple back armor in same indigo/bronze, no chest initial on backside. Do not change glasses size/material or face markings between views; side and3Q show glasses as distinct attachable wearable without hiding underlying head shape. Every ear/head/hand/foot fully inside frame with margins. Uniform medium-light GREY STUDIO background, even diffuse neutral lighting, no shadows or reflections obscuring anatomy. Premium friendly funny clever stylized3D quality with simplified feather clumps, readable silhouette for future model/rig. No book, pen, tablet, held objects, weapons, cape, HUD geometry, borders, other characters or watermark. No text except existing S on visible front chest. These are approximate2D modeling references, not a completed3D model.",
+      "sha256": "bfc1cdbbb6b8a43c29162c0f0bf7c2fddaf7dfcfa947e5c300c5dac7885edf1e",
+      "dimensions": [
+        1983,
+        793
+      ],
+      "mode": "RGB",
+      "view_order": [
+        "front",
+        "side profile",
+        "back",
+        "front three-quarter"
+      ],
+      "original_preserved": true,
+      "inspection": "Distinct front/profile/back/angled3Q complete views; glasses shown with temples, chest S foreshortened in3Q. Approximate generated modeling reference, not calibrated geometry."
+    }
+  }
+}

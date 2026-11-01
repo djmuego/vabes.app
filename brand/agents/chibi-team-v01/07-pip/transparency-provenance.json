@@ -1,0 +1,232 @@
+{
+  "schema_version": 1,
+  "actor": "07-pip",
+  "operation": "background-extraction",
+  "tool": "built-in image_gen.imagegen",
+  "transparent_background": true,
+  "created_utc": "2026-11-01T07:52:57.378Z",
+  "scope": "Background removal only. Original masters and four-view sheets retained unchanged. No actual 3D modeling or application changes.",
+  "assets": [
+    {
+      "asset": "master",
+      "source": {
+        "path": "D:/project/vabes.app/brand/agents/chibi-team-v01/07-pip/master.png",
+        "sha256": "E6EEC657FD4D7724A6495BCCBABC3E41E4A65E81E3A6BB157970706BA75AB557",
+        "dimensions": [
+          1223,
+          1286
+        ],
+        "mode": "RGB",
+        "alpha_zero": 0,
+        "alpha_partial": 0,
+        "alpha_opaque": 1572778,
+        "alpha_ge250": 1572778,
+        "corners": [
+          [
+            186,
+            190,
+            199
+          ],
+          [
+            187,
+            192,
+            200
+          ],
+          [
+            188,
+            190,
+            202
+          ],
+          [
+            189,
+            192,
+            203
+          ]
+        ]
+      },
+      "output": {
+        "path": "D:/project/vabes.app/brand/agents/chibi-team-v01/07-pip/master-transparent.png",
+        "sha256": "0830958914924CADD93E9E3CA22921493E410424C4CA42E4D60C773ED238B4A5",
+        "dimensions": [
+          1223,
+          1286
+        ],
+        "mode": "RGBA",
+        "alpha_zero": 814755,
+        "alpha_partial": 757464,
+        "alpha_opaque": 559,
+        "alpha_ge250": 689832,
+        "corners": [
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ]
+        ]
+      },
+      "generated_original": {
+        "path": "C:/Users/alex/.codex/generated_images/01a19612-e795-7bd3-944e-28736e3172dc/exec-d436f2f8-c491-4e70-adfd-6567d321677e.png",
+        "sha256": "0830958914924CADD93E9E3CA22921493E410424C4CA42E4D60C773ED238B4A5",
+        "dimensions": [
+          1223,
+          1286
+        ],
+        "mode": "RGBA",
+        "alpha_zero": 814755,
+        "alpha_partial": 757464,
+        "alpha_opaque": 559,
+        "alpha_ge250": 689832
+      },
+      "prompt": "Use case: background-extraction.\nInput image 1 is the EXACT EDIT TARGET: the existing Pip mint-accent chibi owl master image. Remove only its light grey studio background, floor, cast/contact shadow and vignette, replacing every background pixel with genuine transparent alpha in PNG. This is a cutout of the existing image, not a new character render.\nPreserve the target's character exactly: same huge green eyes and expression, black beak, brown and white feathers, upright feather crest, mint and white armor, dark mechanical fingers and toes, large chest letter \"P\", same anatomy, proportions, pose, camera, lighting on character, colors, material detail, and all feather tips. Keep opaque white feathers and white armor opaque.\nRemove background within gaps between limbs, fingers, toes and feather tips. Preserve delicate antialiased feather edges without grey halo. Do not add a checkerboard, colored backdrop, new shadows, props, text, border or watermark. No crop or enlargement: retain the complete feet and crest, original canvas aspect/framing and placement. Do not redesign, redraw or recolor anything. Actual transparent PNG alpha is required.",
+      "output_copied_byte_for_byte": true,
+      "source_original_unchanged": true
+    },
+    {
+      "asset": "turnaround",
+      "source": {
+        "path": "D:/project/vabes.app/brand/agents/chibi-team-v01/07-pip/turnaround.png",
+        "sha256": "55AE857EA2E7F1310E862BB385836484ACBCCFCFABA119BA8C13EDBE14469D3A",
+        "dimensions": [
+          2048,
+          768
+        ],
+        "mode": "RGB",
+        "alpha_zero": 0,
+        "alpha_partial": 0,
+        "alpha_opaque": 1572864,
+        "alpha_ge250": 1572864,
+        "corners": [
+          [
+            182,
+            188,
+            200
+          ],
+          [
+            182,
+            190,
+            200
+          ],
+          [
+            185,
+            187,
+            202
+          ],
+          [
+            186,
+            190,
+            205
+          ]
+        ]
+      },
+      "output": {
+        "path": "D:/project/vabes.app/brand/agents/chibi-team-v01/07-pip/turnaround-transparent.png",
+        "sha256": "CCD9EB3881FEF123D090D6C28A936F9EF6918D6C7609D3FF77E3C0549BDCE843",
+        "dimensions": [
+          2048,
+          768
+        ],
+        "mode": "RGBA",
+        "alpha_zero": 773673,
+        "alpha_partial": 799191,
+        "alpha_opaque": 0,
+        "alpha_ge250": 704602,
+        "corners": [
+          [
+            17,
+            13,
+            10,
+            0
+          ],
+          [
+            18,
+            14,
+            9,
+            0
+          ],
+          [
+            1,
+            2,
+            1,
+            0
+          ],
+          [
+            7,
+            9,
+            7,
+            0
+          ]
+        ]
+      },
+      "generated_original": {
+        "path": "C:/Users/alex/.codex/generated_images/01a19612-e795-7bd3-944e-28736e3172dc/exec-94e9d73e-0633-4ac3-8dd3-9c23ed479115.png",
+        "sha256": "CCD9EB3881FEF123D090D6C28A936F9EF6918D6C7609D3FF77E3C0549BDCE843",
+        "dimensions": [
+          2048,
+          768
+        ],
+        "mode": "RGBA",
+        "alpha_zero": 773673,
+        "alpha_partial": 799191,
+        "alpha_opaque": 0,
+        "alpha_ge250": 704602
+      },
+      "prompt": "Use case: background-extraction.\nInput image 1 is the EXACT EDIT TARGET: Pip's existing four-view character turnaround sheet. Extract ONLY the four existing owl figures from the light grey studio background and floor. Delete all background, shadows, contact shadows and vignette to genuine transparent PNG alpha, also in every gap between limbs, feather tips, fingers and toes.\nKeep all four SAME views, same left-to-right order (front, side, back, three-quarter), exact poses, placement, spacing, scale, canvas aspect and framing. Preserve every character detail exactly: the same brown-white feathered owl with green eyes, upright crest, white and mint armor, black mechanical parts, large \"P\" chest marks where already visible. Preserve each view's anatomy, silhouette, original colors, materials and existing lighting on the subject. White feathers and white armor must remain opaque.\nThis is background removal only, not redesign or re-render. Do not add/rearrange views, new text or labels, checkerboard, backdrop, floor, border or watermark. If any original view labels are present, preserve them. Retain full feet and crests without cropping. Preserve delicate feather edges without grey halos. Return actual transparent alpha PNG.",
+      "output_copied_byte_for_byte": true,
+      "source_original_unchanged": true
+    }
+  ],
+  "verification": {
+    "method": "Read-only PNG inspection via Pillow and SHA-256 file hashing. No scripted pixel edits.",
+    "source_hashes_match_initial_snapshot": true,
+    "selected_outputs_match_generated_original_hashes": true,
+    "dimensions_match_originals": true,
+    "visual_identity_and_existing_four_view_placement_reviewed": true,
+    "actual_alpha_background_verified": true,
+    "alpha_note": "Most solid subject interiors are alpha 253/254 (approximately 99% opacity), as emitted by the built-in tool. Partial alpha counts include these interiors and fine antialiased feather edges. This was accepted by the coordinator; pixels were not rewritten.",
+    "preview_note": "Some viewers expose RGB stored under alpha=0, particularly on turnaround sheets. The saved PNG has real alpha=0 at background samples; no checkerboard has been painted."
+  },
+  "excluded_from_changes": [
+    "01-vabes",
+    "Existing master.png and turnaround.png",
+    "Existing provenance, drafts, metadata, gallery and application files"
+  ],
+  "unselected_attempts": [
+    {
+      "asset": "master",
+      "generated_original": {
+        "path": "C:/Users/alex/.codex/generated_images/01a19612-e795-7bd3-944e-28736e3172dc/exec-c5f7f50b-09eb-44fe-aa1b-8472542e11ef.png",
+        "sha256": "CAA6AC52E8B3934062281730B972E0315776059E6C0A2FD56A628546B595BE46",
+        "dimensions": [
+          1223,
+          1286
+        ],
+        "mode": "RGBA",
+        "alpha_zero": 818995,
+        "alpha_partial": 752955,
+        "alpha_opaque": 828,
+        "alpha_ge250": 688686
+      },
+      "prompt": "Use case: background-extraction. Correct ONLY the alpha matte for this original Pip master edit target, preserving its exact existing RGB character, anatomy, huge green eyes, upright crest, mint/white armor, brown-white feather pattern, black beak/fingers/toes, chest letter \"P\", pose, scale, placement and canvas.\nRemove the entire light grey background, floor and shadows to alpha=0, including enclosed gaps between limbs, fingers and feather tips. Subject interiors, especially every white armor plate, white feather, eyes and mechanical limb, must be fully opaque alpha=255, never globally translucent alpha=253/254. Reserve partial alpha only for the fine antialiased silhouette. Clean color fringes and grey halos at feather edges. Do not paint a checkerboard, backdrop or new content. Full crest and feet retained. This must be the same original image with background removed, not a redesigned or recolored character. Output genuine transparent PNG.",
+      "reason": "Targeted opacity correction did not materially improve the built-in alpha behavior; initial selected master retained."
+    }
+  ]
+}

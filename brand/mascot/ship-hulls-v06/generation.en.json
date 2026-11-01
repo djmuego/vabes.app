@@ -1,0 +1,13 @@
+{
+  "tool": "builtin image_gen",
+  "prompt": "Precise object removal edit. Preserve this EXACT spaceship hull, every console, continuous dark opaque floor, champagne gold metal trim, all hexagonal seat cells, button lights and structural wing bridges. REMOVE COMPLETELY all four hanging glowing gold energy conduits/tubes/filaments/flames BELOW the hull, all their bloom/haze/sparks and all connector spouts projecting from the underside. Close those underside ports with flush graphite metal caps. Deliver ONLY the clean spaceship body and honeycomb wings. There must be NO trailing lines, no cables, no beams, no flame, no aura, no glow below the ship. Exterior transparent alpha0. Opaque black graphite floors remain. Keep EXACT1536x1024 canvas, exact original scale/placement, viewpoint and crop: do not enlarge or recenter after removing conduits. The lower half of canvas must simply be empty transparency under the hull. Do not add owl/people/sphere/text/background/checkerboard. Subtle existing button and rim lights ON THE HULL may stay, but no free-floating glow. Preserve all seat count and positions, especially seven satellite hex cells for flagship and four for honeycomb. No redesign. Transparent PNG ship cutout.",
+  "sources": [
+    "C:\\Users\\alex\\.codex\\generated_images\\01a19782-1118-7221-b5c7-912e6389f209\\exec-09295304-2d10-44c5-afeb-28d66c62f064.png",
+    "C:\\Users\\alex\\.codex\\generated_images\\01a19782-1118-7221-b5c7-912e6389f209\\exec-7daecf9f-bc0b-4e07-93c0-c0ace2fb30e6.png",
+    "C:\\Users\\alex\\.codex\\generated_images\\01a19782-1118-7221-b5c7-912e6389f209\\exec-7a540b09-2014-4bc4-8c3d-bb2801aec74f.png",
+    "C:\\Users\\alex\\.codex\\generated_images\\01a19782-1118-7221-b5c7-912e6389f209\\exec-080df5e6-914f-453a-af22-8ff648730ed5.png",
+    "C:\\Users\\alex\\.codex\\generated_images\\01a19782-1118-7221-b5c7-912e6389f209\\exec-6daa384f-c5bb-4650-ac47-fe1fdfe31032.png"
+  ],
+  "referenceFolder": "brand/mascot/ship-energy-v05",
+  "request": "Remove all baked energy connectors, hulls only"
+}

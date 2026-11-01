@@ -1,0 +1,182 @@
+{
+  "schemaVersion": 1,
+  "notAssignedOrGenerated": true,
+  "auditions": [
+    {
+      "hero": "01-vabes",
+      "voiceId": null,
+      "voiceVersion": "casting-pending",
+      "sameIdentityFor": [
+        "2d",
+        "3d",
+        "ru",
+        "en"
+      ],
+      "voiceDesignPrompt": "Original warm, rounded adult medium-low voice; confident but approachable, clear consonants, compact phrases and a small theatrical pause. Dry self-aware wit, never a booming announcer. Equally intelligible Russian and English. Light owl-like resonance, not a film-character impression.",
+      "lineIds": [
+        "vabes-161",
+        "vabes-162",
+        "vabes-005"
+      ],
+      "localABPresets": [
+        "clean-soft",
+        "subtle-bird-color"
+      ],
+      "requiresOwnerAudition": true
+    },
+    {
+      "hero": "02-bid",
+      "voiceId": null,
+      "voiceVersion": "casting-pending",
+      "sameIdentityFor": [
+        "2d",
+        "3d",
+        "ru",
+        "en"
+      ],
+      "voiceDesignPrompt": "Original warm adult low-mid voice, grounded and relaxed, lightly textured but smooth. Concrete diction, deliberate timing and deadpan comedy. Clear Russian and English, subtle rounded owl resonance, no growl or robotic distortion.",
+      "lineIds": [
+        "bid-001",
+        "bid-002",
+        "bid-010"
+      ],
+      "localABPresets": [
+        "clean-soft",
+        "subtle-bird-color"
+      ],
+      "requiresOwnerAudition": true
+    },
+    {
+      "hero": "03-ada",
+      "voiceId": null,
+      "voiceVersion": "casting-pending",
+      "sameIdentityFor": [
+        "2d",
+        "3d",
+        "ru",
+        "en"
+      ],
+      "voiceDesignPrompt": "Original bright adult feminine mid voice; agile and articulate rather than rushed. Curious, practical, lightly dry humor, warm smile in short reactions. Russian and English pronounced clearly. Gentle avian color, never piercing.",
+      "lineIds": [
+        "ada-001",
+        "ada-002",
+        "ada-010"
+      ],
+      "localABPresets": [
+        "clean-soft",
+        "subtle-bird-color"
+      ],
+      "requiresOwnerAudition": true
+    },
+    {
+      "hero": "04-ori",
+      "voiceId": null,
+      "voiceVersion": "casting-pending",
+      "sameIdentityFor": [
+        "2d",
+        "3d",
+        "ru",
+        "en"
+      ],
+      "voiceDesignPrompt": "Original light adult mid-register voice, crisp and rhythmic, gently ceremonial. Precise but friendly, with comic list-making pauses. Clear Russian and English; slight nasal brightness only as color, not caricature.",
+      "lineIds": [
+        "ori-001",
+        "ori-002",
+        "ori-010"
+      ],
+      "localABPresets": [
+        "clean-soft",
+        "subtle-bird-color"
+      ],
+      "requiresOwnerAudition": true
+    },
+    {
+      "hero": "05-evi",
+      "voiceId": null,
+      "voiceVersion": "casting-pending",
+      "sameIdentityFor": [
+        "2d",
+        "3d",
+        "ru",
+        "en"
+      ],
+      "voiceDesignPrompt": "Original adult feminine lower-mid voice, composed, precise and quietly warm. Economical wording and dry observational humor. Soft onset, no hiss or threatening authority. Clear Russian and English, subtle owl-like rounded resonance.",
+      "lineIds": [
+        "evi-001",
+        "evi-002",
+        "evi-010"
+      ],
+      "localABPresets": [
+        "clean-soft",
+        "subtle-bird-color"
+      ],
+      "requiresOwnerAudition": true
+    },
+    {
+      "hero": "06-sofa",
+      "voiceId": null,
+      "voiceVersion": "casting-pending",
+      "sameIdentityFor": [
+        "2d",
+        "3d",
+        "ru",
+        "en"
+      ],
+      "voiceDesignPrompt": "Original youthful feminine voice with clear, warm diction; older sibling of the twins, never babyish. Patient teaching rhythm and small amused smiles. Russian and English intelligible, light soft owl color, no exaggerated pitch.",
+      "lineIds": [
+        "sofa-001",
+        "sofa-002",
+        "sofa-010"
+      ],
+      "localABPresets": [
+        "clean-soft",
+        "subtle-bird-color"
+      ],
+      "requiresOwnerAudition": true
+    },
+    {
+      "hero": "07-pip",
+      "voiceId": null,
+      "voiceVersion": "casting-pending",
+      "sameIdentityFor": [
+        "2d",
+        "3d",
+        "ru",
+        "en"
+      ],
+      "voiceDesignPrompt": "Original youthful light voice, curious and bouncy with crisp short questions and soft laughter. Twin identity distinct through inquisitive rhythm, not shrill pitch. Clear Russian and English, pleasant tiny rounded chirps.",
+      "lineIds": [
+        "pip-001",
+        "pip-002",
+        "pip-010"
+      ],
+      "localABPresets": [
+        "clean-soft",
+        "subtle-bird-color"
+      ],
+      "requiresOwnerAudition": true
+    },
+    {
+      "hero": "08-patch",
+      "voiceId": null,
+      "voiceVersion": "casting-pending",
+      "sameIdentityFor": [
+        "2d",
+        "3d",
+        "ru",
+        "en"
+      ],
+      "voiceDesignPrompt": "Original youthful medium-light voice, warm and thoughtful with a gentle textured edge. Twin of Pip but calmer timing and a small pause before conclusions. Clear Russian and English; soft original owl timbre, never rasp or squeal.",
+      "lineIds": [
+        "patch-001",
+        "patch-002",
+        "patch-010"
+      ],
+      "localABPresets": [
+        "clean-soft",
+        "subtle-bird-color"
+      ],
+      "requiresOwnerAudition": true
+    }
+  ]
+}

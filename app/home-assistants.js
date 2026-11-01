@@ -3,6 +3,9 @@
   'use strict';
   if(globalThis.VabesHomeAssistants)return;
   const VISIBILITY_STORAGE='vabes.home.assistants.visible.v1';
+  // Normalized stage anchors for the three reserve helpers ("nursery" row), kept off the ship hull and architect sphere.
+  const RESERVE_ANCHORS=Object.freeze({'06-sofa':{x:.34,y:.92},'07-pip':{x:.14,y:.875},'08-patch':{x:.86,y:.875}});
+  const RESERVE_ANCHORS_MOBILE=Object.freeze({'06-sofa':{x:.36,y:.93},'07-pip':{x:.12,y:.86},'08-patch':{x:.88,y:.86}});
   const styles=new WeakMap(),clamp=(value,min,max)=>Math.max(min,Math.min(max,Number(value)||0));
   const ease=value=>{value=clamp(value,0,1);return value*value*(3-2*value);};
   const validPoint=point=>point&&Number.isFinite(point.x)&&Number.isFinite(point.y);
@@ -30,16 +33,17 @@
       let size=reserve?(item.youngest?42:46):m.size;
       if(!reserve){if(rank===2||rank===3)size=Math.round(m.size*1.12);else if(rank===4||rank===5)size=Math.round(m.size*.88);}
       const labelHeight=reserve||m.phone?14:24;
-      const offset=reserve?(m.extra?Math.max(72,m.size*.58):62):item.slot===0?(m.phone?size/2+10:m.consoleWidth/2+size/2+8):(m.phone?size/2+12:m.consoleWidth/2+size/2+14);
-      const x=center+(item.side==='left'?-offset:item.side==='right'?offset:0),y=reserve?m.nurseryY+(item.childIndex||0)*Math.max(38,size*.72):item.side==='center'?m.extraY:item.slot===0?m.upperY:m.lowerY;
+      const anchor=reserve&&item.hero?.id?(m.phone?RESERVE_ANCHORS_MOBILE:RESERVE_ANCHORS)[item.hero.id]:null;
+      const offset=reserve&&!anchor?(m.extra?Math.max(72,m.size*.58):62):item.slot===0?(m.phone?size/2+10:m.consoleWidth/2+size/2+8):(m.phone?size/2+12:m.consoleWidth/2+size/2+14);
+      let x=anchor?width*anchor.x:center+(item.side==='left'?-offset:item.side==='right'?offset:0),y=anchor?height*anchor.y:reserve?m.nurseryY+(item.childIndex||0)*Math.max(38,size*.72):item.side==='center'?m.extraY:item.slot===0?m.upperY:m.lowerY;
       return {index,side:item.side,slot:item.slot,kind:item.kind,childIndex:item.childIndex,childCount:item.childCount,youngest:item.youngest,x,y,size,height:size+labelHeight,labelHeight,available:width>0&&height>0};
     });
   }
   function install(doc){
     let entry=styles.get(doc);if(entry){entry.count++;return entry;}
     const node=doc.createElement('style');node.id='vabes-home-assistants-style';node.textContent=`
-    .vfh-assistants{position:absolute;inset:0;z-index:5;pointer-events:none;overflow:hidden;border-radius:inherit}
-    .vfh-assistants:has(.vfh-helper[data-seated=true]){z-index:5}
+    .vfh-assistants{position:absolute;inset:0;z-index:3;pointer-events:none;overflow:hidden;border-radius:inherit}
+    .vfh-assistants:has(.vfh-helper[data-seated=true]){z-index:3}
     .vfh-subagent-links{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;z-index:0}
     .vfh-subagent-wire{fill:none;stroke:#b6a580;stroke-opacity:.45;stroke-width:1.1;vector-effect:non-scaling-stroke}
     .vfh-subagent-peer{fill:none;stroke:#9cc4c4;stroke-opacity:.18;stroke-width:.9;vector-effect:non-scaling-stroke}
@@ -182,7 +186,7 @@
     function actors(){
       const cycle=sceneTime%20,playing=cycle>=4&&cycle<9;root.setAttribute('data-play-state',playing?'sparring':cycle<3?'greeting':'idle');
       for(let i=0;i<helpers.length;i++){const helper=helpers[i];if(!helper.home?.available||helper.node.hidden)continue;const seated=!!globalThis.VabesHomeLayout?.seat?.('hero:'+helper.heroId),roaming=!seated&&globalThis.VabesHomeLayout?.connected('hero:'+helper.heroId)===false,sign=helper.side==='left'?1:-1,active=!seated&&!roaming&&playing&&helper.slot===1,phase=sceneTime*4+(helper.side==='left'?0:Math.PI)+i*.37,work=!roaming&&(seated||helper.slot===0)?Math.max(0,Math.sin(sceneTime*({'04-ori':1.25,'03-ada':3.2,'05-evi':1.65,'02-bid':1.9}[helper.heroId]||2.1)+i*1.3))**6:0,feint=active?Math.max(0,Math.sin(phase)):0;
-        if(!helper.flight){const point={...helper.home,x:helper.home.x+(roaming?Math.sin(sceneTime*.45+i)*18:sign*feint*5),y:helper.home.y-(seated?0:Math.sin(sceneTime*1.4+i)*.7+work*1.8)-(active?Math.sin(phase*2)**2*2:0)};paint(helper,point,active?sign*feint*1.5:0);}
+        if(!helper.flight){const point=seated?{...helper.home}:({...helper.home,x:helper.home.x+(roaming?Math.sin(sceneTime*.45+i)*18:sign*feint*5),y:helper.home.y-(seated?0:Math.sin(sceneTime*1.4+i)*.7+work*1.8)-(active?Math.sin(phase*2)**2*2:0)});paint(helper,point,seated?0:(active?sign*feint*1.5:0));}
         helper.node.setAttribute('data-office-action',active?'teasing':helper.slot===0?(work>.1?'tapping':'watching'):helper.kind==='reserve'?'curious':'idle');const tilt=active?sign*(4+feint*3):cycle<3?sign*3:Math.sin(sceneTime*({'04-ori':.38,'03-ada':.75,'05-evi':.51,'02-bid':.29}[helper.heroId]||.7)+i)*({'04-ori':3.2,'03-ada':1.3,'05-evi':2.7,'02-bid':1.7}[helper.heroId]||2.4)+sign*work*3,natural=helper.hero?.sourceAppearanceId==='natural',head=natural?{x:128,y:150}:{x:160,y:158};part(helper,'head',`rotate(${tilt.toFixed(2)} ${head.x} ${head.y})`);
         const wings=helper.hero?.rig?.wingPivots||(natural?{left:{x:78,y:133},right:{x:178,y:133}}:{left:{x:119,y:170},right:{x:201,y:170}}),wing=active?feint*18:cycle<3?Math.sin(Math.PI*clamp(cycle/3,0,1))*6:work*8;
         for(const side of ['left','right']){const pivot=wings[side];part(helper,'wing-'+side,`rotate(${((side==='left'?-1:1)*wing).toFixed(2)} ${pivot.x} ${pivot.y})`);}

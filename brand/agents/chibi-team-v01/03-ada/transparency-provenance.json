@@ -1,0 +1,194 @@
+{
+  "schema_version": 1,
+  "operation": "background-extraction",
+  "tool": "built-in image_gen.imagegen",
+  "transparent_background": true,
+  "created_utc": "2026-11-01T07:52:50.796906+00:00",
+  "actor": "03-ada",
+  "original_sources": [
+    {
+      "path": "D:\\project\\vabes.app\\brand\\agents\\chibi-team-v01\\03-ada\\master.png",
+      "sha256_before": "64aa4251e855cb248529f4d2cb94757802219d023b0f30a7e4da115a5e8b9191",
+      "sha256_after": "64aa4251e855cb248529f4d2cb94757802219d023b0f30a7e4da115a5e8b9191",
+      "unchanged": true
+    },
+    {
+      "path": "D:\\project\\vabes.app\\brand\\agents\\chibi-team-v01\\03-ada\\turnaround.png",
+      "sha256_before": "375ec2d9e94ba699d407f4483d28a4bd2114bae8f9a20032700c5fe3fa001e7e",
+      "sha256_after": "375ec2d9e94ba699d407f4483d28a4bd2114bae8f9a20032700c5fe3fa001e7e",
+      "unchanged": true
+    },
+    {
+      "path": "D:\\project\\vabes.app\\brand\\agents\\chibi-team-v01\\03-ada\\provenance.json",
+      "sha256_before": "03b4a1b068349e9ef2aee1301e03d407e9ee2e6259affb2238f3ab70cac50f19",
+      "sha256_after": "03b4a1b068349e9ef2aee1301e03d407e9ee2e6259affb2238f3ab70cac50f19",
+      "unchanged": true
+    }
+  ],
+  "artifacts": [
+    {
+      "kind": "master",
+      "selected_saved_name": "master-transparent-v2.png",
+      "selected_prompt": "Use case: background-extraction. This is a strict corrective extraction of input image 1 itself. Remove the grey background ONLY. Do not regenerate, restyle, enlarge or reposition the owl. Preserve the 1254 x 1254 source canvas, source character coordinates, original head size, exact tilted-head expression, source silhouette, pose and margins: highest head feathers remain near y=80 (about 6.4% down), feet remain near y=1168, hands retain the source positions, source outer silhouette spans approximately x=144 to1108. The previous attempt enlarged the head and moved it upward; avoid that framing error by tracing the original source exactly. Retain orange/graphite/cyan armor, cyan A badge, blue eyes, white eye surrounds, every feather, highlight and white forearm plate unchanged. Remove all grey studio/floor/cast shadow/vignette, including background gaps between fingers/limbs/feathers, replacing it with true transparent alpha. Keep subject solid and soft natural feather edge without halos. No checkerboard, new elements, cropping, single-color replacement, drawn shadow, or content changes. Return the exact original owl composition as a transparent PNG.",
+      "generated_original_path": "C:/Users/alex/.codex/generated_images/01a19612-1492-7640-8cb6-9254b93922b8/exec-dedaa74f-bc00-480e-8621-5b93e416f0f5.png",
+      "attempts": [
+        {
+          "prompt": "Use case: background-extraction. Input image 1 is the exact edit target, not a style reference. Perform ONLY precise background removal on this existing owl portrait: replace all grey studio backdrop, floor, cast shadow and ambient vignette with actual transparent alpha, also in gaps between fingers, feathers, arms and legs. Preserve the identical character pixels and appearance as faithfully as possible: orange and graphite armor with cyan lights, glowing cyan A badge, blue eyes, white eye surrounds, all feathers, quizzical tilted-head pose, silhouette, lighting and surface detail. Preserve the original canvas size, subject scale, position, full feet and framing. Preserve opaque white/cream feathers and white metallic forearm panels and all highlights. Keep soft natural feather edges with no grey halo. No redesign, no reposing, no new text/accessories, no painted checkerboard, no background or floor shadow. Output a real transparent PNG cutout.",
+          "generated_original_path": "C:/Users/alex/.codex/generated_images/01a19612-1492-7640-8cb6-9254b93922b8/exec-49d9fb0a-25de-4a67-bad3-e184ec2abccd.png",
+          "saved_name": "master-transparent.png",
+          "selected": false,
+          "reason": "Head enlarged and shifted upward compared with original reference.",
+          "saved_path": "D:\\project\\vabes.app\\brand\\agents\\chibi-team-v01\\03-ada\\master-transparent.png",
+          "sha256": "68605319a8e09b433a8c253d037a3da3b1486c8a8d3907c4154c19aabd73daab",
+          "dimensions": [
+            1254,
+            1254
+          ],
+          "format": "PNG",
+          "mode": "RGBA",
+          "alpha_check": {
+            "transparent_pixels": 890304,
+            "partial_alpha_pixels": 681681,
+            "fully_opaque_pixels": 531,
+            "alpha_253_pixels": 554138,
+            "alpha_254_pixels": 12895,
+            "near_opaque_pixels_ge250": 629015,
+            "total_pixels": 1572516,
+            "alpha_min": 0,
+            "alpha_max": 255,
+            "nonzero_alpha_bbox": [
+              0,
+              32,
+              1234,
+              1224
+            ],
+            "corner_alphas": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "solid_subject_note": "Main foreground is visually solid; most interior pixels have alpha 253 or 254 rather than 255. This is unmodified built-in ImageGen output."
+          }
+        },
+        {
+          "prompt": "Use case: background-extraction. This is a strict corrective extraction of input image 1 itself. Remove the grey background ONLY. Do not regenerate, restyle, enlarge or reposition the owl. Preserve the 1254 x 1254 source canvas, source character coordinates, original head size, exact tilted-head expression, source silhouette, pose and margins: highest head feathers remain near y=80 (about 6.4% down), feet remain near y=1168, hands retain the source positions, source outer silhouette spans approximately x=144 to1108. The previous attempt enlarged the head and moved it upward; avoid that framing error by tracing the original source exactly. Retain orange/graphite/cyan armor, cyan A badge, blue eyes, white eye surrounds, every feather, highlight and white forearm plate unchanged. Remove all grey studio/floor/cast shadow/vignette, including background gaps between fingers/limbs/feathers, replacing it with true transparent alpha. Keep subject solid and soft natural feather edge without halos. No checkerboard, new elements, cropping, single-color replacement, drawn shadow, or content changes. Return the exact original owl composition as a transparent PNG.",
+          "generated_original_path": "C:/Users/alex/.codex/generated_images/01a19612-1492-7640-8cb6-9254b93922b8/exec-dedaa74f-bc00-480e-8621-5b93e416f0f5.png",
+          "saved_name": "master-transparent-v2.png",
+          "selected": true,
+          "reason": "Targeted correction restored source scale and framing visually.",
+          "saved_path": "D:\\project\\vabes.app\\brand\\agents\\chibi-team-v01\\03-ada\\master-transparent-v2.png",
+          "sha256": "1b03d3b84cb5291a9ba2d5e35005a4fce3f13256d207c35049004767ade0cc1c",
+          "dimensions": [
+            1254,
+            1254
+          ],
+          "format": "PNG",
+          "mode": "RGBA",
+          "alpha_check": {
+            "transparent_pixels": 972250,
+            "partial_alpha_pixels": 599374,
+            "fully_opaque_pixels": 892,
+            "alpha_253_pixels": 475815,
+            "alpha_254_pixels": 36596,
+            "near_opaque_pixels_ge250": 552042,
+            "total_pixels": 1572516,
+            "alpha_min": 0,
+            "alpha_max": 255,
+            "nonzero_alpha_bbox": [
+              0,
+              37,
+              1240,
+              1236
+            ],
+            "corner_alphas": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "solid_subject_note": "Main foreground is visually solid; most interior pixels have alpha 253 or 254 rather than 255. This is unmodified built-in ImageGen output."
+          }
+        }
+      ],
+      "source_path": "D:\\project\\vabes.app\\brand\\agents\\chibi-team-v01\\03-ada\\master.png",
+      "source_dimensions": [
+        1254,
+        1254
+      ],
+      "dimensions_preserved": true,
+      "visual_review": {
+        "background_removed": true,
+        "floor_cast_shadow_removed": true,
+        "character_identity_retained": true,
+        "poses_and_details_retained_visually": true,
+        "sheet_four_views_retained": false,
+        "view_labels": null,
+        "review_note": "Visually reviewed original and built-in output. Generated extraction is not claimed to be pixel-identical."
+      }
+    },
+    {
+      "kind": "turnaround",
+      "selected_saved_name": "turnaround-transparent.png",
+      "selected_prompt": "Use case: background-extraction. Input image 1 is the exact four-view turnaround sheet to edit, not a style reference. Remove ONLY all grey studio backdrop, floor, cast shadows and vignette, making those pixels real transparent alpha. Preserve this entire SAME FOUR-VIEW SHEET: FRONT, SIDE, BACK, THREE-QUARTER views remain in their identical left-to-right positions and poses with the same size, spacing, canvas composition and all four view labels verbatim at their existing positions. Preserve orange/graphite armor with cyan lights, cyan A chest badges, blue eyes, white eye surrounds, every detail of each existing feather, limb and armor panel. Clear background in gaps between fingers/arms/legs/feathers. Preserve opaque white/cream feathers and white forearm armor panels and metallic highlights and natural soft feather edges without grey halos. No redraw, redesign, single-figure replacement, cropping, new text, accessories, checkerboard or floor shadow. Output actual transparent PNG of the original four figures AND original text labels.",
+      "generated_original_path": "C:/Users/alex/.codex/generated_images/01a19612-1492-7640-8cb6-9254b93922b8/exec-9ebaeb32-5d14-45db-ae25-7cc78ee572d6.png",
+      "attempts": [
+        {
+          "prompt": "Use case: background-extraction. Input image 1 is the exact four-view turnaround sheet to edit, not a style reference. Remove ONLY all grey studio backdrop, floor, cast shadows and vignette, making those pixels real transparent alpha. Preserve this entire SAME FOUR-VIEW SHEET: FRONT, SIDE, BACK, THREE-QUARTER views remain in their identical left-to-right positions and poses with the same size, spacing, canvas composition and all four view labels verbatim at their existing positions. Preserve orange/graphite armor with cyan lights, cyan A chest badges, blue eyes, white eye surrounds, every detail of each existing feather, limb and armor panel. Clear background in gaps between fingers/arms/legs/feathers. Preserve opaque white/cream feathers and white forearm armor panels and metallic highlights and natural soft feather edges without grey halos. No redraw, redesign, single-figure replacement, cropping, new text, accessories, checkerboard or floor shadow. Output actual transparent PNG of the original four figures AND original text labels.",
+          "generated_original_path": "C:/Users/alex/.codex/generated_images/01a19612-1492-7640-8cb6-9254b93922b8/exec-9ebaeb32-5d14-45db-ae25-7cc78ee572d6.png",
+          "saved_name": "turnaround-transparent.png",
+          "selected": true,
+          "saved_path": "D:\\project\\vabes.app\\brand\\agents\\chibi-team-v01\\03-ada\\turnaround-transparent.png",
+          "sha256": "0354b15b5ab6f242221a9e3107ce95785bca92a418abc0dee2caaa694eddfa52",
+          "dimensions": [
+            2172,
+            724
+          ],
+          "format": "PNG",
+          "mode": "RGBA",
+          "alpha_check": {
+            "transparent_pixels": 918900,
+            "partial_alpha_pixels": 650387,
+            "fully_opaque_pixels": 3241,
+            "alpha_253_pixels": 382353,
+            "alpha_254_pixels": 141524,
+            "near_opaque_pixels_ge250": 570079,
+            "total_pixels": 1572528,
+            "alpha_min": 0,
+            "alpha_max": 255,
+            "nonzero_alpha_bbox": [
+              38,
+              23,
+              2132,
+              704
+            ],
+            "corner_alphas": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "solid_subject_note": "Main foreground is visually solid; most interior pixels have alpha 253 or 254 rather than 255. This is unmodified built-in ImageGen output."
+          }
+        }
+      ],
+      "source_path": "D:\\project\\vabes.app\\brand\\agents\\chibi-team-v01\\03-ada\\turnaround.png",
+      "source_dimensions": [
+        2172,
+        724
+      ],
+      "dimensions_preserved": true,
+      "visual_review": {
+        "background_removed": true,
+        "floor_cast_shadow_removed": true,
+        "character_identity_retained": true,
+        "poses_and_details_retained_visually": true,
+        "sheet_four_views_retained": true,
+        "view_labels": "Original four labels preserved for Bid and Ada; no labels in Sofa original or output.",
+        "review_note": "Visually reviewed original and built-in output. Generated extraction is not claimed to be pixel-identical."
+      }
+    }
+  ],
+  "constraints": "Only backdrop/floor/shadows removed. Original grey references and provenance.json preserved. No API/CLI fallback; no scripted pixel edits.",
+  "read_only_verification": "Pillow used only to inspect existing PNG metadata and alpha histogram; no image save or pixel mutation performed."
+}

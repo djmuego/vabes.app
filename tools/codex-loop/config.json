@@ -1,0 +1,27 @@
+{
+  "_comment": "Vabes lane C - Codex (coder + reviewer of Sonnet branches). Args copied from WebMoon codex-loop (chief architect 01.11): sandbox danger-full-access + approval never ('--approve-for-me' and '-s workspace-write' run READ-ONLY on Windows). DO NOT change these args.",
+  "command": "codex",
+  "args": [
+    "exec",
+    "--skip-git-repo-check",
+    "-c",
+    "sandbox_mode=\"danger-full-access\"",
+    "-c",
+    "approval_policy=\"never\"",
+    "-C",
+    "D:\\project\\vabes.app",
+    "@{PROMPT_FILE}"
+  ],
+  "model": "gpt-6-luna",
+  "strongModel": "gpt-6-astra",
+  "workdir": "D:\\project\\vabes.app",
+  "iterationTimeoutMinutes": 40,
+  "pauseBetweenIterationsSeconds": 60,
+  "idlePauseMinutes": 30,
+  "maxConsecutiveFailures": 3,
+  "maxIterations": 1000,
+  "dailyMaxIterations": 30,
+  "capSince": "2026-11-01T10:31:23.4114439+07:00",
+  "promptViaStdin": true,
+  "idleBaseMinutes": 30
+}

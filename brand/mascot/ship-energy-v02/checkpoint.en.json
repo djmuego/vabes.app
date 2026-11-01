@@ -1,0 +1,84 @@
+{
+  "schemaVersion": 1,
+  "childTask": "/root/site_team_picker",
+  "status": "stopped-per-routing-change",
+  "updatedUtc": "2026-11-01T14:30:47.048Z",
+  "reason": "Coordinator revoked only ship delegation; dedicated thread will continue. No further generation/editing/packaging authorized.",
+  "generationCallsStarted": 2,
+  "variant03Started": false,
+  "applicationIntegration": false,
+  "knownOutputs": [
+    {
+      "variant": "01-classic-pods",
+      "path": "D:/project/vabes.app/brand/mascot/ship-energy-v02/01-classic-pods-transparent.png",
+      "bytes": 2061811,
+      "sha256": "6a1fb862842b34438e3b4551c6b7fddac829b6d3403ca47c50912dbb9e26d020",
+      "sourceOutput": "C:/Users/alex/.codex/generated_images/01a19629-8fb1-7b73-ac71-87475740c612/exec-9b8b6809-d6de-46ba-9de1-433016ca35c2.png",
+      "size": [
+        1536,
+        1024
+      ],
+      "mode": "RGBA",
+      "visualReview": "Closed graphite floor and four conduits; no owl/sphere. Draft only.",
+      "alpha": {
+        "min": 0,
+        "max": 254,
+        "zero": 702482,
+        "opaque255": 0,
+        "partial": 870382,
+        "at253": 536170,
+        "at254": 1847,
+        "floorSampleRGBA": [
+          73,
+          71,
+          70,
+          253
+        ],
+        "emptyOrbCenterRGBA": [
+          1,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "variant": "02-sealed-platform",
+      "path": "C:/Users/alex/.codex/generated_images/01a19629-8fb1-7b73-ac71-87475740c612/exec-42cc53d5-0d29-47e0-b180-42a1d5ae3834.png",
+      "bytes": 2155909,
+      "sha256": "beb19bd4ebc449926487597d019cbf87cdc54f273aa725b68079cf3b2e6c4923",
+      "size": [
+        1536,
+        1024
+      ],
+      "mode": "RGBA",
+      "visualReview": "Not visually reviewed or copied to project after stop; automatic tool output preserved.",
+      "alpha": {
+        "min": 0,
+        "max": 254,
+        "zero": 500998,
+        "opaque255": 0,
+        "partial": 1071866
+      }
+    }
+  ],
+  "pendingInvocation": {
+    "tool": "builtin image_gen.imagegen",
+    "cellId": "g82:92",
+    "state": "completed-output-found; no active cell found",
+    "cancellationAttempt": "functions.wait terminate:true returned exec cell92notfound",
+    "outputPath": "C:/Users/alex/.codex/generated_images/01a19629-8fb1-7b73-ac71-87475740c612/exec-42cc53d5-0d29-47e0-b180-42a1d5ae3834.png"
+  },
+  "limitation": "Both PNGs contain genuine exterior alpha0 but zero alpha255 pixels. Variant01 floor sample alpha253. Strict fully opaque hull acceptance is NOT met; do not call production-ready.",
+  "preservedOriginals": [
+    {
+      "path": "brand/mascot/control-console-v01/control-console.png",
+      "sha256": "acb1f9e31b6f0a1590ad4dfde595eb727c9b961fd37f5826184695e4c00db049"
+    },
+    {
+      "path": "C:/Users/alex/AppData/Local/Temp/codex-clipboard-5c925014-75c4-42f9-a234-4347aabad541.png",
+      "sha256": "5f582ad48b224fd5a01a290776b5d950f50c7a1de300194e8ce269c0233fc15b"
+    }
+  ],
+  "remainingDelivery": "Variant03, strict opacity correction, contextual comparison, shared anchor/contact-circle manifest and full provenance were not completed before revocation."
+}

@@ -1,0 +1,104 @@
+{
+  "schemaVersion": 1,
+  "status": "text-budget-not-purchase",
+  "countedDraft": {
+    "semanticLines": 320,
+    "pilotVabesLines": 181,
+    "humanClipsPlanned": 640,
+    "owlishConcepts": 240,
+    "scenes": 20,
+    "chars": {
+      "ru": 11770,
+      "en": 12170
+    },
+    "words": {
+      "ru": 1610,
+      "en": 2043
+    },
+    "perHero": {
+      "01-vabes": {
+        "semanticLines": 181,
+        "humanClipsPlanned": 362,
+        "owlishConcepts": 30
+      },
+      "02-bid": {
+        "semanticLines": 17,
+        "humanClipsPlanned": 34,
+        "owlishConcepts": 30
+      },
+      "03-ada": {
+        "semanticLines": 24,
+        "humanClipsPlanned": 48,
+        "owlishConcepts": 30
+      },
+      "04-ori": {
+        "semanticLines": 17,
+        "humanClipsPlanned": 34,
+        "owlishConcepts": 30
+      },
+      "05-evi": {
+        "semanticLines": 22,
+        "humanClipsPlanned": 44,
+        "owlishConcepts": 30
+      },
+      "06-sofa": {
+        "semanticLines": 18,
+        "humanClipsPlanned": 36,
+        "owlishConcepts": 30
+      },
+      "07-pip": {
+        "semanticLines": 21,
+        "humanClipsPlanned": 42,
+        "owlishConcepts": 30
+      },
+      "08-patch": {
+        "semanticLines": 20,
+        "humanClipsPlanned": 40,
+        "owlishConcepts": 30
+      }
+    },
+    "audioFilesGenerated": 0
+  },
+  "targetFullBank": {
+    "allocationSemanticLines": {
+      "01-vabes": 400,
+      "02-bid": 100,
+      "03-ada": 100,
+      "04-ori": 100,
+      "05-evi": 100,
+      "06-sofa": 60,
+      "07-pip": 60,
+      "08-patch": 60
+    },
+    "semanticLines": 980,
+    "humanClips": 1960,
+    "owlishClips": 240,
+    "estimatedHumanWordsAt7PerClip": 13720,
+    "estimatedCharactersFromDraftMean": {
+      "ru": 36046,
+      "en": 37271
+    },
+    "twoDThreeDMultiplier": 1,
+    "retakeAllowanceScenario": 0.25
+  },
+  "creditsScenarios": {
+    "notAccountQuote": true,
+    "firstTakeAtOneCreditPerChar": 23940,
+    "firstTakeAtHalfCreditPerChar": 11970.0,
+    "fullTargetAtOneCreditPerChar": 73317,
+    "fullTargetWith25pctRetakesAtOneCreditPerChar": 91647,
+    "excluded": [
+      "Voice Design previews",
+      "voice custom-rate multiplier",
+      "babble/SFX generation",
+      "subscription fee/taxes",
+      "unapproved new provider billing"
+    ]
+  },
+  "sources": [
+    "https://elevenlabs.io/docs/help-center/account/general/how-is-character-length-calculated",
+    "https://elevenlabs.io/pricing",
+    "https://elevenlabs.io/pricing/api",
+    "https://elevenlabs.io/docs/eleven-creative/voices/voice-design"
+  ]
+}

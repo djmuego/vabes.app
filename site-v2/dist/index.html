@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="en" data-theme="dark" class="no-js">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Vabes — from idea to outcome</title><meta name="description" content="A local mission control for AI development: Claude Code, Codex and Cursor loops, owner decisions, limits and morning reports in one calm view.">
+<meta name="theme-color" content="#0b0c0f">
+<link rel="canonical" href="https://vabes.app/"><link rel="alternate" hreflang="en" href="https://vabes.app/"><link rel="alternate" hreflang="ru" href="https://vabes.app/ru/"><link rel="alternate" hreflang="x-default" href="https://vabes.app/">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Vabes"><meta property="og:title" content="Vabes — from idea to outcome"><meta property="og:description" content="A local mission control for AI development: Claude Code, Codex and Cursor loops, owner decisions, limits and morning reports in one calm view."><meta property="og:url" content="https://vabes.app/"><meta property="og:locale" content="en_US"><meta property="og:image" content="https://vabes.app/assets/social-preview-en.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://vabes.app/assets/social-preview-en.png">
+<link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/v2.css?v=1df2e8df87">
+<link rel="stylesheet" href="/companion-picker.css?v=b694fd2ac6">
+<script src="/theme-init.js?v=5c185e32e9"></script>
+
+<script src="/assets/mascot/natural-art.js?v=83bee965b8" defer></script><script src="/assets/mascot/natural-owl.js?v=f76cacbfcd" defer></script><script src="/assets/mascot/theme-art.js?v=5f9f7ca832" defer></script><script src="/assets/mascot/theme-motion.js?v=760bd195fd" defer></script><script src="/assets/mascot/team-art.js?v=30e3a37151" defer></script><script src="/assets/team/registry-global.js?v=1160b33dec" defer></script><script src="/assets/mascot/character-greetings.js?v=14fbcb59f0" defer></script><script src="/team-atelier.js?v=ddfa370236" defer></script>
+<script src="/assets/owls.js?v=248ada5f76" defer></script>
+<script src="/v2.js?v=f88948df64" defer></script>
+</head>
+<body data-page="home" data-route="home">
+<div class="bg-sky" aria-hidden="true"></div>
+<a class="skip" href="#main">Skip to content</a>
+<header class="nav" data-nav>
+ <div class="nav-inner">
+  <a class="nav-brand" href="/" aria-label="Vabes — home"><svg class="logo " viewBox="0 0 372 64" role="img" aria-label="vabes.app"><path fill="currentColor" fill-rule="evenodd" d="M8 8 L19 13 Q32 8 45 13 L56 8 L52 25 C58 41 49 56 32 60 C15 56 6 41 12 25 Z M30.5 29 A8.5 8.5 0 1 0 13.5 29 A8.5 8.5 0 1 0 30.5 29 Z M50.5 29 A8.5 8.5 0 1 0 33.5 29 A8.5 8.5 0 1 0 50.5 29 Z M25.6 29 A3.6 3.6 0 1 0 18.4 29 A3.6 3.6 0 1 0 25.6 29 Z M45.6 29 A3.6 3.6 0 1 0 38.4 29 A3.6 3.6 0 1 0 45.6 29 Z M28.5 40 L35.5 40 L32 46 Z"/><g transform="translate(87 11) scale(1.2)"><g fill="none" stroke="currentColor" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12 11 33 20 12M51 23C51 7 30 7 30 23S51 39 51 23M51 12V33M66 1V33M66 23C66 7 86 7 86 23S66 39 66 23M99 23H119C119 7 97 7 97 23S113 39 118 31M147 15C141 8 126 10 126 17C126 25 148 20 148 28C148 38 131 38 125 31"/></g></g><circle cx="274" cy="49" r="3.6" fill="#e6b450"/><text x="282" y="52" font-family="Inter, Segoe UI, system-ui, sans-serif" font-size="34" font-weight="600" letter-spacing="-0.5" fill="#e6b450">app</text></svg></a>
+  <nav class="nav-links" id="nav-links" aria-label="Main navigation"><a href="/features/">Features</a><a href="/start/">Get started</a><a href="/method/">Method</a><a href="/pricing/">Pricing</a><a href="/journal/">Journal</a><a href="/help/">Help</a>
+   <div class="nav-mobile-extra"><a href="https://admin.webmoon.pro/">Log in</a><a class="btn btn-primary" href="/start/#download">Download Vabes</a></div>
+  </nav>
+  <div class="nav-tools">
+   <div class="lang-switch" role="group" aria-label="Language"><a href="/" lang="en" hreflang="en" data-locale="en" aria-current="true">EN</a><a href="/ru/" lang="ru" hreflang="ru" data-locale="ru">RU</a></div>
+   <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch color theme"><span class="i-sun"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2m0 15v2M2.5 12h2m15 0h2M5.3 5.3l1.4 1.4m10.6 10.6 1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg></span><span class="i-moon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg></span></button>
+   <a class="nav-login" href="https://admin.webmoon.pro/">Log in</a>
+   <a class="btn btn-primary btn-sm nav-cta" href="/start/#download">Download</a>
+   <button class="icon-btn nav-burger" type="button" data-menu aria-expanded="false" aria-controls="nav-links" aria-label="Menu"><i></i><i></i></button>
+  </div>
+ </div>
+</header>
+<main id="main" class="home">
+
+<section class="hero" data-hero>
+ <div class="wrap hero-grid">
+  <div class="hero-copy">
+   <p class="eyebrow reveal"><span class="pulse" aria-hidden="true"></span>Mission control for AI development</p>
+   <h1 class="hero-title reveal"><span class="ln">Agents build.</span> <span class="ln">The owl keeps watch.</span> <span class="ln grad">You decide.</span></h1>
+   <p class="lead reveal">Tell Sofa what you want to create. Claude Code, Codex and Cursor work through agreed tasks — and you are called only where your judgement matters.</p>
+   <div class="hero-ctas reveal">
+    <a class="btn btn-primary btn-lg" href="/start/#download"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5.5 10.5 4.5v7H3zM12 4.3 21 3v8.5h-9zM3 12.5h7.5v7L3 18.5zM12 12.5h9V21l-9-1.3z" fill="currentColor" stroke="none"/></svg><span>Download for Windows</span></a>
+    <a class="btn btn-ghost btn-lg" href="https://admin.webmoon.pro/register?lang=en&product=vabes&platform=macos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6.5V17.5M15 6.5V17.5M9 9H15M9 15H15M9 9A2.5 2.5 0 1 1 6.5 6.5 2.5 2.5 0 0 1 9 9ZM15 9A2.5 2.5 0 1 0 17.5 6.5 2.5 2.5 0 0 0 15 9ZM9 15A2.5 2.5 0 1 0 6.5 17.5 2.5 2.5 0 0 0 9 15ZM15 15A2.5 2.5 0 1 1 17.5 17.5 2.5 2.5 0 0 1 15 15Z"/></svg><span>Download for macOS</span></a>
+   </div>
+   <p class="hero-note reveal">macOS build is delivered through your WebMoon account · <a href="#how">See how it works ↓</a></p>
+   <ul class="hero-proof reveal">
+    <li>Runs locally</li>
+    <li>Your own subscriptions</li>
+    <li>No API keys required</li>
+   </ul>
+  </div>
+
+  <div class="hero-stage reveal" data-orbit>
+   <div class="orbit-halo" aria-hidden="true"></div>
+   <div class="orbit-rings" aria-hidden="true"><i></i><i></i><i></i></div>
+   <svg class="orbit-beams" viewBox="0 0 600 600" aria-hidden="true" data-beams></svg>
+   <div class="orbit-models" aria-hidden="true"><span class="model-chip orbit-chip--blue" data-mchip="0"><i aria-hidden="true"></i>DeepSeek</span><span class="model-chip orbit-chip--lilac" data-mchip="1"><i aria-hidden="true"></i>Qwen</span><span class="model-chip orbit-chip--cyan" data-mchip="2"><i aria-hidden="true"></i>Kimi</span><span class="model-chip orbit-chip--green" data-mchip="3"><i aria-hidden="true"></i>GLM</span><span class="model-chip orbit-chip--rose" data-mchip="4"><i aria-hidden="true"></i>MiniMax</span><span class="model-chip orbit-chip--amber" data-mchip="5"><i aria-hidden="true"></i>Grok</span><span class="model-chip orbit-chip--amber" data-mchip="6"><i aria-hidden="true"></i>Mistral</span><span class="model-chip orbit-chip--blue" data-mchip="7"><i aria-hidden="true"></i>Llama</span></div>
+   <div class="orbit-chips"><div class="orbit-chip orbit-chip--amber" data-chip="0" data-tool="claude">
+   <span class="chip-mono" aria-hidden="true">C</span>
+   <span class="chip-text"><b>Claude Code</b><small data-chip-status>Architecture</small></span>
+   <i class="chip-dot" aria-hidden="true"></i>
+  </div><div class="orbit-chip orbit-chip--cyan" data-chip="1" data-tool="codex">
+   <span class="chip-mono" aria-hidden="true">X</span>
+   <span class="chip-text"><b>Codex</b><small data-chip-status>Building</small></span>
+   <i class="chip-dot" aria-hidden="true"></i>
+  </div><div class="orbit-chip orbit-chip--lilac" data-chip="2" data-tool="cursor">
+   <span class="chip-mono" aria-hidden="true">Cu</span>
+   <span class="chip-text"><b>Cursor</b><small data-chip-status>Review</small></span>
+   <i class="chip-dot" aria-hidden="true"></i>
+  </div><div class="orbit-chip orbit-chip--blue" data-chip="3" data-tool="gemini">
+   <span class="chip-mono" aria-hidden="true">G</span>
+   <span class="chip-text"><b>Gemini CLI</b><small data-chip-status>Research</small></span>
+   <i class="chip-dot" aria-hidden="true"></i>
+  </div><div class="orbit-chip orbit-chip--rose" data-chip="4" data-tool="hermes">
+   <span class="chip-mono" aria-hidden="true">H</span>
+   <span class="chip-text"><b>Hermes Agent</b><small data-chip-status>Operations</small></span>
+   <i class="chip-dot" aria-hidden="true"></i>
+  </div><div class="orbit-chip orbit-chip--green" data-chip="5" data-tool="cli">
+   <span class="chip-mono" aria-hidden="true">&gt;_</span>
+   <span class="chip-text"><b>Your CLI</b><small data-chip-status>Any loop</small></span>
+   <i class="chip-dot" aria-hidden="true"></i>
+  </div></div>
+   <div class="hero-owl-wrap">
+    <div class="speech" data-speech hidden><p data-speech-text></p></div>
+    <button class="hero-owl" type="button" data-owl="natural" data-owl-id="sofa" data-hello aria-label="Sofa — tap to say hello"></button>
+    <span class="perch" aria-hidden="true"></span>
+    <p class="hero-owl-hint" data-hello-hint><span class="tap-ring" aria-hidden="true"></span>Tap Sofa — she’ll say hi</p>
+   </div>
+  </div>
+ </div>
+ <div class="wrap hero-tools reveal" aria-label="Works with">
+  <span>Works with your loops in</span>
+  <b>Claude Code</b><b>Codex</b><b>Cursor</b><b>Gemini CLI</b><b>Hermes Agent</b><b>any CLI</b>
+ </div>
+ <div class="wrap hero-tools hero-models reveal" aria-label="Models">
+  <span>Models through your agents</span>
+  <b>DeepSeek</b><b>Qwen</b><b>Kimi</b><b>GLM</b><b>MiniMax</b><b>Grok</b><b>Mistral</b><b>Llama</b>
+ </div>
+</section>
+
+<section class="section" id="how">
+ <div class="wrap split">
+  <div class="split-visual reveal">
+   <div class="steps-art" data-steps-art>
+    <img src="/assets/illustrations/idea-to-product-v1.webp" width="1536" height="1024" alt="From a spark of an idea through a layered plan to a finished product." loading="lazy" decoding="async">
+   </div>
+  </div>
+  <div class="split-copy">
+   <div class="section-head reveal">
+    <p class="eyebrow">01 · From idea to outcome</p>
+    <h2>Say it. Agree on it.<br>Get a result you can check.</h2>
+   </div>
+   <figure class="guide guide--left guide--sm" data-guide="sofa">
+<button class="guide-owl" type="button" data-owl="natural" data-owl-id="sofa" data-look="-0.8" data-gesture="auto" aria-label="Vabes: say hello"></button>
+<figcaption class="guide-bubble"><b>Vabes</b><span>Start with an idea — I’ll keep it in order.</span></figcaption>
+</figure>
+   <ol class="steps" data-steps>
+    <li class="is-active" data-step="0"><span class="step-n">01</span><div><h3>Describe the idea</h3><p>The goal, the audience and the result you want — in your own words.</p></div></li>
+    <li data-step="1"><span class="step-n">02</span><div><h3>Agree on the plan</h3><p>Features, screens and priorities — agreed before the work begins.</p></div></li>
+    <li data-step="2"><span class="step-n">03</span><div><h3>See what is ready</h3><p>Results to review and decisions with their context intact.</p></div></li>
+   </ol>
+   <a class="link-arrow" href="/method/">The method, step by step <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a>
+  </div>
+ </div>
+</section>
+
+<section class="section section--product">
+ <div class="wrap split split--reverse">
+  <div class="split-copy">
+   <div class="section-head reveal">
+    <p class="eyebrow">02 · The product</p>
+    <h2>Everything connected.<br>Everything in view.</h2>
+    <p class="lead">Projects on the left, AI agents on the right, the owl in the middle. One calm window that shows what moves, what waits and what needs a person.</p>
+   </div>
+   <figure class="guide guide--left guide--sm" data-guide="perla">
+<button class="guide-owl" type="button" data-owl="hologram" data-owl-id="perla" data-look="0.8" data-gesture="auto" aria-label="Evi: say hello"></button>
+<figcaption class="guide-bubble"><b>Evi</b><span>Day or night — one screen.</span></figcaption>
+</figure>
+   <ul class="ticks reveal">
+    <li>Start and stop loops in batches — softly, after the current iteration</li>
+    <li>A second launch of the same loop is impossible</li>
+    <li>Russian and English interface</li>
+   </ul>
+  </div>
+  <div class="split-visual reveal">
+   <figure class="device" data-tilt>
+    <div class="device-bar" aria-hidden="true"><i></i><i></i><i></i><span>vabes · control center</span></div>
+    <img src="/assets/interface/home-en.webp" width="1440" height="960" alt="The actual Vabes control center with demo projects." loading="lazy" decoding="async">
+    <span class="callout callout--a"><i class="dot dot--amber"></i>1 decision waiting</span>
+    <span class="callout callout--b"><i class="dot dot--green"></i>3 loops working</span>
+    <span class="callout callout--c"><i class="dot dot--cyan"></i>Owl on duty</span>
+   </figure>
+   <p class="fineprint">Real interface · fictional demo projects</p>
+  </div>
+ </div>
+</section>
+
+<section class="section">
+ <div class="wrap">
+  <div class="section-head section-head--row">
+   <div class="reveal">
+    <p class="eyebrow">03 · What it does</p>
+    <h2>Built for loops that run<br>while you live your life.</h2>
+   </div>
+   <figure class="guide guide--left guide--sm" data-guide="cybra">
+<button class="guide-owl" type="button" data-owl="robot" data-owl-id="cybra" data-look="0.6" data-gesture="auto" aria-label="Ada: say hello"></button>
+<figcaption class="guide-bubble"><b>Ada</b><span>I watch the limits and stop loops that go in circles.</span></figcaption>
+</figure>
+  </div>
+  <div class="bento"><article class="bento-card bento-card--wide reveal" data-glow>
+   <img src="/assets/activity/architecture-192.webp" width="96" height="96" alt="" loading="lazy" decoding="async">
+   <h3>One view instead of ten consoles</h3><p>Projects, loops and AI agents with honest states: working, waiting, stuck, paused. Consoles stay for debugging.</p>
+  </article><article class="bento-card  reveal" data-glow>
+   <img src="/assets/activity/owner-decision-192.webp" width="96" height="96" alt="" loading="lazy" decoding="async">
+   <h3>Decisions in one tap</h3><p>A question arrives with context and ready answers. Money, access, production and data wait for your call.</p>
+  </article><article class="bento-card  reveal" data-glow>
+   <img src="/assets/activity/debugging-192.webp" width="96" height="96" alt="" loading="lazy" decoding="async">
+   <h3>No running in circles</h3><p>A loop that repeats itself stops after the current iteration. A second time — HOLD until you decide.</p>
+  </article><article class="bento-card  reveal" data-glow>
+   <img src="/assets/activity/waiting-192.webp" width="96" height="96" alt="" loading="lazy" decoding="async">
+   <h3>Limits under control</h3><p>Daily caps per loop, project or vendor. Provider limits shown as recorded evidence — unknown stays unknown.</p>
+  </article><article class="bento-card  reveal" data-glow>
+   <img src="/assets/activity/documentation-192.webp" width="96" height="96" alt="" loading="lazy" decoding="async">
+   <h3>A report by morning</h3><p>What was done, by day and by model. PDF export and a Telegram digest at the time you choose.</p>
+  </article><article class="bento-card bento-card--full reveal" data-glow>
+   <img src="/assets/activity/testing-192.webp" width="96" height="96" alt="" loading="lazy" decoding="async">
+   <h3>Local and private</h3><p>Runs on your computer with your own subscriptions. Keys and tokens never appear in reports.</p>
+  </article></div>
+  <div class="center reveal"><a class="btn btn-ghost" href="/features/">All features and their status <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a></div>
+ </div>
+</section>
+
+<section class="section section--night">
+ <div class="wrap split split--night">
+  <div class="split-copy">
+   <div class="section-head reveal">
+    <p class="eyebrow">04 · The night shift</p>
+    <h2>While you sleep,<br>the work keeps its shape.</h2>
+    <p class="lead">Vabes does not invent progress. It records results, stops waste and saves the questions for you.</p>
+   </div>
+   <figure class="guide guide--left guide--lg" data-guide="cybra">
+<button class="guide-owl" type="button" data-owl="robot" data-owl-id="cybra" data-look="0.7" data-gesture="auto" aria-label="Ada: say hello"></button>
+<figcaption class="guide-bubble"><b>Ada</b><span>The night shift is mine. Sleep — I’ll stop what goes in circles.</span></figcaption>
+</figure>
+  </div>
+  <ol class="night"><li class="night-step night-step--calm reveal"><time>23:00</time><div><h3>You set the direction</h3><p>Agreed tasks go into the queues. You close the laptop lid — not the project.</p></div></li><li class="night-step night-step--ok reveal"><time>01:40</time><div><h3>A task is done</h3><p>Codex finished an iteration. The result and its branch are recorded, not just “activity”.</p></div></li><li class="night-step night-step--warn reveal"><time>03:15</time><div><h3>A loop starts circling</h3><p>Same result four times in a row. Cybra stops it after the current iteration — quota saved.</p></div></li><li class="night-step night-step--ask reveal"><time>04:20</time><div><h3>A question for you</h3><p>A money decision appears. It waits with context and options; other loops keep going.</p></div></li><li class="night-step night-step--ok reveal"><time>06:00</time><div><h3>Morning digest</h3><p>Telegram: what’s done, what stopped and why, what needs your answer.</p></div></li></ol>
+ </div>
+</section>
+
+<section class="section">
+ <div class="wrap split">
+  <div class="split-visual reveal">
+   <div class="art-card"><img src="/assets/illustrations/clear-decision-v1.webp" width="1536" height="1024" alt="A clear decision point with its context." loading="lazy" decoding="async"></div>
+  </div>
+  <div class="split-copy">
+   <div class="section-head reveal">
+    <p class="eyebrow">05 · Your call</p>
+    <h2>A busy agent is not<br>a finished task.</h2>
+    <p class="lead">Activity is a signal. Acceptance is a decision. Vabes keeps them apart — so you accept results, not noise.</p>
+   </div>
+   <figure class="guide guide--left guide--sm" data-guide="perla">
+<button class="guide-owl" type="button" data-owl="hologram" data-owl-id="perla" data-look="-0.6" data-gesture="auto" aria-label="Evi: say hello"></button>
+<figcaption class="guide-bubble"><b>Evi</b><span>In the morning I’ll show what’s done and what waits for you.</span></figcaption>
+</figure>
+   <div class="pillars reveal">
+    <div><b>Context</b><span>Goals, tasks and states together</span></div>
+    <div><b>Decision</b><span>Questions arrive with options</span></div>
+    <div><b>Result</b><span>Evidence, not just activity</span></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="section atelier-section" id="character"><div class="wrap">
+  <div class="section-head section-head--row"><div class="reveal"><p class="eyebrow">06 · Eight characters. One team.</p><h2>Character in every movement.</h2></div><p class="lead reveal">Find a familiar face. Then meet the character behind it.</p></div>
+  <div class="companion-picker" data-atelier data-lang="en">
+   <section class="atelier companion-choose reveal" data-companion-section="choose" aria-label="Choose your companion">
+    <div class="atelier-stage">
+     <div class="atelier-caption"><span class="pulse" aria-hidden="true"></span>Your companion</div>
+     <div class="atelier-figure" data-atelier-figure><span class="atelier-thought" data-atelier-thought hidden><img alt="" width="44" height="44"><span></span></span><vabes-owl data-atelier-owl lang="en" size="320" motion="off" sound="off" grounded></vabes-owl><span class="atelier-perch" aria-hidden="true"></span><img class="team-reference" data-team-reference width="320" height="320" alt="" hidden></div>
+     <div class="companion-stage-identity"><h3 class="atelier-state" data-atelier-title>Vabes</h3><p class="atelier-detail" data-atelier-detail>Architecture and product</p></div>
+     <div class="team-reference-views" data-team-reference-views hidden><button class="chip-btn" type="button" data-team-view="master" aria-pressed="true">Character</button><button class="chip-btn" type="button" data-team-view="turnaround" aria-pressed="false">Four views</button></div>
+     <p class="team-model-status" data-team-status>2D character</p>
+     <div class="atelier-actions"><button type="button" class="chip-btn" data-atelier-pause aria-pressed="false">Pause</button><button type="button" class="chip-btn" data-atelier-hop>Hop</button><button type="button" class="chip-btn" data-atelier-look>Look up</button></div>
+    </div>
+    <div class="atelier-panel">
+     <div class="companion-roster-heading"><p class="eyebrow">01 · Your choice</p><div class="team-style-row" role="group" aria-label="Appearance"><button type="button" class="chip-btn" data-team-style="2d" aria-pressed="true">2D</button><button type="button" class="chip-btn" data-team-style="3d-reference" aria-pressed="false">3D · reference</button></div></div>
+     <p class="atelier-label">The main team</p>
+     <div class="appearance-grid appearance-grid--team team-main-formation" data-team-main role="radiogroup" aria-label="Main team · five characters"><button type="button" class="appearance appearance--gold appearance--main" role="radio" aria-checked="true" data-profession="vabes" data-hero="01-vabes" data-team-group="main" data-rank="1" data-seniority="lead" data-hierarchy-level="0"><img class="team-thumb" src="/assets/team/01-vabes.svg?v=f6314d4355" width="68" height="68" alt="" loading="lazy"><b>Vabes<span class="team-initial">V</span></b><em class="appearance-role">Architecture and product</em><span class="team-group">Chief architect</span></button><button type="button" class="appearance appearance--lilac appearance--main" role="radio" aria-checked="false" data-profession="evi" data-hero="05-evi" data-team-group="main" data-rank="2" data-seniority="senior" data-hierarchy-level="1"><img class="team-thumb" src="/assets/team/05-evi.svg?v=2ceb73fb24" width="68" height="68" alt="" loading="lazy"><b>Evi<span class="team-initial">E</span></b><em class="appearance-role">Review and security</em><span class="team-group">Right hand</span></button><button type="button" class="appearance appearance--gold appearance--main" role="radio" aria-checked="false" data-profession="ori" data-hero="04-ori" data-team-group="main" data-rank="3" data-seniority="core" data-hierarchy-level="1"><img class="team-thumb" src="/assets/team/04-ori.svg?v=8f698ad8a4" width="68" height="68" alt="" loading="lazy"><b>Ori<span class="team-initial">O</span></b><em class="appearance-role">Planning and orchestration</em><span class="team-group">Left hand</span></button><button type="button" class="appearance appearance--cyan appearance--main" role="radio" aria-checked="false" data-profession="ada" data-hero="03-ada" data-team-group="main" data-rank="4" data-seniority="core" data-hierarchy-level="2"><img class="team-thumb" src="/assets/team/03-ada.svg?v=6032fed88e" width="68" height="68" alt="" loading="lazy"><b>Ada<span class="team-initial">A</span></b><em class="appearance-role">Development and tools</em><span class="team-group">Senior developer</span></button><button type="button" class="appearance appearance--gold appearance--main" role="radio" aria-checked="false" data-profession="bid" data-hero="02-bid" data-team-group="main" data-rank="5" data-seniority="core" data-hierarchy-level="2"><img class="team-thumb" src="/assets/team/02-bid.svg?v=eccacc7c9f" width="68" height="68" alt="" loading="lazy"><b>Bik<span class="team-initial">B</span></b><em class="appearance-role">Engineering and DevOps</em><span class="team-group">Systems engineer</span></button></div>
+     <p class="atelier-label team-reserve-heading">Three younger companions</p><div class="team-reserve-list" data-team-reserve role="radiogroup" aria-label="Reserve team · three characters"><button type="button" class="appearance appearance--indigo appearance--reserve" role="radio" aria-checked="false" data-profession="sofa" data-hero="06-sofa" data-team-group="reserve" data-rank="6" data-seniority="junior" data-hierarchy-level="3"><img class="team-thumb" src="/assets/team/06-sofa.svg?v=dc650c89e1" width="68" height="68" alt="" loading="lazy"><b>Sofa<span class="team-initial">S</span></b><em class="appearance-role">Documentation and knowledge</em><span class="team-group">Junior knowledge keeper</span></button><button type="button" class="appearance appearance--mint appearance--reserve" role="radio" aria-checked="false" data-profession="pip" data-hero="07-pip" data-team-group="reserve" data-rank="7" data-seniority="youngest" data-hierarchy-level="4"><img class="team-thumb" src="/assets/team/07-pip.svg?v=c7ea207c2d" width="68" height="68" alt="" loading="lazy"><b>Pip<span class="team-initial">P</span></b><em class="appearance-role">QA and on-call</em><span class="team-group">Junior tester</span></button><button type="button" class="appearance appearance--lilac appearance--reserve" role="radio" aria-checked="false" data-profession="patch" data-hero="08-patch" data-team-group="reserve" data-rank="7" data-seniority="youngest" data-hierarchy-level="4"><img class="team-thumb" src="/assets/team/08-patch.svg?v=ded57cef59" width="68" height="68" alt="" loading="lazy"><b>Patch<span class="team-initial">P</span></b><em class="appearance-role">Debugging and integrations</em><span class="team-group">Junior integrator</span></button></div>
+     <a class="link-arrow companion-next" href="#companion-meet" data-team-meet-link>Meet Vabes ↓</a>
+    </div>
+    <details class="companion-motion-drawer" data-team-motion-controls><summary>A little movement and personality</summary><div class="companion-motion-content"><div><p class="atelier-label">Mood</p><div class="mood-row" role="group" aria-label="States to preview"><button type="button" class="chip-btn" data-mood="calm" data-detail-en="Move the pointer. The eyes lead; the head gently follows." data-detail-ru="Подведите курсор. Глаза ведут, голова мягко следует." aria-pressed="true">Calm</button><button type="button" class="chip-btn" data-mood="working" data-detail-en="Focused on work. An icon appears only for a confirmed step." data-detail-ru="Внимание к работе. Значок — только для подтверждённого этапа." aria-pressed="false">Working</button><button type="button" class="chip-btn" data-mood="thinking" data-detail-en="A small curious head tilt — no sharp turns." data-detail-ru="Небольшой наклон головы — без резких поворотов." aria-pressed="false">Thinking</button><button type="button" class="chip-btn" data-mood="attention" data-detail-en="A person is needed. The question stays the main thing." data-detail-ru="Нужен человек. Текст вопроса остаётся главным." aria-pressed="false">Question</button><button type="button" class="chip-btn" data-mood="happy" data-detail-en="A short warm reaction to a good result." data-detail-ru="Тёплая короткая реакция на хороший результат." aria-pressed="false">Joy</button><button type="button" class="chip-btn" data-mood="new-answer" data-detail-en="An answer was recorded. A short hop on the perch." data-detail-ru="Записан ответ. Короткий прыжок на жёрдочке." aria-pressed="false">New answer</button><button type="button" class="chip-btn" data-mood="resting" data-detail-en="Slow breathing and sleepy eyes." data-detail-ru="Медленное дыхание и прикрытые глаза." aria-pressed="false">Resting</button><button type="button" class="chip-btn" data-mood="offline" data-detail-en="Quietly waiting for a connection." data-detail-ru="Спокойное ожидание связи без тревожного шума." aria-pressed="false">Offline</button></div></div><div><p class="atelier-label">Little signals</p><div class="activity-row"><button type="button" class="activity" data-activity="planning" data-activity-mood="working" aria-pressed="false" title="Planning"><img src="/assets/activity/planning-192.webp" width="44" height="44" alt="" loading="lazy" decoding="async"><span>Planning</span></button><button type="button" class="activity" data-activity="analysis" data-activity-mood="thinking" aria-pressed="false" title="Analysis"><img src="/assets/activity/analysis-192.webp" width="44" height="44" alt="" loading="lazy" decoding="async"><span>Analysis</span></button><button type="button" class="activity" data-activity="coding" data-activity-mood="working" aria-pressed="false" title="Coding"><img src="/assets/activity/coding-192.webp" width="44" height="44" alt="" loading="lazy" decoding="async"><span>Coding</span></button><button type="button" class="activity" data-activity="architecture" data-activity-mood="thinking" aria-pressed="false" title="Architecture"><img src="/assets/activity/architecture-192.webp" width="44" height="44" alt="" loading="lazy" decoding="async"><span>Architecture</span></button><button type="button" class="activity" data-activity="testing" data-activity-mood="working" aria-pressed="false" title="Testing"><img src="/assets/activity/testing-192.webp" width="44" height="44" alt="" loading="lazy" decoding="async"><span>Testing</span></button><button type="button" class="activity" data-activity="debugging" data-activity-mood="thinking" aria-pressed="false" title="Debugging"><img src="/assets/activity/debugging-192.webp" width="44" height="44" alt="" loading="lazy" decoding="async"><span>Debugging</span></button><button type="button" class="activity" data-activity="review" data-activity-mood="working" aria-pressed="false" title="Review"><img src="/assets/activity/review-192.webp" width="44" height="44" alt="" loading="lazy" decoding="async"><span>Review</span></button><button type="button" class="activity" data-activity="documentation" data-activity-mood="working" aria-pressed="false" title="Docs"><img src="/assets/activity/documentation-192.webp" width="44" height="44" alt="" loading="lazy" decoding="async"><span>Docs</span></button><button type="button" class="activity" data-activity="waiting" data-activity-mood="thinking" aria-pressed="false" title="Limit"><img src="/assets/activity/waiting-192.webp" width="44" height="44" alt="" loading="lazy" decoding="async"><span>Limit</span></button><button type="button" class="activity" data-activity="owner-decision" data-activity-mood="attention" aria-pressed="false" title="Your answer"><img src="/assets/activity/owner-decision-192.webp" width="44" height="44" alt="" loading="lazy" decoding="async"><span>Your answer</span></button></div></div></div></details>
+   </section>
+   <section class="companion-meet reveal" id="companion-meet" data-companion-section="meet" aria-labelledby="companion-meet-heading">
+    <header class="companion-meet-heading"><p class="eyebrow">02 · A little closer</p><h3 id="companion-meet-heading">Meet <span data-team-meet-name>Vabes</span>.</h3></header>
+    <div class="companion-meet-grid">
+     <article class="companion-meet-card companion-profile"><h4>Character & specialty</h4><div class="companion-profile-inner"><div class="companion-profile-meta"><p class="team-selected-rank" data-team-rank>Chief architect</p><p class="team-selected-role" data-team-role>Architecture and product</p><div class="appearance-skills" data-team-skills><i>Product architecture</i><i>Plans and specifications</i><i>Priorities and decisions</i></div></div><div class="companion-profile-personality"><p class="team-character-motto" data-team-motto>Big idea first. A good plan next.</p><p class="team-character-story" data-team-story>Legend says Vabes once planned a birdhouse so thoroughly that it acquired its own roadmap. Now he catches big ideas mid-flight and always asks what the finished thing should actually do.</p></div></div></article>
+     <article class="companion-meet-card companion-greeting"><h4>A proper hello</h4><blockquote class="team-greeting-caption" data-team-greeting-caption>I’m Vabes. Tell me your idea. Let’s start with a good plan, rather than seventeen buttons.</blockquote><div class="team-greeting-actions"><button type="button" class="chip-btn" data-team-greeting-replay>Listen again</button><button type="button" class="chip-btn" data-team-greeting-mute aria-pressed="false">Mute</button></div><p class="team-greeting-state" data-team-greeting-state role="status" aria-live="polite">A short introduction, just for you.</p></article>
+     <article class="companion-meet-card companion-choice"><p class="eyebrow">Your companion</p><h4 data-team-choice-name>Vabes</h4><p class="companion-choice-copy">Choose the character you would like to have by your side. You can change your mind any time.</p><div class="team-save-actions"><button type="button" class="chip-btn companion-choose-button" data-team-save>Choose Vabes</button><button type="button" class="companion-cancel" data-team-cancel>Cancel selection</button></div><p class="team-choice-feedback" data-team-feedback role="status"></p><p class="companion-choice-scope">Saved in this browser on the Vabes website. Choose your app companion separately in Vabes settings.</p></article>
+    </div>
+   </section>
+  </div>
+ </div></section>
+
+<section class="section section--cta">
+ <div class="wrap cta">
+  <div class="cta-owl reveal"><figure class="guide guide--right guide--xl" data-guide="sofa">
+<button class="guide-owl" type="button" data-owl="natural" data-owl-id="sofa" data-look="0" data-gesture="wave" aria-label="Vabes: say hello"></button>
+
+</figure></div>
+  <div class="cta-copy reveal">
+   <p class="eyebrow">Your idea. Sofa by your side.</p>
+   <h2>More building.<br>Less babysitting.</h2>
+   <p class="lead">Begin with one clear loop and one result you can check. Grow from there — the context stays.</p>
+   <div class="hero-ctas">
+    <a class="btn btn-primary btn-lg" href="/start/#download"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5.5 10.5 4.5v7H3zM12 4.3 21 3v8.5h-9zM3 12.5h7.5v7L3 18.5zM12 12.5h9V21l-9-1.3z" fill="currentColor" stroke="none"/></svg><span>Windows</span></a>
+    <a class="btn btn-ghost btn-lg" href="https://admin.webmoon.pro/register?lang=en&product=vabes&platform=macos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6.5V17.5M15 6.5V17.5M9 9H15M9 15H15M9 9A2.5 2.5 0 1 1 6.5 6.5 2.5 2.5 0 0 1 9 9ZM15 9A2.5 2.5 0 1 0 17.5 6.5 2.5 2.5 0 0 0 15 9ZM9 15A2.5 2.5 0 1 0 6.5 17.5 2.5 2.5 0 0 0 9 15ZM15 15A2.5 2.5 0 1 1 17.5 17.5 2.5 2.5 0 0 1 15 15Z"/></svg><span>macOS</span></a>
+    <a class="link-arrow" href="/assistant/">Meet Sofa <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a>
+   </div>
+  </div>
+ </div>
+</section>
+
+</main>
+<footer class="footer">
+ <div class="wrap footer-grid">
+  <div class="foot-brand"><svg class="logo " viewBox="0 0 372 64" role="img" aria-label="vabes.app"><path fill="currentColor" fill-rule="evenodd" d="M8 8 L19 13 Q32 8 45 13 L56 8 L52 25 C58 41 49 56 32 60 C15 56 6 41 12 25 Z M30.5 29 A8.5 8.5 0 1 0 13.5 29 A8.5 8.5 0 1 0 30.5 29 Z M50.5 29 A8.5 8.5 0 1 0 33.5 29 A8.5 8.5 0 1 0 50.5 29 Z M25.6 29 A3.6 3.6 0 1 0 18.4 29 A3.6 3.6 0 1 0 25.6 29 Z M45.6 29 A3.6 3.6 0 1 0 38.4 29 A3.6 3.6 0 1 0 45.6 29 Z M28.5 40 L35.5 40 L32 46 Z"/><g transform="translate(87 11) scale(1.2)"><g fill="none" stroke="currentColor" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12 11 33 20 12M51 23C51 7 30 7 30 23S51 39 51 23M51 12V33M66 1V33M66 23C66 7 86 7 86 23S66 39 66 23M99 23H119C119 7 97 7 97 23S113 39 118 31M147 15C141 8 126 10 126 17C126 25 148 20 148 28C148 38 131 38 125 31"/></g></g><circle cx="274" cy="49" r="3.6" fill="#e6b450"/><text x="282" y="52" font-family="Inter, Segoe UI, system-ui, sans-serif" font-size="34" font-weight="600" letter-spacing="-0.5" fill="#e6b450">app</text></svg><p>Agents build. The owl keeps watch. You decide.</p><a class="family" href="https://webmoon.pro">A WebMoon Pro product ↗</a></div>
+  <div class="foot-col"><p>Product</p><a href="/features/">Features</a><a href="/assistant/#character">The owl team</a><a href="/pricing/">Pricing</a><a href="/start/">Get started</a></div>
+  <div class="foot-col"><p>Learn</p><a href="/method/">Method</a><a href="/journal/">Journal</a><a href="/examples/tennis-app/">Example project</a><a href="/help/">Help</a></div>
+  <div class="foot-col"><p>Company</p><a href="/about/">About</a><a href="/privacy/">Data & privacy</a><a href="/terms/">Release terms</a><a href="https://admin.webmoon.pro/">WebMoon account ↗</a></div>
+ </div>
+ <div class="wrap footer-bottom"><span>© 2026–2027 WebMoon Pro · Vabes</span><span>Local by design · Windows first</span></div>
+</footer>
+<div class="dock" data-dock hidden>
+ <div class="dock-menu" data-dock-menu hidden>
+  <p>Where to next?</p>
+  <a href="/features/">What Vabes can do</a>
+  <a href="/start/">How to start</a>
+  <a href="/pricing/">Pricing</a>
+  <a href="/assistant/">Meet Sofa</a>
+ </div>
+ <button class="dock-owl" type="button" data-owl="natural" data-owl-id="sofa" data-owl-still data-dock-toggle aria-expanded="false" aria-label="Sofa — quick navigation"></button>
+</div>
+</body>
+</html>

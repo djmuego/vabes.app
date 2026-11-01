@@ -1,0 +1,12 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import {fileURLToPath} from 'node:url';
+import {rigs} from './cartoon-five.mjs';
+const dir=path.dirname(fileURLToPath(import.meta.url)),root=path.resolve(dir,'../../..');
+const registry=JSON.parse(fs.readFileSync(path.join(dir,'../team-registry-v01.json'),'utf8'));
+const characters=registry.characters.map(c=>({...c,rig:rigs[c.id]||null}));
+const art=Object.fromEntries(characters.map(c=>[c.id,fs.readFileSync(path.join(dir,c.asset),'utf8')]));
+art['05-evi-pearl']=fs.readFileSync(path.join(dir,'art/05-evi-pearl.svg'),'utf8');
+const js=`/* Preview-only character art. Identity selection never starts work or changes runtime job IDs. */\n(()=>{'use strict';const characters=${JSON.stringify(characters)},art=${JSON.stringify(art)};for(const c of characters){Object.freeze(c.skillsRu);Object.freeze(c.skillsEn);Object.freeze(c.reference);Object.freeze(c);}const svg=(id,namespace='team')=>{let source=art[id];if(!source)return null;source=globalThis.VabesHandRig?.markup(source,characters.find(c=>c.id===id))||source;source=source.replace('class="vct-art"','class="vct-art vmt-art"');if(!/<svg[^>]*class=/.test(source))source=source.replace('<svg ','<svg class="vmt-art" ');const prefix=String(namespace).replace(/[^a-zA-Z0-9_-]/g,'')||'team';return source.replace(/id="([^"]+)"/g,(_,x)=>'id="'+prefix+'-'+x+'"').replace(/url\\(#([^)]+)\\)/g,(_,x)=>'url(#'+prefix+'-'+x+')');};globalThis.VabesTeamArt=Object.freeze({characters:Object.freeze(characters),svg,version:1});})();\n`;
+fs.writeFileSync(path.join(root,'app/mascot/team-art.js'),js);
+console.log('Built preview-only eight-hero art module.');

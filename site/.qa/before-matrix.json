@@ -1,0 +1,522 @@
+[
+  {
+    "language": "en",
+    "title": "Vabes — Less babysitting. More building.",
+    "viewport": [
+      1440,
+      1000
+    ],
+    "document": [
+      1440,
+      7559
+    ],
+    "hero": {
+      "x": 0,
+      "y": 90,
+      "width": 1440,
+      "height": 740,
+      "top": 90,
+      "right": 1440,
+      "bottom": 830,
+      "left": 0
+    },
+    "h1": {
+      "x": 64,
+      "y": 261.390625,
+      "width": 702.53125,
+      "height": 183.03125,
+      "top": 261.390625,
+      "right": 766.53125,
+      "bottom": 444.421875,
+      "left": 64
+    },
+    "heroText": "Less babysitting.More building.",
+    "nav": {
+      "x": 0,
+      "y": 0,
+      "width": 1440,
+      "height": 90,
+      "top": 0,
+      "right": 1440,
+      "bottom": 90,
+      "left": 0
+    },
+    "visual": {
+      "x": 806.53125,
+      "y": 205,
+      "width": 569.46875,
+      "height": 510,
+      "top": 205,
+      "right": 1376,
+      "bottom": 715,
+      "left": 806.53125
+    },
+    "horizontalOverflow": false,
+    "bodyOverflow": "visible",
+    "headingCount": 1,
+    "links": [
+      "https://admin.webmoon.pro/register?lang=en",
+      "https://admin.webmoon.pro/register?lang=en",
+      "https://admin.webmoon.pro/register?lang=en"
+    ],
+    "imageFailures": [],
+    "untranslatedKeys": [],
+    "errors": [],
+    "blocked": []
+  },
+  {
+    "language": "en",
+    "title": "Vabes — Less babysitting. More building.",
+    "viewport": [
+      1366,
+      768
+    ],
+    "document": [
+      1366,
+      7550
+    ],
+    "hero": {
+      "x": 0,
+      "y": 90,
+      "width": 1366,
+      "height": 740,
+      "top": 90,
+      "right": 1366,
+      "bottom": 830,
+      "left": 0
+    },
+    "h1": {
+      "x": 64,
+      "y": 264.84375,
+      "width": 662.171875,
+      "height": 176.125,
+      "top": 264.84375,
+      "right": 726.171875,
+      "bottom": 440.96875,
+      "left": 64
+    },
+    "heroText": "Less babysitting.More building.",
+    "nav": {
+      "x": 0,
+      "y": 0,
+      "width": 1366,
+      "height": 90,
+      "top": 0,
+      "right": 1366,
+      "bottom": 90,
+      "left": 0
+    },
+    "visual": {
+      "x": 766.171875,
+      "y": 205,
+      "width": 535.828125,
+      "height": 510,
+      "top": 205,
+      "right": 1302,
+      "bottom": 715,
+      "left": 766.171875
+    },
+    "horizontalOverflow": false,
+    "bodyOverflow": "visible",
+    "headingCount": 1,
+    "links": [
+      "https://admin.webmoon.pro/register?lang=en",
+      "https://admin.webmoon.pro/register?lang=en",
+      "https://admin.webmoon.pro/register?lang=en"
+    ],
+    "imageFailures": [],
+    "untranslatedKeys": [],
+    "errors": [],
+    "blocked": []
+  },
+  {
+    "language": "en",
+    "title": "Vabes — Less babysitting. More building.",
+    "viewport": [
+      768,
+      1024
+    ],
+    "document": [
+      768,
+      7791
+    ],
+    "hero": {
+      "x": 0,
+      "y": 90,
+      "width": 768,
+      "height": 1092.09375,
+      "top": 90,
+      "right": 768,
+      "bottom": 1182.09375,
+      "left": 0
+    },
+    "h1": {
+      "x": 40,
+      "y": 203,
+      "width": 620,
+      "height": 153.90625,
+      "top": 203,
+      "right": 660,
+      "bottom": 356.90625,
+      "left": 40
+    },
+    "heroText": "Less babysitting.More building.",
+    "nav": {
+      "x": 0,
+      "y": 0,
+      "width": 768,
+      "height": 90,
+      "top": 0,
+      "right": 768,
+      "bottom": 90,
+      "left": 0
+    },
+    "visual": {
+      "x": 144,
+      "y": 632.09375,
+      "width": 480,
+      "height": 450,
+      "top": 632.09375,
+      "right": 624,
+      "bottom": 1082.09375,
+      "left": 144
+    },
+    "horizontalOverflow": false,
+    "bodyOverflow": "visible",
+    "headingCount": 1,
+    "links": [
+      "https://admin.webmoon.pro/register?lang=en",
+      "https://admin.webmoon.pro/register?lang=en",
+      "https://admin.webmoon.pro/register?lang=en"
+    ],
+    "imageFailures": [],
+    "untranslatedKeys": [],
+    "errors": [],
+    "blocked": []
+  },
+  {
+    "language": "en",
+    "title": "Vabes — Less babysitting. More building.",
+    "viewport": [
+      390,
+      844
+    ],
+    "document": [
+      390,
+      9476
+    ],
+    "hero": {
+      "x": 0,
+      "y": 72,
+      "width": 390,
+      "height": 957.40625,
+      "top": 72,
+      "right": 390,
+      "bottom": 1029.40625,
+      "left": 0
+    },
+    "h1": {
+      "x": 24,
+      "y": 162,
+      "width": 342,
+      "height": 93.59375,
+      "top": 162,
+      "right": 366,
+      "bottom": 255.59375,
+      "left": 24
+    },
+    "heroText": "Less babysitting.More building.",
+    "nav": {
+      "x": 0,
+      "y": 0,
+      "width": 390,
+      "height": 72,
+      "top": 0,
+      "right": 390,
+      "bottom": 72,
+      "left": 0
+    },
+    "visual": {
+      "x": 24,
+      "y": 585.40625,
+      "width": 342,
+      "height": 360,
+      "top": 585.40625,
+      "right": 366,
+      "bottom": 945.40625,
+      "left": 24
+    },
+    "horizontalOverflow": false,
+    "bodyOverflow": "visible",
+    "headingCount": 1,
+    "links": [
+      "https://admin.webmoon.pro/register?lang=en",
+      "https://admin.webmoon.pro/register?lang=en",
+      "https://admin.webmoon.pro/register?lang=en"
+    ],
+    "imageFailures": [],
+    "untranslatedKeys": [],
+    "errors": [],
+    "blocked": []
+  },
+  {
+    "language": "ru",
+    "title": "Vabes — меньше суеты. Больше дела.",
+    "viewport": [
+      1440,
+      1000
+    ],
+    "document": [
+      1440,
+      7658
+    ],
+    "hero": {
+      "x": 0,
+      "y": 90,
+      "width": 1440,
+      "height": 740,
+      "top": 90,
+      "right": 1440,
+      "bottom": 830,
+      "left": 0
+    },
+    "h1": {
+      "x": 64,
+      "y": 261.390625,
+      "width": 702.53125,
+      "height": 183.03125,
+      "top": 261.390625,
+      "right": 766.53125,
+      "bottom": 444.421875,
+      "left": 64
+    },
+    "heroText": "Меньше суеты.Больше дела.",
+    "nav": {
+      "x": 0,
+      "y": 0,
+      "width": 1440,
+      "height": 90,
+      "top": 0,
+      "right": 1440,
+      "bottom": 90,
+      "left": 0
+    },
+    "visual": {
+      "x": 806.53125,
+      "y": 205,
+      "width": 569.46875,
+      "height": 510,
+      "top": 205,
+      "right": 1376,
+      "bottom": 715,
+      "left": 806.53125
+    },
+    "horizontalOverflow": false,
+    "bodyOverflow": "visible",
+    "headingCount": 1,
+    "links": [
+      "https://admin.webmoon.pro/register?lang=ru",
+      "https://admin.webmoon.pro/register?lang=ru",
+      "https://admin.webmoon.pro/register?lang=ru"
+    ],
+    "imageFailures": [],
+    "untranslatedKeys": [],
+    "errors": [],
+    "blocked": []
+  },
+  {
+    "language": "ru",
+    "title": "Vabes — меньше суеты. Больше дела.",
+    "viewport": [
+      1366,
+      768
+    ],
+    "document": [
+      1366,
+      7642
+    ],
+    "hero": {
+      "x": 0,
+      "y": 90,
+      "width": 1366,
+      "height": 740,
+      "top": 90,
+      "right": 1366,
+      "bottom": 830,
+      "left": 0
+    },
+    "h1": {
+      "x": 64,
+      "y": 264.84375,
+      "width": 662.171875,
+      "height": 176.125,
+      "top": 264.84375,
+      "right": 726.171875,
+      "bottom": 440.96875,
+      "left": 64
+    },
+    "heroText": "Меньше суеты.Больше дела.",
+    "nav": {
+      "x": 0,
+      "y": 0,
+      "width": 1366,
+      "height": 90,
+      "top": 0,
+      "right": 1366,
+      "bottom": 90,
+      "left": 0
+    },
+    "visual": {
+      "x": 766.171875,
+      "y": 205,
+      "width": 535.828125,
+      "height": 510,
+      "top": 205,
+      "right": 1302,
+      "bottom": 715,
+      "left": 766.171875
+    },
+    "horizontalOverflow": false,
+    "bodyOverflow": "visible",
+    "headingCount": 1,
+    "links": [
+      "https://admin.webmoon.pro/register?lang=ru",
+      "https://admin.webmoon.pro/register?lang=ru",
+      "https://admin.webmoon.pro/register?lang=ru"
+    ],
+    "imageFailures": [],
+    "untranslatedKeys": [],
+    "errors": [],
+    "blocked": []
+  },
+  {
+    "language": "ru",
+    "title": "Vabes — меньше суеты. Больше дела.",
+    "viewport": [
+      768,
+      1024
+    ],
+    "document": [
+      768,
+      8085
+    ],
+    "hero": {
+      "x": 0,
+      "y": 90,
+      "width": 768,
+      "height": 1092.09375,
+      "top": 90,
+      "right": 768,
+      "bottom": 1182.09375,
+      "left": 0
+    },
+    "h1": {
+      "x": 40,
+      "y": 203,
+      "width": 620,
+      "height": 153.90625,
+      "top": 203,
+      "right": 660,
+      "bottom": 356.90625,
+      "left": 40
+    },
+    "heroText": "Меньше суеты.Больше дела.",
+    "nav": {
+      "x": 0,
+      "y": 0,
+      "width": 768,
+      "height": 90,
+      "top": 0,
+      "right": 768,
+      "bottom": 90,
+      "left": 0
+    },
+    "visual": {
+      "x": 144,
+      "y": 632.09375,
+      "width": 480,
+      "height": 450,
+      "top": 632.09375,
+      "right": 624,
+      "bottom": 1082.09375,
+      "left": 144
+    },
+    "horizontalOverflow": false,
+    "bodyOverflow": "visible",
+    "headingCount": 1,
+    "links": [
+      "https://admin.webmoon.pro/register?lang=ru",
+      "https://admin.webmoon.pro/register?lang=ru",
+      "https://admin.webmoon.pro/register?lang=ru"
+    ],
+    "imageFailures": [],
+    "untranslatedKeys": [],
+    "errors": [],
+    "blocked": []
+  },
+  {
+    "language": "ru",
+    "title": "Vabes — меньше суеты. Больше дела.",
+    "viewport": [
+      390,
+      844
+    ],
+    "document": [
+      390,
+      10084
+    ],
+    "hero": {
+      "x": 0,
+      "y": 72,
+      "width": 390,
+      "height": 957.40625,
+      "top": 72,
+      "right": 390,
+      "bottom": 1029.40625,
+      "left": 0
+    },
+    "h1": {
+      "x": 24,
+      "y": 162,
+      "width": 342,
+      "height": 93.59375,
+      "top": 162,
+      "right": 366,
+      "bottom": 255.59375,
+      "left": 24
+    },
+    "heroText": "Меньше суеты.Больше дела.",
+    "nav": {
+      "x": 0,
+      "y": 0,
+      "width": 390,
+      "height": 72,
+      "top": 0,
+      "right": 390,
+      "bottom": 72,
+      "left": 0
+    },
+    "visual": {
+      "x": 24,
+      "y": 585.40625,
+      "width": 342,
+      "height": 360,
+      "top": 585.40625,
+      "right": 366,
+      "bottom": 945.40625,
+      "left": 24
+    },
+    "horizontalOverflow": false,
+    "bodyOverflow": "visible",
+    "headingCount": 1,
+    "links": [
+      "https://admin.webmoon.pro/register?lang=ru",
+      "https://admin.webmoon.pro/register?lang=ru",
+      "https://admin.webmoon.pro/register?lang=ru"
+    ],
+    "imageFailures": [],
+    "untranslatedKeys": [],
+    "errors": [],
+    "blocked": []
+  }
+]

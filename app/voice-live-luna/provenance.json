@@ -1,0 +1,46 @@
+{
+  "sourceProject": "Luna",
+  "purpose": "Isolated reuse library; not wired to runtime or paid providers",
+  "files": [
+    {
+      "source": "packages/voice/src/gemini-live/transport.ts",
+      "target": "transport.mjs",
+      "sha256": "f04e4d6ceb0748b2521f2088e3bca1b5b090ac394dfb3b9613400121c7832875"
+    },
+    {
+      "source": "packages/voice/src/gemini-live/events.ts",
+      "target": "events.mjs",
+      "sha256": "330e0de15b829c81e77c7a2f8e671a97dbdc46073d59355ff5655637cff5f7ee"
+    },
+    {
+      "source": "apps/web/src/audio/micInput.ts",
+      "target": "audio/micInput.mjs",
+      "sha256": "458036b6701e8f62a5c2377e715d397eafbb306342f422e3b31fe1b4d2a5477c"
+    },
+    {
+      "source": "apps/web/src/audio/micStream.ts",
+      "target": "audio/micStream.mjs",
+      "sha256": "faa7f011f6bb12ddd139ae69e34581ec3ee533819170e73d82df6068c81aeb3c"
+    },
+    {
+      "source": "apps/web/src/audio/playback.ts",
+      "target": "audio/playback.mjs",
+      "sha256": "c4d8750932f10ea8fc0af12b5e0450afdad21c601bfe6fed8ddbe96785954d8d"
+    },
+    {
+      "source": "apps/web/src/audio/rms.ts",
+      "target": "audio/rms.mjs",
+      "sha256": "eb34fca1a0fa77692eece845e227ebbd6d657f19d7baa5553c596cbaaf4d571a"
+    },
+    {
+      "source": "apps/web/src/audio/frame.ts",
+      "target": "audio/frame.mjs",
+      "sha256": "3bf1cc41e606863bf0dd084144646254c16bd8b2c75de1b1c7d656c603a3bff8"
+    },
+    {
+      "source": "apps/web/src/audio/capture-worklet-constants.ts",
+      "target": "audio/capture-worklet-constants.mjs",
+      "sha256": "e52ca37ebf1940d7c387e3089fef0591d3fc1c2e1f6d6aab832b615b2f1326c0"
+    }
+  ]
+}

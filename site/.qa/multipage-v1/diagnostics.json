@@ -1,0 +1,366 @@
+[
+  {
+    "route": "",
+    "lang": "en",
+    "width": 1440,
+    "theme": "dark",
+    "viewport": 1440,
+    "scroll": 1440,
+    "small": [
+      {
+        "tag": "P",
+        "id": "",
+        "class": "eyebrow",
+        "size": "8px",
+        "text": "YOUR WORK, CONNECTED"
+      },
+      {
+        "tag": "P",
+        "id": "",
+        "class": "demo-disclaimer",
+        "size": "9px",
+        "text": "A guided example, not a live connection. Managed execution is ver"
+      },
+      {
+        "tag": "P",
+        "id": "",
+        "class": "eyebrow",
+        "size": "9px",
+        "text": "LOCAL FIRST / HUMAN IN CONTROL"
+      },
+      {
+        "tag": "P",
+        "id": "",
+        "class": "eyebrow",
+        "size": "9px",
+        "text": "YOUR VIBE. YOUR RULES."
+      }
+    ],
+    "wide": []
+  },
+  {
+    "route": "features/",
+    "lang": "ru",
+    "width": 390,
+    "theme": "light",
+    "viewport": 390,
+    "scroll": 390,
+    "small": [
+      {
+        "tag": "P",
+        "id": "",
+        "class": "eyebrow",
+        "size": "8px",
+        "text": "ВОЗМОЖНОСТИ ПРОДУКТА"
+      }
+    ],
+    "wide": []
+  },
+  {
+    "route": "pricing/",
+    "lang": "en",
+    "width": 390,
+    "theme": "dark",
+    "viewport": 390,
+    "scroll": 542,
+    "small": [
+      {
+        "tag": "P",
+        "id": "",
+        "class": "eyebrow",
+        "size": "8px",
+        "text": "PRICING AND RELEASE STATUS"
+      }
+    ],
+    "wide": [
+      {
+        "tag": "SECTION",
+        "class": "content-card content-card--wide",
+        "width": 524,
+        "right": 542,
+        "display": "block",
+        "minWidth": "auto",
+        "overflow": "visible",
+        "parent": "content-stack"
+      },
+      {
+        "tag": "DIV",
+        "class": "data-table-wrap",
+        "width": 482,
+        "right": 521,
+        "display": "block",
+        "minWidth": "0px",
+        "overflow": "auto",
+        "parent": "content-card content-card--wide"
+      },
+      {
+        "tag": "TABLE",
+        "class": "data-table",
+        "width": 480,
+        "right": 520,
+        "display": "table",
+        "minWidth": "480px",
+        "overflow": "visible",
+        "parent": "data-table-wrap"
+      },
+      {
+        "tag": "SECTION",
+        "class": "content-grid",
+        "width": 524,
+        "right": 542,
+        "display": "grid",
+        "minWidth": "auto",
+        "overflow": "visible",
+        "parent": "content-stack"
+      },
+      {
+        "tag": "ARTICLE",
+        "class": "content-card",
+        "width": 524,
+        "right": 542,
+        "display": "block",
+        "minWidth": "auto",
+        "overflow": "visible",
+        "parent": "content-grid"
+      },
+      {
+        "tag": "ARTICLE",
+        "class": "content-card",
+        "width": 524,
+        "right": 542,
+        "display": "block",
+        "minWidth": "auto",
+        "overflow": "visible",
+        "parent": "content-grid"
+      },
+      {
+        "tag": "SECTION",
+        "class": "content-card content-card--wide",
+        "width": 524,
+        "right": 542,
+        "display": "block",
+        "minWidth": "auto",
+        "overflow": "visible",
+        "parent": "content-stack"
+      },
+      {
+        "tag": "DIV",
+        "class": "content-cta",
+        "width": 482,
+        "right": 521,
+        "display": "flex",
+        "minWidth": "0px",
+        "overflow": "visible",
+        "parent": "content-card content-card--wide"
+      }
+    ]
+  },
+  {
+    "route": "help/",
+    "lang": "ru",
+    "width": 390,
+    "theme": "light",
+    "viewport": 390,
+    "scroll": 542,
+    "small": [
+      {
+        "tag": "P",
+        "id": "",
+        "class": "eyebrow",
+        "size": "8px",
+        "text": "ПОМОЩЬ БЕЗ ДОГАДОК"
+      }
+    ],
+    "wide": [
+      {
+        "tag": "SECTION",
+        "class": "content-card content-card--wide",
+        "width": 524,
+        "right": 542,
+        "display": "block",
+        "minWidth": "auto",
+        "overflow": "visible",
+        "parent": "content-stack"
+      },
+      {
+        "tag": "DIV",
+        "class": "data-table-wrap",
+        "width": 482,
+        "right": 521,
+        "display": "block",
+        "minWidth": "0px",
+        "overflow": "auto",
+        "parent": "content-card content-card--wide"
+      },
+      {
+        "tag": "TABLE",
+        "class": "data-table",
+        "width": 480,
+        "right": 520,
+        "display": "table",
+        "minWidth": "480px",
+        "overflow": "visible",
+        "parent": "data-table-wrap"
+      },
+      {
+        "tag": "SECTION",
+        "class": "content-grid",
+        "width": 524,
+        "right": 542,
+        "display": "grid",
+        "minWidth": "auto",
+        "overflow": "visible",
+        "parent": "content-stack"
+      },
+      {
+        "tag": "ARTICLE",
+        "class": "content-card",
+        "width": 524,
+        "right": 542,
+        "display": "block",
+        "minWidth": "auto",
+        "overflow": "visible",
+        "parent": "content-grid"
+      },
+      {
+        "tag": "ARTICLE",
+        "class": "content-card",
+        "width": 524,
+        "right": 542,
+        "display": "block",
+        "minWidth": "auto",
+        "overflow": "visible",
+        "parent": "content-grid"
+      },
+      {
+        "tag": "ARTICLE",
+        "class": "content-card",
+        "width": 524,
+        "right": 542,
+        "display": "block",
+        "minWidth": "auto",
+        "overflow": "visible",
+        "parent": "content-grid"
+      },
+      {
+        "tag": "ARTICLE",
+        "class": "content-card",
+        "width": 524,
+        "right": 542,
+        "display": "block",
+        "minWidth": "auto",
+        "overflow": "visible",
+        "parent": "content-grid"
+      },
+      {
+        "tag": "SECTION",
+        "class": "content-card content-card--wide",
+        "width": 524,
+        "right": 542,
+        "display": "block",
+        "minWidth": "auto",
+        "overflow": "visible",
+        "parent": "content-stack"
+      },
+      {
+        "tag": "SECTION",
+        "class": "content-card content-card--wide",
+        "width": 524,
+        "right": 542,
+        "display": "block",
+        "minWidth": "auto",
+        "overflow": "visible",
+        "parent": "content-stack"
+      },
+      {
+        "tag": "DIV",
+        "class": "content-cta",
+        "width": 482,
+        "right": 521,
+        "display": "flex",
+        "minWidth": "0px",
+        "overflow": "visible",
+        "parent": "content-card content-card--wide"
+      }
+    ]
+  },
+  {
+    "route": "journal/honest-agent-status/",
+    "lang": "ru",
+    "width": 390,
+    "theme": "light",
+    "viewport": 390,
+    "scroll": 540,
+    "small": [
+      {
+        "tag": "P",
+        "id": "",
+        "class": "eyebrow",
+        "size": "8px",
+        "text": "ЖУРНАЛ / РАБОЧИЙ ПРОЦЕСС"
+      }
+    ],
+    "wide": [
+      {
+        "tag": "SECTION",
+        "class": "content-card",
+        "width": 522,
+        "right": 540,
+        "display": "block",
+        "minWidth": "auto",
+        "overflow": "visible",
+        "parent": "content-stack"
+      },
+      {
+        "tag": "SECTION",
+        "class": "content-card",
+        "width": 522,
+        "right": 540,
+        "display": "block",
+        "minWidth": "auto",
+        "overflow": "visible",
+        "parent": "content-stack"
+      },
+      {
+        "tag": "TABLE",
+        "class": "data-table",
+        "width": 480,
+        "right": 519,
+        "display": "table",
+        "minWidth": "480px",
+        "overflow": "visible",
+        "parent": "content-card"
+      },
+      {
+        "tag": "SECTION",
+        "class": "content-card",
+        "width": 522,
+        "right": 540,
+        "display": "block",
+        "minWidth": "auto",
+        "overflow": "visible",
+        "parent": "content-stack"
+      },
+      {
+        "tag": "SECTION",
+        "class": "content-card",
+        "width": 522,
+        "right": 540,
+        "display": "block",
+        "minWidth": "auto",
+        "overflow": "visible",
+        "parent": "content-stack"
+      },
+      {
+        "tag": "SECTION",
+        "class": "content-card",
+        "width": 522,
+        "right": 540,
+        "display": "block",
+        "minWidth": "auto",
+        "overflow": "visible",
+        "parent": "content-stack"
+      }
+    ]
+  }
+]

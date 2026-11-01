@@ -1,0 +1,39 @@
+:root { color-scheme: dark; font-family: Onest, system-ui, sans-serif; color: #e5eef5; background: #05060a; }
+* { box-sizing: border-box; }
+body { margin: 0; }
+.scene-lab { position: relative; width: 100%; height: 100dvh; min-height: 720px; overflow: hidden; background: radial-gradient(ellipse at 50% 43%, #07111a 0, #05090f 35%, #05060a 75%); }
+.scene-lab header { position: absolute; z-index: 2; inset: 24px 32px auto; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+.scene-wordmark { font-size: 46px; color: #9edcf2; text-shadow: 0 0 18px #67bfff77; display: flex; align-items: center; gap: 18px; }
+.scene-wordmark span { font-size: 19px; color: #e5eef5; }
+.fixture-label { color: #a8bbcb; font-size: 13px; }
+.scene-canvas { position: absolute; inset: 0; pointer-events: none; }
+.scene-canvas::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse, transparent 45%, #05060a66); }
+.scene-lab-grid { position: absolute; z-index: 1; pointer-events: none; inset: 0; opacity: .24; background-image: linear-gradient(#47758a20 1px, transparent 1px), linear-gradient(90deg, #47758a20 1px, transparent 1px); background-size: 86px 86px; mask-image: radial-gradient(ellipse, black, transparent 90%); transform: perspective(1600px) rotateX(6deg); }
+.scene-anchor { position: absolute; z-index: 1; width: 220px; border: 1px solid #8ecdf2bb; border-radius: 18px; background: linear-gradient(155deg, #18334860, #071018ee 55%); padding: 18px 22px; box-shadow: inset 0 1px 8px #9edcf244, inset 0 0 24px #4fb3ff14, 0 0 18px #4fb3ff24; }
+.scene-anchor span { display: block; font-size: 18px; }
+.scene-anchor small { display: block; font-size: 13px; color: #a8bbcb; line-height: 1.8; margin-top: 6px; }
+.anchor-executors { right: calc(50% + 2.5 * 100vh / 5.4); top: calc(50% - 1.35 * 100vh / 5.4); transform: translateY(-50%); }
+.anchor-knowledge { left: 50%; top: calc(50% - 2.05 * 100vh / 5.4); transform: translate(-50%, -100%); }
+.anchor-voice { left: calc(50% + 2.55 * 100vh / 5.4); top: calc(50% - 1.3 * 100vh / 5.4); transform: translateY(-50%); }
+.anchor-actions { left: calc(50% + 2.7 * 100vh / 5.4); top: calc(50% - .2 * 100vh / 5.4); transform: translateY(-50%); }
+.anchor-memory { left: calc(50% + 2.45 * 100vh / 5.4); top: calc(50% + 100vh / 5.4); transform: translateY(-50%); }
+.anchor-projects { right: calc(50% + 2.5 * 100vh / 5.4); top: calc(50% + 1.1 * 100vh / 5.4); transform: translateY(-50%); }
+.scene-caption { position: absolute; left: 50%; top: 65%; transform: translateX(-50%); text-align: center; }
+.scene-caption h1 { font-weight: 400; font-size: 32px; margin: 0 0 8px; text-shadow: 0 0 18px #9edcf255; }
+.scene-caption p { font-size: 16px; color: #a8bbcb; margin: 0; }
+.scene-controls { position: absolute; z-index: 3; inset: auto 32px 20px; padding: 16px; background: #071018f2; border: 1px solid #9edcf233; border-radius: 18px; }
+.scene-modes { display: flex; gap: 6px; flex-wrap: wrap; }
+.scene-modes button { font: inherit; color: #a8bbcb; background: transparent; border: 1px solid #9edcf21f; border-radius: 10px; padding: 8px 11px; cursor: pointer; }
+.scene-modes button[aria-pressed=true] { background: #14334a; color: #e5eef5; border-color: #9edcf2; }
+.scene-modes small { color: #9edcf2; margin-right: 8px; }
+.scene-options { display: flex; gap: 24px; font-size: 13px; align-items: center; color: #a8bbcb; margin-top: 12px; flex-wrap: wrap; }
+.scene-options label { cursor: pointer; }
+button:focus-visible, input:focus-visible { outline: 2px solid #d8b77a; outline-offset: 3px; }
+.scene-fallback { display: grid; place-content: center; height: 100%; color: #9edcf2; font-size: 32px; }
+.scene-fallback span { font-size: 16px; }
+@media(max-width: 1100px) { .scene-anchor { width: 170px; padding: 12px; } .anchor-executors,.anchor-projects { right: auto; left: 20px; } .anchor-voice,.anchor-actions,.anchor-memory { left: auto; right: 20px; } .fixture-label { max-width: 220px; } }
+@media(max-width: 700px) { .scene-anchor { display: none; } .scene-lab header { inset: 12px; } .scene-controls { inset: auto 12px 12px; } .scene-caption { top: 60%; } }
+/* Widget preview: the real compact SceneStage in the widget's own box, on the dark desktop, at the owner's 80 px. */
+.scene-widget { position: absolute; left: 50%; top: 38%; }
+.scene-lab[data-widget] .scene-anchor { display: none; }
+.scene-options input[type=range] { vertical-align: middle; width: 120px; }

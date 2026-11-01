@@ -1,0 +1,330 @@
+[
+  {
+    "language": "en",
+    "title": "Vabes — More building. Less babysitting.",
+    "viewport": [
+      1440,
+      1000
+    ],
+    "document": [
+      1440,
+      5197
+    ],
+    "hero": {
+      "x": 56,
+      "y": 88,
+      "width": 1328,
+      "height": 935.28125,
+      "top": 88,
+      "right": 1384,
+      "bottom": 1023.28125,
+      "left": 56
+    },
+    "h1": {
+      "x": 56,
+      "y": 184,
+      "width": 699.59375,
+      "height": 171.375,
+      "top": 184,
+      "right": 755.59375,
+      "bottom": 355.375,
+      "left": 56
+    },
+    "heroText": "More building.Less babysitting.",
+    "horizontalOverflow": false,
+    "bodyOverflow": "visible",
+    "headingCount": 1,
+    "links": [],
+    "imageFailures": [],
+    "untranslatedKeys": [],
+    "errors": [],
+    "blocked": []
+  },
+  {
+    "language": "en",
+    "title": "Vabes — More building. Less babysitting.",
+    "viewport": [
+      1366,
+      768
+    ],
+    "document": [
+      1366,
+      5170
+    ],
+    "hero": {
+      "x": 40,
+      "y": 88,
+      "width": 1286,
+      "height": 926.625,
+      "top": 88,
+      "right": 1326,
+      "bottom": 1014.625,
+      "left": 40
+    },
+    "h1": {
+      "x": 40,
+      "y": 184,
+      "width": 676.5,
+      "height": 162.71875,
+      "top": 184,
+      "right": 716.5,
+      "bottom": 346.71875,
+      "left": 40
+    },
+    "heroText": "More building.Less babysitting.",
+    "horizontalOverflow": false,
+    "bodyOverflow": "visible",
+    "headingCount": 1,
+    "links": [],
+    "imageFailures": [],
+    "untranslatedKeys": [],
+    "errors": [],
+    "blocked": []
+  },
+  {
+    "language": "en",
+    "title": "Vabes — More building. Less babysitting.",
+    "viewport": [
+      768,
+      1024
+    ],
+    "document": [
+      768,
+      4677
+    ],
+    "hero": {
+      "x": 24,
+      "y": 77,
+      "width": 720,
+      "height": 870.359375,
+      "top": 77,
+      "right": 744,
+      "bottom": 947.359375,
+      "left": 24
+    },
+    "h1": {
+      "x": 24,
+      "y": 180.03125,
+      "width": 345,
+      "height": 102.40625,
+      "top": 180.03125,
+      "right": 369,
+      "bottom": 282.4375,
+      "left": 24
+    },
+    "heroText": "More building.Less babysitting.",
+    "horizontalOverflow": false,
+    "bodyOverflow": "visible",
+    "headingCount": 1,
+    "links": [],
+    "imageFailures": [],
+    "untranslatedKeys": [],
+    "errors": [],
+    "blocked": []
+  },
+  {
+    "language": "en",
+    "title": "Vabes — More building. Less babysitting.",
+    "viewport": [
+      390,
+      844
+    ],
+    "document": [
+      390,
+      6996
+    ],
+    "hero": {
+      "x": 18,
+      "y": 92.59375,
+      "width": 354,
+      "height": 1342.078125,
+      "top": 92.59375,
+      "right": 372,
+      "bottom": 1434.671875,
+      "left": 18
+    },
+    "h1": {
+      "x": 18,
+      "y": 157.09375,
+      "width": 354,
+      "height": 79.40625,
+      "top": 157.09375,
+      "right": 372,
+      "bottom": 236.5,
+      "left": 18
+    },
+    "heroText": "More building.Less babysitting.",
+    "horizontalOverflow": false,
+    "bodyOverflow": "visible",
+    "headingCount": 1,
+    "links": [],
+    "imageFailures": [],
+    "untranslatedKeys": [],
+    "errors": [],
+    "blocked": []
+  },
+  {
+    "language": "ru",
+    "title": "Vabes — Больше создавать. Меньше отвлекаться.",
+    "viewport": [
+      1440,
+      1000
+    ],
+    "document": [
+      1440,
+      5184
+    ],
+    "hero": {
+      "x": 56,
+      "y": 88,
+      "width": 1328,
+      "height": 1020.96875,
+      "top": 88,
+      "right": 1384,
+      "bottom": 1108.96875,
+      "left": 56
+    },
+    "h1": {
+      "x": 56,
+      "y": 184,
+      "width": 699.59375,
+      "height": 257.0625,
+      "top": 184,
+      "right": 755.59375,
+      "bottom": 441.0625,
+      "left": 56
+    },
+    "heroText": "Больше создавать.Меньше отвлекаться.",
+    "horizontalOverflow": false,
+    "bodyOverflow": "visible",
+    "headingCount": 1,
+    "links": [],
+    "imageFailures": [],
+    "untranslatedKeys": [],
+    "errors": [],
+    "blocked": []
+  },
+  {
+    "language": "ru",
+    "title": "Vabes — Больше создавать. Меньше отвлекаться.",
+    "viewport": [
+      1366,
+      768
+    ],
+    "document": [
+      1366,
+      5188
+    ],
+    "hero": {
+      "x": 40,
+      "y": 88,
+      "width": 1286,
+      "height": 1007.984375,
+      "top": 88,
+      "right": 1326,
+      "bottom": 1095.984375,
+      "left": 40
+    },
+    "h1": {
+      "x": 40,
+      "y": 184,
+      "width": 676.5,
+      "height": 244.078125,
+      "top": 184,
+      "right": 716.5,
+      "bottom": 428.078125,
+      "left": 40
+    },
+    "heroText": "Больше создавать.Меньше отвлекаться.",
+    "horizontalOverflow": false,
+    "bodyOverflow": "visible",
+    "headingCount": 1,
+    "links": [],
+    "imageFailures": [],
+    "untranslatedKeys": [],
+    "errors": [],
+    "blocked": []
+  },
+  {
+    "language": "ru",
+    "title": "Vabes — Больше создавать. Меньше отвлекаться.",
+    "viewport": [
+      768,
+      1024
+    ],
+    "document": [
+      768,
+      4772
+    ],
+    "hero": {
+      "x": 24,
+      "y": 77,
+      "width": 720,
+      "height": 922.703125,
+      "top": 77,
+      "right": 744,
+      "bottom": 999.703125,
+      "left": 24
+    },
+    "h1": {
+      "x": 24,
+      "y": 155,
+      "width": 345,
+      "height": 204.8125,
+      "top": 155,
+      "right": 369,
+      "bottom": 359.8125,
+      "left": 24
+    },
+    "heroText": "Больше создавать.Меньше отвлекаться.",
+    "horizontalOverflow": false,
+    "bodyOverflow": "visible",
+    "headingCount": 1,
+    "links": [],
+    "imageFailures": [],
+    "untranslatedKeys": [],
+    "errors": [],
+    "blocked": []
+  },
+  {
+    "language": "ru",
+    "title": "Vabes — Больше создавать. Меньше отвлекаться.",
+    "viewport": [
+      390,
+      844
+    ],
+    "document": [
+      390,
+      7261
+    ],
+    "hero": {
+      "x": 18,
+      "y": 92.59375,
+      "width": 354,
+      "height": 1381.78125,
+      "top": 92.59375,
+      "right": 372,
+      "bottom": 1474.375,
+      "left": 18
+    },
+    "h1": {
+      "x": 18,
+      "y": 157.09375,
+      "width": 354,
+      "height": 119.109375,
+      "top": 157.09375,
+      "right": 372,
+      "bottom": 276.203125,
+      "left": 18
+    },
+    "heroText": "Больше создавать.Меньше отвлекаться.",
+    "horizontalOverflow": false,
+    "bodyOverflow": "visible",
+    "headingCount": 1,
+    "links": [],
+    "imageFailures": [],
+    "untranslatedKeys": [],
+    "errors": [],
+    "blocked": []
+  }
+]

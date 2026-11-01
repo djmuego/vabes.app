@@ -12,6 +12,6 @@ if (Test-Path -LiteralPath $iconPath) { $compilerArgs += '/win32icon:' + $iconPa
 & $compiler @compilerArgs
 if ($LASTEXITCODE -ne 0) { throw 'Widget compilation failed.' }
 Write-Output "Built $targetExe"
-$art = Get-Content -LiteralPath (Join-Path $PSScriptRoot 'owl-avatar.svg') -Raw
+$art = [IO.File]::ReadAllText((Join-Path $PSScriptRoot 'owl-avatar.svg'))
 $js = '/* Generated from owl-avatar.svg by build-widget.ps1. */' + [Environment]::NewLine + 'globalThis.VabesOwlArt = ' + (ConvertTo-Json -InputObject $art -Compress) + ';'
 [IO.File]::WriteAllText((Join-Path $PSScriptRoot 'owl-art.js'),$js,[Text.UTF8Encoding]::new($false))

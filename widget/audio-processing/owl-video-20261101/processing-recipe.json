@@ -1,0 +1,227 @@
+{
+  "version": 1,
+  "rate": 22050,
+  "channels": 1,
+  "format": "PCM16 WAV",
+  "pitchShiftSemitones": 0,
+  "bandpassHz": [
+    80,
+    7000
+  ],
+  "noiseAttenuationFloor": 0.35,
+  "targetPeakMax": 0.56,
+  "targetRmsMax": 0.12,
+  "attackSeconds": 0.018,
+  "releaseSeconds": 0.045,
+  "paddingSeconds": [
+    0.025,
+    0.04
+  ],
+  "defaultIdleEnabled": false,
+  "perSpecies": [
+    {
+      "slug": "eagle",
+      "name": "Филин обыкновенный",
+      "titleStartSeconds": 12,
+      "titleEndSeconds": 76,
+      "safeStartSeconds": 11.35,
+      "safeEndSeconds": 73.65,
+      "candidates": 21,
+      "exported": 21,
+      "noiseRms": 0.0002851
+    },
+    {
+      "slug": "fish",
+      "name": "Филин рыбный",
+      "titleStartSeconds": 76,
+      "titleEndSeconds": 124,
+      "safeStartSeconds": 76.1,
+      "safeEndSeconds": 121.4,
+      "candidates": 10,
+      "exported": 10,
+      "noiseRms": 0.0012797
+    },
+    {
+      "slug": "snowy",
+      "name": "Сова белая (полярная)",
+      "titleStartSeconds": 124,
+      "titleEndSeconds": 170,
+      "safeStartSeconds": 123.85,
+      "safeEndSeconds": 168.65,
+      "candidates": 30,
+      "exported": 30,
+      "noiseRms": 0.0005658
+    },
+    {
+      "slug": "long-eared",
+      "name": "Сова ушастая",
+      "titleStartSeconds": 172,
+      "titleEndSeconds": 220,
+      "safeStartSeconds": 171.1,
+      "safeEndSeconds": 217.15,
+      "candidates": 22,
+      "exported": 22,
+      "noiseRms": 2.66e-05
+    },
+    {
+      "slug": "short-eared",
+      "name": "Сова болотная",
+      "titleStartSeconds": 220,
+      "titleEndSeconds": 266,
+      "safeStartSeconds": 219.6,
+      "safeEndSeconds": 264.4,
+      "candidates": 55,
+      "exported": 32,
+      "noiseRms": 2.56e-05
+    },
+    {
+      "slug": "hawk",
+      "name": "Сова ястребиная",
+      "titleStartSeconds": 266,
+      "titleEndSeconds": 314,
+      "safeStartSeconds": 266.85,
+      "safeEndSeconds": 311.15,
+      "candidates": 22,
+      "exported": 22,
+      "noiseRms": 2.23e-05
+    },
+    {
+      "slug": "boobook",
+      "name": "Сова иглоногая",
+      "titleStartSeconds": 314,
+      "titleEndSeconds": 360,
+      "safeStartSeconds": 313.6,
+      "safeEndSeconds": 357.65,
+      "candidates": 33,
+      "exported": 32,
+      "noiseRms": 0.0002321
+    },
+    {
+      "slug": "great-grey",
+      "name": "Неясыть бородатая",
+      "titleStartSeconds": 360,
+      "titleEndSeconds": 406,
+      "safeStartSeconds": 360.1,
+      "safeEndSeconds": 404.4,
+      "candidates": 38,
+      "exported": 32,
+      "noiseRms": 1.46e-05
+    },
+    {
+      "slug": "tawny",
+      "name": "Неясыть серая (обыкновенная)",
+      "titleStartSeconds": 406,
+      "titleEndSeconds": 454,
+      "safeStartSeconds": 406.85,
+      "safeEndSeconds": 451.4,
+      "candidates": 20,
+      "exported": 20,
+      "noiseRms": 0.0001661
+    },
+    {
+      "slug": "ural",
+      "name": "Неясыть длиннохвостая (уральская)",
+      "titleStartSeconds": 454,
+      "titleEndSeconds": 500,
+      "safeStartSeconds": 453.85,
+      "safeEndSeconds": 498.15,
+      "candidates": 18,
+      "exported": 18,
+      "noiseRms": 0.0001011
+    },
+    {
+      "slug": "scops",
+      "name": "Совка обыкновенная (сплюшка)",
+      "titleStartSeconds": 500,
+      "titleEndSeconds": 548,
+      "safeStartSeconds": 500.6,
+      "safeEndSeconds": 545.65,
+      "candidates": 24,
+      "exported": 24,
+      "noiseRms": 2.67e-05
+    },
+    {
+      "slug": "collared",
+      "name": "Совка ошейниковая",
+      "titleStartSeconds": 548,
+      "titleEndSeconds": 594,
+      "safeStartSeconds": 548.1,
+      "safeEndSeconds": 591.9,
+      "candidates": 24,
+      "exported": 24,
+      "noiseRms": 0.0001593
+    },
+    {
+      "slug": "oriental",
+      "name": "Совка восточная (уссурийская)",
+      "titleStartSeconds": 594,
+      "titleEndSeconds": 640,
+      "safeStartSeconds": 594.35,
+      "safeEndSeconds": 638.4,
+      "candidates": 62,
+      "exported": 32,
+      "noiseRms": 0.0009473
+    },
+    {
+      "slug": "pallid",
+      "name": "Совка пустынная (буланая)",
+      "titleStartSeconds": 640,
+      "titleEndSeconds": 686,
+      "safeStartSeconds": 640.85,
+      "safeEndSeconds": 684.65,
+      "candidates": 51,
+      "exported": 32,
+      "noiseRms": 0.0007056
+    },
+    {
+      "slug": "little",
+      "name": "Сыч домовый",
+      "titleStartSeconds": 688,
+      "titleEndSeconds": 734,
+      "safeStartSeconds": 687.1,
+      "safeEndSeconds": 731.15,
+      "candidates": 27,
+      "exported": 27,
+      "noiseRms": 2.63e-05
+    },
+    {
+      "slug": "boreal",
+      "name": "Сыч мохноногий",
+      "titleStartSeconds": 734,
+      "titleEndSeconds": 780,
+      "safeStartSeconds": 733.6,
+      "safeEndSeconds": 777.4,
+      "candidates": 21,
+      "exported": 21,
+      "noiseRms": 3.28e-05
+    },
+    {
+      "slug": "pygmy",
+      "name": "Сыч (сычик) воробьиный",
+      "titleStartSeconds": 780,
+      "titleEndSeconds": 828,
+      "safeStartSeconds": 779.85,
+      "safeEndSeconds": 825.4,
+      "candidates": 51,
+      "exported": 32,
+      "noiseRms": 0.0001126
+    },
+    {
+      "slug": "barn",
+      "name": "Сипуха обыкновенная",
+      "titleStartSeconds": 828,
+      "titleEndSeconds": 874,
+      "safeStartSeconds": 827.85,
+      "safeEndSeconds": 872.15,
+      "candidates": 26,
+      "exported": 26,
+      "noiseRms": 0.0001114
+    }
+  ],
+  "sourceSha256": "37799b168f14c39e72bc2bc81e91df5df4a0c31867a6c8e25bccd1ec02974eb0",
+  "noPlaybackPerformed": true,
+  "limitations": [
+    "Species labels follow visible source titles, not acoustic identification.",
+    "Automated signal checks do not replace perceptual review for residual background sounds."
+  ]
+}

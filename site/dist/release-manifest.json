@@ -1,0 +1,43 @@
+{
+  "version": "multipage-20261101",
+  "routes": [
+    "",
+    "features/",
+    "start/",
+    "method/",
+    "pricing/",
+    "help/",
+    "about/",
+    "privacy/",
+    "terms/",
+    "assistant/",
+    "examples/tennis-app/",
+    "journal/",
+    "journal/one-clear-loop/",
+    "journal/owner-decisions/",
+    "journal/honest-agent-status/"
+  ],
+  "locales": [
+    "en",
+    "ru"
+  ],
+  "htmlPages": 30,
+  "assets": {
+    "styles.css": "027eb624bc06",
+    "home.css": "1883f4d6e609",
+    "brand-header.css": "9699be1b6a0c",
+    "site.js": "f63848dfd85c",
+    "ambient-sound.js": "83a9e0dcb46d",
+    "demo-ideas.js": "f98c0814aab4",
+    "theme-init.js": "5c185e32e914",
+    "assets/owl.svg": "bb6eb5d43aca",
+    "assets/logo.svg": "e89500ef07be",
+    "assets/mark.svg": "56f155677d47",
+    "assets/mascot/theme-art.js": "5f9f7ca832b7",
+    "assets/mascot/theme-motion.js": "760bd195fd80",
+    "downloads/vabes-owl-companion.zip": "f10b495b88dc",
+    "assets/social-preview-ru.png": "56f9b21c1d8a",
+    "assets/social-preview-en.png": "43a8fba56f4a"
+  },
+  "builtAt": "2026-11-01T08:26:03.794Z"
+}

@@ -1,0 +1,102 @@
+{
+  "schemaVersion": 1,
+  "status": "proposal-not-applied",
+  "preserveExistingUserPreferences": true,
+  "mannerOptions": [
+    "calm-witty",
+    "comic-team"
+  ],
+  "teacherContextOptions": [
+    "auto-on-help-or-evidence",
+    "manual",
+    "off"
+  ],
+  "intensityRange": [
+    0,
+    100
+  ],
+  "defaults": {
+    "manner": "calm-witty",
+    "intensity": 25,
+    "babble": false,
+    "humanBanter": false,
+    "teachingHints": "on-request",
+    "offlineFirst": true,
+    "allowOnlineCacheMiss": false
+  },
+  "tiers": [
+    {
+      "range": [
+        0,
+        0
+      ],
+      "minGapSeconds": null,
+      "maxSceneSeconds": 0,
+      "description": "no unsolicited scene"
+    },
+    {
+      "range": [
+        1,
+        25
+      ],
+      "minGapSeconds": 300,
+      "maxSceneSeconds": 3,
+      "maxParticipants": 2
+    },
+    {
+      "range": [
+        26,
+        60
+      ],
+      "minGapSeconds": 180,
+      "maxSceneSeconds": 5,
+      "maxParticipants": 3
+    },
+    {
+      "range": [
+        61,
+        85
+      ],
+      "minGapSeconds": 90,
+      "maxSceneSeconds": 6,
+      "maxParticipants": 4
+    },
+    {
+      "range": [
+        86,
+        100
+      ],
+      "minGapSeconds": 45,
+      "maxSceneSeconds": 8,
+      "maxParticipants": 8
+    }
+  ],
+  "teacher": {
+    "oneNextStep": true,
+    "criticize": "specific request/assumption, not the learner",
+    "evidenceRequiredForDiagnosis": true,
+    "neverOverridesOwnerPlan": true,
+    "suppressDecorativeBanterWhileTeaching": true
+  },
+  "independentControls": [
+    "voice",
+    "babble",
+    "socialScenes",
+    "idleMotion",
+    "volume",
+    "perHeroVolume",
+    "quietSchedule",
+    "reducedMotion",
+    "teacherHints"
+  ],
+  "existingBehaviorCompatibility": "calm/balanced/active, funny tone and on/quiet/off are distinct existing settings; do not silently replace them",
+  "sceneEligibility": {
+    "precedence": "saved user preferences and quiet gates, then intensity tier, then scene upper bound",
+    "participants": "require actual scene cast size within tier.maxParticipants",
+    "duration": "require measured complete variant duration within both tier.maxSceneSeconds and scene.maxSeconds",
+    "unknownClipDuration": "explicit preview only; no automatic speech until measured",
+    "noMidSentenceTruncation": true,
+    "noFasterSpeechToFitTier": true,
+    "skipRatherThanQueueStale": true
+  }
+}

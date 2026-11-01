@@ -1,0 +1,25 @@
+Use case: stylized-concept
+Asset type: ONE transparent raster sprite atlas for a desktop mascot's interaction controls.
+Primary request: Create a single wide 5:2 canvas, requested 2560×1024 pixels, exactly 5 equal columns and 2 equal rows of beautifully rendered miniature 3D icons. Each icon belongs centered within its own equal square cell. Cell centers normalized: x=10%,30%,50%,70%,90%; y=25%,75%. No visible grid. Exactly TEN distinct icons, one per cell, no extras, no duplicate subjects.
+
+Style/medium: Match the visible reference activity icons: luxurious champagne-gold beveled metal rims, warm ivory gold highlights, smooth gunmetal charcoal recessed faces, luminous pale cyan and turquoise small accents, substantial rounded beveled edges and thickness. Polished high quality 3D studio product icon, almost frontal with slight dimensional perspective. Crisp silhouettes, gentle ambient occlusion contained within each object, soft studio light from upper left. Clean restrained material language, not a cartoon emoji, not a flat vector.
+
+Precise row order from LEFT TO RIGHT:
+TOP ROW:
+1. Celebration: a small gold party-popper cone with a few restrained gold and cyan confetti curls above it.
+2. New answer: an open small gold-edged envelope holding one ivory letter sheet with a cyan accent; absolutely no lettering.
+3. Resting: a simple thick beveled gold crescent moon with a subtle charcoal recess and one tiny cyan star.
+4. Money: ONE plain round beveled gold coin with a small cyan circular center, no currency symbols, no financial app, no stack.
+5. Gift: a small cube gift box, charcoal sides, gold edges, gold ribbon and cyan bow accent.
+
+BOTTOM ROW:
+1. Dance: one thick gold musical eighth-note pair with charcoal recessed surfaces and cyan accent.
+2. Surprise: one sculpted gold exclamation mark with a charcoal inset and cyan dot, plus at most two tiny restrained sparkle accents.
+3. Coffee: a small ivory and gold espresso cup with charcoal coffee surface, cyan detail and one subtle gold steam curl.
+4. High five: TWO small friendly sculpted golden hands meeting palm to palm in a high five, with a tiny cyan impact accent, no arms or characters.
+5. Paper ball: one small crumpled ivory paper ball, irregular folded creases subtly edged in gold, light charcoal shadows and a tiny cyan folded detail.
+
+Composition/framing: All ten icons must have similar apparent visual mass and readability. Within each cell keep the WHOLE icon and any sparkles within the CENTRAL 58% of the square cell. Generous fully transparent padding on every side. No touching neighboring cells, no bleed, no clipping, no cross-cell shadows, no overlapping cells. Every cell is aligned on an exact regular grid.
+Scene/backdrop: true transparent alpha everywhere outside the isolated icons, including the gaps and outer margin; no colored background, no checkerboard pixels, no floor or pedestal, no backdrop haze.
+Text: none.
+Constraints: ONE single atlas asset, exactly 10 icons. Do not add labels, letters, numerals, logos, frames, panels, owls, faces, mascot characters or watermark. Preserve the coherent champagne gold / ivory / charcoal / pale cyan material palette across all 10 icons.

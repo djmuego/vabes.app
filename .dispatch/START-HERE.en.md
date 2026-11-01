@@ -1,0 +1,13 @@
+# Canonical runtime task entry point
+
+Workspace source of task truth: D:\project\vabes.app. Read D:\project\vabes.app\.dispatch\runtime-task-index.json for verified absolute specification paths, stable task IDs and priorities. Files under plans/ are currently untracked in the primary checkout and do not automatically exist in a branch worktree. Read specifications via the manifest's absolute paths; edit implementation sources only in the claimed isolated worktree. Do not create alternate spellings/duplicate plans when a relative file is absent. Check Test-Path on the exact absolute path. On a genuinely missing item, record one stable-ID blocker and select the next independent manifest item. Never ask the sleeping owner to locate existing files.
+
+The five explicit owner GOs are in D:\project\vabes.app\.dispatch\OWNER-ANSWERS.md by original decision ID. They authorize continuing bounded implementation; they do not certify a failing branch, bypass tests, authorize restart/deploy/main, remove HOLD/guard or override true quota. P0-FALSE-LIMIT is first. G07 includes curation + quality/progress + API equivalent; report scope remains G21/G05. Current branch HEAD must be resolved before each review; never re-review a stale SHA when a newer READY commit exists. A NO-GO needs a specific reproducible current defect, not a repeated stale comment.
+
+BOARD is append-only: append one compact record per event; never read-modify-write/Set-Content/compact the complete BOARD to update a task. Retry a transient append lock, save the pending line in the lane's own event file if necessary, continue independent work, and retry once on the next iteration. A BOARD append lock is not a task/source missing error and must not stop the whole cycle.
+
+Resolved architect records belong to completed decision history, not pending owner questions. Pending owner decisions are only actual MONEY/ACCESS/PROD/DATA requests requiring new owner authority. Routine unanswered questions are delegated to active C. Use the exact existing minute-stamp response format until the parser is repaired; keep raw evidence and distinct owner vs architect authorship. Never forge an owner answer.
+
+## Verified current review candidates
+
+Read `.dispatch/review-queue.json` before selecting a review. It is a compact verified candidate projection; resolve the exact branch HEAD before reviewing, preserve decisions by task+SHA+acceptance. Old future-stamped BOARD text is historical evidence, not latest version ordering. P0 safe-negative source atabc74fb is scoped accepted, true-provider signal remains unavailable; UI collapse677a159 is the next fresh review. No fabricated owner approval, no unconditional acceptance of untested integration.

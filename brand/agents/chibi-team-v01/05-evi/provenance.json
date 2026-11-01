@@ -1,0 +1,42 @@
+{
+  "owner": "owl_storyboards",
+  "character": "Evi",
+  "selected_source_number": 15,
+  "status": "Experimental 2D modeling references; not actual 3D models or approved runtime assets",
+  "tool": "image_gen.imagegen (built-in)",
+  "artifacts": {
+    "master": {
+      "path": "D:\\project\\vabes.app\\brand\\agents\\chibi-team-v01\\05-evi\\master.png",
+      "source_image": "C:\\Users\\alex\\.codex\\generated_images\\01a193ea-29a4-7690-a49b-c3792c4a763c\\exec-f1f8c18d-5eb5-4181-8c77-90690cf5a24a.png",
+      "identity_reference": "C:/Users/alex/.codex/generated_images/01a19395-d518-7fa2-8125-1d05c80f431d/exec-ab8c42f0-33d3-405e-a58d-36bf0ec8459c.png",
+      "exact_prompt": "Use case: stylized-concept. Create one full-body FRONT NEUTRAL MASTER of Evi, using ONLY character NUMBER15 (row THREE, column FIVE) from the supplied 5-column x3-row numbered board as the identity reference. Ignore all other characters. Evi is a grey-white hawk owl: round owl head without long ear tufts, white facial discs with distinctive dark grey/black feather markings, very large amber eyes, short black beak, white and graphite cyber armor with restrained vivid LIME accents. Keep a green scanning MONOCLE over the eye on VIEWER-RIGHT (the character's left eye); this is a thin distinct wearable lens/frame attached near temple, transparent enough to show the underlying amber eye and facial anatomy, not an opaque HUD or fused face panel. Large SINGLE centered capital E in lime on a solid graphite/white chest plate; replace the reference's plain ring chest badge with this readable E. Clever confident lively reviewer/security personality, friendly and kind, NO angry scowl. Premium funny CHIBI proportions: head40-50% of total height, compact short owl torso, short legs and owl robot talon feet, short feathered arms ending in small THREE-FINGER robotic hands (three digits total incl thumb). Neutral relaxed A-pose with both hands slightly away and fully visible; full head, feet and hands in frame with comfortable margins. Simplified feather clumps and just a few broad white/graphite armor plates, readable silhouette at small widget size, not human superhero body. Direct front orthographic-like camera, consistent even diffuse soft studio lighting, uniform medium-light GREY background, no cast shadow obscuring anatomy. No held items, gadgets, weapons, capes, hologram HUD shapes, labels, extra characters or watermark. Preserve source15 distinctive hawk owl appearance, not a generic leader clone.",
+      "sha256": "4bb93e89e8caaa69df742238813844f7d2f334a13df3115b6710ad835a79f42c",
+      "dimensions": [
+        1254,
+        1254
+      ],
+      "mode": "RGB",
+      "original_preserved": true
+    },
+    "turnaround": {
+      "path": "D:\\project\\vabes.app\\brand\\agents\\chibi-team-v01\\05-evi\\turnaround.png",
+      "source_image": "C:\\Users\\alex\\.codex\\generated_images\\01a193ea-29a4-7690-a49b-c3792c4a763c\\exec-aefb2993-a119-4f00-8404-7bd3dfbf7e22.png",
+      "identity_reference": "D:/project/vabes.app/brand/agents/chibi-team-v01/05-evi/master.png",
+      "exact_prompt": "Use case: stylized-concept / 2D modeling reference turnaround. Sole identity reference is the supplied Evi master. Create ONE WIDE LANDSCAPE SHEET with exactly FOUR distinct full-body modeling views in one row, common scale and feet baseline: (1) FRONT exactly0°yaw; (2) TRUE SIDE PROFILE exactly90°yaw showing the monocle-side temple and body depth; (3) BACK exactly180°yaw, fully facing away; (4) FRONT THREE-QUARTER with CLEAR45°YAW of BOTH LEVEL HEAD AND TORSO, midway between front and side. Fourth view MUST visibly differ from front: beak off-center, far eye and face side foreshortened, visible side depth of chest, E letter foreshortened, far hand partly occluded. This is not a head tilt. Head stays upright/level in all views, no smiling pose changes. Preserve EXACT SAME Evi from master: compact chibi grey-white hawk owl with white facial discs/dark grey-black markings, amber eyes, short black beak, few broad white/graphite armor plates and lime accents, large lime capital E on FRONT chest plate, short three-finger robotic hands and owl talon feet. Thin green transparent scanning monocle remains on the same anatomical LEFT eye (viewer-right in front), attached to temple as a wearable, underlying amber eye visible; do not swap sides across views, invent a second monocle, fuse it with face or replace it with HUD geometry. Necessary back armor coherently matches front materials without a chest E on back. Matching neutral A-pose with arms slightly away, complete head/hands/feet shown with generous margins. Soft even neutral lighting, uniform medium-light GREY STUDIO background, no strong cast shadows or floor reflection hiding anatomy, no borders. High-quality premium stylized3D model-reference illustration with simplified readable feather clumps and armor, no extra equipment/props/weapons/cape, no new character, no text beyond E on visible front chest and no watermark. This is an approximate generated2D modeling reference, not an actual model.",
+      "sha256": "4abbbe5ae73378b3295b58cb22fb7313969bf4a16346d8f7e203118ba400a670",
+      "dimensions": [
+        1983,
+        793
+      ],
+      "mode": "RGB",
+      "view_order": [
+        "front",
+        "monocle-side profile",
+        "back",
+        "front three-quarter"
+      ],
+      "original_preserved": true,
+      "inspection": "Four distinct complete views including clear angled torso and head in3Q; amber eye visible through lime monocle; approximate2D modeling reference."
+    }
+  }
+}

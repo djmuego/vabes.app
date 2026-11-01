@@ -1,0 +1,43 @@
+{
+  "kind": "robot",
+  "tool": "image_gen.imagegen (built-in)",
+  "mode": "generation with identity reference",
+  "transparent_background_requested": true,
+  "status": "reference storyboard only; not integrated or calibrated production sprite atlas",
+  "layout": {
+    "columns": 4,
+    "rows": 2,
+    "read_order": "left-to-right, top-to-bottom"
+  },
+  "pose_order": [
+    "neutral attentive",
+    "blink both eyes closed",
+    "glance left",
+    "glance right",
+    "slight upward gaze",
+    "thoughtful head tilt",
+    "alert question",
+    "happy hop landing anticipation"
+  ],
+  "prompt": "Use case: stylized-concept / animation storyboard review. Use the supplied image as the exact character identity reference: the SAME premium Vabes graphite-and-pearl titanium cyber-owl with cyan optical eyes, warm amber chest core, elegant gold trim, ear sensors and short articulated talon feet. Produce ONE landscape contact sheet with EXACTLY EIGHT distinct full-body views, arranged in FOUR equally spaced columns and TWO equally spaced rows. This is an identity-preserving animation storyboard, not a redesign. Every cell shows exactly one complete owl with feet, ample transparent space around it, same scale, same near-frontal/slight three-quarter camera, consistent proportions, geometry, material and lighting, and aligned feet baseline within the cell. No cell borders, labels, text, numbers, diagrams, props, perch or background. Genuine transparent background for the entire sheet. Pose ordering left to right, top to bottom: (1) neutral attentive with balanced head; (2) gentle blink, both eyelids fully closed, same pose; (3) subtle eyes and head glance toward viewer-left; (4) subtle eyes and head glance toward viewer-right; (5) eyes looking up and a very small coherent upward head lift; (6) thoughtful small head tilt, subdued chest light; (7) alert/question posture with attentive wide eyes and slightly raised head; (8) happy small perched-hop landing/anticipation with slight body squash and bright friendly eyes, feet close to baseline, no flying. Motion must be restrained and plausible; distinguish the poses while preserving character. ABSOLUTELY NO WINGS, NO ARMS, NO SIDE FINS, no feather-shaped or wing-like appendages in any cell. Body sides remain streamlined uninterrupted shell. Preserve the selected robot appearance rather than creating eight different owls. Exquisite consistent high-end stylized 3D quality, clean readable shapes, precise lens reflections, cyan eyes, graphite ceramic torso, pearl titanium face, controlled rim lighting, no random accessories or scene. These are reference poses only, not a calibrated production atlas. No watermark.",
+  "reference_image": "C:/Users/alex/.codex/generated_images/01a19395-d518-7fa2-8125-1d05c80f431d/exec-3ff80972-5495-4a3c-9dae-c31d3c0dba2f.png",
+  "generated_source_path": "C:\\Users\\alex\\.codex\\generated_images\\01a193ea-29a4-7690-a49b-c3792c4a763c\\exec-1987f001-0ae2-4337-8de1-c06a998999b7.png",
+  "saved_path": "D:\\project\\vabes.app\\brand\\mascot\\cyber-owl-v02\\storyboard-v01.png",
+  "dimensions": [
+    1536,
+    1024
+  ],
+  "mode_actual": "RGBA",
+  "alpha_extrema": [
+    0,
+    254
+  ],
+  "alpha_zero_pixels": 674621,
+  "sha256": "11b3294ab891aa1aeabc8c59375df11a19431b3479220cc492e0c63be6fea1ad",
+  "source_preserved": true,
+  "limitations": [
+    "Identity and pose review reference; generated scale, body facing and cell placement have natural variation.",
+    "No runtime integration or exact frame/cell calibration has been performed.",
+    "Robot remains wingless; hologram retains folded wings and translucent light appearance."
+  ]
+}

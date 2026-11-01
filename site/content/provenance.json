@@ -1,0 +1,9 @@
+{
+  "snapshotDate": "2026-11-01",
+  "scope": "Site-owned, illustrative adaptation. No runtime dependency on the local application or mutable widget controller.",
+  "sources": {
+    "widget/owl-avatar.svg": "bb6eb5d43acad30aca80689fcbd02f14a485599d55a9411d20697f50a92042e9",
+    "app/flow-home.js": "6ad30f27f4f6f7ac07c1b82005aa2d8e7b459951a872d45f6e5a1a4d720f8fbd",
+    "site/public/downloads/vabes-owl-companion.zip": "f10b495b88dc418c22cae10addddafad41fbae7d58171735e669064922d9b038"
+  }
+}

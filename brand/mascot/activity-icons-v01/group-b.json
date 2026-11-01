@@ -1,0 +1,118 @@
+{
+  "version": 1,
+  "group": "B",
+  "created": "2026-11-01",
+  "style": "Satin champagne / graphite / icy cyan dimensional pictograms",
+  "assets": [
+    {
+      "id": "debugging",
+      "label": {
+        "ru": "Исправление ошибки",
+        "en": "Debugging"
+      },
+      "source": "C:\\Users\\alex\\.codex\\generated_images\\01a193e8-5e3a-7690-9429-ecdf879a9efe\\exec-4f518ca8-1744-4965-b37a-07a1fa1b2228.png",
+      "prompt": "Use case: stylized-concept. Asset type: tiny workflow activity pictogram for an AI owl's thought cloud. Generate ONE isolated DEBUGGING icon: a simple compact stylized bug with a small precise repair wrench cue, approachable and graphic, not scary. No cartoon eyes or face. Style: premium restrained dimensional 3D pictogram, simple bold rounded geometry, satin champagne metal outer forms with graphite inset surfaces and one very small icy cyan luminous accent. Soft studio key lighting, selective realistic highlights, controlled subtle shadows within the form. Front-facing slight three-quarter view. Beautiful sophisticated industrial design but extremely readable at 32–48 pixels; few large shapes, no fine clutter. Icon fills about 70 percent of square composition with generous margins and genuine transparent background. Single semantic idea. No background, pedestal, scene, owl or character, no text, letters, numbers, provider logos, watermark, collage or UI. Warm elegant materials match a natural gold owl, graphite/cyan robot and cyan hologram companion. No wide glow.",
+      "file": "debugging.png",
+      "generator": "built-in image_gen",
+      "transparent_requested": true,
+      "status": "generated concept asset; not runtime-wired",
+      "width": 1254,
+      "height": 1254,
+      "sha256": "cbb7651c1b1cee70d17521aad3209cb5d550871372362dab153646a82f20a1b5",
+      "copy_identical": true,
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        255
+      ]
+    },
+    {
+      "id": "review",
+      "label": {
+        "ru": "Проверка результата",
+        "en": "Review"
+      },
+      "source": "C:\\Users\\alex\\.codex\\generated_images\\01a193e8-5e3a-7690-9429-ecdf879a9efe\\exec-8bcc595b-15af-4416-9bf2-084bb043d2bf.png",
+      "prompt": "Use case: stylized-concept. Generate ONE REVIEW / INSPECTED RESULT workflow icon for an AI owl thought cloud. The supplied image is STYLE REFERENCE ONLY; do not reuse its map subject. Show a simple thick rounded magnifying lens overlapping a small clean result panel with a prominent unmistakable checkmark, one cohesive symbol for reviewed work. Distinguish from plain search: the checkmark is essential and large. Match the reference's premium restrained dimensional 3D pictogram design: satin champagne metal frames, graphite inset, very small icy cyan illuminated accent, simple bold rounded geometry, soft studio highlights and controlled within-form shadows. Slight three-quarter but mostly front-facing, readable at32–48px. Single centered icon fills about70% of square canvas with generous clear margins and genuinely transparent background. No text, letters, numbers, logos, watermark, collage, UI, pedestal, scene, character or wide glow. Few large shapes, no tiny decorative detail. Preserve only the style of the reference and generate a new semantic subject.",
+      "file": "review.png",
+      "generator": "built-in image_gen",
+      "transparent_requested": true,
+      "status": "generated concept asset; not runtime-wired",
+      "width": 1254,
+      "height": 1254,
+      "sha256": "1785a87b6d60b51d621806ddc7b9eaeb207f4bd4241ae1e68b9f2596c9bdb003",
+      "copy_identical": true,
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        255
+      ]
+    },
+    {
+      "id": "documentation",
+      "label": {
+        "ru": "Документация",
+        "en": "Documentation"
+      },
+      "source": "C:\\Users\\alex\\.codex\\generated_images\\01a193e8-5e3a-7690-9429-ecdf879a9efe\\exec-8dbeaebf-6a94-417b-9707-603a8999745e.png",
+      "prompt": "Use case: stylized-concept. Generate ONE DOCUMENTATION workflow icon for an AI owl thought cloud. Supplied image is STYLE REFERENCE ONLY; replace its subject. Show one neat thick folded-corner document, with three simple broad embossed horizontal line shapes and a small cyan bookmark tab. The line shapes are graphic marks, NOT text. One clear document silhouette, no pen or extra props. Match reference premium restrained dimensional 3D pictogram: satin champagne metal frame/edges, graphite inset document face, very small icy cyan accent, simple bold rounded geometry, soft studio lighting, controlled within-form shadows. Mostly frontal slight three-quarter view. Clear at32–48 pixels with few large shapes and no tiny detail. Square composition, single centered icon fills about70%, generous clean margins, genuinely transparent background. No words, letters, numbers, provider logos, watermark, collage, UI, pedestal, background, scene, character or wide glow. New subject only, consistent set materials.",
+      "file": "documentation.png",
+      "generator": "built-in image_gen",
+      "transparent_requested": true,
+      "status": "generated concept asset; not runtime-wired",
+      "width": 1254,
+      "height": 1254,
+      "sha256": "259fec0eb500cc746f0ce530dcb632546089151eb0d58bcae7f0b7cdffe9016c",
+      "copy_identical": true,
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        255
+      ]
+    },
+    {
+      "id": "waiting",
+      "label": {
+        "ru": "Ожидание",
+        "en": "Waiting"
+      },
+      "source": "C:\\Users\\alex\\.codex\\generated_images\\01a193e8-5e3a-7690-9429-ecdf879a9efe\\exec-eeb82a3d-da07-4794-9d13-744d1699e2ae.png",
+      "prompt": "Use case: stylized-concept. Generate ONE WAITING / PAUSED workflow icon for an AI owl thought cloud. Supplied image is STYLE REFERENCE ONLY; replace its map subject. Show a single elegant simple hourglass with a thick rounded champagne metal upper/lower frame, graphite side supports, clean lightly tinted transparent glass shape, and a small restrained cyan sand/flow shape inside. Symmetrical unmistakable hourglass silhouette, upright and calm. No clock hands, question mark or extra props. Match reference premium restrained dimensional 3D pictogram: satin champagne metal, graphite insets, icy cyan small accent, bold rounded geometry, soft studio light, controlled within-form shadows. Mostly frontal slight three-quarter view; clear at32–48px, few large forms and no intricate decoration. One centered icon about70% of square canvas, generous margins, genuinely transparent background. No text, letters, numbers, brand/provider logos, watermark, scene, pedestal, UI, characters, collage or wide glow. Single waiting concept for a coherent icon set.",
+      "file": "waiting.png",
+      "generator": "built-in image_gen",
+      "transparent_requested": true,
+      "status": "generated concept asset; not runtime-wired",
+      "width": 1254,
+      "height": 1254,
+      "sha256": "ed786dd33f706e3055be980f81a3fc470f972c6f3aca6b21581c52b43c3177a5",
+      "copy_identical": true,
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        255
+      ]
+    },
+    {
+      "id": "owner-decision",
+      "label": {
+        "ru": "Нужно решение владельца",
+        "en": "Owner decision needed"
+      },
+      "source": "C:\\Users\\alex\\.codex\\generated_images\\01a193e8-5e3a-7690-9429-ecdf879a9efe\\exec-d11f9ee1-034e-4d12-b0b7-6c97e87c361d.png",
+      "prompt": "Use case: stylized-concept. Generate ONE OWNER DECISION / QUESTION workflow pictogram for an AI owl thought cloud. The supplied image is STYLE REFERENCE ONLY, replace map subject. Show one clean rounded speech badge with a prominent simple cyan question-mark symbol inset in graphite; a tiny elegant fork under the badge ends in two rounded choice nodes, communicating a human choice is needed. The question-mark is a symbol, no words or lettering. Do not make a flowchart or multiple floating objects. One cohesive simple icon. Match reference premium restrained dimensional3D design: satin champagne metal frame, dark graphite inset, very small icy cyan luminous accent, bold rounded geometry, soft studio lighting, controlled form shadows. Mostly frontal slight three-quarter view, clear at32–48px, a few large shapes without fine detail. One centered icon fills about70% of square canvas with generous margins, genuine transparent background. No text, letters, numbers, provider logos, watermark, collage, UI, pedestal, scene, character or wide glow. Friendly sophisticated coherent set.",
+      "file": "owner-decision.png",
+      "generator": "built-in image_gen",
+      "transparent_requested": true,
+      "status": "generated concept asset; not runtime-wired",
+      "width": 1254,
+      "height": 1254,
+      "sha256": "4b39049b7503c0e9ed6f63199a6192e777ac894069b0f8a8db257597e9957e80",
+      "copy_identical": true,
+      "mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        255
+      ]
+    }
+  ]
+}

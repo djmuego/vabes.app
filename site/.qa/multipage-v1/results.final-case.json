@@ -1,0 +1,91 @@
+{
+  "startedAt": "2026-10-31T23:32:49.485Z",
+  "origin": "http://127.0.0.1:7201",
+  "routes": [
+    "",
+    "features/",
+    "start/",
+    "method/",
+    "pricing/",
+    "help/",
+    "about/",
+    "privacy/",
+    "terms/",
+    "journal/",
+    "journal/one-clear-loop/",
+    "journal/owner-decisions/",
+    "journal/honest-agent-status/"
+  ],
+  "checks": [
+    {
+      "name": "layout-390-dark-en-journal/honest-agent-status/",
+      "ok": true,
+      "detail": {
+        "geometry": {
+          "width": 390,
+          "scrollWidth": 390,
+          "theme": "dark",
+          "language": "en",
+          "title": "A status you can check — Vabes",
+          "h1": [
+            "A status you can check"
+          ],
+          "mainText": 3306,
+          "minFont": 10,
+          "tooSmall": [],
+          "current": [
+            {
+              "text": "Journal",
+              "href": "/journal/",
+              "current": "location"
+            }
+          ],
+          "images": [],
+          "fallbacks": [],
+          "bodyBackground": "rgb(25, 26, 24)"
+        },
+        "table": {
+          "parent": "data-table-wrap",
+          "tableWidth": 480,
+          "wrapperWidth": 312,
+          "overflow": "auto"
+        }
+      }
+    }
+  ],
+  "matrix": [
+    {
+      "route": "journal/honest-agent-status/",
+      "lang": "en",
+      "width": 390,
+      "theme": "dark",
+      "scrollWidth": 390,
+      "language": "en",
+      "title": "A status you can check — Vabes",
+      "h1": [
+        "A status you can check"
+      ],
+      "mainText": 3306,
+      "minFont": 10,
+      "tooSmall": [],
+      "current": [
+        {
+          "text": "Journal",
+          "href": "/journal/",
+          "current": "location"
+        }
+      ],
+      "images": [],
+      "fallbacks": [],
+      "bodyBackground": "rgb(25, 26, 24)"
+    }
+  ],
+  "screenshots": [
+    "D:\\project\\vabes.app\\site\\.qa\\multipage-v1\\fixed-journal-table-390-dark-en.png"
+  ],
+  "errors": [],
+  "badResponses": [],
+  "blockedRequests": [],
+  "audio": [],
+  "finishedAt": "2026-10-31T23:32:51.154Z"
+}

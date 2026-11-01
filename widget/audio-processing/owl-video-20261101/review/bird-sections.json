@@ -1,0 +1,307 @@
+{
+  "source": "C:\\Users\\alex\\Downloads\\Совы. Голоса птиц России.mp4",
+  "sourceBytes": 39514582,
+  "sourceSha256": "37799b168f14c39e72bc2bc81e91df5df4a0c31867a6c8e25bccd1ec02974eb0",
+  "durationSeconds": 881.661678,
+  "width": 480,
+  "height": 360,
+  "method": "Species labels transcribed manually from on-screen Russian and Latin titles. Title-template matching sampled every2seconds; transition neighborhoods sampled every0.25seconds. Intervals describe visible title provenance, not independently identified bird audio.",
+  "audioPlaybackPerformed": false,
+  "speechMusicAbsenceVerified": false,
+  "originalUnmodified": true,
+  "sections": [
+    {
+      "id": 1,
+      "labelRu": "Филин обыкновенный",
+      "latinFromTitle": "Bubo bubo",
+      "firstVerifiedTitleSeconds": 10.5,
+      "lastVerifiedTitleSeconds": 74.5,
+      "safeInteriorStartSeconds": 11.0,
+      "safeInteriorEndSeconds": 74.0,
+      "referenceFrame": "frame-00030.00.png",
+      "firstFrame": "title-00010.50.png",
+      "lastFrame": "title-00074.50.png",
+      "transitionInBracketSeconds": [
+        null,
+        10.5
+      ]
+    },
+    {
+      "id": 2,
+      "labelRu": "Филин рыбный",
+      "latinFromTitle": "Bubo blakistoni / Ketupa blakistoni",
+      "firstVerifiedTitleSeconds": 75.25,
+      "lastVerifiedTitleSeconds": 122.25,
+      "safeInteriorStartSeconds": 75.75,
+      "safeInteriorEndSeconds": 121.75,
+      "referenceFrame": "frame-00090.00.png",
+      "firstFrame": "title-00075.25.png",
+      "lastFrame": "title-00122.25.png",
+      "transitionInBracketSeconds": [
+        74.5,
+        75.25
+      ]
+    },
+    {
+      "id": 3,
+      "labelRu": "Сова белая (полярная)",
+      "latinFromTitle": "Bubo scandiacus / Nyctea scandiaca",
+      "firstVerifiedTitleSeconds": 123.0,
+      "lastVerifiedTitleSeconds": 169.5,
+      "safeInteriorStartSeconds": 123.5,
+      "safeInteriorEndSeconds": 169.0,
+      "referenceFrame": "frame-00150.00.png",
+      "firstFrame": "title-00123.00.png",
+      "lastFrame": "title-00169.50.png",
+      "transitionInBracketSeconds": [
+        122.25,
+        123.0
+      ]
+    },
+    {
+      "id": 4,
+      "labelRu": "Сова ушастая",
+      "latinFromTitle": "Asio otus",
+      "firstVerifiedTitleSeconds": 170.25,
+      "lastVerifiedTitleSeconds": 218.0,
+      "safeInteriorStartSeconds": 170.75,
+      "safeInteriorEndSeconds": 217.5,
+      "referenceFrame": "frame-00180.00.png",
+      "firstFrame": "title-00170.25.png",
+      "lastFrame": "title-00218.00.png",
+      "transitionInBracketSeconds": [
+        169.5,
+        170.25
+      ]
+    },
+    {
+      "id": 5,
+      "labelRu": "Сова болотная",
+      "latinFromTitle": "Asio flammeus",
+      "firstVerifiedTitleSeconds": 218.75,
+      "lastVerifiedTitleSeconds": 265.25,
+      "safeInteriorStartSeconds": 219.25,
+      "safeInteriorEndSeconds": 264.75,
+      "referenceFrame": "frame-00240.00.png",
+      "firstFrame": "title-00218.75.png",
+      "lastFrame": "title-00265.25.png",
+      "transitionInBracketSeconds": [
+        218.0,
+        218.75
+      ]
+    },
+    {
+      "id": 6,
+      "labelRu": "Сова ястребиная",
+      "latinFromTitle": "Surnia ulula",
+      "firstVerifiedTitleSeconds": 266.0,
+      "lastVerifiedTitleSeconds": 312.0,
+      "safeInteriorStartSeconds": 266.5,
+      "safeInteriorEndSeconds": 311.5,
+      "referenceFrame": "frame-00270.00.png",
+      "firstFrame": "title-00266.00.png",
+      "lastFrame": "title-00312.00.png",
+      "transitionInBracketSeconds": [
+        265.25,
+        266.0
+      ]
+    },
+    {
+      "id": 7,
+      "labelRu": "Сова иглоногая",
+      "latinFromTitle": "Ninox scutulata",
+      "firstVerifiedTitleSeconds": 312.75,
+      "lastVerifiedTitleSeconds": 358.5,
+      "safeInteriorStartSeconds": 313.25,
+      "safeInteriorEndSeconds": 358.0,
+      "referenceFrame": "frame-00330.00.png",
+      "firstFrame": "title-00312.75.png",
+      "lastFrame": "title-00358.50.png",
+      "transitionInBracketSeconds": [
+        312.0,
+        312.75
+      ]
+    },
+    {
+      "id": 8,
+      "labelRu": "Неясыть бородатая",
+      "latinFromTitle": "Strix nebulosa",
+      "firstVerifiedTitleSeconds": 359.25,
+      "lastVerifiedTitleSeconds": 405.25,
+      "safeInteriorStartSeconds": 359.75,
+      "safeInteriorEndSeconds": 404.75,
+      "referenceFrame": "frame-00360.00.png",
+      "firstFrame": "title-00359.25.png",
+      "lastFrame": "title-00405.25.png",
+      "transitionInBracketSeconds": [
+        358.5,
+        359.25
+      ]
+    },
+    {
+      "id": 9,
+      "labelRu": "Неясыть серая (обыкновенная)",
+      "latinFromTitle": "Strix aluco",
+      "firstVerifiedTitleSeconds": 406.0,
+      "lastVerifiedTitleSeconds": 452.25,
+      "safeInteriorStartSeconds": 406.5,
+      "safeInteriorEndSeconds": 451.75,
+      "referenceFrame": "frame-00420.00.png",
+      "firstFrame": "title-00406.00.png",
+      "lastFrame": "title-00452.25.png",
+      "transitionInBracketSeconds": [
+        405.25,
+        406.0
+      ]
+    },
+    {
+      "id": 10,
+      "labelRu": "Неясыть длиннохвостая (уральская)",
+      "latinFromTitle": "Strix uralensis",
+      "firstVerifiedTitleSeconds": 453.0,
+      "lastVerifiedTitleSeconds": 499.0,
+      "safeInteriorStartSeconds": 453.5,
+      "safeInteriorEndSeconds": 498.5,
+      "referenceFrame": "frame-00480.00.png",
+      "firstFrame": "title-00453.00.png",
+      "lastFrame": "title-00499.00.png",
+      "transitionInBracketSeconds": [
+        452.25,
+        453.0
+      ]
+    },
+    {
+      "id": 11,
+      "labelRu": "Совка обыкновенная (сплюшка)",
+      "latinFromTitle": "Otus scops",
+      "firstVerifiedTitleSeconds": 499.75,
+      "lastVerifiedTitleSeconds": 546.5,
+      "safeInteriorStartSeconds": 500.25,
+      "safeInteriorEndSeconds": 546.0,
+      "referenceFrame": "frame-00510.00.png",
+      "firstFrame": "title-00499.75.png",
+      "lastFrame": "title-00546.50.png",
+      "transitionInBracketSeconds": [
+        499.0,
+        499.75
+      ]
+    },
+    {
+      "id": 12,
+      "labelRu": "Совка ошейниковая",
+      "latinFromTitle": "Otus bakkamoena",
+      "firstVerifiedTitleSeconds": 547.25,
+      "lastVerifiedTitleSeconds": 592.75,
+      "safeInteriorStartSeconds": 547.75,
+      "safeInteriorEndSeconds": 592.25,
+      "referenceFrame": "frame-00570.00.png",
+      "firstFrame": "title-00547.25.png",
+      "lastFrame": "title-00592.75.png",
+      "transitionInBracketSeconds": [
+        546.5,
+        547.25
+      ]
+    },
+    {
+      "id": 13,
+      "labelRu": "Совка восточная (уссурийская)",
+      "latinFromTitle": "Otus sunia",
+      "firstVerifiedTitleSeconds": 593.5,
+      "lastVerifiedTitleSeconds": 639.25,
+      "safeInteriorStartSeconds": 594.0,
+      "safeInteriorEndSeconds": 638.75,
+      "referenceFrame": "frame-00600.00.png",
+      "firstFrame": "title-00593.50.png",
+      "lastFrame": "title-00639.25.png",
+      "transitionInBracketSeconds": [
+        592.75,
+        593.5
+      ]
+    },
+    {
+      "id": 14,
+      "labelRu": "Совка пустынная (буланая)",
+      "latinFromTitle": "Otus brucei",
+      "firstVerifiedTitleSeconds": 640.0,
+      "lastVerifiedTitleSeconds": 685.5,
+      "safeInteriorStartSeconds": 640.5,
+      "safeInteriorEndSeconds": 685.0,
+      "referenceFrame": "frame-00660.00.png",
+      "firstFrame": "title-00640.00.png",
+      "lastFrame": "title-00685.50.png",
+      "transitionInBracketSeconds": [
+        639.25,
+        640.0
+      ]
+    },
+    {
+      "id": 15,
+      "labelRu": "Сыч домовый",
+      "latinFromTitle": "Athene noctua",
+      "firstVerifiedTitleSeconds": 686.25,
+      "lastVerifiedTitleSeconds": 732.0,
+      "safeInteriorStartSeconds": 686.75,
+      "safeInteriorEndSeconds": 731.5,
+      "referenceFrame": "frame-00690.00.png",
+      "firstFrame": "title-00686.25.png",
+      "lastFrame": "title-00732.00.png",
+      "transitionInBracketSeconds": [
+        685.5,
+        686.25
+      ]
+    },
+    {
+      "id": 16,
+      "labelRu": "Сыч мохноногий",
+      "latinFromTitle": "Aegolius funereus",
+      "firstVerifiedTitleSeconds": 732.75,
+      "lastVerifiedTitleSeconds": 778.25,
+      "safeInteriorStartSeconds": 733.25,
+      "safeInteriorEndSeconds": 777.75,
+      "referenceFrame": "frame-00750.00.png",
+      "firstFrame": "title-00732.75.png",
+      "lastFrame": "title-00778.25.png",
+      "transitionInBracketSeconds": [
+        732.0,
+        732.75
+      ]
+    },
+    {
+      "id": 17,
+      "labelRu": "Сыч (сычик) воробьиный",
+      "latinFromTitle": "Glaucidium passerinum",
+      "firstVerifiedTitleSeconds": 779.0,
+      "lastVerifiedTitleSeconds": 826.25,
+      "safeInteriorStartSeconds": 779.5,
+      "safeInteriorEndSeconds": 825.75,
+      "referenceFrame": "frame-00780.00.png",
+      "firstFrame": "title-00779.00.png",
+      "lastFrame": "title-00826.25.png",
+      "transitionInBracketSeconds": [
+        778.25,
+        779.0
+      ]
+    },
+    {
+      "id": 18,
+      "labelRu": "Сипуха обыкновенная",
+      "latinFromTitle": "Tyto alba",
+      "firstVerifiedTitleSeconds": 827.0,
+      "lastVerifiedTitleSeconds": 873.0,
+      "safeInteriorStartSeconds": 827.5,
+      "safeInteriorEndSeconds": 872.5,
+      "referenceFrame": "frame-00840.00.png",
+      "firstFrame": "title-00827.00.png",
+      "lastFrame": "title-00873.00.png",
+      "transitionInBracketSeconds": [
+        826.25,
+        827.0
+      ]
+    }
+  ],
+  "notes": [
+    "Initial title credits name Nikolay Mazepa as presentation creator.",
+    "Latin names are preserved from video labels; taxonomy has not been independently normalized.",
+    "Use safe interior windows as a starting point for independent acoustic segmentation; label changes need not coincide exactly with audio edits."
+  ]
+}

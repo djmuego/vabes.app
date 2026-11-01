@@ -1,0 +1,81 @@
+{
+  "schemaVersion": 1,
+  "actor": "pip",
+  "label": {
+    "en": "Pip",
+    "ru": "Пип"
+  },
+  "cast": "experimental chibi-team-v01",
+  "sourceSelection": 5,
+  "chestLetter": "P",
+  "twin": "patch",
+  "status": "2D reference only; not a mesh or runtime character",
+  "generator": "built-in image_gen",
+  "created": "2026-11-01",
+  "intentionalTwinDifferences": [
+    "mint accents",
+    "upright small feather crest"
+  ],
+  "assets": [
+    {
+      "file": "master.png",
+      "kind": "front neutral A-pose",
+      "original": "C:\\Users\\alex\\.codex\\generated_images\\01a193e8-5e3a-7690-9429-ecdf879a9efe\\exec-6d24ed45-8d41-422f-bfde-d1c60a35aff6.png",
+      "references": [
+        "C:\\Users\\alex\\.codex\\generated_images\\01a19395-d518-7fa2-8125-1d05c80f431d\\exec-ab8c42f0-33d3-405e-a58d-36bf0ec8459c.png"
+      ],
+      "prompt": "Use case: stylized-concept. Create ONE FULL-BODY FRONT MODEL REFERENCE of an original tiny playful chibi cyber-owl named Pip. Reference image is a contact sheet: use ONLY character NUMBER 5, the TOP-RIGHT owl, as identity/style reference. Ignore all other characters, particularly number10. Preserve source5's little rounded warm-brown speckled head, crisp white spectacle-like feather face border, huge vivid GREEN eyes, tiny dark beak, cheerful clever childlike bird personality, mint/white/graphite armor and short lively robotic hands. Do not copy its pose or stopwatch. Add a small rounded upright feather crest at crown. This is a 2D design reference for future modeling, not a mesh. Premium family-friendly stylized3D render look, coherent feather masses and simple clean armor plates, head about45% of total height, very small rounded body, short arms ending in THREE-FINGER robotic hands, short claw feet. ONE big unmistakable capital letter P centered on chest badge, no other letters or symbols. Full straight-on FRONT view, neutral expression with slight mischievous warmth, neutral A-pose with arms slightly away from body so anatomy visible, hands relaxed and empty, both feet planted on same baseline, no head tilt or perspective twist. All crest, hands and feet comfortably in frame. Mint armor accent color, white plates, graphite joints, white+warm-brown natural feathers. Soft even studio light on PLAIN LIGHTGREY background, no cast shadows obscuring silhouette. No other actors, no panels, no stopwatch, gadgets, props, screens, HUDs, weapons or cape. Not a Minion or any existing franchise character. Preserve distinct little owl anatomy; do not make a penguin, cat or generic humanoid robot.",
+      "sha256": "e6eec657fd4d7724a6495bccbabc3e41e4a65e81e3a6bb157970706ba75ab557",
+      "bytes": 2203782,
+      "dimensions": [
+        1223,
+        1286
+      ],
+      "mode": "RGB",
+      "copyIdentical": true
+    },
+    {
+      "file": "turnaround-draft.png",
+      "kind": "superseded draft; fourth view too frontal",
+      "original": "C:\\Users\\alex\\.codex\\generated_images\\01a193e8-5e3a-7690-9429-ecdf879a9efe\\exec-65c2a5ef-42b7-4e96-9073-645f88a33006.png",
+      "references": [
+        "master.png"
+      ],
+      "prompt": "Use case: stylized-concept. Create a clean FOUR-VIEW CHARACTER TURNAROUND SHEET from the supplied MASTER image of Pip. It is the sole identity source; preserve EXACT SAME face, vivid GREEN eye shape and color, white spectacle-like feather border, warm-brown speckled feather masses, small upright crown crest, body and head proportions, mint/white/graphite armor plate geometry, hand style, THREE robotic fingers per hand and short claw feet. Same tiny playful cyber-owl, neutral modeling pose, no redesign. This is a 2D reference sheet for later3D modeling, not a mesh. WIDE landscape composition with FOUR EQUAL CLEAR COLUMNS from left to right: straight FRONT, true SIDE PROFILE facing left, straight BACK, FRONT THREE-QUARTER. Each is a true rotation of identical anatomy on same baseline and equal full-body scale, arms slightly away/relaxed empty hands, no expression changes or head tilt. All crests/hands/feet fully in frame and separated by comfortable space. Front and three-quarter chest keep large capital P on round badge; back is coherent clean continuation of same armor without extra text. Use plausible consistent feather and armor construction visible across views; no actor swapping. Soft even studio light on plain lightgrey background, no dramatic cast shadows or crops. No labels required, no words/numbers/text except chest P where visible. No other characters, props, gadgets, stopwatch, screens, HUDs, weapons or cape. Premium family-friendly stylized3D render look identical to master, original owl character.",
+      "sha256": "a466695222254b95763e66c782d358a01175704f619945b4490640d62e387d43",
+      "bytes": 2468186,
+      "dimensions": [
+        2048,
+        768
+      ],
+      "mode": "RGB",
+      "copyIdentical": true
+    },
+    {
+      "file": "turnaround.png",
+      "kind": "front, side, back, three-quarter reference",
+      "original": "C:\\Users\\alex\\.codex\\generated_images\\01a193e8-5e3a-7690-9429-ecdf879a9efe\\exec-aaa727c9-d175-4df4-8eb7-bef32615d5de.png",
+      "references": [
+        "turnaround-draft.png"
+      ],
+      "prompt": "Precise correction of supplied turnaround sheet. Keep the same Pip owl identity, colors, proportions, style, four equal columns and all first THREE views unchanged (front, left-facing side, back). Correct ONLY the FOURTH RIGHTMOST view: it is too close to front now. Rotate that WHOLE CHARACTER a clearly visible45 degrees toward image RIGHT, a TRUE FRONT THREE-QUARTER, including head, chest, arms and feet. Near eye/shoulder visibly larger; far side recedes; beak points diagonally right; both eyes still visible but unequal foreshortening. NOT a head-only turn and NOT another frontal pose. Same neutral A-pose, green eyes, small upright crest, warm-brown spotted feathers, white spectacle feather border, mint/white/graphite armor, THREE-finger hands, chest capital P. No other changes or extra views. Preserve full bodies, matching baseline/scale, soft even lighting, plain lightgrey background. This is 2D modeling reference, no props, labels or text except visible chest P.",
+      "sha256": "55ae857ea2e7f1310e862bb385836484acbccfcfaba119ba8c13edbe14469d3a",
+      "bytes": 2420555,
+      "dimensions": [
+        2048,
+        768
+      ],
+      "mode": "RGB",
+      "copyIdentical": true
+    }
+  ],
+  "qa": {
+    "views": [
+      "front0",
+      "side90-left",
+      "back180",
+      "front-three-quarter45-right"
+    ],
+    "note": "Fourth view corrected after visual inspection. AI-generated views are approximate modeling references, not measured orthographic renders."
+  }
+}

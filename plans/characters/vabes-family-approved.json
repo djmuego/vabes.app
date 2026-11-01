@@ -1,0 +1,122 @@
+{
+  "version": 1,
+  "approvedBy": "owner",
+  "approvedDate": "2026-11-01",
+  "brand": "Vabes",
+  "characters": [
+    {
+      "id": "vabes",
+      "letter": "V",
+      "nameRu": "Вабес",
+      "nameEn": "Vabes",
+      "roleRu": "Главный архитектор и продукт",
+      "roleEn": "Chief architect and product",
+      "skillsRu": [
+        "архитектура",
+        "планы и спецификации",
+        "приоритеты и решения",
+        "исследования"
+      ],
+      "legacyIdentity": [
+        "Sofa",
+        "Софа (главная)"
+      ],
+      "appearanceIds": [
+        "natural"
+      ],
+      "modelJob": "09796155-e473-4ac6-bf2d-e53a39be056f"
+    },
+    {
+      "id": "ada",
+      "letter": "A",
+      "nameRu": "Ада",
+      "nameEn": "Ada",
+      "roleRu": "Разработка и DevOps",
+      "roleEn": "Development and DevOps",
+      "skillsRu": [
+        "реализация",
+        "сборки",
+        "исправления",
+        "инструменты разработки"
+      ],
+      "legacyIdentity": [
+        "Cybra",
+        "Кибра"
+      ],
+      "appearanceIds": [
+        "robot"
+      ],
+      "modelJob": "e77d085a-c31a-460b-9ae0-ae79c6be7209"
+    },
+    {
+      "id": "bytey",
+      "letter": "B",
+      "nameRu": "Байти",
+      "nameEn": "Bytey",
+      "roleRu": "Тестирование и дежурство",
+      "roleEn": "QA and on-call",
+      "skillsRu": [
+        "тесты",
+        "регрессии",
+        "проверка сценариев",
+        "диагностика сбоев"
+      ],
+      "legacyIdentity": [
+        "Tiki",
+        "Тики"
+      ],
+      "appearanceIds": [],
+      "legacyExtraAppearance": "hologram-classic",
+      "modelJob": "7d8ceb17-0cd3-4d69-8664-1e1c63d5840c"
+    },
+    {
+      "id": "evi",
+      "letter": "E",
+      "nameRu": "Эви",
+      "nameEn": "Evi",
+      "roleRu": "Ревью и безопасность",
+      "roleEn": "Review and security",
+      "skillsRu": [
+        "ревью изменений",
+        "границы доступа",
+        "защита секретов",
+        "проверка качества"
+      ],
+      "legacyIdentity": [
+        "Perla",
+        "Перла"
+      ],
+      "appearanceIds": [
+        "hologram"
+      ],
+      "modelJob": "1a8e0bcc-c811-42b4-9a98-05edc839ee77"
+    },
+    {
+      "id": "sofa",
+      "letter": "S",
+      "nameRu": "Софа",
+      "nameEn": "Sofa",
+      "roleRu": "Документация, знания и обучение",
+      "roleEn": "Documentation, knowledge and learning",
+      "skillsRu": [
+        "документация",
+        "Obsidian",
+        "методика",
+        "объяснения и обучение"
+      ],
+      "legacyIdentity": [
+        "Nota",
+        "Нота"
+      ],
+      "appearanceIds": [],
+      "modelJob": "fb2514c2-012a-48f0-b6a5-a11a77177f57"
+    }
+  ],
+  "migration": "Display identities only; preserve appearance/voice/job IDs and explicit custom names. Legacy extra appearance mapping is a proposed visual reuse, not an existing character-id mutation.",
+  "status": "historical-five-character-edition",
+  "supersededBy": {
+    "registry": "brand/agents/team-registry-v01.json",
+    "narrative": "docs/characters/BIBLE.md",
+    "reason": "Owner expanded to five main heroes plus Sofa/Pip/Patch junior reserves. Preserve old job references; do not remap by ordinal or letter."
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "packageId": "cartoon-team-v01",
+  "createdDate": "2026-11-01",
+  "generationMethod": "Native SVG source code; no image generation or paid service",
+  "preservedSourceFiles": [
+    "widget/owl-avatar.svg",
+    "widget/owl-art.js",
+    "app/mascot/theme-art.js"
+  ],
+  "preservedSourceHashes": {
+    "widget/owl-avatar.svg": "bb6eb5d43acad30aca80689fcbd02f14a485599d55a9411d20697f50a92042e9",
+    "widget/owl-art.js": "83bee965b8e6e6e34f7778ebc6c8d1c4cef468cb2950b0e09355f3c75f5f2b78",
+    "app/mascot/theme-art.js": "5f9f7ca832b7c8e783bb3332c12cd009ef00a8d90f1b115b0e1ea02bd5ad6cf9"
+  },
+  "derivedChanges": "Only isolated snapshot identity initials; source designs and runtime default IDs are preserved. Natural source snapshot adds articulation labels without changing paths.",
+  "newArtSource": "cartoon-five.mjs",
+  "newCharacterIds": [
+    "02-bid",
+    "04-ori",
+    "06-sofa",
+    "07-pip",
+    "08-patch"
+  ],
+  "referencePackage": "../chibi-team-v01",
+  "leaderReferenceChanged": false,
+  "runtimeScope": "Isolated mascot preview only; no Home, public site, live job or provider integration",
+  "ownerAccepted": false,
+  "real3dModelsIncluded": false
+}

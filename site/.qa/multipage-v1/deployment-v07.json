@@ -1,0 +1,142 @@
+{
+  "release": "20261101-multipage-v07",
+  "previous": "20261101-owl-v6",
+  "domain": "https://vabes.app/",
+  "checkedAt": "2026-10-31T23:36:57.225Z",
+  "staticChecks": 12,
+  "browserChecks": 111,
+  "pages": [
+    {
+      "url": "https://vabes.app/",
+      "status": 200,
+      "matchesBuild": true
+    },
+    {
+      "url": "https://vabes.app/ru/",
+      "status": 200,
+      "matchesBuild": true
+    },
+    {
+      "url": "https://vabes.app/features/",
+      "status": 200,
+      "matchesBuild": true
+    },
+    {
+      "url": "https://vabes.app/ru/features/",
+      "status": 200,
+      "matchesBuild": true
+    },
+    {
+      "url": "https://vabes.app/start/",
+      "status": 200,
+      "matchesBuild": true
+    },
+    {
+      "url": "https://vabes.app/ru/start/",
+      "status": 200,
+      "matchesBuild": true
+    },
+    {
+      "url": "https://vabes.app/method/",
+      "status": 200,
+      "matchesBuild": true
+    },
+    {
+      "url": "https://vabes.app/ru/method/",
+      "status": 200,
+      "matchesBuild": true
+    },
+    {
+      "url": "https://vabes.app/pricing/",
+      "status": 200,
+      "matchesBuild": true
+    },
+    {
+      "url": "https://vabes.app/ru/pricing/",
+      "status": 200,
+      "matchesBuild": true
+    },
+    {
+      "url": "https://vabes.app/help/",
+      "status": 200,
+      "matchesBuild": true
+    },
+    {
+      "url": "https://vabes.app/ru/help/",
+      "status": 200,
+      "matchesBuild": true
+    },
+    {
+      "url": "https://vabes.app/about/",
+      "status": 200,
+      "matchesBuild": true
+    },
+    {
+      "url": "https://vabes.app/ru/about/",
+      "status": 200,
+      "matchesBuild": true
+    },
+    {
+      "url": "https://vabes.app/privacy/",
+      "status": 200,
+      "matchesBuild": true
+    },
+    {
+      "url": "https://vabes.app/ru/privacy/",
+      "status": 200,
+      "matchesBuild": true
+    },
+    {
+      "url": "https://vabes.app/terms/",
+      "status": 200,
+      "matchesBuild": true
+    },
+    {
+      "url": "https://vabes.app/ru/terms/",
+      "status": 200,
+      "matchesBuild": true
+    },
+    {
+      "url": "https://vabes.app/journal/",
+      "status": 200,
+      "matchesBuild": true
+    },
+    {
+      "url": "https://vabes.app/ru/journal/",
+      "status": 200,
+      "matchesBuild": true
+    },
+    {
+      "url": "https://vabes.app/journal/one-clear-loop/",
+      "status": 200,
+      "matchesBuild": true
+    },
+    {
+      "url": "https://vabes.app/ru/journal/one-clear-loop/",
+      "status": 200,
+      "matchesBuild": true
+    },
+    {
+      "url": "https://vabes.app/journal/owner-decisions/",
+      "status": 200,
+      "matchesBuild": true
+    },
+    {
+      "url": "https://vabes.app/ru/journal/owner-decisions/",
+      "status": 200,
+      "matchesBuild": true
+    },
+    {
+      "url": "https://vabes.app/journal/honest-agent-status/",
+      "status": 200,
+      "matchesBuild": true
+    },
+    {
+      "url": "https://vabes.app/ru/journal/honest-agent-status/",
+      "status": 200,
+      "matchesBuild": true
+    }
+  ],
+  "success": true,
+  "archiveSha256": "21f177eba7db981b1dac2cca6a4a2ebc1641c0fa2a69e73d8692fa20dd247ad9"
+}

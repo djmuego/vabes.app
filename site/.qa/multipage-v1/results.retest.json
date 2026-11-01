@@ -1,0 +1,1980 @@
+{
+  "startedAt": "2026-10-31T23:32:00.218Z",
+  "origin": "http://127.0.0.1:7201",
+  "routes": [
+    "",
+    "features/",
+    "start/",
+    "method/",
+    "pricing/",
+    "help/",
+    "about/",
+    "privacy/",
+    "terms/",
+    "journal/",
+    "journal/one-clear-loop/",
+    "journal/owner-decisions/",
+    "journal/honest-agent-status/"
+  ],
+  "checks": [
+    {
+      "name": "layout-1440-dark-en-home",
+      "ok": true,
+      "detail": {
+        "scrollWidth": 1440,
+        "minFont": 10,
+        "title": "More building. Less babysitting. — Vabes"
+      }
+    },
+    {
+      "name": "layout-1440-dark-ru-home",
+      "ok": true,
+      "detail": {
+        "scrollWidth": 1440,
+        "minFont": 10,
+        "title": "Больше создавать. Меньше отвлекаться. — Vabes"
+      }
+    },
+    {
+      "name": "layout-1440-light-en-home",
+      "ok": true,
+      "detail": {
+        "scrollWidth": 1440,
+        "minFont": 10,
+        "title": "More building. Less babysitting. — Vabes"
+      }
+    },
+    {
+      "name": "layout-1440-light-ru-home",
+      "ok": true,
+      "detail": {
+        "scrollWidth": 1440,
+        "minFont": 10,
+        "title": "Больше создавать. Меньше отвлекаться. — Vabes"
+      }
+    },
+    {
+      "name": "layout-390-dark-en-home",
+      "ok": true,
+      "detail": {
+        "scrollWidth": 390,
+        "minFont": 10,
+        "title": "More building. Less babysitting. — Vabes"
+      }
+    },
+    {
+      "name": "layout-390-dark-en-features/",
+      "ok": true,
+      "detail": {
+        "scrollWidth": 390,
+        "minFont": 10,
+        "title": "Features — Vabes"
+      }
+    },
+    {
+      "name": "layout-390-dark-en-start/",
+      "ok": true,
+      "detail": {
+        "scrollWidth": 390,
+        "minFont": 10,
+        "title": "Getting started — Vabes"
+      }
+    },
+    {
+      "name": "layout-390-dark-en-method/",
+      "ok": true,
+      "detail": {
+        "scrollWidth": 390,
+        "minFont": 10,
+        "title": "Methodology and tools — Vabes"
+      }
+    },
+    {
+      "name": "layout-390-dark-en-pricing/",
+      "ok": true,
+      "detail": {
+        "scrollWidth": 390,
+        "minFont": 10,
+        "title": "Pricing and release status — Vabes"
+      }
+    },
+    {
+      "name": "layout-390-dark-en-help/",
+      "ok": true,
+      "detail": {
+        "scrollWidth": 390,
+        "minFont": 10,
+        "title": "Help and compatibility — Vabes"
+      }
+    },
+    {
+      "name": "layout-390-dark-en-about/",
+      "ok": true,
+      "detail": {
+        "scrollWidth": 390,
+        "minFont": 10,
+        "title": "About Vabes and Sofa — Vabes"
+      }
+    },
+    {
+      "name": "layout-390-dark-en-privacy/",
+      "ok": true,
+      "detail": {
+        "scrollWidth": 390,
+        "minFont": 10,
+        "title": "Data overview — Vabes"
+      }
+    },
+    {
+      "name": "layout-390-dark-en-terms/",
+      "ok": true,
+      "detail": {
+        "scrollWidth": 390,
+        "minFont": 10,
+        "title": "Release and commercial information — Vabes"
+      }
+    },
+    {
+      "name": "layout-390-dark-en-journal/",
+      "ok": true,
+      "detail": {
+        "scrollWidth": 390,
+        "minFont": 10,
+        "title": "Journal — Vabes"
+      }
+    },
+    {
+      "name": "layout-390-dark-en-journal/one-clear-loop/",
+      "ok": true,
+      "detail": {
+        "scrollWidth": 390,
+        "minFont": 10,
+        "title": "Before a second agent, make one loop legible. — Vabes"
+      }
+    },
+    {
+      "name": "layout-390-dark-en-journal/owner-decisions/",
+      "ok": true,
+      "detail": {
+        "scrollWidth": 390,
+        "minFont": 10,
+        "title": "An approval that survives the next handoff — Vabes"
+      }
+    },
+    {
+      "name": "layout-390-dark-en-journal/honest-agent-status/",
+      "ok": false,
+      "error": "AssertionError [ERR_ASSERTION]: horizontal overflow 519 > 390\n    at D:\\project\\vabes.app\\site\\.qa\\multipage-v1\\retest.cjs:28:70\n    at async check (D:\\project\\vabes.app\\site\\.qa\\multipage-v1\\retest.cjs:7:48)\n    at async D:\\project\\vabes.app\\site\\.qa\\multipage-v1\\retest.cjs:26:61"
+    },
+    {
+      "name": "layout-390-dark-ru-home",
+      "ok": true,
+      "detail": {
+        "scrollWidth": 390,
+        "minFont": 10,
+        "title": "Больше создавать. Меньше отвлекаться. — Vabes"
+      }
+    },
+    {
+      "name": "layout-390-dark-ru-features/",
+      "ok": true,
+      "detail": {
+        "scrollWidth": 390,
+        "minFont": 10,
+        "title": "Возможности — Vabes"
+      }
+    },
+    {
+      "name": "layout-390-dark-ru-start/",
+      "ok": true,
+      "detail": {
+        "scrollWidth": 390,
+        "minFont": 10,
+        "title": "Как начать — Vabes"
+      }
+    },
+    {
+      "name": "layout-390-dark-ru-method/",
+      "ok": true,
+      "detail": {
+        "scrollWidth": 390,
+        "minFont": 10,
+        "title": "Методика и инструменты — Vabes"
+      }
+    },
+    {
+      "name": "layout-390-dark-ru-pricing/",
+      "ok": true,
+      "detail": {
+        "scrollWidth": 390,
+        "minFont": 10,
+        "title": "Цены и статус выпуска — Vabes"
+      }
+    },
+    {
+      "name": "layout-390-dark-ru-help/",
+      "ok": true,
+      "detail": {
+        "scrollWidth": 390,
+        "minFont": 10,
+        "title": "Помощь и совместимость — Vabes"
+      }
+    },
+    {
+      "name": "layout-390-dark-ru-about/",
+      "ok": true,
+      "detail": {
+        "scrollWidth": 390,
+        "minFont": 10,
+        "title": "О Vabes и Софе — Vabes"
+      }
+    },
+    {
+      "name": "layout-390-dark-ru-privacy/",
+      "ok": true,
+      "detail": {
+        "scrollWidth": 390,
+        "minFont": 10,
+        "title": "Сведения о данных — Vabes"
+      }
+    },
+    {
+      "name": "layout-390-dark-ru-terms/",
+      "ok": true,
+      "detail": {
+        "scrollWidth": 390,
+        "minFont": 10,
+        "title": "Сведения о выпуске и коммерческой модели — Vabes"
+      }
+    },
+    {
+      "name": "layout-390-dark-ru-journal/",
+      "ok": true,
+      "detail": {
+        "scrollWidth": 390,
+        "minFont": 10,
+        "title": "Блог — Vabes"
+      }
+    },
+    {
+      "name": "layout-390-dark-ru-journal/one-clear-loop/",
+      "ok": true,
+      "detail": {
+        "scrollWidth": 390,
+        "minFont": 10,
+        "title": "Прежде чем добавлять второго агента, сделайте понятным один цикл. — Vabes"
+      }
+    },
+    {
+      "name": "layout-390-dark-ru-journal/owner-decisions/",
+      "ok": true,
+      "detail": {
+        "scrollWidth": 390,
+        "minFont": 10,
+        "title": "Согласие, которое сохраняет смысл после передачи задачи — Vabes"
+      }
+    },
+    {
+      "name": "layout-390-dark-ru-journal/honest-agent-status/",
+      "ok": true,
+      "detail": {
+        "scrollWidth": 390,
+        "minFont": 10,
+        "title": "Статус, который можно проверить — Vabes"
+      }
+    },
+    {
+      "name": "layout-390-light-en-home",
+      "ok": true,
+      "detail": {
+        "scrollWidth": 390,
+        "minFont": 10,
+        "title": "More building. Less babysitting. — Vabes"
+      }
+    },
+    {
+      "name": "layout-390-light-en-features/",
+      "ok": true,
+      "detail": {
+        "scrollWidth": 390,
+        "minFont": 10,
+        "title": "Features — Vabes"
+      }
+    },
+    {
+      "name": "layout-390-light-en-start/",
+      "ok": true,
+      "detail": {
+        "scrollWidth": 390,
+        "minFont": 10,
+        "title": "Getting started — Vabes"
+      }
+    },
+    {
+      "name": "layout-390-light-en-method/",
+      "ok": true,
+      "detail": {
+        "scrollWidth": 390,
+        "minFont": 10,
+        "title": "Methodology and tools — Vabes"
+      }
+    },
+    {
+      "name": "layout-390-light-en-pricing/",
+      "ok": true,
+      "detail": {
+        "scrollWidth": 390,
+        "minFont": 10,
+        "title": "Pricing and release status — Vabes"
+      }
+    },
+    {
+      "name": "layout-390-light-en-help/",
+      "ok": true,
+      "detail": {
+        "scrollWidth": 390,
+        "minFont": 10,
+        "title": "Help and compatibility — Vabes"
+      }
+    },
+    {
+      "name": "layout-390-light-en-about/",
+      "ok": true,
+      "detail": {
+        "scrollWidth": 390,
+        "minFont": 10,
+        "title": "About Vabes and Sofa — Vabes"
+      }
+    },
+    {
+      "name": "layout-390-light-en-privacy/",
+      "ok": true,
+      "detail": {
+        "scrollWidth": 390,
+        "minFont": 10,
+        "title": "Data overview — Vabes"
+      }
+    },
+    {
+      "name": "layout-390-light-en-terms/",
+      "ok": true,
+      "detail": {
+        "scrollWidth": 390,
+        "minFont": 10,
+        "title": "Release and commercial information — Vabes"
+      }
+    },
+    {
+      "name": "layout-390-light-en-journal/",
+      "ok": true,
+      "detail": {
+        "scrollWidth": 390,
+        "minFont": 10,
+        "title": "Journal — Vabes"
+      }
+    },
+    {
+      "name": "layout-390-light-en-journal/one-clear-loop/",
+      "ok": true,
+      "detail": {
+        "scrollWidth": 390,
+        "minFont": 10,
+        "title": "Before a second agent, make one loop legible. — Vabes"
+      }
+    },
+    {
+      "name": "layout-390-light-en-journal/owner-decisions/",
+      "ok": true,
+      "detail": {
+        "scrollWidth": 390,
+        "minFont": 10,
+        "title": "An approval that survives the next handoff — Vabes"
+      }
+    },
+    {
+      "name": "layout-390-light-en-journal/honest-agent-status/",
+      "ok": true,
+      "detail": {
+        "scrollWidth": 390,
+        "minFont": 10,
+        "title": "A status you can check — Vabes"
+      }
+    },
+    {
+      "name": "layout-390-light-ru-home",
+      "ok": true,
+      "detail": {
+        "scrollWidth": 390,
+        "minFont": 10,
+        "title": "Больше создавать. Меньше отвлекаться. — Vabes"
+      }
+    },
+    {
+      "name": "layout-390-light-ru-features/",
+      "ok": true,
+      "detail": {
+        "scrollWidth": 390,
+        "minFont": 10,
+        "title": "Возможности — Vabes"
+      }
+    },
+    {
+      "name": "layout-390-light-ru-start/",
+      "ok": true,
+      "detail": {
+        "scrollWidth": 390,
+        "minFont": 10,
+        "title": "Как начать — Vabes"
+      }
+    },
+    {
+      "name": "layout-390-light-ru-method/",
+      "ok": true,
+      "detail": {
+        "scrollWidth": 390,
+        "minFont": 10,
+        "title": "Методика и инструменты — Vabes"
+      }
+    },
+    {
+      "name": "layout-390-light-ru-pricing/",
+      "ok": true,
+      "detail": {
+        "scrollWidth": 390,
+        "minFont": 10,
+        "title": "Цены и статус выпуска — Vabes"
+      }
+    },
+    {
+      "name": "layout-390-light-ru-help/",
+      "ok": true,
+      "detail": {
+        "scrollWidth": 390,
+        "minFont": 10,
+        "title": "Помощь и совместимость — Vabes"
+      }
+    },
+    {
+      "name": "layout-390-light-ru-about/",
+      "ok": true,
+      "detail": {
+        "scrollWidth": 390,
+        "minFont": 10,
+        "title": "О Vabes и Софе — Vabes"
+      }
+    },
+    {
+      "name": "layout-390-light-ru-privacy/",
+      "ok": true,
+      "detail": {
+        "scrollWidth": 390,
+        "minFont": 10,
+        "title": "Сведения о данных — Vabes"
+      }
+    },
+    {
+      "name": "layout-390-light-ru-terms/",
+      "ok": true,
+      "detail": {
+        "scrollWidth": 390,
+        "minFont": 10,
+        "title": "Сведения о выпуске и коммерческой модели — Vabes"
+      }
+    },
+    {
+      "name": "layout-390-light-ru-journal/",
+      "ok": true,
+      "detail": {
+        "scrollWidth": 390,
+        "minFont": 10,
+        "title": "Блог — Vabes"
+      }
+    },
+    {
+      "name": "layout-390-light-ru-journal/one-clear-loop/",
+      "ok": true,
+      "detail": {
+        "scrollWidth": 390,
+        "minFont": 10,
+        "title": "Прежде чем добавлять второго агента, сделайте понятным один цикл. — Vabes"
+      }
+    },
+    {
+      "name": "layout-390-light-ru-journal/owner-decisions/",
+      "ok": true,
+      "detail": {
+        "scrollWidth": 390,
+        "minFont": 10,
+        "title": "Согласие, которое сохраняет смысл после передачи задачи — Vabes"
+      }
+    },
+    {
+      "name": "layout-390-light-ru-journal/honest-agent-status/",
+      "ok": true,
+      "detail": {
+        "scrollWidth": 390,
+        "minFont": 10,
+        "title": "Статус, который можно проверить — Vabes"
+      }
+    },
+    {
+      "name": "three-persona-art-and-independent-guide-choice",
+      "ok": true,
+      "detail": {
+        "hologram": {
+          "material": "light-volume",
+          "parts": [
+            "aura",
+            "anchor-light",
+            "hover",
+            "torso",
+            "body-core",
+            "body-shell",
+            "light-segments",
+            "segment-upper",
+            "segment-lower",
+            "light-flow",
+            "signal-light",
+            "head-lift",
+            "head-yaw",
+            "head",
+            "brow-left",
+            "brow-right",
+            "eye-left",
+            "gaze-left",
+            "eye-right",
+            "gaze-right",
+            "lid-left",
+            "lid-right",
+            "mouth",
+            "jaw",
+            "beak",
+            "sparkle"
+          ]
+        },
+        "websitePreference": "hologram",
+        "appPreference": null
+      }
+    },
+    {
+      "name": "reduced-motion-hidden-and-offscreen-stop-both-renderers",
+      "ok": true,
+      "detail": {
+        "reducedDemo": {
+          "before": {
+            "raf": 0,
+            "ticks": 14
+          },
+          "after": {
+            "raf": 0,
+            "ticks": 14
+          },
+          "motion": "off"
+        },
+        "reducedPersonas": {
+          "before": {
+            "raf": 0,
+            "ticks": 14
+          },
+          "after": {
+            "raf": 0,
+            "ticks": 14
+          },
+          "motion": "off"
+        },
+        "hidden": {
+          "before": {
+            "raf": 0,
+            "ticks": 31
+          },
+          "after": {
+            "raf": 0,
+            "ticks": 31
+          },
+          "motion": "on"
+        },
+        "offscreen": {
+          "before": {
+            "raf": 0,
+            "ticks": 39
+          },
+          "after": {
+            "raf": 0,
+            "ticks": 39
+          },
+          "motion": "on"
+        }
+      }
+    }
+  ],
+  "matrix": [
+    {
+      "route": "",
+      "lang": "en",
+      "width": 1440,
+      "theme": "dark",
+      "scrollWidth": 1440,
+      "language": "en",
+      "title": "More building. Less babysitting. — Vabes",
+      "h1": [
+        "More building.Less babysitting."
+      ],
+      "mainText": 5269,
+      "minFont": 10,
+      "tooSmall": [],
+      "current": [
+        {
+          "text": "Home",
+          "href": "/",
+          "current": "page"
+        }
+      ],
+      "images": [],
+      "fallbacks": [],
+      "bodyBackground": "rgb(25, 26, 24)"
+    },
+    {
+      "route": "",
+      "lang": "ru",
+      "width": 1440,
+      "theme": "dark",
+      "scrollWidth": 1440,
+      "language": "ru",
+      "title": "Больше создавать. Меньше отвлекаться. — Vabes",
+      "h1": [
+        "Больше создавать.Меньше отвлекаться."
+      ],
+      "mainText": 5239,
+      "minFont": 10,
+      "tooSmall": [],
+      "current": [
+        {
+          "text": "Главная",
+          "href": "/ru/",
+          "current": "page"
+        }
+      ],
+      "images": [],
+      "fallbacks": [],
+      "bodyBackground": "rgb(25, 26, 24)"
+    },
+    {
+      "route": "",
+      "lang": "en",
+      "width": 1440,
+      "theme": "light",
+      "scrollWidth": 1440,
+      "language": "en",
+      "title": "More building. Less babysitting. — Vabes",
+      "h1": [
+        "More building.Less babysitting."
+      ],
+      "mainText": 5269,
+      "minFont": 10,
+      "tooSmall": [],
+      "current": [
+        {
+          "text": "Home",
+          "href": "/",
+          "current": "page"
+        }
+      ],
+      "images": [],
+      "fallbacks": [],
+      "bodyBackground": "rgb(245, 242, 235)"
+    },
+    {
+      "route": "",
+      "lang": "ru",
+      "width": 1440,
+      "theme": "light",
+      "scrollWidth": 1440,
+      "language": "ru",
+      "title": "Больше создавать. Меньше отвлекаться. — Vabes",
+      "h1": [
+        "Больше создавать.Меньше отвлекаться."
+      ],
+      "mainText": 5239,
+      "minFont": 10,
+      "tooSmall": [],
+      "current": [
+        {
+          "text": "Главная",
+          "href": "/ru/",
+          "current": "page"
+        }
+      ],
+      "images": [],
+      "fallbacks": [],
+      "bodyBackground": "rgb(245, 242, 235)"
+    },
+    {
+      "route": "",
+      "lang": "en",
+      "width": 390,
+      "theme": "dark",
+      "scrollWidth": 390,
+      "language": "en",
+      "title": "More building. Less babysitting. — Vabes",
+      "h1": [
+        "More building.Less babysitting."
+      ],
+      "mainText": 5173,
+      "minFont": 10,
+      "tooSmall": [],
+      "current": [
+        {
+          "text": "Home",
+          "href": "/",
+          "current": "page"
+        }
+      ],
+      "images": [],
+      "fallbacks": [],
+      "bodyBackground": "rgb(25, 26, 24)"
+    },
+    {
+      "route": "features/",
+      "lang": "en",
+      "width": 390,
+      "theme": "dark",
+      "scrollWidth": 390,
+      "language": "en",
+      "title": "Features — Vabes",
+      "h1": [
+        "A clear view of work. A place for your decisions."
+      ],
+      "mainText": 2374,
+      "minFont": 10,
+      "tooSmall": [],
+      "current": [
+        {
+          "text": "Features",
+          "href": "/features/",
+          "current": "page"
+        }
+      ],
+      "images": [],
+      "fallbacks": [],
+      "bodyBackground": "rgb(25, 26, 24)"
+    },
+    {
+      "route": "start/",
+      "lang": "en",
+      "width": 390,
+      "theme": "dark",
+      "scrollWidth": 390,
+      "language": "en",
+      "title": "Getting started — Vabes",
+      "h1": [
+        "Start with one clear loop."
+      ],
+      "mainText": 2469,
+      "minFont": 10,
+      "tooSmall": [],
+      "current": [
+        {
+          "text": "Get started",
+          "href": "/start/",
+          "current": "page"
+        }
+      ],
+      "images": [],
+      "fallbacks": [],
+      "bodyBackground": "rgb(25, 26, 24)"
+    },
+    {
+      "route": "method/",
+      "lang": "en",
+      "width": 390,
+      "theme": "dark",
+      "scrollWidth": 390,
+      "language": "en",
+      "title": "Methodology and tools — Vabes",
+      "h1": [
+        "An idea becomes useful through a clear next step."
+      ],
+      "mainText": 3176,
+      "minFont": 10,
+      "tooSmall": [],
+      "current": [
+        {
+          "text": "Method",
+          "href": "/method/",
+          "current": "page"
+        }
+      ],
+      "images": [],
+      "fallbacks": [],
+      "bodyBackground": "rgb(25, 26, 24)"
+    },
+    {
+      "route": "pricing/",
+      "lang": "en",
+      "width": 390,
+      "theme": "dark",
+      "scrollWidth": 390,
+      "language": "en",
+      "title": "Pricing and release status — Vabes",
+      "h1": [
+        "Know what you are choosing."
+      ],
+      "mainText": 2152,
+      "minFont": 10,
+      "tooSmall": [],
+      "current": [
+        {
+          "text": "Pricing",
+          "href": "/pricing/",
+          "current": "page"
+        }
+      ],
+      "images": [],
+      "fallbacks": [],
+      "bodyBackground": "rgb(25, 26, 24)"
+    },
+    {
+      "route": "help/",
+      "lang": "en",
+      "width": 390,
+      "theme": "dark",
+      "scrollWidth": 390,
+      "language": "en",
+      "title": "Help and compatibility — Vabes",
+      "h1": [
+        "Start with what you can observe."
+      ],
+      "mainText": 2829,
+      "minFont": 10,
+      "tooSmall": [],
+      "current": [
+        {
+          "text": "Help",
+          "href": "/help/",
+          "current": "page"
+        }
+      ],
+      "images": [],
+      "fallbacks": [],
+      "bodyBackground": "rgb(25, 26, 24)"
+    },
+    {
+      "route": "about/",
+      "lang": "en",
+      "width": 390,
+      "theme": "dark",
+      "scrollWidth": 390,
+      "language": "en",
+      "title": "About Vabes and Sofa — Vabes",
+      "h1": [
+        "Vabes is the product. Sofa is your companion."
+      ],
+      "mainText": 1892,
+      "minFont": 10,
+      "tooSmall": [],
+      "current": [
+        {
+          "text": "About",
+          "href": "/about/",
+          "current": "page"
+        }
+      ],
+      "images": [],
+      "fallbacks": [],
+      "bodyBackground": "rgb(25, 26, 24)"
+    },
+    {
+      "route": "privacy/",
+      "lang": "en",
+      "width": 390,
+      "theme": "dark",
+      "scrollWidth": 390,
+      "language": "en",
+      "title": "Data overview — Vabes",
+      "h1": [
+        "Know which part has which data."
+      ],
+      "mainText": 2249,
+      "minFont": 10,
+      "tooSmall": [],
+      "current": [],
+      "images": [],
+      "fallbacks": [],
+      "bodyBackground": "rgb(25, 26, 24)"
+    },
+    {
+      "route": "terms/",
+      "lang": "en",
+      "width": 390,
+      "theme": "dark",
+      "scrollWidth": 390,
+      "language": "en",
+      "title": "Release and commercial information — Vabes",
+      "h1": [
+        "A preview and a purchase are different steps."
+      ],
+      "mainText": 2245,
+      "minFont": 10,
+      "tooSmall": [],
+      "current": [],
+      "images": [],
+      "fallbacks": [],
+      "bodyBackground": "rgb(25, 26, 24)"
+    },
+    {
+      "route": "journal/",
+      "lang": "en",
+      "width": 390,
+      "theme": "dark",
+      "scrollWidth": 390,
+      "language": "en",
+      "title": "Journal — Vabes",
+      "h1": [
+        "Make the work easier to read."
+      ],
+      "mainText": 1075,
+      "minFont": 10,
+      "tooSmall": [],
+      "current": [
+        {
+          "text": "Journal",
+          "href": "/journal/",
+          "current": "page"
+        }
+      ],
+      "images": [],
+      "fallbacks": [],
+      "bodyBackground": "rgb(25, 26, 24)"
+    },
+    {
+      "route": "journal/one-clear-loop/",
+      "lang": "en",
+      "width": 390,
+      "theme": "dark",
+      "scrollWidth": 390,
+      "language": "en",
+      "title": "Before a second agent, make one loop legible. — Vabes",
+      "h1": [
+        "Before a second agent, make one loop legible."
+      ],
+      "mainText": 4811,
+      "minFont": 10,
+      "tooSmall": [],
+      "current": [
+        {
+          "text": "Journal",
+          "href": "/journal/",
+          "current": "location"
+        }
+      ],
+      "images": [],
+      "fallbacks": [],
+      "bodyBackground": "rgb(25, 26, 24)"
+    },
+    {
+      "route": "journal/owner-decisions/",
+      "lang": "en",
+      "width": 390,
+      "theme": "dark",
+      "scrollWidth": 390,
+      "language": "en",
+      "title": "An approval that survives the next handoff — Vabes",
+      "h1": [
+        "An approval that survives the next handoff"
+      ],
+      "mainText": 3203,
+      "minFont": 10,
+      "tooSmall": [],
+      "current": [
+        {
+          "text": "Journal",
+          "href": "/journal/",
+          "current": "location"
+        }
+      ],
+      "images": [],
+      "fallbacks": [],
+      "bodyBackground": "rgb(25, 26, 24)"
+    },
+    {
+      "route": "journal/honest-agent-status/",
+      "lang": "en",
+      "width": 390,
+      "theme": "dark",
+      "scrollWidth": 519,
+      "language": "en",
+      "title": "A status you can check — Vabes",
+      "h1": [
+        "A status you can check"
+      ],
+      "mainText": 3306,
+      "minFont": 10,
+      "tooSmall": [],
+      "current": [
+        {
+          "text": "Journal",
+          "href": "/journal/",
+          "current": "location"
+        }
+      ],
+      "images": [],
+      "fallbacks": [],
+      "bodyBackground": "rgb(25, 26, 24)"
+    },
+    {
+      "route": "",
+      "lang": "ru",
+      "width": 390,
+      "theme": "dark",
+      "scrollWidth": 390,
+      "language": "ru",
+      "title": "Больше создавать. Меньше отвлекаться. — Vabes",
+      "h1": [
+        "Больше создавать.Меньше отвлекаться."
+      ],
+      "mainText": 5150,
+      "minFont": 10,
+      "tooSmall": [],
+      "current": [
+        {
+          "text": "Главная",
+          "href": "/ru/",
+          "current": "page"
+        }
+      ],
+      "images": [],
+      "fallbacks": [],
+      "bodyBackground": "rgb(25, 26, 24)"
+    },
+    {
+      "route": "features/",
+      "lang": "ru",
+      "width": 390,
+      "theme": "dark",
+      "scrollWidth": 390,
+      "language": "ru",
+      "title": "Возможности — Vabes",
+      "h1": [
+        "Видеть ход работы. Не терять важные решения."
+      ],
+      "mainText": 2325,
+      "minFont": 10,
+      "tooSmall": [],
+      "current": [
+        {
+          "text": "Возможности",
+          "href": "/ru/features/",
+          "current": "page"
+        }
+      ],
+      "images": [],
+      "fallbacks": [],
+      "bodyBackground": "rgb(25, 26, 24)"
+    },
+    {
+      "route": "start/",
+      "lang": "ru",
+      "width": 390,
+      "theme": "dark",
+      "scrollWidth": 390,
+      "language": "ru",
+      "title": "Как начать — Vabes",
+      "h1": [
+        "Начните с одного понятного цикла."
+      ],
+      "mainText": 2362,
+      "minFont": 10,
+      "tooSmall": [],
+      "current": [
+        {
+          "text": "Как начать",
+          "href": "/ru/start/",
+          "current": "page"
+        }
+      ],
+      "images": [],
+      "fallbacks": [],
+      "bodyBackground": "rgb(25, 26, 24)"
+    },
+    {
+      "route": "method/",
+      "lang": "ru",
+      "width": 390,
+      "theme": "dark",
+      "scrollWidth": 390,
+      "language": "ru",
+      "title": "Методика и инструменты — Vabes",
+      "h1": [
+        "Идея становится полезной через понятный следующий шаг."
+      ],
+      "mainText": 3221,
+      "minFont": 10,
+      "tooSmall": [],
+      "current": [
+        {
+          "text": "Методика",
+          "href": "/ru/method/",
+          "current": "page"
+        }
+      ],
+      "images": [],
+      "fallbacks": [],
+      "bodyBackground": "rgb(25, 26, 24)"
+    },
+    {
+      "route": "pricing/",
+      "lang": "ru",
+      "width": 390,
+      "theme": "dark",
+      "scrollWidth": 390,
+      "language": "ru",
+      "title": "Цены и статус выпуска — Vabes",
+      "h1": [
+        "Понимать, что выбираешь."
+      ],
+      "mainText": 2124,
+      "minFont": 10,
+      "tooSmall": [],
+      "current": [
+        {
+          "text": "Тарифы",
+          "href": "/ru/pricing/",
+          "current": "page"
+        }
+      ],
+      "images": [],
+      "fallbacks": [],
+      "bodyBackground": "rgb(25, 26, 24)"
+    },
+    {
+      "route": "help/",
+      "lang": "ru",
+      "width": 390,
+      "theme": "dark",
+      "scrollWidth": 390,
+      "language": "ru",
+      "title": "Помощь и совместимость — Vabes",
+      "h1": [
+        "Начните с того, что можно проверить."
+      ],
+      "mainText": 2772,
+      "minFont": 10,
+      "tooSmall": [],
+      "current": [
+        {
+          "text": "Помощь",
+          "href": "/ru/help/",
+          "current": "page"
+        }
+      ],
+      "images": [],
+      "fallbacks": [],
+      "bodyBackground": "rgb(25, 26, 24)"
+    },
+    {
+      "route": "about/",
+      "lang": "ru",
+      "width": 390,
+      "theme": "dark",
+      "scrollWidth": 390,
+      "language": "ru",
+      "title": "О Vabes и Софе — Vabes",
+      "h1": [
+        "Vabes — продукт. Софа — ваш спутник."
+      ],
+      "mainText": 1772,
+      "minFont": 10,
+      "tooSmall": [],
+      "current": [
+        {
+          "text": "О продукте",
+          "href": "/ru/about/",
+          "current": "page"
+        }
+      ],
+      "images": [],
+      "fallbacks": [],
+      "bodyBackground": "rgb(25, 26, 24)"
+    },
+    {
+      "route": "privacy/",
+      "lang": "ru",
+      "width": 390,
+      "theme": "dark",
+      "scrollWidth": 390,
+      "language": "ru",
+      "title": "Сведения о данных — Vabes",
+      "h1": [
+        "Понимать, у какой части какие данные."
+      ],
+      "mainText": 2180,
+      "minFont": 10,
+      "tooSmall": [],
+      "current": [],
+      "images": [],
+      "fallbacks": [],
+      "bodyBackground": "rgb(25, 26, 24)"
+    },
+    {
+      "route": "terms/",
+      "lang": "ru",
+      "width": 390,
+      "theme": "dark",
+      "scrollWidth": 390,
+      "language": "ru",
+      "title": "Сведения о выпуске и коммерческой модели — Vabes",
+      "h1": [
+        "Предпросмотр и покупка — разные шаги."
+      ],
+      "mainText": 2096,
+      "minFont": 10,
+      "tooSmall": [],
+      "current": [],
+      "images": [],
+      "fallbacks": [],
+      "bodyBackground": "rgb(25, 26, 24)"
+    },
+    {
+      "route": "journal/",
+      "lang": "ru",
+      "width": 390,
+      "theme": "dark",
+      "scrollWidth": 390,
+      "language": "ru",
+      "title": "Блог — Vabes",
+      "h1": [
+        "Сделайте работу понятнее."
+      ],
+      "mainText": 1158,
+      "minFont": 10,
+      "tooSmall": [],
+      "current": [
+        {
+          "text": "Блог",
+          "href": "/ru/journal/",
+          "current": "page"
+        }
+      ],
+      "images": [],
+      "fallbacks": [],
+      "bodyBackground": "rgb(25, 26, 24)"
+    },
+    {
+      "route": "journal/one-clear-loop/",
+      "lang": "ru",
+      "width": 390,
+      "theme": "dark",
+      "scrollWidth": 390,
+      "language": "ru",
+      "title": "Прежде чем добавлять второго агента, сделайте понятным один цикл. — Vabes",
+      "h1": [
+        "Прежде чем добавлять второго агента, сделайте понятным один цикл."
+      ],
+      "mainText": 5057,
+      "minFont": 10,
+      "tooSmall": [],
+      "current": [
+        {
+          "text": "Блог",
+          "href": "/ru/journal/",
+          "current": "location"
+        }
+      ],
+      "images": [],
+      "fallbacks": [],
+      "bodyBackground": "rgb(25, 26, 24)"
+    },
+    {
+      "route": "journal/owner-decisions/",
+      "lang": "ru",
+      "width": 390,
+      "theme": "dark",
+      "scrollWidth": 390,
+      "language": "ru",
+      "title": "Согласие, которое сохраняет смысл после передачи задачи — Vabes",
+      "h1": [
+        "Согласие, которое сохраняет смысл после передачи задачи"
+      ],
+      "mainText": 3349,
+      "minFont": 10,
+      "tooSmall": [],
+      "current": [
+        {
+          "text": "Блог",
+          "href": "/ru/journal/",
+          "current": "location"
+        }
+      ],
+      "images": [],
+      "fallbacks": [],
+      "bodyBackground": "rgb(25, 26, 24)"
+    },
+    {
+      "route": "journal/honest-agent-status/",
+      "lang": "ru",
+      "width": 390,
+      "theme": "dark",
+      "scrollWidth": 390,
+      "language": "ru",
+      "title": "Статус, который можно проверить — Vabes",
+      "h1": [
+        "Статус, который можно проверить"
+      ],
+      "mainText": 3426,
+      "minFont": 10,
+      "tooSmall": [],
+      "current": [
+        {
+          "text": "Блог",
+          "href": "/ru/journal/",
+          "current": "location"
+        }
+      ],
+      "images": [],
+      "fallbacks": [],
+      "bodyBackground": "rgb(25, 26, 24)"
+    },
+    {
+      "route": "",
+      "lang": "en",
+      "width": 390,
+      "theme": "light",
+      "scrollWidth": 390,
+      "language": "en",
+      "title": "More building. Less babysitting. — Vabes",
+      "h1": [
+        "More building.Less babysitting."
+      ],
+      "mainText": 5173,
+      "minFont": 10,
+      "tooSmall": [],
+      "current": [
+        {
+          "text": "Home",
+          "href": "/",
+          "current": "page"
+        }
+      ],
+      "images": [],
+      "fallbacks": [],
+      "bodyBackground": "rgb(245, 242, 235)"
+    },
+    {
+      "route": "features/",
+      "lang": "en",
+      "width": 390,
+      "theme": "light",
+      "scrollWidth": 390,
+      "language": "en",
+      "title": "Features — Vabes",
+      "h1": [
+        "A clear view of work. A place for your decisions."
+      ],
+      "mainText": 2374,
+      "minFont": 10,
+      "tooSmall": [],
+      "current": [
+        {
+          "text": "Features",
+          "href": "/features/",
+          "current": "page"
+        }
+      ],
+      "images": [],
+      "fallbacks": [],
+      "bodyBackground": "rgb(245, 242, 235)"
+    },
+    {
+      "route": "start/",
+      "lang": "en",
+      "width": 390,
+      "theme": "light",
+      "scrollWidth": 390,
+      "language": "en",
+      "title": "Getting started — Vabes",
+      "h1": [
+        "Start with one clear loop."
+      ],
+      "mainText": 2469,
+      "minFont": 10,
+      "tooSmall": [],
+      "current": [
+        {
+          "text": "Get started",
+          "href": "/start/",
+          "current": "page"
+        }
+      ],
+      "images": [],
+      "fallbacks": [],
+      "bodyBackground": "rgb(245, 242, 235)"
+    },
+    {
+      "route": "method/",
+      "lang": "en",
+      "width": 390,
+      "theme": "light",
+      "scrollWidth": 390,
+      "language": "en",
+      "title": "Methodology and tools — Vabes",
+      "h1": [
+        "An idea becomes useful through a clear next step."
+      ],
+      "mainText": 3176,
+      "minFont": 10,
+      "tooSmall": [],
+      "current": [
+        {
+          "text": "Method",
+          "href": "/method/",
+          "current": "page"
+        }
+      ],
+      "images": [],
+      "fallbacks": [],
+      "bodyBackground": "rgb(245, 242, 235)"
+    },
+    {
+      "route": "pricing/",
+      "lang": "en",
+      "width": 390,
+      "theme": "light",
+      "scrollWidth": 390,
+      "language": "en",
+      "title": "Pricing and release status — Vabes",
+      "h1": [
+        "Know what you are choosing."
+      ],
+      "mainText": 2152,
+      "minFont": 10,
+      "tooSmall": [],
+      "current": [
+        {
+          "text": "Pricing",
+          "href": "/pricing/",
+          "current": "page"
+        }
+      ],
+      "images": [],
+      "fallbacks": [],
+      "bodyBackground": "rgb(245, 242, 235)"
+    },
+    {
+      "route": "help/",
+      "lang": "en",
+      "width": 390,
+      "theme": "light",
+      "scrollWidth": 390,
+      "language": "en",
+      "title": "Help and compatibility — Vabes",
+      "h1": [
+        "Start with what you can observe."
+      ],
+      "mainText": 2829,
+      "minFont": 10,
+      "tooSmall": [],
+      "current": [
+        {
+          "text": "Help",
+          "href": "/help/",
+          "current": "page"
+        }
+      ],
+      "images": [],
+      "fallbacks": [],
+      "bodyBackground": "rgb(245, 242, 235)"
+    },
+    {
+      "route": "about/",
+      "lang": "en",
+      "width": 390,
+      "theme": "light",
+      "scrollWidth": 390,
+      "language": "en",
+      "title": "About Vabes and Sofa — Vabes",
+      "h1": [
+        "Vabes is the product. Sofa is your companion."
+      ],
+      "mainText": 1892,
+      "minFont": 10,
+      "tooSmall": [],
+      "current": [
+        {
+          "text": "About",
+          "href": "/about/",
+          "current": "page"
+        }
+      ],
+      "images": [],
+      "fallbacks": [],
+      "bodyBackground": "rgb(245, 242, 235)"
+    },
+    {
+      "route": "privacy/",
+      "lang": "en",
+      "width": 390,
+      "theme": "light",
+      "scrollWidth": 390,
+      "language": "en",
+      "title": "Data overview — Vabes",
+      "h1": [
+        "Know which part has which data."
+      ],
+      "mainText": 2249,
+      "minFont": 10,
+      "tooSmall": [],
+      "current": [],
+      "images": [],
+      "fallbacks": [],
+      "bodyBackground": "rgb(245, 242, 235)"
+    },
+    {
+      "route": "terms/",
+      "lang": "en",
+      "width": 390,
+      "theme": "light",
+      "scrollWidth": 390,
+      "language": "en",
+      "title": "Release and commercial information — Vabes",
+      "h1": [
+        "A preview and a purchase are different steps."
+      ],
+      "mainText": 2245,
+      "minFont": 10,
+      "tooSmall": [],
+      "current": [],
+      "images": [],
+      "fallbacks": [],
+      "bodyBackground": "rgb(245, 242, 235)"
+    },
+    {
+      "route": "journal/",
+      "lang": "en",
+      "width": 390,
+      "theme": "light",
+      "scrollWidth": 390,
+      "language": "en",
+      "title": "Journal — Vabes",
+      "h1": [
+        "Make the work easier to read."
+      ],
+      "mainText": 1075,
+      "minFont": 10,
+      "tooSmall": [],
+      "current": [
+        {
+          "text": "Journal",
+          "href": "/journal/",
+          "current": "page"
+        }
+      ],
+      "images": [],
+      "fallbacks": [],
+      "bodyBackground": "rgb(245, 242, 235)"
+    },
+    {
+      "route": "journal/one-clear-loop/",
+      "lang": "en",
+      "width": 390,
+      "theme": "light",
+      "scrollWidth": 390,
+      "language": "en",
+      "title": "Before a second agent, make one loop legible. — Vabes",
+      "h1": [
+        "Before a second agent, make one loop legible."
+      ],
+      "mainText": 4811,
+      "minFont": 10,
+      "tooSmall": [],
+      "current": [
+        {
+          "text": "Journal",
+          "href": "/journal/",
+          "current": "location"
+        }
+      ],
+      "images": [],
+      "fallbacks": [],
+      "bodyBackground": "rgb(245, 242, 235)"
+    },
+    {
+      "route": "journal/owner-decisions/",
+      "lang": "en",
+      "width": 390,
+      "theme": "light",
+      "scrollWidth": 390,
+      "language": "en",
+      "title": "An approval that survives the next handoff — Vabes",
+      "h1": [
+        "An approval that survives the next handoff"
+      ],
+      "mainText": 3203,
+      "minFont": 10,
+      "tooSmall": [],
+      "current": [
+        {
+          "text": "Journal",
+          "href": "/journal/",
+          "current": "location"
+        }
+      ],
+      "images": [],
+      "fallbacks": [],
+      "bodyBackground": "rgb(245, 242, 235)"
+    },
+    {
+      "route": "journal/honest-agent-status/",
+      "lang": "en",
+      "width": 390,
+      "theme": "light",
+      "scrollWidth": 390,
+      "language": "en",
+      "title": "A status you can check — Vabes",
+      "h1": [
+        "A status you can check"
+      ],
+      "mainText": 3306,
+      "minFont": 10,
+      "tooSmall": [],
+      "current": [
+        {
+          "text": "Journal",
+          "href": "/journal/",
+          "current": "location"
+        }
+      ],
+      "images": [],
+      "fallbacks": [],
+      "bodyBackground": "rgb(245, 242, 235)"
+    },
+    {
+      "route": "",
+      "lang": "ru",
+      "width": 390,
+      "theme": "light",
+      "scrollWidth": 390,
+      "language": "ru",
+      "title": "Больше создавать. Меньше отвлекаться. — Vabes",
+      "h1": [
+        "Больше создавать.Меньше отвлекаться."
+      ],
+      "mainText": 5150,
+      "minFont": 10,
+      "tooSmall": [],
+      "current": [
+        {
+          "text": "Главная",
+          "href": "/ru/",
+          "current": "page"
+        }
+      ],
+      "images": [],
+      "fallbacks": [],
+      "bodyBackground": "rgb(245, 242, 235)"
+    },
+    {
+      "route": "features/",
+      "lang": "ru",
+      "width": 390,
+      "theme": "light",
+      "scrollWidth": 390,
+      "language": "ru",
+      "title": "Возможности — Vabes",
+      "h1": [
+        "Видеть ход работы. Не терять важные решения."
+      ],
+      "mainText": 2325,
+      "minFont": 10,
+      "tooSmall": [],
+      "current": [
+        {
+          "text": "Возможности",
+          "href": "/ru/features/",
+          "current": "page"
+        }
+      ],
+      "images": [],
+      "fallbacks": [],
+      "bodyBackground": "rgb(245, 242, 235)"
+    },
+    {
+      "route": "start/",
+      "lang": "ru",
+      "width": 390,
+      "theme": "light",
+      "scrollWidth": 390,
+      "language": "ru",
+      "title": "Как начать — Vabes",
+      "h1": [
+        "Начните с одного понятного цикла."
+      ],
+      "mainText": 2362,
+      "minFont": 10,
+      "tooSmall": [],
+      "current": [
+        {
+          "text": "Как начать",
+          "href": "/ru/start/",
+          "current": "page"
+        }
+      ],
+      "images": [],
+      "fallbacks": [],
+      "bodyBackground": "rgb(245, 242, 235)"
+    },
+    {
+      "route": "method/",
+      "lang": "ru",
+      "width": 390,
+      "theme": "light",
+      "scrollWidth": 390,
+      "language": "ru",
+      "title": "Методика и инструменты — Vabes",
+      "h1": [
+        "Идея становится полезной через понятный следующий шаг."
+      ],
+      "mainText": 3221,
+      "minFont": 10,
+      "tooSmall": [],
+      "current": [
+        {
+          "text": "Методика",
+          "href": "/ru/method/",
+          "current": "page"
+        }
+      ],
+      "images": [],
+      "fallbacks": [],
+      "bodyBackground": "rgb(245, 242, 235)"
+    },
+    {
+      "route": "pricing/",
+      "lang": "ru",
+      "width": 390,
+      "theme": "light",
+      "scrollWidth": 390,
+      "language": "ru",
+      "title": "Цены и статус выпуска — Vabes",
+      "h1": [
+        "Понимать, что выбираешь."
+      ],
+      "mainText": 2124,
+      "minFont": 10,
+      "tooSmall": [],
+      "current": [
+        {
+          "text": "Тарифы",
+          "href": "/ru/pricing/",
+          "current": "page"
+        }
+      ],
+      "images": [],
+      "fallbacks": [],
+      "bodyBackground": "rgb(245, 242, 235)"
+    },
+    {
+      "route": "help/",
+      "lang": "ru",
+      "width": 390,
+      "theme": "light",
+      "scrollWidth": 390,
+      "language": "ru",
+      "title": "Помощь и совместимость — Vabes",
+      "h1": [
+        "Начните с того, что можно проверить."
+      ],
+      "mainText": 2772,
+      "minFont": 10,
+      "tooSmall": [],
+      "current": [
+        {
+          "text": "Помощь",
+          "href": "/ru/help/",
+          "current": "page"
+        }
+      ],
+      "images": [],
+      "fallbacks": [],
+      "bodyBackground": "rgb(245, 242, 235)"
+    },
+    {
+      "route": "about/",
+      "lang": "ru",
+      "width": 390,
+      "theme": "light",
+      "scrollWidth": 390,
+      "language": "ru",
+      "title": "О Vabes и Софе — Vabes",
+      "h1": [
+        "Vabes — продукт. Софа — ваш спутник."
+      ],
+      "mainText": 1772,
+      "minFont": 10,
+      "tooSmall": [],
+      "current": [
+        {
+          "text": "О продукте",
+          "href": "/ru/about/",
+          "current": "page"
+        }
+      ],
+      "images": [],
+      "fallbacks": [],
+      "bodyBackground": "rgb(245, 242, 235)"
+    },
+    {
+      "route": "privacy/",
+      "lang": "ru",
+      "width": 390,
+      "theme": "light",
+      "scrollWidth": 390,
+      "language": "ru",
+      "title": "Сведения о данных — Vabes",
+      "h1": [
+        "Понимать, у какой части какие данные."
+      ],
+      "mainText": 2180,
+      "minFont": 10,
+      "tooSmall": [],
+      "current": [],
+      "images": [],
+      "fallbacks": [],
+      "bodyBackground": "rgb(245, 242, 235)"
+    },
+    {
+      "route": "terms/",
+      "lang": "ru",
+      "width": 390,
+      "theme": "light",
+      "scrollWidth": 390,
+      "language": "ru",
+      "title": "Сведения о выпуске и коммерческой модели — Vabes",
+      "h1": [
+        "Предпросмотр и покупка — разные шаги."
+      ],
+      "mainText": 2096,
+      "minFont": 10,
+      "tooSmall": [],
+      "current": [],
+      "images": [],
+      "fallbacks": [],
+      "bodyBackground": "rgb(245, 242, 235)"
+    },
+    {
+      "route": "journal/",
+      "lang": "ru",
+      "width": 390,
+      "theme": "light",
+      "scrollWidth": 390,
+      "language": "ru",
+      "title": "Блог — Vabes",
+      "h1": [
+        "Сделайте работу понятнее."
+      ],
+      "mainText": 1158,
+      "minFont": 10,
+      "tooSmall": [],
+      "current": [
+        {
+          "text": "Блог",
+          "href": "/ru/journal/",
+          "current": "page"
+        }
+      ],
+      "images": [],
+      "fallbacks": [],
+      "bodyBackground": "rgb(245, 242, 235)"
+    },
+    {
+      "route": "journal/one-clear-loop/",
+      "lang": "ru",
+      "width": 390,
+      "theme": "light",
+      "scrollWidth": 390,
+      "language": "ru",
+      "title": "Прежде чем добавлять второго агента, сделайте понятным один цикл. — Vabes",
+      "h1": [
+        "Прежде чем добавлять второго агента, сделайте понятным один цикл."
+      ],
+      "mainText": 5057,
+      "minFont": 10,
+      "tooSmall": [],
+      "current": [
+        {
+          "text": "Блог",
+          "href": "/ru/journal/",
+          "current": "location"
+        }
+      ],
+      "images": [],
+      "fallbacks": [],
+      "bodyBackground": "rgb(245, 242, 235)"
+    },
+    {
+      "route": "journal/owner-decisions/",
+      "lang": "ru",
+      "width": 390,
+      "theme": "light",
+      "scrollWidth": 390,
+      "language": "ru",
+      "title": "Согласие, которое сохраняет смысл после передачи задачи — Vabes",
+      "h1": [
+        "Согласие, которое сохраняет смысл после передачи задачи"
+      ],
+      "mainText": 3349,
+      "minFont": 10,
+      "tooSmall": [],
+      "current": [
+        {
+          "text": "Блог",
+          "href": "/ru/journal/",
+          "current": "location"
+        }
+      ],
+      "images": [],
+      "fallbacks": [],
+      "bodyBackground": "rgb(245, 242, 235)"
+    },
+    {
+      "route": "journal/honest-agent-status/",
+      "lang": "ru",
+      "width": 390,
+      "theme": "light",
+      "scrollWidth": 390,
+      "language": "ru",
+      "title": "Статус, который можно проверить — Vabes",
+      "h1": [
+        "Статус, который можно проверить"
+      ],
+      "mainText": 3426,
+      "minFont": 10,
+      "tooSmall": [],
+      "current": [
+        {
+          "text": "Блог",
+          "href": "/ru/journal/",
+          "current": "location"
+        }
+      ],
+      "images": [],
+      "fallbacks": [],
+      "bodyBackground": "rgb(245, 242, 235)"
+    }
+  ],
+  "screenshots": [
+    "D:\\project\\vabes.app\\site\\.qa\\multipage-v1\\fixed-home-1440-dark-en.png",
+    "D:\\project\\vabes.app\\site\\.qa\\multipage-v1\\fixed-home-390-light-ru.png",
+    "D:\\project\\vabes.app\\site\\.qa\\multipage-v1\\fixed-features-390-light-ru.png",
+    "D:\\project\\vabes.app\\site\\.qa\\multipage-v1\\fixed-start-390-light-ru.png",
+    "D:\\project\\vabes.app\\site\\.qa\\multipage-v1\\fixed-method-390-light-ru.png",
+    "D:\\project\\vabes.app\\site\\.qa\\multipage-v1\\fixed-pricing-390-light-ru.png",
+    "D:\\project\\vabes.app\\site\\.qa\\multipage-v1\\fixed-help-390-light-ru.png",
+    "D:\\project\\vabes.app\\site\\.qa\\multipage-v1\\fixed-about-390-light-ru.png",
+    "D:\\project\\vabes.app\\site\\.qa\\multipage-v1\\fixed-journal-390-light-ru.png"
+  ],
+  "errors": [],
+  "badResponses": [],
+  "blockedRequests": [],
+  "audio": [],
+  "finishedAt": "2026-10-31T23:32:21.828Z"
+}

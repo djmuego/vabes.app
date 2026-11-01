@@ -1,0 +1,47 @@
+{
+  "asset": "master-transparent-v2.png",
+  "source_asset": "master.png",
+  "mode": "built-in-image_gen-edit",
+  "tool": "image_gen.imagegen",
+  "use_case": "background-extraction",
+  "transparent_background": true,
+  "dimensions": {
+    "width": 1254,
+    "height": 1254
+  },
+  "source_sha256": "f907be236c20c20962636ddf7ee60d435f6194cc141dad2a09818134762df894",
+  "generator_source": "C:\\Users\\alex\\.codex\\generated_images\\01a19706-80ad-7523-93fa-ec9d0dcb3765\\exec-04dcb7f9-7baa-49ec-8f0a-af0be31a2fc7.png",
+  "generator_sha256": "430da4b43006b4cb80846ab9157ca2652517df4160f064fa9c0019e51831fdbe",
+  "output_sha256": "430da4b43006b4cb80846ab9157ca2652517df4160f064fa9c0019e51831fdbe",
+  "original_source_untouched": true,
+  "output_is_byte_identical_generator_copy": true,
+  "prompt_file": "master-transparent-v2.prompt.txt",
+  "alpha_inspection": {
+    "alpha_above_16_bounds": [
+      76,
+      28,
+      1172,
+      1183
+    ],
+    "most_common_foreground_alpha": 253,
+    "fully_opaque_pixels": 1501,
+    "between_feet_alpha": 0,
+    "partially_transparent_pixels": 767023,
+    "fully_transparent_pixels": 803992,
+    "corner_alpha": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "visual_inspection": {
+    "confirmed": [
+      "Gray studio background and floor removed",
+      "Entire character remains visible",
+      "Original head tilt and pose retained visually",
+      "Amber eyes, black beak, layered feathers, white-gold-charcoal armor, glowing V medallion, mechanical hands and claws retained visually"
+    ],
+    "limitation": "The output is a generative background edit, not a mathematically exact alpha mask of untouched source RGB. Pixel-perfect identity is not claimed."
+  }
+}

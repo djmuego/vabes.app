@@ -4,6 +4,8 @@
   if (root.VabesHomeReserves) return;
 
   const RESERVES = ['06-sofa', '07-pip', '08-patch'];
+  const RESERVE_HOME = Object.freeze({ '06-sofa': { x: .34, y: .92 }, '07-pip': { x: .14, y: .875 }, '08-patch': { x: .86, y: .875 } });
+  const BARGE_HOME = Object.freeze({ x: .5, y: .79, scale: .74 });
   const BARGE_ID = 'ship:reserve-barge';
   const MIGRATION_KEY = 'vabes.home.reserve.home.v1';
   const clamp = (value, min, max) => Math.max(min, Math.min(max, Number(value) || 0));
@@ -60,13 +62,14 @@
 
     function homePosition(heroId, event) {
       const rect = stage.getBoundingClientRect();
-      const index = Math.max(0, RESERVES.indexOf(heroId.replace(/^hero:/, '')));
+      const bare = heroId.replace(/^hero:/, '');
+      const anchor = RESERVE_HOME[bare];
       const defaultRelease = Math.abs((event?.x ?? .5) - .5) < .02 && Math.abs((event?.y ?? .73) - .73) < .03;
-      let x = Number.isFinite(event?.x) ? event.x : .5;
-      let y = Number.isFinite(event?.y) ? event.y : .73;
-      if (defaultRelease || x === .5 && y === .73) x = [.38, .5, .62][index];
+      let x = Number.isFinite(event?.x) ? event.x : anchor?.x ?? .5;
+      let y = Number.isFinite(event?.y) ? event.y : anchor?.y ?? .88;
+      if ((defaultRelease || !Number.isFinite(event?.x)) && anchor) x = anchor.x;
       const mobile = rect.width > 0 && rect.width < 650;
-      if (defaultRelease || !Number.isFinite(event?.y)) y = mobile && rect.height > 800 ? 750 / rect.height : mobile ? .82 : .88;
+      if ((defaultRelease || !Number.isFinite(event?.y)) && anchor) y = mobile ? (bare === '06-sofa' ? .93 : .86) : anchor.y;
       return { x: clamp(x, .08, .92), y: clamp(y, .65, .94) };
     }
 
@@ -85,7 +88,7 @@
       if (idx >= 0) extras[idx] = craft;
       else extras.push(craft);
       const actorPose = { ...layout.get(hero), inSphere: false, connected: true };
-      const shipPose = { ...(layout.get(BARGE_ID) || {}), x: .5, y: position.y, scale: .78, connected: true };
+      const shipPose = { ...(layout.get(BARGE_ID) || {}), ...BARGE_HOME, connected: true };
       commit({ ...cleared, extras }, { [hero]: actorPose, [BARGE_ID]: shipPose });
       markCrafts();
     }
@@ -195,7 +198,7 @@
         if (idx >= 0) extras[idx] = craft;
         else extras.push(craft);
       }
-      const poses = { [BARGE_ID]: { x: .5, y: .84, scale: .78, connected: true } };
+      const poses = { [BARGE_ID]: { ...BARGE_HOME, connected: true } };
       for (const id of seated) poses[id] = { ...layout.get(id), inSphere: false, connected: true };
       commit({ ...fleet, extras }, poses);
     }

@@ -1,0 +1,141 @@
+{
+  "schema_version": 1,
+  "group": "A",
+  "status": "generated concepts; not runtime-wired",
+  "art_direction": "Premium restrained dimensional 3D pictograms; rounded champagne metal, graphite insets, small icy cyan accent; transparent; no text or characters.",
+  "assets": [
+    {
+      "state": "planning",
+      "label_ru": "Планирование",
+      "label_en": "Planning",
+      "source": "C:/Users/alex/.codex/generated_images/01a193af-2681-76c0-957e-6bac4d5ef8cb/exec-281dfc74-4160-4e07-827e-575fe509cd8f.png",
+      "prompt": "Use case: stylized-concept. Asset type: a single small workflow activity icon for the Vabes owl mascot thought-cloud, readable at 32–48 pixels. Primary request: PLANNING — a compact folded plan, with one clear path connecting exactly three bold staged nodes across its folded surface. ONE isolated icon only, not a sheet. Shared art direction: premium restrained dimensional 3D pictogram; simple bold rounded geometry; satin champagne metal outer form, deep graphite inset, one very small icy-cyan luminous accent; soft studio lighting, controlled subtle shading on the form. Front-facing with a slight three-quarter view. Square 1:1 composition, subject centered with generous clean margins, genuinely transparent alpha background. Keep the silhouette and three nodes large and simple enough to recognize when tiny. No lettering, words, digits, provider or brand logos, watermark, characters, eyes, owls, background, pedestal or environment. No unrelated props, decorative particles, broad neon glow or complex micro-detail. The icon expresses the high-level workflow state planning, never a literal depiction of hidden AI reasoning. Gentle friendly contemporary product aesthetic, consistent with champagne-gold natural owl, graphite/cyan robot and cyan hologram.",
+      "reference_images": [],
+      "file": "planning.png",
+      "absolute_path": "D:\\project\\vabes.app\\brand\\mascot\\activity-icons-v01\\planning.png",
+      "width": 1254,
+      "height": 1254,
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "sha256": "23f73861510e5377770b0b84aec8d9574cd08b505688857d76e5aa7446b96d6d",
+      "tool": "image_gen.imagegen",
+      "transparent_background": true,
+      "created_at": "2026-10-31T21:41:52.404135+00:00",
+      "status": "generated concept; not runtime-wired",
+      "original_preserved": true,
+      "visual_review": "Clear folded plan with three connected nodes, bold silhouette, champagne/graphite/cyan palette; isolated subject, no text.",
+      "image_mode": "RGBA",
+      "generation_mode": "built-in"
+    },
+    {
+      "state": "analysis",
+      "label_ru": "Анализ",
+      "label_en": "Analysis",
+      "source": "C:/Users/alex/.codex/generated_images/01a193af-2681-76c0-957e-6bac4d5ef8cb/exec-9022f1a6-53d8-4e4d-903e-7012ce5f1148.png",
+      "prompt": "Use case: stylized-concept. Asset type: one small workflow activity icon for the Vabes owl mascot thought-cloud, readable at 32–48 pixels. Input reference image is STYLE ONLY: match its exact satin champagne metal, graphite insets, restrained icy-cyan detail, simple thick rounded forms, dimensionality, soft lighting and slight three-quarter view; do NOT reuse its folded plan subject. Primary request: ANALYSIS — a bold magnifying lens inspecting one tiny compact cluster of three connected rounded nodes. One unmistakable semantic idea, the lens prominent, node cluster subordinate and simple. ONE isolated icon, not a sheet. Square centered composition, generous transparent margins, genuine alpha background. Premium restrained dimensional 3D pictogram, front-facing slight three-quarter view, warm soft studio key light, controlled subtle shading on the object only. No text, letters, digits, logos, watermark, characters, eyes, owls, pedestal, scene, detached props, broad neon glow, particles, microscopic engineering or UI screenshot. Gentle friendly modern aesthetic. High-level workflow state, not a depiction of private AI reasoning.",
+      "reference_images": [
+        "C:/Users/alex/.codex/generated_images/01a193af-2681-76c0-957e-6bac4d5ef8cb/exec-281dfc74-4160-4e07-827e-575fe509cd8f.png"
+      ],
+      "file": "analysis.png",
+      "absolute_path": "D:\\project\\vabes.app\\brand\\mascot\\activity-icons-v01\\analysis.png",
+      "width": 1254,
+      "height": 1254,
+      "image_mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "sha256": "11be1fa07125a04567cab58e83acb6afada925523ecdd679cd2ee7823f1f9553",
+      "tool": "image_gen.imagegen",
+      "generation_mode": "built-in",
+      "transparent_background": true,
+      "created_at": "2026-10-31T21:42:53.897592+00:00",
+      "status": "generated concept; not runtime-wired",
+      "original_preserved": true,
+      "visual_review": "Prominent magnifying lens inspecting a three-node cluster; matches planning palette/materials, bold readable silhouette, no text."
+    },
+    {
+      "state": "coding",
+      "label_ru": "Написание кода",
+      "label_en": "Coding",
+      "source": "C:/Users/alex/.codex/generated_images/01a193af-2681-76c0-957e-6bac4d5ef8cb/exec-abcb3da5-b8b5-4d2e-b201-ae10f3c71bfe.png",
+      "prompt": "Use case: stylized-concept. Asset type: one small workflow activity icon for the Vabes mascot thought-cloud, readable at 32–48 pixels. Reference image is STYLE ONLY: match satin champagne metal, graphite inset surfaces, restrained icy-cyan accent, bold rounded geometry, depth, warm soft studio light and slight three-quarter view. Do not reuse the folded plan or its three-node path. Primary request: CODING — two clean sculptural angle-bracket shapes facing inward around ONE compact glowing icy-cyan rectangular code block. A simple symbolic code mark, NO literal code, letters, words or digits. The brackets are solid satin champagne metal with deep graphite bevel/inset, the single central block is small and subtly luminous. ONE isolated icon, not a sheet or UI panel screenshot. Centered square 1:1 composition, generous clean transparent margins, genuinely transparent alpha background. Premium restrained dimensional 3D pictogram, consistent scale and lighting with the reference. No logos, watermark, characters, eyes, owl, pedestal, ground plane, scene, particles, broad glow, extra props or intricate micro-detail. The silhouette must remain clear when tiny. Gentle friendly technical aesthetic; high-level activity state only.",
+      "reference_images": [
+        "C:/Users/alex/.codex/generated_images/01a193af-2681-76c0-957e-6bac4d5ef8cb/exec-281dfc74-4160-4e07-827e-575fe509cd8f.png"
+      ],
+      "file": "coding.png",
+      "absolute_path": "D:\\project\\vabes.app\\brand\\mascot\\activity-icons-v01\\coding.png",
+      "width": 1254,
+      "height": 1254,
+      "image_mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "sha256": "1cb998577a3d5093fa0156dedc50325d0b507cd53f448e55ee2936220225b951",
+      "tool": "image_gen.imagegen",
+      "generation_mode": "built-in",
+      "transparent_background": true,
+      "created_at": "2026-10-31T21:43:52.993752+00:00",
+      "status": "generated concept; not runtime-wired",
+      "original_preserved": true,
+      "visual_review": "Bold inward angle brackets surrounding one cyan block, strong tiny-size silhouette; no literal code text. Material and lighting match group."
+    },
+    {
+      "state": "architecture",
+      "label_ru": "Архитектура",
+      "label_en": "Architecture",
+      "source": "C:/Users/alex/.codex/generated_images/01a193af-2681-76c0-957e-6bac4d5ef8cb/exec-3e1a67ac-427a-45fe-9b3b-7f8af72bd885.png",
+      "prompt": "Use case: stylized-concept. Asset type: one small workflow activity icon for a Vabes mascot thought-cloud, readable at 32–48 pixels. Input reference is STYLE ONLY: keep the same satin champagne metal edging, deep graphite inset, tiny icy-cyan accent, rounded bold geometry, dimensional finish, soft studio light and front-facing slight three-quarter viewpoint. Do not copy the folded plan or node-path subject. Primary request: ARCHITECTURE — exactly three simple rounded modular blocks forming a clear structured system: one top block connected by two short tidy connectors to two lower blocks. Compact triangular arrangement, generous separation so all three blocks are unmistakable at tiny size. Solid champagne metal outlines, graphite block faces, very small restrained cyan connector lights. ONE isolated icon, not collage or labeled diagram. Square1:1 centered composition with generous clean transparent margins and genuine alpha background. No letters, words, digits, logos, watermark, characters, eyes, owl, pedestal, ground plane, environment, unrelated props, floating particles, broad neon glow or intricate detail. Premium gentle friendly technical pictogram. High-level workflow status, not private AI reasoning.",
+      "reference_images": [
+        "C:/Users/alex/.codex/generated_images/01a193af-2681-76c0-957e-6bac4d5ef8cb/exec-281dfc74-4160-4e07-827e-575fe509cd8f.png"
+      ],
+      "file": "architecture.png",
+      "absolute_path": "D:\\project\\vabes.app\\brand\\mascot\\activity-icons-v01\\architecture.png",
+      "width": 1254,
+      "height": 1254,
+      "image_mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "sha256": "91d19125ba8be47bda4d5d80e48d2fb5f8290dcc84883ebfe870c03d8207dbed",
+      "tool": "image_gen.imagegen",
+      "generation_mode": "built-in",
+      "transparent_background": true,
+      "created_at": "2026-10-31T21:44:44.479215+00:00",
+      "status": "generated concept; not runtime-wired",
+      "original_preserved": true,
+      "visual_review": "Exactly three rounded modules, one above two, connected in a clean hierarchy; consistent thick champagne frames, graphite faces and cyan links."
+    },
+    {
+      "state": "testing",
+      "label_ru": "Тестирование",
+      "label_en": "Testing",
+      "source": "C:/Users/alex/.codex/generated_images/01a193af-2681-76c0-957e-6bac4d5ef8cb/exec-88e10577-d2d3-4c42-94f6-2a8c7e34ea95.png",
+      "prompt": "Use case: stylized-concept. Asset type: one small workflow activity icon for the Vabes mascot thought-cloud, readable at 32–48 pixels. Input reference is STYLE ONLY: match the same satin champagne metal, deep graphite inset, small icy-cyan luminous accent, thick rounded geometry, dimensional finish, soft studio lighting and restrained front-facing slight three-quarter view. Do not copy the folded plan or its three-node path. Primary request: TESTING — one compact rounded-square test/check panel with one bold clear checkmark inset in its graphite face. Champagne metal rounded frame and champagne checkmark, with one tiny icy-cyan indicator dot or edge accent. No text-like lines, labels, digits or code. ONE isolated semantic icon, not collage, labeled sheet or screenshot. Centered square1:1 composition, generous clean transparent margins, genuinely transparent alpha background. A premium restrained 3D pictogram with a confident friendly silhouette legible when tiny; subtle shading on the object only. No brand/provider logos, watermark, characters, eyes, owl, pedestal, ground plane, background, environment, unrelated props, particles, broad neon glow or intricate micro-detail. High-level workflow state only.",
+      "reference_images": [
+        "C:/Users/alex/.codex/generated_images/01a193af-2681-76c0-957e-6bac4d5ef8cb/exec-281dfc74-4160-4e07-827e-575fe509cd8f.png"
+      ],
+      "file": "testing.png",
+      "absolute_path": "D:\\project\\vabes.app\\brand\\mascot\\activity-icons-v01\\testing.png",
+      "width": 1254,
+      "height": 1254,
+      "image_mode": "RGBA",
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "sha256": "4da0dd6256b5325c396f35a56608b1ff5099f5e5b238a95dac15c27716aeb32f",
+      "tool": "image_gen.imagegen",
+      "generation_mode": "built-in",
+      "transparent_background": true,
+      "created_at": "2026-10-31T21:45:37.636286+00:00",
+      "status": "generated concept; not runtime-wired",
+      "original_preserved": true,
+      "visual_review": "Large champagne checkmark within a rounded graphite test panel and a small cyan indicator; consistent material/light and strong small-size silhouette."
+    }
+  ]
+}

@@ -1,0 +1,126 @@
+{
+  "version": 1,
+  "updatedAt": "2026-11-01T19:15:49+07:00",
+  "canonicalRoot": "D:\\project\\vabes.app",
+  "taskSource": "Explicit absolute paths; do not resolve against worktree cwd",
+  "tasks": [
+    {
+      "id": "P0-FALSE-LIMIT",
+      "decisionId": "P0-FALSE-LIMIT-ONBOARDING-VOICE-CONFIRM-20261101",
+      "spec": "D:\\project\\vabes.app\\plans\\codex-false-provider-limit-for-cursor.en.md",
+      "priority": 0,
+      "state": "scoped-negative-source-accepted-positive-signal-blocked",
+      "reviewCommit": "abc74fbde0f2f5bda73c58312566c33250467245"
+    },
+    {
+      "id": "OWL-NAMES-VABES",
+      "decisionId": "OWNER-VABES-FAMILY-NAMES",
+      "spec": "D:\\project\\vabes.app\\plans\\vabes-family-names-for-cursor.en.md",
+      "priority": 0
+    },
+    {
+      "id": "W94-HOME-LIFE",
+      "decisionId": "W94",
+      "spec": "D:\\project\\vabes.app\\plans\\home-owl-life-links-palette-for-cursor.en.md",
+      "priority": 0
+    },
+    {
+      "id": "W91-LIVE-VOLUME",
+      "decisionId": "W91",
+      "spec": "D:\\project\\vabes.app\\plans\\live-speech-volume-for-cursor.en.md",
+      "priority": 1
+    },
+    {
+      "id": "W91",
+      "decisionId": "W91",
+      "spec": "D:\\project\\vabes.app\\plans\\w91-owl-audio-integration-for-cursor.en.md",
+      "priority": 1
+    },
+    {
+      "id": "UI-PROJECT-COLLAPSE",
+      "decisionId": "UI-PROJECT-COLLAPSE",
+      "spec": "D:\\project\\vabes.app\\plans\\project-sections-collapse-for-cursor.en.md",
+      "priority": 1,
+      "state": "root-source-integrated-go-runtime-and-visual-qa-unverified",
+      "reviewCommit": "3d5c55504cdbecf0ac33da755921edf5492eb24e"
+    },
+    {
+      "id": "G07",
+      "decisionId": "TOKENS-DATASET-CURATION",
+      "spec": "D:\\project\\vabes.app\\plans\\tokens-log-curation-for-cursor.en.md",
+      "priority": 2
+    },
+    {
+      "id": "G21",
+      "decisionId": "HEADER-REPORT-FILTERS",
+      "spec": "D:\\project\\vabes.app\\plans\\header-report-filters-for-cursor.en.md",
+      "priority": 2
+    },
+    {
+      "id": "ARCHITECT-OFFLINE-ROUTING",
+      "decisionId": "ARCHITECT-OFFLINE-ROUTING",
+      "spec": "D:\\project\\vabes.app\\plans\\architect-offline-routing-for-cursor.en.md",
+      "priority": 1
+    },
+    {
+      "id": "BOARD-INCIDENT-SLA",
+      "decisionId": "BOARD-INCIDENT-SLA-20261101",
+      "spec": "D:\\project\\vabes.app\\plans\\board-incident-sla-for-cursor.en.md",
+      "priority": 1,
+      "implementer": "K",
+      "reviewer": "C",
+      "state": "queued-after-current-claims",
+      "next": "K: slice SLA-1 only (pure incident ladder, ledger, plain-Russian text, K and C incident replays; injected clock; no wiring, no restart). Then SLA-2 wiring and SLA-3 restart gate. G10-RECOVERY and ARCHITECT-OFFLINE-ROUTING keep their own scope: do not duplicate."
+    },
+    {
+      "id": "W89",
+      "decisionId": "W89-LIVE-DRAWER-LATENCY",
+      "spec": "D:\\project\\vabes.app\\plans\\w89-live-drawer-latency-for-cursor.en.md",
+      "priority": 1
+    },
+    {
+      "id": "CHAT-MESSAGE-ACTIONS",
+      "decisionId": "CHAT-MESSAGE-ACTIONS",
+      "spec": "D:\\project\\vabes.app\\plans\\chat-message-actions-and-single-confirm-for-cursor.en.md",
+      "priority": 1
+    },
+    {
+      "id": "G10-RECOVERY",
+      "decisionId": "G10",
+      "spec": "D:\\project\\vabes.app\\plans\\g10-bounded-cycle-recovery-for-cursor.en.md",
+      "priority": 1,
+      "note": "Raised from 2 to 1 by the chief architect (2026-11-01, owner request: errors must not hang). Keeps crash and stuck recovery scope; BOARD-INCIDENT-SLA adds the SLA layer on top."
+    },
+    {
+      "id": "W103",
+      "decisionId": "W103-APP-UI-V2-MAP",
+      "spec": "D:\\project\\vabes.app\\plans\\design-unify-and-owl-professions-for-cursor.en.md",
+      "priority": 0,
+      "state": "app-screen-map-ready; profession-display-wing-rig-spec-and-owl-bible-outline-ready; Cursor one-theme implementation next",
+      "reviewCommit": null,
+      "next": "K: check exact active source claims, then implement wing-screen/wing-screen-content/accessory in one compatible existing theme with focused tests; leave W99/W102 storyboard triggers SOURCE-PENDING until canonical IDs are verified."
+    },
+    {
+      "id": "P0-LIMIT-SIGNAL",
+      "decisionId": "P0-LIMIT-SIGNAL-20261101",
+      "spec": "D:\\project\\vabes.app\\plans\\p0-limit-signal-for-cursor.en.md",
+      "priority": 2,
+      "state": "blocked-signal",
+      "next": "No implementation until a documented structured provider-quota refusal signal tied to the current invocation exists; K continues independent manifest work."
+    },
+    {
+      "id": "W113",
+      "decisionId": "W113",
+      "spec": "D:\\project\\vabes.app\\plans\\owl-characters-and-phrase-base-for-cursor.en.md",
+      "priority": 2,
+      "state": "text-data-ready; audio-and-runtime-not-integrated",
+      "artifacts": [
+        "D:\\project\\vabes.app\\docs\\characters\\BIBLE.md",
+        "D:\\project\\vabes.app\\docs\\characters\\REPORT.md",
+        "D:\\project\\vabes.app\\data\\voice\\lines.jsonl"
+      ],
+      "nextStep": "Review the lead text/casting brief, then integrate one bounded local-bank scene through existing Cursor K after its current claim; paid generation remains disabled."
+    }
+  ],
+  "reviewQueue": "D:\\project\\vabes.app\\.dispatch\\review-queue.json"
+}

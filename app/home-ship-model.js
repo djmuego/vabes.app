@@ -16,15 +16,25 @@ function occupants(fleet){return [...(fleet.mainSeats||[]).map((hero,slot)=>({he
 function findSeat(fleet,hero){return occupants(fleet).find(s=>s.hero===hero)||null;}
 function clearHero(fleet,hero){return {...fleet,mainSeats:(fleet.mainSeats||[]).map(h=>h===hero?null:h),extras:fleet.extras.map(c=>({...c,pilot:c.pilot===hero?null:c.pilot,seats:(c.seats||[]).map(h=>h===hero?null:h)}))};}
 function slots(variant,main=false){return [...(main?[]:[{value:'pilot',label:'Центральное место'}]),...config(variant).cells.map((p,i)=>({value:String(i),label:'Сота '+(i+1)+(i===6?' · спереди':i<Math.floor(config(variant).cells.length/2)?' · слева':' · справа')}))];}
+function mainBoarding(fleet){
+ if(config(fleet.main).cells.length>0)return {variant:fleet.main,seats:fleet.mainSeats||[]};
+ const variant='04-honeycomb';
+ return {variant,seats:Array.from({length:config(variant).cells.length},()=>null)};
+}
 function boardingSlots(fleet,craftId,hero){
  if(!heroes.some(id=>hero==='hero:'+id))return [];
- const main=craftId==='main',craft=main?{variant:fleet.main}:fleet.extras.find(c=>c.id===craftId);if(!craft)return [];
- return slots(craft.variant,main).filter(slot=>{const occupant=main?fleet.mainSeats?.[Number(slot.value)]:slot.value==='pilot'?craft.pilot:craft.seats?.[Number(slot.value)];return !occupant||occupant===hero;});
+ const main=craftId==='main',craft=main?mainBoarding(fleet):fleet.extras.find(c=>c.id===craftId);if(!craft)return [];
+ return slots(craft.variant,main).filter(slot=>{const occupant=main?craft.seats?.[Number(slot.value)]:slot.value==='pilot'?craft.pilot:craft.seats?.[Number(slot.value)];return !occupant||occupant===hero;});
 }
 function boardingSlot(fleet,craftId,hero,x=.5,y=.35){
- const craft=craftId==='main'?{variant:fleet.main}:fleet.extras.find(c=>c.id===craftId);if(!craft)return null;
+ const main=craftId==='main',craft=main?mainBoarding(fleet):fleet.extras.find(c=>c.id===craftId);if(!craft)return null;
  const cfg=config(craft.variant),available=boardingSlots(fleet,craftId,hero);let best=null,distance=Infinity;
  for(const slot of available){const point=slot.value==='pilot'?[.5,cfg.floor]:cfg.cells[Number(slot.value)].map((v,i)=>v/(i?1024:1536)),d=Math.hypot(x-point[0],y-point[1]);if(d<distance){distance=d;best=slot.value;}}
  return best;
 }
-globalThis.VabesShipModel=Object.freeze({boardingSlot,boardingSlots,configs,config,validate,occupants,findSeat,clearHero,slots});})();
+function upgradeMainForBoarding(fleet){
+ if(config(fleet.main).cells.length>0)return fleet;
+ const variant='04-honeycomb';
+ return {...fleet,main:variant,mainSeats:Array.from({length:config(variant).cells.length},()=>null)};
+}
+globalThis.VabesShipModel=Object.freeze({boardingSlot,boardingSlots,upgradeMainForBoarding,configs,config,validate,occupants,findSeat,clearHero,slots});})();

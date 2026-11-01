@@ -1,0 +1,66 @@
+{
+  "owner": "owl_storyboards",
+  "character": "Ori",
+  "selected_source_number": 8,
+  "status": "Experimental 2D modeling references; not actual 3D models or approved runtime assets",
+  "tool": "image_gen.imagegen (built-in)",
+  "artifacts": {
+    "master": {
+      "path": "D:\\project\\vabes.app\\brand\\agents\\chibi-team-v01\\04-ori\\master.png",
+      "source_image": "C:\\Users\\alex\\.codex\\generated_images\\01a193ea-29a4-7690-a49b-c3792c4a763c\\exec-a6d876e7-7971-445b-a849-e28f052bddf2.png",
+      "identity_reference": "C:/Users/alex/.codex/generated_images/01a19395-d518-7fa2-8125-1d05c80f431d/exec-ab8c42f0-33d3-405e-a58d-36bf0ec8459c.png",
+      "exact_prompt": "Use case: stylized-concept. Create a precise full-body FRONT NEUTRAL MASTER for Ori, an original premium chibi cyber-owl character, using ONLY character NUMBER 8 (row TWO, column THREE) from the supplied 5-column x3-row numbered selection board as the identity reference. Ignore the other14 characters. Ori is the long-eared owl with long upright feather ear tufts, cream/tan facial discs edged in dark brown, amber eyes, narrow elegant owl body and navy/cobalt/ivory armor. Preserve this distinctive long-eared owl identity. Make Ori tall and slender RELATIVE TO STOUT CHIBI OWLS but still unmistakably CHIBI: head with ear tufts about45% of total height, short owl torso and short legs, never tall human anatomy. Organized, kind, slightly earnest attentive expression, neutral head balanced. Simplify natural feather texture into a few readable soft clumps and armor into a few broad navy/cobalt and ivory plates, keeping premium dimensional 3D rendering. Short wing-like arms terminate in small THREE-FINGER robotic hands (three digits total including thumb), held a little away from torso in relaxed neutral A-pose so full hands and joints are visible. Taloned robotic owl feet, both complete and grounded. Large SINGLE capital letter O in cobalt blue centered on a solid contrasting chest plate; it must read as the letter O, not tiny logo text. No clipboard, tablet, gadget, held prop, weapon, cape, hovering HUD or scenery. Consistent clean medium-light GREY STUDIO BACKGROUND, even soft neutral lighting, no cast shadow obscuring feet. Orthographic-like direct front camera, entire head/tufts/body/hands/feet visible, centered with comfortable margins. Strong readable silhouette suitable for small desktop widget and future 3D modeling. This image contains exactly ONE owl only, no grid, no extra characters, no other text, no watermark.",
+      "sha256": "9094d12f3a515645b49db855382561c9b64437739d31907fb03cd1dee3e8bcad",
+      "dimensions": [
+        1145,
+        1374
+      ],
+      "mode": "RGB",
+      "original_preserved": true
+    },
+    "turnaround-draft": {
+      "path": "D:\\project\\vabes.app\\brand\\agents\\chibi-team-v01\\04-ori\\turnaround-draft.png",
+      "source_image": "C:\\Users\\alex\\.codex\\generated_images\\01a193ea-29a4-7690-a49b-c3792c4a763c\\exec-c7efefbb-dc20-4579-84e6-36964439ea26.png",
+      "identity_reference": "D:/project/vabes.app/brand/agents/chibi-team-v01/04-ori/master.png",
+      "exact_prompt": "Use case: stylized-concept / 2D modeling reference turnaround. Use the supplied Ori master image as the sole exact identity and anatomy reference. Create ONE WIDE LANDSCAPE TURNAROUND with exactly FOUR equal-width panels in a single row, ordered LEFT TO RIGHT: FRONT, TRUE SIDE PROFILE facing viewer-left, BACK, FRONT THREE-QUARTER. No view text is necessary. Keep SAME exact Ori owl in every panel: long upright dark-brown-and-tan feather ear tufts, cream/tan round facial discs, amber eyes, narrow long-eared owl silhouette, chibi head including tufts about45% of full height, navy/cobalt/ivory few broad armor plates, big single cobalt capital O on FRONT chest plate only, short feathered wing-like arms ending in small THREE-FINGER robot hands, short legs and taloned owl robot feet. Do not mirror/recolor/reinvent armor between views. Retain master proportions and all distinctive feather patterns, joints, armor segmentation and character identity; design coherent necessary back surfaces with matching simple navy/ivory armor and feathers, no new equipment. The back view must actually face fully away, exposing back of head, ears, body and arms; not a second front view. True side reveals body/head depth. All four are in matching neutral A-pose, arms slightly away, no held props. Orthographic-style cameras at same height, no perspective enlargement, same scale and common grounded baseline, full ear tips/hands/feet visible with comfortable margins and clear separation. Even soft diffuse neutral lighting on a uniform medium-light GREY STUDIO background, no cast shadows hiding geometry, no grid borders or scenery. Production-quality premium stylized3D reference illustration, simplified readable feather clumps rather than microscopic noisy detail. Not an actual 3D model. No additional characters, no tablet/clipboard/book/weapon/cape/HUD, no labels besides existing letter O on visible chest surfaces, no watermark.",
+      "sha256": "2bf9e2864ad1c703633de4e5abbb8fab086894e390b9549e9e25ca7837853f92",
+      "dimensions": [
+        1983,
+        793
+      ],
+      "mode": "RGB",
+      "view_order": [
+        "front",
+        "side profile",
+        "back",
+        "front three-quarter"
+      ],
+      "original_preserved": true,
+      "inspection": "All four required full-body views present, chest O front/three-quarter, true back/profile; generated modeling reference, not calibrated geometry.",
+      "status": "Superseded draft: fourth view insufficiently rotated"
+    },
+    "turnaround": {
+      "path": "D:\\project\\vabes.app\\brand\\agents\\chibi-team-v01\\04-ori\\turnaround.png",
+      "source_image": "C:\\Users\\alex\\.codex\\generated_images\\01a193ea-29a4-7690-a49b-c3792c4a763c\\exec-cfbc9040-dc17-40be-9d93-932174167da3.png",
+      "identity_references": [
+        "D:\\project\\vabes.app\\brand\\agents\\chibi-team-v01\\04-ori\\turnaround-draft.png",
+        "D:\\project\\vabes.app\\brand\\agents\\chibi-team-v01\\04-ori\\master.png"
+      ],
+      "exact_prompt": "Precise modeling-reference correction. Input image1 is Ori's four-panel turnaround, image2 is Ori's identity master. Preserve the same character, material, scale, grey studio background and all framing. Keep panels1,2,3 as the FRONT, true SIDE and BACK reference. CHANGE ONLY PANEL4, the RIGHTMOST owl: rotate BOTH THE WHOLE HEAD AND TORSO TO AN UNAMBIGUOUS45-DEGREE FRONT THREE-QUARTER YAW. Not a head tilt and not another almost-front view. Nose/beak is visibly off-center in silhouette, near eye visibly larger than foreshortened far eye, face far-side outline recedes, torso chest O foreshortened, clear visible side depth of body and shoulder; far hand and far foot partly occluded naturally. Head remains upright/level, ear tufts upright, do not cant the head. Same neutral A-pose. This fourth view is halfway between the0°front and90°side, showing roughly45°yaw, and must be clearly distinct from panel1. Ori remains long-eared cream/tan/brown owl with amber eyes, cobalt O, navy/cobalt/ivory armor, short three-finger robot hands and talon feet. No new props or anatomy. Keep exactly FOUR full-body owls in one horizontal row, common baseline, complete ears/hands/feet, no new text or labels. Preserve the input images; produce a corrected new sheet.",
+      "sha256": "17221ddc45f112bd5842d562a245655707b1cb5f38d95d62aae218f36c0977f2",
+      "dimensions": [
+        1983,
+        793
+      ],
+      "mode": "RGB",
+      "view_order": [
+        "front",
+        "side profile",
+        "back",
+        "front three-quarter"
+      ],
+      "original_preserved": true,
+      "inspection": "Corrected fourth view: clearly angled head and torso with chest foreshortening and visible side depth. Four full-body views; approximate generated geometry, not calibrated orthographic model."
+    }
+  }
+}

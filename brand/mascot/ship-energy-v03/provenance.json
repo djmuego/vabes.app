@@ -1,0 +1,329 @@
+{
+  "tool": "builtin image_gen",
+  "selected": null,
+  "integration": "none",
+  "context_preview": "context-illustrative.png; generated illustrative reassembly, not exact original layers",
+  "exact_separate_orb_raster": "not found in narrow asset search; existing sphere runtime is procedural",
+  "source_reference": "C:/Users/alex/AppData/Local/Temp/codex-clipboard-5c925014-75c4-42f9-a234-4347aabad541.png",
+  "original_generated_files": [
+    "C:/Users/alex/.codex/generated_images/01a19782-1118-7221-b5c7-912e6389f209/exec-8003f811-d49a-44ba-8585-c8a10c86a5dd.png",
+    "C:/Users/alex/.codex/generated_images/01a19782-1118-7221-b5c7-912e6389f209/exec-82ad9151-97bc-4afb-b98d-2a27526c1066.png",
+    "C:/Users/alex/.codex/generated_images/01a19782-1118-7221-b5c7-912e6389f209/exec-39f1cfdb-aafb-437c-a48d-645c5a1c02a7.png",
+    "C:/Users/alex/.codex/generated_images/01a19782-1118-7221-b5c7-912e6389f209/exec-57d0696d-b71e-4440-88bc-574b9ab88af4.png"
+  ],
+  "shared_anchor": {
+    "canvas": [
+      1536,
+      1024
+    ],
+    "floor": [
+      768,
+      350
+    ],
+    "orb_center": [
+      768,
+      768
+    ],
+    "orb_radius_range": [
+      300,
+      340
+    ],
+    "layer_order": [
+      "sphere",
+      "opaque floor underlay",
+      "ship PNG",
+      "owl"
+    ],
+    "geometry_precision": "Common canvas and intended anchors; generated hull/conduit geometry varies and requires visual fitting at integration."
+  },
+  "assets": [
+    {
+      "file": "01-classic.png",
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "sha256": "a5b23b3510b1628019d1948782fbd800d0625076dce1a3816645b6ba1f27bb94",
+      "alpha_range": [
+        0,
+        254
+      ],
+      "transparent_pixels": 787554,
+      "fully_opaque_pixels": 0,
+      "floor_samples": [
+        {
+          "xy": [
+            768,
+            270
+          ],
+          "rgba": [
+            77,
+            73,
+            70,
+            253
+          ],
+          "opaque_underlay_covers": true,
+          "assembled_alpha": 255,
+          "white_background_composite_rgb": [
+            78,
+            74,
+            71
+          ]
+        },
+        {
+          "xy": [
+            700,
+            320
+          ],
+          "rgba": [
+            68,
+            68,
+            67,
+            253
+          ],
+          "opaque_underlay_covers": true,
+          "assembled_alpha": 255,
+          "white_background_composite_rgb": [
+            69,
+            69,
+            68
+          ]
+        },
+        {
+          "xy": [
+            850,
+            350
+          ],
+          "rgba": [
+            67,
+            66,
+            68,
+            253
+          ],
+          "opaque_underlay_covers": true,
+          "assembled_alpha": 255,
+          "white_background_composite_rgb": [
+            68,
+            67,
+            69
+          ]
+        },
+        {
+          "xy": [
+            768,
+            400
+          ],
+          "rgba": [
+            83,
+            83,
+            82,
+            253
+          ],
+          "opaque_underlay_covers": true,
+          "assembled_alpha": 255,
+          "white_background_composite_rgb": [
+            84,
+            84,
+            83
+          ]
+        }
+      ],
+      "floor_status": "Continuous filled floor; PNG alpha 253 at samples, companion SVG underlay makes sampled floor composite alpha 255."
+    },
+    {
+      "file": "02-sealed.png",
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "sha256": "e4a9727544b586ae61960de43eedd6c5241a80487b74178875dce854c6cbc053",
+      "alpha_range": [
+        0,
+        254
+      ],
+      "transparent_pixels": 838056,
+      "fully_opaque_pixels": 0,
+      "floor_samples": [
+        {
+          "xy": [
+            768,
+            270
+          ],
+          "rgba": [
+            115,
+            116,
+            115,
+            253
+          ],
+          "opaque_underlay_covers": true,
+          "assembled_alpha": 255,
+          "white_background_composite_rgb": [
+            116,
+            117,
+            116
+          ]
+        },
+        {
+          "xy": [
+            700,
+            320
+          ],
+          "rgba": [
+            82,
+            86,
+            88,
+            253
+          ],
+          "opaque_underlay_covers": true,
+          "assembled_alpha": 255,
+          "white_background_composite_rgb": [
+            83,
+            87,
+            89
+          ]
+        },
+        {
+          "xy": [
+            850,
+            350
+          ],
+          "rgba": [
+            77,
+            79,
+            79,
+            253
+          ],
+          "opaque_underlay_covers": true,
+          "assembled_alpha": 255,
+          "white_background_composite_rgb": [
+            78,
+            80,
+            80
+          ]
+        },
+        {
+          "xy": [
+            768,
+            400
+          ],
+          "rgba": [
+            92,
+            94,
+            95,
+            253
+          ],
+          "opaque_underlay_covers": true,
+          "assembled_alpha": 255,
+          "white_background_composite_rgb": [
+            93,
+            95,
+            96
+          ]
+        }
+      ],
+      "floor_status": "Continuous filled floor; PNG alpha 253 at samples, companion SVG underlay makes sampled floor composite alpha 255."
+    },
+    {
+      "file": "03-compact.png",
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "sha256": "175e14c2acd915092c0364aabe414ed4fb7336804112761eb8aac6a2695bc834",
+      "alpha_range": [
+        0,
+        254
+      ],
+      "transparent_pixels": 867893,
+      "fully_opaque_pixels": 0,
+      "floor_samples": [
+        {
+          "xy": [
+            768,
+            270
+          ],
+          "rgba": [
+            60,
+            63,
+            65,
+            253
+          ],
+          "opaque_underlay_covers": true,
+          "assembled_alpha": 255,
+          "white_background_composite_rgb": [
+            62,
+            65,
+            66
+          ]
+        },
+        {
+          "xy": [
+            700,
+            320
+          ],
+          "rgba": [
+            65,
+            68,
+            72,
+            253
+          ],
+          "opaque_underlay_covers": true,
+          "assembled_alpha": 255,
+          "white_background_composite_rgb": [
+            66,
+            69,
+            73
+          ]
+        },
+        {
+          "xy": [
+            850,
+            350
+          ],
+          "rgba": [
+            65,
+            67,
+            71,
+            253
+          ],
+          "opaque_underlay_covers": true,
+          "assembled_alpha": 255,
+          "white_background_composite_rgb": [
+            66,
+            68,
+            72
+          ]
+        },
+        {
+          "xy": [
+            768,
+            400
+          ],
+          "rgba": [
+            74,
+            75,
+            78,
+            253
+          ],
+          "opaque_underlay_covers": true,
+          "assembled_alpha": 255,
+          "white_background_composite_rgb": [
+            75,
+            76,
+            79
+          ]
+        }
+      ],
+      "floor_status": "Continuous filled floor; PNG alpha 253 at samples, companion SVG underlay makes sampled floor composite alpha 255."
+    }
+  ],
+  "checks": {
+    "separate_png_generation_calls": 3,
+    "no_owl_or_orb_in_cutouts": "visually checked",
+    "background_alpha_zero": true,
+    "png_floor_alpha_255": false,
+    "companion_svg_floor_alpha_255_at_samples": true,
+    "browser_preview_verified": false,
+    "original_assets_modified": false
+  }
+}

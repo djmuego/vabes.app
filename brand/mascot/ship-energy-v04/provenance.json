@@ -1,0 +1,73 @@
+{
+  "tool": "builtin image_gen",
+  "source": "C:/Users/alex/.codex/generated_images/01a19782-1118-7221-b5c7-912e6389f209/exec-40f28aff-15af-4771-89a1-3bbd24b57d46.png",
+  "png_sha256": "181cd76ebad0f58e19158d9aae943dcaa7c64d1ff06940b1e88ba6577f6485f5",
+  "size": [
+    1536,
+    1024
+  ],
+  "alpha_range": [
+    0,
+    254
+  ],
+  "transparent_pixels": 940445,
+  "floor_samples": {
+    "(768, 410)": [
+      87,
+      86,
+      87,
+      253
+    ],
+    "(135, 235)": [
+      72,
+      72,
+      72,
+      253
+    ],
+    "(340, 235)": [
+      74,
+      74,
+      74,
+      253
+    ],
+    "(1196, 235)": [
+      69,
+      70,
+      70,
+      253
+    ],
+    "(1400, 235)": [
+      71,
+      71,
+      72,
+      253
+    ]
+  },
+  "canonical": "04-honeycomb-opaque.svg",
+  "floor": "Native fully opaque underlay inside visible floors, raw PNG retained",
+  "anchors": {
+    "central_floor": [
+      0.5,
+      0.385
+    ],
+    "cells": [
+      [
+        0.087890625,
+        0.2294921875
+      ],
+      [
+        0.22135416666666666,
+        0.2294921875
+      ],
+      [
+        0.7786458333333334,
+        0.2294921875
+      ],
+      [
+        0.9114583333333334,
+        0.2294921875
+      ]
+    ]
+  },
+  "selected": false
+}

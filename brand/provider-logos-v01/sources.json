@@ -1,0 +1,81 @@
+{
+  "version": 1,
+  "downloadedAt": "2026-11-01",
+  "assets": {
+    "claude": {
+      "url": "https://claude.com/icon.svg",
+      "discoveredAt": "https://claude.com/",
+      "resolvedUrl": "https://claude.com/icon.svg",
+      "file": "claude.svg",
+      "sha256": "b150888bc7257af83e3b85d3c2be4294f88986026f8168f6c12fc1fde6697350",
+      "bytes": 2558,
+      "format": "svg",
+      "mime": "image/svg+xml",
+      "httpContentType": "image/svg+xml",
+      "note": "Claude favicon; Claude brand mark",
+      "validation": "XML-parsed SVG with static tag allowlist; no events, entities, script, external refs or external paint URLs",
+      "modifications": "none",
+      "runtimePackaging": "base64 data URI in decorative img"
+    },
+    "cursor": {
+      "url": "https://cursor.com/marketing-static/favicon.svg",
+      "discoveredAt": "https://cursor.com/brand",
+      "resolvedUrl": "https://cursor.com/marketing-static/favicon.svg",
+      "file": "cursor.svg",
+      "sha256": "878309a7f82021e76cdf211188dd052fe6aaf2f435c24887a731d8a19582d260",
+      "bytes": 4373,
+      "format": "svg",
+      "mime": "image/svg+xml",
+      "httpContentType": "image/svg+xml",
+      "note": "Cursor favicon; official app icon",
+      "validation": "XML-parsed SVG with static tag allowlist; no events, entities, script, external refs or external paint URLs",
+      "modifications": "none",
+      "runtimePackaging": "base64 data URI in decorative img"
+    },
+    "codex": {
+      "url": "https://developers.openai.com/favicon.svg",
+      "discoveredAt": "https://developers.openai.com/codex/",
+      "resolvedUrl": "https://developers.openai.com/favicon.svg",
+      "file": "codex.svg",
+      "sha256": "8e1b976ba47e927ac2928303fd5362fcadfefd68743506510596f107df676e58",
+      "bytes": 2571,
+      "format": "svg",
+      "mime": "image/svg+xml",
+      "httpContentType": "image/svg+xml",
+      "note": "OpenAI developer-site favicon; provider mark, not a Codex-specific claim",
+      "validation": "XML-parsed SVG with static tag allowlist; no events, entities, script, external refs or external paint URLs",
+      "modifications": "none",
+      "runtimePackaging": "base64 data URI in decorative img"
+    },
+    "gemini": {
+      "url": "https://www.gstatic.com/lamda/images/gemini_sparkle_4g_512_lt_f94943af3be039176192d.png",
+      "discoveredAt": "https://gemini.google.com/",
+      "resolvedUrl": "https://www.gstatic.com/lamda/images/gemini_sparkle_4g_512_lt_f94943af3be039176192d.png",
+      "file": "gemini.png",
+      "sha256": "5e7cfecaa53f4f65a313fe89b0f389548126544a78fad8489510c70ae641a4a1",
+      "bytes": 61823,
+      "format": "png",
+      "mime": "image/png",
+      "httpContentType": "image/png",
+      "note": "Gemini sparkle used by the official Gemini web application",
+      "validation": "PNG signature",
+      "modifications": "none",
+      "runtimePackaging": "base64 data URI in decorative img"
+    },
+    "opencode": {
+      "url": "https://opencode.ai/favicon-96x96-v3.png",
+      "discoveredAt": "https://opencode.ai/brand",
+      "resolvedUrl": "https://opencode.ai/favicon-96x96-v3.png",
+      "file": "opencode.png",
+      "sha256": "aa34092540de60c889610edfa3c25316e215f12d88af29cfba530d09aee7265c",
+      "bytes": 536,
+      "format": "png",
+      "mime": "image/png",
+      "httpContentType": "image/png",
+      "note": "OpenCode favicon; official app icon",
+      "validation": "PNG signature",
+      "modifications": "none",
+      "runtimePackaging": "base64 data URI in decorative img"
+    }
+  }
+}

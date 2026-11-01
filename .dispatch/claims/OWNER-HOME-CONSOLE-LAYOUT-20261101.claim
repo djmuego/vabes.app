@@ -1,0 +1,16 @@
+{
+  "task": "OWNER-HOME-CONSOLE-LAYOUT-20261101",
+  "owner": "Codex desktop owner request",
+  "status": "RELEASED",
+  "at": "2026-11-01T12:29:51.657028+00:00",
+  "files": [
+    "app/index.html",
+    "app/flow-home.js",
+    "app/home-layout.js",
+    "app/home-console.js",
+    "app/home-assistants.js",
+    "tools/embed-home-console.mjs"
+  ],
+  "scope": "Direct owner hotfix: pinned console; persisted drag/resize/connect editor; agent wizard; lower hero label; .app wordmark. Other writers must preserve these files until release. No STOP/HOLD/quota changes.",
+  "result": "7090 hot HTML applied; 22/22 targeted tests and browser drag/resize/connect/persistence pass. Sphere appearance deferred until the owner reference arrives."
+}

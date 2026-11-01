@@ -2418,18 +2418,28 @@ function occupants(fleet){return [...(fleet.mainSeats||[]).map((hero,slot)=>({he
 function findSeat(fleet,hero){return occupants(fleet).find(s=>s.hero===hero)||null;}
 function clearHero(fleet,hero){return {...fleet,mainSeats:(fleet.mainSeats||[]).map(h=>h===hero?null:h),extras:fleet.extras.map(c=>({...c,pilot:c.pilot===hero?null:c.pilot,seats:(c.seats||[]).map(h=>h===hero?null:h)}))};}
 function slots(variant,main=false){return [...(main?[]:[{value:'pilot',label:'Центральное место'}]),...config(variant).cells.map((p,i)=>({value:String(i),label:'Сота '+(i+1)+(i===6?' · спереди':i<Math.floor(config(variant).cells.length/2)?' · слева':' · справа')}))];}
+function mainBoarding(fleet){
+ if(config(fleet.main).cells.length>0)return {variant:fleet.main,seats:fleet.mainSeats||[]};
+ const variant='04-honeycomb';
+ return {variant,seats:Array.from({length:config(variant).cells.length},()=>null)};
+}
 function boardingSlots(fleet,craftId,hero){
  if(!heroes.some(id=>hero==='hero:'+id))return [];
- const main=craftId==='main',craft=main?{variant:fleet.main}:fleet.extras.find(c=>c.id===craftId);if(!craft)return [];
- return slots(craft.variant,main).filter(slot=>{const occupant=main?fleet.mainSeats?.[Number(slot.value)]:slot.value==='pilot'?craft.pilot:craft.seats?.[Number(slot.value)];return !occupant||occupant===hero;});
+ const main=craftId==='main',craft=main?mainBoarding(fleet):fleet.extras.find(c=>c.id===craftId);if(!craft)return [];
+ return slots(craft.variant,main).filter(slot=>{const occupant=main?craft.seats?.[Number(slot.value)]:slot.value==='pilot'?craft.pilot:craft.seats?.[Number(slot.value)];return !occupant||occupant===hero;});
 }
 function boardingSlot(fleet,craftId,hero,x=.5,y=.35){
- const craft=craftId==='main'?{variant:fleet.main}:fleet.extras.find(c=>c.id===craftId);if(!craft)return null;
+ const main=craftId==='main',craft=main?mainBoarding(fleet):fleet.extras.find(c=>c.id===craftId);if(!craft)return null;
  const cfg=config(craft.variant),available=boardingSlots(fleet,craftId,hero);let best=null,distance=Infinity;
  for(const slot of available){const point=slot.value==='pilot'?[.5,cfg.floor]:cfg.cells[Number(slot.value)].map((v,i)=>v/(i?1024:1536)),d=Math.hypot(x-point[0],y-point[1]);if(d<distance){distance=d;best=slot.value;}}
  return best;
 }
-globalThis.VabesShipModel=Object.freeze({boardingSlot,boardingSlots,configs,config,validate,occupants,findSeat,clearHero,slots});})();
+function upgradeMainForBoarding(fleet){
+ if(config(fleet.main).cells.length>0)return fleet;
+ const variant='04-honeycomb';
+ return {...fleet,main:variant,mainSeats:Array.from({length:config(variant).cells.length},()=>null)};
+}
+globalThis.VabesShipModel=Object.freeze({boardingSlot,boardingSlots,upgradeMainForBoarding,configs,config,validate,occupants,findSeat,clearHero,slots});})();
 /* Persisted workspace geometry. Connections affect the diagram, never process authority. */
 (()=>{'use strict';if(globalThis.VabesHomeLayout)return;
 const KEY='vabes.home.layout.v1',HISTORY_KEY='vabes.home.history.v1',HISTORY_LIMIT=20,clamp=(v,a,b)=>Math.max(a,Math.min(b,Number(v)||0));const variants=['01-classic','02-sealed','03-compact'];let state={nodes:{},lanes:[],groups:[],ships:{main:'original',extras:[]}};try{const raw=JSON.parse(localStorage.getItem(KEY)||'{}');if(raw&&typeof raw.nodes==='object'&&!Array.isArray(raw.nodes))for(const [id,p]of Object.entries(raw.nodes).slice(0,128))if(id!=='__proto__'&&p&&typeof p==='object')state.nodes[id]={x:Number.isFinite(p.x)?clamp(p.x,0,1):undefined,y:Number.isFinite(p.y)?clamp(p.y,0,1):undefined,scale:clamp(p.scale||1,.5,1.6),connected:p.connected!==false,inSphere:p.inSphere===true,hidden:p.hidden===true};state.ships=validateFleet(raw.ships);state.groups=Array.isArray(raw.groups)?raw.groups.filter(g=>g&&typeof g.id==='string'&&Array.isArray(g.members)).slice(0,32).map(g=>({id:g.id,title:String(g.title||'Группа').slice(0,80),members:g.members.filter(id=>typeof id==='string'&&/^(project:|provider:|lane:)/.test(id)),collapsed:g.collapsed===true})):[];state.lanes=Array.isArray(raw.lanes)?raw.lanes.filter(Number.isInteger).slice(0,64):[];if(raw.connections&&typeof raw.connections==='object'&&!Array.isArray(raw.connections))state.connections=JSON.parse(JSON.stringify(raw.connections));}catch{}
@@ -2487,10 +2497,10 @@ function mount(stage,{actions,onChange=()=>{},getData=()=>null,onNavigate=()=>{}
  function startMarquee(e){if(e.pointerType==='touch'||e.target.closest('button,a,input,select,summary,dialog,.vfh-port,.vfh-route-handle,.vfh-waypoint-handle,.vfh-console,[data-owl-sphere],.vfh-center'))return;const a=stage.getBoundingClientRect();marquee={pointer:e.pointerId,x:e.clientX,y:e.clientY,prior:new Set(selectedIds),add:e.shiftKey,area:a};stage.setPointerCapture?.(e.pointerId);e.preventDefault();e.stopPropagation();}
  function moveMarquee(e){if(!marquee||marquee.pointer!==e.pointerId)return false;const m=marquee,left=Math.min(m.x,e.clientX),top=Math.min(m.y,e.clientY),right=Math.max(m.x,e.clientX),bottom=Math.max(m.y,e.clientY);if(right-left+bottom-top<5)return true;m.moved=true;stage.dataset.mapGesture='drag';selectionBox.hidden=false;Object.assign(selectionBox.style,{left:left-m.area.left+'px',top:top-m.area.top+'px',width:right-left+'px',height:bottom-top+'px'});const ids=new Set(m.add?m.prior:[]);for(const node of stage.querySelectorAll('.vfh-node[data-flow-node],.vfh-map-group')){const r=node.getBoundingClientRect();if(r.width&&r.height&&r.left>=left&&r.right<=right&&r.top>=top&&r.bottom<=bottom)ids.add(identify(node));}selectMany(ids);e.preventDefault();e.stopPropagation();return true;}
  function finishMarquee(e){if(!marquee||marquee.pointer!==e.pointerId)return false;const m=marquee;marquee=null;selectionBox.hidden=true;if(e.type==='pointercancel')selectMany(m.prior);else if(!m.moved&&!m.add)selectMany([]);suppressClick=!!m.moved;if(stage.hasPointerCapture?.(e.pointerId))stage.releasePointerCapture(e.pointerId);e.preventDefault();e.stopPropagation();return true;}
- function down(e){suppressClick=false;if(!editing||e.button!==0||e.target.closest('[data-group-fold]')||e.ctrlKey||e.metaKey)return;let node=targetOf(e);if(!node){startMarquee(e);return;}let id=identify(node);if(id?.startsWith('hero:')&&seat(id)){if(e.target.closest('.vfh-layout-size'))return;const craft=seat(id),shipNode=craft&&craft!=='main'?stage.querySelector('.vfh-map-ship[data-ship-id="'+craft+'"]'):null;if(!shipNode)return;node=shipNode;id=craft;}delete stage.dataset.mapGesture;beginHistoryBatch();e.preventDefault();e.stopPropagation();if(!selectedIds.has(id))select(node);const r=node.getBoundingClientRect(),a=stage.getBoundingClientRect();drag={node,id,pointer:e.pointerId,heading:!!e.target.closest('.vfh-group-heading')&&!e.target.closest('button'),resize:!!e.target.closest('.vfh-layout-size'),x:e.clientX,y:e.clientY,cx:(r.left+r.width/2-a.left)/a.width,cy:(r.top+r.height/2-a.top)/a.height,scale:get(id).scale||1,width:r.width};const group=state.groups.find(g=>g.id===drag.id);if(group)drag.members=group.members.map(id=>{const n=[...stage.querySelectorAll('[data-flow-node]')].find(n=>n.dataset.flowNode===id),r=n?.getBoundingClientRect();return {id,x:get(id).x??(r?(r.left+r.width/2-a.left)/a.width:.2),y:get(id).y??(r?(r.top+r.height/2-a.top)/a.height:.5)};});else if(selectedIds.size>1&&!drag.resize)drag.members=[...dragSelectionIds()].filter(id=>id!==drag.id).map(id=>{const n=[...stage.querySelectorAll('[data-flow-node]')].find(n=>n.dataset.flowNode===id),r=n?.getBoundingClientRect();return {id,x:get(id).x??(r?(r.left+r.width/2-a.left)/a.width:.2),y:get(id).y??(r?(r.top+r.height/2-a.top)/a.height:.5)};});node.setPointerCapture?.(e.pointerId);}
- function move(e){if(moveMarquee(e))return;if(!drag||e.pointerId!==drag.pointer)return;drag.moved=true;stage.dataset.mapGesture="drag";e.preventDefault();const a=stage.getBoundingClientRect(),p={...get(drag.id)};if(drag.resize)p.scale=clamp(drag.scale*(1+(e.clientX-drag.x)/Math.max(60,drag.width)),.5,1.6);else{const members=[{x:drag.cx,y:drag.cy},...(drag.members||[])],dx=clamp((e.clientX-drag.x)/a.width,.04-Math.min(...members.map(m=>m.x)),.96-Math.max(...members.map(m=>m.x))),dy=clamp((e.clientY-drag.y)/a.height,.04-Math.min(...members.map(m=>m.y)),.96-Math.max(...members.map(m=>m.y)));drag.dx=dx;drag.dy=dy;p.x=drag.cx+dx;p.y=drag.cy+dy;}state.nodes[drag.id]=p;if(drag.members&&!drag.resize)for(const m of drag.members)state.nodes[m.id]={...get(m.id),x:m.x+drag.dx,y:m.y+drag.dy};refresh();onChange();doc.dispatchEvent(new CustomEvent('vabes-home-layout'));if(drag.id?.startsWith('hero:')&&!drag.resize)ships?.previewBoarding?.(drag.id,e.clientX,e.clientY);}
- function up(e){if(finishMarquee(e))return;if(!drag)return;const ship=figure?.getBoundingClientRect(),p=get(drag.id);ships?.clearBoarding?.();if(e.type!=='pointercancel'&&drag.id?.startsWith('hero:')&&!drag.resize){const boarding=ships?.boardingTarget?.(drag.id,e.clientX,e.clientY);if(boarding){if(boarding.slot!==null)ships.dropPilot(drag.id,e.clientX,e.clientY);}else if(ship&&e.clientX>=ship.left-30&&e.clientX<=ship.right+30&&e.clientY>=ship.top&&e.clientY<=ship.bottom)state.nodes[drag.id]={...p,inSphere:false,connected:true};else if(!boarding)state.nodes[drag.id]={...p,inSphere:false,connected:get(drag.id).connected!==false};}if(drag.node.hasPointerCapture?.(drag.pointer))drag.node.releasePointerCapture(drag.pointer);if(drag.heading&&!drag.moved){const group=state.groups.find(g=>g.id===drag.id);if(group)group.collapsed=!group.collapsed;}suppressClick=!!drag.moved||drag.heading;drag=null;try{save();}finally{endHistoryBatch();}e.preventDefault();}
- function click(e){if(suppressClick){suppressClick=false;e.preventDefault();e.stopImmediatePropagation();return;}if(e.target.closest('[data-group-fold]'))return;const node=targetOf(e);if(!node)return;if(e.target.closest('.vfh-group-heading')&&!e.target.closest('button')&&!e.ctrlKey&&!e.metaKey){node.querySelector('[data-group-fold]')?.click();return;}if(e.ctrlKey||e.metaKey){e.preventDefault();e.stopImmediatePropagation();select(node,{toggleSelection:true});refresh();return;}if(editing){e.preventDefault();e.stopImmediatePropagation();}select(node);refresh();}
+ function down(e){suppressClick=false;if(!editing||e.button!==0||e.target.closest('[data-group-fold],[data-helper-eject],.vfh-helper-eject')||e.ctrlKey||e.metaKey)return;let node=targetOf(e);if(!node){startMarquee(e);return;}let id=identify(node);if(id?.startsWith('hero:')&&seat(id)){if(e.target.closest('.vfh-layout-size'))return;const craft=seat(id);if(craft&&craft!=='main'){const shipNode=stage.querySelector('.vfh-map-ship[data-ship-id="'+craft+'"]');if(!shipNode)return;node=shipNode;id=craft;}}delete stage.dataset.mapGesture;const r=node.getBoundingClientRect(),a=stage.getBoundingClientRect(),cardDrag=node.classList.contains('vfh-node')&&!e.target.closest('.vfh-layout-size');if(cardDrag){drag={node,id,pointer:e.pointerId,passiveCard:true,heading:false,resize:false,x:e.clientX,y:e.clientY,cx:(r.left+r.width/2-a.left)/a.width,cy:(r.top+r.height/2-a.top)/a.height,scale:get(id).scale||1,width:r.width};return;}beginHistoryBatch();e.preventDefault();e.stopPropagation();if(!selectedIds.has(id))select(node);drag={node,id,pointer:e.pointerId,heading:!!e.target.closest('.vfh-group-heading')&&!e.target.closest('button'),resize:!!e.target.closest('.vfh-layout-size'),x:e.clientX,y:e.clientY,cx:(r.left+r.width/2-a.left)/a.width,cy:(r.top+r.height/2-a.top)/a.height,scale:get(id).scale||1,width:r.width};const group=state.groups.find(g=>g.id===drag.id);if(group)drag.members=group.members.map(id=>{const n=[...stage.querySelectorAll('[data-flow-node]')].find(n=>n.dataset.flowNode===id),r=n?.getBoundingClientRect();return {id,x:get(id).x??(r?(r.left+r.width/2-a.left)/a.width:.2),y:get(id).y??(r?(r.top+r.height/2-a.top)/a.height:.5)};});else if(selectedIds.size>1&&!drag.resize)drag.members=[...dragSelectionIds()].filter(id=>id!==drag.id).map(id=>{const n=[...stage.querySelectorAll('[data-flow-node]')].find(n=>n.dataset.flowNode===id),r=n?.getBoundingClientRect();return {id,x:get(id).x??(r?(r.left+r.width/2-a.left)/a.width:.2),y:get(id).y??(r?(r.top+r.height/2-a.top)/a.height:.5)};});node.setPointerCapture?.(e.pointerId);}
+ function move(e){if(moveMarquee(e))return;if(!drag||e.pointerId!==drag.pointer)return;if(drag.passiveCard){if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<6)return;beginHistoryBatch();drag.passiveCard=false;if(!selectedIds.has(drag.id))select(drag.node);drag.node.setPointerCapture?.(e.pointerId);}drag.moved=true;stage.dataset.mapGesture="drag";e.preventDefault();const a=stage.getBoundingClientRect(),p={...get(drag.id)};if(drag.resize)p.scale=clamp(drag.scale*(1+(e.clientX-drag.x)/Math.max(60,drag.width)),.5,1.6);else{const members=[{x:drag.cx,y:drag.cy},...(drag.members||[])],dx=clamp((e.clientX-drag.x)/a.width,.04-Math.min(...members.map(m=>m.x)),.96-Math.max(...members.map(m=>m.x))),dy=clamp((e.clientY-drag.y)/a.height,.04-Math.min(...members.map(m=>m.y)),.96-Math.max(...members.map(m=>m.y)));drag.dx=dx;drag.dy=dy;p.x=drag.cx+dx;p.y=drag.cy+dy;}state.nodes[drag.id]=p;if(drag.members&&!drag.resize)for(const m of drag.members)state.nodes[m.id]={...get(m.id),x:m.x+drag.dx,y:m.y+drag.dy};refresh();onChange();doc.dispatchEvent(new CustomEvent('vabes-home-layout'));if(drag.id?.startsWith('hero:')&&!drag.resize)ships?.previewBoarding?.(drag.id,e.clientX,e.clientY);}
+ function up(e){if(finishMarquee(e))return;if(!drag)return;if(drag.passiveCard&&!drag.moved){drag=null;return;}const ship=figure?.getBoundingClientRect(),p=get(drag.id);ships?.clearBoarding?.();if(e.type!=='pointercancel'&&drag.id?.startsWith('hero:')&&!drag.resize){const boarding=ships?.boardingTarget?.(drag.id,e.clientX,e.clientY);if(boarding){if(boarding.slot!==null)ships.dropPilot(drag.id,e.clientX,e.clientY);}else if(ship&&e.clientX>=ship.left-30&&e.clientX<=ship.right+30&&e.clientY>=ship.top&&e.clientY<=ship.bottom)state.nodes[drag.id]={...p,inSphere:false,connected:true};else if(!boarding)state.nodes[drag.id]={...p,inSphere:false,connected:get(drag.id).connected!==false};}if(drag.node.hasPointerCapture?.(drag.pointer))drag.node.releasePointerCapture(drag.pointer);if(drag.heading&&!drag.moved){const group=state.groups.find(g=>g.id===drag.id);if(group)group.collapsed=!group.collapsed;}suppressClick=!!drag.moved||drag.heading;const batch=!drag.passiveCard;drag=null;if(batch){try{save();}finally{endHistoryBatch();}}else save();e.preventDefault();}
+ function click(e){if(suppressClick){suppressClick=false;e.preventDefault();e.stopImmediatePropagation();return;}if(e.target.closest('[data-group-fold]'))return;const node=targetOf(e);if(!node)return;if(e.target.closest('.vfh-group-heading')&&!e.target.closest('button')&&!e.ctrlKey&&!e.metaKey){node.querySelector('[data-group-fold]')?.click();return;}if(e.ctrlKey||e.metaKey){e.preventDefault();e.stopImmediatePropagation();select(node,{toggleSelection:true});refresh();return;}if(editing&&node.classList.contains('vfh-node')){select(node);refresh();return;}if(editing){e.preventDefault();e.stopImmediatePropagation();}select(node);refresh();}
  function key(e){if((e.key==='Delete'||e.key==='Backspace')&&!e.defaultPrevented&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&selectedIds.size&&stage.isConnected&&!root.hidden&&root.getAttribute('aria-hidden')!=='true'&&!e.target?.isContentEditable&&!e.target?.closest?.('input,textarea,select,dialog,[contenteditable="true"],[role="textbox"]')){if(removeSelection()){e.preventDefault();e.stopImmediatePropagation();}return;}if(e.key==='Escape'&&selectedIds.size&&!e.target.closest?.('dialog')){selectedIds.clear();selected=null;ships?.select(null);refresh();e.preventDefault();return;}if(!editing||!targetOf(e))return;select(targetOf(e));if(e.key==='+'||e.key==='='){e.preventDefault();return changeScale(.1);}if(e.key==='-'){e.preventDefault();return changeScale(-.1);}const vectors={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]},d=vectors[e.key];if(!d)return;if(seat(selected)){const craft=seat(selected);if(!craft||craft==='main'){e.preventDefault();return;}selected=craft;selectedIds=new Set([craft]);}e.preventDefault();const r=targetOf(e).getBoundingClientRect(),a=stage.getBoundingClientRect(),p=get(selected),step=e.shiftKey?20:5;state.nodes[selected]={...p,x:clamp((p.x??(r.left+r.width/2-a.left)/a.width)+d[0]*step/a.width,.04,.96),y:clamp((p.y??(r.top+r.height/2-a.top)/a.height)+d[1]*step/a.height,.04,.96)};save();}
  function historyKey(e){if(e.defaultPrevented||!(e.ctrlKey||e.metaKey))return;const target=e.target;if(target?.isContentEditable||target?.closest?.('input,textarea,select,[contenteditable="true"],[role="textbox"]'))return;if(!root||!stage.isConnected||root.hidden||root.getAttribute('aria-hidden')==='true')return;const key=String(e.key||'').toLowerCase(),redoAction=(key==='z'&&e.shiftKey)||key==='y';if(key!=='z'&&key!=='y')return;if((redoAction?redo():undo())){e.preventDefault();e.stopPropagation();}} const extras=new Map(),wires=doc.createElementNS('http://www.w3.org/2000/svg','svg');wires.classList.add('vfh-layout-wires');wires.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2';stage.append(wires);
  function layoutExtras(){updateGroups();const data=getData(),lanes=data?.lanes||[],area=stage.getBoundingClientRect(),nodes=stage.querySelector('.vfh-nodes');if(!nodes)return;for(const [n,item]of extras)if(!state.lanes.includes(n)){item.node.remove();item.path.remove();item.hit?.remove();extras.delete(n);}for(const n of state.lanes){const lane=lanes.find(l=>l.n===n);if(!lane){const stale=extras.get(n);if(stale){stale.node.remove();stale.path.remove();stale.hit?.remove();extras.delete(n);}continue;}let item=extras.get(n);if(!item){const node=make('button','',nodes);node.type='button';node.className='vfh-node';node.dataset.flowNode='lane:'+n;node.style.left='80%';node.style.top=(20+extras.size*12)+'%';make('span',lane.lane||lane.project||'Исполнитель '+n,node).className='vfh-node-name';make('span',[lane.vendor,lane.model].filter(Boolean).join(' · '),node).className='vfh-node-model';node.onclick=()=>{if(!editing)onNavigate('lanes',{project:lane.key,laneNumbers:[n]});};const path=doc.createElementNS('http://www.w3.org/2000/svg','path');path.setAttribute('class','vfh-extra-wire');path.setAttribute('fill','none');wires.append(path);const hit=doc.createElementNS('http://www.w3.org/2000/svg','path');hit.setAttribute('class','vfh-route-handle');hit.dataset.routeSource='lane:'+n;hit.setAttribute('fill','none');wires.append(hit);item={node,path,hit};extras.set(n,item);}if(!item.node.isConnected)nodes.append(item.node);applyCard(item.node);const r=item.node.getBoundingClientRect(),f=figure?.getBoundingClientRect();if(f&&area.width){const sx=f.left+f.width/2-area.left,sy=f.top+f.height*.7-area.top,ex=r.left-area.left,ey=r.top+r.height/2-area.top,pts=[{x:sx,y:sy},...(globalThis.VabesHomeConnections?.waypoints?.('lane:'+n)||[]).map(p=>({x:p.x*area.width,y:p.y*area.height})),{x:ex,y:ey}];let d=`M ${pts[0].x} ${pts[0].y}`;for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i],dx=b.x-a.x;d+=` C ${a.x+dx*.38} ${a.y}, ${b.x-dx*.38} ${b.y}, ${b.x} ${b.y}`;}item.path.setAttribute('d',d);item.hit?.setAttribute('d',d);const shown=connected('lane:'+n)&&r.width>0&&r.height>0&&!globalThis.VabesHomeConnections?.isDisconnected?.('lane:'+n)?'':'none';item.path.style.display=shown;if(item.hit)item.hit.style.display=shown;}}}
@@ -2502,7 +2512,7 @@ function mount(stage,{actions,onChange=()=>{},getData=()=>null,onNavigate=()=>{}
  if(presetMenu?.teamSelector&&presetMenu?.button)tools.insertBefore(presetMenu.teamSelector,presetMenu.button);
  const groupKinds=make('button','Проекты и исполнители: две группы',tools);groupKinds.type='button';groupKinds.onclick=()=>{beginHistoryBatch();try{for(const [kind,title,pattern]of [['projects','Проекты',/^project:/],['executors','Исполнители',/^(provider|lane):/]]){const members=[...stage.querySelectorAll('.vfh-node[data-flow-node]')].map(n=>n.dataset.flowNode).filter(id=>pattern.test(id)&&get(id).hidden!==true);if(!members.length)continue;const existing=state.groups.find(g=>g.id==='group:'+kind),memberSet=new Set(members);state.groups=state.groups.map(g=>({...g,members:g.members.filter(id=>!memberSet.has(id))})).filter(g=>g.members.length&&g.id!=='group:'+kind);state.groups.push({id:'group:'+kind,title,members,collapsed:existing?.collapsed||false});}save();layoutExtras();}finally{endHistoryBatch();}};
  const more=make('details','',tools);more.className='vfh-map-more';const moreSummary=make('summary','Ещё',more);moreSummary.setAttribute('aria-label','Дополнительные действия с картой');const moreBody=make('div','',more);moreBody.dataset.mapSecondary='';moreBody.className='vfh-map-more-body';
- for(const item of [add,toggle,minus,plus,groupButton,groupKinds,reset,tools.querySelector('[data-ships-palette]'),actions.querySelector('[data-lines-toggle]'),actions.querySelector('[data-console-toggle]')])if(item)moreBody.append(item);
+ for(const item of [add,toggle,minus,plus,groupButton,groupKinds,reset,tools.querySelector('[data-ships-palette]')])if(item)moreBody.append(item);
  const crewTemplate=make('button','8 на борту · 3 + 3 + 2',moreBody);crewTemplate.type='button';crewTemplate.title='Готовая рассадка восьми героев. Применяется только по нажатию; можно отменить ↶. Связи сохраняются.';
  crewTemplate.onclick=()=>{const model=globalThis.VabesShipModel,characters=globalThis.VabesTeamArt?.characters||[],lead=globalThis.VabesMascotPreferences?.read?.().profile?.heroId||stage.querySelector('.vfh-assistants')?.dataset.mainCharacter||'01-vabes',others=characters.filter(h=>h.id!==lead).sort((a,b)=>(a.rank||99)-(b.rank||99)).map(h=>'hero:'+h.id);if(others.length!==7)return;beginHistoryBatch();try{let fleet=state.ships;for(const hero of ['hero:'+lead,...others])fleet=model.clearHero(fleet,hero);const chosen=fleet.extras.filter(c=>!c.id.startsWith('ship:reserve-')).slice(0,2),one=chosen[0]||{id:'ship:crew-three'},two=chosen[1]||{id:'ship:crew-two'},main=model.config(fleet.main).cells.length>=2?fleet.main:'04-honeycomb',first={...one,variant:model.config(one.variant).cells.length>=2?one.variant:'04-honeycomb',pilot:others[2],seats:[others[3],others[4]]},second={...two,variant:model.config(two.variant).cells.length>=1?two.variant:'04-honeycomb',pilot:others[5],seats:[others[6]]};changeFleet({...fleet,main,mainSeats:[others[0],others[1]],extras:fleet.extras.filter(c=>c.id!==first.id&&c.id!==second.id).concat(first,second)},{[first.id]:{...get(first.id),x:.25,y:.68,scale:1},[second.id]:{...get(second.id),x:.75,y:.68,scale:1}});save();}finally{endHistoryBatch();}};
  const simpleLinks=make('button','Простые связи',moreBody);simpleLinks.type='button';simpleLinks.title='Исполнители → свой проект → главный корабль → аура. Связи между совами и кораблями отключаются. Позиции сохраняются; можно отменить ↶.';simpleLinks.onclick=()=>{beginHistoryBatch();try{globalThis.VabesHomeDefaultMesh?.applySimple?.(stage,getData()||{});save();}finally{endHistoryBatch();}};
@@ -2534,7 +2544,7 @@ function mount(stage,options={}){
  const seatSelect=make('select','',inspector);seatSelect.setAttribute('aria-label','Место на корабле');seatSelect.dataset.shipSlot='';seatSelect.onchange=()=>render();
  const pilots=make('select','',inspector);pilots.setAttribute('aria-label','Агент для посадки');pilots.dataset.shipPilot='';
  const seatButton=make('button','Посадить агента',inspector);seatButton.type='button';seatButton.dataset.shipSeat='';
- function assign(id,pilot,slot=seatSelect.value){const fleet=api.fleet,craft=id==='main'?{variant:fleet.main}:fleet.extras.find(c=>c.id===id);if(!craft||!model.slots(craft.variant,id==='main').some(s=>s.value===String(slot)))return;if(pilot&&!stage.querySelector('.vfh-helper[data-helper-id="'+pilot.slice(5)+'"]'))return;let next=pilot?model.clearHero(fleet,pilot):{...fleet,mainSeats:[...(fleet.mainSeats||[])],extras:fleet.extras.map(c=>({...c,seats:[...(c.seats||[])]}))};if(id==='main')next.mainSeats[Number(slot)]=pilot;else next.extras=next.extras.map(c=>{if(c.id!==id)return c;if(slot==='pilot')return {...c,pilot};const seats=[...(c.seats||[])];seats[Number(slot)]=pilot;return {...c,seats};});commit(next);}
+ function assign(id,pilot,slot=seatSelect.value){let fleet=id==='main'?model.upgradeMainForBoarding(api.fleet):api.fleet;const craft=id==='main'?{variant:fleet.main}:fleet.extras.find(c=>c.id===id);if(!craft||!model.slots(craft.variant,id==='main').some(s=>s.value===String(slot)))return;if(pilot&&!stage.querySelector('.vfh-helper[data-helper-id="'+pilot.slice(5)+'"]'))return;let next=pilot?model.clearHero(fleet,pilot):{...fleet,mainSeats:[...(fleet.mainSeats||[])],extras:fleet.extras.map(c=>({...c,seats:[...(c.seats||[])]}))};if(id==='main')next.mainSeats[Number(slot)]=pilot;else next.extras=next.extras.map(c=>{if(c.id!==id)return c;if(slot==='pilot')return {...c,pilot};const seats=[...(c.seats||[])];seats[Number(slot)]=pilot;return {...c,seats};});commit(next);}
  seatButton.onclick=()=>assign(selected,pilots.value||null);
  const leave=make('button','Высадить агента',inspector);leave.type='button';leave.dataset.shipUnseat='';leave.onclick=()=>assign(selected,null);
  const remove=make('button','Убрать корабль',inspector);remove.type='button';remove.dataset.shipRemove='';remove.onclick=()=>{if(selected==='main')return;commit({...api.fleet,extras:api.fleet.extras.filter(c=>c.id!==selected)});selected=api.fleet.extras[0]?.id||null;render();};
@@ -2554,7 +2564,7 @@ function mount(stage,options={}){
   return {id,node,slot,free};
  }
  function previewBoarding(pilot,x,y){const target=boardingTarget(pilot,x,y),key=target?target.id+':'+target.free:'';if(key===boardingKey)return target;clearBoarding();if(target){boardingNode=target.node;boardingKey=key;boardingNode.dataset.boardingState=target.slot===null?'full':'ready';boardingNode.dataset.boardingLabel=target.slot===null?'Нет свободных мест':'Можно посадить · мест: '+target.free;status.textContent=boardingNode.dataset.boardingLabel;}return target;}
- function dropPilot(pilot,x,y){const target=boardingTarget(pilot,x,y);clearBoarding();if(!target||target.slot===null)return false;assign(target.id,pilot,target.slot);selected=target.id;return true;}
+ function dropPilot(pilot,x,y){const target=boardingTarget(pilot,x,y);clearBoarding();if(!target||target.slot===null)return false;assign(target.id,pilot,target.slot);selected=target.id;doc.dispatchEvent(new CustomEvent('vabes-home-layout'));return true;}
  function dragover(e){if(!e.dataTransfer?.types.includes('text/vabes-owl'))return;const id=e.dataTransfer.getData('text/vabes-owl'),pilot=id?'hero:'+id:externalPilot;if(!pilot){clearBoarding();return;}const target=previewBoarding(pilot,e.clientX,e.clientY);if(target){e.preventDefault();e.stopPropagation();e.dataTransfer.dropEffect=target.slot===null?'none':'move';}}
  function drop(e){const id=e.dataTransfer?.getData('text/vabes-owl'),target=id?boardingTarget('hero:'+id,e.clientX,e.clientY):null;clearBoarding();if(target&&id){e.preventDefault();e.stopPropagation();dropPilot('hero:'+id,e.clientX,e.clientY);}}
  function dragleave(e){if(!stage.contains(e.relatedTarget))clearBoarding();}
@@ -7092,7 +7102,7 @@ gl_FragColor=vec4((vec3(1.6)*core*(.35+pulse)+uColor*(core*.6+halo))*uEnergy*shi
   radial-gradient(circle at 50% 50%,transparent 52%,#ff4d4d36 58%,#c41e1e1a 66%,transparent 74%);
   box-shadow:0 0 30px #ff2a2a38,inset 0 0 36px #ff1f1f22;filter:saturate(1.08)}
 .vfh-ship-aura:after{content:'';position:absolute;inset:18%;border-radius:50%;border:1px solid #ff6b6b55;box-shadow:0 0 18px #ff303044}
-.vfh-sphere-screen{position:absolute;left:28%;right:28%;top:30%;bottom:38%;border-radius:50%;z-index:2;overflow:hidden;display:grid;place-items:center;place-content:center;padding:8px;text-align:center;font:10px/1.35 Inter,'Segoe UI',sans-serif;color:#f6e6d4;background:rgba(12,8,8,.5);box-shadow:inset 0 0 20px #ff2a2a18;pointer-events:auto;backdrop-filter:blur(1px)}
+.vfh-sphere-screen{position:absolute;left:28%;right:28%;top:30%;bottom:38%;border-radius:50%;z-index:2;overflow:hidden;display:grid;place-items:center;place-content:center;padding:8px;text-align:center;font:10px/1.35 Inter,'Segoe UI',sans-serif;color:#f6e6d4;background:rgba(12,8,8,.5);box-shadow:inset 0 0 20px #ff2a2a18;pointer-events:none;backdrop-filter:blur(1px)}
 .vfh-sphere-screen:empty:after{content:'Сфера\\A хаб связи';white-space:pre}
 .vfh-owl-sphere svg{width:100%!important;height:100%!important;pointer-events:none;opacity:.78}
 .vfh-pool-ring,.vfh-pool-ring2,.vfh-luna-scene-host,.vfh-sphere-corona,.vfh-aura,.vfh-aura-glow{display:none!important}
@@ -7163,7 +7173,7 @@ gl_FragColor=vec4((vec3(1.6)*core*(.35+pulse)+uColor*(core*.6+halo))*uEnergy*shi
         const attach = deckY - a.top;
         const size = Math.round(Math.min(Math.max(ring.width, ring.height) * 1.38, (figureBox?.width || 280) * 1.1, a.width * .85));
         const cx = Math.round(ring.left + ring.width / 2 - a.left);
-        const cy = Math.round(attach + size * 0.5);
+        const cy = Math.round(attach + size * 0.45);
         const fireSize = Math.round(size * 0.74);
         const fireCy = cy;
         const key = cx + '|' + cy + '|' + size + '|' + fireCy;
@@ -7738,6 +7748,9 @@ globalThis.VabesAgentSettings=Object.freeze({read,open,animate,cue});})();
   'use strict';
   if(globalThis.VabesHomeAssistants)return;
   const VISIBILITY_STORAGE='vabes.home.assistants.visible.v1';
+  // Normalized stage anchors for the three reserve helpers ("nursery" row), kept off the ship hull and architect sphere.
+  const RESERVE_ANCHORS=Object.freeze({'06-sofa':{x:.34,y:.92},'07-pip':{x:.14,y:.875},'08-patch':{x:.86,y:.875}});
+  const RESERVE_ANCHORS_MOBILE=Object.freeze({'06-sofa':{x:.36,y:.93},'07-pip':{x:.12,y:.86},'08-patch':{x:.88,y:.86}});
   const styles=new WeakMap(),clamp=(value,min,max)=>Math.max(min,Math.min(max,Number(value)||0));
   const ease=value=>{value=clamp(value,0,1);return value*value*(3-2*value);};
   const validPoint=point=>point&&Number.isFinite(point.x)&&Number.isFinite(point.y);
@@ -7765,16 +7778,17 @@ globalThis.VabesAgentSettings=Object.freeze({read,open,animate,cue});})();
       let size=reserve?(item.youngest?42:46):m.size;
       if(!reserve){if(rank===2||rank===3)size=Math.round(m.size*1.12);else if(rank===4||rank===5)size=Math.round(m.size*.88);}
       const labelHeight=reserve||m.phone?14:24;
-      const offset=reserve?(m.extra?Math.max(72,m.size*.58):62):item.slot===0?(m.phone?size/2+10:m.consoleWidth/2+size/2+8):(m.phone?size/2+12:m.consoleWidth/2+size/2+14);
-      const x=center+(item.side==='left'?-offset:item.side==='right'?offset:0),y=reserve?m.nurseryY+(item.childIndex||0)*Math.max(38,size*.72):item.side==='center'?m.extraY:item.slot===0?m.upperY:m.lowerY;
+      const anchor=reserve&&item.hero?.id?(m.phone?RESERVE_ANCHORS_MOBILE:RESERVE_ANCHORS)[item.hero.id]:null;
+      const offset=reserve&&!anchor?(m.extra?Math.max(72,m.size*.58):62):item.slot===0?(m.phone?size/2+10:m.consoleWidth/2+size/2+8):(m.phone?size/2+12:m.consoleWidth/2+size/2+14);
+      let x=anchor?width*anchor.x:center+(item.side==='left'?-offset:item.side==='right'?offset:0),y=anchor?height*anchor.y:reserve?m.nurseryY+(item.childIndex||0)*Math.max(38,size*.72):item.side==='center'?m.extraY:item.slot===0?m.upperY:m.lowerY;
       return {index,side:item.side,slot:item.slot,kind:item.kind,childIndex:item.childIndex,childCount:item.childCount,youngest:item.youngest,x,y,size,height:size+labelHeight,labelHeight,available:width>0&&height>0};
     });
   }
   function install(doc){
     let entry=styles.get(doc);if(entry){entry.count++;return entry;}
     const node=doc.createElement('style');node.id='vabes-home-assistants-style';node.textContent=`
-    .vfh-assistants{position:absolute;inset:0;z-index:5;pointer-events:none;overflow:hidden;border-radius:inherit}
-    .vfh-assistants:has(.vfh-helper[data-seated=true]){z-index:5}
+    .vfh-assistants{position:absolute;inset:0;z-index:3;pointer-events:none;overflow:hidden;border-radius:inherit}
+    .vfh-assistants:has(.vfh-helper[data-seated=true]){z-index:3}
     .vfh-subagent-links{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;z-index:0}
     .vfh-subagent-wire{fill:none;stroke:#b6a580;stroke-opacity:.45;stroke-width:1.1;vector-effect:non-scaling-stroke}
     .vfh-subagent-peer{fill:none;stroke:#9cc4c4;stroke-opacity:.18;stroke-width:.9;vector-effect:non-scaling-stroke}
@@ -7917,7 +7931,7 @@ globalThis.VabesAgentSettings=Object.freeze({read,open,animate,cue});})();
     function actors(){
       const cycle=sceneTime%20,playing=cycle>=4&&cycle<9;root.setAttribute('data-play-state',playing?'sparring':cycle<3?'greeting':'idle');
       for(let i=0;i<helpers.length;i++){const helper=helpers[i];if(!helper.home?.available||helper.node.hidden)continue;const seated=!!globalThis.VabesHomeLayout?.seat?.('hero:'+helper.heroId),roaming=!seated&&globalThis.VabesHomeLayout?.connected('hero:'+helper.heroId)===false,sign=helper.side==='left'?1:-1,active=!seated&&!roaming&&playing&&helper.slot===1,phase=sceneTime*4+(helper.side==='left'?0:Math.PI)+i*.37,work=!roaming&&(seated||helper.slot===0)?Math.max(0,Math.sin(sceneTime*({'04-ori':1.25,'03-ada':3.2,'05-evi':1.65,'02-bid':1.9}[helper.heroId]||2.1)+i*1.3))**6:0,feint=active?Math.max(0,Math.sin(phase)):0;
-        if(!helper.flight){const point={...helper.home,x:helper.home.x+(roaming?Math.sin(sceneTime*.45+i)*18:sign*feint*5),y:helper.home.y-(seated?0:Math.sin(sceneTime*1.4+i)*.7+work*1.8)-(active?Math.sin(phase*2)**2*2:0)};paint(helper,point,active?sign*feint*1.5:0);}
+        if(!helper.flight){const point=seated?{...helper.home}:({...helper.home,x:helper.home.x+(roaming?Math.sin(sceneTime*.45+i)*18:sign*feint*5),y:helper.home.y-(seated?0:Math.sin(sceneTime*1.4+i)*.7+work*1.8)-(active?Math.sin(phase*2)**2*2:0)});paint(helper,point,seated?0:(active?sign*feint*1.5:0));}
         helper.node.setAttribute('data-office-action',active?'teasing':helper.slot===0?(work>.1?'tapping':'watching'):helper.kind==='reserve'?'curious':'idle');const tilt=active?sign*(4+feint*3):cycle<3?sign*3:Math.sin(sceneTime*({'04-ori':.38,'03-ada':.75,'05-evi':.51,'02-bid':.29}[helper.heroId]||.7)+i)*({'04-ori':3.2,'03-ada':1.3,'05-evi':2.7,'02-bid':1.7}[helper.heroId]||2.4)+sign*work*3,natural=helper.hero?.sourceAppearanceId==='natural',head=natural?{x:128,y:150}:{x:160,y:158};part(helper,'head',`rotate(${tilt.toFixed(2)} ${head.x} ${head.y})`);
         const wings=helper.hero?.rig?.wingPivots||(natural?{left:{x:78,y:133},right:{x:178,y:133}}:{left:{x:119,y:170},right:{x:201,y:170}}),wing=active?feint*18:cycle<3?Math.sin(Math.PI*clamp(cycle/3,0,1))*6:work*8;
         for(const side of ['left','right']){const pivot=wings[side];part(helper,'wing-'+side,`rotate(${((side==='left'?-1:1)*wing).toFixed(2)} ${pivot.x} ${pivot.y})`);}
@@ -10054,6 +10068,8 @@ document.addEventListener('click',intercept,true);document.addEventListener('con
   if (root.VabesHomeReserves) return;
 
   const RESERVES = ['06-sofa', '07-pip', '08-patch'];
+  const RESERVE_HOME = Object.freeze({ '06-sofa': { x: .34, y: .92 }, '07-pip': { x: .14, y: .875 }, '08-patch': { x: .86, y: .875 } });
+  const BARGE_HOME = Object.freeze({ x: .5, y: .79, scale: .74 });
   const BARGE_ID = 'ship:reserve-barge';
   const MIGRATION_KEY = 'vabes.home.reserve.home.v1';
   const clamp = (value, min, max) => Math.max(min, Math.min(max, Number(value) || 0));
@@ -10110,13 +10126,14 @@ document.addEventListener('click',intercept,true);document.addEventListener('con
 
     function homePosition(heroId, event) {
       const rect = stage.getBoundingClientRect();
-      const index = Math.max(0, RESERVES.indexOf(heroId.replace(/^hero:/, '')));
+      const bare = heroId.replace(/^hero:/, '');
+      const anchor = RESERVE_HOME[bare];
       const defaultRelease = Math.abs((event?.x ?? .5) - .5) < .02 && Math.abs((event?.y ?? .73) - .73) < .03;
-      let x = Number.isFinite(event?.x) ? event.x : .5;
-      let y = Number.isFinite(event?.y) ? event.y : .73;
-      if (defaultRelease || x === .5 && y === .73) x = [.38, .5, .62][index];
+      let x = Number.isFinite(event?.x) ? event.x : anchor?.x ?? .5;
+      let y = Number.isFinite(event?.y) ? event.y : anchor?.y ?? .88;
+      if ((defaultRelease || !Number.isFinite(event?.x)) && anchor) x = anchor.x;
       const mobile = rect.width > 0 && rect.width < 650;
-      if (defaultRelease || !Number.isFinite(event?.y)) y = mobile && rect.height > 800 ? 750 / rect.height : mobile ? .82 : .88;
+      if ((defaultRelease || !Number.isFinite(event?.y)) && anchor) y = mobile ? (bare === '06-sofa' ? .93 : .86) : anchor.y;
       return { x: clamp(x, .08, .92), y: clamp(y, .65, .94) };
     }
 
@@ -10135,7 +10152,7 @@ document.addEventListener('click',intercept,true);document.addEventListener('con
       if (idx >= 0) extras[idx] = craft;
       else extras.push(craft);
       const actorPose = { ...layout.get(hero), inSphere: false, connected: true };
-      const shipPose = { ...(layout.get(BARGE_ID) || {}), x: .5, y: position.y, scale: .78, connected: true };
+      const shipPose = { ...(layout.get(BARGE_ID) || {}), ...BARGE_HOME, connected: true };
       commit({ ...cleared, extras }, { [hero]: actorPose, [BARGE_ID]: shipPose });
       markCrafts();
     }
@@ -10245,7 +10262,7 @@ document.addEventListener('click',intercept,true);document.addEventListener('con
         if (idx >= 0) extras[idx] = craft;
         else extras.push(craft);
       }
-      const poses = { [BARGE_ID]: { x: .5, y: .84, scale: .78, connected: true } };
+      const poses = { [BARGE_ID]: { ...BARGE_HOME, connected: true } };
       for (const id of seated) poses[id] = { ...layout.get(id), inSphere: false, connected: true };
       commit({ ...fleet, extras }, poses);
     }
@@ -10879,7 +10896,7 @@ globalThis.VabesCrewMotion=Object.freeze({apply,reset,destroy:reset,leadIdle});
         button.style.left = p.x / (mobile ? 600 : 1000) * 100 + '%';
         button.style.top = p.y / (mobile ? 1000 : 590) * 100 + '%';
         button.setAttribute('data-flow-node', node.id);button.setAttribute('data-layout-kind',side==='left'?'project':'agent');
-        button.addEventListener('click', () => {if(editor?.editing)return;return options.onNavigate?.(node.pending || node.completed ? 'decisions' : 'overview', {project:node.key, provider:node.provider, model:node.model,models:node.models?.map(group=>group.model),laneNumbers:node.laneNumbers?.slice(),providers:node.providers?.slice()});});
+        button.addEventListener('click', () => options.onNavigate?.(node.pending || node.completed ? 'decisions' : 'overview', {project:node.key, provider:node.provider, model:node.model,models:node.models?.map(group=>group.model),laneNumbers:node.laneNumbers?.slice(),providers:node.providers?.slice()}));
         make('span', 'vfh-node-name', button, node.name);
         const modelLabel=group=>(group.model||tr(language,'Модель из CLI','Model from CLI'))+(node.models.length>1?' · '+group.working+'/'+group.total:'');
         if(node.kind==='provider'&&!node.aggregate){
@@ -13482,10 +13499,30 @@ function renderOwn(){
     const id=esc(x.id||''),k=esc(x.key||'');
     return `<div class="dc ${x.answered?'done':''}"><div class="h"><span class="chip" data-user-content>${esc(x.project)}</span><span class="chip">${esc(KIND[x.kind]||x.kind)}</span><b>${esc(x.what)}</b><span class="mut" style="font-size:12px">ждёт ${ago(x.since)}</span></div>${x.waitCost?`<div class="w"><span>Пока ждём:</span> <span data-user-content>${esc(x.waitCost)}</span></div>`:''}${x.recommendation?`<div class="w recommendation"><span>Рекомендация:</span> <span data-user-content>${esc(x.recommendation)}</span></div>`:''}${x.evidence?`<div class="w"><span>Где смотреть:</span> <code>${esc(x.evidence)}</code></div>`:''}
     ${x.answered?`<div class="okans"><span>✓ Твой ответ (${hm(x.answered.at)}):</span> «<span data-user-content>${esc(x.answered.text)}</span>» <span>— Opus заберёт в ближайшей итерации</span></div>`:`<div class="ans" data-ans="${id}" data-k="${k}">${opts.map(([t,c])=>`<button class="opt ${c}" ${Array.isArray(x.options)&&x.options.length?'data-user-content':''} data-opt="${esc(t)}">${esc(t)}</button>`).join('')}<input type="text" maxlength="500" placeholder="или свой ответ… (Enter — отправить)"><button class="btn pri" data-send="1">Ответить</button></div>`}</div>`};
-  $('own').innerHTML=(open.length?`<div class="box own"><h3>Требуют ответа · ${open.length}</h3>${open.map(decision).join('')}</div>`:emptyState('Решений нет','Сейчас от тебя не требуется новых решений.','<button class="btn pri" data-go="overview">Обзор</button><button class="btn" data-go="lanes">Циклы</button>'))+(answered.length?`<details class="answers-history" id="answersHistory" ${ANSWERS_HISTORY?'open':''}><summary>Отвечено · ${answered.length} — ждут архитектора</summary>${answered.map(decision).join('')}</details>`:'');
+  const bulk=open.length?`<div class="own-bulk" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 14px"><button type="button" class="btn go" data-bulk-answer="go">GO для всех</button><button type="button" class="btn st" data-bulk-answer="nogo">NO-GO для всех</button><span class="mut" style="font-size:12px">Без переспрашивания · ${open.length} открытых</span></div>`:'';
+  $('own').innerHTML=(open.length?`<div class="box own"><h3>Требуют ответа · ${open.length}</h3>${bulk}${open.map(decision).join('')}</div>`:emptyState('Решений нет','Сейчас от тебя не требуется новых решений.','<button class="btn pri" data-go="overview">Обзор</button><button class="btn" data-go="lanes">Циклы</button>'))+(answered.length?`<details class="answers-history" id="answersHistory" ${ANSWERS_HISTORY?'open':''}><summary>Отвечено · ${answered.length} — ждут архитектора</summary>${answered.map(decision).join('')}</details>`:'');
   document.querySelectorAll('#own [data-ans]').forEach(box=>box.querySelector('input').value=ANSWER_DRAFTS[box.dataset.k+'|'+box.dataset.ans]||'');
 }
-function sendAnswer(box,text){const t=(text||'').trim();if(!t)return toast('Напиши ответ или выбери вариант');const id=box.dataset.ans,k=box.dataset.k;if(!id||!k)return toast('У решения нет id — ответь Opus в Вопросы.md');api({action:'answer',project:k,id,text:t},`Отправить ответ «${t}» по решению ${id}?`).then(result=>{if(result&&!/^Ошибка/.test(result))delete ANSWER_DRAFTS[k+'|'+id]})}
+function decisionBulkText(d,mode){
+  const opts=(Array.isArray(d.options)&&d.options.length?d.options.map(o=>[String(o),'']):(OPTS[d.kind]||OPTS.GO));
+  if(mode==='go'){const hit=opts.find(([,c])=>c==='yes')||opts.find(([t])=>/^GO\b/i.test(String(t)));return hit?hit[0]:'GO';}
+  const hit=opts.find(([,c])=>c==='no')||opts.find(([t])=>/NO-GO/i.test(String(t)));
+  return hit?hit[0]:'NO-GO';
+}
+function answerSkipsConfirm(text){const t=String(text||'').trim();return /^GO\b/i.test(t)||/NO-GO/i.test(t);}
+async function bulkAnswerAll(mode){
+  const open=(D.decisions||[]).filter(x=>!x.answered);
+  if(!open.length)return toast('Нет открытых решений');
+  let ok=0;
+  for(const d of open){
+    const text=decisionBulkText(d,mode), id=d.id, k=d.key;
+    if(!id||!k)continue;
+    const r=await api({action:'answer',project:k,id,text});
+    if(r&&!/^Ошибка/.test(r)){delete ANSWER_DRAFTS[k+'|'+id];ok++;}
+  }
+  if(ok)toast(`Записано ${ok} из ${open.length} · Opus заберёт в ближайших итерациях`);
+}
+function sendAnswer(box,text){const t=(text||'').trim();if(!t)return toast('Напиши ответ или выбери вариант');const id=box.dataset.ans,k=box.dataset.k;if(!id||!k)return toast('У решения нет id — ответь Opus в Вопросы.md');const ask=answerSkipsConfirm(t)?null:`Отправить ответ «${t}» по решению ${id}?`;api({action:'answer',project:k,id,text:t},ask).then(result=>{if(result&&!/^Ошибка/.test(result))delete ANSWER_DRAFTS[k+'|'+id]})}
 const ACTL={start:['▶ Запустить','go'],restart:['⟳ Перезапустить','st'],log:['Журнал',''],dedupe:['Убрать лишние копии','st']};
 function actBtn(a,n){if(!a||!n||!ACTL[a])return'';const[t,c]=ACTL[a];return `<button class="btn ${c}" data-act="${a}" data-n="${n}">${t}</button>`}
 function renderAlerts(){
@@ -13744,6 +13781,7 @@ document.addEventListener('click',e=>{
   const tg2=t.closest('[data-tog]'); if(tg2){const l=laneOf(tg2.dataset.tog);if(l)laneToggle(l);return}
   const ac=t.closest('[data-act]'); if(ac){const n=+ac.dataset.n,a=ac.dataset.act;if(a==='log')api({action:'open-iter',lane:n});else if(a==='restart')api({action:'restart',lane:n},`Перезапустить цикл №${n}?`);else if(a==='dedupe')api({action:'dedupe',lane:n},`Цикл №${n} запущен несколько раз. Убрать лишние копии (останется одна)?`);else api({action:'start',lane:n});return}
   const op=t.closest('[data-opt]'); if(op){sendAnswer(op.closest('[data-ans]'),op.dataset.opt);return}
+  const bulk=t.closest('[data-bulk-answer]'); if(bulk){void bulkAnswerAll(bulk.dataset.bulkAnswer);return}
   const sd=t.closest('[data-send]'); if(sd){const b=sd.closest('[data-ans]');sendAnswer(b,b.querySelector('input').value);return}
   const cp=t.closest('[data-cap]'); if(cp){capAction(cp);return}
   const ma=t.closest('[data-mact]'); if(ma&&MD){const a=ma.dataset.mact;const ask=a==='stop'?`Выключить цикл №${MD.n}? Текущая итерация доработает.`:a==='restart'?`Перезапустить цикл №${MD.n}?${MD.inIteration&&MD.state!=='stuck'?' Идёт итерация — перезапущу сразу после неё.':''}`:null;api({action:a,lane:MD.n},ask);return}

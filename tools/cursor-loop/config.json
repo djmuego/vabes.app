@@ -1,0 +1,24 @@
+{
+  "_comment": "Owner explicitly authorized --trust for D:\\project\\vabes.app. Composer 2.5 with Auto-review; no force/yolo.",
+  "command": "agent",
+  "args": [
+    "--trust",
+    "-p",
+    "--auto-review",
+    "--output-format",
+    "text",
+    "--model",
+    "{MODEL}",
+    "@{PROMPT_FILE}"
+  ],
+  "model": "composer-2.5",
+  "workdir": "D:\\project\\vabes.app",
+  "iterationTimeoutMinutes": 40,
+  "pauseBetweenIterationsSeconds": 60,
+  "idlePauseMinutes": 30,
+  "maxConsecutiveFailures": 3,
+  "maxIterations": 1000,
+  "dailyMaxIterations": 30,
+  "capSince": "2026-11-01T21:02:54.221Z",
+  "idleBaseMinutes": 30
+}

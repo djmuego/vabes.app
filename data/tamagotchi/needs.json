@@ -1,0 +1,159 @@
+{
+  "schemaVersion": 1,
+  "simulation": "cosmetic-only",
+  "affectsAgentExecution": false,
+  "characters": [
+    {
+      "hero": "01-vabes",
+      "initial": {
+        "energy": 80,
+        "fuel": 75,
+        "social": 60,
+        "play": 50,
+        "purpose": 70,
+        "order": 75,
+        "recognition": 60
+      },
+      "range": [
+        0,
+        100
+      ],
+      "negativeAbsencePenalty": false,
+      "idleWithoutAttention": "rest calmly, never guilt or alarm",
+      "personalEmphasis": "Ясная цель, найденный следующий шаг и самостоятельное открытие ученика."
+    },
+    {
+      "hero": "02-bid",
+      "initial": {
+        "energy": 80,
+        "fuel": 75,
+        "social": 60,
+        "play": 50,
+        "purpose": 70,
+        "order": 75,
+        "recognition": 60
+      },
+      "range": [
+        0,
+        100
+      ],
+      "negativeAbsencePenalty": false,
+      "idleWithoutAttention": "rest calmly, never guilt or alarm",
+      "personalEmphasis": "Понятная схема и воспроизводимая сборка."
+    },
+    {
+      "hero": "03-ada",
+      "initial": {
+        "energy": 80,
+        "fuel": 75,
+        "social": 60,
+        "play": 50,
+        "purpose": 70,
+        "order": 75,
+        "recognition": 60
+      },
+      "range": [
+        0,
+        100
+      ],
+      "negativeAbsencePenalty": false,
+      "idleWithoutAttention": "rest calmly, never guilt or alarm",
+      "personalEmphasis": "Небольшое работающее изменение и простой способ проверить его."
+    },
+    {
+      "hero": "04-ori",
+      "initial": {
+        "energy": 80,
+        "fuel": 75,
+        "social": 60,
+        "play": 50,
+        "purpose": 70,
+        "order": 75,
+        "recognition": 60
+      },
+      "range": [
+        0,
+        100
+      ],
+      "negativeAbsencePenalty": false,
+      "idleWithoutAttention": "rest calmly, never guilt or alarm",
+      "personalEmphasis": "Ясный приоритет и задача, у которой известен следующий шаг."
+    },
+    {
+      "hero": "05-evi",
+      "initial": {
+        "energy": 80,
+        "fuel": 75,
+        "social": 60,
+        "play": 50,
+        "purpose": 70,
+        "order": 75,
+        "recognition": 60
+      },
+      "range": [
+        0,
+        100
+      ],
+      "negativeAbsencePenalty": false,
+      "idleWithoutAttention": "rest calmly, never guilt or alarm",
+      "personalEmphasis": "Понятный результат проверки и честное признание неизвестного."
+    },
+    {
+      "hero": "06-sofa",
+      "initial": {
+        "energy": 80,
+        "fuel": 75,
+        "social": 60,
+        "play": 50,
+        "purpose": 70,
+        "order": 75,
+        "recognition": 60
+      },
+      "range": [
+        0,
+        100
+      ],
+      "negativeAbsencePenalty": false,
+      "idleWithoutAttention": "rest calmly, never guilt or alarm",
+      "personalEmphasis": "Самостоятельное открытие ученика и заметка, которую легко найти."
+    },
+    {
+      "hero": "07-pip",
+      "initial": {
+        "energy": 80,
+        "fuel": 75,
+        "social": 60,
+        "play": 50,
+        "purpose": 70,
+        "order": 75,
+        "recognition": 60
+      },
+      "range": [
+        0,
+        100
+      ],
+      "negativeAbsencePenalty": false,
+      "idleWithoutAttention": "rest calmly, never guilt or alarm",
+      "personalEmphasis": "Повторяемый необычный случай и маленькое открытие."
+    },
+    {
+      "hero": "08-patch",
+      "initial": {
+        "energy": 80,
+        "fuel": 75,
+        "social": 60,
+        "play": 50,
+        "purpose": 70,
+        "order": 75,
+        "recognition": 60
+      },
+      "range": [
+        0,
+        100
+      ],
+      "negativeAbsencePenalty": false,
+      "idleWithoutAttention": "rest calmly, never guilt or alarm",
+      "personalEmphasis": "Найденная причина и аккуратное соединение."
+    }
+  ]
+}

@@ -83,7 +83,7 @@
         const attach = deckY - a.top;
         const size = Math.round(Math.min(Math.max(ring.width, ring.height) * 1.38, (figureBox?.width || 280) * 1.1, a.width * .85));
         const cx = Math.round(ring.left + ring.width / 2 - a.left);
-        const cy = Math.round(attach + size * 0.5);
+        const cy = Math.round(attach + size * 0.45);
         const fireSize = Math.round(size * 0.74);
         const fireCy = cy;
         const key = cx + '|' + cy + '|' + size + '|' + fireCy;

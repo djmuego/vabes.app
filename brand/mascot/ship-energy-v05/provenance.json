@@ -1,0 +1,244 @@
+{
+  "tool": "builtin image_gen",
+  "palette": "graphite/champagne gold; golden peripheral conduits",
+  "raw_png_floor": "near opaque alpha252/253/254; native canonical SVG floors fully opaque",
+  "assets": [
+    {
+      "file": "01-classic.png",
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "sha256": "35e1dcd3528e4b2b57938cca8448de22088bb53dfdf879d5578d6359aa0324d9",
+      "alpha_range": [
+        0,
+        254
+      ],
+      "transparent_pixels": 747784,
+      "central_UI_alpha_max": 1,
+      "central_UI_alpha_gt100": 0,
+      "floor_samples": {
+        "(768, 350)": [
+          58,
+          59,
+          59,
+          253
+        ]
+      },
+      "cells": [],
+      "canonical": "01-classic-opaque.svg"
+    },
+    {
+      "file": "02-sealed.png",
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "sha256": "93b3330b74755bf9e7e30298c1d60af99d01374efa0e4aa8d989dd47a209f71a",
+      "alpha_range": [
+        0,
+        254
+      ],
+      "transparent_pixels": 737383,
+      "central_UI_alpha_max": 1,
+      "central_UI_alpha_gt100": 0,
+      "floor_samples": {
+        "(768, 350)": [
+          76,
+          78,
+          79,
+          253
+        ]
+      },
+      "cells": [],
+      "canonical": "02-sealed-opaque.svg"
+    },
+    {
+      "file": "03-compact.png",
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "sha256": "5ff85a79f4ceaf10514206611b82f5f3f8ef367348a5cfd2b25b088e364a8e46",
+      "alpha_range": [
+        0,
+        254
+      ],
+      "transparent_pixels": 745559,
+      "central_UI_alpha_max": 1,
+      "central_UI_alpha_gt100": 0,
+      "floor_samples": {
+        "(768, 350)": [
+          77,
+          76,
+          76,
+          253
+        ]
+      },
+      "cells": [],
+      "canonical": "03-compact-opaque.svg"
+    },
+    {
+      "file": "04-honeycomb.png",
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "sha256": "32baa29cf5d6383240061cf360a77ef0b7eca9bccb24700306c10ffa5025c420",
+      "alpha_range": [
+        0,
+        254
+      ],
+      "transparent_pixels": 898819,
+      "central_UI_alpha_max": 1,
+      "central_UI_alpha_gt100": 0,
+      "floor_samples": {
+        "(768, 350)": [
+          84,
+          81,
+          80,
+          253
+        ],
+        "(135, 220)": [
+          63,
+          62,
+          61,
+          253
+        ],
+        "(340, 220)": [
+          65,
+          64,
+          63,
+          253
+        ],
+        "(1196, 220)": [
+          59,
+          57,
+          55,
+          253
+        ],
+        "(1400, 220)": [
+          62,
+          61,
+          60,
+          253
+        ]
+      },
+      "cells": [
+        [
+          135,
+          220
+        ],
+        [
+          340,
+          220
+        ],
+        [
+          1196,
+          220
+        ],
+        [
+          1400,
+          220
+        ]
+      ],
+      "canonical": "04-honeycomb-opaque.svg"
+    },
+    {
+      "file": "05-flagship.png",
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "sha256": "3e7c64f751b088f0331fa775cd23d74a9976ce5b1187d5e16c3a1812b2f94b93",
+      "alpha_range": [
+        0,
+        254
+      ],
+      "transparent_pixels": 906329,
+      "central_UI_alpha_max": 1,
+      "central_UI_alpha_gt100": 0,
+      "floor_samples": {
+        "(768, 350)": [
+          81,
+          78,
+          74,
+          253
+        ],
+        "(128, 200)": [
+          62,
+          59,
+          57,
+          252
+        ],
+        "(310, 210)": [
+          64,
+          60,
+          56,
+          252
+        ],
+        "(510, 230)": [
+          63,
+          59,
+          55,
+          253
+        ],
+        "(1026, 230)": [
+          62,
+          58,
+          54,
+          253
+        ],
+        "(1226, 210)": [
+          57,
+          54,
+          50,
+          253
+        ],
+        "(1400, 200)": [
+          55,
+          52,
+          49,
+          253
+        ],
+        "(768, 510)": [
+          67,
+          61,
+          55,
+          253
+        ]
+      },
+      "cells": [
+        [
+          128,
+          200
+        ],
+        [
+          310,
+          210
+        ],
+        [
+          510,
+          230
+        ],
+        [
+          1026,
+          230
+        ],
+        [
+          1226,
+          210
+        ],
+        [
+          1400,
+          200
+        ],
+        [
+          768,
+          510
+        ]
+      ],
+      "canonical": "05-flagship-opaque.svg"
+    }
+  ]
+}

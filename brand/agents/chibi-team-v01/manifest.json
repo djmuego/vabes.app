@@ -1,0 +1,1388 @@
+{
+  "schema_version": 1,
+  "package_id": "chibi-team-v01",
+  "title_ru": "Экспериментальная команда чиби-киберсов Vabes",
+  "snapshot_at": "2026-11-01T07:58:15.954346+00:00",
+  "status": "canonical_transparent_references_validated_subjective_review_pending",
+  "owner_accepted": false,
+  "runtime_integration": false,
+  "real_3d_models_included": false,
+  "rigs_or_animation_included": false,
+  "expected_character_count": 8,
+  "expected_primary_image_count": 16,
+  "hashes_finalized": true,
+  "notes_ru": "Основные файлы: 14 выбранных прозрачных PNG и два неизменённых оригинала Вабеса. У Ады выбран master-transparent-v2.png. Все основные файлы декодируются; размеры, SHA-256 и фактическая альфа-статистика записаны. Серые исходники и история сохранены. Художественная оценка и приёмка владельцем ожидаются; настоящих 3D-моделей нет. 2026-11-01: по просьбе владельца фон основного Vabes удалён; действующий master.png — копия master-transparent-v2.png, прежний файл сохранён как master-background-original-v1.png. Четыре ракурса не менялись.",
+  "selection": {
+    "original_board": "references/selection-board.png",
+    "original_board_source": "C:\\Users\\alex\\.codex\\generated_images\\01a19395-d518-7fa2-8125-1d05c80f431d\\exec-ab8c42f0-33d3-405e-a58d-36bf0ec8459c.png",
+    "board_copied_without_editing": true,
+    "initial_board_numbers": [
+      1,
+      6,
+      12,
+      8,
+      10,
+      5,
+      4,
+      15
+    ],
+    "final_board_numbers_in_package_order": [
+      1,
+      6,
+      12,
+      8,
+      15,
+      4,
+      5,
+      5
+    ],
+    "excluded_board_numbers": [
+      10
+    ],
+    "main_ids": [
+      "01-vabes",
+      "02-bid",
+      "03-ada",
+      "04-ori",
+      "05-evi"
+    ],
+    "reserve_ids": [
+      "06-sofa",
+      "07-pip",
+      "08-patch"
+    ],
+    "source_15_in_main_five": true,
+    "intentional_duplicate_initial": {
+      "initial": "P",
+      "ids": [
+        "07-pip",
+        "08-patch"
+      ],
+      "reason": "Intentional twins derived from board character 5"
+    },
+    "board_copy_validation": {
+      "method": "SHA-256 equality and byte-for-byte comparison",
+      "passed": true
+    }
+  },
+  "shared_design_constraints": {
+    "character_style": "Friendly funny chibi cyber-owls; giant faces, short robotic arms and simple armor",
+    "digits_per_hand_including_thumb": 3,
+    "neutral_master_pose": "front relaxed A-pose",
+    "turnaround_view_order": [
+      "FRONT",
+      "SIDE",
+      "BACK",
+      "THREE_QUARTER"
+    ],
+    "complete_crest_hands_feet_in_frame": true,
+    "background": "Transparent for the seven non-leader canonical reference pairs; original light-grey background retained unchanged for 01-vabes",
+    "lighting": "soft even studio",
+    "single_large_chest_initial": true,
+    "props": "Optional and attachable; never fused with the body; not required in neutral references",
+    "modeling_reference_precision": "approximate AI multiview, not calibrated orthographic"
+  },
+  "twins": {
+    "ids": [
+      "07-pip",
+      "08-patch"
+    ],
+    "same_base_required": [
+      "face",
+      "body dimensions",
+      "hand shape",
+      "eye shape"
+    ],
+    "only_allowed_differences": [
+      "palette",
+      "hair"
+    ],
+    "pip_hair": "small rounded upright crest",
+    "patch_hair": "side-swept quiff",
+    "geometry_equivalence_verified": false,
+    "note": "Same base character in the 2D references; Patch is a palette/crest edit of Pip. Master pair visually checked and file dimensions match. No 3D mesh exists, so geometric equivalence is not claimed.",
+    "reference_base_classification": "shared_little_owl_base_palette_and_crest_variants",
+    "equal_image_dimensions_verified": true,
+    "reference_master_pair_visually_reviewed": true
+  },
+  "next_stage": {
+    "handoff": "coding-agent-pilot-prompt.md",
+    "execution_started": false,
+    "pilot_character_id": "01-vabes",
+    "other_characters": "Reference-only pending owner acceptance of the first real 3D pilot and a separate continuation decision"
+  },
+  "characters": [
+    {
+      "id": "01-vabes",
+      "name_en": "Vabes",
+      "name_ru": "Вабес",
+      "group": "main",
+      "chest_initial": "V",
+      "source_board_selection": 1,
+      "species_en": "great grey owl",
+      "species_ru": "бородатая неясыть",
+      "role_en": "chief architect / product",
+      "role_ru": "главный архитектор, продукт",
+      "palette": [
+        "grey",
+        "white",
+        "graphite",
+        "gold"
+      ],
+      "eyes": "amber",
+      "identity_constraints": [
+        "Broad round grey feather mane",
+        "Friendly great-grey-owl V-shaped facial pattern",
+        "No pointed ear tufts"
+      ],
+      "status": "reference_files_validated_owner_review_pending",
+      "owner_accepted": false,
+      "assets": {
+        "master": {
+          "path": "01-vabes/master.png",
+          "exists_at_snapshot": true,
+          "status": "background_removed_active_reference_owner_requested",
+          "owner_accepted": false,
+          "width": 1254,
+          "height": 1254,
+          "image_mode": "RGBA",
+          "bytes": 1826760,
+          "sha256": "430da4b43006b4cb80846ab9157ca2652517df4160f064fa9c0019e51831fdbe",
+          "decode_validated": true,
+          "background_removed": true,
+          "original_background_source": "01-vabes/master-background-original-v1.png",
+          "transparent_edit_source": "01-vabes/master-transparent-v2.png",
+          "provenance_path": "01-vabes/master-transparent-v2.provenance.json"
+        },
+        "turnaround": {
+          "path": "01-vabes/turnaround.png",
+          "exists_at_snapshot": true,
+          "status": "present_decode_validated_owner_review_pending",
+          "owner_accepted": false,
+          "width": 1881,
+          "height": 836,
+          "image_mode": "RGB",
+          "bytes": 2604023,
+          "sha256": "a63add006f97079bf8958a66b342d3b9716cca6db36899779bf9313c6edfae60",
+          "decode_validated": true
+        }
+      },
+      "provenance_path": "01-vabes/provenance.json",
+      "provenance_exists_at_snapshot": true,
+      "provenance_json_validated": true
+    },
+    {
+      "id": "02-bid",
+      "name_en": "Bik",
+      "name_ru": "Bik",
+      "group": "main",
+      "chest_initial": "B",
+      "source_board_selection": 6,
+      "species_en": "tawny owl",
+      "species_ru": "серая неясыть",
+      "role_en": "mechanic / DevOps",
+      "role_ru": "механик, DevOps",
+      "palette": [
+        "tawny",
+        "rust orange",
+        "graphite"
+      ],
+      "eyes": "amber",
+      "identity_constraints": [
+        "Stout rounded mechanic silhouette",
+        "Tawny and rust-orange appearance"
+      ],
+      "status": "transparent_reference_files_validated_subjective_review_pending",
+      "owner_accepted": false,
+      "assets": {
+        "master": {
+          "path": "02-bid/master-transparent.png",
+          "exists_at_snapshot": true,
+          "status": "transparent_reference_validated_subjective_review_pending",
+          "owner_accepted": false,
+          "width": 1254,
+          "height": 1254,
+          "image_mode": "RGBA",
+          "bytes": 1739764,
+          "sha256": "ab6414f335e45e6853b67e9ce7aee8f78576504ee87d8d9e4e87f5f0fe5c28f9",
+          "decode_validated": true,
+          "alpha_statistics": {
+            "channel": "A",
+            "minimum": 0,
+            "maximum": 255,
+            "total_pixels": 1572516,
+            "fully_transparent_pixels": 786532,
+            "partially_transparent_pixels": 784895,
+            "fully_opaque_pixels": 1089,
+            "alpha_253_pixels": 668344,
+            "alpha_254_pixels": 33846,
+            "near_opaque_pixels_ge250": 737144,
+            "transparent_fraction": 0.500174,
+            "nonzero_alpha_bbox": [
+              0,
+              4,
+              1240,
+              1254
+            ],
+            "corner_alpha_values": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "note": "Partial-alpha counts include near-opaque foreground at 253/254 as emitted by the built-in tool; they do not represent edge pixels alone. No pixels were rewritten."
+          },
+          "background": "transparent",
+          "canonical": true,
+          "source_original_path": "02-bid/master.png",
+          "source_original_sha256": "b62ef41ff7bfb15009c03fdb909c04fcfc1f95298c8a55ef81e72d0f25d64694",
+          "source_dimensions_preserved": true,
+          "selected_provenance_hash_verified": true,
+          "transparency_provenance_path": "02-bid/transparency-provenance.json"
+        },
+        "turnaround": {
+          "path": "02-bid/turnaround-transparent.png",
+          "exists_at_snapshot": true,
+          "status": "transparent_reference_validated_subjective_review_pending",
+          "owner_accepted": false,
+          "width": 2172,
+          "height": 724,
+          "image_mode": "RGBA",
+          "bytes": 1704510,
+          "sha256": "02ee17766048ffdbaa9d0ad62647548ac591587492e67b6e3d2c38e6d60f442f",
+          "decode_validated": true,
+          "alpha_statistics": {
+            "channel": "A",
+            "minimum": 0,
+            "maximum": 255,
+            "total_pixels": 1572528,
+            "fully_transparent_pixels": 921786,
+            "partially_transparent_pixels": 648742,
+            "fully_opaque_pixels": 2000,
+            "alpha_253_pixels": 425360,
+            "alpha_254_pixels": 123801,
+            "near_opaque_pixels_ge250": 587706,
+            "transparent_fraction": 0.586181,
+            "nonzero_alpha_bbox": [
+              0,
+              29,
+              2141,
+              692
+            ],
+            "corner_alpha_values": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "note": "Partial-alpha counts include near-opaque foreground at 253/254 as emitted by the built-in tool; they do not represent edge pixels alone. No pixels were rewritten."
+          },
+          "background": "transparent",
+          "canonical": true,
+          "source_original_path": "02-bid/turnaround.png",
+          "source_original_sha256": "2ad3170968fd3448ddd1a3667486829605984629b64efa3f7530aa1f428f7b44",
+          "source_dimensions_preserved": true,
+          "selected_provenance_hash_verified": true,
+          "transparency_provenance_path": "02-bid/transparency-provenance.json"
+        }
+      },
+      "provenance_path": "02-bid/provenance.json",
+      "provenance_exists_at_snapshot": true,
+      "provenance_json_validated": true,
+      "original_assets": {
+        "master": {
+          "path": "02-bid/master.png",
+          "exists_at_snapshot": true,
+          "status": "present_decode_validated_owner_review_pending",
+          "owner_accepted": false,
+          "width": 1254,
+          "height": 1254,
+          "image_mode": "RGB",
+          "bytes": 2267031,
+          "sha256": "b62ef41ff7bfb15009c03fdb909c04fcfc1f95298c8a55ef81e72d0f25d64694",
+          "decode_validated": true,
+          "role": "retained_gray_background_source_not_canonical",
+          "canonical": false,
+          "unchanged_sha256_verified": true
+        },
+        "turnaround": {
+          "path": "02-bid/turnaround.png",
+          "exists_at_snapshot": true,
+          "status": "present_decode_validated_owner_review_pending",
+          "owner_accepted": false,
+          "width": 2172,
+          "height": 724,
+          "image_mode": "RGB",
+          "bytes": 2301433,
+          "sha256": "2ad3170968fd3448ddd1a3667486829605984629b64efa3f7530aa1f428f7b44",
+          "decode_validated": true,
+          "role": "retained_gray_background_source_not_canonical",
+          "canonical": false,
+          "unchanged_sha256_verified": true
+        }
+      },
+      "transparency_provenance_path": "02-bid/transparency-provenance.json",
+      "transparency_provenance_json_validated": true
+    },
+    {
+      "id": "03-ada",
+      "name_en": "Ada",
+      "name_ru": "Ада",
+      "group": "main",
+      "chest_initial": "A",
+      "source_board_selection": 12,
+      "species_en": "rufous pygmy owl",
+      "species_ru": "рыжий воробьиный сыч",
+      "role_en": "developer",
+      "role_ru": "разработчик",
+      "palette": [
+        "orange",
+        "copper",
+        "graphite",
+        "cyan"
+      ],
+      "eyes": "blue",
+      "identity_constraints": [
+        "Compact rufous pygmy owl",
+        "Cheeky friendly expression",
+        "Blue eyes"
+      ],
+      "status": "transparent_reference_files_validated_subjective_review_pending",
+      "owner_accepted": false,
+      "assets": {
+        "master": {
+          "path": "03-ada/master-transparent-v2.png",
+          "exists_at_snapshot": true,
+          "status": "transparent_reference_validated_subjective_review_pending",
+          "owner_accepted": false,
+          "width": 1254,
+          "height": 1254,
+          "image_mode": "RGBA",
+          "bytes": 1432861,
+          "sha256": "1b03d3b84cb5291a9ba2d5e35005a4fce3f13256d207c35049004767ade0cc1c",
+          "decode_validated": true,
+          "alpha_statistics": {
+            "channel": "A",
+            "minimum": 0,
+            "maximum": 255,
+            "total_pixels": 1572516,
+            "fully_transparent_pixels": 972250,
+            "partially_transparent_pixels": 599374,
+            "fully_opaque_pixels": 892,
+            "alpha_253_pixels": 475815,
+            "alpha_254_pixels": 36596,
+            "near_opaque_pixels_ge250": 552042,
+            "transparent_fraction": 0.618277,
+            "nonzero_alpha_bbox": [
+              0,
+              37,
+              1240,
+              1236
+            ],
+            "corner_alpha_values": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "note": "Partial-alpha counts include near-opaque foreground at 253/254 as emitted by the built-in tool; they do not represent edge pixels alone. No pixels were rewritten."
+          },
+          "background": "transparent",
+          "canonical": true,
+          "source_original_path": "03-ada/master.png",
+          "source_original_sha256": "64aa4251e855cb248529f4d2cb94757802219d023b0f30a7e4da115a5e8b9191",
+          "source_dimensions_preserved": true,
+          "selected_provenance_hash_verified": true,
+          "transparency_provenance_path": "03-ada/transparency-provenance.json"
+        },
+        "turnaround": {
+          "path": "03-ada/turnaround-transparent.png",
+          "exists_at_snapshot": true,
+          "status": "transparent_reference_validated_subjective_review_pending",
+          "owner_accepted": false,
+          "width": 2172,
+          "height": 724,
+          "image_mode": "RGBA",
+          "bytes": 1750602,
+          "sha256": "0354b15b5ab6f242221a9e3107ce95785bca92a418abc0dee2caaa694eddfa52",
+          "decode_validated": true,
+          "alpha_statistics": {
+            "channel": "A",
+            "minimum": 0,
+            "maximum": 255,
+            "total_pixels": 1572528,
+            "fully_transparent_pixels": 918900,
+            "partially_transparent_pixels": 650387,
+            "fully_opaque_pixels": 3241,
+            "alpha_253_pixels": 382353,
+            "alpha_254_pixels": 141524,
+            "near_opaque_pixels_ge250": 570079,
+            "transparent_fraction": 0.584346,
+            "nonzero_alpha_bbox": [
+              38,
+              23,
+              2132,
+              704
+            ],
+            "corner_alpha_values": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "note": "Partial-alpha counts include near-opaque foreground at 253/254 as emitted by the built-in tool; they do not represent edge pixels alone. No pixels were rewritten."
+          },
+          "background": "transparent",
+          "canonical": true,
+          "source_original_path": "03-ada/turnaround.png",
+          "source_original_sha256": "375ec2d9e94ba699d407f4483d28a4bd2114bae8f9a20032700c5fe3fa001e7e",
+          "source_dimensions_preserved": true,
+          "selected_provenance_hash_verified": true,
+          "transparency_provenance_path": "03-ada/transparency-provenance.json"
+        }
+      },
+      "provenance_path": "03-ada/provenance.json",
+      "provenance_exists_at_snapshot": true,
+      "provenance_json_validated": true,
+      "original_assets": {
+        "master": {
+          "path": "03-ada/master.png",
+          "exists_at_snapshot": true,
+          "status": "present_decode_validated_owner_review_pending",
+          "owner_accepted": false,
+          "width": 1254,
+          "height": 1254,
+          "image_mode": "RGB",
+          "bytes": 2122607,
+          "sha256": "64aa4251e855cb248529f4d2cb94757802219d023b0f30a7e4da115a5e8b9191",
+          "decode_validated": true,
+          "role": "retained_gray_background_source_not_canonical",
+          "canonical": false,
+          "unchanged_sha256_verified": true
+        },
+        "turnaround": {
+          "path": "03-ada/turnaround.png",
+          "exists_at_snapshot": true,
+          "status": "present_decode_validated_owner_review_pending",
+          "owner_accepted": false,
+          "width": 2172,
+          "height": 724,
+          "image_mode": "RGB",
+          "bytes": 2325089,
+          "sha256": "375ec2d9e94ba699d407f4483d28a4bd2114bae8f9a20032700c5fe3fa001e7e",
+          "decode_validated": true,
+          "role": "retained_gray_background_source_not_canonical",
+          "canonical": false,
+          "unchanged_sha256_verified": true
+        }
+      },
+      "transparency_provenance_path": "03-ada/transparency-provenance.json",
+      "transparency_provenance_json_validated": true
+    },
+    {
+      "id": "04-ori",
+      "name_en": "Ori",
+      "name_ru": "Ори",
+      "group": "main",
+      "chest_initial": "O",
+      "source_board_selection": 8,
+      "species_en": "long-eared owl",
+      "species_ru": "ушастая сова",
+      "role_en": "orchestration / planning",
+      "role_ru": "оркестрация, планирование",
+      "palette": [
+        "navy",
+        "ivory",
+        "cobalt"
+      ],
+      "eyes": "amber",
+      "identity_constraints": [
+        "Long upright ear tufts",
+        "Relatively tall and slim while retaining chibi proportions"
+      ],
+      "status": "transparent_reference_files_validated_subjective_review_pending",
+      "owner_accepted": false,
+      "assets": {
+        "master": {
+          "path": "04-ori/master-transparent.png",
+          "exists_at_snapshot": true,
+          "status": "transparent_reference_validated_subjective_review_pending",
+          "owner_accepted": false,
+          "width": 1145,
+          "height": 1374,
+          "image_mode": "RGBA",
+          "bytes": 1500288,
+          "sha256": "e8a8bbb35be7c879f650d156ba8d5c385909f32516a4554d5f21ab318471d507",
+          "decode_validated": true,
+          "alpha_statistics": {
+            "channel": "A",
+            "minimum": 0,
+            "maximum": 255,
+            "total_pixels": 1573230,
+            "fully_transparent_pixels": 918268,
+            "partially_transparent_pixels": 654032,
+            "fully_opaque_pixels": 930,
+            "alpha_253_pixels": 502852,
+            "alpha_254_pixels": 38414,
+            "near_opaque_pixels_ge250": 589793,
+            "transparent_fraction": 0.583683,
+            "nonzero_alpha_bbox": [
+              19,
+              11,
+              1115,
+              1348
+            ],
+            "corner_alpha_values": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "note": "Partial-alpha counts include near-opaque foreground at 253/254 as emitted by the built-in tool; they do not represent edge pixels alone. No pixels were rewritten."
+          },
+          "background": "transparent",
+          "canonical": true,
+          "source_original_path": "04-ori/master.png",
+          "source_original_sha256": "9094d12f3a515645b49db855382561c9b64437739d31907fb03cd1dee3e8bcad",
+          "source_dimensions_preserved": true,
+          "selected_provenance_hash_verified": true,
+          "transparency_provenance_path": "04-ori/transparency-provenance.json"
+        },
+        "turnaround": {
+          "path": "04-ori/turnaround-transparent.png",
+          "exists_at_snapshot": true,
+          "status": "transparent_reference_validated_subjective_review_pending",
+          "owner_accepted": false,
+          "width": 1983,
+          "height": 793,
+          "image_mode": "RGBA",
+          "bytes": 2088273,
+          "sha256": "de62c4b17c292aaa70438b26e9b4672be20d728e72c5a12e3c6965cf273e0901",
+          "decode_validated": true,
+          "alpha_statistics": {
+            "channel": "A",
+            "minimum": 0,
+            "maximum": 255,
+            "total_pixels": 1572519,
+            "fully_transparent_pixels": 770758,
+            "partially_transparent_pixels": 799719,
+            "fully_opaque_pixels": 2042,
+            "alpha_253_pixels": 538693,
+            "alpha_254_pixels": 78351,
+            "near_opaque_pixels_ge250": 693292,
+            "transparent_fraction": 0.490142,
+            "nonzero_alpha_bbox": [
+              16,
+              17,
+              1949,
+              775
+            ],
+            "corner_alpha_values": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "note": "Partial-alpha counts include near-opaque foreground at 253/254 as emitted by the built-in tool; they do not represent edge pixels alone. No pixels were rewritten."
+          },
+          "background": "transparent",
+          "canonical": true,
+          "source_original_path": "04-ori/turnaround.png",
+          "source_original_sha256": "17221ddc45f112bd5842d562a245655707b1cb5f38d95d62aae218f36c0977f2",
+          "source_dimensions_preserved": true,
+          "selected_provenance_hash_verified": true,
+          "transparency_provenance_path": "04-ori/transparency-provenance.json"
+        }
+      },
+      "provenance_path": "04-ori/provenance.json",
+      "provenance_exists_at_snapshot": true,
+      "provenance_json_validated": true,
+      "original_assets": {
+        "master": {
+          "path": "04-ori/master.png",
+          "exists_at_snapshot": true,
+          "status": "present_decode_validated_owner_review_pending",
+          "owner_accepted": false,
+          "width": 1145,
+          "height": 1374,
+          "image_mode": "RGB",
+          "bytes": 2139166,
+          "sha256": "9094d12f3a515645b49db855382561c9b64437739d31907fb03cd1dee3e8bcad",
+          "decode_validated": true,
+          "role": "retained_gray_background_source_not_canonical",
+          "canonical": false,
+          "unchanged_sha256_verified": true
+        },
+        "turnaround": {
+          "path": "04-ori/turnaround.png",
+          "exists_at_snapshot": true,
+          "status": "present_decode_validated_owner_review_pending",
+          "owner_accepted": false,
+          "width": 1983,
+          "height": 793,
+          "image_mode": "RGB",
+          "bytes": 2489550,
+          "sha256": "17221ddc45f112bd5842d562a245655707b1cb5f38d95d62aae218f36c0977f2",
+          "decode_validated": true,
+          "role": "retained_gray_background_source_not_canonical",
+          "canonical": false,
+          "unchanged_sha256_verified": true
+        }
+      },
+      "transparency_provenance_path": "04-ori/transparency-provenance.json",
+      "transparency_provenance_json_validated": true
+    },
+    {
+      "id": "05-evi",
+      "name_en": "Evi",
+      "name_ru": "Эви",
+      "group": "main",
+      "chest_initial": "E",
+      "source_board_selection": 15,
+      "species_en": "hawk owl",
+      "species_ru": "ястребиная сова",
+      "role_en": "review / security",
+      "role_ru": "ревью, безопасность",
+      "palette": [
+        "grey",
+        "white",
+        "graphite",
+        "lime green"
+      ],
+      "eyes": "amber with green scanning monocle",
+      "identity_constraints": [
+        "Hawk-owl identity",
+        "Green scanning monocle",
+        "Friendly attentive reviewer"
+      ],
+      "status": "transparent_reference_files_validated_subjective_review_pending",
+      "owner_accepted": false,
+      "assets": {
+        "master": {
+          "path": "05-evi/master-transparent.png",
+          "exists_at_snapshot": true,
+          "status": "transparent_reference_validated_subjective_review_pending",
+          "owner_accepted": false,
+          "width": 1254,
+          "height": 1254,
+          "image_mode": "RGBA",
+          "bytes": 1742698,
+          "sha256": "03acbb88e4c067d1ea8e1f39b3568e52a2087eb2fdd021ace1319bd261a95e3b",
+          "decode_validated": true,
+          "alpha_statistics": {
+            "channel": "A",
+            "minimum": 0,
+            "maximum": 255,
+            "total_pixels": 1572516,
+            "fully_transparent_pixels": 812199,
+            "partially_transparent_pixels": 759420,
+            "fully_opaque_pixels": 897,
+            "alpha_253_pixels": 587512,
+            "alpha_254_pixels": 81496,
+            "near_opaque_pixels_ge250": 709998,
+            "transparent_fraction": 0.516496,
+            "nonzero_alpha_bbox": [
+              110,
+              19,
+              1200,
+              1206
+            ],
+            "corner_alpha_values": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "note": "Partial-alpha counts include near-opaque foreground at 253/254 as emitted by the built-in tool; they do not represent edge pixels alone. No pixels were rewritten."
+          },
+          "background": "transparent",
+          "canonical": true,
+          "source_original_path": "05-evi/master.png",
+          "source_original_sha256": "4bb93e89e8caaa69df742238813844f7d2f334a13df3115b6710ad835a79f42c",
+          "source_dimensions_preserved": true,
+          "selected_provenance_hash_verified": true,
+          "transparency_provenance_path": "05-evi/transparency-provenance.json"
+        },
+        "turnaround": {
+          "path": "05-evi/turnaround-transparent.png",
+          "exists_at_snapshot": true,
+          "status": "transparent_reference_validated_subjective_review_pending",
+          "owner_accepted": false,
+          "width": 1983,
+          "height": 793,
+          "image_mode": "RGBA",
+          "bytes": 2349987,
+          "sha256": "c23b35d2481e8d57d465a468afffc462694c89648ddf47142dd6518e55b00391",
+          "decode_validated": true,
+          "alpha_statistics": {
+            "channel": "A",
+            "minimum": 0,
+            "maximum": 255,
+            "total_pixels": 1572519,
+            "fully_transparent_pixels": 631586,
+            "partially_transparent_pixels": 938987,
+            "fully_opaque_pixels": 1946,
+            "alpha_253_pixels": 680803,
+            "alpha_254_pixels": 69005,
+            "near_opaque_pixels_ge250": 828107,
+            "transparent_fraction": 0.40164,
+            "nonzero_alpha_bbox": [
+              0,
+              25,
+              1969,
+              769
+            ],
+            "corner_alpha_values": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "note": "Partial-alpha counts include near-opaque foreground at 253/254 as emitted by the built-in tool; they do not represent edge pixels alone. No pixels were rewritten."
+          },
+          "background": "transparent",
+          "canonical": true,
+          "source_original_path": "05-evi/turnaround.png",
+          "source_original_sha256": "4abbbe5ae73378b3295b58cb22fb7313969bf4a16346d8f7e203118ba400a670",
+          "source_dimensions_preserved": true,
+          "selected_provenance_hash_verified": true,
+          "transparency_provenance_path": "05-evi/transparency-provenance.json"
+        }
+      },
+      "provenance_path": "05-evi/provenance.json",
+      "provenance_exists_at_snapshot": true,
+      "provenance_json_validated": true,
+      "original_assets": {
+        "master": {
+          "path": "05-evi/master.png",
+          "exists_at_snapshot": true,
+          "status": "present_decode_validated_owner_review_pending",
+          "owner_accepted": false,
+          "width": 1254,
+          "height": 1254,
+          "image_mode": "RGB",
+          "bytes": 2247356,
+          "sha256": "4bb93e89e8caaa69df742238813844f7d2f334a13df3115b6710ad835a79f42c",
+          "decode_validated": true,
+          "role": "retained_gray_background_source_not_canonical",
+          "canonical": false,
+          "unchanged_sha256_verified": true
+        },
+        "turnaround": {
+          "path": "05-evi/turnaround.png",
+          "exists_at_snapshot": true,
+          "status": "present_decode_validated_owner_review_pending",
+          "owner_accepted": false,
+          "width": 1983,
+          "height": 793,
+          "image_mode": "RGB",
+          "bytes": 2643706,
+          "sha256": "4abbbe5ae73378b3295b58cb22fb7313969bf4a16346d8f7e203118ba400a670",
+          "decode_validated": true,
+          "role": "retained_gray_background_source_not_canonical",
+          "canonical": false,
+          "unchanged_sha256_verified": true
+        }
+      },
+      "transparency_provenance_path": "05-evi/transparency-provenance.json",
+      "transparency_provenance_json_validated": true
+    },
+    {
+      "id": "06-sofa",
+      "name_en": "Sofa",
+      "name_ru": "Софа",
+      "group": "reserve",
+      "chest_initial": "S",
+      "source_board_selection": 4,
+      "species_en": "spectacled owl",
+      "species_ru": "очковая сова",
+      "role_en": "documentation / knowledge",
+      "role_ru": "документация, знания",
+      "palette": [
+        "brown",
+        "indigo",
+        "bronze"
+      ],
+      "eyes": "amber",
+      "identity_constraints": [
+        "Spectacled-owl facial pattern",
+        "Glasses",
+        "Brown feathers, indigo and bronze armor"
+      ],
+      "status": "transparent_reference_files_validated_subjective_review_pending",
+      "owner_accepted": false,
+      "assets": {
+        "master": {
+          "path": "06-sofa/master-transparent.png",
+          "exists_at_snapshot": true,
+          "status": "transparent_reference_validated_subjective_review_pending",
+          "owner_accepted": false,
+          "width": 1254,
+          "height": 1254,
+          "image_mode": "RGBA",
+          "bytes": 1708053,
+          "sha256": "e0e225e7b1d8d7771fc573608bb6181cf453e8e106ba144be7640fd06d72411c",
+          "decode_validated": true,
+          "alpha_statistics": {
+            "channel": "A",
+            "minimum": 0,
+            "maximum": 255,
+            "total_pixels": 1572516,
+            "fully_transparent_pixels": 789853,
+            "partially_transparent_pixels": 781591,
+            "fully_opaque_pixels": 1072,
+            "alpha_253_pixels": 633510,
+            "alpha_254_pixels": 67898,
+            "near_opaque_pixels_ge250": 741559,
+            "transparent_fraction": 0.502286,
+            "nonzero_alpha_bbox": [
+              0,
+              18,
+              1240,
+              1254
+            ],
+            "corner_alpha_values": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "note": "Partial-alpha counts include near-opaque foreground at 253/254 as emitted by the built-in tool; they do not represent edge pixels alone. No pixels were rewritten."
+          },
+          "background": "transparent",
+          "canonical": true,
+          "source_original_path": "06-sofa/master.png",
+          "source_original_sha256": "427471541d812aa735dd8fd8a5986bbbff29bf67cb3fe6ed24e4e20fbfbb162d",
+          "source_dimensions_preserved": true,
+          "selected_provenance_hash_verified": true,
+          "transparency_provenance_path": "06-sofa/transparency-provenance.json"
+        },
+        "turnaround": {
+          "path": "06-sofa/turnaround-transparent.png",
+          "exists_at_snapshot": true,
+          "status": "transparent_reference_validated_subjective_review_pending",
+          "owner_accepted": false,
+          "width": 1983,
+          "height": 793,
+          "image_mode": "RGBA",
+          "bytes": 2130226,
+          "sha256": "c6d67302e4db528de4a8e906e1443d33656e7d8fee39c2c1a09d2b424d7c07d1",
+          "decode_validated": true,
+          "alpha_statistics": {
+            "channel": "A",
+            "minimum": 0,
+            "maximum": 255,
+            "total_pixels": 1572519,
+            "fully_transparent_pixels": 674254,
+            "partially_transparent_pixels": 896249,
+            "fully_opaque_pixels": 2016,
+            "alpha_253_pixels": 664553,
+            "alpha_254_pixels": 90392,
+            "near_opaque_pixels_ge250": 813404,
+            "transparent_fraction": 0.428773,
+            "nonzero_alpha_bbox": [
+              0,
+              31,
+              1955,
+              761
+            ],
+            "corner_alpha_values": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "note": "Partial-alpha counts include near-opaque foreground at 253/254 as emitted by the built-in tool; they do not represent edge pixels alone. No pixels were rewritten."
+          },
+          "background": "transparent",
+          "canonical": true,
+          "source_original_path": "06-sofa/turnaround.png",
+          "source_original_sha256": "bfc1cdbbb6b8a43c29162c0f0bf7c2fddaf7dfcfa947e5c300c5dac7885edf1e",
+          "source_dimensions_preserved": true,
+          "selected_provenance_hash_verified": true,
+          "transparency_provenance_path": "06-sofa/transparency-provenance.json"
+        }
+      },
+      "provenance_path": "06-sofa/provenance.json",
+      "provenance_exists_at_snapshot": true,
+      "provenance_json_validated": true,
+      "original_assets": {
+        "master": {
+          "path": "06-sofa/master.png",
+          "exists_at_snapshot": true,
+          "status": "present_decode_validated_owner_review_pending",
+          "owner_accepted": false,
+          "width": 1254,
+          "height": 1254,
+          "image_mode": "RGB",
+          "bytes": 2179031,
+          "sha256": "427471541d812aa735dd8fd8a5986bbbff29bf67cb3fe6ed24e4e20fbfbb162d",
+          "decode_validated": true,
+          "role": "retained_gray_background_source_not_canonical",
+          "canonical": false,
+          "unchanged_sha256_verified": true
+        },
+        "turnaround": {
+          "path": "06-sofa/turnaround.png",
+          "exists_at_snapshot": true,
+          "status": "present_decode_validated_owner_review_pending",
+          "owner_accepted": false,
+          "width": 1983,
+          "height": 793,
+          "image_mode": "RGB",
+          "bytes": 2463297,
+          "sha256": "bfc1cdbbb6b8a43c29162c0f0bf7c2fddaf7dfcfa947e5c300c5dac7885edf1e",
+          "decode_validated": true,
+          "role": "retained_gray_background_source_not_canonical",
+          "canonical": false,
+          "unchanged_sha256_verified": true
+        }
+      },
+      "transparency_provenance_path": "06-sofa/transparency-provenance.json",
+      "transparency_provenance_json_validated": true
+    },
+    {
+      "id": "07-pip",
+      "name_en": "Pip",
+      "name_ru": "Пип",
+      "group": "reserve",
+      "chest_initial": "P",
+      "source_board_selection": 5,
+      "species_en": "little owl",
+      "species_ru": "домовый сыч",
+      "role_en": "QA / on-call",
+      "role_ru": "QA, дежурство",
+      "palette": [
+        "mint",
+        "white",
+        "graphite"
+      ],
+      "eyes": "green",
+      "identity_constraints": [
+        "Twin base shared with Patch: same face, body dimensions, hand shape and eye shape",
+        "Only palette and hair differ from Patch",
+        "Small rounded upright crest"
+      ],
+      "status": "transparent_reference_files_validated_subjective_review_pending",
+      "owner_accepted": false,
+      "assets": {
+        "master": {
+          "path": "07-pip/master-transparent.png",
+          "exists_at_snapshot": true,
+          "status": "transparent_reference_validated_subjective_review_pending",
+          "owner_accepted": false,
+          "width": 1223,
+          "height": 1286,
+          "image_mode": "RGBA",
+          "bytes": 1721359,
+          "sha256": "0830958914924cadd93e9e3ca22921493e410424c4ca42e4d60c773ed238b4a5",
+          "decode_validated": true,
+          "alpha_statistics": {
+            "channel": "A",
+            "minimum": 0,
+            "maximum": 255,
+            "total_pixels": 1572778,
+            "fully_transparent_pixels": 814755,
+            "partially_transparent_pixels": 757464,
+            "fully_opaque_pixels": 559,
+            "alpha_253_pixels": 584925,
+            "alpha_254_pixels": 57662,
+            "near_opaque_pixels_ge250": 689832,
+            "transparent_fraction": 0.518036,
+            "nonzero_alpha_bbox": [
+              0,
+              6,
+              1201,
+              1286
+            ],
+            "corner_alpha_values": [
+              0,
+              0,
+              1,
+              0
+            ],
+            "note": "Partial-alpha counts include near-opaque foreground at 253/254 as emitted by the built-in tool; they do not represent edge pixels alone. No pixels were rewritten."
+          },
+          "background": "transparent",
+          "canonical": true,
+          "source_original_path": "07-pip/master.png",
+          "source_original_sha256": "e6eec657fd4d7724a6495bccbabc3e41e4a65e81e3a6bb157970706ba75ab557",
+          "source_dimensions_preserved": true,
+          "selected_provenance_hash_verified": true,
+          "transparency_provenance_path": "07-pip/transparency-provenance.json"
+        },
+        "turnaround": {
+          "path": "07-pip/turnaround-transparent.png",
+          "exists_at_snapshot": true,
+          "status": "transparent_reference_validated_subjective_review_pending",
+          "owner_accepted": false,
+          "width": 2048,
+          "height": 768,
+          "image_mode": "RGBA",
+          "bytes": 2587397,
+          "sha256": "ccd9eb3881fef123d090d6c28a936f9ef6918d6c7609d3ff77e3c0549bdce843",
+          "decode_validated": true,
+          "alpha_statistics": {
+            "channel": "A",
+            "minimum": 0,
+            "maximum": 254,
+            "total_pixels": 1572864,
+            "fully_transparent_pixels": 773673,
+            "partially_transparent_pixels": 799191,
+            "fully_opaque_pixels": 0,
+            "alpha_253_pixels": 467319,
+            "alpha_254_pixels": 181530,
+            "near_opaque_pixels_ge250": 704602,
+            "transparent_fraction": 0.491888,
+            "nonzero_alpha_bbox": [
+              33,
+              21,
+              2020,
+              718
+            ],
+            "corner_alpha_values": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "note": "Partial-alpha counts include near-opaque foreground at 253/254 as emitted by the built-in tool; they do not represent edge pixels alone. No pixels were rewritten."
+          },
+          "background": "transparent",
+          "canonical": true,
+          "source_original_path": "07-pip/turnaround.png",
+          "source_original_sha256": "55ae857ea2e7f1310e862bb385836484acbccfcfaba119ba8c13edbe14469d3a",
+          "source_dimensions_preserved": true,
+          "selected_provenance_hash_verified": true,
+          "transparency_provenance_path": "07-pip/transparency-provenance.json"
+        }
+      },
+      "provenance_path": "07-pip/provenance.json",
+      "provenance_exists_at_snapshot": true,
+      "provenance_json_validated": true,
+      "original_assets": {
+        "master": {
+          "path": "07-pip/master.png",
+          "exists_at_snapshot": true,
+          "status": "present_decode_validated_owner_review_pending",
+          "owner_accepted": false,
+          "width": 1223,
+          "height": 1286,
+          "image_mode": "RGB",
+          "bytes": 2203782,
+          "sha256": "e6eec657fd4d7724a6495bccbabc3e41e4a65e81e3a6bb157970706ba75ab557",
+          "decode_validated": true,
+          "role": "retained_gray_background_source_not_canonical",
+          "canonical": false,
+          "unchanged_sha256_verified": true
+        },
+        "turnaround": {
+          "path": "07-pip/turnaround.png",
+          "exists_at_snapshot": true,
+          "status": "present_decode_validated_owner_review_pending",
+          "owner_accepted": false,
+          "width": 2048,
+          "height": 768,
+          "image_mode": "RGB",
+          "bytes": 2420555,
+          "sha256": "55ae857ea2e7f1310e862bb385836484acbccfcfaba119ba8c13edbe14469d3a",
+          "decode_validated": true,
+          "role": "retained_gray_background_source_not_canonical",
+          "canonical": false,
+          "unchanged_sha256_verified": true
+        }
+      },
+      "transparency_provenance_path": "07-pip/transparency-provenance.json",
+      "transparency_provenance_json_validated": true
+    },
+    {
+      "id": "08-patch",
+      "name_en": "Patch",
+      "name_ru": "Патч",
+      "group": "reserve",
+      "chest_initial": "P",
+      "source_board_selection": 5,
+      "species_en": "little owl",
+      "species_ru": "домовый сыч",
+      "role_en": "debugging / integrations",
+      "role_ru": "отладка, интеграции",
+      "palette": [
+        "lilac",
+        "white",
+        "graphite"
+      ],
+      "eyes": "green",
+      "identity_constraints": [
+        "Twin base shared with Pip: same face, body dimensions, hand shape and eye shape",
+        "Only palette and hair differ from Pip",
+        "Side-swept quiff"
+      ],
+      "status": "transparent_reference_files_validated_subjective_review_pending",
+      "owner_accepted": false,
+      "assets": {
+        "master": {
+          "path": "08-patch/master-transparent.png",
+          "exists_at_snapshot": true,
+          "status": "transparent_reference_validated_subjective_review_pending",
+          "owner_accepted": false,
+          "width": 1223,
+          "height": 1286,
+          "image_mode": "RGBA",
+          "bytes": 1699295,
+          "sha256": "3a354bc0658d697e9d8c9441ff0e912c014ecf119eb52df879485e65cd30e539",
+          "decode_validated": true,
+          "alpha_statistics": {
+            "channel": "A",
+            "minimum": 0,
+            "maximum": 255,
+            "total_pixels": 1572778,
+            "fully_transparent_pixels": 819992,
+            "partially_transparent_pixels": 751806,
+            "fully_opaque_pixels": 980,
+            "alpha_253_pixels": 583510,
+            "alpha_254_pixels": 65163,
+            "near_opaque_pixels_ge250": 697161,
+            "transparent_fraction": 0.521365,
+            "nonzero_alpha_bbox": [
+              0,
+              19,
+              1155,
+              1228
+            ],
+            "corner_alpha_values": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "note": "Partial-alpha counts include near-opaque foreground at 253/254 as emitted by the built-in tool; they do not represent edge pixels alone. No pixels were rewritten."
+          },
+          "background": "transparent",
+          "canonical": true,
+          "source_original_path": "08-patch/master.png",
+          "source_original_sha256": "96b68659121298cd7ef2f8a17b880fca7d1514bd544579a1aa4ffb439f3c0725",
+          "source_dimensions_preserved": true,
+          "selected_provenance_hash_verified": true,
+          "transparency_provenance_path": "08-patch/transparency-provenance.json"
+        },
+        "turnaround": {
+          "path": "08-patch/turnaround-transparent.png",
+          "exists_at_snapshot": true,
+          "status": "transparent_reference_validated_subjective_review_pending",
+          "owner_accepted": false,
+          "width": 2048,
+          "height": 768,
+          "image_mode": "RGBA",
+          "bytes": 2605593,
+          "sha256": "816faed1b0907a6f0cb4682731103128eb5d017021e73ec337d35482837386d7",
+          "decode_validated": true,
+          "alpha_statistics": {
+            "channel": "A",
+            "minimum": 0,
+            "maximum": 254,
+            "total_pixels": 1572864,
+            "fully_transparent_pixels": 752108,
+            "partially_transparent_pixels": 820756,
+            "fully_opaque_pixels": 0,
+            "alpha_253_pixels": 563655,
+            "alpha_254_pixels": 87401,
+            "near_opaque_pixels_ge250": 718018,
+            "transparent_fraction": 0.478177,
+            "nonzero_alpha_bbox": [
+              31,
+              19,
+              2024,
+              728
+            ],
+            "corner_alpha_values": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "note": "Partial-alpha counts include near-opaque foreground at 253/254 as emitted by the built-in tool; they do not represent edge pixels alone. No pixels were rewritten."
+          },
+          "background": "transparent",
+          "canonical": true,
+          "source_original_path": "08-patch/turnaround.png",
+          "source_original_sha256": "5ec3e762b2fda3b3819081e84185c6b491e518732db64dc17506cf6a63ec98fc",
+          "source_dimensions_preserved": true,
+          "selected_provenance_hash_verified": true,
+          "transparency_provenance_path": "08-patch/transparency-provenance.json"
+        }
+      },
+      "provenance_path": "08-patch/provenance.json",
+      "provenance_exists_at_snapshot": true,
+      "provenance_json_validated": true,
+      "original_assets": {
+        "master": {
+          "path": "08-patch/master.png",
+          "exists_at_snapshot": true,
+          "status": "present_decode_validated_owner_review_pending",
+          "owner_accepted": false,
+          "width": 1223,
+          "height": 1286,
+          "image_mode": "RGB",
+          "bytes": 2172385,
+          "sha256": "96b68659121298cd7ef2f8a17b880fca7d1514bd544579a1aa4ffb439f3c0725",
+          "decode_validated": true,
+          "role": "retained_gray_background_source_not_canonical",
+          "canonical": false,
+          "unchanged_sha256_verified": true
+        },
+        "turnaround": {
+          "path": "08-patch/turnaround.png",
+          "exists_at_snapshot": true,
+          "status": "present_decode_validated_owner_review_pending",
+          "owner_accepted": false,
+          "width": 2048,
+          "height": 768,
+          "image_mode": "RGB",
+          "bytes": 2436882,
+          "sha256": "5ec3e762b2fda3b3819081e84185c6b491e518732db64dc17506cf6a63ec98fc",
+          "decode_validated": true,
+          "role": "retained_gray_background_source_not_canonical",
+          "canonical": false,
+          "unchanged_sha256_verified": true
+        }
+      },
+      "transparency_provenance_path": "08-patch/transparency-provenance.json",
+      "transparency_provenance_json_validated": true
+    }
+  ],
+  "hash_algorithm": "SHA-256",
+  "actual_primary_image_count": 16,
+  "excluded_auxiliary_images": [
+    "01-vabes/turnaround-draft.png",
+    "02-bid/turnaround-draft.png",
+    "04-ori/turnaround-draft.png",
+    "07-pip/turnaround-draft.png"
+  ],
+  "technical_validation": {
+    "expected_primary_count": 16,
+    "actual_primary_count": 16,
+    "all_primary_images_decoded": true,
+    "all_primary_dimensions_recorded": true,
+    "all_primary_sha256_recorded": true,
+    "provenance_json_count": 8,
+    "provenance_json_validated": true,
+    "gallery_card_count": 8,
+    "gallery_primary_image_count": 16,
+    "gallery_all_primary_links_resolve": true,
+    "gallery_external_dependencies": false,
+    "gallery_browser_visual_validation": "not_performed_file_protocol_blocked_by_browser_security_policy",
+    "board_source_copy_match": true,
+    "excluded_draft_count": 4,
+    "owner_acceptance_pending": true,
+    "canonical_transparent_image_count": 14,
+    "canonical_unchanged_gray_leader_image_count": 2,
+    "transparency_provenance_json_count": 7,
+    "transparency_provenance_json_validated": true,
+    "transparency_selected_hashes_verified": true,
+    "leader_hashes_unchanged": true,
+    "retained_original_image_count": 14,
+    "retained_original_hashes_unchanged": true,
+    "gallery_alpha_background_count": 14,
+    "gallery_original_source_download_count": 14
+  },
+  "transparency_transition": {
+    "status": "completed_files_validated_subjective_review_pending",
+    "ready_signal_received": true,
+    "expected_new_transparent_image_count": 14,
+    "expected_transparency_provenance_count": 7,
+    "target_character_ids": [
+      "02-bid",
+      "03-ada",
+      "04-ori",
+      "05-evi",
+      "06-sofa",
+      "07-pip",
+      "08-patch"
+    ],
+    "leader_character_id": "01-vabes",
+    "leader_transparent_variants_requested": false,
+    "leader_originals_must_remain_unchanged": true,
+    "canonical_asset_switch_pending": false,
+    "transparent_variant_hashes_finalized": true,
+    "expected_transparent_paths": [
+      "02-bid/master-transparent.png",
+      "02-bid/turnaround-transparent.png",
+      "03-ada/master-transparent-v2.png",
+      "03-ada/turnaround-transparent.png",
+      "04-ori/master-transparent.png",
+      "04-ori/turnaround-transparent.png",
+      "05-evi/master-transparent.png",
+      "05-evi/turnaround-transparent.png",
+      "06-sofa/master-transparent.png",
+      "06-sofa/turnaround-transparent.png",
+      "07-pip/master-transparent.png",
+      "07-pip/turnaround-transparent.png",
+      "08-patch/master-transparent.png",
+      "08-patch/turnaround-transparent.png"
+    ],
+    "expected_transparency_provenance_paths": [
+      "02-bid/transparency-provenance.json",
+      "03-ada/transparency-provenance.json",
+      "04-ori/transparency-provenance.json",
+      "05-evi/transparency-provenance.json",
+      "06-sofa/transparency-provenance.json",
+      "07-pip/transparency-provenance.json",
+      "08-patch/transparency-provenance.json"
+    ],
+    "notes_ru": "После явного сигнала о готовности выбраны 14 прозрачных PNG. У Ады основной мастер — версия v2; первая попытка сохранена, но не выбрана. Вабес и все серые исходники остались с прежними хешами. Художественная оценка и приёмка владельцем не считаются выполненными автоматически.",
+    "finalized_at": "2026-11-01T07:58:15.954346+00:00",
+    "selected_transparent_image_count": 14,
+    "selected_transparent_paths": [
+      "02-bid/master-transparent.png",
+      "02-bid/turnaround-transparent.png",
+      "03-ada/master-transparent-v2.png",
+      "03-ada/turnaround-transparent.png",
+      "04-ori/master-transparent.png",
+      "04-ori/turnaround-transparent.png",
+      "05-evi/master-transparent.png",
+      "05-evi/turnaround-transparent.png",
+      "06-sofa/master-transparent.png",
+      "06-sofa/turnaround-transparent.png",
+      "07-pip/master-transparent.png",
+      "07-pip/turnaround-transparent.png",
+      "08-patch/master-transparent.png",
+      "08-patch/turnaround-transparent.png"
+    ],
+    "selected_path_override": {
+      "03-ada/master": "03-ada/master-transparent-v2.png"
+    },
+    "unselected_retained_paths": [
+      "03-ada/master-transparent.png"
+    ],
+    "leader_unchanged_sha256_verified": true,
+    "gray_originals_unchanged_sha256_verified": true
+  },
+  "canonical_transparent_image_count": 15,
+  "canonical_unchanged_gray_leader_image_count": 1,
+  "retained_gray_source_image_count": 14,
+  "alpha_validation": {
+    "method": "Read-only Pillow PNG decode and alpha histogram; SHA-256 hashes; no image saves or pixel modifications",
+    "selected_file_count": 14,
+    "all_have_actual_alpha_channel": true,
+    "all_have_fully_transparent_pixels": true,
+    "all_have_nonzero_foreground": true,
+    "all_dimensions_match_originals": true,
+    "all_selected_hashes_match_provenance": true,
+    "near_opaque_foreground_note": "Many foreground pixels are alpha 253/254 rather than 255. Partial counts include near-opaque interiors; some sheets have no alpha=255 pixels. This is reported, not normalized.",
+    "subjective_review_status": "pending; root handles independent light/dark/checker composite QA",
+    "owner_accepted": false
+  },
+  "composite_visual_qa": {
+    "status": "passed_technical_display_owner_review_pending",
+    "report": "../../../.tmp/chibi-alpha-composite-qa/final-verdict.json",
+    "images": 14,
+    "backgrounds": [
+      "light",
+      "dark",
+      "CSS checkerboard"
+    ],
+    "edgeProbeCases": 5,
+    "visibleRedYellowHalos": false,
+    "pixelEdits": false
+  }
+}

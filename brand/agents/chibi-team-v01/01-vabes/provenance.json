@@ -1,0 +1,87 @@
+{
+  "schema_version": 1,
+  "actor_id": "01-vabes",
+  "name_en": "Vabes",
+  "name_ru": "Вабес",
+  "source_board_selection": 1,
+  "chest_initial": "V",
+  "status": "Experimental 2D modeling references; no mesh or runtime integration; owner acceptance pending",
+  "assets": [
+    {
+      "actor_id": "01-vabes",
+      "name_en": "Vabes",
+      "name_ru": "Вабес",
+      "source_board_selection": 1,
+      "chest_initial": "V",
+      "asset": "master",
+      "source": "C:/Users/alex/.codex/generated_images/01a193af-2681-76c0-957e-6bac4d5ef8cb/exec-519ae2d8-f689-49aa-bfd1-9b087cbbf157.png",
+      "prompt": "Use case: stylized-concept. Asset type: MASTER MODELING REFERENCE for an original playful cyber-owl chibi character, ONE full-body character on a plain light grey studio background. Reference image: a numbered selection board; use ONLY character NUMBER 1, TOP ROW LEFTMOST, as authoritative identity and style. Ignore all other characters and the board layout. Character: VABES, great grey owl chief architect/product leader; broad ROUND silver-grey feather facial mane, NO pointed ear tufts, grey-white organic owl face, enormous warm AMBER eyes, tiny dark beak, layered grey/brown crown feathers. Preserve number1's kind clever slightly mischievous warmth, not an angry or intimidating leader. White and graphite clean compact armor, brushed gold trim. A HUGE unequivocal uppercase GOLD V centered on the chest badge is the ONLY text. Full-body straight FRONT view, neutral relaxed A-pose: short robotic arms held slightly down and away from body, both open THREE-FINGER hands fully visible, claw feet fully visible and planted symmetrically, all joints and silhouettes exposed for future3D modeling. Head approximately45% of total standing height, short rounded torso, short legs, clearly avian not a tall human superhero. Premium playful3D animation-character render, organic feather face and coherent simplified feather masses, a few readable armor plates, soft even studio illumination, minimal gentle contact shadow only. Light grey uniform background, centered square1:1 image, generous margins above mane and below toes. Keep Vabes's statusful competence but approachable child-friendly personality. No handheld objects, tools, screens, HUD, capes, weapons, extra characters, labels, numbers, watermark or logo other than the chest V. Do not substitute the white character11 or any pointed-ear species.",
+      "reference_images": [
+        "C:/Users/alex/.codex/generated_images/01a19395-d518-7fa2-8125-1d05c80f431d/exec-ab8c42f0-33d3-405e-a58d-36bf0ec8459c.png"
+      ],
+      "visual_review": "Preserves source1 round grey facial mane, amber eyes, white/graphite armor with gold trim and clear V. Both three-finger hands and talon feet visible. Friendly slight head tilt, compact chibi proportions.",
+      "file": "master.png",
+      "absolute_path": "D:\\project\\vabes.app\\brand\\agents\\chibi-team-v01\\01-vabes\\master.png",
+      "sha256": "f907be236c20c20962636ddf7ee60d435f6194cc141dad2a09818134762df894",
+      "width": 1254,
+      "height": 1254,
+      "image_mode": "RGB",
+      "tool": "image_gen.imagegen",
+      "generation_mode": "built-in",
+      "transparent_background": false,
+      "created_at": "2026-11-01T07:22:33.436488+00:00",
+      "original_preserved": true
+    },
+    {
+      "actor_id": "01-vabes",
+      "name_en": "Vabes",
+      "name_ru": "Вабес",
+      "source_board_selection": 1,
+      "chest_initial": "V",
+      "asset": "turnaround-draft",
+      "source": "C:/Users/alex/.codex/generated_images/01a193af-2681-76c0-957e-6bac4d5ef8cb/exec-ce832f8d-c3cf-490a-b3a1-b34fcc573b3f.png",
+      "prompt": "Use case: stylized-concept. Asset type: FOUR-VIEW MODELING TURNAROUND SHEET of the exact ONE character in the reference master image. Identity lock: VABES, great grey owl with broad ROUND silver-grey feather facial mane, NO pointed ear tufts, organic grey-white face, giant warm amber eyes, compact white/graphite armor with brushed gold trim, huge uppercase GOLD V centered on chest. Preserve this exact design, feather colors, armor panel shapes, proportions and joint anatomy; do not redesign or add props. A single wide landscape sheet with FOUR evenly spaced columns, LEFT TO RIGHT: FRONT, LEFT SIDE profile, BACK, FRONT THREE-QUARTER. These are four views of the SAME neutral relaxed A-pose, not four different poses. Both short robotic arms slightly away from body with open THREE-FINGER hands; claw feet exposed. Each view has exactly the same standing height, head size, body scale and baseline; generous margin around crest, fingers and toes. Head approximately45% total height, short round torso and short legs; character is a kind clever playful avian chibi, not human superhero anatomy. Rotate the exact model consistently: side/back geometry must agree, no mirrored hand errors, the chest V appears only where the chest is visible, no V on the back. Keep the reference's warm expression and slight gentle head angle consistent with model rotation. Plain uniform light grey background, soft even studio lighting, restrained contact shadow, no dramatic shadows hiding joints or feathers. Premium playful3D render. ONLY optional small view labels FRONT, SIDE, BACK, THREE-QUARTER below the feet; no numbers, other writing, watermark, tools, HUD, screens, weapons or cape. This is a reference image, not a mesh.",
+      "reference_images": [
+        "C:/Users/alex/.codex/generated_images/01a193af-2681-76c0-957e-6bac4d5ef8cb/exec-519ae2d8-f689-49aa-bfd1-9b087cbbf157.png"
+      ],
+      "visual_review": "Four views on one baseline: front, side, back and shallow front three-quarter. Round grey mane, amber eyes and white/gold armor consistent with master; chest V correctly absent from back; no props.",
+      "file": "turnaround-draft.png",
+      "absolute_path": "D:\\project\\vabes.app\\brand\\agents\\chibi-team-v01\\01-vabes\\turnaround-draft.png",
+      "sha256": "c3fb0765d59cdf7f7d848ac4920e32e60af9606705d85b53f6ed5cdf1694bca5",
+      "width": 1983,
+      "height": 793,
+      "image_mode": "RGB",
+      "tool": "image_gen.imagegen",
+      "generation_mode": "built-in",
+      "transparent_background": false,
+      "created_at": "2026-11-01T07:23:40.846180+00:00",
+      "original_preserved": true,
+      "status": "superseded by corrected multiview; retained"
+    },
+    {
+      "actor_id": "01-vabes",
+      "name_en": "Vabes",
+      "name_ru": "Вабес",
+      "source_board_selection": 1,
+      "chest_initial": "V",
+      "asset": "turnaround",
+      "source": "C:/Users/alex/.codex/generated_images/01a193af-2681-76c0-957e-6bac4d5ef8cb/exec-d96cab08-3dba-4bb0-a7a7-34d3ed223c80.png",
+      "prompt": "Use case: stylized-concept. Make a corrected FOUR-VIEW CHARACTER MODELING REFERENCE SHEET, using the provided VABES master image as exact design/identity reference. Keep round silver-grey great-grey-owl facial mane, NO ear tufts, warm AMBER eyes, tiny black beak, white and graphite armor with brushed gold trim, huge GOLD uppercase chest V, short3-finger robotic hands and claw feet. Preserve exact master materials, feather pattern, panel design, proportions and short chibi stature. CRITICAL CORRECTION: the four views must have CLEARLY DIFFERENT CAMERA AZIMUTHS, NOT four similar frontal portraits. All heads LEVEL/UPRIGHT with level eye-line (remove the master's charming head tilt only for modeling clarity). Panel1 exact straight-on0-degree FRONT, symmetrical shoulders/feet and centered chest; panel2 true90-degree LEFT PROFILE, only ONE eye visible and chest badge edge-on; panel3 exact180-degree BACK with no chest badge; panel4 DISTINCT45-degree FRONT THREE-QUARTER, clearly rotated ENTIRE TORSO and head together, one shoulder forward, one eye visibly farther, visible armor side depth, do not approximate this with a tilted front view. Same relaxed A-pose in every panel, short arms slightly down and away, open THREE-FINGER hands, all toes visible. Four evenly spaced columns on ONE wide landscape light-grey sheet, equal body height and matching foot baseline, full head and extremities with clean margins. Soft even studio light, no dramatic shadows. Premium friendly clever avian3D chibi, no tall human anatomy. Small view labels FRONT0°, SIDE90°, BACK180°, THREE-QUARTER45° allowed beneath feet; no other text except visible chest V. No tools, props, screens, cape, weapons, watermark, extra poses or extra characters. This is an approximate AI design reference, not a precision orthographic drawing.",
+      "reference_images": [
+        "C:/Users/alex/.codex/generated_images/01a193af-2681-76c0-957e-6bac4d5ef8cb/exec-519ae2d8-f689-49aa-bfd1-9b087cbbf157.png"
+      ],
+      "visual_review": "Corrected level-head frontal view, single-eye true-profile, back and clearly rotated three-quarter. Identity/materials and chest V preserved. Approximate AI multiview design reference, not metric orthographic geometry.",
+      "file": "turnaround.png",
+      "absolute_path": "D:\\project\\vabes.app\\brand\\agents\\chibi-team-v01\\01-vabes\\turnaround.png",
+      "sha256": "a63add006f97079bf8958a66b342d3b9716cca6db36899779bf9313c6edfae60",
+      "width": 1881,
+      "height": 836,
+      "image_mode": "RGB",
+      "tool": "image_gen.imagegen",
+      "generation_mode": "built-in",
+      "transparent_background": false,
+      "created_at": "2026-11-01T07:26:04.300794+00:00",
+      "original_preserved": true
+    }
+  ]
+}

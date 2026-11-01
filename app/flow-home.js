@@ -338,7 +338,7 @@
         button.style.left = p.x / (mobile ? 600 : 1000) * 100 + '%';
         button.style.top = p.y / (mobile ? 1000 : 590) * 100 + '%';
         button.setAttribute('data-flow-node', node.id);button.setAttribute('data-layout-kind',side==='left'?'project':'agent');
-        button.addEventListener('click', () => {if(editor?.editing)return;return options.onNavigate?.(node.pending || node.completed ? 'decisions' : 'overview', {project:node.key, provider:node.provider, model:node.model,models:node.models?.map(group=>group.model),laneNumbers:node.laneNumbers?.slice(),providers:node.providers?.slice()});});
+        button.addEventListener('click', () => options.onNavigate?.(node.pending || node.completed ? 'decisions' : 'overview', {project:node.key, provider:node.provider, model:node.model,models:node.models?.map(group=>group.model),laneNumbers:node.laneNumbers?.slice(),providers:node.providers?.slice()}));
         make('span', 'vfh-node-name', button, node.name);
         const modelLabel=group=>(group.model||tr(language,'Модель из CLI','Model from CLI'))+(node.models.length>1?' · '+group.working+'/'+group.total:'');
         if(node.kind==='provider'&&!node.aggregate){

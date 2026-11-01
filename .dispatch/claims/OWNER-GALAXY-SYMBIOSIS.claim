@@ -1,0 +1,17 @@
+{
+  "task": "OWNER-GALAXY-SYMBIOSIS",
+  "owner": "Codex desktop",
+  "status": "RELEASED",
+  "files": [
+    "app/home-sphere.js",
+    "app/flow-home.js",
+    "app/home-console.js",
+    "app/mascot/luna-scene/source/hybrid-motion.ts",
+    "app/mascot/luna-scene/source/SceneCore.tsx",
+    "app/mascot/luna-scene/entry.tsx",
+    "tools/embed-home-console.mjs",
+    "app/home-galaxy.js",
+    "app/index.html"
+  ],
+  "validation": "26/26 focused tests and desktop/mobile browser checks passed"
+}

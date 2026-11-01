@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "actor_id": "03-ada",
+  "name_en": "Ada",
+  "name_ru": "Ада",
+  "source_board_selection": 12,
+  "chest_initial": "A",
+  "status": "Experimental 2D modeling references; no mesh or runtime integration; owner acceptance pending",
+  "assets": [
+    {
+      "actor_id": "03-ada",
+      "name_en": "Ada",
+      "name_ru": "Ада",
+      "source_board_selection": 12,
+      "chest_initial": "A",
+      "asset": "master",
+      "source": "C:/Users/alex/.codex/generated_images/01a193af-2681-76c0-957e-6bac4d5ef8cb/exec-88a2cca4-ebd3-48bb-a5c3-cae3a52566d3.png",
+      "prompt": "Use case: stylized-concept. Asset type: MASTER MODELING REFERENCE, ONE full-body original playful cyber-owl chibi on plain light grey studio background. Reference is a numbered15-owl board: use ONLY NUMBER12, THIRD ROW SECOND COLUMN, as authoritative identity/style. Ignore other characters. Character ADA: SMALLER rufous/ferruginous pygmy owl, speckled warm brown/russet crown, pale cream face, striking giant BLUE eyes, tiny dark beak, compact narrow owl head and cheeky intelligent slightly half-lidded coder expression. Preserve source12 face and brown speckling; NOT the round grey mane of source1 and NOT the wide stout tawny mechanic6. Copper/orange and graphite compact armor with CYAN lights and lens accents. Replace the blank/old chest badge with ONE HUGE unequivocal uppercase A, cyan or ivory, centered on graphite chest. Smaller, slenderer compact body than Bid, but still short rounded avian chibi, head about45% total height, short robotic arms, THREE-FINGER hands, short legs and claw feet; no human female body anatomy. Exact straight-on FRONT view, head LEVEL and upright, level eye-line, neutral relaxed A-pose: arms held slightly down/away, both open hands clearly exposed, fingers separated, both feet fully visible. Premium playful3D animation-character render with source12 materials and warm child-friendly mischievous charm, a few clean armor plates, coherent simplified feather masses. Square1:1 centered image, generous margins around hands, crown and toes. Soft even studio lighting and minimal contact shadow, plain uniform light grey background. No held code keycap, keyboard, laptop, tool, prop, screen, HUD, weapon, cape, extra character, watermark, numbers or labels. Only text is the large centered chest A.",
+      "reference_images": [
+        "C:/Users/alex/.codex/generated_images/01a19395-d518-7fa2-8125-1d05c80f431d/exec-ab8c42f0-33d3-405e-a58d-36bf0ec8459c.png"
+      ],
+      "visual_review": "Source12 speckled rufous crown/pale face/blue eyes preserved; cheeky asymmetric eyelids and slight natural head tilt. Slenderer compact orange/graphite armor with cyan lights and clear A, open3-finger hands and claws; no keycap prop.",
+      "file": "master.png",
+      "absolute_path": "D:\\project\\vabes.app\\brand\\agents\\chibi-team-v01\\03-ada\\master.png",
+      "sha256": "64aa4251e855cb248529f4d2cb94757802219d023b0f30a7e4da115a5e8b9191",
+      "width": 1254,
+      "height": 1254,
+      "image_mode": "RGB",
+      "tool": "image_gen.imagegen",
+      "generation_mode": "built-in",
+      "transparent_background": false,
+      "created_at": "2026-11-01T07:29:10.959105+00:00",
+      "original_preserved": true
+    },
+    {
+      "actor_id": "03-ada",
+      "name_en": "Ada",
+      "name_ru": "Ада",
+      "source_board_selection": 12,
+      "chest_initial": "A",
+      "asset": "turnaround",
+      "source": "C:/Users/alex/.codex/generated_images/01a193af-2681-76c0-957e-6bac4d5ef8cb/exec-afa34f1f-38ff-4b37-9f25-97e01228e6e0.png",
+      "prompt": "Use case: stylized-concept. Asset type: FOUR-VIEW CHARACTER MODELING TURNAROUND of the exact ADA in the provided master image. Identity lock: small rufous/ferruginous pygmy cyber-owl, speckled russet-brown crown, pale cream organic face, giant BLUE eyes with cheeky clever eyelid expression, tiny dark beak, compact copper/orange and graphite armor with CYAN lights, huge cyan uppercase chest A. Preserve exact master feather colors, face markings, armor plates,3-finger robotic hands, claw feet and slim compact proportions, not the larger tawny mechanic. CRITICAL: heads LEVEL/UPRIGHT in every view; remove the master's head tilt solely for modeling clarity while preserving expression. ONE EXTRA-WIDE landscape approximately3:1 sheet, FOUR separated columns: exact straight symmetrical0° FRONT, true90° LEFT PROFILE (one eye, edge-on chest), exact180° BACK, DISTINCT45° FRONT THREE-QUARTER with the entire head/torso rotated, a forward shoulder and visible armor side depth. Do NOT repeat front with a head tilt as3quarter. Same neutral relaxed A-pose, short arms slightly down and away, open THREE-FINGER hands exposed in each view as anatomically possible. All figures equal standing height and scale with one foot baseline. Head around45% total height, short torso/legs, clearly avian chibi, no human female anatomy. Each complete figure fits within at most70% of its column width and75% of image height, broad empty gutters and outer margins, no cropped fingertips, toes or crown. Front chest A only where chest visible, NO A on back; no mirrored joint/hand inconsistency. Plain uniform light grey background, soft even studio light, gentle contact shadow only. Premium playful3D render, simplified coherent feather masses. Optional small labels FRONT, SIDE, BACK, THREE-QUARTER under feet, no other text except chest A. No held keycap, tools, keyboard, screen, HUD, cape, weapon, watermark or extra pose. Approximate AI multiview design reference, not a mesh or metric orthographic drawing.",
+      "reference_images": [
+        "C:/Users/alex/.codex/generated_images/01a193af-2681-76c0-957e-6bac4d5ef8cb/exec-88a2cca4-ebd3-48bb-a5c3-cae3a52566d3.png"
+      ],
+      "visual_review": "Four clearly differing full-body views with level head, blue eyes and speckled crown, compact orange/graphite/cyan armor. All hands/toes inside canvas, A absent from back; source12 identity distinct from stout Bid. Approximate AI multiview modeling reference, not metric orthographic geometry.",
+      "file": "turnaround.png",
+      "absolute_path": "D:\\project\\vabes.app\\brand\\agents\\chibi-team-v01\\03-ada\\turnaround.png",
+      "sha256": "375ec2d9e94ba699d407f4483d28a4bd2114bae8f9a20032700c5fe3fa001e7e",
+      "width": 2172,
+      "height": 724,
+      "image_mode": "RGB",
+      "tool": "image_gen.imagegen",
+      "generation_mode": "built-in",
+      "transparent_background": false,
+      "created_at": "2026-11-01T07:30:14.555401+00:00",
+      "original_preserved": true
+    }
+  ]
+}

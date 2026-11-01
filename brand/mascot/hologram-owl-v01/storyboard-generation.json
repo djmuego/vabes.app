@@ -1,0 +1,43 @@
+{
+  "kind": "hologram",
+  "tool": "image_gen.imagegen (built-in)",
+  "mode": "generation with identity reference",
+  "transparent_background_requested": true,
+  "status": "reference storyboard only; not integrated or calibrated production sprite atlas",
+  "layout": {
+    "columns": 4,
+    "rows": 2,
+    "read_order": "left-to-right, top-to-bottom"
+  },
+  "pose_order": [
+    "neutral attentive",
+    "blink both eyes closed",
+    "glance left",
+    "glance right",
+    "slight upward gaze",
+    "thoughtful head tilt",
+    "alert question",
+    "happy hop landing anticipation"
+  ],
+  "prompt": "Use case: stylized-concept / animation storyboard review. Use the supplied image as the exact identity reference for ONE SAME Vabes holographic owl: translucent volumetric cyan and ice-blue light with restrained violet inner accents, expressive huge luminous blue optical eyes, little glowing beak, elegant feathery ear tufts, folded wings and delicate talon feet. Produce ONE landscape contact sheet containing EXACTLY EIGHT full-body poses, FOUR equally spaced columns and TWO equally spaced rows. Identity-preserving animation storyboard, not eight redesigns. Every cell must show complete owl and feet, same scale, near-frontal/slight three-quarter camera, proportions, translucent material, silhouette and soft light; aligned baseline inside each equal cell, enough clean transparent separation. Entire sheet genuinely transparent, no painted backdrop, no shadow floor, no text, captions, numbers, grid lines, watermark, physical projector, pedestal, props or UI. Left-to-right top-to-bottom exact poses: (1) neutral attentive balanced head; (2) gentle blink, both eyelids closed, otherwise same; (3) subtle eye and head glance toward viewer-left; (4) subtle glance toward viewer-right; (5) slight upward gaze and small coherent upward head lift; (6) thoughtful small head tilt and subtle internal light response; (7) alert/question posture, attentive bright wide eyes; (8) happy perched-hop anticipation or soft landing with slight body squash, feet close to baseline, NO flight, folded wings retained. Keep movement understated, natural and useful for a friendly digital companion. Preserve source face and owl design, don't turn it into a solid metal robot, ghost, different species or generic wireframe. Exquisite consistent stylized 3D hologram rendering, brighter clean contours with see-through illuminated inner layers, selective tiny light particles kept close to body, delicate scan bands, clear eyes and readable face. Avoid bloom swallowing details, wide glow cloud between cells, motion blur or cropped ear tips. These are reference storyboard poses, not calibrated production sprite frames.",
+  "reference_image": "C:/Users/alex/.codex/generated_images/01a19395-d518-7fa2-8125-1d05c80f431d/exec-65400a0e-902f-4ca3-88d7-3276d03eda13.png",
+  "generated_source_path": "C:\\Users\\alex\\.codex\\generated_images\\01a193ea-29a4-7690-a49b-c3792c4a763c\\exec-94c2340f-ee21-4a42-baa8-0025ff16ad7b.png",
+  "saved_path": "D:\\project\\vabes.app\\brand\\mascot\\hologram-owl-v01\\storyboard-v01.png",
+  "dimensions": [
+    1536,
+    1024
+  ],
+  "mode_actual": "RGBA",
+  "alpha_extrema": [
+    0,
+    254
+  ],
+  "alpha_zero_pixels": 493051,
+  "sha256": "97e9ecfd370daf584d366ede4edfdb8d437851804720912666da63bb3b70c125",
+  "source_preserved": true,
+  "limitations": [
+    "Identity and pose review reference; generated scale, body facing and cell placement have natural variation.",
+    "No runtime integration or exact frame/cell calibration has been performed.",
+    "Robot remains wingless; hologram retains folded wings and translucent light appearance."
+  ]
+}

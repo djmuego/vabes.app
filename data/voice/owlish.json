@@ -1,0 +1,3847 @@
+{
+  "schemaVersion": 1,
+  "originalNonLexicalConcepts": true,
+  "status": "not-recorded-or-auditioned",
+  "entries": [
+    {
+      "id": "vabes-ow-01",
+      "hero": "01-vabes",
+      "emotion": "happy",
+      "syllables": "Ум-ху",
+      "language": "zxx",
+      "delivery": "soft rounded onset",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "vabes-ow-02",
+      "hero": "01-vabes",
+      "emotion": "happy",
+      "syllables": "Хо-рум-у",
+      "language": "zxx",
+      "delivery": "soft rounded onset",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "vabes-ow-03",
+      "hero": "01-vabes",
+      "emotion": "happy",
+      "syllables": "Ору-хум-мм",
+      "language": "zxx",
+      "delivery": "soft rounded onset",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "vabes-ow-04",
+      "hero": "01-vabes",
+      "emotion": "chuckle",
+      "syllables": "Хо-рум",
+      "language": "zxx",
+      "delivery": "small amused puff",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "vabes-ow-05",
+      "hero": "01-vabes",
+      "emotion": "chuckle",
+      "syllables": "Ору-хум-у",
+      "language": "zxx",
+      "delivery": "small amused puff",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "vabes-ow-06",
+      "hero": "01-vabes",
+      "emotion": "chuckle",
+      "syllables": "Ум-ху-мм",
+      "language": "zxx",
+      "delivery": "small amused puff",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "vabes-ow-07",
+      "hero": "01-vabes",
+      "emotion": "curious",
+      "syllables": "Ору-хум",
+      "language": "zxx",
+      "delivery": "curious rising ending",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "vabes-ow-08",
+      "hero": "01-vabes",
+      "emotion": "curious",
+      "syllables": "Ум-ху-у",
+      "language": "zxx",
+      "delivery": "curious rising ending",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "vabes-ow-09",
+      "hero": "01-vabes",
+      "emotion": "curious",
+      "syllables": "Хо-рум-мм",
+      "language": "zxx",
+      "delivery": "curious rising ending",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "vabes-ow-10",
+      "hero": "01-vabes",
+      "emotion": "thinking",
+      "syllables": "Ум-ху",
+      "language": "zxx",
+      "delivery": "thoughtful breath",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "vabes-ow-11",
+      "hero": "01-vabes",
+      "emotion": "thinking",
+      "syllables": "Хо-рум-у",
+      "language": "zxx",
+      "delivery": "thoughtful breath",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "vabes-ow-12",
+      "hero": "01-vabes",
+      "emotion": "thinking",
+      "syllables": "Ору-хум-мм",
+      "language": "zxx",
+      "delivery": "thoughtful breath",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "vabes-ow-13",
+      "hero": "01-vabes",
+      "emotion": "surprised",
+      "syllables": "Хо-рум",
+      "language": "zxx",
+      "delivery": "small surprised hoot",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "vabes-ow-14",
+      "hero": "01-vabes",
+      "emotion": "surprised",
+      "syllables": "Ору-хум-у",
+      "language": "zxx",
+      "delivery": "small surprised hoot",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "vabes-ow-15",
+      "hero": "01-vabes",
+      "emotion": "surprised",
+      "syllables": "Ум-ху-мм",
+      "language": "zxx",
+      "delivery": "small surprised hoot",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "vabes-ow-16",
+      "hero": "01-vabes",
+      "emotion": "mock-grumble",
+      "syllables": "Ору-хум",
+      "language": "zxx",
+      "delivery": "theatrical grumble, not anger",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "vabes-ow-17",
+      "hero": "01-vabes",
+      "emotion": "mock-grumble",
+      "syllables": "Ум-ху-у",
+      "language": "zxx",
+      "delivery": "theatrical grumble, not anger",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "vabes-ow-18",
+      "hero": "01-vabes",
+      "emotion": "mock-grumble",
+      "syllables": "Хо-рум-мм",
+      "language": "zxx",
+      "delivery": "theatrical grumble, not anger",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "vabes-ow-19",
+      "hero": "01-vabes",
+      "emotion": "sleepy",
+      "syllables": "Ум-ху",
+      "language": "zxx",
+      "delivery": "gentle yawn",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "vabes-ow-20",
+      "hero": "01-vabes",
+      "emotion": "sleepy",
+      "syllables": "Хо-рум-у",
+      "language": "zxx",
+      "delivery": "gentle yawn",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "vabes-ow-21",
+      "hero": "01-vabes",
+      "emotion": "sleepy",
+      "syllables": "Ору-хум-мм",
+      "language": "zxx",
+      "delivery": "gentle yawn",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "vabes-ow-22",
+      "hero": "01-vabes",
+      "emotion": "mumble",
+      "syllables": "Хо-рум",
+      "language": "zxx",
+      "delivery": "quiet self-aside",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "vabes-ow-23",
+      "hero": "01-vabes",
+      "emotion": "mumble",
+      "syllables": "Ору-хум-у",
+      "language": "zxx",
+      "delivery": "quiet self-aside",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "vabes-ow-24",
+      "hero": "01-vabes",
+      "emotion": "mumble",
+      "syllables": "Ум-ху-мм",
+      "language": "zxx",
+      "delivery": "quiet self-aside",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "vabes-ow-25",
+      "hero": "01-vabes",
+      "emotion": "greeting",
+      "syllables": "Ору-хум",
+      "language": "zxx",
+      "delivery": "tiny greeting",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "vabes-ow-26",
+      "hero": "01-vabes",
+      "emotion": "greeting",
+      "syllables": "Ум-ху-у",
+      "language": "zxx",
+      "delivery": "tiny greeting",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "vabes-ow-27",
+      "hero": "01-vabes",
+      "emotion": "greeting",
+      "syllables": "Хо-рум-мм",
+      "language": "zxx",
+      "delivery": "tiny greeting",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "vabes-ow-28",
+      "hero": "01-vabes",
+      "emotion": "comfort",
+      "syllables": "Ум-ху",
+      "language": "zxx",
+      "delivery": "warm soothing puff",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "vabes-ow-29",
+      "hero": "01-vabes",
+      "emotion": "comfort",
+      "syllables": "Хо-рум-у",
+      "language": "zxx",
+      "delivery": "warm soothing puff",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "vabes-ow-30",
+      "hero": "01-vabes",
+      "emotion": "comfort",
+      "syllables": "Ору-хум-мм",
+      "language": "zxx",
+      "delivery": "warm soothing puff",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "bid-ow-01",
+      "hero": "02-bid",
+      "emotion": "happy",
+      "syllables": "Бум-ру",
+      "language": "zxx",
+      "delivery": "soft rounded onset",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "bid-ow-02",
+      "hero": "02-bid",
+      "emotion": "happy",
+      "syllables": "Ур-бом-у",
+      "language": "zxx",
+      "delivery": "soft rounded onset",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "bid-ow-03",
+      "hero": "02-bid",
+      "emotion": "happy",
+      "syllables": "Бру-ху-мм",
+      "language": "zxx",
+      "delivery": "soft rounded onset",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "bid-ow-04",
+      "hero": "02-bid",
+      "emotion": "chuckle",
+      "syllables": "Ур-бом",
+      "language": "zxx",
+      "delivery": "small amused puff",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "bid-ow-05",
+      "hero": "02-bid",
+      "emotion": "chuckle",
+      "syllables": "Бру-ху-у",
+      "language": "zxx",
+      "delivery": "small amused puff",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "bid-ow-06",
+      "hero": "02-bid",
+      "emotion": "chuckle",
+      "syllables": "Бум-ру-мм",
+      "language": "zxx",
+      "delivery": "small amused puff",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "bid-ow-07",
+      "hero": "02-bid",
+      "emotion": "curious",
+      "syllables": "Бру-ху",
+      "language": "zxx",
+      "delivery": "curious rising ending",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "bid-ow-08",
+      "hero": "02-bid",
+      "emotion": "curious",
+      "syllables": "Бум-ру-у",
+      "language": "zxx",
+      "delivery": "curious rising ending",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "bid-ow-09",
+      "hero": "02-bid",
+      "emotion": "curious",
+      "syllables": "Ур-бом-мм",
+      "language": "zxx",
+      "delivery": "curious rising ending",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "bid-ow-10",
+      "hero": "02-bid",
+      "emotion": "thinking",
+      "syllables": "Бум-ру",
+      "language": "zxx",
+      "delivery": "thoughtful breath",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "bid-ow-11",
+      "hero": "02-bid",
+      "emotion": "thinking",
+      "syllables": "Ур-бом-у",
+      "language": "zxx",
+      "delivery": "thoughtful breath",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "bid-ow-12",
+      "hero": "02-bid",
+      "emotion": "thinking",
+      "syllables": "Бру-ху-мм",
+      "language": "zxx",
+      "delivery": "thoughtful breath",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "bid-ow-13",
+      "hero": "02-bid",
+      "emotion": "surprised",
+      "syllables": "Ур-бом",
+      "language": "zxx",
+      "delivery": "small surprised hoot",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "bid-ow-14",
+      "hero": "02-bid",
+      "emotion": "surprised",
+      "syllables": "Бру-ху-у",
+      "language": "zxx",
+      "delivery": "small surprised hoot",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "bid-ow-15",
+      "hero": "02-bid",
+      "emotion": "surprised",
+      "syllables": "Бум-ру-мм",
+      "language": "zxx",
+      "delivery": "small surprised hoot",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "bid-ow-16",
+      "hero": "02-bid",
+      "emotion": "mock-grumble",
+      "syllables": "Бру-ху",
+      "language": "zxx",
+      "delivery": "theatrical grumble, not anger",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "bid-ow-17",
+      "hero": "02-bid",
+      "emotion": "mock-grumble",
+      "syllables": "Бум-ру-у",
+      "language": "zxx",
+      "delivery": "theatrical grumble, not anger",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "bid-ow-18",
+      "hero": "02-bid",
+      "emotion": "mock-grumble",
+      "syllables": "Ур-бом-мм",
+      "language": "zxx",
+      "delivery": "theatrical grumble, not anger",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "bid-ow-19",
+      "hero": "02-bid",
+      "emotion": "sleepy",
+      "syllables": "Бум-ру",
+      "language": "zxx",
+      "delivery": "gentle yawn",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "bid-ow-20",
+      "hero": "02-bid",
+      "emotion": "sleepy",
+      "syllables": "Ур-бом-у",
+      "language": "zxx",
+      "delivery": "gentle yawn",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "bid-ow-21",
+      "hero": "02-bid",
+      "emotion": "sleepy",
+      "syllables": "Бру-ху-мм",
+      "language": "zxx",
+      "delivery": "gentle yawn",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "bid-ow-22",
+      "hero": "02-bid",
+      "emotion": "mumble",
+      "syllables": "Ур-бом",
+      "language": "zxx",
+      "delivery": "quiet self-aside",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "bid-ow-23",
+      "hero": "02-bid",
+      "emotion": "mumble",
+      "syllables": "Бру-ху-у",
+      "language": "zxx",
+      "delivery": "quiet self-aside",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "bid-ow-24",
+      "hero": "02-bid",
+      "emotion": "mumble",
+      "syllables": "Бум-ру-мм",
+      "language": "zxx",
+      "delivery": "quiet self-aside",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "bid-ow-25",
+      "hero": "02-bid",
+      "emotion": "greeting",
+      "syllables": "Бру-ху",
+      "language": "zxx",
+      "delivery": "tiny greeting",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "bid-ow-26",
+      "hero": "02-bid",
+      "emotion": "greeting",
+      "syllables": "Бум-ру-у",
+      "language": "zxx",
+      "delivery": "tiny greeting",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "bid-ow-27",
+      "hero": "02-bid",
+      "emotion": "greeting",
+      "syllables": "Ур-бом-мм",
+      "language": "zxx",
+      "delivery": "tiny greeting",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "bid-ow-28",
+      "hero": "02-bid",
+      "emotion": "comfort",
+      "syllables": "Бум-ру",
+      "language": "zxx",
+      "delivery": "warm soothing puff",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "bid-ow-29",
+      "hero": "02-bid",
+      "emotion": "comfort",
+      "syllables": "Ур-бом-у",
+      "language": "zxx",
+      "delivery": "warm soothing puff",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "bid-ow-30",
+      "hero": "02-bid",
+      "emotion": "comfort",
+      "syllables": "Бру-ху-мм",
+      "language": "zxx",
+      "delivery": "warm soothing puff",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "ada-ow-01",
+      "hero": "03-ada",
+      "emotion": "happy",
+      "syllables": "Ти-уи",
+      "language": "zxx",
+      "delivery": "soft rounded onset",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "ada-ow-02",
+      "hero": "03-ada",
+      "emotion": "happy",
+      "syllables": "А-туру-у",
+      "language": "zxx",
+      "delivery": "soft rounded onset",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "ada-ow-03",
+      "hero": "03-ada",
+      "emotion": "happy",
+      "syllables": "Кви-ра-мм",
+      "language": "zxx",
+      "delivery": "soft rounded onset",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "ada-ow-04",
+      "hero": "03-ada",
+      "emotion": "chuckle",
+      "syllables": "А-туру",
+      "language": "zxx",
+      "delivery": "small amused puff",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "ada-ow-05",
+      "hero": "03-ada",
+      "emotion": "chuckle",
+      "syllables": "Кви-ра-у",
+      "language": "zxx",
+      "delivery": "small amused puff",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "ada-ow-06",
+      "hero": "03-ada",
+      "emotion": "chuckle",
+      "syllables": "Ти-уи-мм",
+      "language": "zxx",
+      "delivery": "small amused puff",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "ada-ow-07",
+      "hero": "03-ada",
+      "emotion": "curious",
+      "syllables": "Кви-ра",
+      "language": "zxx",
+      "delivery": "curious rising ending",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "ada-ow-08",
+      "hero": "03-ada",
+      "emotion": "curious",
+      "syllables": "Ти-уи-у",
+      "language": "zxx",
+      "delivery": "curious rising ending",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "ada-ow-09",
+      "hero": "03-ada",
+      "emotion": "curious",
+      "syllables": "А-туру-мм",
+      "language": "zxx",
+      "delivery": "curious rising ending",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "ada-ow-10",
+      "hero": "03-ada",
+      "emotion": "thinking",
+      "syllables": "Ти-уи",
+      "language": "zxx",
+      "delivery": "thoughtful breath",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "ada-ow-11",
+      "hero": "03-ada",
+      "emotion": "thinking",
+      "syllables": "А-туру-у",
+      "language": "zxx",
+      "delivery": "thoughtful breath",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "ada-ow-12",
+      "hero": "03-ada",
+      "emotion": "thinking",
+      "syllables": "Кви-ра-мм",
+      "language": "zxx",
+      "delivery": "thoughtful breath",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "ada-ow-13",
+      "hero": "03-ada",
+      "emotion": "surprised",
+      "syllables": "А-туру",
+      "language": "zxx",
+      "delivery": "small surprised hoot",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "ada-ow-14",
+      "hero": "03-ada",
+      "emotion": "surprised",
+      "syllables": "Кви-ра-у",
+      "language": "zxx",
+      "delivery": "small surprised hoot",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "ada-ow-15",
+      "hero": "03-ada",
+      "emotion": "surprised",
+      "syllables": "Ти-уи-мм",
+      "language": "zxx",
+      "delivery": "small surprised hoot",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "ada-ow-16",
+      "hero": "03-ada",
+      "emotion": "mock-grumble",
+      "syllables": "Кви-ра",
+      "language": "zxx",
+      "delivery": "theatrical grumble, not anger",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "ada-ow-17",
+      "hero": "03-ada",
+      "emotion": "mock-grumble",
+      "syllables": "Ти-уи-у",
+      "language": "zxx",
+      "delivery": "theatrical grumble, not anger",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "ada-ow-18",
+      "hero": "03-ada",
+      "emotion": "mock-grumble",
+      "syllables": "А-туру-мм",
+      "language": "zxx",
+      "delivery": "theatrical grumble, not anger",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "ada-ow-19",
+      "hero": "03-ada",
+      "emotion": "sleepy",
+      "syllables": "Ти-уи",
+      "language": "zxx",
+      "delivery": "gentle yawn",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "ada-ow-20",
+      "hero": "03-ada",
+      "emotion": "sleepy",
+      "syllables": "А-туру-у",
+      "language": "zxx",
+      "delivery": "gentle yawn",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "ada-ow-21",
+      "hero": "03-ada",
+      "emotion": "sleepy",
+      "syllables": "Кви-ра-мм",
+      "language": "zxx",
+      "delivery": "gentle yawn",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "ada-ow-22",
+      "hero": "03-ada",
+      "emotion": "mumble",
+      "syllables": "А-туру",
+      "language": "zxx",
+      "delivery": "quiet self-aside",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "ada-ow-23",
+      "hero": "03-ada",
+      "emotion": "mumble",
+      "syllables": "Кви-ра-у",
+      "language": "zxx",
+      "delivery": "quiet self-aside",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "ada-ow-24",
+      "hero": "03-ada",
+      "emotion": "mumble",
+      "syllables": "Ти-уи-мм",
+      "language": "zxx",
+      "delivery": "quiet self-aside",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "ada-ow-25",
+      "hero": "03-ada",
+      "emotion": "greeting",
+      "syllables": "Кви-ра",
+      "language": "zxx",
+      "delivery": "tiny greeting",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "ada-ow-26",
+      "hero": "03-ada",
+      "emotion": "greeting",
+      "syllables": "Ти-уи-у",
+      "language": "zxx",
+      "delivery": "tiny greeting",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "ada-ow-27",
+      "hero": "03-ada",
+      "emotion": "greeting",
+      "syllables": "А-туру-мм",
+      "language": "zxx",
+      "delivery": "tiny greeting",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "ada-ow-28",
+      "hero": "03-ada",
+      "emotion": "comfort",
+      "syllables": "Ти-уи",
+      "language": "zxx",
+      "delivery": "warm soothing puff",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "ada-ow-29",
+      "hero": "03-ada",
+      "emotion": "comfort",
+      "syllables": "А-туру-у",
+      "language": "zxx",
+      "delivery": "warm soothing puff",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "ada-ow-30",
+      "hero": "03-ada",
+      "emotion": "comfort",
+      "syllables": "Кви-ра-мм",
+      "language": "zxx",
+      "delivery": "warm soothing puff",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "ori-ow-01",
+      "hero": "04-ori",
+      "emotion": "happy",
+      "syllables": "Ри-ру",
+      "language": "zxx",
+      "delivery": "soft rounded onset",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "ori-ow-02",
+      "hero": "04-ori",
+      "emotion": "happy",
+      "syllables": "Ту-ри-у",
+      "language": "zxx",
+      "delivery": "soft rounded onset",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "ori-ow-03",
+      "hero": "04-ori",
+      "emotion": "happy",
+      "syllables": "Ор-хи-мм",
+      "language": "zxx",
+      "delivery": "soft rounded onset",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "ori-ow-04",
+      "hero": "04-ori",
+      "emotion": "chuckle",
+      "syllables": "Ту-ри",
+      "language": "zxx",
+      "delivery": "small amused puff",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "ori-ow-05",
+      "hero": "04-ori",
+      "emotion": "chuckle",
+      "syllables": "Ор-хи-у",
+      "language": "zxx",
+      "delivery": "small amused puff",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "ori-ow-06",
+      "hero": "04-ori",
+      "emotion": "chuckle",
+      "syllables": "Ри-ру-мм",
+      "language": "zxx",
+      "delivery": "small amused puff",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "ori-ow-07",
+      "hero": "04-ori",
+      "emotion": "curious",
+      "syllables": "Ор-хи",
+      "language": "zxx",
+      "delivery": "curious rising ending",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "ori-ow-08",
+      "hero": "04-ori",
+      "emotion": "curious",
+      "syllables": "Ри-ру-у",
+      "language": "zxx",
+      "delivery": "curious rising ending",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "ori-ow-09",
+      "hero": "04-ori",
+      "emotion": "curious",
+      "syllables": "Ту-ри-мм",
+      "language": "zxx",
+      "delivery": "curious rising ending",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "ori-ow-10",
+      "hero": "04-ori",
+      "emotion": "thinking",
+      "syllables": "Ри-ру",
+      "language": "zxx",
+      "delivery": "thoughtful breath",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "ori-ow-11",
+      "hero": "04-ori",
+      "emotion": "thinking",
+      "syllables": "Ту-ри-у",
+      "language": "zxx",
+      "delivery": "thoughtful breath",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "ori-ow-12",
+      "hero": "04-ori",
+      "emotion": "thinking",
+      "syllables": "Ор-хи-мм",
+      "language": "zxx",
+      "delivery": "thoughtful breath",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "ori-ow-13",
+      "hero": "04-ori",
+      "emotion": "surprised",
+      "syllables": "Ту-ри",
+      "language": "zxx",
+      "delivery": "small surprised hoot",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "ori-ow-14",
+      "hero": "04-ori",
+      "emotion": "surprised",
+      "syllables": "Ор-хи-у",
+      "language": "zxx",
+      "delivery": "small surprised hoot",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "ori-ow-15",
+      "hero": "04-ori",
+      "emotion": "surprised",
+      "syllables": "Ри-ру-мм",
+      "language": "zxx",
+      "delivery": "small surprised hoot",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "ori-ow-16",
+      "hero": "04-ori",
+      "emotion": "mock-grumble",
+      "syllables": "Ор-хи",
+      "language": "zxx",
+      "delivery": "theatrical grumble, not anger",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "ori-ow-17",
+      "hero": "04-ori",
+      "emotion": "mock-grumble",
+      "syllables": "Ри-ру-у",
+      "language": "zxx",
+      "delivery": "theatrical grumble, not anger",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "ori-ow-18",
+      "hero": "04-ori",
+      "emotion": "mock-grumble",
+      "syllables": "Ту-ри-мм",
+      "language": "zxx",
+      "delivery": "theatrical grumble, not anger",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "ori-ow-19",
+      "hero": "04-ori",
+      "emotion": "sleepy",
+      "syllables": "Ри-ру",
+      "language": "zxx",
+      "delivery": "gentle yawn",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "ori-ow-20",
+      "hero": "04-ori",
+      "emotion": "sleepy",
+      "syllables": "Ту-ри-у",
+      "language": "zxx",
+      "delivery": "gentle yawn",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "ori-ow-21",
+      "hero": "04-ori",
+      "emotion": "sleepy",
+      "syllables": "Ор-хи-мм",
+      "language": "zxx",
+      "delivery": "gentle yawn",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "ori-ow-22",
+      "hero": "04-ori",
+      "emotion": "mumble",
+      "syllables": "Ту-ри",
+      "language": "zxx",
+      "delivery": "quiet self-aside",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "ori-ow-23",
+      "hero": "04-ori",
+      "emotion": "mumble",
+      "syllables": "Ор-хи-у",
+      "language": "zxx",
+      "delivery": "quiet self-aside",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "ori-ow-24",
+      "hero": "04-ori",
+      "emotion": "mumble",
+      "syllables": "Ри-ру-мм",
+      "language": "zxx",
+      "delivery": "quiet self-aside",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "ori-ow-25",
+      "hero": "04-ori",
+      "emotion": "greeting",
+      "syllables": "Ор-хи",
+      "language": "zxx",
+      "delivery": "tiny greeting",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "ori-ow-26",
+      "hero": "04-ori",
+      "emotion": "greeting",
+      "syllables": "Ри-ру-у",
+      "language": "zxx",
+      "delivery": "tiny greeting",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "ori-ow-27",
+      "hero": "04-ori",
+      "emotion": "greeting",
+      "syllables": "Ту-ри-мм",
+      "language": "zxx",
+      "delivery": "tiny greeting",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "ori-ow-28",
+      "hero": "04-ori",
+      "emotion": "comfort",
+      "syllables": "Ри-ру",
+      "language": "zxx",
+      "delivery": "warm soothing puff",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "ori-ow-29",
+      "hero": "04-ori",
+      "emotion": "comfort",
+      "syllables": "Ту-ри-у",
+      "language": "zxx",
+      "delivery": "warm soothing puff",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "ori-ow-30",
+      "hero": "04-ori",
+      "emotion": "comfort",
+      "syllables": "Ор-хи-мм",
+      "language": "zxx",
+      "delivery": "warm soothing puff",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "evi-ow-01",
+      "hero": "05-evi",
+      "emotion": "happy",
+      "syllables": "Хм-ши",
+      "language": "zxx",
+      "delivery": "soft rounded onset",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "evi-ow-02",
+      "hero": "05-evi",
+      "emotion": "happy",
+      "syllables": "Ши-ру-у",
+      "language": "zxx",
+      "delivery": "soft rounded onset",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "evi-ow-03",
+      "hero": "05-evi",
+      "emotion": "happy",
+      "syllables": "Уи-хм-мм",
+      "language": "zxx",
+      "delivery": "soft rounded onset",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "evi-ow-04",
+      "hero": "05-evi",
+      "emotion": "chuckle",
+      "syllables": "Ши-ру",
+      "language": "zxx",
+      "delivery": "small amused puff",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "evi-ow-05",
+      "hero": "05-evi",
+      "emotion": "chuckle",
+      "syllables": "Уи-хм-у",
+      "language": "zxx",
+      "delivery": "small amused puff",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "evi-ow-06",
+      "hero": "05-evi",
+      "emotion": "chuckle",
+      "syllables": "Хм-ши-мм",
+      "language": "zxx",
+      "delivery": "small amused puff",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "evi-ow-07",
+      "hero": "05-evi",
+      "emotion": "curious",
+      "syllables": "Уи-хм",
+      "language": "zxx",
+      "delivery": "curious rising ending",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "evi-ow-08",
+      "hero": "05-evi",
+      "emotion": "curious",
+      "syllables": "Хм-ши-у",
+      "language": "zxx",
+      "delivery": "curious rising ending",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "evi-ow-09",
+      "hero": "05-evi",
+      "emotion": "curious",
+      "syllables": "Ши-ру-мм",
+      "language": "zxx",
+      "delivery": "curious rising ending",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "evi-ow-10",
+      "hero": "05-evi",
+      "emotion": "thinking",
+      "syllables": "Хм-ши",
+      "language": "zxx",
+      "delivery": "thoughtful breath",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "evi-ow-11",
+      "hero": "05-evi",
+      "emotion": "thinking",
+      "syllables": "Ши-ру-у",
+      "language": "zxx",
+      "delivery": "thoughtful breath",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "evi-ow-12",
+      "hero": "05-evi",
+      "emotion": "thinking",
+      "syllables": "Уи-хм-мм",
+      "language": "zxx",
+      "delivery": "thoughtful breath",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "evi-ow-13",
+      "hero": "05-evi",
+      "emotion": "surprised",
+      "syllables": "Ши-ру",
+      "language": "zxx",
+      "delivery": "small surprised hoot",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "evi-ow-14",
+      "hero": "05-evi",
+      "emotion": "surprised",
+      "syllables": "Уи-хм-у",
+      "language": "zxx",
+      "delivery": "small surprised hoot",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "evi-ow-15",
+      "hero": "05-evi",
+      "emotion": "surprised",
+      "syllables": "Хм-ши-мм",
+      "language": "zxx",
+      "delivery": "small surprised hoot",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "evi-ow-16",
+      "hero": "05-evi",
+      "emotion": "mock-grumble",
+      "syllables": "Уи-хм",
+      "language": "zxx",
+      "delivery": "theatrical grumble, not anger",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "evi-ow-17",
+      "hero": "05-evi",
+      "emotion": "mock-grumble",
+      "syllables": "Хм-ши-у",
+      "language": "zxx",
+      "delivery": "theatrical grumble, not anger",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "evi-ow-18",
+      "hero": "05-evi",
+      "emotion": "mock-grumble",
+      "syllables": "Ши-ру-мм",
+      "language": "zxx",
+      "delivery": "theatrical grumble, not anger",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "evi-ow-19",
+      "hero": "05-evi",
+      "emotion": "sleepy",
+      "syllables": "Хм-ши",
+      "language": "zxx",
+      "delivery": "gentle yawn",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "evi-ow-20",
+      "hero": "05-evi",
+      "emotion": "sleepy",
+      "syllables": "Ши-ру-у",
+      "language": "zxx",
+      "delivery": "gentle yawn",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "evi-ow-21",
+      "hero": "05-evi",
+      "emotion": "sleepy",
+      "syllables": "Уи-хм-мм",
+      "language": "zxx",
+      "delivery": "gentle yawn",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "evi-ow-22",
+      "hero": "05-evi",
+      "emotion": "mumble",
+      "syllables": "Ши-ру",
+      "language": "zxx",
+      "delivery": "quiet self-aside",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "evi-ow-23",
+      "hero": "05-evi",
+      "emotion": "mumble",
+      "syllables": "Уи-хм-у",
+      "language": "zxx",
+      "delivery": "quiet self-aside",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "evi-ow-24",
+      "hero": "05-evi",
+      "emotion": "mumble",
+      "syllables": "Хм-ши-мм",
+      "language": "zxx",
+      "delivery": "quiet self-aside",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "evi-ow-25",
+      "hero": "05-evi",
+      "emotion": "greeting",
+      "syllables": "Уи-хм",
+      "language": "zxx",
+      "delivery": "tiny greeting",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "evi-ow-26",
+      "hero": "05-evi",
+      "emotion": "greeting",
+      "syllables": "Хм-ши-у",
+      "language": "zxx",
+      "delivery": "tiny greeting",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "evi-ow-27",
+      "hero": "05-evi",
+      "emotion": "greeting",
+      "syllables": "Ши-ру-мм",
+      "language": "zxx",
+      "delivery": "tiny greeting",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "evi-ow-28",
+      "hero": "05-evi",
+      "emotion": "comfort",
+      "syllables": "Хм-ши",
+      "language": "zxx",
+      "delivery": "warm soothing puff",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "evi-ow-29",
+      "hero": "05-evi",
+      "emotion": "comfort",
+      "syllables": "Ши-ру-у",
+      "language": "zxx",
+      "delivery": "warm soothing puff",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "evi-ow-30",
+      "hero": "05-evi",
+      "emotion": "comfort",
+      "syllables": "Уи-хм-мм",
+      "language": "zxx",
+      "delivery": "warm soothing puff",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "sofa-ow-01",
+      "hero": "06-sofa",
+      "emotion": "happy",
+      "syllables": "Шу-ли",
+      "language": "zxx",
+      "delivery": "soft rounded onset",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "sofa-ow-02",
+      "hero": "06-sofa",
+      "emotion": "happy",
+      "syllables": "Лю-ху-у",
+      "language": "zxx",
+      "delivery": "soft rounded onset",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "sofa-ow-03",
+      "hero": "06-sofa",
+      "emotion": "happy",
+      "syllables": "Су-ру-мм",
+      "language": "zxx",
+      "delivery": "soft rounded onset",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "sofa-ow-04",
+      "hero": "06-sofa",
+      "emotion": "chuckle",
+      "syllables": "Лю-ху",
+      "language": "zxx",
+      "delivery": "small amused puff",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "sofa-ow-05",
+      "hero": "06-sofa",
+      "emotion": "chuckle",
+      "syllables": "Су-ру-у",
+      "language": "zxx",
+      "delivery": "small amused puff",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "sofa-ow-06",
+      "hero": "06-sofa",
+      "emotion": "chuckle",
+      "syllables": "Шу-ли-мм",
+      "language": "zxx",
+      "delivery": "small amused puff",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "sofa-ow-07",
+      "hero": "06-sofa",
+      "emotion": "curious",
+      "syllables": "Су-ру",
+      "language": "zxx",
+      "delivery": "curious rising ending",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "sofa-ow-08",
+      "hero": "06-sofa",
+      "emotion": "curious",
+      "syllables": "Шу-ли-у",
+      "language": "zxx",
+      "delivery": "curious rising ending",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "sofa-ow-09",
+      "hero": "06-sofa",
+      "emotion": "curious",
+      "syllables": "Лю-ху-мм",
+      "language": "zxx",
+      "delivery": "curious rising ending",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "sofa-ow-10",
+      "hero": "06-sofa",
+      "emotion": "thinking",
+      "syllables": "Шу-ли",
+      "language": "zxx",
+      "delivery": "thoughtful breath",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "sofa-ow-11",
+      "hero": "06-sofa",
+      "emotion": "thinking",
+      "syllables": "Лю-ху-у",
+      "language": "zxx",
+      "delivery": "thoughtful breath",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "sofa-ow-12",
+      "hero": "06-sofa",
+      "emotion": "thinking",
+      "syllables": "Су-ру-мм",
+      "language": "zxx",
+      "delivery": "thoughtful breath",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "sofa-ow-13",
+      "hero": "06-sofa",
+      "emotion": "surprised",
+      "syllables": "Лю-ху",
+      "language": "zxx",
+      "delivery": "small surprised hoot",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "sofa-ow-14",
+      "hero": "06-sofa",
+      "emotion": "surprised",
+      "syllables": "Су-ру-у",
+      "language": "zxx",
+      "delivery": "small surprised hoot",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "sofa-ow-15",
+      "hero": "06-sofa",
+      "emotion": "surprised",
+      "syllables": "Шу-ли-мм",
+      "language": "zxx",
+      "delivery": "small surprised hoot",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "sofa-ow-16",
+      "hero": "06-sofa",
+      "emotion": "mock-grumble",
+      "syllables": "Су-ру",
+      "language": "zxx",
+      "delivery": "theatrical grumble, not anger",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "sofa-ow-17",
+      "hero": "06-sofa",
+      "emotion": "mock-grumble",
+      "syllables": "Шу-ли-у",
+      "language": "zxx",
+      "delivery": "theatrical grumble, not anger",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "sofa-ow-18",
+      "hero": "06-sofa",
+      "emotion": "mock-grumble",
+      "syllables": "Лю-ху-мм",
+      "language": "zxx",
+      "delivery": "theatrical grumble, not anger",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "sofa-ow-19",
+      "hero": "06-sofa",
+      "emotion": "sleepy",
+      "syllables": "Шу-ли",
+      "language": "zxx",
+      "delivery": "gentle yawn",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "sofa-ow-20",
+      "hero": "06-sofa",
+      "emotion": "sleepy",
+      "syllables": "Лю-ху-у",
+      "language": "zxx",
+      "delivery": "gentle yawn",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "sofa-ow-21",
+      "hero": "06-sofa",
+      "emotion": "sleepy",
+      "syllables": "Су-ру-мм",
+      "language": "zxx",
+      "delivery": "gentle yawn",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "sofa-ow-22",
+      "hero": "06-sofa",
+      "emotion": "mumble",
+      "syllables": "Лю-ху",
+      "language": "zxx",
+      "delivery": "quiet self-aside",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "sofa-ow-23",
+      "hero": "06-sofa",
+      "emotion": "mumble",
+      "syllables": "Су-ру-у",
+      "language": "zxx",
+      "delivery": "quiet self-aside",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "sofa-ow-24",
+      "hero": "06-sofa",
+      "emotion": "mumble",
+      "syllables": "Шу-ли-мм",
+      "language": "zxx",
+      "delivery": "quiet self-aside",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "sofa-ow-25",
+      "hero": "06-sofa",
+      "emotion": "greeting",
+      "syllables": "Су-ру",
+      "language": "zxx",
+      "delivery": "tiny greeting",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "sofa-ow-26",
+      "hero": "06-sofa",
+      "emotion": "greeting",
+      "syllables": "Шу-ли-у",
+      "language": "zxx",
+      "delivery": "tiny greeting",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "sofa-ow-27",
+      "hero": "06-sofa",
+      "emotion": "greeting",
+      "syllables": "Лю-ху-мм",
+      "language": "zxx",
+      "delivery": "tiny greeting",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "sofa-ow-28",
+      "hero": "06-sofa",
+      "emotion": "comfort",
+      "syllables": "Шу-ли",
+      "language": "zxx",
+      "delivery": "warm soothing puff",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "sofa-ow-29",
+      "hero": "06-sofa",
+      "emotion": "comfort",
+      "syllables": "Лю-ху-у",
+      "language": "zxx",
+      "delivery": "warm soothing puff",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "sofa-ow-30",
+      "hero": "06-sofa",
+      "emotion": "comfort",
+      "syllables": "Су-ру-мм",
+      "language": "zxx",
+      "delivery": "warm soothing puff",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "pip-ow-01",
+      "hero": "07-pip",
+      "emotion": "happy",
+      "syllables": "Пи-лю",
+      "language": "zxx",
+      "delivery": "soft rounded onset",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "pip-ow-02",
+      "hero": "07-pip",
+      "emotion": "happy",
+      "syllables": "Пи-кви-у",
+      "language": "zxx",
+      "delivery": "soft rounded onset",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "pip-ow-03",
+      "hero": "07-pip",
+      "emotion": "happy",
+      "syllables": "Ип-ху-мм",
+      "language": "zxx",
+      "delivery": "soft rounded onset",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "pip-ow-04",
+      "hero": "07-pip",
+      "emotion": "chuckle",
+      "syllables": "Пи-кви",
+      "language": "zxx",
+      "delivery": "small amused puff",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "pip-ow-05",
+      "hero": "07-pip",
+      "emotion": "chuckle",
+      "syllables": "Ип-ху-у",
+      "language": "zxx",
+      "delivery": "small amused puff",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "pip-ow-06",
+      "hero": "07-pip",
+      "emotion": "chuckle",
+      "syllables": "Пи-лю-мм",
+      "language": "zxx",
+      "delivery": "small amused puff",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "pip-ow-07",
+      "hero": "07-pip",
+      "emotion": "curious",
+      "syllables": "Ип-ху",
+      "language": "zxx",
+      "delivery": "curious rising ending",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "pip-ow-08",
+      "hero": "07-pip",
+      "emotion": "curious",
+      "syllables": "Пи-лю-у",
+      "language": "zxx",
+      "delivery": "curious rising ending",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "pip-ow-09",
+      "hero": "07-pip",
+      "emotion": "curious",
+      "syllables": "Пи-кви-мм",
+      "language": "zxx",
+      "delivery": "curious rising ending",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "pip-ow-10",
+      "hero": "07-pip",
+      "emotion": "thinking",
+      "syllables": "Пи-лю",
+      "language": "zxx",
+      "delivery": "thoughtful breath",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "pip-ow-11",
+      "hero": "07-pip",
+      "emotion": "thinking",
+      "syllables": "Пи-кви-у",
+      "language": "zxx",
+      "delivery": "thoughtful breath",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "pip-ow-12",
+      "hero": "07-pip",
+      "emotion": "thinking",
+      "syllables": "Ип-ху-мм",
+      "language": "zxx",
+      "delivery": "thoughtful breath",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "pip-ow-13",
+      "hero": "07-pip",
+      "emotion": "surprised",
+      "syllables": "Пи-кви",
+      "language": "zxx",
+      "delivery": "small surprised hoot",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "pip-ow-14",
+      "hero": "07-pip",
+      "emotion": "surprised",
+      "syllables": "Ип-ху-у",
+      "language": "zxx",
+      "delivery": "small surprised hoot",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "pip-ow-15",
+      "hero": "07-pip",
+      "emotion": "surprised",
+      "syllables": "Пи-лю-мм",
+      "language": "zxx",
+      "delivery": "small surprised hoot",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "pip-ow-16",
+      "hero": "07-pip",
+      "emotion": "mock-grumble",
+      "syllables": "Ип-ху",
+      "language": "zxx",
+      "delivery": "theatrical grumble, not anger",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "pip-ow-17",
+      "hero": "07-pip",
+      "emotion": "mock-grumble",
+      "syllables": "Пи-лю-у",
+      "language": "zxx",
+      "delivery": "theatrical grumble, not anger",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "pip-ow-18",
+      "hero": "07-pip",
+      "emotion": "mock-grumble",
+      "syllables": "Пи-кви-мм",
+      "language": "zxx",
+      "delivery": "theatrical grumble, not anger",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "pip-ow-19",
+      "hero": "07-pip",
+      "emotion": "sleepy",
+      "syllables": "Пи-лю",
+      "language": "zxx",
+      "delivery": "gentle yawn",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "pip-ow-20",
+      "hero": "07-pip",
+      "emotion": "sleepy",
+      "syllables": "Пи-кви-у",
+      "language": "zxx",
+      "delivery": "gentle yawn",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "pip-ow-21",
+      "hero": "07-pip",
+      "emotion": "sleepy",
+      "syllables": "Ип-ху-мм",
+      "language": "zxx",
+      "delivery": "gentle yawn",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "pip-ow-22",
+      "hero": "07-pip",
+      "emotion": "mumble",
+      "syllables": "Пи-кви",
+      "language": "zxx",
+      "delivery": "quiet self-aside",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "pip-ow-23",
+      "hero": "07-pip",
+      "emotion": "mumble",
+      "syllables": "Ип-ху-у",
+      "language": "zxx",
+      "delivery": "quiet self-aside",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "pip-ow-24",
+      "hero": "07-pip",
+      "emotion": "mumble",
+      "syllables": "Пи-лю-мм",
+      "language": "zxx",
+      "delivery": "quiet self-aside",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "pip-ow-25",
+      "hero": "07-pip",
+      "emotion": "greeting",
+      "syllables": "Ип-ху",
+      "language": "zxx",
+      "delivery": "tiny greeting",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "pip-ow-26",
+      "hero": "07-pip",
+      "emotion": "greeting",
+      "syllables": "Пи-лю-у",
+      "language": "zxx",
+      "delivery": "tiny greeting",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "pip-ow-27",
+      "hero": "07-pip",
+      "emotion": "greeting",
+      "syllables": "Пи-кви-мм",
+      "language": "zxx",
+      "delivery": "tiny greeting",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "pip-ow-28",
+      "hero": "07-pip",
+      "emotion": "comfort",
+      "syllables": "Пи-лю",
+      "language": "zxx",
+      "delivery": "warm soothing puff",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "pip-ow-29",
+      "hero": "07-pip",
+      "emotion": "comfort",
+      "syllables": "Пи-кви-у",
+      "language": "zxx",
+      "delivery": "warm soothing puff",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "pip-ow-30",
+      "hero": "07-pip",
+      "emotion": "comfort",
+      "syllables": "Ип-ху-мм",
+      "language": "zxx",
+      "delivery": "warm soothing puff",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "patch-ow-01",
+      "hero": "08-patch",
+      "emotion": "happy",
+      "syllables": "Па-тру",
+      "language": "zxx",
+      "delivery": "soft rounded onset",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "patch-ow-02",
+      "hero": "08-patch",
+      "emotion": "happy",
+      "syllables": "Тру-пи-у",
+      "language": "zxx",
+      "delivery": "soft rounded onset",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "patch-ow-03",
+      "hero": "08-patch",
+      "emotion": "happy",
+      "syllables": "Хуп-па-мм",
+      "language": "zxx",
+      "delivery": "soft rounded onset",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "patch-ow-04",
+      "hero": "08-patch",
+      "emotion": "chuckle",
+      "syllables": "Тру-пи",
+      "language": "zxx",
+      "delivery": "small amused puff",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "patch-ow-05",
+      "hero": "08-patch",
+      "emotion": "chuckle",
+      "syllables": "Хуп-па-у",
+      "language": "zxx",
+      "delivery": "small amused puff",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "patch-ow-06",
+      "hero": "08-patch",
+      "emotion": "chuckle",
+      "syllables": "Па-тру-мм",
+      "language": "zxx",
+      "delivery": "small amused puff",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "patch-ow-07",
+      "hero": "08-patch",
+      "emotion": "curious",
+      "syllables": "Хуп-па",
+      "language": "zxx",
+      "delivery": "curious rising ending",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "patch-ow-08",
+      "hero": "08-patch",
+      "emotion": "curious",
+      "syllables": "Па-тру-у",
+      "language": "zxx",
+      "delivery": "curious rising ending",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "patch-ow-09",
+      "hero": "08-patch",
+      "emotion": "curious",
+      "syllables": "Тру-пи-мм",
+      "language": "zxx",
+      "delivery": "curious rising ending",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "patch-ow-10",
+      "hero": "08-patch",
+      "emotion": "thinking",
+      "syllables": "Па-тру",
+      "language": "zxx",
+      "delivery": "thoughtful breath",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "patch-ow-11",
+      "hero": "08-patch",
+      "emotion": "thinking",
+      "syllables": "Тру-пи-у",
+      "language": "zxx",
+      "delivery": "thoughtful breath",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "patch-ow-12",
+      "hero": "08-patch",
+      "emotion": "thinking",
+      "syllables": "Хуп-па-мм",
+      "language": "zxx",
+      "delivery": "thoughtful breath",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "patch-ow-13",
+      "hero": "08-patch",
+      "emotion": "surprised",
+      "syllables": "Тру-пи",
+      "language": "zxx",
+      "delivery": "small surprised hoot",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "patch-ow-14",
+      "hero": "08-patch",
+      "emotion": "surprised",
+      "syllables": "Хуп-па-у",
+      "language": "zxx",
+      "delivery": "small surprised hoot",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "patch-ow-15",
+      "hero": "08-patch",
+      "emotion": "surprised",
+      "syllables": "Па-тру-мм",
+      "language": "zxx",
+      "delivery": "small surprised hoot",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "patch-ow-16",
+      "hero": "08-patch",
+      "emotion": "mock-grumble",
+      "syllables": "Хуп-па",
+      "language": "zxx",
+      "delivery": "theatrical grumble, not anger",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "patch-ow-17",
+      "hero": "08-patch",
+      "emotion": "mock-grumble",
+      "syllables": "Па-тру-у",
+      "language": "zxx",
+      "delivery": "theatrical grumble, not anger",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "patch-ow-18",
+      "hero": "08-patch",
+      "emotion": "mock-grumble",
+      "syllables": "Тру-пи-мм",
+      "language": "zxx",
+      "delivery": "theatrical grumble, not anger",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "patch-ow-19",
+      "hero": "08-patch",
+      "emotion": "sleepy",
+      "syllables": "Па-тру",
+      "language": "zxx",
+      "delivery": "gentle yawn",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "patch-ow-20",
+      "hero": "08-patch",
+      "emotion": "sleepy",
+      "syllables": "Тру-пи-у",
+      "language": "zxx",
+      "delivery": "gentle yawn",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "patch-ow-21",
+      "hero": "08-patch",
+      "emotion": "sleepy",
+      "syllables": "Хуп-па-мм",
+      "language": "zxx",
+      "delivery": "gentle yawn",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "patch-ow-22",
+      "hero": "08-patch",
+      "emotion": "mumble",
+      "syllables": "Тру-пи",
+      "language": "zxx",
+      "delivery": "quiet self-aside",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "patch-ow-23",
+      "hero": "08-patch",
+      "emotion": "mumble",
+      "syllables": "Хуп-па-у",
+      "language": "zxx",
+      "delivery": "quiet self-aside",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "patch-ow-24",
+      "hero": "08-patch",
+      "emotion": "mumble",
+      "syllables": "Па-тру-мм",
+      "language": "zxx",
+      "delivery": "quiet self-aside",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "patch-ow-25",
+      "hero": "08-patch",
+      "emotion": "greeting",
+      "syllables": "Хуп-па",
+      "language": "zxx",
+      "delivery": "tiny greeting",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "patch-ow-26",
+      "hero": "08-patch",
+      "emotion": "greeting",
+      "syllables": "Па-тру-у",
+      "language": "zxx",
+      "delivery": "tiny greeting",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "patch-ow-27",
+      "hero": "08-patch",
+      "emotion": "greeting",
+      "syllables": "Тру-пи-мм",
+      "language": "zxx",
+      "delivery": "tiny greeting",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "patch-ow-28",
+      "hero": "08-patch",
+      "emotion": "comfort",
+      "syllables": "Па-тру",
+      "language": "zxx",
+      "delivery": "warm soothing puff",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "patch-ow-29",
+      "hero": "08-patch",
+      "emotion": "comfort",
+      "syllables": "Тру-пи-у",
+      "language": "zxx",
+      "delivery": "warm soothing puff",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    },
+    {
+      "id": "patch-ow-30",
+      "hero": "08-patch",
+      "emotion": "comfort",
+      "syllables": "Хуп-па-мм",
+      "language": "zxx",
+      "delivery": "warm soothing puff",
+      "maxSeconds": 1.2,
+      "recordingStatus": "concept-unrecorded",
+      "sameMasterFor": [
+        "2d",
+        "3d",
+        "ru-ui",
+        "en-ui"
+      ]
+    }
+  ]
+}

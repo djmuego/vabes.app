@@ -1,0 +1,17 @@
+const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
+const {chromium}=require('C:/Users/alex/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright');
+const out=__dirname,origin='https://vabes.app',report={checkedAt:new Date().toISOString(),url:origin+'/ru/',scope:'one public home readiness check at two widths; no controls or forms used',views:[],errors:[],badAssets:[],blocked:[]};
+(async()=>{const browser=await chromium.launch({headless:true,executablePath:'C:/Program Files/Google/Chrome/Application/chrome.exe'});try{
+ for(const [width,height,file]of [[1440,1000,'deployed-home-ru.png'],[390,844,'deployed-mobile-ru.png']]){
+  const context=await browser.newContext({viewport:{width,height},deviceScaleFactor:1,colorScheme:'dark'}),page=await context.newPage();page.setDefaultTimeout(10000);
+  page.on('pageerror',e=>report.errors.push({width,error:e.stack||e.message}));page.on('response',r=>{if(r.status()>=400)report.badAssets.push({width,url:r.url(),status:r.status()});});
+  await context.route('**/*',route=>{const req=route.request(),u=new URL(req.url());if(u.origin!==origin||!['GET','HEAD'].includes(req.method())||u.pathname.startsWith('/api/')){report.blocked.push({width,url:req.url(),method:req.method()});return route.abort();}return route.continue();});
+  const response=await page.goto(origin+'/ru/',{waitUntil:'domcontentloaded',timeout:30000});assert.equal(response.status(),200);
+  await page.waitForFunction(()=>document.querySelectorAll('[data-persona]').length===3&&[...document.querySelectorAll('[data-persona]')].every(n=>n.querySelector('svg')));
+  await page.evaluate(()=>document.fonts.ready);await page.waitForTimeout(350);
+  const view=await page.evaluate(()=>({language:document.documentElement.lang,theme:document.documentElement.dataset.theme,title:document.title,width:innerWidth,scrollWidth:document.documentElement.scrollWidth,headerLinks:[...document.querySelectorAll('#site-main-nav>a')].map(n=>({text:n.textContent.trim(),href:n.getAttribute('href')})),personas:[...document.querySelectorAll('[data-persona]')].map(n=>({id:n.dataset.persona,svg:!!n.querySelector('svg'),material:n.querySelector('svg')?.dataset.material||'natural',parts:[...n.querySelectorAll('[data-part]')].map(e=>e.dataset.part)})),fallbacks:document.querySelectorAll('.persona-fallback').length}));
+  assert.equal(view.language,'ru');assert.equal(view.headerLinks.length,8);assert.equal(view.personas.length,3);assert.equal(view.fallbacks,0);assert.equal(view.scrollWidth,view.width);
+  const target=path.join(out,file);await page.screenshot({path:target,fullPage:true,timeout:20000});report.views.push({...view,status:response.status(),url:page.url(),screenshot:target});await context.close();
+ }
+ assert.deepEqual(report.errors,[]);assert.deepEqual(report.badAssets,[]);assert.deepEqual(report.blocked,[]);report.ok=true;
+ }finally{await browser.close();report.finishedAt=new Date().toISOString();fs.writeFileSync(path.join(out,'deployment-browser.json'),JSON.stringify(report,null,2)+'\n');console.log(JSON.stringify({ok:report.ok,views:report.views.map(v=>({width:v.width,status:v.status,headerLinks:v.headerLinks.length,personas:v.personas.map(x=>x.id),screenshot:v.screenshot})),errors:report.errors,badAssets:report.badAssets,blocked:report.blocked},null,2));}})().catch(e=>{report.ok=false;report.fatal=e.stack;fs.writeFileSync(path.join(out,'deployment-browser.json'),JSON.stringify(report,null,2)+'\n');console.error(e);process.exitCode=1;});

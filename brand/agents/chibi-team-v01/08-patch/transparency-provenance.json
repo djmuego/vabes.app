@@ -1,0 +1,212 @@
+{
+  "schema_version": 1,
+  "actor": "08-patch",
+  "operation": "background-extraction",
+  "tool": "built-in image_gen.imagegen",
+  "transparent_background": true,
+  "created_utc": "2026-11-01T07:53:00.977Z",
+  "scope": "Background removal only. Original masters and four-view sheets retained unchanged. No actual 3D modeling or application changes.",
+  "assets": [
+    {
+      "asset": "master",
+      "source": {
+        "path": "D:/project/vabes.app/brand/agents/chibi-team-v01/08-patch/master.png",
+        "sha256": "96B68659121298CD7EF2F8A17B880FCA7D1514BD544579A1AA4FFB439F3C0725",
+        "dimensions": [
+          1223,
+          1286
+        ],
+        "mode": "RGB",
+        "alpha_zero": 0,
+        "alpha_partial": 0,
+        "alpha_opaque": 1572778,
+        "alpha_ge250": 1572778,
+        "corners": [
+          [
+            186,
+            191,
+            203
+          ],
+          [
+            184,
+            191,
+            202
+          ],
+          [
+            189,
+            190,
+            204
+          ],
+          [
+            189,
+            191,
+            203
+          ]
+        ]
+      },
+      "output": {
+        "path": "D:/project/vabes.app/brand/agents/chibi-team-v01/08-patch/master-transparent.png",
+        "sha256": "3A354BC0658D697E9D8C9441FF0E912C014ECF119EB52DF879485E65CD30E539",
+        "dimensions": [
+          1223,
+          1286
+        ],
+        "mode": "RGBA",
+        "alpha_zero": 819992,
+        "alpha_partial": 751806,
+        "alpha_opaque": 980,
+        "alpha_ge250": 697161,
+        "corners": [
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ]
+        ]
+      },
+      "generated_original": {
+        "path": "C:/Users/alex/.codex/generated_images/01a19612-e795-7bd3-944e-28736e3172dc/exec-c59afecb-b7b7-4329-a9f4-29fa79d60246.png",
+        "sha256": "3A354BC0658D697E9D8C9441FF0E912C014ECF119EB52DF879485E65CD30E539",
+        "dimensions": [
+          1223,
+          1286
+        ],
+        "mode": "RGBA",
+        "alpha_zero": 819992,
+        "alpha_partial": 751806,
+        "alpha_opaque": 980,
+        "alpha_ge250": 697161
+      },
+      "prompt": "Use case: background-extraction.\nInput image 1 is the EXACT EDIT TARGET: the existing Patch lilac-accent chibi owl master image. Remove only its light grey studio background, floor, cast/contact shadow and vignette, replacing every background pixel with genuine transparent alpha in PNG. This is a cutout of the existing image, not a new character render.\nPreserve the target's character exactly: same huge green eyes and expression, black beak, brown and white feathers, swept feather quiff, lilac and white armor, dark mechanical fingers and toes, large chest letter \"P\", same anatomy, proportions, pose, camera, lighting on character, colors, material detail, and all feather tips. Keep opaque white feathers and white armor visually solid and opaque.\nRemove background within gaps between limbs, fingers, toes and feather tips. Preserve delicate antialiased feather edges without grey halo. Do not add a checkerboard, colored backdrop, new shadows, props, text, border or watermark. No crop or enlargement: retain the complete feet and quiff, original canvas aspect/framing and placement. Do not redesign, redraw or recolor anything. Actual transparent PNG alpha is required.",
+      "output_copied_byte_for_byte": true,
+      "source_original_unchanged": true
+    },
+    {
+      "asset": "turnaround",
+      "source": {
+        "path": "D:/project/vabes.app/brand/agents/chibi-team-v01/08-patch/turnaround.png",
+        "sha256": "5EC3E762B2FDA3B3819081E84185C6B491E518732DB64DC17506CF6A63EC98FC",
+        "dimensions": [
+          2048,
+          768
+        ],
+        "mode": "RGB",
+        "alpha_zero": 0,
+        "alpha_partial": 0,
+        "alpha_opaque": 1572864,
+        "alpha_ge250": 1572864,
+        "corners": [
+          [
+            177,
+            184,
+            198
+          ],
+          [
+            175,
+            185,
+            196
+          ],
+          [
+            181,
+            184,
+            198
+          ],
+          [
+            182,
+            186,
+            201
+          ]
+        ]
+      },
+      "output": {
+        "path": "D:/project/vabes.app/brand/agents/chibi-team-v01/08-patch/turnaround-transparent.png",
+        "sha256": "816FAED1B0907A6F0CB4682731103128EB5D017021E73EC337D35482837386D7",
+        "dimensions": [
+          2048,
+          768
+        ],
+        "mode": "RGBA",
+        "alpha_zero": 752108,
+        "alpha_partial": 820756,
+        "alpha_opaque": 0,
+        "alpha_ge250": 718018,
+        "corners": [
+          [
+            17,
+            11,
+            7,
+            0
+          ],
+          [
+            62,
+            51,
+            41,
+            0
+          ],
+          [
+            1,
+            2,
+            1,
+            0
+          ],
+          [
+            5,
+            6,
+            5,
+            0
+          ]
+        ]
+      },
+      "generated_original": {
+        "path": "C:/Users/alex/.codex/generated_images/01a19612-e795-7bd3-944e-28736e3172dc/exec-4ea297d3-5e69-430a-8f56-7675e0867ef2.png",
+        "sha256": "816FAED1B0907A6F0CB4682731103128EB5D017021E73EC337D35482837386D7",
+        "dimensions": [
+          2048,
+          768
+        ],
+        "mode": "RGBA",
+        "alpha_zero": 752108,
+        "alpha_partial": 820756,
+        "alpha_opaque": 0,
+        "alpha_ge250": 718018
+      },
+      "prompt": "Use case: background-extraction.\nInput image 1 is the EXACT EDIT TARGET: Patch's existing four-view character turnaround sheet. Extract ONLY the four existing owl figures from the light grey studio background and floor. Delete all background, shadows, contact shadows and vignette to genuine transparent PNG alpha, also in every gap between limbs, feather tips, fingers and toes.\nKeep all four SAME views, same left-to-right order (front, side, back, three-quarter), exact poses, placement, spacing, scale, canvas aspect and framing. Preserve every character detail exactly: the same brown-white feathered owl with green eyes, swept quiff, white and lilac armor, black mechanical parts, large \"P\" chest marks where already visible. Preserve each view's anatomy, silhouette, original colors, materials and existing lighting on the subject. White feathers and white armor must remain visually solid and opaque.\nThis is background removal only, not redesign or re-render. Do not add/rearrange views, new text or labels, checkerboard, backdrop, floor, border or watermark. If any original view labels are present, preserve them. Retain full feet and quiffs without cropping. Preserve delicate feather edges without grey halos. Return actual transparent alpha PNG.",
+      "output_copied_byte_for_byte": true,
+      "source_original_unchanged": true
+    }
+  ],
+  "verification": {
+    "method": "Read-only PNG inspection via Pillow and SHA-256 file hashing. No scripted pixel edits.",
+    "source_hashes_match_initial_snapshot": true,
+    "selected_outputs_match_generated_original_hashes": true,
+    "dimensions_match_originals": true,
+    "visual_identity_and_existing_four_view_placement_reviewed": true,
+    "actual_alpha_background_verified": true,
+    "alpha_note": "Most solid subject interiors are alpha 253/254 (approximately 99% opacity), as emitted by the built-in tool. Partial alpha counts include these interiors and fine antialiased feather edges. This was accepted by the coordinator; pixels were not rewritten.",
+    "preview_note": "Some viewers expose RGB stored under alpha=0, particularly on turnaround sheets. The saved PNG has real alpha=0 at background samples; no checkerboard has been painted."
+  },
+  "excluded_from_changes": [
+    "01-vabes",
+    "Existing master.png and turnaround.png",
+    "Existing provenance, drafts, metadata, gallery and application files"
+  ]
+}

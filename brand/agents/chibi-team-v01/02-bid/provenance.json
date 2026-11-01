@@ -1,0 +1,86 @@
+{
+  "schema_version": 1,
+  "actor_id": "02-bid",
+  "name_en": "Bid",
+  "name_ru": "Бид",
+  "source_board_selection": 6,
+  "chest_initial": "B",
+  "status": "Experimental 2D modeling references; no mesh or runtime integration; owner acceptance pending",
+  "assets": [
+    {
+      "actor_id": "02-bid",
+      "name_en": "Bid",
+      "name_ru": "Бид",
+      "source_board_selection": 6,
+      "chest_initial": "B",
+      "asset": "master",
+      "source": "C:/Users/alex/.codex/generated_images/01a193af-2681-76c0-957e-6bac4d5ef8cb/exec-a3bb4090-2e7d-4a29-b8a3-7c278794d161.png",
+      "prompt": "Use case: stylized-concept. Asset type: MASTER MODELING REFERENCE, ONE full-body playful cyber-owl chibi on plain light grey studio background. The reference is a numbered15-character selection board: use ONLY NUMBER6, SECOND ROW LEFTMOST, as authoritative character identity/style. Ignore the other characters. Character BID, the LARGEST STOUT tawny owl of this family: broad heavy round body, rusty orange-brown feather crown and side plumage, cream organic owl face, giant warm AMBER eyes, small dark beak, no long pointed ear tufts. Dependable slightly clumsy mechanic/DevOps personality, amusing, clever, kind and child-friendly. Keep source6's chunky orange-and-graphite mechanic armor, thick compact shoulders/forearm cuffs, short armored legs and broad claw feet. Replace its old V-like badge with ONE HUGE unequivocal uppercase B centered on chest, ivory or warm gold against graphite; NO V. Front-facing neutral relaxed A-pose, short robotic arms slightly down/away from torso, both open THREE-FINGER hands visible, fingers separated, feet fully visible, no hand touching armor or holding anything. Head about45% total height, short round torso and very short legs, stout avian proportions, not a tall human superhero. Premium playful3D animation-character render, simplified coherent feather masses and a few clean armor plates, soft even studio lighting, restrained contact shadow only. Centered square1:1 composition with generous margins around head, hands and toes. No screwdriver, wrench, tools, accessories in hands, HUD, screen, weapons, cape, other characters, numbers, labels, watermark or text except the chest B. Preserve source6 species/colors/face, do not turn Bid into grey Vabes or the smaller blue-eyed coder12.",
+      "reference_images": [
+        "C:/Users/alex/.codex/generated_images/01a19395-d518-7fa2-8125-1d05c80f431d/exec-ab8c42f0-33d3-405e-a58d-36bf0ec8459c.png"
+      ],
+      "visual_review": "Stout tawny source6 identity, rusty orange feathers/cream face/amber eyes, orange graphite mechanic armor, large clear B, open3-finger hands and broad claws, no held tools.",
+      "file": "master.png",
+      "absolute_path": "D:\\project\\vabes.app\\brand\\agents\\chibi-team-v01\\02-bid\\master.png",
+      "sha256": "b62ef41ff7bfb15009c03fdb909c04fcfc1f95298c8a55ef81e72d0f25d64694",
+      "width": 1254,
+      "height": 1254,
+      "image_mode": "RGB",
+      "tool": "image_gen.imagegen",
+      "generation_mode": "built-in",
+      "transparent_background": false,
+      "created_at": "2026-11-01T07:24:59.314353+00:00",
+      "original_preserved": true
+    },
+    {
+      "actor_id": "02-bid",
+      "name_en": "Bid",
+      "name_ru": "Бид",
+      "source_board_selection": 6,
+      "chest_initial": "B",
+      "asset": "turnaround-draft",
+      "source": "C:/Users/alex/.codex/generated_images/01a193af-2681-76c0-957e-6bac4d5ef8cb/exec-6e25ed5b-4c25-4d9c-a5b8-04605c408e35.png",
+      "prompt": "Use case: stylized-concept. Asset type: FOUR-VIEW MODELING TURNAROUND of the EXACT BID character in the reference master. Identity lock: largest stout tawny cyber-owl, rusty orange-brown feather crown/body, cream organic face, giant AMBER eyes, orange/graphite chunky mechanic armor, huge uppercase B on central chest. Preserve exact armor plates, cuffs, proportions and warm dependable slightly comical expression; no redesign. One WIDE LANDSCAPE light-grey sheet with FOUR separated columns and matching foot baseline/body scale. Views LEFT TO RIGHT: exact0° straight symmetrical FRONT, true90° LEFT SIDE profile showing only one eye and edge-on chest, exact180° BACK, DISTINCT45° FRONT THREE-QUARTER showing rotated whole torso, one shoulder forward and real side depth. All heads LEVEL/UPRIGHT with level eye-line, no tilted front substituted for45° view. Same neutral relaxed A-pose in every view: short arms slightly down/away, open THREE-FINGER robotic hands and broad claw feet fully visible. Head around45% total standing height, very stout round short torso and very short legs, avian chibi not human superhero. Chest B only on front-visible chest, no B on back. Consistent feather masses and armor geometry across four views, no mirrored anatomical errors. Plain light grey background, soft even studio lighting and minimal contact shadow, no obscured geometry or cropped crest/fingers/toes, generous margins. Premium playful3D character-render style. Optional small labels FRONT, SIDE, BACK, THREE-QUARTER only; no other text except chest B. Absolutely no screwdriver, tools, screens, HUD, cape, weapon, handheld prop, watermark or extra poses. This is an approximate AI design reference for later modeling, not a mesh or metric orthographic guarantee.",
+      "reference_images": [
+        "C:/Users/alex/.codex/generated_images/01a193af-2681-76c0-957e-6bac4d5ef8cb/exec-a3bb4090-2e7d-4a29-b8a3-7c278794d161.png"
+      ],
+      "visual_review": "Identity and four differing views are consistent; rejected as final modeling sheet because outer hand tips touch/crop at canvas edges. Retained draft; corrective pass needed.",
+      "file": "turnaround-draft.png",
+      "absolute_path": "D:\\project\\vabes.app\\brand\\agents\\chibi-team-v01\\02-bid\\turnaround-draft.png",
+      "sha256": "b8ff6c631463b14668614c63e90f9446d54f39aa2ab17deec91bebe51b37826f",
+      "width": 1774,
+      "height": 887,
+      "image_mode": "RGB",
+      "tool": "image_gen.imagegen",
+      "generation_mode": "built-in",
+      "transparent_background": false,
+      "created_at": "2026-11-01T07:27:09.896862+00:00",
+      "original_preserved": true
+    },
+    {
+      "actor_id": "02-bid",
+      "name_en": "Bid",
+      "name_ru": "Бид",
+      "source_board_selection": 6,
+      "chest_initial": "B",
+      "asset": "turnaround",
+      "source": "C:/Users/alex/.codex/generated_images/01a193af-2681-76c0-957e-6bac4d5ef8cb/exec-abce0589-964a-4831-bcd2-388dd708c195.png",
+      "prompt": "Use case: stylized-concept. Asset type: FOUR-VIEW MODELING TURNAROUND of the EXACT BID character in the reference master. Identity lock: largest stout tawny cyber-owl, rusty orange-brown feather crown/body, cream organic face, giant AMBER eyes, orange/graphite chunky mechanic armor, huge uppercase B on central chest. Preserve exact armor plates, cuffs, proportions and warm dependable slightly comical expression; no redesign. One WIDE LANDSCAPE light-grey sheet with FOUR separated columns and matching foot baseline/body scale. Views LEFT TO RIGHT: exact0° straight symmetrical FRONT, true90° LEFT SIDE profile showing only one eye and edge-on chest, exact180° BACK, DISTINCT45° FRONT THREE-QUARTER showing rotated whole torso, one shoulder forward and real side depth. All heads LEVEL/UPRIGHT with level eye-line, no tilted front substituted for45° view. Same neutral relaxed A-pose in every view: short arms slightly down/away, open THREE-FINGER robotic hands and broad claw feet fully visible. Head around45% total standing height, very stout round short torso and very short legs, avian chibi not human superhero. Chest B only on front-visible chest, no B on back. Consistent feather masses and armor geometry across four views, no mirrored anatomical errors. Plain light grey background, soft even studio lighting and minimal contact shadow, no obscured geometry or cropped crest/fingers/toes, generous margins. Premium playful3D character-render style. Optional small labels FRONT, SIDE, BACK, THREE-QUARTER only; no other text except chest B. Absolutely no screwdriver, tools, screens, HUD, cape, weapon, handheld prop, watermark or extra poses. This is an approximate AI design reference for later modeling, not a mesh or metric orthographic guarantee.\nCRITICAL FRAMING REQUIREMENT: use an EXTRA-WIDE horizontal approximately3:1 canvas. Each of the four complete character views must occupy at most70% of its column width and at most75% of image height. Leave broad empty gutters between figures and broad outer margins. SCALE THE WHOLE FIGURES DOWN until BOTH HANDS and every fingertip fit entirely, especially the first figure's far-left hand and fourth figure's far-right hand. No part of any hand, claw, head or armor may touch any image edge. This matters more than filling the frame. Keep figures equal in scale with feet on one baseline and four clearly distinct0/90/180/45-degree body views.",
+      "reference_images": [
+        "C:/Users/alex/.codex/generated_images/01a193af-2681-76c0-957e-6bac4d5ef8cb/exec-a3bb4090-2e7d-4a29-b8a3-7c278794d161.png"
+      ],
+      "visual_review": "Corrected framing keeps all outer hand tips and claws within canvas. Level front/profile/back/three-quarter views, stout tawny proportions and mechanic armor consistent, clear B only on visible chest. Approximate multiview, not a measured orthographic drawing.",
+      "file": "turnaround.png",
+      "absolute_path": "D:\\project\\vabes.app\\brand\\agents\\chibi-team-v01\\02-bid\\turnaround.png",
+      "sha256": "2ad3170968fd3448ddd1a3667486829605984629b64efa3f7530aa1f428f7b44",
+      "width": 2172,
+      "height": 724,
+      "image_mode": "RGB",
+      "tool": "image_gen.imagegen",
+      "generation_mode": "built-in",
+      "transparent_background": false,
+      "created_at": "2026-11-01T07:27:57.457366+00:00",
+      "original_preserved": true
+    }
+  ]
+}

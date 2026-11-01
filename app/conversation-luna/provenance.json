@@ -1,0 +1,68 @@
+{
+  "sourceProject": "Luna",
+  "copiedAt": "2026-10-31T22:59:50.410Z",
+  "status": "isolated reuse, not runtime-wired",
+  "excluded": "Current-task card removed from reference Conversation component; contracts still require adaptation",
+  "entries": [
+    {
+      "source": "apps/web/src/screens/transcript-scroll.ts",
+      "target": "transcript-scroll.mjs",
+      "sha256": "d47aab2902dca936760e8903ee049536755be3199491745b6f2682320e217b2a"
+    },
+    {
+      "source": "apps/web/src/screens/citation-marks.ts",
+      "target": "citation-marks.mjs",
+      "sha256": "55ffa9842de3558643ccf6e60e3c6f4acaef9551202414c079740c0613c43f7c"
+    },
+    {
+      "source": "apps/web/src/screens/send-draft.ts",
+      "target": "send-draft.mjs",
+      "sha256": "4fe9fc0fa2133cde8d7aa1f9195168195e83f35c753d2235bcc906383ff79e07"
+    },
+    {
+      "source": "apps/web/src/screens/conversation-sources.ts",
+      "target": "conversation-sources.mjs",
+      "sha256": "7cf029ba4f15b1420cdc5a85446ffc8602d6732fc306e97ca094b7c5d1d94cb0"
+    },
+    {
+      "source": "apps/web/src/screens/conversation-empty.ts",
+      "target": "conversation-empty.mjs",
+      "sha256": "3ec65957d5de743e8c2da6faad78d9e13be3943e49e04a3f9e7066d4ade36346"
+    },
+    {
+      "source": "apps/web/src/screens/voice-transcript-mask.ts",
+      "target": "voice-transcript-mask.mjs",
+      "sha256": "27e93122cea28637d9a56caa8f7da31aa477b406a3bd92aff4dc991181cca561"
+    },
+    {
+      "source": "apps/web/src/screens/conversationText.ts",
+      "target": "conversationText.mjs",
+      "sha256": "9aaf26209e26f34562e2e5c023c8ea59f5b46088b183991aed70c913b50ba4a1"
+    },
+    {
+      "source": "apps/web/src/screens/labels.ts",
+      "target": "labels.mjs",
+      "sha256": "30b69930fc2dfa2b0bead7c9165a29bdd94796a2a5d03e2a62d68171a3a16763"
+    },
+    {
+      "source": "apps/web/src/screens/ConversationTranscript.tsx",
+      "referenceOnly": true,
+      "sha256": "8880451b54aac8da2de9b0d2cd2caf39dae46f550935b839f103e359e8275e10"
+    },
+    {
+      "source": "apps/web/src/screens/ConversationDensityRail.tsx",
+      "referenceOnly": true,
+      "sha256": "b9d9eb08ecb5bf891ae9c918e83ff379674084f5bfb4e57d795bdfa1f56a6a89"
+    },
+    {
+      "source": "apps/web/src/screens/conversation-types.ts",
+      "referenceOnly": true,
+      "sha256": "ea0a46ba71f2c6534ec73af6d80b0823ab0da4713f7b2da5cf3617df739f5075"
+    },
+    {
+      "source": "apps/web/src/screens/ConversationLive.tsx",
+      "referenceOnly": true,
+      "sha256": "30f399f4a474d531ef3d8efaba242e70b4b46406bac55c61105c51b0199a4d06"
+    }
+  ]
+}

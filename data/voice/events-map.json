@@ -1,0 +1,426 @@
+{
+  "schemaVersion": 1,
+  "contractStatus": "design-not-runtime-integrated",
+  "events": [
+    {
+      "id": "ui.greeting",
+      "responsibleHero": "01-vabes",
+      "sourceRef": "app/mascot/character-greetings.js:create().speak(event)",
+      "sourceReadiness": "observed-field",
+      "guard": "Explicit trusted interaction only; use selected hero's greeting and local/offline playback; never auto-start work.",
+      "priority": 2,
+      "duplicateKeyIntent": "session + trusted interaction ID + hero + language",
+      "reporterPolicy": "responsibleHero is default only; explicit scene turn routing or requested specialist/lead reply may override; suppress duplicate event announcements"
+    },
+    {
+      "id": "ui.farewell",
+      "responsibleHero": "01-vabes",
+      "sourceRef": "local-future-hook:ui.explicit-farewell",
+      "sourceReadiness": "proposed-ui-hook",
+      "guard": "Explicit farewell or confirmed local close; never infer a user farewell from provider or network failure.",
+      "priority": 2,
+      "duplicateKeyIntent": "session + farewell interaction ID",
+      "reporterPolicy": "responsibleHero is default only; explicit scene turn routing or requested specialist/lead reply may override; suppress duplicate event announcements"
+    },
+    {
+      "id": "ui.help",
+      "responsibleHero": "06-sofa",
+      "sourceRef": "local-future-hook:ui.help-requested",
+      "sourceReadiness": "proposed-ui-hook",
+      "guard": "Explicit help request; no unsolicited advice loop or action execution.",
+      "priority": 2,
+      "duplicateKeyIntent": "session + help interaction ID + topic",
+      "reporterPolicy": "responsibleHero is default only; explicit scene turn routing or requested specialist/lead reply may override; suppress duplicate event announcements"
+    },
+    {
+      "id": "ui.drag",
+      "responsibleHero": "07-pip",
+      "sourceRef": "local-future-hook:ui.owl-drag-completed",
+      "sourceReadiness": "proposed-ui-hook",
+      "guard": "One response after an explicit drag completes; no reaction per pointer frame; preserve reduced motion.",
+      "priority": 3,
+      "duplicateKeyIntent": "session + completed drag ID + hero",
+      "reporterPolicy": "responsibleHero is default only; explicit scene turn routing or requested specialist/lead reply may override; suppress duplicate event announcements"
+    },
+    {
+      "id": "ui.replay",
+      "responsibleHero": "01-vabes",
+      "sourceRef": "app/mascot/character-greetings.js:create().speak(event); local-future-hook:ui.phrase-replay",
+      "sourceReadiness": "proposed-ui-hook",
+      "guard": "Explicit trusted replay of an existing local clip; no provider generation or new workflow event.",
+      "priority": 2,
+      "duplicateKeyIntent": "trusted replay interaction ID + phrase ID; explicit replay may repeat",
+      "reporterPolicy": "responsibleHero is default only; explicit scene turn routing or requested specialist/lead reply may override; suppress duplicate event announcements"
+    },
+    {
+      "id": "ui.quiet",
+      "responsibleHero": "06-sofa",
+      "sourceRef": "app/lib/owl-quiet-mode.mjs:resolveOwlPresence({mode,schedule,now,eventImportance})",
+      "sourceReadiness": "observed-field",
+      "guard": "Announce only an explicit preference transition, in text if audio is suppressed; honor on/quiet/off and saved night policy.",
+      "priority": 1,
+      "duplicateKeyIntent": "session + persisted presence/schedule preference revision",
+      "reporterPolicy": "responsibleHero is default only; explicit scene turn routing or requested specialist/lead reply may override; suppress duplicate event announcements"
+    },
+    {
+      "id": "activity.planning",
+      "responsibleHero": "04-ori",
+      "sourceRef": "app/mascot/activity-state.js:VabesActivity.derive(snapshot).id=planning",
+      "sourceReadiness": "observed-field",
+      "guard": "Fresh connected snapshot and confirmed current-work source; unknown or mixed work stays unknown.",
+      "priority": 2,
+      "duplicateKeyIntent": "project + lane set + source evidence + activity transition to planning",
+      "reporterPolicy": "responsibleHero is default only; explicit scene turn routing or requested specialist/lead reply may override; suppress duplicate event announcements"
+    },
+    {
+      "id": "activity.architecture",
+      "responsibleHero": "01-vabes",
+      "sourceRef": "app/mascot/activity-state.js:VabesActivity.derive(snapshot).id=architecture",
+      "sourceReadiness": "observed-field",
+      "guard": "Fresh connected snapshot and confirmed current-work source; do not infer architecture from visual persona.",
+      "priority": 2,
+      "duplicateKeyIntent": "project + lane set + source evidence + activity transition to architecture",
+      "reporterPolicy": "responsibleHero is default only; explicit scene turn routing or requested specialist/lead reply may override; suppress duplicate event announcements"
+    },
+    {
+      "id": "activity.analysis",
+      "responsibleHero": "04-ori",
+      "sourceRef": "app/mascot/activity-state.js:VabesActivity.derive(snapshot).id=analysis",
+      "sourceReadiness": "observed-field",
+      "guard": "Fresh connected snapshot and confirmed analysis/search metadata; no private reasoning claim.",
+      "priority": 2,
+      "duplicateKeyIntent": "project + lane set + source evidence + activity transition to analysis",
+      "reporterPolicy": "responsibleHero is default only; explicit scene turn routing or requested specialist/lead reply may override; suppress duplicate event announcements"
+    },
+    {
+      "id": "activity.coding",
+      "responsibleHero": "03-ada",
+      "sourceRef": "app/mascot/activity-state.js:VabesActivity.derive(snapshot).id=coding",
+      "sourceReadiness": "observed-field",
+      "guard": "Fresh connected snapshot and confirmed current coding metadata; not evidence of completion or passing tests.",
+      "priority": 2,
+      "duplicateKeyIntent": "project + lane set + source evidence + activity transition to coding",
+      "reporterPolicy": "responsibleHero is default only; explicit scene turn routing or requested specialist/lead reply may override; suppress duplicate event announcements"
+    },
+    {
+      "id": "activity.review",
+      "responsibleHero": "05-evi",
+      "sourceRef": "app/mascot/activity-state.js:VabesActivity.derive(snapshot).id=review",
+      "sourceReadiness": "observed-field",
+      "guard": "Confirmed current review activity only; REVIEW does not establish GO, NO-GO, or security acceptance.",
+      "priority": 2,
+      "duplicateKeyIntent": "project + lane set + source evidence + activity transition to review",
+      "reporterPolicy": "responsibleHero is default only; explicit scene turn routing or requested specialist/lead reply may override; suppress duplicate event announcements"
+    },
+    {
+      "id": "activity.testing",
+      "responsibleHero": "07-pip",
+      "sourceRef": "app/mascot/activity-state.js:VabesActivity.derive(snapshot).id=testing",
+      "sourceReadiness": "observed-field",
+      "guard": "Explicit testing activity only; IMPLEMENT is not tests passed; do not claim a test result.",
+      "priority": 2,
+      "duplicateKeyIntent": "project + lane set + source evidence + activity transition to testing",
+      "reporterPolicy": "responsibleHero is default only; explicit scene turn routing or requested specialist/lead reply may override; suppress duplicate event announcements"
+    },
+    {
+      "id": "activity.debugging",
+      "responsibleHero": "08-patch",
+      "sourceRef": "app/mascot/activity-state.js:VabesActivity.derive(snapshot).id=debugging",
+      "sourceReadiness": "observed-field",
+      "guard": "Use current-error versus current-work reason to distinguish an incident from deliberate debugging; no invented successful repair.",
+      "priority": 1,
+      "duplicateKeyIntent": "project + lane set + reason + source evidence + incident/activity transition",
+      "reporterPolicy": "responsibleHero is default only; explicit scene turn routing or requested specialist/lead reply may override; suppress duplicate event announcements"
+    },
+    {
+      "id": "activity.documentation",
+      "responsibleHero": "06-sofa",
+      "sourceRef": "app/mascot/activity-state.js:VabesActivity.derive(snapshot).id=documentation",
+      "sourceReadiness": "observed-field",
+      "guard": "Confirmed current documentation metadata only; do not claim saved or reviewed documentation before evidence.",
+      "priority": 2,
+      "duplicateKeyIntent": "project + lane set + source evidence + activity transition to documentation",
+      "reporterPolicy": "responsibleHero is default only; explicit scene turn routing or requested specialist/lead reply may override; suppress duplicate event announcements"
+    },
+    {
+      "id": "cycle.started",
+      "responsibleHero": "02-bid",
+      "sourceRef": "app/monitor.mjs:GET /api/status lanes[].state,inIteration,task; local-future-adapter:cycle-start-transition",
+      "sourceReadiness": "needs-validated-adapter",
+      "guard": "Require an observed authorized start transition with current run identity; first connection or working snapshot alone is not a new start.",
+      "priority": 1,
+      "duplicateKeyIntent": "project + lane.n + actual run/start identity",
+      "reporterPolicy": "responsibleHero is default only; explicit scene turn routing or requested specialist/lead reply may override; suppress duplicate event announcements"
+    },
+    {
+      "id": "cycle.soft_stop",
+      "responsibleHero": "02-bid",
+      "sourceRef": "app/monitor.mjs:GET /api/status lanes[].power=stopping,procAlive,inIteration",
+      "sourceReadiness": "needs-validated-adapter",
+      "guard": "Report requested stop-after-iteration while power is stopping; do not say already stopped or alter STOP/HOLD.",
+      "priority": 1,
+      "duplicateKeyIntent": "project + lane.n + run identity + stopping transition",
+      "reporterPolicy": "responsibleHero is default only; explicit scene turn routing or requested specialist/lead reply may override; suppress duplicate event announcements"
+    },
+    {
+      "id": "task.claimed",
+      "responsibleHero": "04-ori",
+      "sourceRef": "app/monitor.mjs:currentTask(); GET /api/status lanes[].task.{t,unit,item,proj}",
+      "sourceReadiness": "needs-validated-adapter",
+      "guard": "Require a newly validated current claim identity and lane binding; initial snapshot is baseline; do not fabricate assignment from a decorative scene.",
+      "priority": 2,
+      "duplicateKeyIntent": "project + lane.n + task.proj + task.unit + task.item + task.t",
+      "reporterPolicy": "responsibleHero is default only; explicit scene turn routing or requested specialist/lead reply may override; suppress duplicate event announcements"
+    },
+    {
+      "id": "task.ready",
+      "responsibleHero": "03-ada",
+      "sourceRef": "BOARD.md:READY FOR REVIEW records; local-future-adapter:validated-board-ready",
+      "sourceReadiness": "needs-validated-adapter",
+      "guard": "Parse explicit READY plus exact task and candidate SHA; IMPLEMENT or a commit alone is not READY or passing tests.",
+      "priority": 1,
+      "duplicateKeyIntent": "project + task ID + exact candidate SHA + READY evidence identity",
+      "reporterPolicy": "responsibleHero is default only; explicit scene turn routing or requested specialist/lead reply may override; suppress duplicate event announcements"
+    },
+    {
+      "id": "review.go",
+      "responsibleHero": "05-evi",
+      "sourceRef": "BOARD.md:explicit scoped GO verdict; .dispatch/reviews/; local-future-adapter:validated-review-verdict",
+      "sourceReadiness": "needs-validated-adapter",
+      "guard": "Require exact candidate SHA, reviewer, explicit GO and acceptance scope; REVIEW feed entry alone is insufficient; source GO is not runtime acceptance.",
+      "priority": 1,
+      "duplicateKeyIntent": "project + task ID + candidate SHA + verdict + acceptance scope",
+      "reporterPolicy": "responsibleHero is default only; explicit scene turn routing or requested specialist/lead reply may override; suppress duplicate event announcements"
+    },
+    {
+      "id": "review.no_go",
+      "responsibleHero": "05-evi",
+      "sourceRef": "BOARD.md:explicit NO-GO verdict; .dispatch/reviews/; local-future-adapter:validated-review-verdict",
+      "sourceReadiness": "needs-validated-adapter",
+      "guard": "Require exact candidate SHA and explicit current NO-GO evidence; never infer rejection from ongoing REVIEW or an old verdict.",
+      "priority": 1,
+      "duplicateKeyIntent": "project + task ID + candidate SHA + NO-GO + evidence identity",
+      "reporterPolicy": "responsibleHero is default only; explicit scene turn routing or requested specialist/lead reply may override; suppress duplicate event announcements"
+    },
+    {
+      "id": "review.security_go",
+      "responsibleHero": "05-evi",
+      "sourceRef": "BOARD.md:explicit GO-SEC/security acceptance; local-future-adapter:validated-security-verdict",
+      "sourceReadiness": "needs-validated-adapter",
+      "guard": "Require explicit security verdict for the exact candidate and scope; ordinary GO does not grant security acceptance or new access.",
+      "priority": 1,
+      "duplicateKeyIntent": "project + task ID + candidate SHA + security acceptance scope",
+      "reporterPolicy": "responsibleHero is default only; explicit scene turn routing or requested specialist/lead reply may override; suppress duplicate event announcements"
+    },
+    {
+      "id": "release.confirmed",
+      "responsibleHero": "02-bid",
+      "sourceRef": "app/monitor.mjs:GET /api/status feed[].type=RELEASE; releasesToday[]",
+      "sourceReadiness": "observed-field",
+      "guard": "Use only a new real RELEASE record with its stated scope; never alias release candidate to RELEASE or claim deployment/owner acceptance beyond evidence.",
+      "priority": 1,
+      "duplicateKeyIntent": "project + lane.n + feed iteration k + feed.t + item + RELEASE",
+      "reporterPolicy": "responsibleHero is default only; explicit scene turn routing or requested specialist/lead reply may override; suppress duplicate event announcements"
+    },
+    {
+      "id": "provider.limit_confirmed",
+      "responsibleHero": "02-bid",
+      "sourceRef": "app/monitor.mjs:GET /api/status lanes[].state=provider-limit,providerLimit; lanes[].alerts[].kind=provider-limit; attention[]",
+      "sourceReadiness": "observed-field",
+      "guard": "Require non-null authoritative current-invocation provider-limit evidence; unsupported or ambiguous evidence stays unknown; cap is an iteration cap, not provider quota.",
+      "priority": 0,
+      "duplicateKeyIntent": "provider + project + lane.n + refusal evidence identity + resetAt if authoritative",
+      "reporterPolicy": "responsibleHero is default only; explicit scene turn routing or requested specialist/lead reply may override; suppress duplicate event announcements"
+    },
+    {
+      "id": "provider.quota_unknown",
+      "responsibleHero": "02-bid",
+      "sourceRef": "app/monitor.mjs:GET /api/status lanes[].providerLimit,caps,lanes[].cap,capUsed; local-future-adapter:quota-evidence-availability",
+      "sourceReadiness": "needs-validated-adapter",
+      "guard": "Say quota is unknown only when queried or a validated status requires it; never derive remaining percentage from caps, iteration counts, token totals, or absent refusal.",
+      "priority": 1,
+      "duplicateKeyIntent": "provider + account-scope alias + quota evidence availability transition/request ID",
+      "reporterPolicy": "responsibleHero is default only; explicit scene turn routing or requested specialist/lead reply may override; suppress duplicate event announcements"
+    },
+    {
+      "id": "resource.memory_low",
+      "responsibleHero": "02-bid",
+      "sourceRef": "app/monitor.mjs:GET /api/status machine.ramFreeGB,attention[]; malerts when ramFreeGB<4",
+      "sourceReadiness": "observed-field",
+      "guard": "Require current numeric memory evidence and matching resource incident; phrase bank uses generic text, measured values stay in text bubbles.",
+      "priority": 0,
+      "duplicateKeyIntent": "machine scope + memory-low incident onset/recovery generation",
+      "reporterPolicy": "responsibleHero is default only; explicit scene turn routing or requested specialist/lead reply may override; suppress duplicate event announcements"
+    },
+    {
+      "id": "resource.disk_low",
+      "responsibleHero": "02-bid",
+      "sourceRef": "app/monitor.mjs:GET /api/status machine.disk.freeGB,attention[]; malerts when disk.freeGB<20",
+      "sourceReadiness": "observed-field",
+      "guard": "Require current numeric disk evidence and matching resource incident; never delete files or imply cleanup succeeded.",
+      "priority": 0,
+      "duplicateKeyIntent": "machine/disk scope + disk-low incident onset/recovery generation",
+      "reporterPolicy": "responsibleHero is default only; explicit scene turn routing or requested specialist/lead reply may override; suppress duplicate event announcements"
+    },
+    {
+      "id": "owner.question",
+      "responsibleHero": "01-vabes",
+      "sourceRef": "app/mascot/activity-state.js:needsOwner(); VabesActivity.derive(snapshot).id=owner-decision; GET /api/status decisions[],attentionPolicy",
+      "sourceReadiness": "observed-field",
+      "guard": "Require actual unanswered owner decision with id and what under current delegation policy; informational READY paths are not owner questions; honor quiet and bounded reminders.",
+      "priority": 0,
+      "duplicateKeyIntent": "decision project/key + decision.id + evidence revision; bounded reminder attempt separately",
+      "reporterPolicy": "responsibleHero is default only; explicit scene turn routing or requested specialist/lead reply may override; suppress duplicate event announcements"
+    },
+    {
+      "id": "owner.delegated",
+      "responsibleHero": "04-ori",
+      "sourceRef": "app/monitor.mjs:GET /api/status decisions[].escalated,answered,key,id; attentionPolicy",
+      "sourceReadiness": "observed-field",
+      "guard": "Require unanswered decision explicitly escalated to architect under current policy; do not say the owner answered or treat MONEY/ACCESS/PROD/DATA as routine delegated authority.",
+      "priority": 1,
+      "duplicateKeyIntent": "project/key + decision.id + actual delegation transition",
+      "reporterPolicy": "responsibleHero is default only; explicit scene turn routing or requested specialist/lead reply may override; suppress duplicate event announcements"
+    },
+    {
+      "id": "school.opened",
+      "responsibleHero": "06-sofa",
+      "sourceRef": "local-future-hook:ui.school-opened",
+      "sourceReadiness": "proposed-ui-hook",
+      "guard": "Explicit user navigation to the learning surface; no lesson completion, enrollment, or work execution inferred.",
+      "priority": 2,
+      "duplicateKeyIntent": "session + explicit school navigation interaction ID",
+      "reporterPolicy": "responsibleHero is default only; explicit scene turn routing or requested specialist/lead reply may override; suppress duplicate event announcements"
+    },
+    {
+      "id": "school.lesson_complete",
+      "responsibleHero": "06-sofa",
+      "sourceRef": "local-future-hook:school.validated-lesson-complete",
+      "sourceReadiness": "proposed-ui-hook",
+      "guard": "Only a real persisted lesson-completion result under the future learning contract; viewing a page is not completion.",
+      "priority": 2,
+      "duplicateKeyIntent": "learner local alias + lesson ID + persisted completion revision",
+      "reporterPolicy": "responsibleHero is default only; explicit scene turn routing or requested specialist/lead reply may override; suppress duplicate event announcements"
+    },
+    {
+      "id": "library.opened",
+      "responsibleHero": "06-sofa",
+      "sourceRef": "local-future-hook:ui.library-opened",
+      "sourceReadiness": "proposed-ui-hook",
+      "guard": "Explicit navigation to the library; no source access or successful indexing inferred.",
+      "priority": 2,
+      "duplicateKeyIntent": "session + explicit library navigation interaction ID",
+      "reporterPolicy": "responsibleHero is default only; explicit scene turn routing or requested specialist/lead reply may override; suppress duplicate event announcements"
+    },
+    {
+      "id": "library.permissions",
+      "responsibleHero": "05-evi",
+      "sourceRef": "local-future-hook:library.explicit-permission-status",
+      "sourceReadiness": "proposed-ui-hook",
+      "guard": "Require actual permission status or explicit access request; phrase cannot grant access, read secrets, or silently change permissions.",
+      "priority": 1,
+      "duplicateKeyIntent": "library/source local alias + permission request/status revision",
+      "reporterPolicy": "responsibleHero is default only; explicit scene turn routing or requested specialist/lead reply may override; suppress duplicate event announcements"
+    },
+    {
+      "id": "scene.idle",
+      "responsibleHero": "07-pip",
+      "sourceRef": "local-future-hook:director.idle-scene",
+      "sourceReadiness": "decorative-only",
+      "guard": "Idle director only; no active alert, owner speech, pending owner question, or conflicting scene; quiet/reduced-motion preferences win; changes no workflow state.",
+      "priority": 3,
+      "duplicateKeyIntent": "session + selected idle scene instance ID; apply scene cooldown",
+      "reporterPolicy": "responsibleHero is default only; explicit scene turn routing or requested specialist/lead reply may override; suppress duplicate event announcements"
+    },
+    {
+      "id": "scene.coffee",
+      "responsibleHero": "03-ada",
+      "sourceRef": "local-future-hook:director.coffee-scene",
+      "sourceReadiness": "decorative-only",
+      "guard": "Decorative coffee break only; cannot pause, start, stop, complete, or reassign work; alerts interrupt; honor sound and motion settings.",
+      "priority": 3,
+      "duplicateKeyIntent": "session + coffee scene instance ID; apply scene cooldown",
+      "reporterPolicy": "responsibleHero is default only; explicit scene turn routing or requested specialist/lead reply may override; suppress duplicate event announcements"
+    },
+    {
+      "id": "scene.dance",
+      "responsibleHero": "07-pip",
+      "sourceRef": "local-future-hook:director.dance-scene",
+      "sourceReadiness": "decorative-only",
+      "guard": "Optional comic scene only; no implied tests passed or release; do not auto-change work; alerts interrupt and reduced motion suppresses dance loops.",
+      "priority": 3,
+      "duplicateKeyIntent": "session + dance scene instance ID; apply scene cooldown",
+      "reporterPolicy": "responsibleHero is default only; explicit scene turn routing or requested specialist/lead reply may override; suppress duplicate event announcements"
+    },
+    {
+      "id": "scene.rest",
+      "responsibleHero": "06-sofa",
+      "sourceRef": "local-future-hook:director.rest-scene",
+      "sourceReadiness": "decorative-only",
+      "guard": "Visual rest only; cannot stop or pause a lane, infer provider quota, or ignore an owner question; preserve quiet and reduced-motion policy.",
+      "priority": 3,
+      "duplicateKeyIntent": "session + rest scene instance ID; apply scene cooldown",
+      "reporterPolicy": "responsibleHero is default only; explicit scene turn routing or requested specialist/lead reply may override; suppress duplicate event announcements"
+    },
+    {
+      "id": "scene.partner",
+      "responsibleHero": "03-ada",
+      "sourceRef": "local-future-hook:director.partner-scene",
+      "sourceReadiness": "decorative-only",
+      "guard": "Two explicit participants, one speaker at a time, serialized scene turns; no invented handoff or verdict; one comic scene at a time; alert interruption and preference gates.",
+      "priority": 3,
+      "duplicateKeyIntent": "session + partner scene instance ID + participant IDs",
+      "reporterPolicy": "responsibleHero is default only; explicit scene turn routing or requested specialist/lead reply may override; suppress duplicate event announcements"
+    },
+    {
+      "id": "scene.trio",
+      "responsibleHero": "06-sofa",
+      "sourceRef": "local-future-hook:director.trio-scene",
+      "sourceReadiness": "decorative-only",
+      "guard": "Three explicit participants, one speaker at a time, serialized scene turns; never infer work status; block during alerts or owner speech and honor audience/quiet/motion settings.",
+      "priority": 3,
+      "duplicateKeyIntent": "session + trio scene instance ID + participant IDs",
+      "reporterPolicy": "responsibleHero is default only; explicit scene turn routing or requested specialist/lead reply may override; suppress duplicate event announcements"
+    },
+    {
+      "id": "scene.quartet",
+      "responsibleHero": "04-ori",
+      "sourceRef": "local-future-hook:director.quartet-scene",
+      "sourceReadiness": "decorative-only",
+      "guard": "Four explicit participants, one speaker at a time, serialized scene turns; choreography grants no workflow action; one scene at a time with alert interruption.",
+      "priority": 3,
+      "duplicateKeyIntent": "session + quartet scene instance ID + participant IDs",
+      "reporterPolicy": "responsibleHero is default only; explicit scene turn routing or requested specialist/lead reply may override; suppress duplicate event announcements"
+    },
+    {
+      "id": "scene.team",
+      "responsibleHero": "01-vabes",
+      "sourceRef": "local-future-hook:director.team-scene",
+      "sourceReadiness": "decorative-only",
+      "guard": "Optional team scene with one leader spokesperson; no fake success, incident, assignment, or release; alert and user preference gates take priority.",
+      "priority": 3,
+      "duplicateKeyIntent": "session + team scene instance ID + participant IDs",
+      "reporterPolicy": "responsibleHero is default only; explicit scene turn routing or requested specialist/lead reply may override; suppress duplicate event announcements"
+    },
+    {
+      "id": "ui.owner_return",
+      "responsibleHero": "01-vabes",
+      "sourceRef": "local-future-hook:ui.trusted-input-after-idle",
+      "sourceReadiness": "proposed-ui-hook",
+      "guard": "Trusted local input after at least 8 seconds idle, with greeting cooldown; not proof of identity or authorization; no attention escalation while user speaks.",
+      "priority": 2,
+      "duplicateKeyIntent": "session + idle epoch + first trusted return interaction",
+      "reporterPolicy": "responsibleHero is default only; explicit scene turn routing or requested specialist/lead reply may override; suppress duplicate event announcements"
+    },
+    {
+      "id": "task.blocked",
+      "responsibleHero": "04-ori",
+      "sourceRef": "app/monitor.mjs:GET /api/status feed[].type=BLOCKED; blockedToday[]; lanes[].lastResult",
+      "sourceReadiness": "observed-field",
+      "guard": "Require new real BLOCKED record; MODEL_STRONG is routing rather than provider quota or failure; use recorded scope and do not fabricate an owner decision.",
+      "priority": 1,
+      "duplicateKeyIntent": "project + lane.n + feed iteration k + feed.t + item + BLOCKED",
+      "reporterPolicy": "responsibleHero is default only; explicit scene turn routing or requested specialist/lead reply may override; suppress duplicate event announcements"
+    }
+  ]
+}

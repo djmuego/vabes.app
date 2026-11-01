@@ -1,0 +1,21 @@
+{
+  "_comment": "Vabes lane H - Hermes Agent (Nous Research). Research, documentation and site QA only. Starts STOPPED (owner removes STOP or starts it on the board). No --yolo: permission bypass is an owner ACCESS decision (see plans/hermes-integration-for-cursor.en.md).",
+  "command": "hermes",
+  "args": [
+    "chat",
+    "--query-file",
+    "{PROMPT_FILE}"
+  ],
+  "modelArgsPrefix": false,
+  "model": "hermes-default",
+  "strongModel": "hermes-default",
+  "workdir": "D:\\project\\vabes.app",
+  "iterationTimeoutMinutes": 30,
+  "pauseBetweenIterationsSeconds": 60,
+  "idlePauseMinutes": 45,
+  "maxConsecutiveFailures": 3,
+  "maxIterations": 1000,
+  "dailyMaxIterations": 12,
+  "promptViaStdin": false,
+  "idleBaseMinutes": 45
+}

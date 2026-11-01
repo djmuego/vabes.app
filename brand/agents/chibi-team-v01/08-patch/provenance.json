@@ -1,0 +1,65 @@
+{
+  "schemaVersion": 1,
+  "actor": "patch",
+  "label": {
+    "en": "Patch",
+    "ru": "Патч"
+  },
+  "cast": "experimental chibi-team-v01",
+  "sourceSelection": 5,
+  "chestLetter": "P",
+  "twin": "pip",
+  "status": "2D reference only; not a mesh or runtime character",
+  "generator": "built-in image_gen",
+  "created": "2026-11-01",
+  "intentionalTwinDifferences": [
+    "lilac accents",
+    "side-swept feather quiff"
+  ],
+  "assets": [
+    {
+      "file": "master.png",
+      "kind": "front neutral A-pose twin edit",
+      "original": "C:\\Users\\alex\\.codex\\generated_images\\01a193e8-5e3a-7690-9429-ecdf879a9efe\\exec-5361e43d-793d-4d81-b7b6-798f2796ae17.png",
+      "references": [
+        "../07-pip/master.png"
+      ],
+      "prompt": "Use case: precise-object-edit. This image of Pip is the EDIT TARGET. Create his IDENTICAL TWIN Patch by changing ONLY TWO THINGS: (1) all MINT/GREEN ARMOR ACCENTS and mint emissive armor/badge accents become soft rich LILAC/LAVENDER; keep white plates and graphite joints unchanged; (2) the small UPRIGHT feather crest at the TOP CENTER of head becomes a small SIDE-SWEPT DIAGONAL FEATHER QUIFF, swept toward image right, using the SAME brown and white feathers. Preserve EVERYTHING ELSE EXACTLY: same owl face and white spectacle feather border, huge vivid GREEN EYES (do NOT recolor irises), same warm-brown spotted feather color/pattern, identical head/body/arm/leg sizes and armor shapes, three-finger robot hand design, same posture/neutral A-pose/front camera, same chest capital P (still P, NOT another letter), same beak, short claw feet, lighting, grey background and framing. This is a true twin using the same future base mesh and rig, NOT a separate species or redesigned character. No props or extra changes. Full body, all crest/hands/feet in frame. Premium family-friendly3D render style preserved. Only palette of armor accents and hairstyle may differ.",
+      "sha256": "96b68659121298cd7ef2f8a17b880fca7d1514bd544579a1aa4ffb439f3c0725",
+      "bytes": 2172385,
+      "dimensions": [
+        1223,
+        1286
+      ],
+      "mode": "RGB",
+      "copyIdentical": true
+    },
+    {
+      "file": "turnaround.png",
+      "kind": "front, side, back, three-quarter twin edit",
+      "original": "C:\\Users\\alex\\.codex\\generated_images\\01a193e8-5e3a-7690-9429-ecdf879a9efe\\exec-15b13974-ee64-4951-9946-651c24785cbc.png",
+      "references": [
+        "../07-pip/turnaround.png",
+        "master.png"
+      ],
+      "prompt": "Use case: precise-object-edit. IMAGE1 is Pip's FOUR-VIEW TURNAROUND SHEET, the edit target and exact camera/layout/anatomy reference. IMAGE2 is Patch MASTER and defines the ONLY intended changes for his identical twin. Make Patch's four-view sheet by applying ONLY these same TWO modifications consistently to all four views in IMAGE1: replace mint armor/emissive/badge accents with LILAC/LAVENDER matching IMAGE2; change upright crown feather crest to the small diagonal side-swept feather quiff in IMAGE2. Keep green eyes GREEN, natural feather colors warm-brown with white speckles, white spectacle face feather border unchanged. Preserve same underlying body/face/eye dimensions, plate geometry, short THREE-FINGER robot hands, feet, neutral pose, exact actor scale and baseline as IMAGE1. Both twins use the same future base mesh; no other design differences. Chest badge still large capital P, lilac like IMAGE2. Preserve FOUR COLUMNS and exact actual rotations: FRONT0°, SIDE90°facing left, BACK180°, FRONT THREE-QUARTER45°facing image right. Fourth panel must retain visible depth and unequal near/far eye/shoulder scale, NOT turn frontal. In all views whole body and head rotate together, level heads/no tilt, all feet/hands/crest in frame. Soft even lightgrey studio background identical. No props, gadgets, words, labels or extra actors. Only palette and crest change; create a coherent Patch sheet matching his master.",
+      "sha256": "5ec3e762b2fda3b3819081e84185c6b491e518732db64dc17506cf6a63ec98fc",
+      "bytes": 2436882,
+      "dimensions": [
+        2048,
+        768
+      ],
+      "mode": "RGB",
+      "copyIdentical": true
+    }
+  ],
+  "qa": {
+    "views": [
+      "front0",
+      "side90-left",
+      "back180",
+      "front-three-quarter45-right"
+    ],
+    "note": "Palette+crest edit preserves Pip base proportions, green eyes, natural feather palette, armor geometry, P badge, hand and feet style. AI-generated reference, not a measured orthographic render."
+  }
+}

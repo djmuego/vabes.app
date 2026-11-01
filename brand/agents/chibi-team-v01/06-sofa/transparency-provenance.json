@@ -1,0 +1,154 @@
+{
+  "schema_version": 1,
+  "operation": "background-extraction",
+  "tool": "built-in image_gen.imagegen",
+  "transparent_background": true,
+  "created_utc": "2026-11-01T07:52:50.938918+00:00",
+  "actor": "06-sofa",
+  "original_sources": [
+    {
+      "path": "D:\\project\\vabes.app\\brand\\agents\\chibi-team-v01\\06-sofa\\master.png",
+      "sha256_before": "427471541d812aa735dd8fd8a5986bbbff29bf67cb3fe6ed24e4e20fbfbb162d",
+      "sha256_after": "427471541d812aa735dd8fd8a5986bbbff29bf67cb3fe6ed24e4e20fbfbb162d",
+      "unchanged": true
+    },
+    {
+      "path": "D:\\project\\vabes.app\\brand\\agents\\chibi-team-v01\\06-sofa\\turnaround.png",
+      "sha256_before": "bfc1cdbbb6b8a43c29162c0f0bf7c2fddaf7dfcfa947e5c300c5dac7885edf1e",
+      "sha256_after": "bfc1cdbbb6b8a43c29162c0f0bf7c2fddaf7dfcfa947e5c300c5dac7885edf1e",
+      "unchanged": true
+    },
+    {
+      "path": "D:\\project\\vabes.app\\brand\\agents\\chibi-team-v01\\06-sofa\\provenance.json",
+      "sha256_before": "b374098d38e91370de65e5082b290193354e402f92a099e2efd1d30a25b72dd0",
+      "sha256_after": "b374098d38e91370de65e5082b290193354e402f92a099e2efd1d30a25b72dd0",
+      "unchanged": true
+    }
+  ],
+  "artifacts": [
+    {
+      "kind": "master",
+      "selected_saved_name": "master-transparent.png",
+      "selected_prompt": "Use case: background-extraction. Input image 1 is the exact edit target, not a style reference. Perform ONLY precise background removal on this existing owl portrait: replace all grey studio backdrop, floor, cast shadow and ambient vignette with actual transparent alpha, also in gaps between fingers, feathers, arms and legs. Preserve the identical character pixels and appearance as faithfully as possible: indigo and bronze armor, glowing blue S badge, gold eyes, round black/gold glasses with existing clear lenses and frames, white eye surrounds, every feather, pose, silhouette, lighting and surface detail. Preserve the original canvas size, subject scale, position, full feet and framing. Preserve opaque white/cream feathers and all metallic highlights. Keep soft natural feather edges with no grey halo. No redesign, no reposing, no new text/accessories, no painted checkerboard, no background or floor shadow. Output a real transparent PNG cutout.",
+      "generated_original_path": "C:/Users/alex/.codex/generated_images/01a19612-1492-7640-8cb6-9254b93922b8/exec-162a110e-a1e5-4712-9f86-fdff26471585.png",
+      "attempts": [
+        {
+          "prompt": "Use case: background-extraction. Input image 1 is the exact edit target, not a style reference. Perform ONLY precise background removal on this existing owl portrait: replace all grey studio backdrop, floor, cast shadow and ambient vignette with actual transparent alpha, also in gaps between fingers, feathers, arms and legs. Preserve the identical character pixels and appearance as faithfully as possible: indigo and bronze armor, glowing blue S badge, gold eyes, round black/gold glasses with existing clear lenses and frames, white eye surrounds, every feather, pose, silhouette, lighting and surface detail. Preserve the original canvas size, subject scale, position, full feet and framing. Preserve opaque white/cream feathers and all metallic highlights. Keep soft natural feather edges with no grey halo. No redesign, no reposing, no new text/accessories, no painted checkerboard, no background or floor shadow. Output a real transparent PNG cutout.",
+          "generated_original_path": "C:/Users/alex/.codex/generated_images/01a19612-1492-7640-8cb6-9254b93922b8/exec-162a110e-a1e5-4712-9f86-fdff26471585.png",
+          "saved_name": "master-transparent.png",
+          "selected": true,
+          "saved_path": "D:\\project\\vabes.app\\brand\\agents\\chibi-team-v01\\06-sofa\\master-transparent.png",
+          "sha256": "e0e225e7b1d8d7771fc573608bb6181cf453e8e106ba144be7640fd06d72411c",
+          "dimensions": [
+            1254,
+            1254
+          ],
+          "format": "PNG",
+          "mode": "RGBA",
+          "alpha_check": {
+            "transparent_pixels": 789853,
+            "partial_alpha_pixels": 781591,
+            "fully_opaque_pixels": 1072,
+            "alpha_253_pixels": 633510,
+            "alpha_254_pixels": 67898,
+            "near_opaque_pixels_ge250": 741559,
+            "total_pixels": 1572516,
+            "alpha_min": 0,
+            "alpha_max": 255,
+            "nonzero_alpha_bbox": [
+              0,
+              18,
+              1240,
+              1254
+            ],
+            "corner_alphas": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "solid_subject_note": "Main foreground is visually solid; most interior pixels have alpha 253 or 254 rather than 255. This is unmodified built-in ImageGen output."
+          }
+        }
+      ],
+      "source_path": "D:\\project\\vabes.app\\brand\\agents\\chibi-team-v01\\06-sofa\\master.png",
+      "source_dimensions": [
+        1254,
+        1254
+      ],
+      "dimensions_preserved": true,
+      "visual_review": {
+        "background_removed": true,
+        "floor_cast_shadow_removed": true,
+        "character_identity_retained": true,
+        "poses_and_details_retained_visually": true,
+        "sheet_four_views_retained": false,
+        "view_labels": null,
+        "review_note": "Visually reviewed original and built-in output. Generated extraction is not claimed to be pixel-identical."
+      }
+    },
+    {
+      "kind": "turnaround",
+      "selected_saved_name": "turnaround-transparent.png",
+      "selected_prompt": "Use case: background-extraction. Input image 1 is the exact four-view turnaround sheet to edit, not a style reference. Remove ONLY all grey studio backdrop, floor, cast shadows and vignette, making those pixels real transparent alpha. Preserve this entire SAME FOUR-VIEW SHEET with four figures in their identical existing left-to-right positions, directions and poses at the same size, spacing and canvas composition. There are no text labels in this sheet; add no labels. Preserve indigo/bronze armor, blue S chest badges, gold eyes, round black/gold glasses with clear lenses and frames, every detail of each existing feather, limb and armor panel. Clear background in gaps between fingers/arms/legs/feathers. Preserve opaque white/cream feathers and metallic highlights and natural soft feather edges without grey halos. No redraw, redesign, single-figure replacement, cropping, new text, accessories, checkerboard or floor shadow. Output actual transparent PNG of the original four figures.",
+      "generated_original_path": "C:/Users/alex/.codex/generated_images/01a19612-1492-7640-8cb6-9254b93922b8/exec-597018a2-8db2-4ba5-a5ad-ada8cb944f70.png",
+      "attempts": [
+        {
+          "prompt": "Use case: background-extraction. Input image 1 is the exact four-view turnaround sheet to edit, not a style reference. Remove ONLY all grey studio backdrop, floor, cast shadows and vignette, making those pixels real transparent alpha. Preserve this entire SAME FOUR-VIEW SHEET with four figures in their identical existing left-to-right positions, directions and poses at the same size, spacing and canvas composition. There are no text labels in this sheet; add no labels. Preserve indigo/bronze armor, blue S chest badges, gold eyes, round black/gold glasses with clear lenses and frames, every detail of each existing feather, limb and armor panel. Clear background in gaps between fingers/arms/legs/feathers. Preserve opaque white/cream feathers and metallic highlights and natural soft feather edges without grey halos. No redraw, redesign, single-figure replacement, cropping, new text, accessories, checkerboard or floor shadow. Output actual transparent PNG of the original four figures.",
+          "generated_original_path": "C:/Users/alex/.codex/generated_images/01a19612-1492-7640-8cb6-9254b93922b8/exec-597018a2-8db2-4ba5-a5ad-ada8cb944f70.png",
+          "saved_name": "turnaround-transparent.png",
+          "selected": true,
+          "saved_path": "D:\\project\\vabes.app\\brand\\agents\\chibi-team-v01\\06-sofa\\turnaround-transparent.png",
+          "sha256": "c6d67302e4db528de4a8e906e1443d33656e7d8fee39c2c1a09d2b424d7c07d1",
+          "dimensions": [
+            1983,
+            793
+          ],
+          "format": "PNG",
+          "mode": "RGBA",
+          "alpha_check": {
+            "transparent_pixels": 674254,
+            "partial_alpha_pixels": 896249,
+            "fully_opaque_pixels": 2016,
+            "alpha_253_pixels": 664553,
+            "alpha_254_pixels": 90392,
+            "near_opaque_pixels_ge250": 813404,
+            "total_pixels": 1572519,
+            "alpha_min": 0,
+            "alpha_max": 255,
+            "nonzero_alpha_bbox": [
+              0,
+              31,
+              1955,
+              761
+            ],
+            "corner_alphas": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "solid_subject_note": "Main foreground is visually solid; most interior pixels have alpha 253 or 254 rather than 255. This is unmodified built-in ImageGen output."
+          }
+        }
+      ],
+      "source_path": "D:\\project\\vabes.app\\brand\\agents\\chibi-team-v01\\06-sofa\\turnaround.png",
+      "source_dimensions": [
+        1983,
+        793
+      ],
+      "dimensions_preserved": true,
+      "visual_review": {
+        "background_removed": true,
+        "floor_cast_shadow_removed": true,
+        "character_identity_retained": true,
+        "poses_and_details_retained_visually": true,
+        "sheet_four_views_retained": true,
+        "view_labels": "Original four labels preserved for Bid and Ada; no labels in Sofa original or output.",
+        "review_note": "Visually reviewed original and built-in output. Generated extraction is not claimed to be pixel-identical."
+      }
+    }
+  ],
+  "constraints": "Only backdrop/floor/shadows removed. Original grey references and provenance.json preserved. No API/CLI fallback; no scripted pixel edits.",
+  "read_only_verification": "Pillow used only to inspect existing PNG metadata and alpha histogram; no image save or pixel mutation performed."
+}

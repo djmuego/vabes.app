@@ -1,0 +1,72 @@
+{
+  "generator": "built-in image_gen.imagegen",
+  "intent": "new transparent prop generated from a style reference",
+  "sourceImage": "C:/Users/alex/.codex/generated_images/01a193ec-6bf4-7d12-be60-2c646f76fd98/exec-7fe9cdfa-e498-4b30-94d8-26054ddbf92c.png",
+  "styleReference": "C:/Users/alex/AppData/Local/Temp/codex-clipboard-bb647c3b-bf61-4b0b-b69a-de5829e962f2.png",
+  "asset": "control-console.png",
+  "size": [
+    1916,
+    821
+  ],
+  "mode": "RGBA",
+  "transparentBackground": true,
+  "productionIntegration": {
+    "target": "local application Home",
+    "date": "2026-11-01",
+    "status": "source and isolated browser QA complete; served and visibly verified on7090; owner acceptance pending",
+    "modules": [
+      "app/home-console-art.js",
+      "app/home-console.js",
+      "app/flow-home.js",
+      "app/mascot/theme-motion.js"
+    ],
+    "embedScript": "tools/embed-home-console.mjs",
+    "browserChecks": 59,
+    "serverRestart": false,
+    "publicSiteChanged": false,
+    "nativeChanged": false
+  },
+  "is3DModel": false,
+  "runtime": {
+    "asset": "control-console.webp",
+    "payload": "app/home-console-art.js",
+    "buildScript": "tools/build-home-console-art.py",
+    "encoding": "lossless WebP with exact RGBA preservation",
+    "size": [
+      1916,
+      821
+    ],
+    "sourcePngBytes": 1402184,
+    "webpBytes": 875066,
+    "payloadBytes": 1166992,
+    "sourcePngSha256": "acb1f9e31b6f0a1590ad4dfde595eb727c9b961fd37f5826184695e4c00db049",
+    "webpSha256": "eeb403d3d78ee41d87ce016a6dd36f6d034745a08c5ea7243ebf2a251f1f4ab3",
+    "payloadSha256": "03ccab929448b9eb068e71e139e58ae8172e85b44480d4078da70f1d2baa8f6e",
+    "rgbaSha256": "33794e1061bee2d5da9b38f102d187a65bca1ebc8817bb246ae014363bf6a4d4",
+    "verification": {
+      "dimensionsEqual": true,
+      "rgbaByteIdentical": true,
+      "alphaByteIdentical": true,
+      "visiblePixelsIdentical": true,
+      "visiblePixelCount": 740119,
+      "totalPixelCount": 1573036,
+      "originalPngUnchanged": true
+    }
+  },
+  "runtimeRefinements": [
+    {
+      "id": "home-compact-project-icons",
+      "date": "2026-11-01",
+      "consoleScaleComparedToPrevious": 0.85,
+      "nodeOwlsRemoved": true,
+      "projectIconChoices": 16,
+      "projectIconPersistence": "project registry",
+      "providerLogoSources": "brand/provider-logos-v01/sources.json",
+      "unitChecks": 95,
+      "browserChecks": 78,
+      "liveHomeVisuallyVerified": true,
+      "monitorRestartedForIconMetadata": true,
+      "ownerAcceptance": "pending"
+    }
+  ]
+}

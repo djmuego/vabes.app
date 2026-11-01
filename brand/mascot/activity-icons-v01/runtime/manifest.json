@@ -1,0 +1,351 @@
+{
+  "schema_version": 1,
+  "created": "2026-11-01",
+  "method": "Pillow RGBA LANCZOS resize, WebP lossless quality=100 method=6; full source canvas, no crop",
+  "originals_preserved": true,
+  "review": {
+    "file": "small-size-review.png",
+    "sizes_px": [
+      24,
+      32,
+      48
+    ],
+    "surfaces": [
+      "#1b201e",
+      "#f7f3eb"
+    ],
+    "result": "Все 10 знаков различимы при 32–48 px; на 24 px текстовая подпись обязательна. Светлый материал слабее на светлом фоне: сохранять подпись/контрастную поверхность облачка."
+  },
+  "assets": [
+    {
+      "id": "planning",
+      "source": "../planning.png",
+      "source_sha256": "23f73861510e5377770b0b84aec8d9574cd08b505688857d76e5aa7446b96d6d",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "variants": [
+        {
+          "file": "planning-96.webp",
+          "width": 96,
+          "height": 96,
+          "bytes": 8258,
+          "sha256": "130c0d662f0e5b26aaf4f14c4545956cd0e7ada05100e9c15bb1aa5f7e84a4f8",
+          "alpha_extrema": [
+            0,
+            255
+          ]
+        },
+        {
+          "file": "planning-192.webp",
+          "width": 192,
+          "height": 192,
+          "bytes": 23824,
+          "sha256": "f334357c30d0b8974b03c30196eed17cbeb9eaccd8f9bdc827de1d1e58b4e3ca",
+          "alpha_extrema": [
+            0,
+            255
+          ]
+        }
+      ]
+    },
+    {
+      "id": "analysis",
+      "source": "../analysis.png",
+      "source_sha256": "11be1fa07125a04567cab58e83acb6afada925523ecdd679cd2ee7823f1f9553",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "variants": [
+        {
+          "file": "analysis-96.webp",
+          "width": 96,
+          "height": 96,
+          "bytes": 7608,
+          "sha256": "7c5f20f71ac5822bf5b1c60afc3d59cd5a59adf78e48cfc43397476cabc26672",
+          "alpha_extrema": [
+            0,
+            255
+          ]
+        },
+        {
+          "file": "analysis-192.webp",
+          "width": 192,
+          "height": 192,
+          "bytes": 21448,
+          "sha256": "d7eb6a3082b0d1a7331a1f7416854b166e4f6ed65e5a54b63737f94199cb4850",
+          "alpha_extrema": [
+            0,
+            255
+          ]
+        }
+      ]
+    },
+    {
+      "id": "coding",
+      "source": "../coding.png",
+      "source_sha256": "1cb998577a3d5093fa0156dedc50325d0b507cd53f448e55ee2936220225b951",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "variants": [
+        {
+          "file": "coding-96.webp",
+          "width": 96,
+          "height": 96,
+          "bytes": 6524,
+          "sha256": "44cb2fc3edf376c625326bb51dfff88df55d64a7bd9c2fb4d187cd976ba6335d",
+          "alpha_extrema": [
+            0,
+            255
+          ]
+        },
+        {
+          "file": "coding-192.webp",
+          "width": 192,
+          "height": 192,
+          "bytes": 17656,
+          "sha256": "7b9153aeb386a7c242a1598ff29046988899fd5e54d1173efd315c0a4ba1e109",
+          "alpha_extrema": [
+            0,
+            255
+          ]
+        }
+      ]
+    },
+    {
+      "id": "architecture",
+      "source": "../architecture.png",
+      "source_sha256": "91d19125ba8be47bda4d5d80e48d2fb5f8290dcc84883ebfe870c03d8207dbed",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "variants": [
+        {
+          "file": "architecture-96.webp",
+          "width": 96,
+          "height": 96,
+          "bytes": 5794,
+          "sha256": "d12861eec8fb842da713e90eb64ff27bb5ab80459c9b6c9b95232f9b9a43a163",
+          "alpha_extrema": [
+            0,
+            255
+          ]
+        },
+        {
+          "file": "architecture-192.webp",
+          "width": 192,
+          "height": 192,
+          "bytes": 15822,
+          "sha256": "1e44007438c342aecb77d104c926f46d8fc8062e2a0ec7f654e38e42f58477b0",
+          "alpha_extrema": [
+            0,
+            255
+          ]
+        }
+      ]
+    },
+    {
+      "id": "testing",
+      "source": "../testing.png",
+      "source_sha256": "4da0dd6256b5325c396f35a56608b1ff5099f5e5b238a95dac15c27716aeb32f",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "variants": [
+        {
+          "file": "testing-96.webp",
+          "width": 96,
+          "height": 96,
+          "bytes": 6950,
+          "sha256": "55fb6a6d68708986786316a8539c548c607185f8b9af35ce3bfd4356c3d3f908",
+          "alpha_extrema": [
+            0,
+            255
+          ]
+        },
+        {
+          "file": "testing-192.webp",
+          "width": 192,
+          "height": 192,
+          "bytes": 20132,
+          "sha256": "2d452eeaf90cbcbf984d41431ba12c3d4921c5ec873ba1d854c522dc749e0a1b",
+          "alpha_extrema": [
+            0,
+            255
+          ]
+        }
+      ]
+    },
+    {
+      "id": "debugging",
+      "source": "../debugging.png",
+      "source_sha256": "cbb7651c1b1cee70d17521aad3209cb5d550871372362dab153646a82f20a1b5",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "variants": [
+        {
+          "file": "debugging-96.webp",
+          "width": 96,
+          "height": 96,
+          "bytes": 9862,
+          "sha256": "7c45de5fd78a0ad9d7c3234fa10613c9b63e3c86181f1927a03980303fb55cc7",
+          "alpha_extrema": [
+            0,
+            255
+          ]
+        },
+        {
+          "file": "debugging-192.webp",
+          "width": 192,
+          "height": 192,
+          "bytes": 27328,
+          "sha256": "7585c596c6821db64d190c59985f13089330ceff12baf98566c299dbfa914a92",
+          "alpha_extrema": [
+            0,
+            255
+          ]
+        }
+      ]
+    },
+    {
+      "id": "review",
+      "source": "../review.png",
+      "source_sha256": "1785a87b6d60b51d621806ddc7b9eaeb207f4bd4241ae1e68b9f2596c9bdb003",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "variants": [
+        {
+          "file": "review-96.webp",
+          "width": 96,
+          "height": 96,
+          "bytes": 8140,
+          "sha256": "f45e4b6a987ed83b34e2fabd87a9efd097ca731ebf1db3784fc7db022ded829f",
+          "alpha_extrema": [
+            0,
+            255
+          ]
+        },
+        {
+          "file": "review-192.webp",
+          "width": 192,
+          "height": 192,
+          "bytes": 23518,
+          "sha256": "26798c5b3031be69ae7fe3b7cb8c837a8ad6a9462e84912d3e092448ba2272fd",
+          "alpha_extrema": [
+            0,
+            255
+          ]
+        }
+      ]
+    },
+    {
+      "id": "documentation",
+      "source": "../documentation.png",
+      "source_sha256": "259fec0eb500cc746f0ce530dcb632546089151eb0d58bcae7f0b7cdffe9016c",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "variants": [
+        {
+          "file": "documentation-96.webp",
+          "width": 96,
+          "height": 96,
+          "bytes": 7084,
+          "sha256": "e5401e7b18fde371e2170b9008ab108a59a994b0c6693e4f1cb80e51e02a9587",
+          "alpha_extrema": [
+            0,
+            255
+          ]
+        },
+        {
+          "file": "documentation-192.webp",
+          "width": 192,
+          "height": 192,
+          "bytes": 20760,
+          "sha256": "678ceac73eeea88e0bee5d51ffa840d5fd9387f4b788c2e34e4e38f224736eca",
+          "alpha_extrema": [
+            0,
+            255
+          ]
+        }
+      ]
+    },
+    {
+      "id": "waiting",
+      "source": "../waiting.png",
+      "source_sha256": "ed786dd33f706e3055be980f81a3fc470f972c6f3aca6b21581c52b43c3177a5",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "variants": [
+        {
+          "file": "waiting-96.webp",
+          "width": 96,
+          "height": 96,
+          "bytes": 8216,
+          "sha256": "fe01b69ce4a07078f11151e8835e6e19d4929665f29c59f3cc09731e8580fcd2",
+          "alpha_extrema": [
+            0,
+            255
+          ]
+        },
+        {
+          "file": "waiting-192.webp",
+          "width": 192,
+          "height": 192,
+          "bytes": 23466,
+          "sha256": "7a397b2b88e7ad72d6b2dc49aff1e70ae5532cf7cbbc9f3a9db396c72acb27b0",
+          "alpha_extrema": [
+            0,
+            255
+          ]
+        }
+      ]
+    },
+    {
+      "id": "owner-decision",
+      "source": "../owner-decision.png",
+      "source_sha256": "4b39049b7503c0e9ed6f63199a6192e777ac894069b0f8a8db257597e9957e80",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "variants": [
+        {
+          "file": "owner-decision-96.webp",
+          "width": 96,
+          "height": 96,
+          "bytes": 8544,
+          "sha256": "28065aa139e5a85e55e022ad79fb47c48363909a8ccbfc77e97082d6736da08b",
+          "alpha_extrema": [
+            0,
+            255
+          ]
+        },
+        {
+          "file": "owner-decision-192.webp",
+          "width": 192,
+          "height": 192,
+          "bytes": 23882,
+          "sha256": "3642f978e7979d22cfbeab1d0221a64c91731e6e99eae173322030e85dfc45c9",
+          "alpha_extrema": [
+            0,
+            255
+          ]
+        }
+      ]
+    }
+  ]
+}

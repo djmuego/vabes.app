@@ -1,0 +1,69 @@
+{
+  "order": [
+    "01-vabes",
+    "04-ori",
+    "02-bid",
+    "05-evi",
+    "06-sofa",
+    "03-ada",
+    "07-pip",
+    "08-patch"
+  ],
+  "letters": "VABES.APP",
+  "logoOnlyOverride": {
+    "id": "04-ori",
+    "sourceInitial": "O",
+    "logoInitial": "A",
+    "changesOriginal": false
+  },
+  "sources2d": [
+    {
+      "id": "01-vabes",
+      "letter": "V",
+      "path": "brand\\agents\\cartoon-team-v01\\art\\01-vabes.svg",
+      "sha256": "f6314d4355c790b674bcd0c58f02354bfb6e15f1f236318ed660cf445a8478cb"
+    },
+    {
+      "id": "04-ori",
+      "letter": "A",
+      "path": "brand\\agents\\cartoon-team-v01\\art\\04-ori.svg",
+      "sha256": "8f698ad8a46cb581d2cd089679026afa35c6b10473b1ba5f7def4151748a1a67"
+    },
+    {
+      "id": "02-bid",
+      "letter": "B",
+      "path": "brand\\agents\\cartoon-team-v01\\art\\02-bid.svg",
+      "sha256": "87870e7639647ffa6c263d85f7d4ef9317522de5cde32dea5ded3030fe878178"
+    },
+    {
+      "id": "05-evi",
+      "letter": "E",
+      "path": "brand\\agents\\cartoon-team-v01\\art\\05-evi.svg",
+      "sha256": "2ceb73fb245a2737bad7f9ef00ce106dacd5a2adc614b0c4a8ba03f9be4d02fb"
+    },
+    {
+      "id": "06-sofa",
+      "letter": "S",
+      "path": "brand\\agents\\cartoon-team-v01\\art\\06-sofa.svg",
+      "sha256": "dc650c89e1bdcc21701e0a4a8ba22f48fa6be6f8e994641eb8fc18b1969aefaf"
+    },
+    {
+      "id": "03-ada",
+      "letter": "A",
+      "path": "brand\\agents\\cartoon-team-v01\\art\\03-ada.svg",
+      "sha256": "6032fed88e828358bf186f66974cd400d5632d327ef375a2dbf7d28ed6850cdd"
+    },
+    {
+      "id": "07-pip",
+      "letter": "P",
+      "path": "brand\\agents\\cartoon-team-v01\\art\\07-pip.svg",
+      "sha256": "c7ea207c2dca36ceaa36c4c618b0b5767833d2bde4d52c46cc82c5b1cccb94e1"
+    },
+    {
+      "id": "08-patch",
+      "letter": "P",
+      "path": "brand\\agents\\cartoon-team-v01\\art\\08-patch.svg",
+      "sha256": "ded57cef591ea92273ad3f11a514ac591ce815014e540479b958e9e36313f397"
+    }
+  ]
+}

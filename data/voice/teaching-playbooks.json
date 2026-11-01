@@ -1,0 +1,232 @@
+{
+  "schemaVersion": 1,
+  "status": "design-not-integrated",
+  "topics": [
+    {
+      "id": "prompt-goal",
+      "hero": "01-vabes",
+      "titleRu": "Цель и результат",
+      "openingLineId": "vabes-162",
+      "nextStepLineId": "vabes-167",
+      "flow": [
+        "ask one outcome question",
+        "explain one concept",
+        "show one bounded example",
+        "let the learner try",
+        "check the stated outcome",
+        "specific feedback"
+      ],
+      "diagnosisRequiresEvidence": true,
+      "newTaskDetails": "dynamic text from verified context, not an invented prerecorded diagnosis",
+      "status": "text-playbook-not-runtime-hook"
+    },
+    {
+      "id": "acceptance",
+      "hero": "01-vabes",
+      "titleRu": "Как понять, что получилось",
+      "openingLineId": "vabes-163",
+      "nextStepLineId": "vabes-168",
+      "flow": [
+        "ask one outcome question",
+        "explain one concept",
+        "show one bounded example",
+        "let the learner try",
+        "check the stated outcome",
+        "specific feedback"
+      ],
+      "diagnosisRequiresEvidence": true,
+      "newTaskDetails": "dynamic text from verified context, not an invented prerecorded diagnosis",
+      "status": "text-playbook-not-runtime-hook"
+    },
+    {
+      "id": "small-change",
+      "hero": "03-ada",
+      "titleRu": "Один видимый шаг",
+      "openingLineId": "ada-002",
+      "nextStepLineId": "ada-007",
+      "flow": [
+        "ask one outcome question",
+        "explain one concept",
+        "show one bounded example",
+        "let the learner try",
+        "check the stated outcome",
+        "specific feedback"
+      ],
+      "diagnosisRequiresEvidence": true,
+      "newTaskDetails": "dynamic text from verified context, not an invented prerecorded diagnosis",
+      "status": "text-playbook-not-runtime-hook"
+    },
+    {
+      "id": "examples",
+      "hero": "03-ada",
+      "titleRu": "Пример входа и ответа",
+      "openingLineId": "ada-003",
+      "nextStepLineId": "ada-006",
+      "flow": [
+        "ask one outcome question",
+        "explain one concept",
+        "show one bounded example",
+        "let the learner try",
+        "check the stated outcome",
+        "specific feedback"
+      ],
+      "diagnosisRequiresEvidence": true,
+      "newTaskDetails": "dynamic text from verified context, not an invented prerecorded diagnosis",
+      "status": "text-playbook-not-runtime-hook"
+    },
+    {
+      "id": "build-run",
+      "hero": "02-bid",
+      "titleRu": "Среда, сборка и запуск",
+      "openingLineId": "bid-004",
+      "nextStepLineId": "bid-005",
+      "flow": [
+        "ask one outcome question",
+        "explain one concept",
+        "show one bounded example",
+        "let the learner try",
+        "check the stated outcome",
+        "specific feedback"
+      ],
+      "diagnosisRequiresEvidence": true,
+      "newTaskDetails": "dynamic text from verified context, not an invented prerecorded diagnosis",
+      "status": "text-playbook-not-runtime-hook"
+    },
+    {
+      "id": "resource-reading",
+      "hero": "02-bid",
+      "titleRu": "Нагрузка и осторожная диагностика",
+      "openingLineId": "bid-002",
+      "nextStepLineId": "bid-003",
+      "flow": [
+        "ask one outcome question",
+        "explain one concept",
+        "show one bounded example",
+        "let the learner try",
+        "check the stated outcome",
+        "specific feedback"
+      ],
+      "diagnosisRequiresEvidence": true,
+      "newTaskDetails": "dynamic text from verified context, not an invented prerecorded diagnosis",
+      "status": "text-playbook-not-runtime-hook"
+    },
+    {
+      "id": "queue",
+      "hero": "04-ori",
+      "titleRu": "Порядок и зависимости",
+      "openingLineId": "ori-002",
+      "nextStepLineId": "ori-007",
+      "flow": [
+        "ask one outcome question",
+        "explain one concept",
+        "show one bounded example",
+        "let the learner try",
+        "check the stated outcome",
+        "specific feedback"
+      ],
+      "diagnosisRequiresEvidence": true,
+      "newTaskDetails": "dynamic text from verified context, not an invented prerecorded diagnosis",
+      "status": "text-playbook-not-runtime-hook"
+    },
+    {
+      "id": "review-evidence",
+      "hero": "05-evi",
+      "titleRu": "Доказательства и готовность",
+      "openingLineId": "evi-002",
+      "nextStepLineId": "evi-008",
+      "flow": [
+        "ask one outcome question",
+        "explain one concept",
+        "show one bounded example",
+        "let the learner try",
+        "check the stated outcome",
+        "specific feedback"
+      ],
+      "diagnosisRequiresEvidence": true,
+      "newTaskDetails": "dynamic text from verified context, not an invented prerecorded diagnosis",
+      "status": "text-playbook-not-runtime-hook"
+    },
+    {
+      "id": "plugins",
+      "hero": "05-evi",
+      "titleRu": "Источник, лицензия и разрешения",
+      "openingLineId": "evi-006",
+      "nextStepLineId": "evi-007",
+      "flow": [
+        "ask one outcome question",
+        "explain one concept",
+        "show one bounded example",
+        "let the learner try",
+        "check the stated outcome",
+        "specific feedback"
+      ],
+      "diagnosisRequiresEvidence": true,
+      "newTaskDetails": "dynamic text from verified context, not an invented prerecorded diagnosis",
+      "status": "text-playbook-not-runtime-hook"
+    },
+    {
+      "id": "skills",
+      "hero": "06-sofa",
+      "titleRu": "Знания, промпт, навык и плагин",
+      "openingLineId": "sofa-002",
+      "nextStepLineId": "sofa-006",
+      "flow": [
+        "ask one outcome question",
+        "explain one concept",
+        "show one bounded example",
+        "let the learner try",
+        "check the stated outcome",
+        "specific feedback"
+      ],
+      "diagnosisRequiresEvidence": true,
+      "newTaskDetails": "dynamic text from verified context, not an invented prerecorded diagnosis",
+      "status": "text-playbook-not-runtime-hook"
+    },
+    {
+      "id": "edge-cases",
+      "hero": "07-pip",
+      "titleRu": "Ожидаемый результат и крайние случаи",
+      "openingLineId": "pip-002",
+      "nextStepLineId": "pip-003",
+      "flow": [
+        "ask one outcome question",
+        "explain one concept",
+        "show one bounded example",
+        "let the learner try",
+        "check the stated outcome",
+        "specific feedback"
+      ],
+      "diagnosisRequiresEvidence": true,
+      "newTaskDetails": "dynamic text from verified context, not an invented prerecorded diagnosis",
+      "status": "text-playbook-not-runtime-hook"
+    },
+    {
+      "id": "debugging",
+      "hero": "08-patch",
+      "titleRu": "Гипотеза и причина",
+      "openingLineId": "patch-002",
+      "nextStepLineId": "patch-007",
+      "flow": [
+        "ask one outcome question",
+        "explain one concept",
+        "show one bounded example",
+        "let the learner try",
+        "check the stated outcome",
+        "specific feedback"
+      ],
+      "diagnosisRequiresEvidence": true,
+      "newTaskDetails": "dynamic text from verified context, not an invented prerecorded diagnosis",
+      "status": "text-playbook-not-runtime-hook"
+    }
+  ],
+  "profiles": [
+    "school",
+    "beginner",
+    "experienced",
+    "pro"
+  ],
+  "userCanSkip": true,
+  "userCanReplay": true,
+  "voiceIdentityUnchanged": true,
+  "onlineSynthesisDefault": false
+}

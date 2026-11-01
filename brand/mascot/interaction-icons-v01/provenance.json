@@ -1,0 +1,48 @@
+{
+  "asset": "atlas.png",
+  "asset_type": "single-transparent-raster-sprite-atlas",
+  "grid": {
+    "equal_cells": true,
+    "rows": 2,
+    "columns": 5
+  },
+  "dimensions": {
+    "pixel_format": "RGBA",
+    "width": 1983,
+    "height": 793
+  },
+  "cell_dimensions": {
+    "height": 396.5,
+    "width": 396.6
+  },
+  "mode": "built-in-image_gen",
+  "tool": "image_gen.imagegen",
+  "transparent_background": true,
+  "original_bytes_preserved": true,
+  "source": "C:\\Users\\alex\\.codex\\generated_images\\01a19706-80ad-7523-93fa-ec9d0dcb3765\\exec-4a1b8d2b-b006-482e-86bd-ba46fe439c2b.png",
+  "source_sha256": "37a55fdb8b5c27f7357852a7b48ee37099cb6480d09d908f70f189b70ea3bfad",
+  "output_sha256": "37a55fdb8b5c27f7357852a7b48ee37099cb6480d09d908f70f189b70ea3bfad",
+  "references_inspected": [
+    "brand/mascot/activity-icons-v01/planning.png",
+    "brand/mascot/activity-icons-v01/review.png"
+  ],
+  "prompt_file": "prompt.txt",
+  "order_top_row": [
+    "celebration",
+    "new-answer",
+    "resting",
+    "money",
+    "gift"
+  ],
+  "order_bottom_row": [
+    "dance",
+    "surprise",
+    "coffee",
+    "high-five",
+    "paper-ball"
+  ],
+  "notes": [
+    "The generator selected 1983x793 instead of requested 2560x1024. Preserve original dimensions and alpha.",
+    "Reference images were inspected visually. The generation prompt described their gold/ivory/charcoal/cyan 3D material language."
+  ]
+}

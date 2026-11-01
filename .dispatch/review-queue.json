@@ -1,0 +1,426 @@
+{
+  "version": 1,
+  "updatedAt": "2026-11-02T04:48:26+07:00",
+  "source": "Verified worktree HEADs, not BOARD timestamp ordering",
+  "items": [
+    {
+      "task": "P0-FALSE-LIMIT",
+      "branch": "cursor/P0-FALSE-LIMIT",
+      "worktree": "D:\\project\\vabes.app\\.worktrees\\cursor-P0-FALSE-LIMIT",
+      "commit": "abc74fbde0f2f5bda73c58312566c33250467245",
+      "state": "reviewed-scoped-go",
+      "verdict": "GO for safe negative classification and honest unsupported-signal state only; NOT GO for true quota recognition or runtime integration",
+      "checks": "20 focused offline tests passed by desktop Codex; no provider calls",
+      "next": "Prepare separate official structured error-signal slice; do not repeat old NO-GO at73eaf16/cf66a12. Do not block independent UI work."
+    },
+    {
+      "task": "UI-PROJECT-COLLAPSE-FIX",
+      "branch": "cursor/UI-PROJECT-COLLAPSE-FIX",
+      "worktree": "D:\\project\\vabes.app\\.worktrees\\cursor-UI-PROJECT-COLLAPSE",
+      "commit": "3d5c55504cdbecf0ac33da755921edf5492eb24e",
+      "state": "reviewed-go-source-integrated-runtime-unverified",
+      "next": "K: take W94-HOME-LIFE four-perch Home slice after safe claim release; UI collapse desktop/390px visual QA remains a separate source acceptance follow-up. No runtime/deploy claim.",
+      "verdict": "GO for root source integration at latest READY HEAD 3d5c55504cdbecf0ac33da755921edf5492eb24e; focus handlers are wired in app/index.html and current SIDEBAR-DOCK/BATCH_UI markers are preserved. 17 focused existing tests passed. Runtime and desktop/390px visual QA remain unverified.",
+      "checks": "node --test app/lib/project-sections-collapse.test.mjs: 17/17 passed; no runtime/server actions"
+    },
+    {
+      "task": "UI-PROJECT-COLLAPSE-ROOT-INTEG",
+      "branch": "cursor/UI-PROJECT-COLLAPSE-FIX",
+      "worktree": "D:\\project\\vabes.app",
+      "commit": "3d5c55504cdbecf0ac33da755921edf5492eb24e",
+      "state": "covered-by-canonical-reviewed-candidate",
+      "next": "Same commit already reviewed under canonical task; no duplicate review. Runtime visual QA remains separate.",
+      "canonicalTask": "UI-PROJECT-COLLAPSE-FIX"
+    },
+    {
+      "task": "W94-HOME-LIFE",
+      "branch": "cursor/W94-HOME-LIFE",
+      "worktree": "D:\\project\\vabes.app\\.worktrees\\cursor-W94-HOME-LIFE",
+      "commit": "efe0ce4a4179b81ed0deddc424f17671b03531be",
+      "state": "reviewed-scoped-go-source-only",
+      "verdict": "GO for bounded four-perch source slice; root integration actively owned by K; runtime and real responsive visual QA unverified",
+      "checks": "Read-only static source review; existing checks not rerun",
+      "next": "K completes current W94-HOME-LIFE-ROOT-INTEG claim, preserving SIDEBAR-DOCK/BATCH_UI; verify four renderings at 390/1366/1920, active theme mapping, one controller/audio/request owner, teardown, and truthful runtime status."
+    },
+    {
+      "task": "W94-HOME-LIFE-ROOT-INTEG",
+      "branch": "cursor/W94-HOME-LIFE-ROOT-INTEG",
+      "worktree": "D:\\project\\vabes.app",
+      "commit": "c77345b56ff704001621a2dfb2a76486dc4d59d8",
+      "state": "reviewed-scoped-go-source-runtime-unverified",
+      "verdict": "Scoped GO for source integration: helper is embedded before flow-home; four-perch mount exists; SIDEBAR-DOCK and BATCH_UI are preserved; decorative instances are inert, muted and aria-hidden. Existing READY says 234/234 tests passed; not independently rerun. Runtime and responsive visual QA unverified.",
+      "checks": "Read-only review; no tests or runtime actions.",
+      "next": "K: finish/release current root-integration claim; then provide actual renderer evidence at 390/1366/1920, active theme mapping, single controller/audio/request ownership and teardown."
+    },
+    {
+      "task": "W91-LIVE-VOLUME",
+      "branch": "cursor/W91-LIVE-VOLUME",
+      "worktree": "D:\\project\\vabes.app",
+      "commit": "1cabcbab77c3bbb7967382faa936a294ef47d4d1",
+      "state": "reviewed-no-go-awaiting-new-candidate",
+      "next": "K after safe current-claim release and exact shared-file claim check: dispatch the real event through the production listener, test same-player 0.8Р В Р’В Р вЂ™Р’В Р В РІР‚в„ўР вЂ™Р’В Р В Р’В Р вЂ™Р’В Р В Р вЂ Р В РІР‚С™Р вЂ™Р’В Р В Р’В Р вЂ™Р’В Р В Р’В Р Р†Р вЂљР’В Р В Р’В Р вЂ™Р’В Р В Р вЂ Р В РІР‚С™Р РЋРІвЂћСћР В Р’В Р Р†Р вЂљРІвЂћСћР В РІР‚в„ўР вЂ™Р’В Р В Р’В Р вЂ™Р’В Р В Р’В Р Р†Р вЂљР’В Р В Р’В Р вЂ™Р’В Р В Р вЂ Р В РІР‚С™Р РЋРІвЂћСћР В Р’В Р В РІР‚В Р В Р вЂ Р В РІР‚С™Р РЋРІР‚С”Р В Р Р‹Р РЋРІР‚С”0.2Р В Р’В Р вЂ™Р’В Р В РІР‚в„ўР вЂ™Р’В Р В Р’В Р вЂ™Р’В Р В Р вЂ Р В РІР‚С™Р вЂ™Р’В Р В Р’В Р вЂ™Р’В Р В Р’В Р Р†Р вЂљР’В Р В Р’В Р вЂ™Р’В Р В Р вЂ Р В РІР‚С™Р РЋРІвЂћСћР В Р’В Р Р†Р вЂљРІвЂћСћР В РІР‚в„ўР вЂ™Р’В Р В Р’В Р вЂ™Р’В Р В Р’В Р Р†Р вЂљР’В Р В Р’В Р вЂ™Р’В Р В Р вЂ Р В РІР‚С™Р РЋРІвЂћСћР В Р’В Р В РІР‚В Р В Р вЂ Р В РІР‚С™Р РЋРІР‚С”Р В Р Р‹Р РЋРІР‚С”0 plus draft-poll guard/zero cancellation, regenerate/embed bundle from exact sources and assert parity; submit newer READY SHA.",
+      "evidence": "D:\\project\\vabes.app\\.dispatch\\reviews\\W91-LIVE-VOLUME-1cabcbab.md",
+      "previousCandidates": [
+        {
+          "commit": "e3b001e9f7706925335ffd02642237831905f126",
+          "state": "reviewed-no-go-awaiting-new-candidate",
+          "verdict": "Existing C NO-GO: draft preview is broadcast as committed volume; active player receives stale value.",
+          "evidence": "D:\\project\\vabes.app\\.dispatch\\reviews\\W91-LIVE-VOLUME-e3b001e.md"
+        }
+      ],
+      "verdict": "NO-GO for production-listener acceptance at this SHA: focused tests exercise the helper, not the real event listener; candidate does not update app/index.html bundle. Source helper logic is ready; runtime unverified.",
+      "checks": "node --test app/lib/live-speech-volume.test.mjs: 9/9 passed; listener/call-site and bundle parity not covered; no runtime actions"
+    },
+    {
+      "task": "W91-INTEGRATION-ANNOUNCE",
+      "branch": "cursor/W91-INTEGRATION-ANNOUNCE",
+      "worktree": "D:\\project\\vabes.app",
+      "commit": "ec12578d2118105d9d1957e4d54cdf4ef3795d54",
+      "state": "reviewed-scoped-go-source-only",
+      "verdict": "Scoped GO for duplicate-announcement timestamp fix; production helper path not independently exercised; runtime unverified.",
+      "checks": "Read-only source review; READY reports 310/310; not rerun",
+      "next": "K: next W91 integration slice adds focused coverage of production announcement adapter/call-site; preserve speech ledger, live-volume, SIDEBAR-DOCK/BATCH_UI; no live playback/runtime action."
+    },
+    {
+      "task": "W103-B-ATELIER-KEYBOARD",
+      "branch": "cursor/W103-B-ATELIER-KEYBOARD",
+      "worktree": "D:\\project\\vabes.app\\.worktrees\\cursor-W103-B-ATELIER",
+      "commit": "69323f20042ade2cc87d42003bee80e088259daa",
+      "state": "reviewed-no-go-awaiting-new-candidate",
+      "evidence": "D:\\project\\vabes.app\\.dispatch\\reviews\\W103-B-ATELIER-KEYBOARD-69323f2.md",
+      "next": "K: exercise atelier() output through the production click/keydown binding in a DOM-backed harness; cover arrows/wrap, Home/End, connected focus, single tabindex, aria-checked and preview sync; rebuild and submit newer READY.",
+      "previousCandidates": [
+        {
+          "commit": "966697930cb59d90a90a45eedef783c99dc2b7b6",
+          "state": "reviewed-no-go-awaiting-new-candidate",
+          "verdict": "Production keyboard listener duplicates the helper; current tests exercise only the unused helper module, leaving production focus/ARIA/preview behavior unverified.",
+          "evidence": "D:\\project\\vabes.app\\.dispatch\\reviews\\W103-B-ATELIER-KEYBOARD-9666979.md"
+        }
+      ],
+      "verdict": "NO-GO for complete keyboard/accessibility acceptance: renderer now emits matching data-hero IDs, but candidate tests still bypass the production click/keydown binding with synthetic buttons. Runtime/deploy unverified.",
+      "reviewedAt": "2026-11-01T16:41:15+07:00"
+    },
+    {
+      "task": "W91-LIVE-VOLUME-ROOT-INTEG",
+      "branch": "cursor/W91-LIVE-VOLUME-ROOT-INTEG",
+      "worktree": "D:\\project\\vabes.app",
+      "commit": "21f980fa07048efb5bdd790e2da0406fc3378b29",
+      "state": "reviewed-scoped-go-source-full-suite-triage-pending-runtime-unverified",
+      "verdict": "Scoped GO for source integration; runtime/browser/native unverified. READY reports 316/323 full suite and 85/85 focused r2 slice; seven full-suite failures remain unverified as pre-existing.",
+      "checks": "Read-only source review; tests not rerun.",
+      "evidence": "D:\\project\\vabes.app\\.dispatch\\reviews\\W91-LIVE-VOLUME-ROOT-INTEG-21f980f.md",
+      "next": "K after safe W107 release and claim check: capture and compare the seven failing tests against baseline before full-suite acceptance."
+    },
+    {
+      "task": "P0-MONITOR-ROOT-INTEG",
+      "branch": "cursor/P0-MONITOR-ROOT-INTEG",
+      "worktree": "D:\\project\\vabes.app",
+      "commit": "bad61a79d18db8688c1234320bf9a876a3e162fd",
+      "state": "reviewed-scoped-go-source-only",
+      "priority": "first: control-plane file app/monitor.mjs changed on disk at 16:09, not live (running board started 14:37); the next board restart would activate it",
+      "next": "K: continue the next independent manifest task; retain unknown for unsupported quota telemetry and preserve STOP/HOLD.",
+      "evidence": "D:\\project\\vabes.app\\.dispatch\\reviews\\P0-MONITOR-ROOT-INTEG-bad61a79.md",
+      "verdict": "SCOPED GO for safe negative/unknown monitor classification only; true quota recognition remains BLOCKED-SIGNAL; source-only/runtime unverified",
+      "reviewedAt": "2026-11-01T17:27:33+07:00"
+    },
+    {
+      "task": "W103-B-ATELIER-KEYBOARD-PROD",
+      "branch": "cursor/W103-B-ATELIER-KEYBOARD",
+      "worktree": "D:\\project\\vabes.app\\.worktrees\\cursor-W103-B-ATELIER",
+      "commit": "994960fe163c3782a6162339db9608a3f4bde751",
+      "state": "reviewed-scoped-go-source-only",
+      "next": "K: after checking current claims, run site-v2 browser QA against built artifact at desktop/mobile widths; verify keyboard focus/ARIA and save evidence. No deploy/runtime app claim.",
+      "evidence": "D:\\project\\vabes.app\\.dispatch\\reviews\\W103-B-ATELIER-KEYBOARD-994960f.md",
+      "verdict": "SCOPED GO for source-level keyboard interaction acceptance; browser/runtime/deploy unverified. READY reports 112/112 focused tests, not rerun.",
+      "reviewedAt": "2026-11-01T17:20:33+07:00"
+    },
+    {
+      "task": "W91-LIVE-VOLUME-ROOT-PROD",
+      "commit": "20be71b09e2e3826c9585a6cd662a31e784595e7",
+      "branch": "cursor/W91-LIVE-VOLUME-ROOT-PROD",
+      "worktree": "D:\\project\\vabes.app",
+      "state": "reviewed-no-go-awaiting-new-candidate",
+      "next": "K after claim check: exercise the real owl-chat subscriber or wire it through the tested binding; cover 0.8Р В Р’В Р вЂ™Р’В Р В РІР‚в„ўР вЂ™Р’В Р В Р’В Р вЂ™Р’В Р В Р вЂ Р В РІР‚С™Р вЂ™Р’В Р В Р’В Р вЂ™Р’В Р В Р’В Р Р†Р вЂљР’В Р В Р’В Р вЂ™Р’В Р В Р вЂ Р В РІР‚С™Р РЋРІвЂћСћР В Р’В Р Р†Р вЂљРІвЂћСћР В РІР‚в„ўР вЂ™Р’В Р В Р’В Р вЂ™Р’В Р В Р’В Р Р†Р вЂљР’В Р В Р’В Р вЂ™Р’В Р В Р вЂ Р В РІР‚С™Р РЋРІвЂћСћР В Р’В Р В РІР‚В Р В Р вЂ Р В РІР‚С™Р РЋРІР‚С”Р В Р Р‹Р РЋРІР‚С”0.2Р В Р’В Р вЂ™Р’В Р В РІР‚в„ўР вЂ™Р’В Р В Р’В Р вЂ™Р’В Р В Р вЂ Р В РІР‚С™Р вЂ™Р’В Р В Р’В Р вЂ™Р’В Р В Р’В Р Р†Р вЂљР’В Р В Р’В Р вЂ™Р’В Р В Р вЂ Р В РІР‚С™Р РЋРІвЂћСћР В Р’В Р Р†Р вЂљРІвЂћСћР В РІР‚в„ўР вЂ™Р’В Р В Р’В Р вЂ™Р’В Р В Р’В Р Р†Р вЂљР’В Р В Р’В Р вЂ™Р’В Р В Р вЂ Р В РІР‚С™Р РЋРІвЂћСћР В Р’В Р В РІР‚В Р В Р вЂ Р В РІР‚С™Р РЋРІР‚С”Р В Р Р‹Р РЋРІР‚С”0 same player, draft-poll guard, zero cancellation without replay, and generated/embed parity; submit newer READY SHA.",
+      "verdict": "NO-GO for production-listener acceptance: focused test invokes bindVabesAudioSettingListener, which owl-chat does not use; parity test checks strings but not embedded bundle equality. Production source listener is present; offline test and runtime unverified.",
+      "evidence": "D:\\project\\vabes.app\\.dispatch\\reviews\\W91-LIVE-VOLUME-ROOT-PROD-20be71b.md",
+      "reviewedAt": "2026-11-01T17:18:33+07:00"
+    },
+    {
+      "task": "W107-PREVIEW-SHELL-GUARD",
+      "commit": "cbdbd3514adb4551f1f9b3c2d728f34429a4d752",
+      "branch": "cursor/W107-PREVIEW-SHELL-GUARD",
+      "worktree": "D:\\project\\vabes.app",
+      "state": "reviewed-scoped-go-source-only",
+      "next": "No same-SHA review; K continues the current highest-priority unclaimed manifest task after exact claim check.",
+      "verdict": "SCOPED GO for regression guard only; existing shell markers are guarded; runtime/browser remain unverified",
+      "evidence": "D:\\project\\vabes.app\\.dispatch\\reviews\\W107-PREVIEW-SHELL-GUARD-cbdbd351.md"
+    },
+    {
+      "task": "W91-WIRE-FLIGHT-ROOT-INTEG",
+      "branch": "cursor/W91-WIRE-FLIGHT-ROOT-INTEG",
+      "worktree": "D:\\project\\vabes.app",
+      "commit": "0e1f4af83ca711eeecf9d80efa6adcf3acafde1b",
+      "state": "reviewed-no-go-awaiting-new-candidate",
+      "reviewedAt": "2026-11-01T17:31:28+07:00",
+      "verdict": "NO-GO for <=1.2 s native wing-sound cap: local path stops at 1200 ms, native path requests a 5000 ms server lease with no matching 1200 ms stop.",
+      "checks": "Read-only source review; READY reports 344/344, not rerun; no playback/runtime actions.",
+      "evidence": "D:\\project\\vabes.app\\.dispatch\\reviews\\W91-WIRE-FLIGHT-ROOT-INTEG-0e1f4af.md",
+      "next": "K: enforce generation-guarded 1200 ms stop on native lease path; immediate cancel/visibility/mute stop; fake timing tests for native and local paths; submit newer READY SHA."
+    },
+    {
+      "task": "OWL-NAMES-WAKE-WIRE",
+      "branch": "cursor/OWL-NAMES-WAKE-WIRE",
+      "worktree": "D:\\project\\vabes.app",
+      "commit": "5c4b6abe99d74c1054eda4eeca09f591df6b2594",
+      "state": "reviewed-scoped-go-source-only",
+      "verdict": "SCOPED GO for approved controller wake-name source wiring; broader family migration and runtime/browser remain unverified",
+      "checks": "READY reports 352/352 and wiring mutation check; not rerun; read-only review",
+      "evidence": "D:\\project\\vabes.app\\.dispatch\\reviews\\OWL-NAMES-WAKE-WIRE-5c4b6ab.md",
+      "next": "K: after exact file-claim check, implement W103 display-wing parts in one compatible theme with focused source tests; leave W99/W102 SOURCE-PENDING until canonical event IDs are verified."
+    },
+    {
+      "task": "W91-LIVE-VOLUME-PROD-WIRE",
+      "commit": "ffc9ff1bae7a268558543d5a83879680e61a9888",
+      "branch": "cursor/W91-LIVE-VOLUME-PROD-WIRE",
+      "worktree": "D:\\project\\vabes.app",
+      "state": "reviewed-scoped-go-source-only",
+      "next": "K: continue next independent unclaimed manifest task after exact file-claim check; runtime volume behavior remains a separate renderer verification.",
+      "verdict": "SCOPED GO for source-level production listener wiring and generated-runtime embed parity; runtime/browser playback remains unverified. Home/layout changes in this candidate are outside this review.",
+      "evidence": "D:\\project\\vabes.app\\.dispatch\\reviews\\W91-LIVE-VOLUME-PROD-WIRE-ffc9ff1.md",
+      "reviewedAt": "2026-11-02T03:51:13+07:00"
+    },
+    {
+      "task": "W103-DISPLAY-WING",
+      "commit": "5bb2e8f29d1150872fba6b7f57548cec76bd2611",
+      "branch": "cursor/W103-DISPLAY-WING",
+      "worktree": "D:\\project\\vabes.app",
+      "state": "reviewed-scoped-go-source-only",
+      "next": "K: integrate helper contract at one existing hologram renderer call site; enforce visibility/reduced-motion behavior; add renderer-path gesture/dedupe/keyboard/authorized-command tests. No runtime/deploy claim.",
+      "verdict": "SCOPED GO for helper/rig source at pinned READY SHA; renderer, runtime, responsive view and public site asset remain unverified.",
+      "evidence": "D:\\project\\vabes.app\\.dispatch\\reviews\\W103-DISPLAY-WING-5bb2e8f.md",
+      "reviewedAt": "2026-11-02T03:53:45+07:00"
+    },
+    {
+      "task": "W91-WIRE-FLIGHT-NATIVE-CAP-ROOT-INTEG",
+      "commit": "bf1d98c2929f3c3d913c449d9b36de8b6aa8657f",
+      "branch": "cursor/W91-WIRE-FLIGHT-NATIVE-CAP-ROOT-INTEG",
+      "worktree": "D:\\project\\vabes.app",
+      "state": "reviewed-scoped-go-source-only",
+      "next": "K: proceed to the next independent unclaimed manifest task after exact file-claim check; no runtime/native playback claim.",
+      "verdict": "SCOPED GO for source integration and bundle parity; native host/runtime unverified",
+      "reviewedAt": "2026-11-02T03:55:58+07:00",
+      "evidence": "D:\\project\\vabes.app\\.dispatch\\reviews\\W91-WIRE-FLIGHT-NATIVE-CAP-ROOT-INTEG-bf1d98c.md"
+    },
+    {
+      "task": "BOARD-INCIDENT-SLA-1",
+      "commit": "707cdfc761ba31292bc77d763b4645c8f55706f5",
+      "branch": "cursor/BOARD-INCIDENT-SLA-1",
+      "worktree": "D:\\project\\vabes.app",
+      "state": "reviewed-no-go-awaiting-new-candidate",
+      "next": "K: keep SLA-1 file boundary; classify distinct valid evidence as guard false positive, require evidence identity for true loops, fail closed on corrupt ledger; add injected-clock K/C and malformed-evidence/corrupt-ledger mutation coverage; newer READY SHA. No SLA-2 wiring/restart.",
+      "verdict": "NO-GO for SLA-1 acceptance at verified SHA 707cdfc761ba31292bc77d763b4645c8f55706f5: distinct evidence is not classified as guard false positive; missing evidence can masquerade as repeated identity; corrupt ledger state is silently cleared. Source-only; tests not rerun.",
+      "evidence": "D:\\project\\vabes.app\\.dispatch\\reviews\\BOARD-INCIDENT-SLA-1-707cdfc.md"
+    },
+    {
+      "task": "W89-LIVE",
+      "commit": "c9da4371e6a3c7cda1a5824f81f3ef7d77b17dad",
+      "branch": "cursor/W89-LIVE",
+      "worktree": "D:\\project\\vabes.app",
+      "state": "reviewed-no-go-awaiting-new-candidate",
+      "next": "K: route error through idempotent release; clear active turn/capture suppression; permit restart only after cleanup. Add offline fake tests for error release once, repeated error/stop, and restart after cleanup; submit newer READY. No live mic/provider/runtime.",
+      "observedAt": "2026-11-01T19:21:12+07:00",
+      "reviewedAt": "2026-11-02T04:35:32+07:00",
+      "verdict": "NO-GO: markError flushes audio but does not release session resources; startConversation accepts error and resets releaseNotified, permitting a restart over uncleared capture/session resources.",
+      "evidence": "D:\\project\\vabes.app\\.dispatch\\reviews\\W89-LIVE-c9da4371.md"
+    },
+    {
+      "task": "W89-LIVE-OWL-BIND",
+      "commit": "1f9c7c14292051b3c59e1efc948aa80266c88604",
+      "branch": "cursor/W89-LIVE-OWL-BIND",
+      "worktree": "D:\\project\\vabes.app",
+      "state": "reviewed-no-go-awaiting-new-candidate",
+      "next": "K: after exact claim check, route hidden visibility, pagehide/teardown, and permission denial through idempotent stop/release; clear UI and show recoverable status; add fake event-driven lifecycle tests; submit newer READY SHA. No live mic/provider test.",
+      "observedAt": "2026-11-01T19:21:12+07:00",
+      "verdict": "NO-GO for safe lifecycle acceptance at verified SHA 1f9c7c14292051b3c59e1efc948aa80266c88604: hidden-tab handling stops speech but does not release continuous recognition; pagehide/unload and recognizer permission errors are not wired to bridge cleanup.",
+      "evidence": "D:\\project\\vabes.app\\.dispatch\\reviews\\W89-LIVE-OWL-BIND-1f9c7c1.md",
+      "reviewedAt": "2026-11-02T04:15:42+07:00"
+    },
+    {
+      "task": "W89-LIVE-OWL-BIND-ROOT-INTEG",
+      "commit": "e81e2db3a9461cc8a66fb83e0f3372aadefef913",
+      "branch": "cursor/W89-LIVE-OWL-BIND-ROOT-INTEG",
+      "worktree": "D:\\project\\vabes.app",
+      "state": "reviewed-no-go-awaiting-new-candidate",
+      "observedAt": "2026-11-01T19:21:12+07:00",
+      "verdict": "NO-GO for accepted source integration at verified SHA e81e2db3a9461cc8a66fb83e0f3372aadefef913: embedded live bridge retains recognition lifecycle gap (hidden-tab release, pagehide cleanup, permission/error recovery and rearm cancellation absent).",
+      "evidence": ".dispatch/reviews/W89-LIVE-OWL-BIND-ROOT-INTEG-e81e2db.md",
+      "reviewedAt": "2026-11-02T04:17:11+07:00",
+      "next": "K: lifecycle release/recovery + fake lifecycle tests, rebuild/embed and submit newer READY; no live mic/provider test."
+    },
+    {
+      "task": "W91-LIVE-VOLUME-PROD-WIRE-2",
+      "commit": "3a8aa20888da613640c18cee689e0390725137d6",
+      "branch": "cursor/W91-LIVE-VOLUME-PROD-WIRE-2",
+      "worktree": "D:\\project\\vabes.app",
+      "state": "reviewed-scoped-go-source-only",
+      "next": "K: after exact active-claim check, continue W94-HOME-LIFE four-perch integration/acceptance; preserve SIDEBAR-DOCK/BATCH_UI and report runtime separately.",
+      "observedAt": "2026-11-01T19:21:12+07:00",
+      "verdict": "SCOPED GO for production source listener wiring and generated/embedded runtime parity; full owl-chat DOM/browser execution and runtime/native playback remain unverified.",
+      "evidence": "D:\\project\\vabes.app\\.dispatch\\reviews\\W91-LIVE-VOLUME-PROD-WIRE-2-3a8aa20.md",
+      "reviewedAt": "2026-11-02T04:02:17+07:00",
+      "checks": "Read-only review; READY reports 393/393, not rerun; branch HEAD verified; no runtime/audio action."
+    },
+    {
+      "task": "W103-DISPLAY-WING-WIRE",
+      "commit": "57de79d37d44b9182d0ba08d003874508e6dba1e",
+      "branch": "cursor/W103-DISPLAY-WING-WIRE",
+      "worktree": "D:\\project\\vabes.app",
+      "state": "reviewed-scoped-go-source-only",
+      "next": "K after exact shared-file claim check: bind this adapter to one production renderer path; exercise tap/swipe/eligible BOARD event with duplicate/cooldown cases; rebuild and submit newer READY SHA. No runtime/restart/deploy action.",
+      "observedAt": "2026-11-01T19:21:12+07:00",
+      "verdict": "SCOPED GO for runtime bridge modules, display-wing rig parts and source-level contracts only; production renderer/event binding and app/site bundle delivery, browser/runtime and deploy unverified.",
+      "reviewedAt": "2026-11-02T04:30:41+07:00",
+      "evidence": "D:\\project\\vabes.app\\.dispatch\\reviews\\W103-DISPLAY-WING-WIRE-57de79d.md"
+    },
+    {
+      "task": "W103-DISPLAY-WING-MOTION-WIRE",
+      "commit": "1600f975caa9e994c01c7a581dc5c7bb5f8d1f89",
+      "branch": "cursor/W103-DISPLAY-WING-MOTION-WIRE",
+      "worktree": "D:\\project\\vabes.app",
+      "state": "awaiting-review",
+      "next": "Motion call-site source only; claimed missing cartoon-five fixture failure must be scoped, not accepted from report alone. Review when existing C budget permits; preserve STOP/HOLD and existing verdicts.",
+      "observedAt": "2026-11-01T19:21:12+07:00"
+    },
+    {
+      "task": "W103-DISPLAY-WING-MOTION-ROOT-INTEG",
+      "commit": "bd0813e9775472d9944568a8584ae6be9b858e42",
+      "branch": "cursor/W103-DISPLAY-WING-MOTION-ROOT-INTEG",
+      "worktree": "D:\\project\\vabes.app",
+      "state": "reviewed-scoped-go-source-only",
+      "next": "K: after exact claim/writer check, bind W103 gesture and eligible BOARD event adapter to one production renderer path; focused dispatch/duplicate/throttle tests; rebuild/verify bundle; submit newer READY SHA.",
+      "observedAt": "2026-11-01T19:21:12+07:00",
+      "reviewedAt": "2026-11-02T04:09:43+07:00",
+      "verdict": "SCOPED GO for source-level Renderer.draw motion hook and served bundle source only; production gesture/BOARD event binding and runtime/browser/deploy remain unverified.",
+      "evidence": ".dispatch/reviews/W103-DISPLAY-WING-MOTION-ROOT-INTEG-bd0813e9.md"
+    },
+    {
+      "task": "OWL-NAMES-REGISTRY-SYNC",
+      "commit": "403a407b1e41ac0dee153e6dcd5fd224f7da99dd",
+      "branch": "cursor/OWL-NAMES-REGISTRY-SYNC",
+      "worktree": "D:\\project\\vabes.app",
+      "state": "awaiting-review",
+      "next": "Current owner canon says Latin display names in every locale. Review Cyrillic nameRu storage separately from display selection; report wording is not a new owner decision. No deploy approval inferred. Review when existing C budget permits; preserve STOP/HOLD and existing verdicts.",
+      "observedAt": "2026-11-01T19:21:12+07:00"
+    },
+    {
+      "task": "W107-HOME-CYBER",
+      "commit": "fc4e287b4831c6918f0fb46e85ee0c01ead42541",
+      "branch": "cursor/W107-HOME-CYBER",
+      "worktree": "D:\\project\\vabes.app",
+      "state": "reviewed-no-go-awaiting-new-candidate",
+      "observedAt": "2026-11-01T19:50:45+07:00",
+      "next": "K: make cyber skin coexist with all four Home perches, keep one interactive/audio owner, add focused source acceptance, submit newer READY SHA.",
+      "reviewedAt": "2026-11-02T04:00:03+07:00",
+      "verdict": "NO-GO: cyber Home CSS hides the required four-perch row; source-only review, runtime unverified",
+      "evidence": "D:\\project\\vabes.app\\.dispatch\\reviews\\W107-HOME-CYBER-fc4e287.md"
+    },
+    {
+      "task": "W107-CYBER-EVENT-MAP",
+      "commit": "be1ebd850e3703bcf136fa722a3656e6067e64f0",
+      "branch": "cursor/W107-CYBER-EVENT-MAP",
+      "worktree": "D:\\project\\vabes.app",
+      "state": "reviewed-no-go-awaiting-new-candidate",
+      "observedAt": "2026-11-01T19:50:45+07:00",
+      "next": "K: anchor event types; cover RELEASE CLAIM and GO/NO-GO review lines containing a commit SHA; preserve quiet-mode; submit a newer READY SHA. No Home/runtime wiring in this slice.",
+      "verdict": "NO-GO at verified HEAD be1ebd850e3703bcf136fa722a3656e6067e64f0: broad CLAIM regex maps RELEASE CLAIM records to sigTask; COMMIT fallback precedes GO/NO-GO review classification. K: anchor event types and cover RELEASE CLAIM plus GO/NO-GO lines with commit SHA; preserve quiet-mode, then submit newer READY. Pure source only; no runtime/Home wiring accepted. READY reports 5/5 focused checks, not rerun.",
+      "evidence": "D:\\project\\vabes.app\\.dispatch\\reviews\\W107-CYBER-EVENT-MAP-be1ebd8.md",
+      "reviewedAt": "2026-11-02T04:04:40+07:00",
+      "checks": "Read-only source review; READY reports 5/5 focused tests, not rerun; no runtime/browser actions."
+    },
+    {
+      "task": "W107-CYBER-EVENT-WIRE",
+      "commit": "2ee3015a36634111fc361584ca03ab670b50554c",
+      "branch": "cursor/W107-CYBER-EVENT-WIRE",
+      "worktree": "D:\\project\\vabes.app",
+      "state": "reviewed-no-go-awaiting-new-candidate",
+      "observedAt": "2026-11-01T19:50:45+07:00",
+      "next": "K: anchor BOARD event parsing; add RELEASE CLAIM and GO/NO-GO-with-SHA fixtures; rebuild and submit newer READY. No runtime/deploy acceptance.",
+      "reviewedAt": "2026-11-02T04:06:53+07:00",
+      "verdict": "NO-GO: committed wire routes untyped feed text through mapper with known RELEASE CLAIM and verdict-with-commit classification collisions; source-only. K: anchor event record parsing and add collision fixtures, regenerate assets, submit newer READY; runtime/deploy unverified.",
+      "evidence": ".dispatch\\reviews\\W107-CYBER-EVENT-WIRE-2ee3015a.md"
+    },
+    {
+      "task": "W107-HOME-CYBER-FIX",
+      "branch": "cursor/W107-HOME-CYBER-FIX",
+      "worktree": "D:\\project\\vabes.app\\.worktrees\\cursor-W107-HOME-CYBER-FIX",
+      "commit": "dc1fb439d0e8806fe877f41fb1187ec20551df0d",
+      "state": "reviewed-scoped-go-source-only",
+      "verdict": "SCOPED GO for source correction: cyber skin preserves four-perch row and mounts stage on controller perch. Root integration/runtime/responsive visual QA unverified.",
+      "checks": "Read-only diff/DOM contract review; READY reports 20/20 focused checks, not rerun.",
+      "reviewedAt": "2026-11-02T04:11:32+07:00",
+      "evidence": "D:\\project\\vabes.app\\.dispatch\\reviews\\W107-HOME-CYBER-FIX-dc1fb43.md",
+      "next": "K after exact shared-file claim check: integrate with current W94 four-perch Home sources, preserve SIDEBAR-DOCK/BATCH_UI; verify real renderer at 390/1366/1920 and single controller/audio owner."
+    },
+    {
+      "task": "W107-CYBER-EVENT-MAP",
+      "branch": "cursor/W107-CYBER-EVENT-MAP",
+      "worktree": "D:\\project\\vabes.app",
+      "commit": "937cec92ab1d2bea38ecaed9e052afac71139293",
+      "state": "reviewed-scoped-go-source-only",
+      "verdict": "SCOPED GO for pure event classification and collision fixes only; Home event-source wiring, runtime, browser and deployment unverified.",
+      "checks": "READY reports 7/7 focused tests; not rerun. Read-only source review; no runtime actions.",
+      "reviewedAt": "2026-11-02T04:13:25+07:00",
+      "evidence": "D:\\project\\vabes.app\\.dispatch\\reviews\\W107-CYBER-EVENT-MAP-937cec9.md",
+      "next": "K: after exact claim check, continue W94 Home integration/acceptance or another independent unclaimed manifest item; keep mapper wiring as a separately claimed source slice and preserve four perches/single controller owner."
+    },
+    {
+      "task": "W107-CYBER-EVENT-WIRE",
+      "branch": "cursor/W107-CYBER-EVENT-WIRE",
+      "worktree": "D:\\project\\vabes.app",
+      "commit": "9dd6912d1a04d34c706636b0a28843d7b8d9f754",
+      "state": "reviewed-no-go-awaiting-new-candidate",
+      "verdict": "NO-GO: untyped prose containing commit still maps to sigCode; RELEASE CLAIM and review-verdict precedence fixes are present.",
+      "evidence": "D:\\project\\vabes.app\\.dispatch\\reviews\\W107-CYBER-EVENT-WIRE-9dd6912.md",
+      "next": "K: anchor READY/commit classification to recognized record types; add negative prose, positive real records, and generated-runtime parity fixtures; rebuild and submit newer READY.",
+      "reviewedAt": "2026-11-02T04:24:28+07:00",
+      "checks": "Read-only source review; READY reports 20/20 focused tests, not rerun; runtime/browser unverified."
+    },
+    {
+      "task": "W107-CYBER-EVENT-WIRE",
+      "branch": "cursor/W107-CYBER-EVENT-WIRE",
+      "worktree": "D:\\project\\vabes.app\\.worktrees\\cursor-W107-CYBER-EVENT-WIRE",
+      "commit": "51c2b08f4b60f5d37952d829a3569dc832bb1bdb",
+      "state": "reviewed-no-go-awaiting-new-candidate",
+      "observedAt": "2026-11-02T04:29:15+07:00",
+      "reviewedAt": "2026-11-02T04:29:15+07:00",
+      "verdict": "NO-GO: RESULT: classifier branch is unreachable because the regex uses a word boundary after a colon; no RESULT fixture. READY/DONE and other focused paths pass.",
+      "checks": "Read-only review; existing focused tests 12/12 passed; direct RESULT probes return unmapped; runtime/browser unverified.",
+      "next": "K: fix RESULT record anchoring; add positive plain/timestamped RESULT and negative unrelated RESULT fixtures; regenerate runtime and verify parity; submit newer READY.",
+      "evidence": "D:\\project\\vabes.app\\.dispatch\\reviews\\W107-CYBER-EVENT-WIRE-51c2b08.md"
+    },
+    {
+      "task": "W107-CYBER-BOARD-ROOT-INTEG",
+      "branch": "cursor/W107-CYBER-BOARD-ROOT-INTEG",
+      "worktree": "D:\\project\\vabes.app",
+      "commit": "5acbf8adaed3729e603891c404d2307c90b4d603",
+      "state": "reviewed-no-go-awaiting-new-candidate",
+      "reviewedAt": "2026-11-02T04:42:16+07:00",
+      "verdict": "NO-GO: initial /api/status snapshot replays up to 60 historical feed rows as fresh events because emitter starts with an empty seen set. K: baseline first payload silently; emit unseen rows only afterward; test silent initial snapshot then one new row; rebuild/new READY. Source integration only; runtime/browser/deploy unverified.",
+      "checks": "Read-only static review; tests not run. /api/status feed includes up to 60 recent rows; first emitter call dispatches all unseen rows. Runtime/browser/deploy unverified.",
+      "next": "K: silently baseline first feed payload, emit only later unseen rows; add silent-initial/new-row integration coverage and submit newer READY.",
+      "evidence": "D:\\project\\vabes.app\\.dispatch\\reviews\\W107-CYBER-BOARD-ROOT-INTEG-5acbf8a.md"
+    },
+    {
+      "task": "W107-CYBER-BOARD-ROOT-INTEG",
+      "branch": "cursor/W107-CYBER-BOARD-ROOT-INTEG",
+      "worktree": "D:\\project\\vabes.app",
+      "commit": "2753b595b7efa546aad9fd4c380986a28e5022e7",
+      "state": "reviewed-scoped-go-source-only",
+      "reviewedAt": "2026-11-02T04:48:26+07:00",
+      "verdict": "SCOPED GO for source integration and offline silent-baseline/dedupe/listener behavior only; browser/runtime/deploy unverified.",
+      "checks": "14/14 integrated feed tests and 11/11 root parity/serving tests passed; git diff --check passed; no runtime actions.",
+      "next": "K: fake-feed exercise through exact served Home renderer path for silent initial snapshot, one new eligible event, quiet-mode suppression, teardown/reattach; capture evidence. No restart/deploy.",
+      "evidence": "D:\\project\\vabes.app\\.dispatch\\reviews\\W107-CYBER-BOARD-ROOT-INTEG-2753b59.md"
+    }
+  ]
+}

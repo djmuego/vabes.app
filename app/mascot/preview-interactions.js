@@ -1,0 +1,4 @@
+/* Playful preview choices are separate from observed production activities. */
+(()=>{'use strict';const entries=[
+['celebration','Радость','Joy','celebrate','happy'],['new-answer','Новый ответ','New answer','answer-arrived','new-answer'],['resting','Отдых','Rest','nap','resting'],['money','Монетка','Coin trick','coin-trick','happy'],['gift','Подарок','Gift','gift','happy'],['dance','Танец','Dance','dance','happy'],['surprise','Удивление','Surprise','surprise','attention'],['coffee','Кофейная пауза','Coffee break','coffee-break','calm'],['high-five','Дай пять','High five','high-five','happy'],['paper-ball','Бумажный комочек','Paper ball','paper-toss','happy']
+].map(([id,ru,en,scene,mood],index)=>Object.freeze({id,ru,en,scene,mood,index,demo:true}));globalThis.VabesPreviewInteractions=Object.freeze({entries:Object.freeze(entries),version:1});})();
