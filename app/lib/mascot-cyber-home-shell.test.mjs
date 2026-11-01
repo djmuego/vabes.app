@@ -21,6 +21,8 @@ test('cyber home module mounts iframe stage when mascot skin is cyber', () => {
   assert.match(cyberHome, /cyber-home-stage/);
   assert.match(cyberHome, /VabesCyberFrame\.mount/);
   assert.match(cyberHome, /owl\.setSound\(false\)/);
+  assert.doesNotMatch(cyberHome, /\.vfh-perch-row\{display:none/);
+  assert.match(cyberHome, /vfh-perch-slot--controller/);
 });
 
 test('cyber frame serves isolated stage document with allowlisted puppet paths', () => {
