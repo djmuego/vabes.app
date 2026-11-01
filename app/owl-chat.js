@@ -64,11 +64,13 @@ const css=`
 const style=el('style');style.textContent=css;doc.head.append(style);
 
 /* ---------- состояние ---------- */
-const state={open:false,busy:false,owl:null,history:get('history',[]).slice(-30),seen:new Set(get('seenReplies',[])),cmds:new Map(),audio:null,actx:null,analyser:null,talkRaf:0,listening:false,rec:null,lastAnnounce:0,lastAnnounceText:''};
+const state={open:false,busy:false,owl:null,history:get('history',[]).slice(-30),seen:new Set(get('seenReplies',[])),cmds:new Map(),audio:null,browserUtterance:null,actx:null,analyser:null,talkRaf:0,listening:false,rec:null,lastAnnounce:0,lastAnnounceText:'',audioSession:null};
 const saveHistory=()=>put('history',state.history.slice(-30));
 const speakReplies=()=>get('speak',true)!==false;
 const owlEl=()=>doc.getElementById('brandOwl')||doc.querySelector('vabes-owl');
 const dash=()=>globalThis.VabesDashboard?.status||null;
+const owlAudio=()=>globalThis.VabesOwlAudio||null;
+const owlPresenceInputs=()=>{const api=owlAudio();let schedule;try{schedule=JSON.parse(get('quietSchedule','null'));if(schedule===null)schedule=undefined;}catch{schedule=undefined;}return {mode:api?api.migratePresenceMode(get('presenceMode','on')):'on',schedule:api?api.migrateQuietSchedule(schedule):undefined,baseChannels:{voice:true,text:true,thought:false,sound:true}};};
 
 /* ---------- панель ---------- */
 let panel,log,input,send,mic,modeLine,speakBtn,chips,projectSel,typing;
@@ -162,35 +164,59 @@ doc.addEventListener('vabes-audio-setting',e=>applyLiveVolumeFromDetail(e.detail
 function stopSpeaking(){try{state.audio?.pause();}catch{}state.audio=null;state.browserUtterance=null;try{speechSynthesis?.cancel();}catch{}talk(0);cancelAnimationFrame(state.talkRaf);}
 function talk(level){const o=owlEl();try{if(typeof o?.talk==='function')o.talk(level);}catch{}}
 function talkLoop(getLevel){cancelAnimationFrame(state.talkRaf);const tick=()=>{const l=getLevel();if(l<0){talk(0);return;}talk(l);state.talkRaf=requestAnimationFrame(tick);};state.talkRaf=requestAnimationFrame(tick);}
-async function speak(text,{kind='reply'}={}){
+async function speak(text,{kind='reply',volume:vol}={}){
  const t=String(text||'').replace(/\s+/g,' ').trim().slice(0,600);if(!t)return false;wake.pausedUntil=performance.now()+Math.min(30000,1500+t.length*75);
  const mode=voiceMode();if(mode==='off')return false;
  stopSpeaking();
+ const playVol=Number.isFinite(vol)?Math.max(0,Math.min(1,Math.min(volume(),vol))):volume();
  if(mode==='eleven'){
   const r=await api({op:'tts',text:t},{binary:true,timeout:30000});
   if(r?.ok&&r.blob){
-   const url=URL.createObjectURL(r.blob),a=new Audio(url);a.volume=volume();state.audio=a;
+   const url=URL.createObjectURL(r.blob),a=new Audio(url);a.volume=playVol;state.audio=a;
    let analyser=null;try{state.actx=state.actx||new (globalThis.AudioContext||globalThis.webkitAudioContext)();if(state.actx.state==='suspended')await state.actx.resume();const src=state.actx.createMediaElementSource(a);analyser=state.actx.createAnalyser();analyser.fftSize=512;src.connect(analyser);analyser.connect(state.actx.destination);}catch{analyser=null;}
    const buf=analyser?new Uint8Array(analyser.fftSize):null;
    a.addEventListener('ended',()=>{URL.revokeObjectURL(url);if(state.audio===a){state.audio=null;}talk(0);},{once:true});
-   try{await a.play();}catch{URL.revokeObjectURL(url);return speakBrowser(t);}
+   try{await a.play();}catch{URL.revokeObjectURL(url);return speakBrowser(t,playVol);}
    talkLoop(()=>{if(state.audio!==a||a.paused||a.ended)return -1;if(!analyser)return .35+.3*Math.abs(Math.sin(performance.now()/90));analyser.getByteTimeDomainData(buf);let s=0;for(const v of buf){const d=(v-128)/128;s+=d*d;}return Math.min(1,Math.sqrt(s/buf.length)*4.2);});
    return true;
   }
   if(r&&r.error&&!['provider-browser','no-key'].includes(r.error)&&kind==='reply'&&state.open)push('sys',r.message||T('ElevenLabs недоступен — говорю голосом браузера.','ElevenLabs unavailable — using the browser voice.'));
  }
- return speakBrowser(t);
+ return speakBrowser(t,playVol);
 }
 function pickBrowserVoice(){const vs=globalThis.speechSynthesis?.getVoices?.()||[],L=lang();const want=L==='en'?/^en/i:/^ru/i;const fem=L==='en'?/(female|zira|aria|jenny|libby|sonia|samantha|google uk english female)/i:/(svetlana|irina|dariya|ekaterina|milena|female|google русский)/i;return vs.find(v=>want.test(v.lang)&&fem.test(v.name))||vs.find(v=>want.test(v.lang))||null;}
-function speakBrowser(t){
+function speakBrowser(t,playVol){
  if(!globalThis.speechSynthesis||voiceMode()==='off')return false;
- const u=new SpeechSynthesisUtterance(t);u.lang=lang()==='en'?'en-US':'ru-RU';const v=pickBrowserVoice();if(v)u.voice=v;u.rate=1.02;u.pitch=1.12;u.volume=volume();state.browserUtterance=u;
+ const u=new SpeechSynthesisUtterance(t);u.lang=lang()==='en'?'en-US':'ru-RU';const v=pickBrowserVoice();if(v)u.voice=v;u.rate=1.02;u.pitch=1.12;u.volume=Number.isFinite(playVol)?playVol:volume();state.browserUtterance=u;
  let speaking=true;u.onend=u.onerror=()=>{speaking=false;state.browserUtterance=null;talk(0);};
  try{speechSynthesis.cancel();speechSynthesis.speak(u);}catch{return false;}
  talkLoop(()=>speaking?.3+.35*Math.abs(Math.sin(performance.now()/85)):-1);return true;
 }
+function resolveEventSpeech(kind,message,extra={}){
+ if(extra.decision)return extra.decision;
+ const api=owlAudio();if(!api)return null;
+ if(!state.audioSession)state.audioSession=api.createOwlAudioSession();
+ const s=dash(),o=state.owl,pres=owlPresenceInputs();
+ const importance=Number.isInteger(extra.importance)?extra.importance:(kind==='alert'?1:2);
+ return api.composeEventSpeech({...pres,session:state.audioSession,importance,eventImportance:importance,kind,message,eventId:extra.eventId||null,lang:lang(),notificationsEnabled:s?.enabled!==false,speakEventsEnabled:!(o&&o.voice&&o.voice.speakEvents===false),tabVisible:doc.visibilityState==='visible',recording:state.listening,muted:s?.enabled===false,userVolume:volume(),now:Date.now()});
+}
+function maybeSpeakDecision(decision){
+ if(!decision?.speak)return;
+ if(doc.visibilityState!=='visible')return;
+ setTimeout(()=>speak(decision.spokenText,{kind:'event',volume:decision.volume}),650);
+}
+function announcePolicy(kind,message,extra={}){
+ const msg=String(message||'').trim();if(!msg)return;
+ const now=Date.now();if(msg===state.lastAnnounceText&&now-state.lastAnnounce<10*60000)return;
+ state.lastAnnounceText=msg;
+ push('owl',msg,{event:kind});
+ const decision=resolveEventSpeech(kind,msg,extra);
+ if(decision?.session)state.audioSession=decision.session;
+ maybeSpeakDecision(decision);
+}
 /* Важные события от совы табло: озвучить (по настройкам) и записать в разговор. */
 function announce(kind,message){
+ if(owlAudio())return announcePolicy(kind,message,{});
  const msg=String(message||'').trim();if(!msg)return;
  const now=Date.now();if(msg===state.lastAnnounceText&&now-state.lastAnnounce<10*60000)return;
  state.lastAnnounceText=msg;

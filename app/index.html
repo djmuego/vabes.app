@@ -1163,6 +1163,7 @@ globalThis.VabesOwlArt = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-2
 (() => {
   'use strict';
   const styles=new WeakMap();
+  const VISIBILITY_STORAGE='vabes.home.console.visible.v1';
   const clamp=(value,min,max)=>Math.max(min,Math.min(max,Number(value)||0));
   const ease=value=>{value=clamp(value,0,1);return value*value*(3-2*value);};
   const ramp=(time,a,b)=>ease((time-a)/(b-a));
@@ -1174,6 +1175,7 @@ globalThis.VabesOwlArt = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-2
     .vfh-figure.vfh-console-figure{height:calc(var(--vfh-avatar)*1.15);isolation:isolate}
     .vfh-figure.vfh-console-figure>.vfh-owl{position:absolute;left:0;top:0;width:var(--vfh-avatar)!important;height:var(--vfh-avatar)!important;z-index:2;filter:drop-shadow(0 6px 8px #0002)}
     .vfh-console{position:absolute;left:50%;top:39%;width:144.5%;aspect-ratio:1916/821;transform:translateX(-50%);z-index:1;pointer-events:none;user-select:none;transition:opacity .2s}
+    .vfh-console[hidden]{display:none!important}
     .vfh-console-figure[data-console-theme=hologram]>.vfh-console{width:122.4%}
     .vfh-console-art{display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 9px 10px #0002)}
     .vfh-console-key{position:absolute;width:3.7%;height:6.4%;left:31%;top:62.4%;transform:translate(-50%,-50%);border-radius:50%;background:#c9f5ef;opacity:var(--press,0);box-shadow:0 0 8px 2px #c6eeeb66;mix-blend-mode:screen}
@@ -1209,13 +1211,24 @@ globalThis.VabesOwlArt = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-2
       for(const [index,position]of portPositions[side].entries()){const node=doc.createElement('span');node.className='vfh-console-port';node.setAttribute('data-console-port',side+'-'+index);node.style.left=position[0]+'%';node.style.top=position[1]+'%';box.appendChild(node);ports[side].push(node);}
     }
     figure.appendChild(box);image.addEventListener('load',options.onGeometry||(()=>{}));
-    let destroyed=false,queue=[],receipts=[],lastAt=-Infinity,lastCue={side:'left',amount:0};
+    let destroyed=false,queue=[],receipts=[],lastAt=-Infinity,lastCue={side:'left',amount:0},visible=true;
+    try{const saved=(doc.defaultView?.localStorage||globalThis.localStorage)?.getItem(VISIBILITY_STORAGE);if(saved==='true'||saved==='false')visible=saved==='true';}catch{}
+    box.hidden=!visible;figure.setAttribute('data-console-visible',String(visible));
     function reset(){queue=[];receipts=[];lastAt=-Infinity;lastCue={side:'left',amount:0};for(const key of Object.values(keys)){key.style.setProperty?.('--press','0');key.removeAttribute('data-active');}for(const side of Object.values(ports))for(const node of side)node.removeAttribute('data-lit');box.removeAttribute('data-press-side');}
     return {
-      press(side,kind,at){if(destroyed)return at;side=side==='left'?'left':'right';at=Number(at)||0;const previous=queue.filter(item=>item.side===side).at(-1);if(previous&&at-previous.began>=-180&&at-previous.began<220)return previous.began+430;const began=Math.max(at,previous?previous.began+1000:at);lastAt=began;queue.push({side,kind,began});if(queue.length>16)queue.shift();return began+430;},
-      receive(side,at){if(!destroyed)receipts.push({side:side==='left'?'left':'right',began:Number(at)||0});},
+      setVisible(value){
+        if(destroyed||typeof value!=='boolean')return {visible,persisted:false,error:destroyed?'disposed':'invalid-visibility'};
+        visible=value;box.hidden=!visible;figure.setAttribute('data-console-visible',String(visible));reset();
+        if(owl)globalThis.VabesMascotMotion?.attach?.(owl)?.setConsolePress?.({amount:0});
+        let persisted=true;try{const storage=doc.defaultView?.localStorage||globalThis.localStorage;if(!storage)throw new Error('Storage unavailable');storage.setItem(VISIBILITY_STORAGE,String(visible));}catch{persisted=false;}
+        options.onGeometry?.();return {visible,persisted};
+      },
+      get visible(){return visible;},
+      press(side,kind,at){if(destroyed||!visible)return at;side=side==='left'?'left':'right';at=Number(at)||0;const previous=queue.filter(item=>item.side===side).at(-1);if(previous&&at-previous.began>=-180&&at-previous.began<220)return previous.began+430;const began=Math.max(at,previous?previous.began+1000:at);lastAt=began;queue.push({side,kind,began});if(queue.length>16)queue.shift();return began+430;},
+      receive(side,at){if(!destroyed&&visible)receipts.push({side:side==='left'?'left':'right',began:Number(at)||0});},
       tick(now,{actuate=true,owned=true,theme='natural'}={}){
         if(destroyed)return {side:'left',amount:0};figure.setAttribute('data-console-owned',String(owned));if(figure.getAttribute('data-console-theme')!==theme){figure.setAttribute('data-console-theme',theme);options.onGeometry?.();}
+        if(!visible){reset();return {side:'left',amount:0,hands:{left:{amount:0},right:{amount:0}}};}
         queue=queue.filter(item=>now-item.began<1000);receipts=receipts.filter(item=>now-item.began<600);
         let cue={side:'left',amount:0};const light={left:0,right:0},hands={left:{amount:0},right:{amount:0}};
         for(const item of queue){const age=now-item.began,amount=ramp(age,0,390)*(1-ramp(age,510,960));if(actuate&&age>=0){hands[item.side].amount=Math.max(hands[item.side].amount,amount);if(amount>cue.amount)cue={side:item.side,amount};}if(age>=410&&age<750)light[item.side]=Math.max(light[item.side],ramp(age,390,430)*(1-ramp(age,540,760))*.8);}
@@ -1224,13 +1237,13 @@ globalThis.VabesOwlArt = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-2
         for(const side of ['left','right']){const rect=keys[side].getBoundingClientRect?.();if(rect?.width)hands[side].point={x:rect.left+rect.width/2,y:rect.top+rect.height/2};}cue.hands=hands;cue.point=hands[cue.side].point;
         box.setAttribute('data-press-side',cue.amount>.01?cue.side:'');lastCue=cue;return {...cue};
       },
-      port(side,index=1){const node=ports[side==='left'?'left':'right'][clamp(Math.round(index),0,2)],r=node?.getBoundingClientRect?.();return r?{x:r.left+r.width/2,y:r.top+r.height/2}:null;},
+      port(side,index=1){if(destroyed||!visible)return null;const node=ports[side==='left'?'left':'right'][clamp(Math.round(index),0,2)],r=node?.getBoundingClientRect?.();return r?{x:r.left+r.width/2,y:r.top+r.height/2}:null;},
       get state(){return {...lastCue,pending:queue.length};},
       reset,
-      destroy(){if(destroyed)return;destroyed=true;reset();image.removeEventListener?.('load',options.onGeometry);box.remove();figure.className=figure.className.replace(/\s*vfh-console-figure/g,'');figure.removeAttribute('data-console-owned');center?.removeAttribute('data-console');entry.count--;if(!entry.count){entry.node.remove();styles.delete(doc);}}
+      destroy(){if(destroyed)return;destroyed=true;reset();image.removeEventListener?.('load',options.onGeometry);box.remove();figure.className=figure.className.replace(/\s*vfh-console-figure/g,'');figure.removeAttribute('data-console-owned');figure.removeAttribute('data-console-visible');center?.removeAttribute('data-console');entry.count--;if(!entry.count){entry.node.remove();styles.delete(doc);}}
     };
   }
-  globalThis.VabesHomeConsole=Object.freeze({mount,version:1});
+  globalThis.VabesHomeConsole=Object.freeze({mount,visibilityStorageKey:VISIBILITY_STORAGE,version:2});
 })();
 
 /* Read-only home flow. The host owns navigation; no network or process actions. */
@@ -1242,15 +1255,25 @@ globalThis.VabesOwlArt = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-2
   const list=value=>Array.isArray(value)?value:[];
   const providerNames={claude:'Claude Code',codex:'Codex',cursor:'Cursor',gemini:'Gemini CLI',opencode:'OpenCode'};
   const tr=(lang,ru,en)=>lang==='en'?en:ru;
+  const providerId=vendor=>'provider:'+text(vendor,'unknown');
   const decisionId=d=>[text(d.key||d.project,'unassigned'),text(d.id,'question'),text(d.since)].join('|');
   function derive(data={},options={}){
-    data=data&&typeof data==='object'?data:{};const language=options.language==='en'?'en':'ru',lanes=list(data.lanes),projects=new Map(),groups=new Map(),laneGroups=new Map();
+    data=data&&typeof data==='object'?data:{};const language=options.language==='en'?'en':'ru',lanes=list(data.lanes),projects=new Map(),groups=new Map(),laneGroups=new Map(),modelGroups=new Map(),laneModels=new Map();
     for(const p of list(data.projects))if(p?.key)projects.set(String(p.key),{id:'project:'+p.key,key:String(p.key),kind:'project',name:text(p.name,String(p.key)),icon:typeof p.icon==='string'?p.icon:null,working:0,total:0,pending:0,queued:0,completed:0});
     for(const lane of lanes){
       const key=text(lane.key,'unassigned');if(!projects.has(key))projects.set(key,{id:'project:'+key,key,kind:'project',name:text(lane.project,key==='unassigned'?tr(language,'Проект не указан','Project not specified'):key),working:0,total:0,pending:0,queued:0,completed:0});
-      const vendor=text(lane.vendor,'unknown'),model=text(lane.model),id='provider:'+vendor+'|'+model;
-      if(!groups.has(id))groups.set(id,{id,kind:'provider',provider:vendor,model,name:providerNames[vendor]||vendor,working:0,total:0,pending:0,queued:0,completed:0,laneNumbers:[]});
-      const node=groups.get(id),project=projects.get(key);node.total++;project.total++;if(lane.state==='working'){node.working++;project.working++;}node.laneNumbers.push(lane.n);if(lane.n!==undefined)laneGroups.set(String(lane.n),id);
+      const vendor=text(lane.vendor,'unknown'),model=text(lane.model),id=providerId(vendor);
+      if(!groups.has(id)){groups.set(id,{id,kind:'provider',provider:vendor,model:'',models:[],name:providerNames[vendor]||vendor,working:0,total:0,pending:0,queued:0,completed:0,laneNumbers:[]});modelGroups.set(id,new Map());}
+      const node=groups.get(id),project=projects.get(key),models=modelGroups.get(id);
+      if(!models.has(model))models.set(model,{model,working:0,total:0,pending:0,queued:0,completed:0,laneNumbers:[]});
+      const modelGroup=models.get(model);node.total++;modelGroup.total++;project.total++;
+      if(lane.state==='working'){node.working++;modelGroup.working++;project.working++;}
+      node.laneNumbers.push(lane.n);modelGroup.laneNumbers.push(lane.n);
+      if(lane.n!==undefined){laneGroups.set(String(lane.n),id);laneModels.set(String(lane.n),modelGroup);}
+    }
+    for(const node of groups.values()){
+      node.models=[...modelGroups.get(node.id).values()].sort((a,b)=>a.model.localeCompare(b.model));
+      node.model=node.models.length===1?node.models[0].model:'';
     }
     const decisions=[],seen=new Set();
     for(const d of list(data.decisions)){
@@ -1260,13 +1283,16 @@ globalThis.VabesOwlArt = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-2
       const explicitLane=d.n??d.laneNumber??(typeof d.lane==='number'?d.lane:undefined),sourceId=explicitLane!==undefined?laneGroups.get(String(explicitLane)):null;
       const answered=yes(d.answered),queued=!answered&&yes(d.escalated),project=projects.get(key),source=sourceId?groups.get(sourceId):project;
       if(answered){project.completed++;if(source!==project)source.completed++;}else{project.pending++;if(source!==project)source.pending++;if(queued){project.queued++;if(source!==project)source.queued++;}}
+      const sourceModel=explicitLane!==undefined?laneModels.get(String(explicitLane)):null;
+      if(sourceModel){if(answered)sourceModel.completed++;else{sourceModel.pending++;if(queued)sourceModel.queued++;}}
       decisions.push({id,project:key,sourceId:source.id,sourceKnown:!!sourceId,answered,queued,answerKey:answered?id+'|'+String(d.answered?.at??d.answered?.text??'answered'):null,what:text(d.what)});
     }
     const limit=Math.max(8,Math.min(12,Number(options.maxNodes)||10)),sideLimit=Math.floor(limit/2),sourceMap=new Map();
     function bound(nodes,kind){
       const sorted=nodes.sort((a,b)=>b.pending-a.pending||b.working-a.working||a.name.localeCompare(b.name));if(sorted.length<=sideLimit){for(const n of sorted)sourceMap.set(n.id,n.id);return sorted;}
       const keep=sorted.slice(0,sideLimit-1),rest=sorted.slice(sideLimit-1),id='more:'+kind,summary={id,kind,aggregate:true,name:tr(language,'Ещё '+rest.length+(kind==='project'?' проектов':' групп'),'Another '+rest.length+(kind==='project'?' projects':' groups')),members:rest.map(n=>n.name),working:0,total:0,pending:0,queued:0,completed:0};
-      for(const n of rest){for(const field of ['working','total','pending','queued','completed'])summary[field]+=n[field];sourceMap.set(n.id,id);}for(const n of keep)sourceMap.set(n.id,n.id);return keep.concat(summary);
+      if(kind==='provider'){summary.laneNumbers=[];summary.providers=[];summary.models=[];}
+      for(const n of rest){for(const field of ['working','total','pending','queued','completed'])summary[field]+=n[field];if(kind==='provider'){summary.laneNumbers.push(...n.laneNumbers);summary.providers.push(n.provider);summary.models.push(...n.models.map(model=>({...model,provider:n.provider})));}sourceMap.set(n.id,id);}for(const n of keep)sourceMap.set(n.id,n.id);return keep.concat(summary);
     }
     const left=bound([...projects.values()],'project'),right=bound([...groups.values()],'provider');
     for(const d of decisions)d.displaySourceId=sourceMap.get(d.sourceId)||d.sourceId;
@@ -1513,11 +1539,15 @@ globalThis.VabesOwlArt = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-2
         button.style.left = p.x / (mobile ? 600 : 1000) * 100 + '%';
         button.style.top = p.y / (mobile ? 1000 : 590) * 100 + '%';
         button.setAttribute('data-flow-node', node.id);
-        button.addEventListener('click', () => options.onNavigate?.(node.pending || node.completed ? 'decisions' : 'overview', {project:node.key, provider:node.provider, model:node.model}));
+        button.addEventListener('click', () => options.onNavigate?.(node.pending || node.completed ? 'decisions' : 'overview', {project:node.key, provider:node.provider, model:node.model,models:node.models?.map(group=>group.model),laneNumbers:node.laneNumbers?.slice(),providers:node.providers?.slice()}));
         make('span', 'vfh-node-name', button, node.name);
-        make('span', 'vfh-node-model', button, node.aggregate ? tr(language,'Все данные сохранены','All counts included') : node.kind === 'provider' ? node.model || tr(language,'Модель из CLI','Model from CLI') : tr(language,'ПРОЕКТ / '+node.total+' исполн.','PROJECT / '+node.total+' agents'));
+        const modelLabel=group=>(group.model||tr(language,'Модель из CLI','Model from CLI'))+(node.models.length>1?' · '+group.working+'/'+group.total:'');
+        if(node.kind==='provider'&&!node.aggregate){
+          for(const group of node.models.slice(0,2))make('span','vfh-node-model',button,modelLabel(group));
+          if(node.models.length>2)make('span','vfh-node-model',button,tr(language,'Ещё моделей: ','More models: ')+(node.models.length-2));
+        }else make('span', 'vfh-node-model', button, node.aggregate ? tr(language,'Все данные сохранены','All counts included') : tr(language,'ПРОЕКТ / '+node.total+' исполн.','PROJECT / '+node.total+' agents'));
         make('span', 'vfh-node-state', button, node.pending ? tr(language,'Вопросов: '+node.pending+' · передано '+node.queued,'Questions: '+node.pending+' · queued '+node.queued) : node.completed ? tr(language,'Записано ответов: '+node.completed,'Recorded answers: '+node.completed) : node.total ? tr(language,'В работе '+node.working+' из '+node.total,'Working '+node.working+' of '+node.total) : tr(language,'Пока без исполнителей','No agents yet'));
-        button.title = node.aggregate ? node.members.join(', ') : node.name + (node.model ? ' · '+node.model : '');
+        button.title = node.aggregate ? node.members.join(', ') : node.kind==='provider'?node.name+'\n'+node.models.map(group=>(group.model||tr(language,'Модель из CLI','Model from CLI'))+' · '+tr(language,'в работе ','working ')+group.working+'/'+group.total+(group.pending?' · '+tr(language,'вопросов ','questions ')+group.pending:'')+(group.completed?' · '+tr(language,'ответов ','answers ')+group.completed:'')).join('\n'):node.name;
         if (focusedNode === node.id) button.focus?.({preventScroll:true});
 
       }
@@ -1643,7 +1673,7 @@ globalThis.VabesOwlArt = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-2
       for(const d of derived.decisions)if(!d.answered&&baseline&&!questionSeen.has(d.id))incoming.set(d.displaySourceId,'question');
       questionSeen.clear();for(const id of nextQuestions)questionSeen.add(id);
       const working=list(next?.lanes).filter(l=>l.state==='working');
-      if(baseline)for(const lane of working)if(!workingSeen.has(String(lane.n))){const id='provider:'+text(lane.vendor,'unknown')+'|'+text(lane.model);if(!incoming.has(id))incoming.set(id,'work');const project='project:'+text(lane.key,'unassigned');if(!incoming.has(project))incoming.set(project,'work');}
+      if(baseline)for(const lane of working)if(!workingSeen.has(String(lane.n))){const id=providerId(lane.vendor);if(!incoming.has(id))incoming.set(id,'work');const project='project:'+text(lane.key,'unassigned');if(!incoming.has(project))incoming.set(project,'work');}
       workingSeen.clear();for(const lane of working)workingSeen.add(String(lane.n));
       for (const key of derived.answerKeys) {
         if (baseline && !answersSeen.has(key)) { freshAnswers.set(key, now); fresh = true;const answered=derived.decisions.find(d=>d.answerKey===key);incoming.set(answered?.displaySourceId,'answer'); }
@@ -1934,6 +1964,760 @@ globalThis.VabesLiveSpeechVolume = Object.freeze({
 });
 })();
 
+/* Generated by tools/build-owl-audio-runtime.mjs — do not edit by hand. */
+(() => {
+/** Header presence switch (W91): on | quiet | off. Does not grant permissions or start audio. */
+const OWL_PRESENCE_MODES = Object.freeze(['on', 'quiet', 'off']);
+
+const DEFAULT_QUIET_SCHEDULE = Object.freeze({
+  enabled: true,
+  startHour: 23,
+  startMinute: 0,
+  endHour: 8,
+  endMinute: 0,
+  wakeOnlyCritical: false,
+});
+
+function localMinutes(date) {
+  return date.getHours() * 60 + date.getMinutes();
+}
+
+function scheduleStartMinutes(schedule) {
+  return schedule.startHour * 60 + schedule.startMinute;
+}
+
+function scheduleEndMinutes(schedule) {
+  return schedule.endHour * 60 + schedule.endMinute;
+}
+
+/** Normalize persisted night-quiet schedule; unknown keys dropped. */
+function migrateQuietSchedule(saved) {
+  const base = DEFAULT_QUIET_SCHEDULE;
+  const record = saved && typeof saved === 'object' && !Array.isArray(saved) ? saved : {};
+  const hour = (value, fallback) => (Number.isInteger(value) && value >= 0 && value <= 23 ? value : fallback);
+  const minute = (value, fallback) => (Number.isInteger(value) && value >= 0 && value <= 59 ? value : fallback);
+  return {
+    enabled: typeof record.enabled === 'boolean' ? record.enabled : base.enabled,
+    startHour: hour(record.startHour, base.startHour),
+    startMinute: minute(record.startMinute, base.startMinute),
+    endHour: hour(record.endHour, base.endHour),
+    endMinute: minute(record.endMinute, base.endMinute),
+    wakeOnlyCritical: typeof record.wakeOnlyCritical === 'boolean' ? record.wakeOnlyCritical : base.wakeOnlyCritical,
+  };
+}
+
+function migratePresenceMode(value) {
+  return OWL_PRESENCE_MODES.includes(value) ? value : 'on';
+}
+
+/** True when local clock is inside the configured night quiet window (default 23:00–08:00). */
+function isScheduledQuietWindow(now = new Date(), savedSchedule) {
+  const schedule = migrateQuietSchedule(savedSchedule);
+  if (!schedule.enabled) return false;
+  const minutes = localMinutes(now);
+  const start = scheduleStartMinutes(schedule);
+  const end = scheduleEndMinutes(schedule);
+  if (start === end) return false;
+  if (start < end) return minutes >= start && minutes < end;
+  return minutes >= start || minutes < end;
+}
+
+/**
+ * Whether scheduled night quiet should suppress voice and sound for this event.
+ * When wakeOnlyCritical is true, importance 1 (critical) may still use voice/sound.
+ */
+function scheduledNightSuppressesAudio(schedule, now, eventImportance = 2) {
+  if (!isScheduledQuietWindow(now, schedule)) return false;
+  const { wakeOnlyCritical } = migrateQuietSchedule(schedule);
+  if (!wakeOnlyCritical) return true;
+  return eventImportance !== 1;
+}
+
+const DEFAULT_BASE = Object.freeze({ voice: true, text: true, thought: false, sound: true });
+
+/**
+ * Effective owl output channels after header mode and optional night schedule.
+ * baseChannels typically comes from owl-settings + caller readiness; defaults are permissive.
+ */
+function resolveOwlPresence({
+  mode: rawMode,
+  schedule: rawSchedule,
+  now = new Date(),
+  eventImportance = 2,
+  baseChannels,
+} = {}) {
+  const mode = migratePresenceMode(rawMode);
+  const schedule = migrateQuietSchedule(rawSchedule);
+  const base = { ...DEFAULT_BASE, ...(baseChannels && typeof baseChannels === 'object' ? baseChannels : {}) };
+
+  if (mode === 'off') {
+    return Object.freeze({
+      mode,
+      scheduledQuiet: isScheduledQuietWindow(now, schedule),
+      voice: false,
+      sound: false,
+      text: false,
+      thought: false,
+      owlBalloon: false,
+      dashboardText: true,
+      lifeSounds: false,
+      allowFlight: false,
+    });
+  }
+
+  if (mode === 'quiet') {
+    return Object.freeze({
+      mode,
+      scheduledQuiet: isScheduledQuietWindow(now, schedule),
+      voice: false,
+      sound: false,
+      text: base.text,
+      thought: base.thought,
+      owlBalloon: base.text || base.thought,
+      dashboardText: true,
+      lifeSounds: false,
+      allowFlight: false,
+    });
+  }
+
+  const nightBlocksAudio = scheduledNightSuppressesAudio(schedule, now, eventImportance);
+  const voice = base.voice && !nightBlocksAudio;
+  const sound = base.sound && !nightBlocksAudio;
+  const lifeSounds = !nightBlocksAudio;
+
+  return Object.freeze({
+    mode,
+    scheduledQuiet: isScheduledQuietWindow(now, schedule),
+    voice,
+    sound,
+    text: base.text,
+    thought: base.thought,
+    owlBalloon: base.text || base.thought,
+    dashboardText: true,
+    lifeSounds,
+    allowFlight: !isScheduledQuietWindow(now, schedule),
+  });
+}
+
+/** Speech and announcement policy (OWL-1 / no-startle). Does not play audio or call providers. */
+
+const DEFAULT_VOICE_POLICY = Object.freeze({
+  allowSpeechRepeats: false,
+  routineVisualOnly: true,
+  autoSpeakMaxImportance: 1,
+  voiceVolumeScale: 0.6,
+  maxSpokenCharsRu: 45,
+  maxSpokenCharsEn: 120,
+  eventDedupeMs: 10 * 60 * 1000,
+  maxSpokenUtterancesPer5Min: 3,
+  minRepeatGapMs: 3000,
+});
+
+const PREFIX_PATTERNS = Object.freeze([
+  /^луна\s*[,:\-—–]\s*/iu,
+  /^luna\s*[,:\-—–]\s*/iu,
+  /^луна\s+/iu,
+  /^luna\s+/iu,
+]);
+
+/** Normalize persisted policy; unknown keys dropped. Repeats stay off unless explicitly enabled. */
+function migrateVoicePolicy(saved) {
+  const base = DEFAULT_VOICE_POLICY;
+  const record = saved && typeof saved === 'object' && !Array.isArray(saved) ? saved : {};
+  const bool = (key) => (typeof record[key] === 'boolean' ? record[key] : base[key]);
+  const int = (key, min, max) => {
+    const value = record[key];
+    return Number.isInteger(value) && value >= min && value <= max ? value : base[key];
+  };
+  const scale = () => {
+    const value = Number(record.voiceVolumeScale);
+    return Number.isFinite(value) && value > 0 && value <= 1 ? value : base.voiceVolumeScale;
+  };
+  return {
+    allowSpeechRepeats: bool('allowSpeechRepeats'),
+    routineVisualOnly: bool('routineVisualOnly'),
+    autoSpeakMaxImportance: int('autoSpeakMaxImportance', 1, 3),
+    voiceVolumeScale: scale(),
+    maxSpokenCharsRu: int('maxSpokenCharsRu', 20, 120),
+    maxSpokenCharsEn: int('maxSpokenCharsEn', 40, 240),
+    eventDedupeMs: int('eventDedupeMs', 60_000, 3_600_000),
+    maxSpokenUtterancesPer5Min: int('maxSpokenUtterancesPer5Min', 1, 10),
+    minRepeatGapMs: int('minRepeatGapMs', 1000, 60_000),
+  };
+}
+
+/** Remove repeated Luna/Luna-style call-sign prefixes from text destined for TTS. */
+function stripCallSignPrefixes(text) {
+  let out = String(text || '').replace(/\s+/g, ' ').trim();
+  if (!out) return '';
+  let changed = true;
+  while (changed) {
+    changed = false;
+    for (const re of PREFIX_PATTERNS) {
+      const next = out.replace(re, '').trim();
+      if (next !== out) {
+        out = next;
+        changed = true;
+      }
+    }
+  }
+  return out;
+}
+
+function capSpokenText(text, lang = 'ru', policy = DEFAULT_VOICE_POLICY) {
+  const p = migrateVoicePolicy(policy);
+  const limit = String(lang).toLowerCase().startsWith('en') ? p.maxSpokenCharsEn : p.maxSpokenCharsRu;
+  const cleaned = stripCallSignPrefixes(text);
+  if (cleaned.length <= limit) return cleaned;
+  const slice = cleaned.slice(0, limit);
+  const lastSpace = slice.lastIndexOf(' ');
+  return (lastSpace > limit * 0.6 ? slice.slice(0, lastSpace) : slice).trim();
+}
+
+/** Effective playback volume: scales down only, never above the user's preference. */
+function effectiveSpeechVolume(userVolume, policy = DEFAULT_VOICE_POLICY) {
+  const base = Number(userVolume);
+  const user = Number.isFinite(base) ? Math.max(0, Math.min(1, base)) : 0.8;
+  const scale = migrateVoicePolicy(policy).voiceVolumeScale;
+  return Math.min(user, user * scale);
+}
+
+function createSpeechLedger() {
+  return { byEvent: Object.create(null), spokenAt: [], lastText: null, lastTextAt: 0 };
+}
+
+function pruneSpokenAt(spokenAt, nowMs) {
+  const cutoff = nowMs - 5 * 60 * 1000;
+  return spokenAt.filter((t) => t >= cutoff);
+}
+
+function rateLimitReached(ledger, policy, nowMs) {
+  const p = migrateVoicePolicy(policy);
+  const recent = pruneSpokenAt(ledger.spokenAt || [], nowMs);
+  return recent.length >= p.maxSpokenUtterancesPer5Min;
+}
+
+function eventRecentlySpoken(ledger, eventId, policy, nowMs) {
+  if (!eventId) return false;
+  const p = migrateVoicePolicy(policy);
+  const prev = ledger.byEvent?.[eventId];
+  if (!Number.isFinite(prev)) return false;
+  if (nowMs - prev < p.eventDedupeMs) return true;
+  if (!migrateVoicePolicy(policy).allowSpeechRepeats) return true;
+  return nowMs - prev < p.minRepeatGapMs;
+}
+
+function recordSpeech(ledger, eventId, text, nowMs) {
+  const next = {
+    byEvent: { ...(ledger.byEvent || {}) },
+    spokenAt: pruneSpokenAt(ledger.spokenAt || [], nowMs),
+    lastText: text,
+    lastTextAt: nowMs,
+  };
+  if (eventId) next.byEvent[eventId] = nowMs;
+  next.spokenAt.push(nowMs);
+  return next;
+}
+
+/**
+ * Decide whether an owl event may speak. Visual notice is preserved whenever there is a message.
+ * Compose with W91 resolveOwlPresence by passing presenceVoice / presenceSound from the caller.
+ */
+function decideEventSpeech({
+  eventId = null,
+  importance = 2,
+  kind = 'event',
+  message = '',
+  lang = 'ru',
+  nowMs = Date.now(),
+  policy: rawPolicy,
+  ledger = createSpeechLedger(),
+  recording = false,
+  tabVisible = true,
+  notificationsEnabled = true,
+  speakEventsEnabled = true,
+  presenceVoice = true,
+  muted = false,
+  userVolume = 0.8,
+} = {}) {
+  const policy = migrateVoicePolicy(rawPolicy);
+  const msg = String(message || '').trim();
+  const visual = msg.length > 0;
+  const volume = effectiveSpeechVolume(userVolume, policy);
+
+  const deny = (reason) => ({
+    visual,
+    speak: null,
+    spokenText: null,
+    volume,
+    reason,
+    ledger,
+  });
+
+  if (!msg) return deny('empty');
+  if (recording) return deny('recording');
+  if (!tabVisible) return deny('hidden-tab');
+  if (!notificationsEnabled) return deny('notifications-off');
+  if (!speakEventsEnabled) return deny('speak-events-off');
+  if (muted || !presenceVoice) return deny('muted-or-presence');
+
+  const solicited = kind === 'chatReply' || kind === 'userReply';
+  if (!solicited) {
+    if (policy.routineVisualOnly && importance > policy.autoSpeakMaxImportance) {
+      return deny('visual-only-routine');
+    }
+    if (eventRecentlySpoken(ledger, eventId, policy, nowMs)) {
+      return deny('event-dedupe');
+    }
+    if (rateLimitReached(ledger, policy, nowMs)) {
+      return deny('rate-limit');
+    }
+    if (ledger.lastText === msg && nowMs - (ledger.lastTextAt || 0) < policy.eventDedupeMs) {
+      return deny('text-dedupe');
+    }
+  }
+
+  const spokenText = capSpokenText(msg, lang, policy);
+  if (!spokenText) return deny('empty-after-strip');
+
+  const nextLedger = solicited ? ledger : recordSpeech(ledger, eventId, msg, nowMs);
+  return {
+    visual,
+    speak: spokenText,
+    spokenText,
+    volume,
+    reason: solicited ? 'solicited' : 'allowed',
+    ledger: nextLedger,
+  };
+}
+
+/** Tamagotchi life-sound policy (OWL-4). Does not play audio or load assets. */
+
+const LIFE_SOUND_KINDS = Object.freeze(['idleMicro', 'tinyVocal', 'wingWhoosh']);
+
+const DEFAULT_LIFE_SOUND_POLICY = Object.freeze({
+  enabled: true,
+  minIdleGapMs: 45_000,
+  maxIdleGapMs: 120_000,
+  volumeMinScale: 0.15,
+  volumeMaxScale: 0.25,
+  maxLifeSoundsPer10Min: 6,
+  tinyVocalWindowMs: 10 * 60 * 1000,
+  wingVolumeScale: 0.12,
+});
+
+const TEN_MIN_MS = 10 * 60 * 1000;
+
+/** Normalize persisted life-sound settings; unknown keys dropped. */
+function migrateLifeSoundPolicy(saved) {
+  const base = DEFAULT_LIFE_SOUND_POLICY;
+  const record = saved && typeof saved === 'object' && !Array.isArray(saved) ? saved : {};
+  const bool = (key) => (typeof record[key] === 'boolean' ? record[key] : base[key]);
+  const int = (key, min, max) => {
+    const value = record[key];
+    return Number.isInteger(value) && value >= min && value <= max ? value : base[key];
+  };
+  const scale = (key, fallback) => {
+    const value = Number(record[key]);
+    return Number.isFinite(value) && value > 0 && value <= 1 ? value : fallback;
+  };
+  return {
+    enabled: bool('enabled'),
+    minIdleGapMs: int('minIdleGapMs', 15_000, 300_000),
+    maxIdleGapMs: int('maxIdleGapMs', 30_000, 600_000),
+    volumeMinScale: scale('volumeMinScale', base.volumeMinScale),
+    volumeMaxScale: scale('volumeMaxScale', base.volumeMaxScale),
+    maxLifeSoundsPer10Min: int('maxLifeSoundsPer10Min', 1, 20),
+    tinyVocalWindowMs: int('tinyVocalWindowMs', 60_000, 3_600_000),
+    wingVolumeScale: scale('wingVolumeScale', base.wingVolumeScale),
+  };
+}
+
+function createLifeSoundLedger() {
+  return {
+    playedAt: [],
+    tinyVocalAt: [],
+    nextIdleEligibleAt: 0,
+  };
+}
+
+function pruneWindow(timestamps, nowMs, windowMs) {
+  const cutoff = nowMs - windowMs;
+  return timestamps.filter((t) => t >= cutoff);
+}
+
+function countInWindow(timestamps, nowMs, windowMs) {
+  return pruneWindow(timestamps, nowMs, windowMs).length;
+}
+
+/** Volume for idle/tiny vocal: 15–25% of notification volume, never above user notification level. */
+function lifeSoundVolume(notificationVolume, policy = DEFAULT_LIFE_SOUND_POLICY, rng = Math.random) {
+  const p = migrateLifeSoundPolicy(policy);
+  const base = Number(notificationVolume);
+  const notify = Number.isFinite(base) ? Math.max(0, Math.min(1, base)) : 0.5;
+  const lo = Math.min(p.volumeMinScale, p.volumeMaxScale);
+  const hi = Math.max(p.volumeMinScale, p.volumeMaxScale);
+  const t = typeof rng === 'function' ? Math.max(0, Math.min(1, rng())) : 0.2;
+  const scale = lo + (hi - lo) * t;
+  return Math.min(notify, notify * scale);
+}
+
+function wingWhooshVolume(notificationVolume, policy = DEFAULT_LIFE_SOUND_POLICY) {
+  const p = migrateLifeSoundPolicy(policy);
+  const base = Number(notificationVolume);
+  const notify = Number.isFinite(base) ? Math.max(0, Math.min(1, base)) : 0.5;
+  return Math.min(notify, notify * p.wingVolumeScale);
+}
+
+function scheduleNextIdle(nowMs, policy, rng) {
+  const p = migrateLifeSoundPolicy(policy);
+  const min = Math.min(p.minIdleGapMs, p.maxIdleGapMs);
+  const max = Math.max(p.minIdleGapMs, p.maxIdleGapMs);
+  const span = max - min;
+  const roll = typeof rng === 'function' ? Math.max(0, Math.min(1, rng())) : 0;
+  return nowMs + min + Math.floor(span * roll);
+}
+
+function recordPlay(ledger, kind, nowMs, policy, rng) {
+  const playedAt = [...pruneWindow(ledger.playedAt || [], nowMs, TEN_MIN_MS), nowMs];
+  const tinyVocalAt =
+    kind === 'tinyVocal'
+      ? [...pruneWindow(ledger.tinyVocalAt || [], nowMs, migrateLifeSoundPolicy(policy).tinyVocalWindowMs), nowMs]
+      : pruneWindow(ledger.tinyVocalAt || [], nowMs, migrateLifeSoundPolicy(policy).tinyVocalWindowMs);
+  const nextIdleEligibleAt =
+    kind === 'idleMicro' ? scheduleNextIdle(nowMs, policy, rng) : ledger.nextIdleEligibleAt || 0;
+  return { playedAt, tinyVocalAt, nextIdleEligibleAt };
+}
+
+function sharedSuppress({
+  policy,
+  presenceLifeSounds = true,
+  muted = false,
+  tabVisible = true,
+  recording = false,
+  notificationActive = false,
+  scheduledQuietBlocksAudio = false,
+}) {
+  const p = migrateLifeSoundPolicy(policy);
+  if (!p.enabled) return 'disabled';
+  if (!presenceLifeSounds) return 'presence';
+  if (muted) return 'muted';
+  if (!tabVisible) return 'hidden-tab';
+  if (recording) return 'recording';
+  if (notificationActive) return 'notification';
+  if (scheduledQuietBlocksAudio) return 'quiet-hours';
+  return null;
+}
+
+/**
+ * Decide whether a tamagotchi life sound may play. Caller plays clips; this module enforces caps only.
+ * Compose with W91 resolveOwlPresence (presenceLifeSounds) and notification playback state.
+ */
+function decideLifeSound({
+  kind = 'idleMicro',
+  nowMs = Date.now(),
+  policy: rawPolicy,
+  ledger = createLifeSoundLedger(),
+  notificationVolume = 0.5,
+  presenceLifeSounds = true,
+  muted = false,
+  tabVisible = true,
+  recording = false,
+  notificationActive = false,
+  scheduledQuietBlocksAudio = false,
+  inFlight = false,
+  rng = Math.random,
+} = {}) {
+  const policy = migrateLifeSoundPolicy(rawPolicy);
+  if (!LIFE_SOUND_KINDS.includes(kind)) {
+    return { play: false, volume: 0, reason: 'unknown-kind', ledger };
+  }
+
+  const blocked = sharedSuppress({
+    policy,
+    presenceLifeSounds,
+    muted,
+    tabVisible,
+    recording,
+    notificationActive,
+    scheduledQuietBlocksAudio,
+  });
+  if (blocked) {
+    return { play: false, volume: 0, reason: blocked, ledger };
+  }
+
+  if (kind === 'wingWhoosh') {
+    if (!inFlight) {
+      return { play: false, volume: 0, reason: 'not-in-flight', ledger };
+    }
+    if (countInWindow(ledger.playedAt || [], nowMs, TEN_MIN_MS) >= policy.maxLifeSoundsPer10Min) {
+      return { play: false, volume: 0, reason: 'cap-10min', ledger };
+    }
+    const volume = wingWhooshVolume(notificationVolume, policy);
+    const nextLedger = recordPlay(ledger, kind, nowMs, policy, rng);
+    return { play: true, volume, reason: 'wing', ledger: nextLedger };
+  }
+
+  if (kind === 'tinyVocal') {
+    if (countInWindow(ledger.tinyVocalAt || [], nowMs, policy.tinyVocalWindowMs) >= 1) {
+      return { play: false, volume: 0, reason: 'tiny-vocal-cap', ledger };
+    }
+    if (countInWindow(ledger.playedAt || [], nowMs, TEN_MIN_MS) >= policy.maxLifeSoundsPer10Min) {
+      return { play: false, volume: 0, reason: 'cap-10min', ledger };
+    }
+    const volume = lifeSoundVolume(notificationVolume, policy, rng);
+    const nextLedger = recordPlay(ledger, kind, nowMs, policy, rng);
+    return { play: true, volume, reason: 'tiny-vocal', ledger: nextLedger };
+  }
+
+  // idleMicro
+  const eligibleAt = ledger.nextIdleEligibleAt || 0;
+  if (nowMs < eligibleAt) {
+    return { play: false, volume: 0, reason: 'idle-cooldown', ledger };
+  }
+  if (countInWindow(ledger.playedAt || [], nowMs, TEN_MIN_MS) >= policy.maxLifeSoundsPer10Min) {
+    return { play: false, volume: 0, reason: 'cap-10min', ledger };
+  }
+  const volume = lifeSoundVolume(notificationVolume, policy, rng);
+  const nextLedger = recordPlay(ledger, 'idleMicro', nowMs, policy, rng);
+  return { play: true, volume, reason: 'idle-micro', ledger: nextLedger };
+}
+
+/** Composes W91 presence with OWL-1 speech and OWL-4 life-sound policies. No playback. */
+
+import {
+  migrateQuietSchedule,
+  resolveOwlPresence,
+  scheduledNightSuppressesAudio,
+} from './owl-quiet-mode.mjs';
+
+
+function createOwlAudioSession(extra = {}) {
+  return {
+    speechLedger: createSpeechLedger(),
+    lifeLedger: createLifeSoundLedger(),
+    ...extra,
+  };
+}
+
+function toDate(now) {
+  if (now instanceof Date) return now;
+  if (Number.isFinite(now)) return new Date(now);
+  return new Date();
+}
+
+function nowMs(now) {
+  return toDate(now).getTime();
+}
+
+/** Resolve W91 effective channels for an event at `now`. */
+function composePresence({
+  mode,
+  schedule,
+  now = Date.now(),
+  eventImportance = 2,
+  baseChannels,
+} = {}) {
+  const at = toDate(now);
+  return resolveOwlPresence({
+    mode,
+    schedule,
+    now: at,
+    eventImportance,
+    baseChannels,
+  });
+}
+
+/** Speech path: W91 voice gate, then OWL-1 no-startle policy. Updates session speech ledger. */
+function eventImportanceFrom(input, fallback = 2) {
+  if (Number.isInteger(input.eventImportance)) return input.eventImportance;
+  if (Number.isInteger(input.importance)) return input.importance;
+  return fallback;
+}
+
+function composeEventSpeech(input = {}) {
+  const {
+    mode,
+    schedule,
+    now = Date.now(),
+    baseChannels,
+    session = createOwlAudioSession(),
+    eventImportance: _ignored,
+    importance: _ignored2,
+    ...speechInput
+  } = input;
+  const eventImportance = eventImportanceFrom(input);
+
+  const presence = composePresence({ mode, schedule, now, eventImportance, baseChannels });
+  const speech = decideEventSpeech({
+    ...speechInput,
+    importance: eventImportance,
+    nowMs: nowMs(now),
+    presenceVoice: presence.voice,
+    ledger: session.speechLedger,
+  });
+
+  return {
+    presence,
+    visual: speech.visual,
+    speak: speech.speak,
+    spokenText: speech.spokenText,
+    volume: speech.volume,
+    reason: speech.reason,
+    session: { ...session, speechLedger: speech.ledger },
+  };
+}
+
+/** Life-sound path: W91 lifeSounds gate plus OWL-4 caps. Updates session life ledger. */
+function composeLifeSound(input = {}) {
+  const {
+    mode,
+    schedule,
+    now = Date.now(),
+    baseChannels,
+    session = createOwlAudioSession(),
+    inFlight = false,
+    eventImportance: _ignored,
+    importance: _ignored2,
+    ...lifeInput
+  } = input;
+  const eventImportance = eventImportanceFrom(input);
+
+  const at = toDate(now);
+  const presence = composePresence({ mode, schedule, now: at, eventImportance, baseChannels });
+  const sched = migrateQuietSchedule(schedule);
+  const nightBlocks = scheduledNightSuppressesAudio(sched, at, eventImportance);
+
+  const life = decideLifeSound({
+    ...lifeInput,
+    nowMs: at.getTime(),
+    presenceLifeSounds: presence.lifeSounds,
+    scheduledQuietBlocksAudio: presence.lifeSounds && nightBlocks,
+    inFlight,
+    ledger: session.lifeLedger,
+  });
+
+  return {
+    presence,
+    play: life.play,
+    volume: life.volume,
+    reason: life.reason,
+    session: { ...session, lifeLedger: life.ledger },
+  };
+}
+
+/** Notification clip gate from W91 sound channel and runtime suppressors. */
+function composeNotificationSound(input = {}) {
+  const {
+    mode,
+    schedule,
+    now = Date.now(),
+    baseChannels,
+    muted = false,
+    recording = false,
+    tabVisible = true,
+    automatedValidation = false,
+  } = input;
+  const eventImportance = eventImportanceFrom(input);
+  const presence = composePresence({ mode, schedule, now, eventImportance, baseChannels });
+  if (automatedValidation) {
+    return { presence, play: false, reason: 'automated-validation' };
+  }
+  if (!presence.sound) return { presence, play: false, reason: 'presence' };
+  if (muted) return { presence, play: false, reason: 'muted' };
+  if (recording) return { presence, play: false, reason: 'recording' };
+  if (!tabVisible) return { presence, play: false, reason: 'hidden-tab' };
+  return { presence, play: true, reason: 'allowed' };
+}
+
+/** Flight-scoped speech and wing sound (N2-1 / OWL-1 + W91). Does not play audio. */
+
+
+const FLIGHT_SOUND_MAX_MS = 1200;
+const FLIGHT_SPEECH_MAX_UTTERANCES = 2;
+const FLIGHT_SPEECH_MIN_GAP_MS = 3000;
+
+function createFlightAudioController(initial = {}) {
+  let session = initial.session || createOwlAudioSession();
+  let active = false;
+  let utteranceTimes = [];
+  let wingPlayedThisFlight = false;
+
+  return {
+    get session() {
+      return session;
+    },
+    beginFlight(nowMs = Date.now()) {
+      active = true;
+      utteranceTimes = [];
+      wingPlayedThisFlight = false;
+      return nowMs;
+    },
+    endFlight() {
+      active = false;
+    },
+    isActive() {
+      return active;
+    },
+    requestEventSpeech(input = {}) {
+      const nowMs = Number.isFinite(input.nowMs) ? input.nowMs : Date.now();
+      const base = { ...input, session, now: input.now ?? nowMs, nowMs };
+      if (!active) {
+        const out = composeEventSpeech(base);
+        session = out.session;
+        return { ...out, flightGated: false };
+      }
+      if (utteranceTimes.length >= FLIGHT_SPEECH_MAX_UTTERANCES) {
+        const out = composeEventSpeech(base);
+        session = out.session;
+        return { ...out, speak: null, spokenText: null, reason: 'flight-utterance-cap', flightGated: true };
+      }
+      if (utteranceTimes.length && nowMs - utteranceTimes[utteranceTimes.length - 1] < FLIGHT_SPEECH_MIN_GAP_MS) {
+        const out = composeEventSpeech(base);
+        session = out.session;
+        return { ...out, speak: null, spokenText: null, reason: 'flight-gap', flightGated: true };
+      }
+      const out = composeEventSpeech(base);
+      session = out.session;
+      if (out.speak) utteranceTimes.push(nowMs);
+      return { ...out, flightGated: false };
+    },
+    requestFlightWingSound(input = {}) {
+      if (!active) {
+        return { play: false, volume: 0, reason: 'not-in-flight', maxDurationMs: FLIGHT_SOUND_MAX_MS, session };
+      }
+      if (wingPlayedThisFlight) {
+        return { play: false, volume: 0, reason: 'flight-wing-once', maxDurationMs: FLIGHT_SOUND_MAX_MS, session };
+      }
+      const out = composeLifeSound({ ...input, session, kind: 'wingWhoosh', inFlight: true });
+      session = out.session;
+      if (out.play) wingPlayedThisFlight = true;
+      return { ...out, maxDurationMs: FLIGHT_SOUND_MAX_MS };
+    },
+    snapshot() {
+      return {
+        active,
+        utteranceCount: utteranceTimes.length,
+        utteranceTimes: [...utteranceTimes],
+        wingPlayedThisFlight,
+      };
+    },
+  };
+}
+
+globalThis.VabesOwlAudio = Object.freeze({
+  createOwlAudioSession,
+  composeEventSpeech,
+  composeLifeSound,
+  composeNotificationSound,
+  composePresence,
+  createFlightAudioController,
+  migratePresenceMode,
+  migrateQuietSchedule,
+  DEFAULT_QUIET_SCHEDULE,
+});
+})();
+
 /* Vabes · чат с совой (W77) и её голос (W78).
    Клик по сове → панель разговора: доклад по живому табло, поручения архитектору (лейн O), микрофон.
    Голос: ElevenLabs через локальный сервер (/api/owl, ключ не покидает компьютер) или голос браузера.
@@ -2000,11 +2784,13 @@ const css=`
 const style=el('style');style.textContent=css;doc.head.append(style);
 
 /* ---------- состояние ---------- */
-const state={open:false,busy:false,owl:null,history:get('history',[]).slice(-30),seen:new Set(get('seenReplies',[])),cmds:new Map(),audio:null,actx:null,analyser:null,talkRaf:0,listening:false,rec:null,lastAnnounce:0,lastAnnounceText:''};
+const state={open:false,busy:false,owl:null,history:get('history',[]).slice(-30),seen:new Set(get('seenReplies',[])),cmds:new Map(),audio:null,browserUtterance:null,actx:null,analyser:null,talkRaf:0,listening:false,rec:null,lastAnnounce:0,lastAnnounceText:'',audioSession:null};
 const saveHistory=()=>put('history',state.history.slice(-30));
 const speakReplies=()=>get('speak',true)!==false;
 const owlEl=()=>doc.getElementById('brandOwl')||doc.querySelector('vabes-owl');
 const dash=()=>globalThis.VabesDashboard?.status||null;
+const owlAudio=()=>globalThis.VabesOwlAudio||null;
+const owlPresenceInputs=()=>{const api=owlAudio();let schedule;try{schedule=JSON.parse(get('quietSchedule','null'));if(schedule===null)schedule=undefined;}catch{schedule=undefined;}return {mode:api?api.migratePresenceMode(get('presenceMode','on')):'on',schedule:api?api.migrateQuietSchedule(schedule):undefined,baseChannels:{voice:true,text:true,thought:false,sound:true}};};
 
 /* ---------- панель ---------- */
 let panel,log,input,send,mic,modeLine,speakBtn,chips,projectSel,typing;
@@ -2098,35 +2884,59 @@ doc.addEventListener('vabes-audio-setting',e=>applyLiveVolumeFromDetail(e.detail
 function stopSpeaking(){try{state.audio?.pause();}catch{}state.audio=null;state.browserUtterance=null;try{speechSynthesis?.cancel();}catch{}talk(0);cancelAnimationFrame(state.talkRaf);}
 function talk(level){const o=owlEl();try{if(typeof o?.talk==='function')o.talk(level);}catch{}}
 function talkLoop(getLevel){cancelAnimationFrame(state.talkRaf);const tick=()=>{const l=getLevel();if(l<0){talk(0);return;}talk(l);state.talkRaf=requestAnimationFrame(tick);};state.talkRaf=requestAnimationFrame(tick);}
-async function speak(text,{kind='reply'}={}){
+async function speak(text,{kind='reply',volume:vol}={}){
  const t=String(text||'').replace(/\s+/g,' ').trim().slice(0,600);if(!t)return false;wake.pausedUntil=performance.now()+Math.min(30000,1500+t.length*75);
  const mode=voiceMode();if(mode==='off')return false;
  stopSpeaking();
+ const playVol=Number.isFinite(vol)?Math.max(0,Math.min(1,Math.min(volume(),vol))):volume();
  if(mode==='eleven'){
   const r=await api({op:'tts',text:t},{binary:true,timeout:30000});
   if(r?.ok&&r.blob){
-   const url=URL.createObjectURL(r.blob),a=new Audio(url);a.volume=volume();state.audio=a;
+   const url=URL.createObjectURL(r.blob),a=new Audio(url);a.volume=playVol;state.audio=a;
    let analyser=null;try{state.actx=state.actx||new (globalThis.AudioContext||globalThis.webkitAudioContext)();if(state.actx.state==='suspended')await state.actx.resume();const src=state.actx.createMediaElementSource(a);analyser=state.actx.createAnalyser();analyser.fftSize=512;src.connect(analyser);analyser.connect(state.actx.destination);}catch{analyser=null;}
    const buf=analyser?new Uint8Array(analyser.fftSize):null;
    a.addEventListener('ended',()=>{URL.revokeObjectURL(url);if(state.audio===a){state.audio=null;}talk(0);},{once:true});
-   try{await a.play();}catch{URL.revokeObjectURL(url);return speakBrowser(t);}
+   try{await a.play();}catch{URL.revokeObjectURL(url);return speakBrowser(t,playVol);}
    talkLoop(()=>{if(state.audio!==a||a.paused||a.ended)return -1;if(!analyser)return .35+.3*Math.abs(Math.sin(performance.now()/90));analyser.getByteTimeDomainData(buf);let s=0;for(const v of buf){const d=(v-128)/128;s+=d*d;}return Math.min(1,Math.sqrt(s/buf.length)*4.2);});
    return true;
   }
   if(r&&r.error&&!['provider-browser','no-key'].includes(r.error)&&kind==='reply'&&state.open)push('sys',r.message||T('ElevenLabs недоступен — говорю голосом браузера.','ElevenLabs unavailable — using the browser voice.'));
  }
- return speakBrowser(t);
+ return speakBrowser(t,playVol);
 }
 function pickBrowserVoice(){const vs=globalThis.speechSynthesis?.getVoices?.()||[],L=lang();const want=L==='en'?/^en/i:/^ru/i;const fem=L==='en'?/(female|zira|aria|jenny|libby|sonia|samantha|google uk english female)/i:/(svetlana|irina|dariya|ekaterina|milena|female|google русский)/i;return vs.find(v=>want.test(v.lang)&&fem.test(v.name))||vs.find(v=>want.test(v.lang))||null;}
-function speakBrowser(t){
+function speakBrowser(t,playVol){
  if(!globalThis.speechSynthesis||voiceMode()==='off')return false;
- const u=new SpeechSynthesisUtterance(t);u.lang=lang()==='en'?'en-US':'ru-RU';const v=pickBrowserVoice();if(v)u.voice=v;u.rate=1.02;u.pitch=1.12;u.volume=volume();state.browserUtterance=u;
+ const u=new SpeechSynthesisUtterance(t);u.lang=lang()==='en'?'en-US':'ru-RU';const v=pickBrowserVoice();if(v)u.voice=v;u.rate=1.02;u.pitch=1.12;u.volume=Number.isFinite(playVol)?playVol:volume();state.browserUtterance=u;
  let speaking=true;u.onend=u.onerror=()=>{speaking=false;state.browserUtterance=null;talk(0);};
  try{speechSynthesis.cancel();speechSynthesis.speak(u);}catch{return false;}
  talkLoop(()=>speaking?.3+.35*Math.abs(Math.sin(performance.now()/85)):-1);return true;
 }
+function resolveEventSpeech(kind,message,extra={}){
+ if(extra.decision)return extra.decision;
+ const api=owlAudio();if(!api)return null;
+ if(!state.audioSession)state.audioSession=api.createOwlAudioSession();
+ const s=dash(),o=state.owl,pres=owlPresenceInputs();
+ const importance=Number.isInteger(extra.importance)?extra.importance:(kind==='alert'?1:2);
+ return api.composeEventSpeech({...pres,session:state.audioSession,importance,eventImportance:importance,kind,message,eventId:extra.eventId||null,lang:lang(),notificationsEnabled:s?.enabled!==false,speakEventsEnabled:!(o&&o.voice&&o.voice.speakEvents===false),tabVisible:doc.visibilityState==='visible',recording:state.listening,muted:s?.enabled===false,userVolume:volume(),now:Date.now()});
+}
+function maybeSpeakDecision(decision){
+ if(!decision?.speak)return;
+ if(doc.visibilityState!=='visible')return;
+ setTimeout(()=>speak(decision.spokenText,{kind:'event',volume:decision.volume}),650);
+}
+function announcePolicy(kind,message,extra={}){
+ const msg=String(message||'').trim();if(!msg)return;
+ const now=Date.now();if(msg===state.lastAnnounceText&&now-state.lastAnnounce<10*60000)return;
+ state.lastAnnounceText=msg;
+ push('owl',msg,{event:kind});
+ const decision=resolveEventSpeech(kind,msg,extra);
+ if(decision?.session)state.audioSession=decision.session;
+ maybeSpeakDecision(decision);
+}
 /* Важные события от совы табло: озвучить (по настройкам) и записать в разговор. */
 function announce(kind,message){
+ if(owlAudio())return announcePolicy(kind,message,{});
  const msg=String(message||'').trim();if(!msg)return;
  const now=Date.now();if(msg===state.lastAnnounceText&&now-state.lastAnnounce<10*60000)return;
  state.lastAnnounceText=msg;

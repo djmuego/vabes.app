@@ -20,7 +20,7 @@ foreach ($entry in @($catalog.entries)) {
 if ($audioMap.Count -ne 10) { throw 'The sound bank must contain exactly ten WAV files.' }
 $defaultMap = [ordered]@{}; foreach ($role in $roles) { $bankId=[string]$catalog.defaultByRole.$role; if ($bankId -notin $expectedIds) { throw 'Invalid default sound assignment.' }; $defaultMap[$role]=$bankId }
 $safeCatalog = [ordered]@{version=[int]$catalog.version;roles=$roles;defaultByRole=$defaultMap;entries=$safeEntries}
-$parts = @('widget\owl-art.js','widget\vabes-owl.js','widget\owl-sounds.js','app\owl-dashboard.js','app\home-console-art.js','app\project-icons.js','app\provider-logos.js','app\home-console.js','app\flow-home.js','app\overview-collapse.js','app\live-speech-volume-runtime.js','app\owl-chat.js')
+$parts = @('widget\owl-art.js','widget\vabes-owl.js','widget\owl-sounds.js','app\owl-dashboard.js','app\home-console-art.js','app\project-icons.js','app\provider-logos.js','app\home-console.js','app\flow-home.js','app\overview-collapse.js','app\live-speech-volume-runtime.js','app\owl-audio-runtime.js','app\owl-chat.js')
 $scripts = @('globalThis.VabesOwlAudioAssets = ' + ($audioMap | ConvertTo-Json -Depth 5 -Compress) + ';','globalThis.VabesSoundCatalog = ' + ($safeCatalog | ConvertTo-Json -Depth 8 -Compress) + ';','for (const [role,id] of Object.entries(globalThis.VabesSoundCatalog.defaultByRole)) globalThis.VabesOwlAudioAssets[role] = globalThis.VabesOwlAudioAssets[id];')
 foreach ($part in $parts) { $scripts += [IO.File]::ReadAllText((Join-Path $projectRoot $part)) }
 if ($ValidateOnly) { Write-Output 'Validated ten embedded bank WAVs, five roles, catalog, aliases, and script sources. HTML was not changed.'; return }
