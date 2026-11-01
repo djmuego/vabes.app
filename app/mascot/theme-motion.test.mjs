@@ -191,7 +191,7 @@ test('shared renderer follows the five cartoon rigs at their actual eyes, should
       assert.equal(renderer.parts['wing-'+side].getAttribute('transform'),`rotate(${left?'22.000':'-19.000'} ${wing.x} ${wing.y})`,id+': shoulder stays attached');
       assert.equal(renderer.parts['feet-'+side].getAttribute('transform'),`rotate(0.000 ${foot.x} ${foot.y}) translate(0 ${left?'-2.000':'-1.000'}) rotate(${left?'4.000':'-3.000'} ${step.x} ${step.y})`,id+': foot joints stay attached');
     }
-    assert.equal(renderer.motionRoot.getAttribute('transform'),'translate(0.000 0.000) rotate(3.000 160 266)');
+    assert.equal(renderer.motionRoot.getAttribute('transform'),'translate(0.000 0.000) rotate(3.000 160 266) translate(160 266) scale(1.0000 1.0000) translate(-160 -266)');
   }
 });
 
@@ -205,7 +205,7 @@ test('optional head, torso, beak and root pivots apply without changing shared m
   assert.match(renderer.parts['head-yaw'].getAttribute('transform'),/translate\(152 141\).*translate\(-152 -141\)/);
   assert.match(renderer.parts.torso.getAttribute('transform'),/translate\(153 255\).*translate\(-153 -255\)/);
   assert.equal(renderer.parts.beak.getAttribute('transform'),'translate(155 134) scale(1 1.000) translate(-155 -134)');
-  assert.equal(renderer.motionRoot.getAttribute('transform'),'translate(0.000 0.000) rotate(0.000 154 264)');
+  assert.equal(renderer.motionRoot.getAttribute('transform'),'translate(0.000 0.000) rotate(0.000 154 264) translate(154 264) scale(1.0000 1.0000) translate(-154 -264)');
 });
 
 test('adapter retains natural rig/state, reuses one instance and restores the original draw', () => {
@@ -570,7 +570,60 @@ test('classic articulation, voice and explicit pulses consume only eligible host
 });
 
 // DIRECTOR_V3_CONTRACT_TESTS: behavioral contracts, independent of SVG keyframe coordinates.
-const sceneIds = ['takeoff','hover','glide-left','glide-right','land','land-from-above','hop','step-left','step-right','turn-left','turn-right','working-read','working-write','working-think','working-build','working-review','listening','speaking','explaining-left','explaining-right','agree','disagree','gentle-mentor','curious','bored','playful','preen','stretch','nap','wake','invite','celebrate','oops'];
+const baseSceneIds = ['takeoff','hover','glide-left','glide-right','land','land-from-above','hop','step-left','step-right','turn-left','turn-right','working-read','working-write','working-think','working-build','working-review','listening','speaking','explaining-left','explaining-right','agree','disagree','gentle-mentor','curious','bored','playful','preen','stretch','nap','wake','invite','celebrate','button-tap','desk-type','hand-wave','hand-shrug','point-left','point-right','return-attention','paper-toss','catch','answer-arrived','coin-trick','gift','dance','surprise','coffee-break','high-five'];
+const coreBodySceneIds = ["arms-up","big-wave","dumbbell-curl","dumbbell-press","boxing-jab","boxing-combo","shadow-duck","victory-flex","warmup-shoulders","side-stretch","squats","march","sneaky-walk","tiptoe","robot-dance","disco-dance","air-guitar","juggle","balance","silly-bow","facepalm","peekaboo","walk-cycle","taekwondo-kick","karate-block","jumping-jacks","button-mash"];
+const finalBodySceneIds = ["menu-patrol","bubble-blaster"];
+const bodySceneIds = [...coreBodySceneIds,...finalBodySceneIds];
+const compatibilitySoloIds = ["twins-spar","twins-prank","twins-chase"];
+const initialShipSceneIds = ["ship-tablet","ship-lever","ship-radar","ship-aura-check","ship-receive","ship-route","ship-shield","ship-dodge","ship-repair","ship-joystick","ship-launch","ship-docking"];
+const propSceneIds = ["prop-blaster","prop-comb","prop-camera","prop-listen","prop-water","prop-fishing","prop-umbrella","prop-magnifier","prop-coffee","prop-paperplane","prop-magic","prop-clean"];
+const additionalShipSceneIds = ["ship-dish","ship-buttons-calm","ship-buttons-rush","ship-buttons-lazy","ship-limit","ship-reconnect"];
+const extraStateSceneIds = ["sphere-sleepy","sphere-sleep","sphere-dive","ship-signal-left","ship-signal-right","ship-signal-both","attention-flag"];
+const extraStateSceneSpecs = [
+ ["sphere-sleepy","Клонится ко сну","Getting sleepy",5.4,"ship"],
+ ["sphere-sleep","Спит у сферы","Sleeping by the sphere",6.4,"ship"],
+ ["sphere-dive","Ныряет в сферу и возвращается","Diving into the sphere and returning",7.2,"ship"],
+ ["ship-signal-left","Сигнал слева","Signal from the left",4.8,"ship"],
+ ["ship-signal-right","Сигнал справа","Signal from the right",4.8,"ship"],
+ ["ship-signal-both","Сигналы с двух сторон","Signals from both sides",5.2,"ship"],
+ ["attention-flag","Флаг внимания","Attention flag",6,"ship"]
+];
+const shipSceneIds = [...initialShipSceneIds,...additionalShipSceneIds,...extraStateSceneIds];
+const soloSceneIds = [...initialShipSceneIds,...propSceneIds,...additionalShipSceneIds];
+// Literal public scene metadata is a stable contract, with no build-artifact dependency.
+const soloSceneSpecs = [
+ ["ship-tablet","Проверяет планшет","Checking the tablet",5.2,"ship"],
+ ["ship-lever","Переводит рычаг","Moving the lever",4.8,"ship"],
+ ["ship-radar","Сканирует радар","Scanning the radar",5.6,"ship"],
+ ["ship-aura-check","Проверяет энергию внизу","Checking the energy below",4.8,"ship"],
+ ["ship-receive","Принимает сигнал","Receiving a signal",5.2,"ship"],
+ ["ship-route","Прокладывает маршрут","Plotting a route",5.8,"ship"],
+ ["ship-shield","Поднимает защиту","Raising the shield",4.8,"ship"],
+ ["ship-dodge","Уворачивается у пульта","Dodging beside the console",4.4,"ship"],
+ ["ship-repair","Подкручивает крепление","Repairing a fitting",5.6,"ship"],
+ ["ship-joystick","Управляет джойстиком","Steering the joystick",5.4,"ship"],
+ ["ship-launch","Готовится к старту","Preparing for launch",4.8,"ship"],
+ ["ship-docking","Мягко стыкуется","A gentle docking",5.4,"ship"],
+ ["prop-blaster","Бластер конфетти","Confetti blaster",5.6,"props"],
+ ["prop-comb","Причёсывает хохолок","Combing the crest",4.8,"props"],
+ ["prop-camera","Ловит удачный кадр","Finding the perfect shot",5.2,"props"],
+ ["prop-listen","Прислушивается","Listening closely",4.8,"props"],
+ ["prop-water","Поливает маленький росток","Watering a little sprout",5.6,"props"],
+ ["prop-fishing","Ловит хорошую идею","Fishing for a good idea",6.2,"props"],
+ ["prop-umbrella","Раскрывает зонт","Opening an umbrella",5.2,"props"],
+ ["prop-magnifier","Изучает деталь","Inspecting a detail",5.2,"props"],
+ ["prop-coffee","Делает глоток кофе","Taking a coffee sip",5.2,"props"],
+ ["prop-paperplane","Запускает самолётик","Launching a paper plane",5.4,"props"],
+ ["prop-magic","Показывает маленький фокус","A little magic trick",5.2,"props"],
+ ["prop-clean","Протирает пульт","Polishing the console",5.2,"props"],
+ ["ship-dish","Ловит сигнал тарелкой","Catching a satellite signal",6.2,"ship"],
+ ["ship-buttons-calm","Спокойно нажимает кнопки","Calm button presses",5,"ship"],
+ ["ship-buttons-rush","Торопится у пульта","Rushed button presses",4.8,"ship"],
+ ["ship-buttons-lazy","Лениво нажимает кнопку","A lazy button press",5.6,"ship"],
+ ["ship-limit","Терпеливо ждёт лимит","Waiting for a limit",5.2,"ship"],
+ ["ship-reconnect","Восстанавливает соединение","Reconnecting the cable",5.8,"ship"]
+];
+const sceneIds = [...baseSceneIds,...coreBodySceneIds,...compatibilitySoloIds,...finalBodySceneIds,...soloSceneIds,...extraStateSceneIds,'oops'];
 const themes = ['natural','robot','hologram','hologram-classic'];
 const plain = value => JSON.parse(JSON.stringify(value));
 const zeroPose = pose => { for (const [key,value] of Object.entries(pose)) near(value,0,1e-9); };
@@ -587,17 +640,22 @@ function assertDirectorPose(pose, label='') {
   for(const [key,limit] of Object.entries(motion.channelLimits)) {
     assert.ok(Number.isFinite(pose[key]),label+': finite '+key);
     assert.ok(Math.abs(pose[key])<=limit+1e-9,label+': bounded '+key+'='+pose[key]);
-    if(['eyeClose','talk','pulse','flight','crouch','footLiftL','footLiftR'].includes(key))assert.ok(pose[key]>=0,label+': nonnegative '+key);
+    if(['eyeClose','talk','pulse','flight','crouch','footLiftL','footLiftR','dive','vanish'].includes(key)||/^(reach|knee|kick)[LR]$/.test(key))assert.ok(pose[key]>=0,label+': nonnegative '+key);
   }
 }
 
-test('director exposes33 immutable finite scenes with ordered named phases and stable IDs',()=>{
+test('director exposes118 immutable finite scenes with ordered named phases and stable IDs',()=>{
+  assert.equal(motion.scenes.length,118);
   assert.deepEqual(Array.from(motion.scenes,s=>s.id),sceneIds);
+  assert.deepEqual(Array.from(motion.scenes.filter(s=>s.group==='body'),s=>s.id),bodySceneIds);
+  assert.deepEqual(Array.from(motion.scenes.filter(s=>s.group==='duo'),s=>s.id),[]);
+  assert.deepEqual(Array.from(motion.scenes.filter(s=>s.group==='ship'),s=>s.id),shipSceneIds);
+  assert.deepEqual(Array.from(motion.scenes.filter(s=>s.group==='props'),s=>s.id),[...compatibilitySoloIds,...propSceneIds]);
   assert.ok(Object.isFrozen(motion.scenes)&&Object.isFrozen(motion.channelLimits));
   for(const scene of motion.scenes){assert.ok(Object.isFrozen(scene)&&Object.isFrozen(scene.phases));assert.ok(scene.duration>0&&scene.duration<30);assert.ok(scene.en&&scene.ru&&scene.group);assert.equal(scene.phases[0].at,0);for(let i=0;i<scene.phases.length;i++){const phase=scene.phases[i];assert.ok(phase.id&&Object.isFrozen(phase));assert.ok(phase.at>=0&&phase.at<1);if(i)assert.ok(phase.at>scene.phases[i-1].at);}}
 });
 
-test('all132 archetype/scene combinations are deterministic, bounded, finite and return to their anchor',()=>{
+test('all472 archetype/scene combinations are deterministic, bounded, finite and return to their anchor',()=>{
   for(const theme of themes)for(const scene of motion.scenes){
     const a=new motion.MotionDirector({theme}),b=new motion.MotionDirector({theme});a.play(scene.id);b.play(scene.id);
     const count=Math.ceil((scene.duration+.2)*60);
@@ -640,7 +698,7 @@ test('takeoff anticipates, rises, tucks feet, glides, extends for contact and se
 });
 
 test('archetypes retain distinct physical channels and left/right steps alternate real foot lifts',()=>{
-  const traces=[];for(const theme of themes){const d=new motion.MotionDirector({theme});d.play('takeoff');const trace=[];for(let i=0;i<360;i++){const p=d.step(1/60);trace.push(p);if(theme==='robot'){assert.equal(p.wingL,0);assert.equal(p.wingR,0);assert.ok(p.y>=-9);}if(theme==='hologram-classic'){for(const key of ['wingL','wingR','footL','footR','footLiftL','footLiftR'])assert.equal(p[key],0);}}traces.push(JSON.stringify(trace));}assert.equal(new Set(traces).size,4);
+  const traces=[];for(const theme of themes){const d=new motion.MotionDirector({theme});d.play('takeoff');const trace=[];for(let i=0;i<360;i++){const p=d.step(1/60);trace.push(p);if(theme==='robot')assert.ok(p.y>=-9);for(const key of ['wingL','wingR'])assert.ok(Math.abs(p[key])<=60,'arm channel stays bounded');}traces.push(JSON.stringify(trace));}assert.equal(new Set(traces).size,4);
   for(const theme of ['natural','robot','hologram'])for(const id of ['step-left','step-right']){const d=new motion.MotionDirector({theme});d.play(id);let left=false,right=false;for(let i=0;i<200;i++){const p=d.step(1/60);assert.ok(!(p.footLiftL>.05&&p.footLiftR>.05),'a perched step needs one foot in contact');left ||= p.footLiftL>.3;right ||= p.footLiftR>.3;}assert.ok(left&&right,theme+'/'+id+' must alternate feet');}
 });
 
@@ -697,4 +755,251 @@ test('shared pointer listeners survive one adapter and are removed after the fin
  document.addEventListener=add(docListeners);document.removeEventListener=remove(docListeners);context.addEventListener=add(windowListeners);context.removeEventListener=remove(windowListeners);
  const other=new FakeNode(document);other.shadowRoot=new FakeNode(document);other.button=new FakeNode(document);other.svg=new FakeNode(document);other.button.append(other.svg);other.draw=()=>{};other.parts={};other.isConnected=true;other.getBoundingClientRect=()=>({left:0,top:0,width:100,height:100});
  const a=motion.attach(owl),b=motion.attach(other);assert.equal(motion.attach(owl),a);assert.equal(count(docListeners),3);assert.equal(count(windowListeners),1);a.destroy();assert.equal(count(docListeners),3);b.destroy();assert.equal(count(docListeners),0);assert.equal(count(windowListeners),0);b.destroy();a.destroy();assert.equal(count(docListeners),0);assert.equal(count(windowListeners),0);
+});
+
+// Pure forward-kinematics contracts use anatomical fixtures rather than rendered SVG transforms.
+const armFixtures = [
+ {id:'natural',face:{left:49,right:207,top:37,bottom:167},radius:8,scale:.94,left:{x:79,y:166,ex:63.02,ey:187.62,hx:67.72,hy:210.18},right:{x:177,y:166,ex:192.98,ey:187.62,hx:188.28,hy:210.18}},
+ {id:'shared',face:{left:70,right:250,top:50,bottom:180},radius:9,scale:1,left:{x:104,y:191,ex:87,ey:214,hx:92,hy:238},right:{x:216,y:191,ex:233,ey:214,hx:228,hy:238}}
+];
+const handRig=load().context.VabesHandRig;
+const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+function finiteArm(q,label){for(const [key,value]of Object.entries(q)){if(typeof value==='number')assert.ok(Number.isFinite(value),label+': '+key);else for(const [axis,n]of Object.entries(value))assert.ok(Number.isFinite(n),label+': '+key+'.'+axis);}}
+
+test('neutral arm solver preserves anatomical joint positions, segment lengths and mirrored hands',()=>{
+ assert.equal(typeof handRig.solveArm,'function');
+ for(const fixture of armFixtures){
+  const solved={};for(const side of ['left','right']){const a=fixture[side],q=handRig.solveArm(a,{},side);solved[side]=q;finiteArm(q,fixture.id+'/'+side);near(q.angle,0);near(q.elbow,0);near(q.wrist,0);near(q.stretch,1);near(q.worldElbow.x,a.ex);near(q.worldElbow.y,a.ey);near(q.worldHand.x,a.hx);near(q.worldHand.y,a.hy);near(distance(a,q.worldElbow),Math.hypot(17,23)*fixture.scale);near(distance(q.worldElbow,q.worldHand),Math.hypot(5,24)*fixture.scale);}
+  near(solved.left.worldHand.x+solved.right.worldHand.x,fixture.left.x+fixture.right.x);near(solved.left.worldHand.y,solved.right.worldHand.y);
+ }
+});
+
+test('all29 body,3 compatibility solo and30 new ship/prop scenes produce finite connected arm and leg geometry',()=>{
+ for(const theme of themes)for(const id of [...bodySceneIds,...compatibilitySoloIds,...soloSceneIds]){
+  const director=new motion.MotionDirector({theme,character:'balanced',demo:true});assert.equal(director.play(id,{intensity:.75}),true);const duration=motion.scenes.find(s=>s.id===id).duration;
+  for(let frame=0;frame<Math.ceil((duration+.1)*60);frame++){
+   const pose=director.step(1/60,{mood:'calm',talk:0},true);assertDirectorPose(pose,theme+'/'+id);
+   for(const fixture of armFixtures)for(const side of ['left','right']){const a=fixture[side],q=handRig.solveArm(a,pose,side),label=theme+'/'+id+'/'+fixture.id+'/'+side;finiteArm(q,label);assert.ok(q.stretch>=1&&q.stretch<=3.5,label+': bounded extension');near(distance(a,q.worldElbow),Math.hypot(17,23)*fixture.scale*q.stretch,1e-8);near(distance(q.worldElbow,q.worldHand),Math.hypot(5,24)*fixture.scale*q.stretch,1e-8);assert.ok(distance(a,q.worldHand)<=(Math.hypot(17,23)+Math.hypot(5,24))*fixture.scale*q.stretch+1e-8,label+': endpoint cannot exceed connected limb length');}
+   for(const fixture of legFixtures)for(const side of ['left','right']){const a=fixture[side],q=handRig.solveLeg(a,pose,side),label=theme+'/'+id+'/'+fixture.id+'/'+side;finiteArm(q,label);assert.ok(q.segment>0,label+': positive connected segments');near(distance(a,q.knee),q.segment,1e-8);near(distance(q.knee,q.ankle),q.segment,1e-8);assert.ok(distance(a,q.ankle)<=2*q.segment+1e-8,label+': ankle cannot exceed connected limb length');}
+  }
+ }
+});
+
+test('balanced overhead scenes clear the head and the raised side-wave stays outside the face',()=>{
+ for(const theme of themes)for(const id of ['arms-up','big-wave','dumbbell-press']){
+  const director=new motion.MotionDirector({theme,character:'balanced',demo:true});director.play(id,{intensity:.75});const duration=motion.scenes.find(s=>s.id===id).duration,apex=new Map();
+  for(let frame=0;frame<Math.ceil(duration*120);frame++){
+   const pose=director.step(1/120,{mood:'calm',talk:0},true);
+   for(const fixture of armFixtures)for(const side of (id==='big-wave'?['right']:['left','right'])){const q=handRig.solveArm(fixture[side],pose,side),p=q.worldHand,b=fixture.face,r=fixture.radius,label=theme+'/'+id+'/'+fixture.id+'/'+side;const outside=p.x+r<=b.left||p.x-r>=b.right||p.y+r<=b.top||p.y-r>=b.bottom;assert.ok(outside,label+': hand overlaps face at '+JSON.stringify(p));const key=fixture.id+'/'+side;apex.set(key,Math.min(apex.get(key)??Infinity,p.y+r));}
+  }
+  for(const fixture of armFixtures)for(const side of (id==='big-wave'?['right']:['left','right'])){const y=apex.get(fixture.id+'/'+side);assert.ok(y<(id==='big-wave'?(fixture.face.top+fixture.face.bottom)/2:fixture.face.top),theme+'/'+id+'/'+fixture.id+'/'+side+': overhead clears the head; side-wave rises past mid-face');}
+ }
+});
+
+test('arm shoulder, elbow, wrist and reach remain independent and one side cannot drive the other',()=>{
+ for(const fixture of armFixtures){const a=fixture.right,base=handRig.solveArm(a,{},'right');
+  const shoulder=handRig.solveArm(a,{armR:40},'right');assert.notEqual(shoulder.angle,base.angle);assert.ok(distance(shoulder.worldElbow,base.worldElbow)>1);near(distance(a,shoulder.worldElbow),distance(a,base.worldElbow));near(distance(shoulder.worldElbow,shoulder.worldHand),distance(base.worldElbow,base.worldHand));
+  const elbow=handRig.solveArm(a,{elbowR:45},'right');near(elbow.angle,base.angle);near(elbow.worldElbow.x,base.worldElbow.x);near(elbow.worldElbow.y,base.worldElbow.y);assert.notEqual(elbow.elbow,base.elbow);assert.ok(distance(elbow.worldHand,base.worldHand)>1);near(distance(elbow.worldElbow,elbow.worldHand),distance(base.worldElbow,base.worldHand));
+  const wrist=handRig.solveArm(a,{wristR:35},'right');assert.notEqual(wrist.wrist,base.wrist);assert.deepEqual(wrist.worldElbow,base.worldElbow);assert.deepEqual(wrist.worldHand,base.worldHand);near(wrist.angle,base.angle);near(wrist.elbow,base.elbow);
+  const reach=handRig.solveArm(a,{reachR:.5},'right');assert.ok(reach.stretch>base.stretch);assert.ok(distance(a,reach.worldElbow)>distance(a,base.worldElbow));assert.ok(distance(reach.worldElbow,reach.worldHand)>distance(base.worldElbow,base.worldHand));near(reach.angle,base.angle);near(reach.elbow,base.elbow);near(distance(a,reach.worldElbow)/distance(a,base.worldElbow),distance(reach.worldElbow,reach.worldHand)/distance(base.worldElbow,base.worldHand));
+  const left=handRig.solveArm(fixture.left,{armR:80,elbowR:-60,wristR:40,reachR:.9},'left');assert.deepEqual(left,handRig.solveArm(fixture.left,{},'left'));
+ }
+});
+
+const legFixtures=[
+ {id:'natural',left:{x:104,y:224,length:11.85,fy:235.85},right:{x:152,y:224,length:11.85,fy:235.85}},
+ {id:'shared',left:{x:127,y:254,length:15,fy:269},right:{x:193,y:254,length:15,fy:269}}
+];
+
+test('neutral legs keep their ankle anchors, outward knees and connected equal segments',()=>{
+ assert.equal(typeof handRig.solveLeg,'function');
+ for(const fixture of legFixtures){const solved={};for(const side of ['left','right']){const a=fixture[side],q=handRig.solveLeg(a,{},side);solved[side]=q;finiteArm(q,fixture.id+'/'+side);near(q.ankle.x,a.x);near(q.ankle.y,a.fy);near(q.angle,0);near(q.foot,0);near(distance(a,q.knee),q.segment);near(distance(q.knee,q.ankle),q.segment);assert.ok(q.segment>a.length/2&&q.segment<a.length*.55);assert.ok(side==='left'?q.knee.x<a.x:q.knee.x>a.x,'neutral knee bends outward');}
+  near(solved.left.knee.x+solved.right.knee.x,fixture.left.x+fixture.right.x);near(solved.left.knee.y,solved.right.knee.y);
+ }
+});
+
+test('leg solver mirrors opposed poses and keeps coincident ankle and hip connected',()=>{
+ for(const fixture of legFixtures){const l=handRig.solveLeg(fixture.left,{legL:35,strideL:-7,kickL:.2,kneeL:25,footLiftL:4,footL:-15},'left'),r=handRig.solveLeg(fixture.right,{legR:-35,strideR:7,kickR:.2,kneeR:25,footLiftR:4,footR:15},'right'),center=fixture.left.x+fixture.right.x;
+  for(const joint of ['knee','ankle']){near(l[joint].x+r[joint].x,center);near(l[joint].y,r[joint].y);}near(l.segment,r.segment);near(l.foot,-r.foot);
+  for(const side of ['left','right'])for(const offset of [-1e-6,0,1e-6]){const a=fixture[side],suffix=side==='left'?'L':'R',q=handRig.solveLeg(a,{['footLift'+suffix]:a.length+offset},side);finiteArm(q,fixture.id+'/'+side+'/coincident/'+offset);near(q.ankle.x,a.x);near(q.ankle.y,a.y-offset);assert.ok(q.segment>0);near(distance(a,q.knee),q.segment,1e-8);near(distance(q.knee,q.ankle),q.segment,1e-8);if(offset===0)assert.ok(side==='left'?q.knee.x<a.x:q.knee.x>a.x,'folded knee keeps deterministic outward direction');}
+ }
+});
+
+test('knee, shoe angle, stride and kick articulate independently without cross-driving the other leg',()=>{
+ for(const fixture of legFixtures){const a=fixture.right,base=handRig.solveLeg(a,{},'right'),bent=handRig.solveLeg(a,{kneeR:60},'right');assert.deepEqual(bent.ankle,base.ankle);assert.ok(distance(bent.knee,base.knee)>1);near(distance(a,bent.knee),bent.segment);near(distance(bent.knee,bent.ankle),bent.segment);
+  const shoe=handRig.solveLeg(a,{footR:30},'right');assert.deepEqual(shoe.knee,base.knee);assert.deepEqual(shoe.ankle,base.ankle);assert.notEqual(shoe.foot,base.foot);
+  const stride=handRig.solveLeg(a,{strideR:7},'right');near(stride.ankle.x-base.ankle.x,7);near(stride.ankle.y,base.ankle.y);
+  const kick=handRig.solveLeg(a,{legR:-105,kickR:.8},'right');assert.ok(kick.ankle.y<a.y,'high kick rises above the hip');near(distance(a,kick.knee),kick.segment);near(distance(kick.knee,kick.ankle),kick.segment);
+  assert.deepEqual(handRig.solveLeg(fixture.left,{legR:-105,kneeR:60,kickR:.8,strideR:7,footR:30},'left'),handRig.solveLeg(fixture.left,{},'left'));
+ }
+});
+
+// Public solo-scene behavior is sampled through the director, without SVG or keyframe inspection.
+function sampleSoloScene(theme,id){
+ const director=new motion.MotionDirector({theme,character:'balanced',demo:true});
+ assert.equal(director.play(id,{intensity:.75}),true);
+ const duration=motion.scenes.find(scene=>scene.id===id).duration,frames=[];
+ for(let sample=0;sample<32;sample++){advanceDirector(director,duration/32,120,{mood:'calm',talk:0});const pose=director.read().pose;assertDirectorPose(pose,theme+'/'+id);frames.push(pose);}
+ return {director,frames};
+}
+
+test('the30 solo ship and prop scenes publish their exact labels, groups and durations',()=>{
+ const actual=Array.from(motion.scenes).filter(scene=>soloSceneIds.includes(scene.id)).map(scene=>[scene.id,scene.ru,scene.en,scene.duration,scene.group]);
+ assert.deepEqual(plain(actual),soloSceneSpecs);
+ assert.equal(new Set(soloSceneIds).size,30);
+});
+
+test('each solo scene has a distinct visible pose trace and returns to a finite neutral anchor',()=>{
+ for(const theme of themes){const signatures=new Map();for(const id of soloSceneIds){
+  const {director,frames}=sampleSoloScene(theme,id);
+  assert.ok(frames.some(pose=>Object.values(pose).some(value=>Math.abs(value)>.001)),theme+'/'+id+': scene must visibly move');
+  const signature=JSON.stringify(frames.map(pose=>Object.keys(motion.channelLimits).sort().map(key=>Math.round(pose[key]*10000))));
+  assert.ok(!signatures.has(signature),theme+'/'+id+': duplicates pose trace of '+signatures.get(signature));signatures.set(signature,id);
+  advanceDirector(director,.2);assert.equal(director.read().active,false,theme+'/'+id);assertDirectorPose(director.read().pose,theme+'/'+id+'/end');zeroPose(director.read().pose);
+ }assert.equal(signatures.size,30);}
+});
+
+test('every solo scene recovers on urgent input, stops softly and cancels safely for reduced motion',()=>{
+ for(const theme of themes)for(const id of soloSceneIds){
+  const duration=motion.scenes.find(scene=>scene.id===id).duration;
+  for(const command of ['urgent','stop','reduced']){
+   const director=new motion.MotionDirector({theme});director.play(id,{intensity:.75});advanceDirector(director,duration*.4);const before=director.read().pose;
+   if(command==='urgent'){const first=director.step(1/120,{mood:'attention',waiting:true},true);assert.equal(director.read().phase,'recover',theme+'/'+id);for(const[key,limit]of Object.entries(motion.channelLimits))assert.ok(Math.abs(first[key]-before[key])<limit*.03+1e-7,theme+'/'+id+': urgent recovery blends '+key);advanceDirector(director,1,120,{mood:'attention',waiting:true});}
+   else if(command==='stop'){director.stop();assert.deepEqual(director.read().pose,before);advanceDirector(director,1);}
+   else {zeroPose(director.step(1/120,{reduced:true},true));assert.equal(director.read().id,null);}
+   assert.equal(director.read().active,false,theme+'/'+id+'/'+command);assertDirectorPose(director.read().pose,theme+'/'+id+'/'+command);if(command!=='urgent')zeroPose(director.read().pose);
+  }
+ }
+});
+
+test('aura inspection looks down with the eyes, pitched head and a coordinated body lean',()=>{
+ for(const theme of themes){const {frames}=sampleSoloScene(theme,'ship-aura-check');
+  const lookingDown=frames.filter(pose=>pose.headPitch>.001&&pose.eyeY>.001&&['crouch','y','roll','bodySquash'].some(key=>Math.abs(pose[key]||0)>.001));
+  assert.ok(lookingDown.length>=2,theme+': aura inspection must visibly look and lean downward together');
+ }
+});
+
+test('explicit literal cues are equivalent to manual scene playback and forward playback options',()=>{
+ const cues={"incoming":"ship-receive","work":"ship-tablet","scan":"ship-radar","aura":"ship-aura-check","repair":"ship-repair","route":"ship-route","send":"prop-paperplane","receive":"ship-receive","connectionlost":"ship-reconnect","reconnected":"ship-receive","limit":"ship-limit","retry":"ship-reconnect","error":"ship-repair","ownerquestion":"attention-flag","reviewchanges":"ship-tablet","complete":"celebrate","owner-question":"attention-flag","guard":"ship-shield","stuck":"ship-repair","powerdown":"ship-aura-check","provider-limit":"ship-limit","iteration-cap":"ship-limit","phase-planning":"ship-route","phase-analysis":"ship-radar","phase-coding":"ship-buttons-calm","phase-testing":"ship-tablet","phase-review":"ship-tablet","phase-documentation":"ship-tablet","phase-debugging":"ship-repair","snowball-left":"twins-spar","snowball-right":"twins-prank","snowball-up":"twins-prank","snowball-down":"twins-prank","snowball-catch":"catch"};
+ for(const theme of themes)for(const[cue,id]of Object.entries(cues)){
+  const invoked=new motion.MotionDirector({theme}),manual=new motion.MotionDirector({theme}),options={intensity:.4,loop:false,aim:{x:.2,y:-.3}};
+  assert.equal(typeof invoked.playCue,'function');assert.equal(invoked.playCue(cue,options),true,theme+'/'+cue);assert.equal(manual.play(id,options),true);assert.deepEqual(invoked.read(),manual.read());
+  for(let frame=0;frame<90;frame++)assert.deepEqual(invoked.step(1/60,{mood:'calm',talk:0},true),manual.step(1/60,{mood:'calm',talk:0},true),theme+'/'+cue);
+ }
+ const director=new motion.MotionDirector();director.play('curious');advanceDirector(director,.8);const before=plain(director.read());
+ for(const cue of ['unknown-cue','',null,undefined,{},0]){assert.equal(director.playCue(cue),false);assert.deepEqual(plain(director.read()),before,'invalid cue cannot mutate active playback');}
+});
+
+test('legacy solo prop aliases remain callable while ambient defaults exclude obsolete guest scenes',()=>{
+ for(const theme of themes){
+  for(const id of compatibilitySoloIds){const director=new motion.MotionDirector({theme});assert.equal(director.play(id),true);assert.equal(director.read().id,id);assert.equal(director.read().active,true);const scene=motion.scenes.find(s=>s.id===id);assert.equal(scene.group,'props');assert.doesNotMatch(scene.ru+' '+scene.en,/Pip|Patch|близнец|поединок|погоня/i);assertDirectorPose(director.step(1/60,{mood:'calm'},true),theme+'/'+id);}
+  const ambient=new motion.MotionDirector({theme,ambient:true}),seen=new Set();
+  for(let frame=0;frame<180*60;frame++){ambient.step(1/60,{mood:'calm',talk:0},true);const state=ambient.read();if(state.active&&state.id){assert.ok(!compatibilitySoloIds.includes(state.id),theme+': solo ambient selected legacy guest ID '+state.id);seen.add(state.id);}}
+  assert.ok(seen.size>0,theme+': ambient exclusion check must observe playback');
+ }
+});
+
+
+
+test('snowball cue presets and custom aims are bounded defensive per-play values',()=>{
+ const presets={"snowball-left":{"x":-1,"y":-0.15},"snowball-right":{"x":1,"y":-0.15},"snowball-up":{"x":0,"y":-1},"snowball-down":{"x":0,"y":1},"snowball-catch":{"x":0,"y":-0.6}};
+ for(const [cue,aim]of Object.entries(presets)){const director=new motion.MotionDirector({demo:true});assert.equal(director.playCue(cue),true);assert.deepEqual(plain(director.read().aim),aim);const first=director.read();first.aim.x=99;assert.deepEqual(plain(director.read().aim),aim);advanceDirector(director,.7);assert.deepEqual(plain(director.read().aim),aim);const paused=plain(director.read());director.step(999,{},false);assert.deepEqual(plain(director.read()),paused);director.stop();assert.deepEqual(plain(director.read().aim),aim);advanceDirector(director,.6);assert.equal(director.read().aim,null);}
+ const director=new motion.MotionDirector({demo:true}),aim={x:8,y:-8};director.play('twins-prank',{aim});aim.x=0;assert.deepEqual(plain(director.read().aim),{x:1,y:-1});const before=plain(director.read());assert.equal(director.play('missing-scene',{aim:{x:0,y:0}}),false);assert.deepEqual(plain(director.read()),before);
+ for(const invalid of [null,{},'up',{x:0},{x:NaN,y:1},{x:Infinity,y:0},[0,1]]){director.play('twins-prank',{aim:invalid});assert.equal(director.read().aim,null);}
+ director.playCue('snowball-up',{aim:{x:-.4,y:.3}});assert.deepEqual(plain(director.read().aim),{x:-.4,y:.3});director.step(1/60,{reduced:true},true);assert.equal(director.read().aim,null);director.playCue('snowball-right');advanceDirector(director,8);assert.equal(director.read().active,false);assert.equal(director.read().aim,null);director.playCue('snowball-left');director.play('curious');assert.equal(director.read().aim,null);
+});
+
+test('both host wrapper paths forward aim and follow frames without owning an animation clock',()=>{
+ const {context,motion,owl}=adapterFixture(),props=[],follow=[];let raf=0;context.requestAnimationFrame=()=>{raf++;};context.VabesHandRig={...context.VabesHandRig,prop:(svg,id,u,meta)=>props.push({svg,id,u,meta})};context.VabesCompanionFollow={onFrame:(host,ms,state)=>follow.push({host,ms,state})};const api=motion.attach(owl,{getGaze:()=>({x:0,y:0})});api.configure({demo:true});
+ for(const theme of ['natural','robot']){api.setTheme(theme);api.play('twins-prank',{aim:{x:.4,y:-.7}});props.length=0;follow.length=0;owl.draw(2,1/60,true);assert.equal(props.length,1);assert.equal(props[0].id,'twins-prank');assert.deepEqual(plain(props[0].meta.aim),{x:.4,y:-.7});assert.equal(follow.length,1);assert.equal(follow[0].host,owl);assert.equal(follow[0].ms,2000);assert.equal(follow[0].state.moving,true);assert.equal(follow[0].state.sceneId,'twins-prank');}
+ api.destroy();assert.equal(raf,0);
+});
+
+// NEW_STATE_CONTRACT tests are independently selectable while rendering work remains isolated.
+test('NEW_STATE_CONTRACT seven public states and root visibility channels retain their metadata and neutral limits',()=>{
+ const actual=Array.from(motion.scenes).filter(scene=>extraStateSceneIds.includes(scene.id)).map(scene=>[scene.id,scene.ru,scene.en,scene.duration,scene.group]);
+ assert.deepEqual(plain(actual),extraStateSceneSpecs);assert.equal(new Set(extraStateSceneIds).size,7);assert.equal(motion.scenes.length,118);assert.equal(motion.scenes.filter(scene=>scene.group==='ship').length,25);assert.equal(motion.scenes.filter(scene=>scene.group==='props').length,15);assert.equal(motion.scenes.filter(scene=>scene.group==='body').length,29);assert.equal(motion.scenes.filter(scene=>scene.group==='duo').length,0);
+ for(const key of ['dive','vanish'])assert.equal(motion.channelLimits[key],1,key+': normalized channel limit');
+ for(const theme of themes){const director=new motion.MotionDirector({theme});assertDirectorPose(director.read().pose,theme+'/neutral');for(const key of ['dive','vanish'])assert.equal(director.read().pose[key],0,theme+'/'+key);}
+});
+
+test('NEW_STATE_CONTRACT all seven states are distinct finite host-clock clips and finish neutral across four archetypes',()=>{
+ for(const theme of themes){const signatures=new Set();for(const id of extraStateSceneIds){
+  const director=new motion.MotionDirector({theme,character:'balanced',demo:true}),duration=motion.scenes.find(scene=>scene.id===id).duration,trace=[];let peakClosure=0;assert.equal(director.play(id,{intensity:.75}),true);
+  for(let frame=0;frame<Math.ceil((duration+.2)*60);frame++){const pose=director.step(1/60,{mood:'calm',talk:0},true);assertDirectorPose(pose,theme+'/'+id);peakClosure=Math.max(peakClosure,pose.eyeClose);if(frame%6===0)trace.push(Object.keys(motion.channelLimits).sort().map(key=>Math.round(pose[key]*10000)));}
+  assert.ok(trace.some(frame=>frame.some(value=>value!==0)),theme+'/'+id+': state must visibly move');const signature=JSON.stringify(trace);assert.ok(!signatures.has(signature),theme+'/'+id+': duplicate state trace');signatures.add(signature);
+  if(id==='sphere-sleep')assert.ok(peakClosure>.9,theme+': sleep closes the eyes at default intensity');if(id==='sphere-sleepy')assert.ok(peakClosure>.75,theme+': sleepy state has heavy slow blinks');assert.equal(director.read().active,false,theme+'/'+id);zeroPose(director.read().pose);
+ }assert.equal(signatures.size,7);}
+});
+
+test('NEW_STATE_CONTRACT host pause freezes all seven timelines and visibility channels without a resume jump',()=>{
+ for(const theme of themes)for(const id of extraStateSceneIds){
+  const paused=new motion.MotionDirector({theme,demo:true}),control=new motion.MotionDirector({theme,demo:true}),duration=motion.scenes.find(scene=>scene.id===id).duration;paused.play(id);control.play(id);advanceDirector(paused,duration*.45);advanceDirector(control,duration*.45);const before=plain(paused.read());
+  for(let frame=0;frame<20;frame++){paused.step(999,{mood:'alert',talk:1},false);assert.deepEqual(plain(paused.read()),before,theme+'/'+id);}
+  assert.deepEqual(paused.step(1/60,{mood:'calm',talk:0},true),control.step(1/60,{mood:'calm',talk:0},true),theme+'/'+id+': resumed timeline');
+ }
+});
+
+test('NEW_STATE_CONTRACT reduced motion cancels all seven states and restores root visibility safely',()=>{
+ for(const theme of themes)for(const id of extraStateSceneIds){
+  const director=new motion.MotionDirector({theme,demo:true}),duration=motion.scenes.find(scene=>scene.id===id).duration;director.play(id);advanceDirector(director,duration*.45);
+  const pose=director.step(1/60,{reduced:true,talk:1},true);assertDirectorPose(pose,theme+'/'+id+'/reduced');zeroPose(pose);assert.equal(director.read().active,false);assert.equal(director.read().id,null);assert.equal(pose.dive,0);assert.equal(pose.vanish,0);zeroPose(director.step(1/60,{reduced:true},true));
+ }
+});
+
+test('NEW_STATE_CONTRACT sphere dive anticipates before falling, fully vanishes in the requested window and returns',()=>{
+ for(const theme of themes){
+  const director=new motion.MotionDirector({theme,demo:true}),duration=motion.scenes.find(scene=>scene.id==='sphere-dive').duration,samples=[];director.play('sphere-dive');
+  for(let frame=0;frame<Math.ceil((duration+.2)*120);frame++){const pose=director.step(1/120,{mood:'calm',talk:0},true);assertDirectorPose(pose,theme+'/sphere-dive');samples.push({u:(frame+1)/(120*duration),pose});}
+  const anticipation=samples.find(sample=>sample.u<.4&&sample.pose.crouch>.01&&sample.pose.dive<.1);assert.ok(anticipation,theme+': a visible preparation precedes the dive');
+  const falling=samples.find(sample=>sample.u>anticipation.u&&sample.u<.58&&sample.pose.dive>.25&&sample.pose.dive>anticipation.pose.dive+.1);assert.ok(falling,theme+': downward motion follows preparation');
+  assert.ok(Math.max(...samples.filter(sample=>sample.u<.59).map(sample=>sample.pose.dive))>=.95,theme+': character root reaches the sphere');
+  const hidden=samples.filter(sample=>sample.u>=.4&&sample.u<=.58);assert.ok(hidden.length>0);for(const sample of hidden)near(sample.pose.vanish,1,1e-6);
+  assert.equal(director.read().active,false);zeroPose(director.read().pose);
+  const fixture=adapterFixture(),doc=fixture.document;doc.createElementNS=(_namespace,name)=>Object.assign(new FakeNode(doc),{localName:name});
+  const api=fixture.motion.attach(fixture.owl,{getGaze:()=>({x:0,y:0})});api.configure({demo:true});api.setTheme(theme);
+  const svg=theme==='natural'?fixture.owl.svg:api.renderer.svg,root=theme==='natural'?svg.children.find(node=>node.getAttribute('data-vmt-motion-root')!==null):api.renderer.motionRoot;assert.ok(root,theme+': dedicated actor root');
+  const aura=new FakeNode(doc);svg.append(aura);api.play('sphere-dive',{intensity:.75});advanceDirector(api.director,duration*.45);fixture.owl.draw(4,0,true);
+  assert.equal(root.getAttribute('opacity'),'0',theme+': actor root becomes fully invisible');const transform=root.getAttribute('transform').match(/^translate\(([-\d.]+) ([-\d.]+)\)/);assert.ok(transform&&Number(transform[2])>100,theme+': actor descends below the perch');assert.equal(svg.getAttribute('opacity'),null);assert.equal(aura.parent,svg,theme+': separate aura remains outside hidden actor root');assert.equal(aura.getAttribute('opacity'),null);
+  fixture.owl.reduced.matches=true;fixture.owl.draw(5,1/60,true);assert.equal(root.getAttribute('opacity'),'1',theme+': reduced motion restores actor visibility');api.destroy();
+ }
+});
+
+test('NEW_STATE_CONTRACT explicit sleep signal and attention cues remain silent and forward manual playback options',()=>{
+ const forbidden=()=>{throw new Error('New states must remain silent and driven by the host clock');};
+ const quiet=load({requestAnimationFrame:forbidden,cancelAnimationFrame:forbidden,setTimeout:forbidden,setInterval:forbidden,fetch:forbidden,Audio:forbidden,AudioContext:forbidden,navigator:{mediaDevices:{getUserMedia:forbidden}}}).motion;
+ const cues={sleepy:'sphere-sleepy',sleep:'sphere-sleep','sphere-dive':'sphere-dive','signal-left':'ship-signal-left','signal-right':'ship-signal-right','signal-both':'ship-signal-both',attention:'attention-flag','owner-question':'attention-flag',ownerquestion:'attention-flag'};
+ for(const theme of themes)for(const[cue,id]of Object.entries(cues)){
+  const invoked=new quiet.MotionDirector({theme,demo:true}),manual=new quiet.MotionDirector({theme,demo:true}),options={intensity:.6,loop:false};assert.equal(invoked.playCue(cue,options),true,theme+'/'+cue);assert.equal(manual.play(id,options),true);assert.deepEqual(invoked.read(),manual.read());
+  const duration=quiet.scenes.find(scene=>scene.id===id).duration;for(let frame=0;frame<Math.ceil((duration+.2)*60);frame++)assert.deepEqual(invoked.step(1/60,{mood:'calm',talk:0},true),manual.step(1/60,{mood:'calm',talk:0},true),theme+'/'+cue);
+  const before=plain(invoked.read());assert.equal(invoked.playCue('unsupported-new-state'),false);assert.deepEqual(plain(invoked.read()),before);
+ }
+});
+
+test('NEW_STATE_CONTRACT full comb gesture keeps the measured hand inside the viewBox near the crest',()=>{
+ for(const theme of themes){const director=new motion.MotionDirector({theme,character:'balanced',demo:true}),duration=motion.scenes.find(scene=>scene.id==='prop-comb').duration;director.play('prop-comb',{intensity:1});advanceDirector(director,duration*.5);const pose=director.read().pose;assertDirectorPose(pose,theme+'/prop-comb');
+  for(const fixture of armFixtures){const solved=handRig.solveArm(fixture.right,pose,'right'),hand=solved.worldHand,view=fixture.id==='natural'?{min:-24,max:280}:{min:0,max:320},radius=fixture.radius;finiteArm(solved,theme+'/'+fixture.id+'/comb');
+   assert.ok(hand.x-radius>=view.min&&hand.x+radius<=view.max&&hand.y-radius>=view.min&&hand.y+radius<=view.max,theme+'/'+fixture.id+': comb hand remains inside the artwork');
+   assert.ok(hand.x>=fixture.face.left-2*radius&&hand.x<=fixture.face.right+2*radius&&Math.abs(hand.y-fixture.face.top)<=3*radius,theme+'/'+fixture.id+': comb hand reaches the crest area, not a distant side point');
+  }
+ }
+});
+
+
+// WORK_PRESENTATION_CONTRACT remains separate from factual/explicit director read state.
+test('WORK_PRESENTATION_CONTRACT eight factual activities drive gentle hands and pure work presentations',()=>{
+ const activities={planning:'ship-route',analysis:'ship-radar',coding:'ship-buttons-calm',architecture:'ship-route',testing:'ship-tablet',debugging:'ship-repair',review:'ship-tablet',documentation:'ship-tablet'};
+ for(const theme of themes)for(const [activity,id]of Object.entries(activities)){const director=new motion.MotionDirector({theme,activity});advanceDirector(director,2.6,120,{mood:'working'});const pose=director.read().pose;assertDirectorPose(pose,theme+'/'+activity);assert.ok(['armL','armR','elbowL','elbowR','wristL','wristR','reachL','reachR'].some(key=>Math.abs(pose[key])>.001),theme+'/'+activity+': actual hands articulate');for(const key of ['armL','armR','elbowL','elbowR','wristL','wristR','reachL','reachR'])assert.ok(Math.abs(pose[key])<=motion.channelLimits[key]*.35+1e-8,theme+'/'+activity+': gentle hand amplitude');assert.equal(director.read().active,false);assert.equal(director.read().sequence,0);assert.equal(director.read().id,null);assert.equal(director.presentation().id,id);near(director.presentation().progress,(director.clock%7)/7);const factual=plain(director.read()),presentation=plain(director.presentation());director.presentation().id='changed-copy';assert.deepEqual(plain(director.presentation()),presentation);for(let i=0;i<20;i++)director.configure({activity});assert.deepEqual(plain(director.read()),factual);assert.deepEqual(plain(director.presentation()),presentation);}
+});
+
+test('WORK_PRESENTATION_CONTRACT unknown cleared stale urgent and social facts cannot invent work or events',()=>{
+ for(const theme of themes){
+  for(const activity of [null,undefined,'unknown','free text coding','constructor',{id:'coding',fresh:false}]){const director=new motion.MotionDirector({theme,activity:'coding'});advanceDirector(director,2.6);assert.equal(director.presentation().id,'ship-buttons-calm');director.configure({activity});zeroPose(director.step(1/60,{mood:'working'},true));assert.deepEqual(plain(director.presentation()),{id:null,progress:0});assert.equal(director.read().sequence,0);}
+  for(const input of [{mood:'offline'},{mood:'attention'},{mood:'alert'},{mood:'resting'},{mood:'working',waiting:true},{mood:'working',talk:.8},{mood:'working',listening:true}]){const director=new motion.MotionDirector({theme,activity:'coding'});director.step(.05,input,true);assert.deepEqual(plain(director.presentation()),{id:null,progress:0});for(const key of ['armL','armR','elbowL','elbowR','wristL','wristR','reachL','reachR'])assert.equal(director.read().pose[key],0);assert.equal(director.read().sequence,0);}
+  const director=new motion.MotionDirector({theme,activity:'coding',demo:true});director.play('curious');advanceDirector(director,.8);assert.equal(director.presentation().id,'curious');near(director.presentation().progress,director.read().progress);director.stop();assert.equal(director.presentation().id,'curious');advanceDirector(director,.5);assert.equal(director.presentation().id,'ship-buttons-calm');
+ }
+});
+
+test('WORK_PRESENTATION_CONTRACT both prop wrapper paths present current work instead of the last completed scene',()=>{
+ const fixture=adapterFixture(),calls=[];fixture.context.VabesHandRig={...fixture.context.VabesHandRig,prop:(_svg,id,progress)=>calls.push({id,progress})};const api=fixture.motion.attach(fixture.owl,{getGaze:()=>({x:0,y:0})});api.configure({demo:true});for(const theme of ['natural','robot']){api.setTheme(theme);api.play('curious');advanceDirector(api.director,5);assert.equal(api.director.read().active,false);api.configure({activity:'coding'});advanceDirector(api.director,2.6);calls.length=0;fixture.owl.draw(3,0,true);assert.equal(calls.length,1);assert.equal(calls[0].id,'ship-buttons-calm');near(calls[0].progress,api.director.presentation().progress);api.configure({activity:null});calls.length=0;fixture.owl.draw(4,0,true);assert.equal(calls[0].id,null);}api.destroy();
 });

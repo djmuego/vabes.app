@@ -7,7 +7,7 @@
     {
       "id": "01-vabes",
       "identityId": "vabes",
-      "nameRu": "Вабес",
+      "nameRu": "Vabes",
       "nameEn": "Vabes",
       "initial": "V",
       "role": "Главный архитектор · продукт",
@@ -63,8 +63,8 @@
     {
       "id": "02-bid",
       "identityId": "bid",
-      "nameRu": "Бид",
-      "nameEn": "Bid",
+      "nameRu": "Bik",
+      "nameEn": "Bik",
       "initial": "B",
       "role": "Инженерия · DevOps",
       "signature": "Крепкий корпус. Надёжный запуск.",
@@ -205,23 +205,23 @@
         "master": "brand/agents/chibi-team-v01/02-bid/master-transparent.png",
         "turnaround": "brand/agents/chibi-team-v01/02-bid/turnaround-transparent.png"
       },
-      "storyRu": "Bid вырос в вымышленном гараже, где вместо гаек звенели контейнеры. Он любит момент перед запуском: протереть приборы, проверить крепления и не забыть, где лежит запасной парашют.",
-      "storyEn": "Bid grew up in an imaginary garage where containers rattled instead of nuts and bolts. He loves the moment before a launch: polish the gauges, check the fittings and remember where the spare parachute lives.",
+      "storyRu": "Bik вырос в вымышленном гараже, где вместо гаек звенели контейнеры. Он любит момент перед запуском: протереть приборы, проверить крепления и не забыть, где лежит запасной парашют.",
+      "storyEn": "Bik grew up in an imaginary garage where containers rattled instead of nuts and bolts. He loves the moment before a launch: polish the gauges, check the fittings and remember where the spare parachute lives.",
       "mottoRu": "Хороший запуск любит подготовку.",
       "mottoEn": "A good launch likes preparation.",
-      "greetingRu": "Я Бид. Капот открыт, чек-лист рядом. Сначала проверим крепления, потом полетим!",
-      "greetingEn": "I’m Bid. Bonnet open, checklist ready. Let’s check the fittings before we take off!",
+      "greetingRu": "Я Бик. Капот открыт, чек-лист рядом. Сначала проверим крепления, потом полетим!",
+      "greetingEn": "I’m Bik. Bonnet open, checklist ready. Let’s check the fittings before we take off!",
       "rank": 5,
       "rankLabelRu": "Инженер систем",
       "rankLabelEn": "Systems engineer",
       "seniority": "core",
       "hierarchyLevel": 2,
-      "displayName": "Bid"
+      "displayName": "Bik"
     },
     {
       "id": "03-ada",
       "identityId": "ada",
-      "nameRu": "Ада",
+      "nameRu": "Ada",
       "nameEn": "Ada",
       "initial": "A",
       "role": "Разработка · инструменты",
@@ -277,7 +277,7 @@
     {
       "id": "04-ori",
       "identityId": "ori",
-      "nameRu": "Ори",
+      "nameRu": "Ori",
       "nameEn": "Ori",
       "initial": "O",
       "role": "Планы · оркестрация",
@@ -435,7 +435,7 @@
     {
       "id": "05-evi",
       "identityId": "evi",
-      "nameRu": "Эви",
+      "nameRu": "Evi",
       "nameEn": "Evi",
       "initial": "E",
       "role": "Ревью · безопасность",
@@ -491,7 +491,7 @@
     {
       "id": "06-sofa",
       "identityId": "sofa",
-      "nameRu": "Софа",
+      "nameRu": "Sofa",
       "nameEn": "Sofa",
       "initial": "S",
       "role": "Документация · знания",
@@ -649,7 +649,7 @@
     {
       "id": "07-pip",
       "identityId": "pip",
-      "nameRu": "Пип",
+      "nameRu": "Pip",
       "nameEn": "Pip",
       "initial": "P",
       "role": "Тестирование · дежурство",
@@ -807,7 +807,7 @@
     {
       "id": "08-patch",
       "identityId": "patch",
-      "nameRu": "Патч",
+      "nameRu": "Patch",
       "nameEn": "Patch",
       "initial": "P",
       "role": "Отладка · интеграции",

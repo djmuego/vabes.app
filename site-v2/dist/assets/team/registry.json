@@ -7,7 +7,7 @@
     {
       "id": "01-vabes",
       "identityId": "vabes",
-      "nameRu": "Вабес",
+      "nameRu": "Vabes",
       "nameEn": "Vabes",
       "initial": "V",
       "group": "main",
@@ -38,7 +38,7 @@
       "compatibilityTheme": "natural",
       "art": "/assets/team/01-vabes.svg?v=f6314d4355",
       "reference": {
-        "master": "/assets/team/01-vabes-master.png?v=f907be236c",
+        "master": "/assets/team/01-vabes-master.png?v=430da4b430",
         "turnaround": "/assets/team/01-vabes-turnaround.png?v=a63add006f"
       },
       "real3dModel": false
@@ -46,8 +46,8 @@
     {
       "id": "02-bid",
       "identityId": "bid",
-      "nameRu": "Бид",
-      "nameEn": "Bid",
+      "nameRu": "Bik",
+      "nameEn": "Bik",
       "initial": "B",
       "group": "main",
       "roleRu": "Инженерия · DevOps",
@@ -62,12 +62,12 @@
         "Environment preparation",
         "Release preparation"
       ],
-      "storyRu": "Bid вырос в вымышленном гараже, где вместо гаек звенели контейнеры. Он любит момент перед запуском: протереть приборы, проверить крепления и не забыть, где лежит запасной парашют.",
-      "storyEn": "Bid grew up in an imaginary garage where containers rattled instead of nuts and bolts. He loves the moment before a launch: polish the gauges, check the fittings and remember where the spare parachute lives.",
+      "storyRu": "Bik вырос в вымышленном гараже, где вместо гаек звенели контейнеры. Он любит момент перед запуском: протереть приборы, проверить крепления и не забыть, где лежит запасной парашют.",
+      "storyEn": "Bik grew up in an imaginary garage where containers rattled instead of nuts and bolts. He loves the moment before a launch: polish the gauges, check the fittings and remember where the spare parachute lives.",
       "mottoRu": "Хороший запуск любит подготовку.",
       "mottoEn": "A good launch likes preparation.",
-      "greetingRu": "Я Бид. Капот открыт, чек-лист рядом. Сначала проверим крепления, потом полетим!",
-      "greetingEn": "I’m Bid. Bonnet open, checklist ready. Let’s check the fittings before we take off!",
+      "greetingRu": "Я Бик. Капот открыт, чек-лист рядом. Сначала проверим крепления, потом полетим!",
+      "greetingEn": "I’m Bik. Bonnet open, checklist ready. Let’s check the fittings before we take off!",
       "rank": 5,
       "rankLabelRu": "Инженер систем",
       "rankLabelEn": "Systems engineer",
@@ -75,7 +75,7 @@
       "hierarchyLevel": 2,
       "color": "#d79161",
       "compatibilityTheme": "hologram",
-      "art": "/assets/team/02-bid.svg?v=87870e7639",
+      "art": "/assets/team/02-bid.svg?v=eccacc7c9f",
       "reference": {
         "master": "/assets/team/02-bid-master.png?v=ab6414f335",
         "turnaround": "/assets/team/02-bid-turnaround.png?v=02ee177660"
@@ -85,7 +85,7 @@
     {
       "id": "03-ada",
       "identityId": "ada",
-      "nameRu": "Ада",
+      "nameRu": "Ada",
       "nameEn": "Ada",
       "initial": "A",
       "group": "main",
@@ -124,7 +124,7 @@
     {
       "id": "04-ori",
       "identityId": "ori",
-      "nameRu": "Ори",
+      "nameRu": "Ori",
       "nameEn": "Ori",
       "initial": "O",
       "group": "main",
@@ -163,7 +163,7 @@
     {
       "id": "05-evi",
       "identityId": "evi",
-      "nameRu": "Эви",
+      "nameRu": "Evi",
       "nameEn": "Evi",
       "initial": "E",
       "group": "main",
@@ -202,7 +202,7 @@
     {
       "id": "06-sofa",
       "identityId": "sofa",
-      "nameRu": "Софа",
+      "nameRu": "Sofa",
       "nameEn": "Sofa",
       "initial": "S",
       "group": "reserve",
@@ -241,7 +241,7 @@
     {
       "id": "07-pip",
       "identityId": "pip",
-      "nameRu": "Пип",
+      "nameRu": "Pip",
       "nameEn": "Pip",
       "initial": "P",
       "group": "reserve",
@@ -280,7 +280,7 @@
     {
       "id": "08-patch",
       "identityId": "patch",
-      "nameRu": "Патч",
+      "nameRu": "Patch",
       "nameEn": "Patch",
       "initial": "P",
       "group": "reserve",
@@ -322,7 +322,7 @@
     "clips": {
       "ru": {
         "01-vabes": "/assets/greetings/ru/01-vabes-837de1bfa2.mp3",
-        "02-bid": "/assets/greetings/ru/02-bid-f7bd1d96b0.mp3",
+        "02-bid": "/assets/greetings/ru/02-bid-52c7acd1d0.mp3",
         "03-ada": "/assets/greetings/ru/03-ada-bf9b4130bd.mp3",
         "04-ori": "/assets/greetings/ru/04-ori-8ac0333d52.mp3",
         "05-evi": "/assets/greetings/ru/05-evi-b7e9002a18.mp3",
@@ -332,7 +332,7 @@
       },
       "en": {
         "01-vabes": "/assets/greetings/en/01-vabes-46552cfa7a.mp3",
-        "02-bid": "/assets/greetings/en/02-bid-e967d363ca.mp3",
+        "02-bid": "/assets/greetings/en/02-bid-96b17e7918.mp3",
         "03-ada": "/assets/greetings/en/03-ada-5a280bc630.mp3",
         "04-ori": "/assets/greetings/en/04-ori-a8f250cddf.mp3",
         "05-evi": "/assets/greetings/en/05-evi-731d7faa9c.mp3",
