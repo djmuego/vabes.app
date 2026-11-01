@@ -18,6 +18,8 @@ globalThis.VabesLiveSpeechVolume = Object.freeze({
   buildAudioSettingDetail,
   shouldApplyPolledSoundVolume,
   applyChatLiveVolumeFromDetail,
+  applyLiveVolumeFromEvent,
+  bindVabesAudioSettingListener,
 });
 })();
 `;

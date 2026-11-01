@@ -8,6 +8,8 @@ import {
   buildAudioSettingDetail,
   shouldApplyPolledSoundVolume,
   applyChatLiveVolumeFromDetail,
+  applyLiveVolumeFromEvent,
+  bindVabesAudioSettingListener,
 } from './live-speech-volume.mjs';
 
 function fakePlayer(startVolume = 0.5) {
@@ -92,6 +94,68 @@ test('production applyChatLiveVolumeFromDetail mutes without starting new playba
   assert.equal(player.paused, true);
   assert.equal(talkLevel, 0);
   assert.equal(cancelCount, 1);
+});
+
+test('production vabes-audio-setting listener applies 0.8→0.2→0 on same player', () => {
+  const player = fakePlayer(0.8);
+  let talkLevel = 1;
+  let cancelCount = 0;
+  const state = { audio: player, browserUtterance: { volume: 0.8 } };
+  const synth = { cancel() { cancelCount += 1; } };
+  const liveApi = {
+    applyChatLiveVolumeFromDetail,
+    resolveLiveVolumeFromEvent,
+    applyLiveSpeechVolume,
+    shouldSilenceLiveSpeech,
+  };
+  const doc = new EventTarget();
+  bindVabesAudioSettingListener(doc, state, {
+    liveVolumeModule: liveApi,
+    getCommittedVolume: () => 0.8,
+    talk: (l) => { talkLevel = l; },
+    speechSynthesis: synth,
+  });
+  for (const draft of [0.8, 0.2, 0]) {
+    doc.dispatchEvent(
+      new CustomEvent('vabes-audio-setting', {
+        detail: buildAudioSettingDetail({
+          enabled: true,
+          volume: 0.8,
+          volumeDraft: draft,
+        }),
+      }),
+    );
+  }
+  assert.equal(player.volume, 0);
+  assert.equal(player.paused, true);
+  assert.equal(talkLevel, 0);
+  assert.equal(cancelCount, 1);
+});
+
+test('mutation guard: listener must use draft volume from event detail', () => {
+  const player = fakePlayer(0.8);
+  const state = { audio: player };
+  const brokenApi = {
+    applyChatLiveVolumeFromDetail(state, detail) {
+      applyLiveSpeechVolume(state.audio, resolveLiveVolumeFromEvent(detail, 0.8));
+    },
+    resolveLiveVolumeFromEvent,
+    applyLiveSpeechVolume,
+    shouldSilenceLiveSpeech,
+  };
+  const doc = new EventTarget();
+  bindVabesAudioSettingListener(doc, state, {
+    liveVolumeModule: brokenApi,
+    getCommittedVolume: () => 0.8,
+  });
+  doc.dispatchEvent(
+    new CustomEvent('vabes-audio-setting', {
+      detail: buildAudioSettingDetail({ enabled: true, volume: 0.8, volumeDraft: 0.2 }),
+    }),
+  );
+  assert.equal(player.volume, 0.2);
+  const wrong = resolveLiveVolumeFromEvent({ volume: 0.8 }, 0.8);
+  assert.notEqual(player.volume, wrong);
 });
 
 test('shouldApplyPolledSoundVolume blocks poll while draft or pending save', () => {

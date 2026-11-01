@@ -86,3 +86,59 @@ export function applyChatLiveVolumeFromDetail(
   }
   return { volume: v, synthesisCancelled, stopped: shouldSilenceLiveSpeech(v) };
 }
+
+/**
+ * Production `vabes-audio-setting` handler (owl-chat / embedded bundle).
+ * @param {object} liveVolumeModule — typically globalThis.VabesLiveSpeechVolume
+ */
+export function applyLiveVolumeFromEvent(
+  state,
+  detail,
+  { liveVolumeModule = null, committedVolume = 0.8, talk = () => {}, speechSynthesis = null } = {},
+) {
+  const L = liveVolumeModule;
+  if (!L) return undefined;
+  if (typeof L.applyChatLiveVolumeFromDetail === 'function') {
+    return L.applyChatLiveVolumeFromDetail(state, detail, {
+      committedVolume,
+      talk,
+      speechSynthesis,
+    });
+  }
+  const v = L.resolveLiveVolumeFromEvent(detail, committedVolume);
+  if (state?.audio) L.applyLiveSpeechVolume(state.audio, v);
+  if (state?.browserUtterance) state.browserUtterance.volume = v;
+  if (L.shouldSilenceLiveSpeech(v)) {
+    try {
+      state?.audio?.pause?.();
+    } catch {
+      /* ignore */
+    }
+    try {
+      speechSynthesis?.cancel?.();
+    } catch {
+      /* ignore */
+    }
+    talk(0);
+  }
+  return { volume: v };
+}
+
+/** Register the production listener; returns the inner handler for tests. */
+export function bindVabesAudioSettingListener(
+  doc,
+  state,
+  { liveVolumeModule, getCommittedVolume, talk = () => {}, speechSynthesis = null },
+) {
+  const onEvent = (event) => {
+    applyLiveVolumeFromEvent(state, event?.detail, {
+      liveVolumeModule,
+      committedVolume:
+        typeof getCommittedVolume === 'function' ? getCommittedVolume() : 0.8,
+      talk,
+      speechSynthesis,
+    });
+  };
+  doc.addEventListener('vabes-audio-setting', onEvent);
+  return onEvent;
+}
