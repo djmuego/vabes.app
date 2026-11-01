@@ -81,11 +81,12 @@
         // Keep the ship above the dark information center.
         const figureBox=figure?.getBoundingClientRect(),hull=globalThis.VabesHomeLayout?.fleet?.main,deckY=consoleBox?.dataset.shipArt==='true'?ring.top+ring.height*(globalThis.VabesShipModel?.config(hull)?.floor||.36):ring.top+ring.height*.72;
         const attach = deckY - a.top;
-        const size = Math.round(Math.min(Math.max(ring.width, ring.height) * 1.38, (figureBox?.width || 280) * 1.1, a.width * .85));
+        const baseSize = Math.round(Math.min(Math.max(ring.width, ring.height) * 1.38, (figureBox?.width || 280) * 1.1, a.width * .85));
+        const size = Math.round(baseSize * 1.411);
         const cx = Math.round(ring.left + ring.width / 2 - a.left);
-        const cy = Math.round(attach + size * 0.45);
-        const fireSize = Math.round(size * 0.74);
-        const fireCy = cy;
+        const cy = Math.round(attach + size * 0.30);
+        const fireSize = Math.round(baseSize * 0.74 * 1.15);
+        const fireCy = cy - Math.round(size * 0.05);
         const key = cx + '|' + cy + '|' + size + '|' + fireCy;
         if (key === lastFit) return;
         lastFit = key;

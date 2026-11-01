@@ -48,7 +48,9 @@
   }
 
   // Map markers: one stroke family per role so the legend matches live wires.
-  const EXECUTOR_STROKE = '#5fd68a';
+  const EXECUTOR_STROKE = '#f0444b';
+  const AGENT_STROKE = '#52b8ff';
+  const CONNECT_LAMP = '#6dffa8';
   const LINK_MARKERS = Object.freeze([
     Object.freeze({ id: 'project', stroke: '#f2c75f', ru: 'Проекты', en: 'Projects' }),
     Object.freeze({ id: 'executor', stroke: EXECUTOR_STROKE, ru: 'Исполнители', en: 'Executors' }),
@@ -103,13 +105,11 @@
     if (typeof sourceId === 'string' && sourceId.startsWith('project:')) return { channel: 'left', stroke: '#f2c75f', feed: false, marker: 'project' };
     if (typeof sourceId === 'string' && (sourceId.startsWith('provider:') || sourceId.startsWith('lane:'))) return { channel: 'right', stroke: EXECUTOR_STROKE, feed: false, marker: 'executor' };
     if (typeof sourceId === 'string' && sourceId.startsWith('hero:')) {
-      const stroke = heroStroke(sourceId, pilotId, agentColor) || '#9db9d2';
-      return { channel: null, stroke, feed: false, marker: isReserveSource(sourceId, pilotId) ? 'reserve' : 'agent' };
+      return { channel: null, stroke: AGENT_STROKE, feed: false, marker: isReserveSource(sourceId, pilotId) ? 'reserve' : 'agent' };
     }
-    if (typeof sourceId === 'string' && sourceId.startsWith('ship:') && kind === 'ship') return { channel: 'right', stroke: '#52b8ff', feed: true, marker: 'ship' };
-    if (kind === 'sphere') return { channel: 'left', stroke: '#f2c66f', feed: false, marker: 'core' };
-    if (kind === 'ship' || kind === 'architect') return { channel: 'right', stroke: '#52b8ff', feed: false, marker: 'ship' };
-    if (kind === 'agent' && agentColor) return { channel: null, stroke: agentColor, feed: false, marker: 'agent' };
+    if (typeof sourceId === 'string' && sourceId.startsWith('ship:') && kind === 'ship') return { channel: 'right', stroke: AGENT_STROKE, feed: true, marker: 'ship' };
+    if (kind === 'ship' || kind === 'architect') return { channel: 'right', stroke: AGENT_STROKE, feed: false, marker: 'ship' };
+    if (kind === 'agent') return { channel: null, stroke: AGENT_STROKE, feed: false, marker: 'agent' };
     return { channel: null, stroke: '#9db9d2', feed: false, marker: 'other' };
   }
 
@@ -374,7 +374,7 @@
 
   function elementForTarget(doc, target) {
     if (!target) return null;
-    if (target.kind === 'sphere') return doc.querySelector('[data-owl-sphere]');
+    if (target.kind === 'sphere') return doc.querySelector('.vfh-console,[data-main-figure],.vfh-center>.vfh-figure');
     if (target.kind === 'architect') return doc.querySelector('.vfh-console,[data-main-figure],.vfh-center>.vfh-figure');
     if (target.kind === 'ship') return [...doc.querySelectorAll('.vfh-map-ship[data-ship-id]')].find((node) => node.dataset.shipId === target.shipId) || null;
     if (target.kind === 'agent') return [...doc.querySelectorAll('.vfh-helper[data-helper-id]')].find((node) => node.dataset.helperId === target.heroId || `hero:${node.dataset.helperId}` === target.heroId) || null;
@@ -438,17 +438,8 @@
     if (typeof geometry === 'function') {
       const stageRect = drag.stage.getBoundingClientRect();
       const view = viewportSize(drag.stage);
-      const sphereRect = drag.stage.querySelector('[data-owl-sphere]')?.getBoundingClientRect();
-      const well = sphereRect?.width && sphereRect?.height && stageRect.width && stageRect.height
-        ? {
-            x: (sphereRect.left + sphereRect.width / 2 - stageRect.left) / stageRect.width * view.width,
-            y: (sphereRect.top + sphereRect.height / 2 - stageRect.top) / stageRect.height * view.height,
-            rx: sphereRect.width * .29 * view.width / stageRect.width,
-            ry: sphereRect.height * .29 * view.height / stageRect.height,
-          }
-        : null;
       try {
-        const route = geometry([start, end], { well });
+        const route = geometry([start, end], { well: null });
         if (typeof route === 'string' && route) return route;
       } catch { /* Fall back to the simple preview curve. */ }
     }
@@ -494,11 +485,20 @@
     event.stopPropagation();
   }
 
-  const AURA_MAGNET = 78;
+  function onSphereSurface(element) {
+    return !!element?.closest?.('.vfh-owl-sphere,[data-owl-sphere],.vfh-owl-sphere--fire,[data-ship-fire-sphere]');
+  }
 
+  function hullMagnetBox(doc) {
+    const main = doc.querySelector('.vfh-console,[data-main-figure],.vfh-center>.vfh-figure');
+    if (!main) return null;
+    const hull = main.querySelector('.vfh-console-hit,.vfh-console-floor,.vfh-console') || main;
+    return hull.getBoundingClientRect();
+  }
   function closestTarget(element) {
     if (!element?.closest) return null;
-    if (element.closest('[data-ship-aura]')) return { kind: 'architect' };
+    if (onSphereSurface(element)) return null;
+    if (element.closest('[data-ship-aura]') && !onSphereSurface(element)) return { kind: 'architect' };
     const ship = element.closest('.vfh-map-ship[data-ship-id]');
     if (ship && SHIP_ID.test(ship.dataset.shipId)) return { kind: 'ship', shipId: ship.dataset.shipId };
     const helper = element.closest('.vfh-helper[data-helper-id]');
@@ -517,11 +517,9 @@
   }
 
   function auraMagnetHit(doc, x, y) {
-    const main = doc.querySelector('.vfh-console,[data-main-figure],.vfh-center>.vfh-figure');
-    if (!main) return null;
-    const aura = main.querySelector?.('[data-ship-aura]') || main.closest?.('[data-ship-aura]');
-    const box = (aura || main).getBoundingClientRect();
-    const pad = Math.max(AURA_MAGNET, Math.min(box.width, box.height) * .18);
+    const box = hullMagnetBox(doc);
+    if (!box) return null;
+    const pad = Math.max(48, Math.min(box.width, box.height) * .12);
     return insideExpanded(box, x, y, pad) ? { kind: 'architect' } : null;
   }
 
@@ -651,8 +649,6 @@
     }
     const architect = stage.querySelector('.vfh-console,[data-main-figure],.vfh-center>.vfh-figure');
     if (architect) result.set('architect:main', architect);
-    const sphere = stage.querySelector('[data-owl-sphere]');
-    if (sphere) result.set('sphere:main', sphere);
     return result;
   }
 
@@ -663,10 +659,6 @@
     let dx = toward.x - cx;
     let dy = toward.y - cy;
     if (Math.hypot(dx, dy) < .001) { dx = 1; dy = 0; }
-    if (element.matches?.('[data-owl-sphere]')) {
-      const scale = .32 / (Math.sqrt((dx / Math.max(1, rect.width)) ** 2 + (dy / Math.max(1, rect.height)) ** 2) || 1);
-      return { x: cx + dx * scale, y: cy + dy * scale };
-    }
     const factor = 1 / Math.max(Math.abs(dx) / Math.max(1, rect.width / 2), Math.abs(dy) / Math.max(1, rect.height / 2));
     const inset = source ? 12 : 0;
     return { x: cx + dx * factor + dx / Math.hypot(dx, dy) * inset, y: cy + dy * factor + dy / Math.hypot(dx, dy) * inset };
@@ -713,7 +705,6 @@
     const sources = objectSources(stage);
     const allElements = new Map(sources);
     allElements.set('architect:main', stage.querySelector('.vfh-console,[data-main-figure],.vfh-center>.vfh-figure'));
-    allElements.set('sphere:main', stage.querySelector('[data-owl-sphere]'));
     const boxes = new Map();
     const signatureParts = [String(connectionRevision), `${Math.round(stageRect.left)}:${Math.round(stageRect.top)}:${Math.round(stageRect.width)}:${Math.round(stageRect.height)}`];
     for (const [id, element] of allElements) {
@@ -724,7 +715,7 @@
     }
     for (const [sourceId, connection] of connections) {
       const target = connection.target;
-      const targetId = target.kind === 'agent' ? target.heroId : target.kind === 'ship' ? target.shipId : target.kind === 'card' ? target.cardId : target.kind === 'sphere' ? 'sphere:main' : 'architect:main';
+      const targetId = target.kind === 'agent' ? target.heroId : target.kind === 'ship' ? target.shipId : target.kind === 'card' ? target.cardId : 'architect:main';
       const element = target.kind === 'card' ? elementForTarget(stage.ownerDocument, target) : allElements.get(targetId) || elementForTarget(stage.ownerDocument, target);
       const rect = visibleBox(element);
       signatureParts.push(`${sourceId}->${targetId}:${rect ? [rect.left, rect.top, rect.width, rect.height].map((value) => Math.round(value * 10) / 10).join(',') : 'hidden'}:${JSON.stringify(connection.waypoints)}`);
@@ -765,13 +756,7 @@
       svg.append(lamp);
     };
     const paintedSources = new Set();
-    const wellRect = stage.querySelector('[data-owl-sphere]')?.getBoundingClientRect();
-    const well = wellRect?.width && wellRect?.height ? {
-      x: (wellRect.left + wellRect.width / 2 - stageRect.left) / stageRect.width * view.width,
-      y: (wellRect.top + wellRect.height / 2 - stageRect.top) / stageRect.height * view.height,
-      rx: wellRect.width * .29 * view.width / stageRect.width,
-      ry: wellRect.height * .29 * view.height / stageRect.height,
-    } : null;
+    const well = null;
     for (const [sourceId, connection] of connections) {
       if (CARD_ID.test(sourceId)) continue; // Card routes are rendered by the host flow layer.
       const source = sources.get(sourceId);
@@ -780,7 +765,7 @@
       const targetCenter = visibleBox(targetElement);
       if (!source || !sourceCenter || !targetCenter || source === targetElement) continue;
       const targetMid = { x: targetCenter.left + targetCenter.width / 2, y: targetCenter.top + targetCenter.height / 2 };
-      const coupled = sourceId === 'architect:main' && (connection.target.kind === 'sphere' || connection.target.kind === 'architect');
+      const coupled = sourceId === 'architect:main' && connection.target.kind === 'architect';
       const floor = coupled ? source.querySelector?.('.vfh-console-floor')?.getBoundingClientRect() : null;
       const start = coupled ? {x:sourceCenter.left+sourceCenter.width/2,y:(floor?.height?floor.bottom:sourceCenter.top+sourceCenter.height*((root.VabesShipModel?.config(root.VabesHomeLayout?.fleet?.main)?.floor||.36)+.04))} : objectAnchor(source, targetMid, true);
       const end = coupled ? targetMid : objectAnchor(targetElement, { x: sourceCenter.left + sourceCenter.width / 2, y: sourceCenter.top + sourceCenter.height / 2 });
@@ -837,8 +822,8 @@
       path.style.stroke = connection.target.kind === 'sphere' ? `url(#vfh-object-fade-${routeSequence})` : stroke;
       path.style.strokeWidth = '2px';
       svg.append(path);
-      markLit(source, stroke);
-      markLit(targetElement, stroke);
+      markLit(source, sourceId.startsWith('hero:') ? CONNECT_LAMP : stroke);
+      markLit(targetElement, connection.target.kind === 'agent' ? CONNECT_LAMP : stroke);
       if(!coupled){addLamp(points[0].x, points[0].y, stroke);addLamp(points[points.length - 1].x, points[points.length - 1].y, stroke);}
       if (look.feed && look.marker !== 'reserve') {
         const wave = stage.ownerDocument.createElementNS('http://www.w3.org/2000/svg', 'path');
