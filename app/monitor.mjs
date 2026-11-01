@@ -1004,6 +1004,12 @@ const server = http.createServer((req, res) => {
       if (!/^[a-z0-9\-]+\.woff2$/.test(name) || !fs.existsSync(f)) { res.writeHead(404); return res.end(); }
       res.writeHead(200, { 'content-type': 'font/woff2', 'cache-control': 'public, max-age=604800' }); return res.end(fs.readFileSync(f));
     }
+    if (req.method === 'GET' && req.url.split('?')[0] === '/dashboard-site-v2.css') {
+      const f = path.join(here, 'dashboard-site-v2.css');
+      if (!fs.existsSync(f)) { res.writeHead(404); return res.end(); }
+      res.writeHead(200, { 'content-type': 'text/css; charset=utf-8', 'cache-control': 'no-store' });
+      return res.end(fs.readFileSync(f));
+    }
     if (req.method === 'GET' && req.url.startsWith('/report')) {
       const body = mdToHtml(dayReport());
       res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' });

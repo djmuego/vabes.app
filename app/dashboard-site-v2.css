@@ -1,0 +1,327 @@
+/* App dashboard skin — vabes.app site-v2 grammar; burgundy replaces platform green. */
+:root {
+  --bg: #0a0b0e;
+  --card: #0f1115;
+  --card2: #14161b;
+  --card3: rgba(255, 255, 255, 0.09);
+  --line: rgba(255, 255, 255, 0.08);
+  --line2: rgba(255, 255, 255, 0.14);
+  --ink: #f3f0ea;
+  --mut: #a9a59d;
+  --dim: #77746e;
+  /* Platform accent: burgundy (was green). Errors stay coral. */
+  --ok: #c56b72;
+  --okf: #9a3d48;
+  --warn: #f2c460;
+  --bad: #f2786c;
+  --cap: #b9a8f5;
+  --acc: #dfc79f;
+  --brand: #dfc79f;
+  --ink-on-gold: #17130c;
+  --bar: #8a857c;
+  --glass: rgba(255, 255, 255, 0.035);
+  --glass-2: rgba(255, 255, 255, 0.06);
+  --glass-3: rgba(255, 255, 255, 0.09);
+  --sky-a: rgba(223, 199, 159, 0.13);
+  --sky-b: rgba(127, 230, 245, 0.08);
+  --sky-c: rgba(185, 168, 245, 0.09);
+  --star: rgba(255, 255, 255, 0.55);
+  --cursor: #f3f0ea;
+  --codex: #c56b72;
+  --claude: #f2c460;
+  --shadow: 0 30px 80px -20px rgba(0, 0, 0, 0.6), 0 0 0 1px var(--line);
+  --space-page: clamp(20px, 4vw, 40px);
+  --radius-pill: 999px;
+  --radius-card: 16px;
+}
+
+::selection {
+  background: var(--brand);
+  color: var(--ink-on-gold);
+}
+
+.app-sky {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(60vw 50vh at 12% -8%, var(--sky-a), transparent 70%),
+    radial-gradient(50vw 50vh at 100% 10%, var(--sky-b), transparent 70%),
+    radial-gradient(60vw 60vh at 60% 110%, var(--sky-c), transparent 70%),
+    var(--bg);
+}
+
+.app-sky::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: 0.45;
+  background-image:
+    radial-gradient(1px 1px at 20% 30%, var(--star), transparent 60%),
+    radial-gradient(1px 1px at 70% 20%, var(--star), transparent 60%),
+    radial-gradient(1.2px 1.2px at 40% 70%, var(--star), transparent 60%),
+    radial-gradient(1px 1px at 85% 60%, var(--star), transparent 60%),
+    radial-gradient(1px 1px at 10% 85%, var(--star), transparent 60%),
+    radial-gradient(1px 1px at 55% 45%, var(--star), transparent 60%);
+  background-size: 620px 620px;
+  mask-image: linear-gradient(#000, transparent 80%);
+}
+
+body {
+  font-feature-settings: "ss01", "cv11";
+}
+
+main {
+  padding: var(--space-page) var(--space-page) 80px !important;
+  max-width: min(1640px, 100%) !important;
+}
+
+.top {
+  background: color-mix(in srgb, var(--bg) 78%, transparent) !important;
+  backdrop-filter: blur(18px) saturate(1.35);
+  -webkit-backdrop-filter: blur(18px) saturate(1.35);
+  border-bottom-color: var(--line);
+  box-shadow: 0 12px 40px -24px rgba(0, 0, 0, 0.55);
+}
+
+.row1 {
+  padding-left: var(--space-page) !important;
+  padding-right: var(--space-page) !important;
+}
+
+.side {
+  background: color-mix(in srgb, var(--bg) 55%, transparent);
+  backdrop-filter: blur(14px);
+  border-right-color: var(--line);
+  padding-top: 24px !important;
+}
+
+.project-strip {
+  background: var(--glass);
+  backdrop-filter: blur(12px);
+  border-bottom-color: var(--line);
+  padding-left: var(--space-page) !important;
+  padding-right: var(--space-page) !important;
+}
+
+#dock {
+  background: color-mix(in srgb, var(--bg) 78%, transparent) !important;
+  backdrop-filter: blur(18px) saturate(1.3);
+  border-top-color: var(--line);
+}
+
+.dh {
+  padding-left: var(--space-page) !important;
+  padding-right: var(--space-page) !important;
+}
+
+.pw,
+.pill,
+.ibtn,
+.btn,
+.pg,
+.language-switch {
+  border-color: var(--line2);
+  border-radius: var(--radius-pill);
+}
+
+.pw,
+.pill,
+.ibtn,
+.btn {
+  background: var(--glass);
+  backdrop-filter: blur(8px);
+  transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1), background 0.2s, border-color 0.2s;
+}
+
+.pw:hover,
+.pill:hover,
+.ibtn:hover,
+.btn:hover {
+  background: var(--glass-2);
+  border-color: var(--line2);
+}
+
+.pw:not(:disabled):hover,
+.btn:not(:disabled):hover {
+  transform: translateY(-1px);
+}
+
+.language-switch {
+  padding: 3px;
+  background: var(--glass);
+  gap: 2px;
+}
+
+.language-switch button {
+  border-radius: var(--radius-pill);
+}
+
+.language-switch button.on,
+.language-switch [aria-pressed="true"] {
+  background: var(--glass-3);
+  color: var(--ink);
+}
+
+.btn.pri,
+.pill.on {
+  background: linear-gradient(180deg, #f3e3c4, #d6b886);
+  border-color: transparent;
+  color: var(--ink-on-gold);
+  box-shadow: 0 10px 30px -10px rgba(223, 199, 159, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+
+.btn.pri:hover {
+  background: linear-gradient(180deg, #f8ebd0, #e0c596);
+  color: var(--ink-on-gold);
+  transform: translateY(-2px);
+}
+
+.nv {
+  border-radius: var(--radius-pill);
+}
+
+.nv.on {
+  background: var(--glass-2);
+  border-color: var(--line2);
+}
+
+.sh {
+  margin-bottom: clamp(20px, 3vw, 28px) !important;
+}
+
+.sh h1 {
+  font-weight: 620;
+  letter-spacing: -0.035em;
+}
+
+.box,
+.ovp,
+.stat,
+.dchart,
+.proj,
+.dc,
+.pult-card,
+.settings-card,
+.settings-subnav,
+.empty-state,
+.loading-state,
+.table-scroll,
+#pop,
+.mbox,
+.batch-dialog,
+.project-wizard,
+.owl-settings {
+  background: color-mix(in srgb, var(--card) 88%, var(--glass));
+  backdrop-filter: blur(10px);
+  border-color: var(--line);
+  border-radius: var(--radius-card);
+}
+
+.card {
+  background: var(--glass);
+  box-shadow: none;
+  border-radius: var(--radius-card);
+}
+
+.card:hover {
+  background: var(--glass-2) !important;
+  transform: translateY(-2px);
+  border-color: var(--line2);
+}
+
+.card .now {
+  background: var(--card2);
+  border-radius: 12px;
+}
+
+.tile,
+.lr,
+.nk {
+  background: var(--glass);
+  backdrop-filter: blur(8px);
+  border-radius: 12px;
+}
+
+.conn {
+  background: var(--okf);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ok) 22%, transparent);
+}
+
+.pw.go,
+.btn.go,
+.nk.ok,
+.box.okline,
+.vd.codex {
+  color: var(--ok);
+}
+
+.pw.go:hover {
+  border-color: color-mix(in srgb, var(--ok) 50%, var(--line));
+}
+
+.g-green .lamp,
+.s-working .dot,
+.ml.m-on,
+.ml.m-work,
+.tog.p-on,
+.nv .bd.ok,
+.ring {
+  --c: var(--ok);
+}
+
+.g-green .lamp,
+.s-working .dot,
+.ml.m-on,
+.ml.m-work {
+  background: var(--okf);
+  color: var(--ok);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ok) 18%, transparent);
+}
+
+.tog.p-on {
+  border-color: var(--okf);
+  color: var(--ok);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--ok) 12%, transparent);
+}
+
+.k.RELEASE {
+  --kc: #c56b72 !important;
+}
+
+.brand .brand-wordmark {
+  letter-spacing: -0.045em;
+}
+
+.brand-domain {
+  color: var(--mut);
+}
+
+.perch-rod {
+  background: linear-gradient(90deg, #8c6a3d, var(--brand) 45%, #8c6a3d);
+}
+
+body.menu-open .menu-shade {
+  background: color-mix(in srgb, var(--bg) 75%, transparent);
+  backdrop-filter: blur(4px);
+}
+
+#toast {
+  background: linear-gradient(180deg, #f3e3c4, #d6b886);
+  color: var(--ink-on-gold);
+}
+
+.settings-badge {
+  border-color: color-mix(in srgb, var(--ok) 28%, var(--line)) !important;
+  background: color-mix(in srgb, var(--ok) 8%, transparent) !important;
+}
+
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+:is(button, input, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 3px;
+}
