@@ -281,9 +281,13 @@
       if(!wing.play)return;
     }
     flightWingPlayedThisFlight=true;
-    const wingCapMs=1200;
-    if(nativeAvailable()){audio.setFlightPlaying?.(false);if(performance.now()-lastFlightLeaseAt>=1500){lastFlightLeaseAt=performance.now();queueFlightLease(true,flightSoundGeneration);}}
-    else{void audio.setFlightPlaying?.(true);flightSoundStopTimer=setTimeout(()=>{audio.setFlightPlaying?.(false);flightSoundStopTimer=null;},wingCapMs);}
+    const cap=globalThis.VabesOwlAudio,plan=cap?.planFlightWingSoundPlayback?cap.planFlightWingSoundPlayback({nativeAvailable:nativeAvailable(),nowMs:performance.now(),lastFlightLeaseAt,soundGeneration:flightSoundGeneration}):null;
+    clearTimeout(flightSoundStopTimer);flightSoundStopTimer=null;
+    if(plan?.path==='native'){audio.setFlightPlaying?.(false);if(plan.startNativeLease){lastFlightLeaseAt=plan.nextLastFlightLeaseAt;queueFlightLease(true,plan.soundGeneration);}}
+    else{void audio.setFlightPlaying?.(true);}
+    const wingCapMs=plan?.wingCapMs??1200,gen=plan?.soundGeneration??flightSoundGeneration,wingPath=plan?.path??(nativeAvailable()?'native':'local');
+    if(cap?.scheduleWingCapStop){const wing=cap.scheduleWingCapStop({path:wingPath,wingCapMs,timerGeneration:gen,getCurrentGeneration:()=>flightSoundGeneration,setTimer:(fn,ms)=>setTimeout(fn,ms),onLocalStop:()=>{flightSoundStopTimer=null;audio.setFlightPlaying?.(false);},onNativeLeaseStop:()=>{flightSoundStopTimer=null;if(nativeFlightLease){nativeFlightLease=false;queueFlightLease(false,gen);}}});flightSoundStopTimer=wing.handle;}
+    else if(wingPath!=='native')flightSoundStopTimer=setTimeout(()=>{audio.setFlightPlaying?.(false);flightSoundStopTimer=null;},wingCapMs);
   }
   function cancelDashboardFlight(){const flight=inAppFlight;if(!flight)return;inAppFlight=null;flightAudioController()?.endFlight();flightWingPlayedThisFlight=false;stopFlightSound();if(typeof cancelAnimationFrame==='function')cancelAnimationFrame(flight.frame);flight.portal.remove();owl.style.opacity=flight.perchOpacity;owl.style.pointerEvents=flight.perchPointerEvents;}
   function showImportantNotice(kind,message,eventId,speechPlan=null){if(document.visibilityState!=='visible')return;owl.pulse();if(presentation.owner==='home'&&behavior!=='calm')owl.lift?.(1.5,7);else owl.wave();showComic(message);const chat=globalThis.VabesOwlChat,pres=owlPresenceInputs(),importance=kind==='alert'?1:2;if(chat?.announcePolicy)chat.announcePolicy(kind,message,{eventId,decision:speechPlan,importance});else if(chat?.announce)chat.announce(kind,message);const api=owlAudioApi();const notify=api?api.composeNotificationSound({...pres,eventImportance:importance,importance,muted:!enabled,tabVisible:true,recording:false,automatedValidation:false}):{play:!nativeAvailable()&&enabled};if(notify.play&&!nativeAvailable())void audio.play(kind,{eventId});}

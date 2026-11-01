@@ -1031,9 +1031,13 @@ globalThis.VabesOwlArt = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-2
       if(!wing.play)return;
     }
     flightWingPlayedThisFlight=true;
-    const wingCapMs=1200;
-    if(nativeAvailable()){audio.setFlightPlaying?.(false);if(performance.now()-lastFlightLeaseAt>=1500){lastFlightLeaseAt=performance.now();queueFlightLease(true,flightSoundGeneration);}}
-    else{void audio.setFlightPlaying?.(true);flightSoundStopTimer=setTimeout(()=>{audio.setFlightPlaying?.(false);flightSoundStopTimer=null;},wingCapMs);}
+    const cap=globalThis.VabesOwlAudio,plan=cap?.planFlightWingSoundPlayback?cap.planFlightWingSoundPlayback({nativeAvailable:nativeAvailable(),nowMs:performance.now(),lastFlightLeaseAt,soundGeneration:flightSoundGeneration}):null;
+    clearTimeout(flightSoundStopTimer);flightSoundStopTimer=null;
+    if(plan?.path==='native'){audio.setFlightPlaying?.(false);if(plan.startNativeLease){lastFlightLeaseAt=plan.nextLastFlightLeaseAt;queueFlightLease(true,plan.soundGeneration);}}
+    else{void audio.setFlightPlaying?.(true);}
+    const wingCapMs=plan?.wingCapMs??1200,gen=plan?.soundGeneration??flightSoundGeneration,wingPath=plan?.path??(nativeAvailable()?'native':'local');
+    if(cap?.scheduleWingCapStop){const wing=cap.scheduleWingCapStop({path:wingPath,wingCapMs,timerGeneration:gen,getCurrentGeneration:()=>flightSoundGeneration,setTimer:(fn,ms)=>setTimeout(fn,ms),onLocalStop:()=>{flightSoundStopTimer=null;audio.setFlightPlaying?.(false);},onNativeLeaseStop:()=>{flightSoundStopTimer=null;if(nativeFlightLease){nativeFlightLease=false;queueFlightLease(false,gen);}}});flightSoundStopTimer=wing.handle;}
+    else if(wingPath!=='native')flightSoundStopTimer=setTimeout(()=>{audio.setFlightPlaying?.(false);flightSoundStopTimer=null;},wingCapMs);
   }
   function cancelDashboardFlight(){const flight=inAppFlight;if(!flight)return;inAppFlight=null;flightAudioController()?.endFlight();flightWingPlayedThisFlight=false;stopFlightSound();if(typeof cancelAnimationFrame==='function')cancelAnimationFrame(flight.frame);flight.portal.remove();owl.style.opacity=flight.perchOpacity;owl.style.pointerEvents=flight.perchPointerEvents;}
   function showImportantNotice(kind,message,eventId,speechPlan=null){if(document.visibilityState!=='visible')return;owl.pulse();if(presentation.owner==='home'&&behavior!=='calm')owl.lift?.(1.5,7);else owl.wave();showComic(message);const chat=globalThis.VabesOwlChat,pres=owlPresenceInputs(),importance=kind==='alert'?1:2;if(chat?.announcePolicy)chat.announcePolicy(kind,message,{eventId,decision:speechPlan,importance});else if(chat?.announce)chat.announce(kind,message);const api=owlAudioApi();const notify=api?api.composeNotificationSound({...pres,eventImportance:importance,importance,muted:!enabled,tabVisible:true,recording:false,automatedValidation:false}):{play:!nativeAvailable()&&enabled};if(notify.play&&!nativeAvailable())void audio.play(kind,{eventId});}
@@ -3170,6 +3174,65 @@ function createFlightAudioController(initial = {}) {
   };
 }
 
+/** Generation-guarded <=1.2s wing sound cap for local audio and native flight lease. */
+
+
+const FLIGHT_WING_CAP_MS = FLIGHT_SOUND_MAX_MS;
+const NATIVE_FLIGHT_LEASE_COOLDOWN_MS = 1500;
+
+function planFlightWingSoundPlayback(input = {}) {
+  const wingCapMs = Number.isFinite(input.wingCapMs) ? input.wingCapMs : FLIGHT_WING_CAP_MS;
+  const nowMs = Number.isFinite(input.nowMs) ? input.nowMs : 0;
+  const lastFlightLeaseAt = Number.isFinite(input.lastFlightLeaseAt) ? input.lastFlightLeaseAt : -Infinity;
+  const leaseCooldownMs = Number.isFinite(input.leaseCooldownMs)
+    ? input.leaseCooldownMs
+    : NATIVE_FLIGHT_LEASE_COOLDOWN_MS;
+  const soundGeneration = Number.isFinite(input.soundGeneration) ? input.soundGeneration : 0;
+
+  if (input.nativeAvailable) {
+    const startNativeLease = nowMs - lastFlightLeaseAt >= leaseCooldownMs;
+    return {
+      path: 'native',
+      wingCapMs,
+      soundGeneration,
+      startNativeLease,
+      nextLastFlightLeaseAt: startNativeLease ? nowMs : lastFlightLeaseAt,
+    };
+  }
+
+  return {
+    path: 'local',
+    wingCapMs,
+    soundGeneration,
+    startNativeLease: false,
+    nextLastFlightLeaseAt: lastFlightLeaseAt,
+  };
+}
+
+function shouldApplyWingCapStop({ timerGeneration, currentGeneration }) {
+  return timerGeneration === currentGeneration;
+}
+
+function scheduleWingCapStop(input = {}) {
+  const wingCapMs = Number.isFinite(input.wingCapMs) ? input.wingCapMs : FLIGHT_WING_CAP_MS;
+  const timerGeneration = Number.isFinite(input.timerGeneration) ? input.timerGeneration : 0;
+  const getCurrentGeneration = input.getCurrentGeneration ?? (() => timerGeneration);
+  const onLocalStop = input.onLocalStop ?? (() => {});
+  const onNativeLeaseStop = input.onNativeLeaseStop ?? (() => {});
+  const setTimer = input.setTimer ?? ((fn, ms) => setTimeout(fn, ms));
+  const path = input.path === 'native' ? 'native' : 'local';
+
+  const handle = setTimer(() => {
+    if (!shouldApplyWingCapStop({ timerGeneration, currentGeneration: getCurrentGeneration() })) {
+      return;
+    }
+    if (path === 'native') onNativeLeaseStop();
+    else onLocalStop();
+  }, wingCapMs);
+
+  return { handle, wingCapMs, timerGeneration, path };
+}
+
 globalThis.VabesOwlAudio = Object.freeze({
   createOwlAudioSession,
   composeEventSpeech,
@@ -3177,6 +3240,9 @@ globalThis.VabesOwlAudio = Object.freeze({
   composeNotificationSound,
   composePresence,
   createFlightAudioController,
+  planFlightWingSoundPlayback,
+  scheduleWingCapStop,
+  FLIGHT_WING_CAP_MS,
   migratePresenceMode,
   migrateQuietSchedule,
   DEFAULT_QUIET_SCHEDULE,

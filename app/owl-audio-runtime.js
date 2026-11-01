@@ -519,12 +519,6 @@ function decideLifeSound({
 
 /** Composes W91 presence with OWL-1 speech and OWL-4 life-sound policies. No playback. */
 
-import {
-  migrateQuietSchedule,
-  resolveOwlPresence,
-  scheduledNightSuppressesAudio,
-} from './owl-quiet-mode.mjs';
-
 
 function createOwlAudioSession(extra = {}) {
   return {
@@ -739,6 +733,65 @@ function createFlightAudioController(initial = {}) {
   };
 }
 
+/** Generation-guarded <=1.2s wing sound cap for local audio and native flight lease. */
+
+
+const FLIGHT_WING_CAP_MS = FLIGHT_SOUND_MAX_MS;
+const NATIVE_FLIGHT_LEASE_COOLDOWN_MS = 1500;
+
+function planFlightWingSoundPlayback(input = {}) {
+  const wingCapMs = Number.isFinite(input.wingCapMs) ? input.wingCapMs : FLIGHT_WING_CAP_MS;
+  const nowMs = Number.isFinite(input.nowMs) ? input.nowMs : 0;
+  const lastFlightLeaseAt = Number.isFinite(input.lastFlightLeaseAt) ? input.lastFlightLeaseAt : -Infinity;
+  const leaseCooldownMs = Number.isFinite(input.leaseCooldownMs)
+    ? input.leaseCooldownMs
+    : NATIVE_FLIGHT_LEASE_COOLDOWN_MS;
+  const soundGeneration = Number.isFinite(input.soundGeneration) ? input.soundGeneration : 0;
+
+  if (input.nativeAvailable) {
+    const startNativeLease = nowMs - lastFlightLeaseAt >= leaseCooldownMs;
+    return {
+      path: 'native',
+      wingCapMs,
+      soundGeneration,
+      startNativeLease,
+      nextLastFlightLeaseAt: startNativeLease ? nowMs : lastFlightLeaseAt,
+    };
+  }
+
+  return {
+    path: 'local',
+    wingCapMs,
+    soundGeneration,
+    startNativeLease: false,
+    nextLastFlightLeaseAt: lastFlightLeaseAt,
+  };
+}
+
+function shouldApplyWingCapStop({ timerGeneration, currentGeneration }) {
+  return timerGeneration === currentGeneration;
+}
+
+function scheduleWingCapStop(input = {}) {
+  const wingCapMs = Number.isFinite(input.wingCapMs) ? input.wingCapMs : FLIGHT_WING_CAP_MS;
+  const timerGeneration = Number.isFinite(input.timerGeneration) ? input.timerGeneration : 0;
+  const getCurrentGeneration = input.getCurrentGeneration ?? (() => timerGeneration);
+  const onLocalStop = input.onLocalStop ?? (() => {});
+  const onNativeLeaseStop = input.onNativeLeaseStop ?? (() => {});
+  const setTimer = input.setTimer ?? ((fn, ms) => setTimeout(fn, ms));
+  const path = input.path === 'native' ? 'native' : 'local';
+
+  const handle = setTimer(() => {
+    if (!shouldApplyWingCapStop({ timerGeneration, currentGeneration: getCurrentGeneration() })) {
+      return;
+    }
+    if (path === 'native') onNativeLeaseStop();
+    else onLocalStop();
+  }, wingCapMs);
+
+  return { handle, wingCapMs, timerGeneration, path };
+}
+
 globalThis.VabesOwlAudio = Object.freeze({
   createOwlAudioSession,
   composeEventSpeech,
@@ -746,6 +799,9 @@ globalThis.VabesOwlAudio = Object.freeze({
   composeNotificationSound,
   composePresence,
   createFlightAudioController,
+  planFlightWingSoundPlayback,
+  scheduleWingCapStop,
+  FLIGHT_WING_CAP_MS,
   migratePresenceMode,
   migrateQuietSchedule,
   DEFAULT_QUIET_SCHEDULE,
