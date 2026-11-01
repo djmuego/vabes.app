@@ -5,7 +5,7 @@ import { resolveCyberVabesMascotAsset } from './lib/mascot-cyber-vabes-delivery.
 
 const PROJECT_ROOT = fileURLToPath(new URL('../', import.meta.url));
 const MARKER = '<!-- VABES_MASCOT_THEMES -->';
-const SCRIPT_NAMES = ['theme-art.js', 'theme-motion.js', 'activity-state.js', 'theme-settings.js', 'cyber-frame.js', 'cyber-home.js'];
+const SCRIPT_NAMES = ['theme-art.js', 'theme-motion.js', 'activity-state.js', 'theme-settings.js', 'cyber-home-board-runtime.js', 'cyber-frame.js', 'cyber-home.js'];
 const ICON_IDS = ['planning', 'analysis', 'coding', 'architecture', 'testing', 'debugging', 'review', 'documentation', 'waiting', 'owner-decision'];
 const TEAM_IDS = ['01-vabes', '02-bid', '03-ada', '04-ori', '05-evi', '06-sofa', '07-pip', '08-patch'];
 const FILES = new Map([
@@ -18,7 +18,12 @@ const FILES = new Map([
     const file = id === '01-vabes' ? view + '.png' : view === 'master' && id === '03-ada' ? 'master-transparent-v2.png' : view + '-transparent.png';
     return ['/mascot/team/refs/' + id + '/' + view + '.png', ['brand/agents/chibi-team-v01/' + id + '/' + file, 'image/png']];
   })),
-  ...SCRIPT_NAMES.map(name => ['/mascot/' + name, ['app/mascot/' + name, 'text/javascript; charset=utf-8']]),
+  ...SCRIPT_NAMES.map(name => [
+    '/mascot/' + name,
+    name === 'cyber-home-board-runtime.js'
+      ? ['app/cyber-home-board-runtime.js', 'text/javascript; charset=utf-8']
+      : ['app/mascot/' + name, 'text/javascript; charset=utf-8'],
+  ]),
   ['/mascot/preview', ['app/mascot/preview.html', 'text/html; charset=utf-8']],
   ['/mascot/preview.html', ['app/mascot/preview.html', 'text/html; charset=utf-8']],
   ['/mascot/preview.js', ['app/mascot/preview.js', 'text/javascript; charset=utf-8']],

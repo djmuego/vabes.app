@@ -12,8 +12,13 @@ const cyberFrame = fs.readFileSync(path.join(root, 'mascot/cyber-frame.js'), 'ut
 test('dashboard injection includes live cyber home scripts after theme settings', () => {
   const html = attachMascotThemes('<!doctype html><body></body></html>');
   assert.match(html, /\/mascot\/cyber-frame\.js/);
+  assert.match(html, /\/mascot\/cyber-home-board-runtime\.js/);
   assert.match(html, /\/mascot\/cyber-home\.js/);
-  assert.ok(html.indexOf('/mascot/theme-settings.js') < html.indexOf('/mascot/cyber-frame.js'));
+  assert.ok(html.indexOf('/mascot/cyber-home-board-runtime.js') < html.indexOf('/mascot/cyber-frame.js'));
+});
+
+test('cyber home attaches board listener when puppet mounts', () => {
+  assert.match(cyberHome, /VabesCyberHomeBoard\?\.attachCyberHomeBoardListener/);
 });
 
 test('cyber home module mounts iframe stage when mascot skin is cyber', () => {
@@ -44,4 +49,13 @@ test('cyber stage static assets are served from mascot folder only', () => {
   assert.equal(res.code, 200);
   assert.equal(res.headers['content-type'], 'text/html; charset=utf-8');
   assert.match(String(res.body), /vabes-puppet\.js/);
+});
+
+test('cyber home board runtime is served from app bundle before frame script', () => {
+  const projectRoot = fileURLToPath(new URL('../../', import.meta.url));
+  const res = { ended: false, writeHead(code, headers) { this.code = code; this.headers = headers; }, end(body) { this.ended = true; this.body = body; } };
+  const handled = serveMascotRequest({ url: '/mascot/cyber-home-board-runtime.js', method: 'GET' }, res, { projectRoot });
+  assert.equal(handled, true);
+  assert.equal(res.code, 200);
+  assert.match(String(res.body), /VabesCyberHomeBoard/);
 });
