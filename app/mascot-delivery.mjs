@@ -21,6 +21,7 @@ const FILES = new Map([
   ['/mascot/preview.css', ['app/mascot/preview.css', 'text/css; charset=utf-8']],
   ['/mascot/cyber-vabes-lab.js', ['app/mascot/cyber-vabes-lab.js', 'text/javascript; charset=utf-8']],
   ['/mascot/cyber-preview-style.js', ['app/mascot/cyber-preview-style.js', 'text/javascript; charset=utf-8']],
+  ['/mascot/display-wing-motion.js', ['app/display-wing-motion.js', 'text/javascript; charset=utf-8']],
   ['/mascot/natural-art.js', ['widget/owl-art.js', 'text/javascript; charset=utf-8']],
   ['/mascot/natural-owl.js', ['widget/vabes-owl.js', 'text/javascript; charset=utf-8']],
   ...ICON_IDS.flatMap(id => [96, 192].map(size => ['/mascot/icons/' + id + '-' + size + '.webp', ['brand/mascot/activity-icons-v01/runtime/' + id + '-' + size + '.webp', 'image/webp']]))
