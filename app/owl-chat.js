@@ -87,11 +87,12 @@ function build(){
  input=el('textarea','',row);input.rows=1;input.maxLength=2000;
  input.addEventListener('input',()=>{input.style.height='auto';input.style.height=Math.min(120,input.scrollHeight)+'px';send.disabled=!input.value.trim()||state.busy;});
  input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();submit();}else if(e.key==='Escape'){e.preventDefault();closePanel();}});
- mic=el('button','vow-mic',row);mic.type='button';mic.innerHTML='<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>';mic.addEventListener('click',toggleMic);
+ mic=el('button','vow-mic',row);mic.type='button';mic.innerHTML='<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>';mic.addEventListener('click',e=>toggleMic(e));
  if(!(globalThis.SpeechRecognition||globalThis.webkitSpeechRecognition))mic.hidden=true;
  send=el('button','vow-send',row);send.type='button';send.disabled=true;send.innerHTML='<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l16-8-6 16-2.5-6.5z" fill="currentColor"/></svg>';send.addEventListener('click',()=>submit());
  const foot=el('div','vow-foot',panel);const lab=el('label','',foot);lab.textContent=T('Поручения → ','Commands → ');projectSel=el('select','',foot);projectSel.addEventListener('change',()=>put('project',projectSel.value));
  panel.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();closePanel();}});
+ ensureLiveBridge();
  renderChrome();renderLog();
 }
 function renderChrome(){
@@ -106,7 +107,7 @@ function renderChrome(){
  panel.querySelectorAll('.vow-ib')[1].title=T('Голос и мозг совы — настройки','Owl voice & brain settings');panel.querySelectorAll('.vow-ib')[1].setAttribute('aria-label',panel.querySelectorAll('.vow-ib')[1].title);
  panel.querySelectorAll('.vow-ib')[2].title=T('Закрыть','Close');panel.querySelectorAll('.vow-ib')[2].setAttribute('aria-label',T('Закрыть','Close'));
  input.placeholder=T('Спроси сову или дай поручение…','Ask the owl or give an instruction…');
- mic.title=state.listening?T('Слушаю… нажми, чтобы закончить','Listening… click to stop'):T('Сказать голосом','Speak');mic.setAttribute('aria-label',mic.title);send.title=T('Отправить','Send');send.setAttribute('aria-label',send.title);
+ const liveOn=ensureLiveBridge()?.isLiveSession?.();mic.title=liveOn?T('Живой разговор · Shift+клик — стоп · Alt+клик — снова','Live conversation · Shift+click stop · Alt+click start'):state.listening?T('Слушаю… нажми, чтобы закончить','Listening… click to stop'):T('Сказать голосом · Alt — живой разговор','Speak · Alt for live conversation');mic.setAttribute('aria-label',mic.title);send.title=T('Отправить','Send');send.setAttribute('aria-label',send.title);
  panel.querySelector('.vow-foot label').textContent=T('Поручения →','Commands →');
  const projects=o?.projects||[],want=get('project','auto');projectSel.replaceChildren();const auto=el('option','',projectSel,T('Авто (сова решит)','Auto (owl decides)'));auto.value='auto';for(const p of projects){const op=el('option','',projectSel,p.name);op.value=p.key;}projectSel.value=[...projectSel.options].some(x=>x.value===want)?want:'auto';
  chips.replaceChildren();const list=[[T('Что происходит?','What is happening?'),'ask'],[T('Что ждёт меня?','What needs me?'),'ask'],[T('Что сломалось?','What is broken?'),'ask'],[T('Передать архитектору…','Send to architect…'),'fwd']];
@@ -150,7 +151,7 @@ async function submit(text){
 function react(mood){const o=owlEl();if(!o)return;try{if(mood==='happy'){o.setEmotion?.('happy');o.pulse?.(2.5);}else if(mood==='alert'||mood==='attention')o.pulse?.(2);setTimeout(restoreMood,4500);}catch{}}
 function restoreMood(){const o=owlEl();try{if(o&&o.state)o.setStatus?.(o.state);}catch{}}
 function openPanel(){build();state.open=true;panel.classList.add('vow-open');panel.setAttribute('aria-hidden','false');renderChrome();renderLog();setTimeout(()=>input.focus({preventScroll:true}),60);void refresh();try{owlEl()?.acknowledge?.();}catch{}return true;}
-function closePanel(){if(!panel)return;state.open=false;panel.classList.remove('vow-open');panel.setAttribute('aria-hidden','true');if(state.listening)toggleMic();try{owlEl()?.button?.focus?.({preventScroll:true});}catch{}}
+function closePanel(){if(!panel)return;state.open=false;panel.classList.remove('vow-open');panel.setAttribute('aria-hidden','true');if(ensureLiveBridge()?.isLiveSession?.())ensureLiveBridge().stopLiveConversation();else if(state.listening)toggleMic();try{owlEl()?.button?.focus?.({preventScroll:true});}catch{}}
 function toggle(){return state.open?(closePanel(),true):openPanel();}
 
 /* ---------- голос ---------- */
@@ -159,6 +160,9 @@ function volume(){const s=dash();const v=Number(s?.volume);return Number.isFinit
 const liveVol=()=>globalThis.VabesLiveSpeechVolume;
 function wireLiveVolumeListener(){const L=liveVol();if(!L?.bindVabesAudioSettingListener)return;L.bindVabesAudioSettingListener(doc,state,{liveVolumeModule:L,getCommittedVolume:volume,talk,speechSynthesis});}
 wireLiveVolumeListener();
+const voiceLive=()=>globalThis.VabesVoiceLive;let liveBridge=null;
+function ensureLiveBridge(){if(liveBridge||!mic)return liveBridge;const VL=voiceLive();if(!VL?.createOwlChatVoiceLiveBridge)return null;liveBridge=VL.createOwlChatVoiceLiveBridge({state,mic,stopSpeaking,stopWake,submit,renderChrome,lang,SpeechRecognition:globalThis.SpeechRecognition||globalThis.webkitSpeechRecognition});return liveBridge;}
+function finishAssistantSpeech(){try{ensureLiveBridge()?.assistantPlaybackFinished?.();}catch{}}
 function stopSpeaking(){try{state.audio?.pause();}catch{}state.audio=null;state.browserUtterance=null;try{speechSynthesis?.cancel();}catch{}talk(0);cancelAnimationFrame(state.talkRaf);}
 function talk(level){const o=owlEl();try{if(typeof o?.talk==='function')o.talk(level);}catch{}}
 function talkLoop(getLevel){cancelAnimationFrame(state.talkRaf);const tick=()=>{const l=getLevel();if(l<0){talk(0);return;}talk(l);state.talkRaf=requestAnimationFrame(tick);};state.talkRaf=requestAnimationFrame(tick);}
@@ -166,14 +170,15 @@ async function speak(text,{kind='reply'}={}){
  const t=String(text||'').replace(/\s+/g,' ').trim().slice(0,600);if(!t)return false;wake.pausedUntil=performance.now()+Math.min(30000,1500+t.length*75);
  const mode=voiceMode();if(mode==='off')return false;
  stopSpeaking();
+ if(ensureLiveBridge()?.isLiveSession?.()&&kind==='reply')ensureLiveBridge().assistantPlaybackStarted();
  if(mode==='eleven'){
   const r=await api({op:'tts',text:t},{binary:true,timeout:30000});
   if(r?.ok&&r.blob){
    const url=URL.createObjectURL(r.blob),a=new Audio(url);a.volume=volume();state.audio=a;
    let analyser=null;try{state.actx=state.actx||new (globalThis.AudioContext||globalThis.webkitAudioContext)();if(state.actx.state==='suspended')await state.actx.resume();const src=state.actx.createMediaElementSource(a);analyser=state.actx.createAnalyser();analyser.fftSize=512;src.connect(analyser);analyser.connect(state.actx.destination);}catch{analyser=null;}
    const buf=analyser?new Uint8Array(analyser.fftSize):null;
-   a.addEventListener('ended',()=>{URL.revokeObjectURL(url);if(state.audio===a){state.audio=null;}talk(0);},{once:true});
-   try{await a.play();}catch{URL.revokeObjectURL(url);return speakBrowser(t);}
+   a.addEventListener('ended',()=>{URL.revokeObjectURL(url);if(state.audio===a){state.audio=null;}talk(0);finishAssistantSpeech();},{once:true});
+   try{await a.play();}catch{URL.revokeObjectURL(url);finishAssistantSpeech();return speakBrowser(t);}
    talkLoop(()=>{if(state.audio!==a||a.paused||a.ended)return -1;if(!analyser)return .35+.3*Math.abs(Math.sin(performance.now()/90));analyser.getByteTimeDomainData(buf);let s=0;for(const v of buf){const d=(v-128)/128;s+=d*d;}return Math.min(1,Math.sqrt(s/buf.length)*4.2);});
    return true;
   }
@@ -185,7 +190,7 @@ function pickBrowserVoice(){const vs=globalThis.speechSynthesis?.getVoices?.()||
 function speakBrowser(t){
  if(!globalThis.speechSynthesis||voiceMode()==='off')return false;
  const u=new SpeechSynthesisUtterance(t);u.lang=lang()==='en'?'en-US':'ru-RU';const v=pickBrowserVoice();if(v)u.voice=v;u.rate=1.02;u.pitch=1.12;u.volume=volume();state.browserUtterance=u;
- let speaking=true;u.onend=u.onerror=()=>{speaking=false;state.browserUtterance=null;talk(0);};
+ let speaking=true;u.onend=u.onerror=()=>{speaking=false;state.browserUtterance=null;talk(0);finishAssistantSpeech();};
  try{speechSynthesis.cancel();speechSynthesis.speak(u);}catch{return false;}
  talkLoop(()=>speaking?.3+.35*Math.abs(Math.sin(performance.now()/85)):-1);return true;
 }
@@ -202,7 +207,10 @@ function announce(kind,message){
 }
 
 /* ---------- микрофон ---------- */
-function toggleMic(){
+function toggleMic(ev){
+ const bridge=ensureLiveBridge();
+ if(bridge?.handleMicClick?.(ev)){renderChrome();return;}
+ if(bridge?.isLiveSession?.())return;
  const SR=globalThis.SpeechRecognition||globalThis.webkitSpeechRecognition;if(!SR)return;
  if(state.listening){try{state.rec?.stop();}catch{}return;}
  stopSpeaking();stopWake();
