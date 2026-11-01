@@ -1,4 +1,4 @@
-// Vabes local cycle dashboard. Physical workspace: D:\project\vibes.app.
+// Vabes local cycle dashboard. Physical workspace: D:\project\vabes.app.
 // Read-only status routes; control uses the page token and an allowed local Origin.
 import http from 'node:http';
 import fs from 'node:fs';
@@ -6,16 +6,21 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import crypto from 'node:crypto';
+import { createAudioGallery } from './audio-gallery-server.mjs';
+import { attachMascotThemes, serveMascotRequest } from './mascot-delivery.mjs';
 import { createTelegramSettings } from './telegram-settings.mjs';
 import { createPdfReport, normalizeReportPeriod } from './pdf-report.mjs';
 import { createAttentionSettings, createAttentionIncidents, attentionDecisionEligible, appendAttentionHandoff } from './attention-settings.mjs';
-import { detectProviderLimit, providerLimitLabel } from './provider-limit.mjs';
+import { providerLimitLabel } from './provider-limit.mjs';
+import { resolveMonitorProviderLimit } from './lib/monitor-provider-limit.mjs';
 import { createProjectRegistry, pickProjectFolder, cancelProjectFolder } from './project-registry.mjs';
 import { createManagedCycleFiles, managedProviderStatus } from './managed-loop.mjs';
+import { createOwlBrain, parseCommands, newCommandId } from './owl-brain.mjs';
 import { spawn as rawSpawn, execFileSync } from 'node:child_process';
 function spawn(cmd, args, opts) { const c = rawSpawn(cmd, args, opts); c.on('error', (e) => { console.error('spawn error', cmd, e.message); slog(`spawn error ${cmd}: ${e.message}`); }); return c; }
 
 const here = path.dirname(fileURLToPath(import.meta.url));
+const audioGallery = createAudioGallery({appDir:here,soundDir:path.join(here,'..','widget','sounds')});
 const cfg = JSON.parse(fs.readFileSync(path.join(here, 'lanes.json'), 'utf8'));
 const env = (s) => s.replace(/%([^%]+)%/g, (_, k) => process.env[k] ?? '');
 const PORT = Number(process.env.LOOPS_MONITOR_PORT || cfg.port || 7090);
@@ -23,14 +28,15 @@ const LOGS = process.env.LOGS_ROOT || 'D:\\project\\logs';
 const LT = path.join(LOGS, '_tools');
 const LINE = /^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2})\S*\s+(.*)$/;
 const IS_WIN = process.platform === 'win32';
-const VERSION = '7.2.1'; const STARTED = Date.now();
+const VERSION = '7.3.1'; const STARTED = Date.now();
 const TMP = path.join(here, '..', '.tmp'); try { fs.mkdirSync(TMP, { recursive: true }); } catch {}
 const projectRegistry = createProjectRegistry({ file: process.env.VABES_PROJECTS_FILE || path.join(process.env.LOCALAPPDATA || path.join(os.homedir(), '.local', 'share'), 'Vabes', 'projects.json'), legacyProjects: cfg.projects || {}, legacyLanes: cfg.lanes || [], createManagedCycle: createManagedCycleFiles, managedProviders: () => ['codex'], providerDetails: managedProviderStatus });
 projectRegistry.apply(cfg);
 const SRVLOG = process.env.LOOPS_MONITOR_LOG || path.join(TMP, 'loops-monitor-server.log');
 // Секреты (токены ботов, ключи API, приватные ключи) никогда не попадают в доски, OWNER-ANSWERS и журнал сервера.
-const SECRET_RX = /\b\d{8,10}:[A-Za-z0-9_-]{30,}\b|\bsk-[A-Za-z0-9_-]{20,}\b|\bgh[pousr]_[A-Za-z0-9]{30,}\b|\bAKIA[0-9A-Z]{16}\b|\bxox[baprs]-[A-Za-z0-9-]{20,}\b|-----BEGIN [A-Z ]*PRIVATE KEY-----/g;
+const SECRET_RX = /\b\d{8,10}:[A-Za-z0-9_-]{30,}\b|\bsk-[A-Za-z0-9_-]{20,}\b|\bsk_[A-Za-z0-9]{30,}\b|\bAIza[0-9A-Za-z_-]{30,}\b|\bgh[pousr]_[A-Za-z0-9]{30,}\b|\bAKIA[0-9A-Z]{16}\b|\bxox[baprs]-[A-Za-z0-9-]{20,}\b|-----BEGIN [A-Z ]*PRIVATE KEY-----/g;
 const maskSecrets = (s) => String(s).replace(SECRET_RX, '[SECRET]');
+let owlBrain = null; // W77/W78 — создаётся ниже, перед сервером
 function slog(msg) { try { fs.appendFileSync(SRVLOG, `${new Date().toISOString()} ${maskSecrets(msg)}\n`); } catch {} }
 process.on('uncaughtException', (e) => { slog('uncaught: ' + (e && e.stack || e)); });
 process.on('unhandledRejection', (e) => { slog('unhandled: ' + (e && e.stack || e)); });
@@ -189,9 +195,13 @@ function laneStatus(l, now, P) {
   const { lines, iters: results, open, mtime } = P;
   const lastIteration = results[results.length - 1];
   const providerOutput = tail(latestIterLog(l, open?.start || lastIteration?.t), 64 * 1024);
-  const providerLimit = detectProviderLimit({ provider: l.vendor, now, latestAttemptAt: open?.start || lastIteration?.start || 0,
+  const providerLimit = resolveMonitorProviderLimit({
+    provider: l.vendor,
+    now,
+    latestAttemptAt: open?.start || lastIteration?.start || 0,
     successAt: Math.max(0, ...results.filter(r => r.type !== 'NONE' && (r.exit === 0 || r.exit == null)).map(r => r.t)),
-    entries: [...lines.map(x => ({ at: x.t, text: x.s })), { at: providerOutput.mtime, text: providerOutput.lines.join('\n') }] });
+    iterLogTail: providerOutput,
+  });
   const last = lines[lines.length - 1];
   const dayStart = new Date(); dayStart.setHours(0, 0, 0, 0);
   let capFrom = dayStart.getTime(); if (conf.capSince) { const cs = new Date(conf.capSince).getTime(); if (cs > capFrom && cs <= now) capFrom = cs; }
@@ -260,6 +270,9 @@ function laneStatus(l, now, P) {
 const GUARD = Object.assign({ burstIters: 6, burstMin: 30, shortIterMin: 4, repeatSame: 4, repeatBlocked: 3, autoStop: true, capMax: 200, capConfirm: 100, idleBackoff: true, idleBase: 30, idleMax: 180, staleDecisionHours: 4 }, cfg.guard || {});
 const attentionSettings = createAttentionSettings({ file: path.join(TMP, 'attention-policy.json'), defaultEnabled: GUARD.autoStop !== false && Number(GUARD.staleDecisionHours) > 0, defaultAfterMinutes: Number(GUARD.staleDecisionHours) > 0 ? Number(GUARD.staleDecisionHours) * 60 : 240 });
 const guardEvents = []; const guardSeen = new Map();
+// 7.3.1: «то же самое» для сторожа = тот же тип + задача + то же доказательство (первый хеш коммита в строке итерации). Новый коммит — это прогресс, а не круг: раньше сторож останавливал кодера, который на каждой итерации делал новый коммит.
+const evidenceKey = (r) => { const m = String((r && r.raw) || '').match(/\b(?=[0-9a-f]*\d)[0-9a-f]{7,40}\b/i); return m ? m[0].slice(0, 7).toLowerCase() : ''; };
+const ruPlural = (n, one, few, many) => { const a = Math.abs(n) % 100, b = a % 10; return a > 10 && a < 20 ? many : b > 1 && b < 5 ? few : b === 1 ? one : many; };
 function laneProcs(l) {
   const loops = (PROCS && PROCS.loops) || []; const d = l.dir.toLowerCase();
   // 7.1.4: список процессов кэшируется 30 с — после kill проверяем, что PID ещё жив, иначе «перезапуск» отказывался запускать цикл («процесс найден»)
@@ -274,7 +287,7 @@ function guardCheck(l, results0, conf) {
   const architect = l.letter === 'O'; // лейн архитектора защита не останавливает: он сам разбирает ASK ARCHITECT и перезапускает другие
   if (!architect && recent.length >= GUARD.burstIters && useless.length >= Math.ceil(recent.length * 0.8)) burst = `${recent.length} итераций за ${GUARD.burstMin} мин без результата — похоже на круг, жжёт лимит`;
   const tailR = results.slice(-GUARD.repeatSame);
-  if (!burst && tailR.length === GUARD.repeatSame && tailR.every((r) => r.type === tailR[0].type && r.item && r.item === tailR[0].item && ['BLOCKED', 'FIX', 'IMPLEMENT', 'REVIEW'].includes(r.type)) && (tailR[tailR.length - 1].t - tailR[0].t) < 3 * 3600000) burst = `${GUARD.repeatSame} раза подряд одно и то же: ${tailR[0].label} ${tailR[0].item} — кружит на месте`;
+  if (!burst && tailR.length === GUARD.repeatSame && tailR.every((r) => r.type === tailR[0].type && r.item && r.item === tailR[0].item && evidenceKey(r) === evidenceKey(tailR[0]) && ['BLOCKED', 'FIX', 'IMPLEMENT', 'REVIEW'].includes(r.type)) && (tailR[tailR.length - 1].t - tailR[0].t) < 3 * 3600000 && now - tailR[tailR.length - 1].t < 90 * 60000) burst = `${GUARD.repeatSame} раза подряд одно и то же: ${tailR[0].label} ${tailR[0].item} — кружит на месте`;
   const tb = results.slice(-GUARD.repeatBlocked); // один и тот же блок подряд (например MODEL_STRONG на одной задаче) — жжёт лимит впустую
   if (!burst && GUARD.repeatBlocked && tb.length === GUARD.repeatBlocked && tb.every((r) => r.type === 'BLOCKED' && r.item && r.item === tb[0].item) && (tb[tb.length - 1].t - tb[0].t) < 3 * 3600000) burst = `${GUARD.repeatBlocked} блока подряд на одной задаче (${tb[0].item}: ${tb[0].text}) — задача не по силам этому циклу`;
   return { dup, burst };
@@ -429,7 +442,7 @@ function status() {
   const projects = Object.entries(cfg.projects || {}).map(([key, pr]) => {
     const st = readJson(pr.statusFile); const mt = mtimeOf(pr.statusFile);
     RU[key] = (st && st.tasks) || {}; WAIT[key] = (st && st.waiting) || {};
-    return { key, name: pr.name || key, status: st, ageMin: mt ? Math.round((now - mt) / 60000) : null };
+    return { key, name: pr.name || key, icon: typeof pr.icon === 'string' ? pr.icon : null, status: st, ageMin: mt ? Math.round((now - mt) / 60000) : null };
   });
   const lanes = cfg.lanes.map((l) => laneStatus(l, now));
   const feed = lanes.flatMap((l) => l.recent.map((r) => ({ ...r, n: l.n, project: l.project, lane: l.lane, vendor: l.vendor }))).sort((a, b) => b.t - a.t).slice(0, 60);
@@ -455,8 +468,13 @@ function status() {
   const dups = lanes.filter((l) => l.dup > 1); if (dups.length) neck.push({ level: 'red', icon: '🛡', text: `Защита: циклы запущены дважды — ${dups.map((l) => '№' + l.n).join(', ')}. Нажми «убрать лишние копии» в тревогах` });
   const circ = lanes.filter((l) => l.guard); if (circ.length) neck.push({ level: 'red', icon: '🛡', text: `Защита: ходят по кругу — ${circ.map((l) => '№' + l.n).join(', ')} (остановлю сам через минуту)` });
   if (down.length) neck.push({ level: 'red', icon: '⛔', text: `Упали или зависли: ${down.map((l) => '№' + l.n).join(', ')} — нажми красную кнопку проекта или «Перезапустить»` });
+  const gstop = lanes.filter((l) => (l.alerts || []).some((a) => /остановлен защитой/.test(a.text || '')));
+  if (gstop.length) { const age = (n) => { const cl = cfg.lanes.find((x) => x.n === n); const t = cl ? mtimeOf(path.join(cl.dir, 'STOP')) : 0; return t ? Math.round((now - t) / 60000) : null; }; neck.push({ level: 'red', icon: '🛡', text: `Остановлены защитой, ждут разбора: ${gstop.map((l) => '№' + l.n + (age(l.n) != null ? ` (${age(l.n)} мин)` : '')).join(', ')}` }); }
   if (m.ramFreeGB < 4) neck.push({ level: 'red', icon: '🧠', text: `Память: свободно ${m.ramFreeGB} ГБ из ${m.ramTotalGB} — тесты и ревью ждут слот${busy2h ? ` (за 2 ч «машина занята» ${busy2h} раз)` : ''}. Закрой лишние программы или выключи один цикл`, pop: 'mem' });
-  if (decisions.length) neck.push({ level: 'amber', icon: '✋', text: `Ждёт тебя: ${decisions.length} ${decisions.length === 1 ? 'решение' : 'решения'}` });
+  const waitingOwner = decisions.filter((d) => !d.answered && !d.escalated);
+  if (waitingOwner.length) neck.push({ level: 'amber', icon: '✋', text: `Ждёт тебя: ${waitingOwner.length} ${ruPlural(waitingOwner.length, 'решение', 'решения', 'решений')}` });
+  const delegatedN = decisions.filter((d) => !d.answered && d.escalated);
+  if (delegatedN.length) neck.push({ level: 'gray', icon: '🧭', text: `Передано архитектору: ${delegatedN.length} ${ruPlural(delegatedN.length, 'решение', 'решения', 'решений')}` });
   const opus = lanes.find((l) => l.letter === 'O'); if (opus && opus.state === 'cap') neck.push({ level: 'amber', icon: '🧭', text: 'Opus выбрал дневной лимит — новые планы и ответы на вопросы появятся после сброса лимита' });
   const idleN = lanes.filter((l) => l.state === 'idle').length; if (idleN >= 3) neck.push({ level: 'amber', icon: '⏸', text: `${idleN} циклов без задач — очереди пустые или ждут планов Opus` });
   const capN = lanes.filter((l) => l.state === 'cap').length; if (capN >= 4) neck.push({ level: 'gray', icon: '🔋', text: `${capN} циклов выбрали дневной лимит — подписки используются на полную` });
@@ -465,6 +483,7 @@ function status() {
     version: VERSION, started: STARTED, now, machine: m, logs: L2, bottlenecks: neck, apps: (cfg.apps || []).map((a) => ({ id: a.id, group: a.group, title: a.title, confirm: a.confirm || null, ok: !!findPult(a.file) })), attention, decisions, projects, power, lanes, feed, releasesToday, blockedToday,
     summary: sum, telegram: tgStatus(), projectRegistry: projectRegistry.status(), attentionPolicy: attentionSettings.publicStatus(), guard: { ...GUARD, events: guardEvents.slice(0, 10), dups: lanes.filter((l) => l.dup > 1).map((l) => l.n) },
     caps: { total: lanes.reduce((a, l) => a + (l.cap || 0), 0), used: lanes.reduce((a, l) => a + (l.capUsed || 0), 0) }, tokens: TOKS,
+    owl: owlStatusSafe(),
   };
 }
 
@@ -709,12 +728,14 @@ function history(days, options = {}) {
   const eventDay = t => formatter ? formatter.format(new Date(t)) : new Date(t).toLocaleDateString('sv-SE');
   const inRange = t => Number.isFinite(t) && t >= fromT && t <= toT && (!range || eventDay(t) >= range.start && eventDay(t) <= range.end);
   RU = {}; WAIT = {}; for (const [key, pr] of Object.entries(cfg.projects || {})) { const st = readJson(pr.statusFile); RU[key] = (st && st.tasks) || {}; WAIT[key] = (st && st.waiting) || {}; }
+  const tokenRows = typeof tokensReport === 'function' ? tokensReport(range ? Math.min(90, Math.max(1, Math.ceil((Date.now()-fromT)/86400000)+1)) : d).lanes : [];
+  const tokenIndex = new Map(tokenRows.flatMap(l => l.perIter.map(r => [l.n+':'+r.t, r.tokens])));
   const events = [];
   for (const l of cfg.lanes) {
     const conf = readJson(path.join(l.dir, 'config.json')) || {}; const model = conf.model || (l.vendor === 'cursor' ? 'auto' : '');
     const P = parseLog(l, range ? Number.MAX_SAFE_INTEGER : 8 * 1024 * 1024);
     for (const r of P.iters) { if (!inRange(r.t)) continue; const x = decorate(l.key, r); const { k } = itemRefs(l.key, r.item); const pk = cfg.projects?.[k] ? k : l.key;
-      events.push({ t: r.t, date: eventDay(r.t), n: l.n, key: pk, project: (cfg.projects?.[pk]?.name) || l.project, lane: l.lane, vendor: l.vendor, model, type: r.type, item: r.item, ru: x.ru, title: x.title, text: r.text, dur: r.dur, exit: r.exit, raw: r.raw }); }
+      events.push({ tokens: tokenIndex.get(l.n+':'+r.t) ?? null, t: r.t, date: eventDay(r.t), n: l.n, key: pk, project: (cfg.projects?.[pk]?.name) || l.project, lane: l.lane, vendor: l.vendor, model, type: r.type, item: r.item, ru: x.ru, title: x.title, text: r.text, dur: r.dur, exit: r.exit, raw: r.raw }); }
   }
   const journal = readJournal(fromT).filter(j => inRange(new Date(j.at).getTime()));
   for (const j of journal) { const t = new Date(j.at).getTime(); events.push({ t, date: eventDay(t), n: null, key: 'owner', project: 'Алекс', lane: '', vendor: '', model: '', type: 'OWNER', item: '', ru: '', title: '', text: j.text, dur: null, exit: null, raw: j.text }); }
@@ -904,7 +925,7 @@ function saveReport() {
 setInterval(() => { const d = new Date(); if (d.getHours() === 23 && d.getMinutes() >= 50) { const f = path.join(LOGS, '_reports-daily', d.toLocaleDateString('sv-SE') + '.md'); if (!fs.existsSync(f)) { try { saveReport(); slog('daily report saved ' + f); } catch (e) { slog('report error ' + e.message); } } } }, 5 * 60000);
 
 // ---------- HTTP ----------
-const html = () => fs.readFileSync(path.join(here, 'index.html'), 'utf8').replace('__TOKEN__', TOKEN);
+const html = () => attachMascotThemes(audioGallery.inject(fs.readFileSync(path.join(here, 'index.html'), 'utf8').replace('__TOKEN__', TOKEN)));
 function sendJson(res, obj, code = 200) { res.writeHead(code, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' }); res.end(JSON.stringify(obj)); }
 function reportOptions(search, defaultDays = 1) {
   return { days: search.get('days') || defaultDays, project: search.get('project') || 'all', day: search.get('day') || null,
@@ -919,8 +940,51 @@ function reportRequestError(res, error, language) {
 // CORS только для чтения (GET /api/status, /api/lane) — для Луны (C1). Управление (POST) никогда не открывается для других сайтов.
 const CORS_OK = new Set(['http://127.0.0.1:5173', 'http://localhost:5173', 'luna://app']);
 function cors(req, res) { const o = req.headers.origin; if (o && CORS_OK.has(o)) { res.setHeader('Access-Control-Allow-Origin', o); res.setHeader('Vary', 'Origin'); } }
+// ---------- сова: мозг (Gemini) и голос (ElevenLabs) — W77/W78; команды владельца архитектору — W70 ----------
+// Ключи — только в %LOCALAPPDATA%\Vabes\secrets (вводит владелец в Настройках), в ответы/логи/доски не попадают.
+const OWLDIR = process.env.VABES_OWL_DIR || path.join(process.env.LOCALAPPDATA || path.join(os.homedir(), '.local', 'share'), 'Vabes');
+const cmdCache = new Map();
+function ownerCommands(limit = 8) {
+  const out = [];
+  for (const [key, pr] of Object.entries(cfg.projects || {})) {
+    const f = answersFile(key); if (!f) continue; const mt = mtimeOf(f); if (!mt) continue;
+    let c = cmdCache.get(f); if (!c || c.mt !== mt) { c = { mt, list: parseCommands(readText(f) || '', key, pr.name || key) }; cmdCache.set(f, c); }
+    out.push(...c.list);
+  }
+  return out.sort((a, b) => String(b.at).localeCompare(String(a.at))).slice(0, limit);
+}
+function appendOwnerCommand(key, text, via) {
+  const pr = cfg.projects?.[key]; if (!pr) throw new Error('нет такого проекта');
+  const body = maskSecrets(clean(String(text || '')).replace(/\s+/g, ' ')).slice(0, 800); if (body.length < 2) throw new Error('пустая команда');
+  const id = newCommandId(); const stamp = stampLocal(); const f = answersFile(key); fs.mkdirSync(path.dirname(f), { recursive: true });
+  if (!fs.existsSync(f)) fs.writeFileSync(f, '# Ответы владельца с табло (append-only; Opus: прочитать в TRIAGE, снять решение из status.json, действовать)\n');
+  fs.appendFileSync(f, `- ${stamp} · КОМАНДА ВЛАДЕЛЬЦА · ${id} · ${body}\n`);
+  const q = pr.questionsFile; if (q && fs.existsSync(q)) { try { fs.appendFileSync(q, `\nOWNER COMMAND ${id} (${stamp}, через ${via || 'сову'}): ${body}\n`); } catch {} }
+  slog(`owner command ${key}/${id} via ${via || 'сову'}: ${body}`);
+  return { id, key, name: pr.name || key, text: body, at: stamp };
+}
+owlBrain = createOwlBrain({ dir: OWLDIR, getStatus: () => status(), projects: () => Object.entries(cfg.projects || {}).map(([key, p]) => ({ key, name: p.name || key })), forward: appendOwnerCommand, readCommands: ownerCommands, log: slog });
+function owlStatusSafe() { try { return owlBrain ? owlBrain.publicStatus() : null; } catch (e) { slog('owl status error ' + e.message); return null; } }
+function owlRoute(req, res) {
+  const origin = req.headers.origin || '';
+  if (req.headers['x-loops-token'] !== TOKEN || (origin && !/^http:\/\/(127\.0\.0\.1|localhost):\d+$/.test(origin))) { res.writeHead(403); return res.end('forbidden'); }
+  const chunks = []; let size = 0; let tooBig = false;
+  req.on('data', (c) => { size += c.length; if (size > 65536) { tooBig = true; res.writeHead(413); res.end('too large'); req.destroy(); } else chunks.push(c); });
+  req.on('end', async () => {
+    if (tooBig) return;
+    let body; try { body = JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}'); } catch { res.writeHead(400); return res.end('bad json'); }
+    try {
+      const out = await owlBrain.handle(body);
+      if (out.type === 'audio') { res.writeHead(200, { 'content-type': out.contentType || 'audio/mpeg', 'cache-control': 'no-store', 'x-owl-cache': out.cached ? '1' : '0' }); return res.end(out.buffer); }
+      return sendJson(res, out.data, out.code || 200);
+    } catch (e) { slog('owl route error ' + (e && e.message)); try { sendJson(res, { ok: false, error: 'internal', message: maskSecrets(String(e && e.message || e)) }, 500); } catch {} }
+  });
+}
+
 const server = http.createServer((req, res) => {
   try {
+    if (serveMascotRequest(req,res)) return;
+    if (audioGallery.handle(req,res)) return;
     if (req.method === 'GET' && req.url.startsWith('/api/status')) { cors(req, res); return sendJson(res, status()); }
     if (req.method === 'GET' && req.url.startsWith('/api/lane')) { cors(req, res); const n = Number(new URL(req.url, 'http://x').searchParams.get('n')); const d = laneDetail(n); return d ? sendJson(res, d) : sendJson(res, { error: 'нет такого цикла' }, 404); }
     if (req.method === 'GET' && req.url.startsWith('/api/tokens')) { cors(req, res); const d = new URL(req.url, 'http://x').searchParams.get('days'); return sendJson(res, tokensReport(d)); }
@@ -946,6 +1010,7 @@ const server = http.createServer((req, res) => {
       return res.end(`<!doctype html><html lang="ru"><head><meta charset="utf-8"><title>Отчёт за день</title><style>body{font:14px/1.5 "Segoe UI",system-ui,sans-serif;max-width:980px;margin:24px auto;padding:0 18px;color:#0f172a;background:#fff}h1{font-size:22px}h2{font-size:17px;margin-top:26px;border-bottom:1px solid #e2e8f0;padding-bottom:4px}table{border-collapse:collapse;width:100%;font-size:13px;margin:6px 0}th,td{border:1px solid #e2e8f0;padding:5px 8px;text-align:left}th{background:#f8fafc}.bar{position:sticky;top:0;background:#fff;padding:8px 0;display:flex;gap:8px;border-bottom:1px solid #e2e8f0}button{font:inherit;padding:6px 12px;border-radius:8px;border:1px solid #cbd5e1;background:#f8fafc;cursor:pointer}@media print{.bar{display:none}}</style></head><body><div class="bar"><button onclick="save()">💾 Сохранить в логи</button><button onclick="print()">🖨 Печать / PDF</button><button onclick="location.reload()">⟳ Обновить</button><span id="m" style="color:#64748b;align-self:center"></span></div>${body}<script>async function save(){const r=await fetch('/api/control',{method:'POST',headers:{'content-type':'application/json','x-loops-token':'${TOKEN}'},body:JSON.stringify({action:'save-report'})});document.getElementById('m').textContent=r.ok?(await r.json()).join(' '):'ошибка'}</script></body></html>`);
     }
     if (req.method === 'GET' && (req.url === '/' || req.url.startsWith('/?'))) { res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' }); return res.end(html()); }
+    if (req.url === '/api/owl' && req.method === 'POST') return owlRoute(req, res);
     if (req.url === '/api/control' && req.method === 'POST') {
       const origin = req.headers.origin || '';
       if (req.headers['x-loops-token'] !== TOKEN || (origin && !/^http:\/\/(127\.0\.0\.1|localhost):\d+$/.test(origin))) { res.writeHead(403); return res.end('forbidden'); }
