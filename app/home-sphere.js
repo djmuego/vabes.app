@@ -28,7 +28,7 @@
 .vfh-pool-dialog h3{margin-top:0}
 .vfh-pool-dialog p{font-size:12px;color:#b1b3a2}
 .vfh-pool-close{margin-top:16px;padding:8px 16px;background:#393c2f;color:inherit;border:1px solid #94835e;border-radius:8px}
-[data-owl-sphere].vfh-route-drop-candidate,[data-ship-aura].vfh-route-drop-candidate{box-shadow:0 0 28px #ff3b3baa!important;outline:2px solid #ff6b6b!important}
+[data-owl-sphere].vfh-route-drop-candidate,[data-ship-aura].vfh-route-drop-candidate{box-shadow:none!important;outline:none!important}
 `;
       style.textContent += `
 .vfh-owl-sphere{overflow:visible;background:transparent!important;box-shadow:none!important;isolation:isolate}
@@ -38,7 +38,7 @@
   radial-gradient(circle at 50% 50%,transparent 48%,#ffd24a44 56%,#f9731633 64%,transparent 74%);
   box-shadow:0 0 42px #ffb34777,0 0 80px #ea580033,inset 0 0 48px #ff6b0028;filter:saturate(1.15)}
 .vfh-ship-aura--fire:after{content:'';position:absolute;inset:16%;border-radius:50%;border:1px solid #ffd24a77;box-shadow:0 0 22px #ff950055,0 0 36px #ffb34733}
-.vfh-owl-sphere--fire{position:absolute;transform:translate(-50%,-50%);border:0;border-radius:50%;padding:0;pointer-events:none;z-index:2!important;overflow:visible;isolation:isolate}
+.vfh-owl-sphere--fire{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);border:0;border-radius:50%;padding:0;pointer-events:none;z-index:2!important;overflow:visible;isolation:isolate}
 .vfh-luna-scene-host{display:block!important;position:absolute;inset:0;pointer-events:none;border-radius:50%;overflow:hidden}
 .vfh-sphere-screen{background:transparent!important;box-shadow:none!important;left:29%;right:29%;top:30%;bottom:30%;backdrop-filter:none}
 .vfh-sphere-screen:empty:after{display:none!important}
@@ -58,7 +58,7 @@
       fireOrb.dataset.shipFireSphere = '';
       fireOrb.setAttribute('aria-hidden', 'true');
       fireOrb.innerHTML = '<span class="vfh-ship-aura vfh-ship-aura--fire" data-ship-aura aria-hidden="true"></span>';
-      stage.append(fireOrb);
+      orb.append(fireOrb);
       const sceneHost=doc.createElement('span');sceneHost.className='vfh-luna-scene-host';sceneHost.dataset.renderer='luna-three-scene';sceneHost.style.cssText='position:absolute;inset:0;display:block;pointer-events:none';orb.prepend(sceneHost);
       const stopLuna=globalThis.VabesLunaScene?.mount?.(sceneHost);
       const caption = orb.querySelector('.vfh-pool-caption');
@@ -86,8 +86,8 @@
         const cx = Math.round(ring.left + ring.width / 2 - a.left);
         const cy = Math.round(attach + size * 0.30);
         const fireSize = Math.round(baseSize * 0.74 * 1.15);
-        const fireCy = cy - Math.round(size * 0.05);
-        const key = cx + '|' + cy + '|' + size + '|' + fireCy;
+        const sunLift = 0.05;
+        const key = cx + '|' + cy + '|' + size + '|' + sunLift;
         if (key === lastFit) return;
         lastFit = key;
         orb.style.left = cx + 'px';
@@ -96,8 +96,8 @@
         orb.style.width = size + 'px';
         orb.style.height = size + 'px';
         orb.style.transform = 'translate(-50%,-50%)';
-        fireOrb.style.left = cx + 'px';
-        fireOrb.style.top = fireCy + 'px';
+        fireOrb.style.left = '50%';
+        fireOrb.style.top = `${(0.5 - sunLift) * 100}%`;
         fireOrb.style.width = fireSize + 'px';
         fireOrb.style.height = fireSize + 'px';
         fireOrb.style.transform = 'translate(-50%,-50%)';

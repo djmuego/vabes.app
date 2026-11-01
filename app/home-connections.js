@@ -526,8 +526,14 @@
   function targetAt(doc, x, y) {
     const magnet = auraMagnetHit(doc, x, y);
     if (magnet) return magnet;
-    const direct = closestTarget(doc.elementFromPoint?.(x, y));
-    if (direct) return direct;
+    const hit = doc.elementFromPoint?.(x, y);
+    if (onSphereSurface(hit)) {
+      const hull = hullMagnetBox(doc);
+      if (hull && insideExpanded(hull, x, y, 36)) return { kind: 'architect' };
+    } else {
+      const direct = closestTarget(hit);
+      if (direct) return direct;
+    }
     const ships = [...doc.querySelectorAll('.vfh-map-ship[data-ship-id]')]
       .filter((node) => SHIP_ID.test(node.dataset.shipId))
       .map((node) => ({ node, rect: node.getBoundingClientRect() }))
@@ -1046,9 +1052,9 @@
     const style = doc.createElement('style');
     style.dataset.homeConnectionsStyle = '';
     // n8n-simple: thin hit targets, small bend dots sitting on the stroke.
-    style.textContent = '.vfh-route-handle[data-route-source]{fill:none;stroke:transparent;stroke-width:12px;pointer-events:stroke;cursor:crosshair;vector-effect:non-scaling-stroke}.vfh-port[data-route-source]{cursor:crosshair;touch-action:none;pointer-events:all;stroke:transparent;stroke-width:14px;vector-effect:non-scaling-stroke}.vfh-object-connection-port{fill:#d7d8c2;stroke:#181b18;stroke-width:1.5;cursor:crosshair}.vfh-object-connection-port:hover,.vfh-object-connection-port.vfh-route-source-selected{fill:#fff0bd}.vfh-connection-waypoints{overflow:visible}.vfh-waypoint-handle{fill:#f2c75f;stroke:#1a1c18;stroke-width:1;pointer-events:all;cursor:grab}.vfh-waypoint-handle:hover,.vfh-waypoint-handle:focus-visible{fill:#ffe08a;stroke:#fff}.vfh-route-drop-candidate{outline:2px solid #f0d397!important;outline-offset:2px}[data-owl-sphere].vfh-route-drop-candidate,[data-ship-aura].vfh-route-drop-candidate{box-shadow:0 0 18px #d97757aa;outline:2px solid #e39a6f}.vfh-connection-control{border:1px solid #8d805d66;border-radius:8px;margin:12px 0;padding:6px 9px}.vfh-connection-control legend{color:#d9c99f;padding:0 4px}.vfh-connection-control select{width:100%;padding:8px;background:#171b16;border:1px solid #646951;color:inherit;border-radius:7px}.vfh-link-template{padding:7px 9px;border:1px solid #786c4f;border-radius:8px;background:#22251f;color:#eee5d2;font:11px Inter,sans-serif;max-width:160px}';
+    style.textContent = '.vfh-route-handle[data-route-source]{fill:none;stroke:transparent;stroke-width:12px;pointer-events:stroke;cursor:crosshair;vector-effect:non-scaling-stroke}.vfh-port[data-route-source]{cursor:crosshair;touch-action:none;pointer-events:all;stroke:transparent;stroke-width:14px;vector-effect:non-scaling-stroke}.vfh-object-connection-port{fill:#d7d8c2;stroke:#181b18;stroke-width:1.5;cursor:crosshair}.vfh-object-connection-port:hover,.vfh-object-connection-port.vfh-route-source-selected{fill:#fff0bd}.vfh-connection-waypoints{overflow:visible}.vfh-waypoint-handle{fill:#f2c75f;stroke:#1a1c18;stroke-width:1;pointer-events:all;cursor:grab}.vfh-waypoint-handle:hover,.vfh-waypoint-handle:focus-visible{fill:#ffe08a;stroke:#fff}.vfh-route-drop-candidate{outline:2px solid #f0d397!important;outline-offset:2px}.vfh-connection-control{border:1px solid #8d805d66;border-radius:8px;margin:12px 0;padding:6px 9px}.vfh-connection-control legend{color:#d9c99f;padding:0 4px}.vfh-connection-control select{width:100%;padding:8px;background:#171b16;border:1px solid #646951;color:inherit;border-radius:7px}.vfh-link-template{padding:7px 9px;border:1px solid #786c4f;border-radius:8px;background:#22251f;color:#eee5d2;font:11px Inter,sans-serif;max-width:160px}';
     style.textContent += '.vfh-stage .vfh-port{opacity:0!important;filter:none!important;transition:opacity .12s}.vfh-stage .vfh-port:hover,.vfh-stage .vfh-port:focus-visible,.vfh-stage .vfh-port.vfh-route-source-selected,.vfh-stage .vfh-port[data-lit=true]{opacity:.92!important}';
-    style.textContent += '.vfh-stage[data-connection-armed] :is(.vfh-map-ship,[data-owl-sphere]){outline:1px solid #b9d9df88;outline-offset:3px}.vfh-stage[data-connection-armed] .vfh-console-hit{outline:1px solid #b9d9df88;outline-offset:2px}.vfh-stage[data-connection-armed] [data-active-connection-source=true]{outline:2px solid #eed495!important}.vfh-armed-preview{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:7;overflow:visible}.vfh-armed-preview path{fill:none;stroke-width:2;stroke-linecap:round}';
+    style.textContent += '.vfh-stage[data-connection-armed] :is(.vfh-map-ship,.vfh-console-hit,.vfh-console){outline:1px solid #b9d9df88;outline-offset:3px}.vfh-stage[data-connection-armed] .vfh-owl-sphere,.vfh-stage[data-connection-armed] .vfh-owl-sphere--fire,.vfh-stage[data-connection-armed] [data-ship-fire-sphere]{pointer-events:none!important}.vfh-stage[data-connection-armed] [data-active-connection-source=true]{outline:2px solid #eed495!important}.vfh-armed-preview{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:7;overflow:visible}.vfh-armed-preview path{fill:none;stroke-width:2;stroke-linecap:round}';
     style.textContent += '.vfh-link-lamp{filter:drop-shadow(0 0 7px currentColor);animation:vfh-link-lamp-pulse 2.2s ease-in-out infinite;pointer-events:none}@keyframes vfh-link-lamp-pulse{0%,100%{opacity:.65}50%{opacity:1}}';
     style.textContent += '.vfh-node[data-link-lit=true],.vfh-map-ship[data-link-lit=true]{outline:1px solid color-mix(in srgb,var(--vfh-link-color,#6dffa8) 55%,transparent);outline-offset:3px}';
     style.textContent += '.vfh-legend span[data-link-marker]:before{background:var(--vfh-legend-dot,var(--vfh-blue))!important;border-radius:1px;width:10px;height:2px;vertical-align:3px}';
@@ -1117,7 +1123,7 @@
       const end = valid ? candidateEndpoint({ port: { ownerDocument: doc }, sourceClient: armed.origin }, valid, x, y) : { x, y };
       const start = viewPoint(armed.origin.x, armed.origin.y, armed.stage), finish = viewPoint(end.x, end.y, armed.stage), dx = finish.x - start.x;
       armed.path.setAttribute('d', `M ${start.x} ${start.y} C ${start.x + dx * .4} ${start.y}, ${finish.x - dx * .28} ${finish.y}, ${finish.x} ${finish.y}`);
-      armed.path.setAttribute('stroke', valid?.kind === 'sphere' ? '#edcd82' : '#86c8f5');
+      armed.path.setAttribute('stroke', valid ? '#86c8f5' : '#86c8f5');
     }
     function armHull(element, event) {
       const stage = element.closest('.vfh-stage');
