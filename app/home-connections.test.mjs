@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import vm from 'node:vm';
+import { cardEdgePort as moduleCardEdgePort } from './lib/home-card-edge-port.mjs';
 
 const source = await readFile(new URL('./home-connections.js', import.meta.url), 'utf8');
 
@@ -400,5 +401,13 @@ test('a click on the near half of a line inserts the bend before a farther one',
   assert.ok(points[0].x < .6, 'the new bend stays on the clicked half');
   assert.ok(points[1].x > .7, 'the previous bend stays farther along the line');
   ui.api._destroy();
+});
+
+test('card edge port helper matches pure module', () => {
+  const { api } = loadApi();
+  const rect = { left: 180, top: 90, width: 100, height: 40 };
+  const toward = { x: 400, y: 110 };
+  assert.equal(api.cardEdgePort(rect, toward).x, moduleCardEdgePort(rect, toward).x);
+  assert.equal(api.cardEdgePort(rect, toward).y, moduleCardEdgePort(rect, toward).y);
 });
 

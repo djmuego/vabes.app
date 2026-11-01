@@ -486,7 +486,7 @@
   }
 
   function onSphereSurface(element) {
-    return !!element?.closest?.('.vfh-owl-sphere,[data-owl-sphere],.vfh-owl-sphere--fire,[data-ship-fire-sphere]');
+    return !!element?.closest?.('[data-ship-reactor],.vfh-ship-reactor,.vfh-owl-sphere,[data-owl-sphere],.vfh-owl-sphere--fire,[data-ship-fire-sphere]');
   }
 
   function hullMagnetBox(doc) {
@@ -658,6 +658,39 @@
     return result;
   }
 
+  function cardEdgePort(rect, toward) {
+    if (!rect || !(rect.width > 0) || !(rect.height > 0)) return null;
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height / 2;
+    const tx = typeof toward?.x === 'number' ? toward.x : cx;
+    const facing = tx >= cx ? 1 : -1;
+    return { x: cx + facing * (rect.width / 2), y: cy };
+  }
+
+  function svgPortClient(doc, cardId) {
+    const ports = doc.querySelectorAll?.('.vfh-port[data-route-source]') || [];
+    const port = [...ports].find((node) => node.dataset?.routeSource === cardId);
+    const svg = port?.ownerSVGElement;
+    if (!svg || !port) return null;
+    const rect = svg.getBoundingClientRect?.();
+    const vb = svg.viewBox?.baseVal;
+    const cx = Number(port.getAttribute('cx'));
+    const cy = Number(port.getAttribute('cy'));
+    if (!rect?.width || !vb?.width || !vb?.height || !Number.isFinite(cx) || !Number.isFinite(cy)) return null;
+    return {
+      x: rect.left + (cx / vb.width) * rect.width,
+      y: rect.top + (cy / vb.height) * rect.height,
+    };
+  }
+
+  function cardConnectionEndpoint(doc, cardElement, toward) {
+    const cardId = cardElement?.dataset?.flowNode;
+    const portPoint = cardId ? svgPortClient(doc, cardId) : null;
+    if (portPoint) return portPoint;
+    const rect = cardElement?.getBoundingClientRect?.();
+    return cardEdgePort(rect, toward) || objectAnchor(cardElement, toward);
+  }
+
   function objectAnchor(element, toward, source = false) {
     const rect = element.getBoundingClientRect();
     const cx = rect.left + rect.width / 2;
@@ -771,10 +804,15 @@
       const targetCenter = visibleBox(targetElement);
       if (!source || !sourceCenter || !targetCenter || source === targetElement) continue;
       const targetMid = { x: targetCenter.left + targetCenter.width / 2, y: targetCenter.top + targetCenter.height / 2 };
+      const sourceMid = { x: sourceCenter.left + sourceCenter.width / 2, y: sourceCenter.top + sourceCenter.height / 2 };
       const coupled = sourceId === 'architect:main' && connection.target.kind === 'architect';
       const floor = coupled ? source.querySelector?.('.vfh-console-floor')?.getBoundingClientRect() : null;
       const start = coupled ? {x:sourceCenter.left+sourceCenter.width/2,y:(floor?.height?floor.bottom:sourceCenter.top+sourceCenter.height*((root.VabesShipModel?.config(root.VabesHomeLayout?.fleet?.main)?.floor||.36)+.04))} : objectAnchor(source, targetMid, true);
-      const end = coupled ? targetMid : objectAnchor(targetElement, { x: sourceCenter.left + sourceCenter.width / 2, y: sourceCenter.top + sourceCenter.height / 2 });
+      const end = coupled
+        ? targetMid
+        : connection.target.kind === 'card' && targetElement
+          ? cardConnectionEndpoint(stage.ownerDocument, targetElement, sourceMid)
+          : objectAnchor(targetElement, sourceMid);
       const points = [start, ...connection.waypoints.map((point) => ({ x: stageRect.left + point.x * stageRect.width, y: stageRect.top + point.y * stageRect.height })), end]
         .map((point) => ({ x: (point.x - stageRect.left) / stageRect.width * view.width, y: (point.y - stageRect.top) / stageRect.height * view.height }));
       let d = '';
@@ -1054,7 +1092,8 @@
     // n8n-simple: thin hit targets, small bend dots sitting on the stroke.
     style.textContent = '.vfh-route-handle[data-route-source]{fill:none;stroke:transparent;stroke-width:12px;pointer-events:stroke;cursor:crosshair;vector-effect:non-scaling-stroke}.vfh-port[data-route-source]{cursor:crosshair;touch-action:none;pointer-events:all;stroke:transparent;stroke-width:14px;vector-effect:non-scaling-stroke}.vfh-object-connection-port{fill:#d7d8c2;stroke:#181b18;stroke-width:1.5;cursor:crosshair}.vfh-object-connection-port:hover,.vfh-object-connection-port.vfh-route-source-selected{fill:#fff0bd}.vfh-connection-waypoints{overflow:visible}.vfh-waypoint-handle{fill:#f2c75f;stroke:#1a1c18;stroke-width:1;pointer-events:all;cursor:grab}.vfh-waypoint-handle:hover,.vfh-waypoint-handle:focus-visible{fill:#ffe08a;stroke:#fff}.vfh-route-drop-candidate{outline:2px solid #f0d397!important;outline-offset:2px}.vfh-connection-control{border:1px solid #8d805d66;border-radius:8px;margin:12px 0;padding:6px 9px}.vfh-connection-control legend{color:#d9c99f;padding:0 4px}.vfh-connection-control select{width:100%;padding:8px;background:#171b16;border:1px solid #646951;color:inherit;border-radius:7px}.vfh-link-template{padding:7px 9px;border:1px solid #786c4f;border-radius:8px;background:#22251f;color:#eee5d2;font:11px Inter,sans-serif;max-width:160px}';
     style.textContent += '.vfh-stage .vfh-port{opacity:0!important;filter:none!important;transition:opacity .12s}.vfh-stage .vfh-port:hover,.vfh-stage .vfh-port:focus-visible,.vfh-stage .vfh-port.vfh-route-source-selected,.vfh-stage .vfh-port[data-lit=true]{opacity:.92!important}';
-    style.textContent += '.vfh-stage[data-connection-armed] :is(.vfh-map-ship,.vfh-console-hit,.vfh-console){outline:1px solid #b9d9df88;outline-offset:3px}.vfh-stage[data-connection-armed] .vfh-owl-sphere,.vfh-stage[data-connection-armed] .vfh-owl-sphere--fire,.vfh-stage[data-connection-armed] [data-ship-fire-sphere]{pointer-events:none!important}.vfh-stage[data-connection-armed] [data-active-connection-source=true]{outline:2px solid #eed495!important}.vfh-armed-preview{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:7;overflow:visible}.vfh-armed-preview path{fill:none;stroke-width:2;stroke-linecap:round}';
+    style.textContent += '.vfh-stage[data-connection-armed] [data-ship-reactor],.vfh-stage[data-connection-armed] .vfh-ship-reactor,.vfh-stage[data-connection-armed] .vfh-owl-sphere,.vfh-stage[data-connection-armed] .vfh-owl-sphere--fire,.vfh-stage[data-connection-armed] [data-ship-fire-sphere]{pointer-events:none!important}';
+    style.textContent += '.vfh-stage[data-connection-armed] :is(.vfh-map-ship,.vfh-console-hit,.vfh-console){outline:1px solid #b9d9df88;outline-offset:3px}.vfh-stage[data-connection-armed] [data-active-connection-source=true]{outline:2px solid #eed495!important}.vfh-armed-preview{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:7;overflow:visible}.vfh-armed-preview path{fill:none;stroke-width:2;stroke-linecap:round}';
     style.textContent += '.vfh-link-lamp{filter:drop-shadow(0 0 7px currentColor);animation:vfh-link-lamp-pulse 2.2s ease-in-out infinite;pointer-events:none}@keyframes vfh-link-lamp-pulse{0%,100%{opacity:.65}50%{opacity:1}}';
     style.textContent += '.vfh-node[data-link-lit=true],.vfh-map-ship[data-link-lit=true]{outline:1px solid color-mix(in srgb,var(--vfh-link-color,#6dffa8) 55%,transparent);outline-offset:3px}';
     style.textContent += '.vfh-legend span[data-link-marker]:before{background:var(--vfh-legend-dot,var(--vfh-blue))!important;border-radius:1px;width:10px;height:2px;vertical-align:3px}';
@@ -1322,7 +1361,7 @@
     return index;
   }
 
-  const api = { get, getConnection, snapshot, restore, waypoints: getWaypoints, getWaypoints, set, disconnect, isDisconnected, setWaypoints, insertWaypoint, moveWaypoint, removeWaypoint, clear, layout, init, linkAppearance, markers: LINK_MARKERS, templates: LINK_TEMPLATES, applyTemplate, storageKey: STORAGE_KEY };
+  const api = { get, getConnection, snapshot, restore, waypoints: getWaypoints, getWaypoints, set, disconnect, isDisconnected, setWaypoints, insertWaypoint, moveWaypoint, removeWaypoint, clear, layout, init, linkAppearance, markers: LINK_MARKERS, templates: LINK_TEMPLATES, applyTemplate, storageKey: STORAGE_KEY, cardEdgePort, svgPortClient, cardConnectionEndpoint };
   load();
   root.VabesHomeConnections = api;
   if (root.document?.createElement) init(root.document);

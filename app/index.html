@@ -7126,14 +7126,34 @@ gl_FragColor=vec4((vec3(1.6)*core*(.35+pulse)+uColor*(core*.6+halo))*uEnergy*shi
 .vfh-ship-aura--fire{display:block!important;background:
   radial-gradient(circle at 50% 50%,#ffe8a888 0%,#ffb34755 24%,#f59e0b33 42%,#ea580c18 55%,transparent 70%),
   radial-gradient(circle at 50% 50%,transparent 48%,#ffd24a44 56%,#f9731633 64%,transparent 74%);
-  box-shadow:0 0 42px #ffb34777,0 0 80px #ea580033,inset 0 0 48px #ff6b0028;filter:saturate(1.15)}
+  box-shadow:0 0 42px #ffb34777,0 0 80px rgba(127,216,255,.25),inset 0 0 48px #ff6b0028;filter:saturate(1.12) hue-rotate(-6deg)}
 .vfh-ship-aura--fire:after{content:'';position:absolute;inset:16%;border-radius:50%;border:1px solid #ffd24a77;box-shadow:0 0 22px #ff950055,0 0 36px #ffb34733}
 .vfh-owl-sphere--fire{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);border:0;border-radius:50%;padding:0;pointer-events:none;z-index:2!important;overflow:visible;isolation:isolate}
 .vfh-luna-scene-host{display:block!important;position:absolute;inset:0;pointer-events:none;border-radius:50%;overflow:hidden}
 .vfh-sphere-screen{background:transparent!important;box-shadow:none!important;left:29%;right:29%;top:30%;bottom:30%;backdrop-filter:none}
 .vfh-sphere-screen:empty:after{display:none!important}
+.vfh-owl-sphere--fire .vfh-reactor-ball-lightning{position:absolute;left:50%;top:8%;width:46%;height:46%;transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;z-index:4;background:radial-gradient(circle,#fff 0%,#f4fbff 20%,rgba(82,184,255,.4) 46%,transparent 72%);box-shadow:0 0 16px #fff,0 0 32px rgba(127,216,255,.8);animation:vfh-ball-lightning 2.4s ease-in-out infinite}
+.vfh-owl-sphere--fire .vfh-reactor-sparks{position:absolute;inset:-15%;pointer-events:none;z-index:3;border-radius:50%;opacity:.55;mix-blend-mode:screen;background:repeating-conic-gradient(from 0deg at 50% 42%,transparent 0 11deg,rgba(127,216,255,.35) 11deg 12deg,transparent 12deg 24deg);animation:vfh-spark-roll 6s linear infinite}
+@keyframes vfh-ball-lightning{0%,100%{opacity:.35;filter:brightness(.85)}45%{opacity:1;filter:brightness(1.4)}72%{opacity:.5}}
+@keyframes vfh-spark-roll{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.vfh-reactor-ball-lightning,.vfh-reactor-sparks{animation:none!important}}
+.vfh-forge-fusion{position:absolute;pointer-events:none;z-index:0;overflow:visible;mix-blend-mode:screen;isolation:isolate}
+.vfh-forge-fusion::before{content:'';position:absolute;inset:0;background:linear-gradient(to top,rgba(255,179,71,.9) 0%,rgba(255,200,120,.55) 22%,rgba(127,216,255,.5) 55%,transparent 100%);filter:blur(10px);opacity:.92;animation:vfh-forge-rise 2.8s ease-in-out infinite}
+.vfh-forge-fusion::after{content:'';position:absolute;left:50%;bottom:-18%;width:155%;aspect-ratio:1;border-radius:50%;transform:translate(-50%,0);background:conic-gradient(from 90deg,rgba(127,216,255,.55),rgba(255,179,71,.7),rgba(82,184,255,.45),rgba(255,200,120,.65),rgba(127,216,255,.55));filter:blur(12px);animation:vfh-forge-vortex 11s linear infinite}
+.vfh-forge-fusion .vfh-forge-vortex{position:absolute;left:50%;bottom:0;width:120%;aspect-ratio:1;transform:translate(-50%,35%);border-radius:50%;pointer-events:none;background:conic-gradient(from 270deg,rgba(255,240,220,.65),rgba(127,216,255,.4),rgba(255,179,71,.55),rgba(127,216,255,.35));filter:blur(8px);animation:vfh-forge-vortex-rev 7s linear infinite}
+@keyframes vfh-forge-rise{50%{opacity:.78}100%{opacity:.95}}
+@keyframes vfh-forge-vortex{to{transform:translate(-50%,0) rotate(360deg)}}
+@keyframes vfh-forge-vortex-rev{to{transform:translate(-50%,35%) rotate(-360deg)}}
+@media(prefers-reduced-motion:reduce){.vfh-forge-fusion::before,.vfh-forge-fusion::after,.vfh-forge-fusion .vfh-forge-vortex{animation:none!important}}
 `;
       doc.head.append(style);
+
+      const forge = doc.createElement('span');
+      forge.className = 'vfh-forge-fusion';
+      forge.dataset.decorative = 'forge';
+      forge.setAttribute('aria-hidden', 'true');
+      forge.innerHTML = '<span class="vfh-forge-vortex" aria-hidden="true"></span>';
+      stage.append(forge);
 
       const orb = doc.createElement('button');
       orb.type = 'button';
@@ -7147,7 +7167,7 @@ gl_FragColor=vec4((vec3(1.6)*core*(.35+pulse)+uColor*(core*.6+halo))*uEnergy*shi
       fireOrb.className = 'vfh-owl-sphere--fire';
       fireOrb.dataset.shipFireSphere = '';
       fireOrb.setAttribute('aria-hidden', 'true');
-      fireOrb.innerHTML = '<span class="vfh-ship-aura vfh-ship-aura--fire" data-ship-aura aria-hidden="true"></span>';
+      fireOrb.innerHTML = '<span class="vfh-reactor-ball-lightning" aria-hidden="true"></span><span class="vfh-reactor-sparks" aria-hidden="true"></span><span class="vfh-ship-aura vfh-ship-aura--fire" data-ship-aura aria-hidden="true"></span>';
       orb.append(fireOrb);
       const sceneHost=doc.createElement('span');sceneHost.className='vfh-luna-scene-host';sceneHost.dataset.renderer='luna-three-scene';sceneHost.style.cssText='position:absolute;inset:0;display:block;pointer-events:none';orb.prepend(sceneHost);
       const stopLuna=globalThis.VabesLunaScene?.mount?.(sceneHost);
@@ -7191,6 +7211,12 @@ gl_FragColor=vec4((vec3(1.6)*core*(.35+pulse)+uColor*(core*.6+halo))*uEnergy*shi
         fireOrb.style.width = fireSize + 'px';
         fireOrb.style.height = fireSize + 'px';
         fireOrb.style.transform = 'translate(-50%,-50%)';
+        const fusionH = Math.max(12, Math.round(cy - attach + size * 0.22));
+        forge.style.left = cx + 'px';
+        forge.style.top = Math.round(attach) + 'px';
+        forge.style.width = Math.round(size * 0.36) + 'px';
+        forge.style.height = fusionH + 'px';
+        forge.style.transform = 'translate(-50%, 0)';
       }
 
       let fitTimer = 0;
@@ -7387,6 +7413,7 @@ gl_FragColor=vec4((vec3(1.6)*core*(.35+pulse)+uColor*(core*.6+halo))*uEnergy*shi
           doc.removeEventListener('vabes-home-layout', update);
           closePicker();
           stopLuna?.();
+          forge.remove();
           fireOrb.remove();
           orb.remove();
           style.remove();
@@ -7606,7 +7633,11 @@ const observer=new ResizeObserver(layout);observer.observe(stage);const root=sta
     .vfh-console{position:absolute;left:50%;top:39%;width:144.5%;aspect-ratio:1916/821;transform:translateX(-50%);z-index:1;pointer-events:none;user-select:none;transition:opacity .2s}
     .vfh-console[hidden]{display:none!important}
     .vfh-console-figure[data-console-theme=hologram]>.vfh-console{width:122.4%}
-    .vfh-console-floor{position:absolute;left:12%;top:7%;width:76%;height:80%;border-radius:50%;background:#020303;z-index:0;pointer-events:none}.vfh-console-art{position:relative;z-index:1;display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 9px 10px #0002);pointer-events:none}.vfh-console-hit{position:absolute;z-index:3;left:7%;right:7%;top:42%;height:24%;border-radius:50%;pointer-events:auto;cursor:pointer;background:transparent}
+    .vfh-console-floor{position:absolute;left:12%;top:7%;width:76%;height:80%;border-radius:50%;background:#020303;z-index:0;pointer-events:none;overflow:visible}
+    .vfh-console-floor::after{content:'';position:absolute;left:14%;right:14%;bottom:-6%;height:38%;border-radius:50%;pointer-events:none;background:radial-gradient(ellipse at 50% 100%,rgba(255,179,71,.82) 0%,rgba(127,216,255,.5) 42%,transparent 72%);filter:blur(7px);mix-blend-mode:screen;animation:vfh-forge-belly 2.4s ease-in-out infinite}
+    @keyframes vfh-forge-belly{0%,100%{opacity:.88;transform:scale(1)}50%{opacity:1;transform:scale(1.06)}}
+    .vfh-console-art{position:relative;z-index:1;display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 9px 10px #0002);pointer-events:none}
+    .vfh-console-hit{position:absolute;z-index:3;left:7%;right:7%;top:42%;height:24%;border-radius:50%;pointer-events:auto;cursor:pointer;background:transparent}
     .vfh-console-key{position:absolute;z-index:2;width:3.7%;height:6.4%;left:31%;top:62.4%;transform:translate(-50%,-50%);border-radius:50%;background:#c9f5ef;opacity:var(--press,0);box-shadow:0 0 8px 2px #c6eeeb66;mix-blend-mode:screen}
     .vfh-console-key[data-console-key=right]{left:69%}
     .vfh-console-port{position:absolute;width:1px;height:1px;transform:translate(-50%,-50%)}
@@ -8724,7 +8755,7 @@ document.addEventListener('click',intercept,true);document.addEventListener('con
   }
 
   function onSphereSurface(element) {
-    return !!element?.closest?.('.vfh-owl-sphere,[data-owl-sphere],.vfh-owl-sphere--fire,[data-ship-fire-sphere]');
+    return !!element?.closest?.('[data-ship-reactor],.vfh-ship-reactor,.vfh-owl-sphere,[data-owl-sphere],.vfh-owl-sphere--fire,[data-ship-fire-sphere]');
   }
 
   function hullMagnetBox(doc) {
@@ -8896,6 +8927,39 @@ document.addEventListener('click',intercept,true);document.addEventListener('con
     return result;
   }
 
+  function cardEdgePort(rect, toward) {
+    if (!rect || !(rect.width > 0) || !(rect.height > 0)) return null;
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height / 2;
+    const tx = typeof toward?.x === 'number' ? toward.x : cx;
+    const facing = tx >= cx ? 1 : -1;
+    return { x: cx + facing * (rect.width / 2), y: cy };
+  }
+
+  function svgPortClient(doc, cardId) {
+    const ports = doc.querySelectorAll?.('.vfh-port[data-route-source]') || [];
+    const port = [...ports].find((node) => node.dataset?.routeSource === cardId);
+    const svg = port?.ownerSVGElement;
+    if (!svg || !port) return null;
+    const rect = svg.getBoundingClientRect?.();
+    const vb = svg.viewBox?.baseVal;
+    const cx = Number(port.getAttribute('cx'));
+    const cy = Number(port.getAttribute('cy'));
+    if (!rect?.width || !vb?.width || !vb?.height || !Number.isFinite(cx) || !Number.isFinite(cy)) return null;
+    return {
+      x: rect.left + (cx / vb.width) * rect.width,
+      y: rect.top + (cy / vb.height) * rect.height,
+    };
+  }
+
+  function cardConnectionEndpoint(doc, cardElement, toward) {
+    const cardId = cardElement?.dataset?.flowNode;
+    const portPoint = cardId ? svgPortClient(doc, cardId) : null;
+    if (portPoint) return portPoint;
+    const rect = cardElement?.getBoundingClientRect?.();
+    return cardEdgePort(rect, toward) || objectAnchor(cardElement, toward);
+  }
+
   function objectAnchor(element, toward, source = false) {
     const rect = element.getBoundingClientRect();
     const cx = rect.left + rect.width / 2;
@@ -9009,10 +9073,15 @@ document.addEventListener('click',intercept,true);document.addEventListener('con
       const targetCenter = visibleBox(targetElement);
       if (!source || !sourceCenter || !targetCenter || source === targetElement) continue;
       const targetMid = { x: targetCenter.left + targetCenter.width / 2, y: targetCenter.top + targetCenter.height / 2 };
+      const sourceMid = { x: sourceCenter.left + sourceCenter.width / 2, y: sourceCenter.top + sourceCenter.height / 2 };
       const coupled = sourceId === 'architect:main' && connection.target.kind === 'architect';
       const floor = coupled ? source.querySelector?.('.vfh-console-floor')?.getBoundingClientRect() : null;
       const start = coupled ? {x:sourceCenter.left+sourceCenter.width/2,y:(floor?.height?floor.bottom:sourceCenter.top+sourceCenter.height*((root.VabesShipModel?.config(root.VabesHomeLayout?.fleet?.main)?.floor||.36)+.04))} : objectAnchor(source, targetMid, true);
-      const end = coupled ? targetMid : objectAnchor(targetElement, { x: sourceCenter.left + sourceCenter.width / 2, y: sourceCenter.top + sourceCenter.height / 2 });
+      const end = coupled
+        ? targetMid
+        : connection.target.kind === 'card' && targetElement
+          ? cardConnectionEndpoint(stage.ownerDocument, targetElement, sourceMid)
+          : objectAnchor(targetElement, sourceMid);
       const points = [start, ...connection.waypoints.map((point) => ({ x: stageRect.left + point.x * stageRect.width, y: stageRect.top + point.y * stageRect.height })), end]
         .map((point) => ({ x: (point.x - stageRect.left) / stageRect.width * view.width, y: (point.y - stageRect.top) / stageRect.height * view.height }));
       let d = '';
@@ -9292,7 +9361,8 @@ document.addEventListener('click',intercept,true);document.addEventListener('con
     // n8n-simple: thin hit targets, small bend dots sitting on the stroke.
     style.textContent = '.vfh-route-handle[data-route-source]{fill:none;stroke:transparent;stroke-width:12px;pointer-events:stroke;cursor:crosshair;vector-effect:non-scaling-stroke}.vfh-port[data-route-source]{cursor:crosshair;touch-action:none;pointer-events:all;stroke:transparent;stroke-width:14px;vector-effect:non-scaling-stroke}.vfh-object-connection-port{fill:#d7d8c2;stroke:#181b18;stroke-width:1.5;cursor:crosshair}.vfh-object-connection-port:hover,.vfh-object-connection-port.vfh-route-source-selected{fill:#fff0bd}.vfh-connection-waypoints{overflow:visible}.vfh-waypoint-handle{fill:#f2c75f;stroke:#1a1c18;stroke-width:1;pointer-events:all;cursor:grab}.vfh-waypoint-handle:hover,.vfh-waypoint-handle:focus-visible{fill:#ffe08a;stroke:#fff}.vfh-route-drop-candidate{outline:2px solid #f0d397!important;outline-offset:2px}.vfh-connection-control{border:1px solid #8d805d66;border-radius:8px;margin:12px 0;padding:6px 9px}.vfh-connection-control legend{color:#d9c99f;padding:0 4px}.vfh-connection-control select{width:100%;padding:8px;background:#171b16;border:1px solid #646951;color:inherit;border-radius:7px}.vfh-link-template{padding:7px 9px;border:1px solid #786c4f;border-radius:8px;background:#22251f;color:#eee5d2;font:11px Inter,sans-serif;max-width:160px}';
     style.textContent += '.vfh-stage .vfh-port{opacity:0!important;filter:none!important;transition:opacity .12s}.vfh-stage .vfh-port:hover,.vfh-stage .vfh-port:focus-visible,.vfh-stage .vfh-port.vfh-route-source-selected,.vfh-stage .vfh-port[data-lit=true]{opacity:.92!important}';
-    style.textContent += '.vfh-stage[data-connection-armed] :is(.vfh-map-ship,.vfh-console-hit,.vfh-console){outline:1px solid #b9d9df88;outline-offset:3px}.vfh-stage[data-connection-armed] .vfh-owl-sphere,.vfh-stage[data-connection-armed] .vfh-owl-sphere--fire,.vfh-stage[data-connection-armed] [data-ship-fire-sphere]{pointer-events:none!important}.vfh-stage[data-connection-armed] [data-active-connection-source=true]{outline:2px solid #eed495!important}.vfh-armed-preview{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:7;overflow:visible}.vfh-armed-preview path{fill:none;stroke-width:2;stroke-linecap:round}';
+    style.textContent += '.vfh-stage[data-connection-armed] [data-ship-reactor],.vfh-stage[data-connection-armed] .vfh-ship-reactor,.vfh-stage[data-connection-armed] .vfh-owl-sphere,.vfh-stage[data-connection-armed] .vfh-owl-sphere--fire,.vfh-stage[data-connection-armed] [data-ship-fire-sphere]{pointer-events:none!important}';
+    style.textContent += '.vfh-stage[data-connection-armed] :is(.vfh-map-ship,.vfh-console-hit,.vfh-console){outline:1px solid #b9d9df88;outline-offset:3px}.vfh-stage[data-connection-armed] [data-active-connection-source=true]{outline:2px solid #eed495!important}.vfh-armed-preview{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:7;overflow:visible}.vfh-armed-preview path{fill:none;stroke-width:2;stroke-linecap:round}';
     style.textContent += '.vfh-link-lamp{filter:drop-shadow(0 0 7px currentColor);animation:vfh-link-lamp-pulse 2.2s ease-in-out infinite;pointer-events:none}@keyframes vfh-link-lamp-pulse{0%,100%{opacity:.65}50%{opacity:1}}';
     style.textContent += '.vfh-node[data-link-lit=true],.vfh-map-ship[data-link-lit=true]{outline:1px solid color-mix(in srgb,var(--vfh-link-color,#6dffa8) 55%,transparent);outline-offset:3px}';
     style.textContent += '.vfh-legend span[data-link-marker]:before{background:var(--vfh-legend-dot,var(--vfh-blue))!important;border-radius:1px;width:10px;height:2px;vertical-align:3px}';
@@ -9560,7 +9630,7 @@ document.addEventListener('click',intercept,true);document.addEventListener('con
     return index;
   }
 
-  const api = { get, getConnection, snapshot, restore, waypoints: getWaypoints, getWaypoints, set, disconnect, isDisconnected, setWaypoints, insertWaypoint, moveWaypoint, removeWaypoint, clear, layout, init, linkAppearance, markers: LINK_MARKERS, templates: LINK_TEMPLATES, applyTemplate, storageKey: STORAGE_KEY };
+  const api = { get, getConnection, snapshot, restore, waypoints: getWaypoints, getWaypoints, set, disconnect, isDisconnected, setWaypoints, insertWaypoint, moveWaypoint, removeWaypoint, clear, layout, init, linkAppearance, markers: LINK_MARKERS, templates: LINK_TEMPLATES, applyTemplate, storageKey: STORAGE_KEY, cardEdgePort, svgPortClient, cardConnectionEndpoint };
   load();
   root.VabesHomeConnections = api;
   if (root.document?.createElement) init(root.document);
