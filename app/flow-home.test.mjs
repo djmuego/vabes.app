@@ -27,7 +27,7 @@ test('large registries aggregate within the node budget without losing questions
 });
 
 class Element {
-  constructor(tag,doc){this.tagName=tag;this.ownerDocument=doc;this.children=[];this.attributes=new Map();this.style={};this.events=new Map();this.className='';this.textContent='';this.parentNode=null;this.pointer={x:0,y:0};this.draws=[];this.mood='calm';}
+  constructor(tag,doc){this.tagName=tag;this.ownerDocument=doc;this.children=[];this.attributes=new Map();this.style={setProperty(){}};this.events=new Map();this.className='';this.textContent='';this.parentNode=null;this.pointer={x:0,y:0};this.draws=[];this.mood='calm';}
   appendChild(child){this.children.push(child);child.parentNode=this;return child;}
   replaceChildren(...children){this.children=[];for(const child of children)this.appendChild(child);}
   setAttribute(key,value){this.attributes.set(key,String(value));if(key==='class')this.className=String(value);}
@@ -64,4 +64,95 @@ test('one bounded RAF drives packets/avatar at30fps and stops when inactive, hid
 test('new recorded answers create return packets once; baseline answers remain quiet',()=>{
   const d=dom(),answered={...data,decisions:[{...data.decisions[0],answered:{at:123}}]},mount=d.flow.mount(d.host,answered);assert.equal(d.all().filter(e=>e.className.includes('vfh-packet--answer')).length,0);mount.update({...answered,decisions:[...answered.decisions,{key:'two',id:'Q-2',answered:{at:456}}]});assert.equal(d.all().filter(e=>e.className.includes('vfh-packet--answer')).length,1);mount.destroy();
   const empty=dom();let added=0;const emptyMount=empty.flow.mount(empty.host,{}, {onAddProject:()=>added++});empty.all().find(e=>e.tagName==='button'&&e.textContent==='Добавить проект').dispatch('click');assert.equal(added,1);emptyMount.destroy();
+});
+
+// Recorded questions remain reachable even if their original agent is no longer registered.
+test('home question action opens decisions when there are no registered agents',()=>{
+  const d=dom();let destination=null,added=0;
+  const mounted=d.flow.mount(d.host,{projects:data.projects,decisions:data.decisions},{onNavigate:section=>destination=section,onAddProject:()=>added++});
+  d.all().find(e=>e.tagName==='button'&&e.textContent==='Открыть вопросы · 1').dispatch('click');
+  assert.equal(destination,'decisions');assert.equal(added,0);mounted.destroy();
+});
+
+// Mounting before the first status response must not celebrate historical answers.
+test('first real status after loading establishes a quiet answer baseline',()=>{
+  const d=dom(),mounted=d.flow.mount(d.host,null);
+  mounted.update({...data,decisions:[{...data.decisions[0],answered:{at:123}}]});
+  assert.equal(d.all().filter(e=>e.className.includes('vfh-packet--answer')).length,0);
+  assert.notEqual(d.all().find(e=>e.tagName==='vabes-owl').mood,'happy');mounted.destroy();
+});
+
+test('offline pause resumes with a quiet real status baseline',()=>{
+  const d=dom(),mounted=d.flow.mount(d.host,data);d.document.dispatch('vabes-data-offline');assert.equal(d.frames.size,0);
+  mounted.update({...data,decisions:[...data.decisions,{key:'two',id:'new-while-offline',answered:{at:456}}]});
+  assert.equal(d.all().filter(e=>e.className.includes('vfh-packet--answer')).length,0);
+  assert.equal(d.all().find(e=>e.className==='vfh-root').getAttribute('data-reaction'),null);mounted.destroy();
+});
+
+test('cards send and receive once for new recorded events, never for unchanged polls',()=>{
+ const d=dom(),m=d.flow.mount(d.host,data);assert.equal(d.all().filter(e=>e.className.includes('vfh-packet')).length,0);
+ const next={...data,decisions:[...data.decisions,{key:'one',n:1,id:'edge-event',since:'now',what:'New question'}]};m.update(next);
+ const card=d.all().find(e=>e.getAttribute('data-flow-node')==='provider:codex|configured-model');assert.equal(card.getAttribute('data-signal'),'send');
+ d.flush(1800);assert.equal(d.all().filter(e=>e.className.includes('vfh-packet')).length,0);m.update(next);assert.equal(d.all().filter(e=>e.className.includes('vfh-packet')).length,0);
+ m.update({...next,decisions:next.decisions.map(e=>e.id==='edge-event'?{...e,answered:{at:1,text:'Recorded'}}:e)});d.flush(3600);assert.equal(d.all().find(e=>e.getAttribute('data-flow-node')==='provider:codex|configured-model').getAttribute('data-signal'),'receive');d.flush(4300);assert.equal(d.all().filter(e=>e.getAttribute('data-signal')).length,0);m.destroy();
+});
+
+test('four home perches mount four labeled slots with one controller owl', () => {
+  const context = vm.createContext({ console });
+  context.globalThis = context;
+  context.VabesHomeFourPerches = {
+    layoutFourHomePerches: () => [
+      { id: 'vabes', theme: 'natural', controller: true, leftPct: 18, topPct: 46, sizePx: 132, hover: false },
+      { id: 'ada', theme: 'robot', controller: false, leftPct: 38, topPct: 40, sizePx: 132, hover: false },
+      { id: 'bytey', theme: 'hologram-classic', controller: false, leftPct: 62, topPct: 40, sizePx: 132, hover: true },
+      { id: 'evi', theme: 'hologram', controller: false, leftPct: 82, topPct: 46, sizePx: 132, hover: true },
+    ],
+    resolveFourPerchCenterPoint: () => ({ x: 500, y: 260 }),
+    fourHomeRoster: () => [
+      { id: 'vabes', name: 'Вабес' },
+      { id: 'ada', name: 'Ада' },
+      { id: 'bytey', name: 'Байти' },
+      { id: 'evi', name: 'Эви' },
+    ],
+  };
+  vm.runInContext(source, context);
+  const frames = new Map();
+  let serial = 0;
+  const document = new Element('document');
+  document.ownerDocument = document;
+  document.hidden = false;
+  document.head = new Element('head', document);
+  document.createElement = (tag) => new Element(tag, document);
+  document.createElementNS = (_, tag) => new Element(tag, document);
+  document.getElementById = () => null;
+  const window = {
+    performance: { now: () => 0 },
+    matchMedia: () => ({ matches: false, addEventListener() {}, removeEventListener() {} }),
+    localStorage: { getItem: () => null },
+    requestAnimationFrame: (fn) => {
+      const id = ++serial;
+      frames.set(id, fn);
+      return id;
+    },
+    cancelAnimationFrame: (id) => frames.delete(id),
+  };
+  document.defaultView = window;
+  context.document = document;
+  context.window = window;
+  const host = new Element('host', document);
+  host.width = 1100;
+  host.getBoundingClientRect = () => ({ width: 1100, height: 800, left: 0, top: 0 });
+  const mounted = context.VabesFlowHome.mount(host, data);
+  const walk = (node) => [node, ...node.children.flatMap(walk)];
+  const all = walk(host);
+  const root = all.find((e) => e.className.includes('vfh-root'));
+  assert.equal(root.getAttribute('data-four-perches'), 'true');
+  const slots = all.filter((e) => e.className.includes('vfh-perch-slot'));
+  assert.equal(slots.length, 4);
+  assert.equal(new Set(slots.map((s) => s.getAttribute('data-theme'))).size, 4);
+  assert.equal(slots.filter((s) => s.className.includes('vfh-perch-slot--controller')).length, 1);
+  for (const slot of slots) {
+    assert.equal(walk(slot).filter((e) => e.tagName === 'vabes-owl').length, 1);
+  }
+  mounted.destroy();
 });
