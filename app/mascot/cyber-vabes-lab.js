@@ -7,13 +7,22 @@
   const ru = () => document.documentElement.lang !== 'en';
   let puppet = null;
   let dead = false;
-
+  let unsubscribeTeam = null;
+  function syncPresentation() {
+    if (dead || !puppet) return;
+    const team = globalThis.VabesPreviewTeam;
+    puppet.setPaused?.(!!team && (team.style !== 'cyber' || team.hero?.id !== '01-vabes'));
+  }
   async function boot() {
     try {
-      puppet = await VabesPuppet.mount(stage, {
+      const mounted = await VabesPuppet.mount(stage, {
         rigUrl: '/mascot/cyber/vabes/rig.json',
         partsBase: '/mascot/cyber/vabes/parts/',
       });
+      if (dead) { mounted.destroy?.(); return; }
+      puppet = mounted;
+      unsubscribeTeam = globalThis.VabesPreviewTeam?.subscribe?.(syncPresentation) || null;
+      syncPresentation();
       puppet.setSound(false);
       puppet.setIdle(true);
       if (select) {
@@ -41,6 +50,7 @@
       });
       globalThis.dispatchEvent(new CustomEvent('vabes-cyber-vabes-ready', { detail: { puppet } }));
     } catch (err) {
+      if (dead) return;
       const status = document.getElementById('cyberVabesStatus');
       if (status) {
         status.textContent = ru()
@@ -50,16 +60,16 @@
       console.error(err);
     }
   }
-
   globalThis.addEventListener(
     'pagehide',
     () => {
       dead = true;
+      unsubscribeTeam?.();
+      unsubscribeTeam = null;
       puppet?.destroy?.();
       puppet = null;
     },
     { once: true },
   );
-
   boot();
 })();
