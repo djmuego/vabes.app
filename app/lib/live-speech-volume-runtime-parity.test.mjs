@@ -9,7 +9,9 @@ import { execFileSync } from 'node:child_process';
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const runtimePath = path.join(root, 'app/live-speech-volume-runtime.js');
 const owlChatPath = path.join(root, 'app/owl-chat.js');
+const indexPath = path.join(root, 'app/index.html');
 const buildScript = path.join(root, 'tools/build-live-speech-volume.mjs');
+const bindTestPath = path.join(root, 'app/lib/live-speech-volume-owl-chat-bind.mjs');
 
 const EXPECTED_EXPORTS = [
   'clampUnitVolume',
@@ -39,10 +41,27 @@ test('build-live-speech-volume regenerates runtime with production listener expo
   }
 });
 
-test('owl-chat production path delegates to applyLiveVolumeFromEvent on runtime', () => {
+test('owl-chat production path uses bindVabesAudioSettingListener only', async () => {
+  const { assertOwlChatLiveVolumeSource } = await import(
+    pathToFileURL(bindTestPath).href
+  );
   const owlChat = fs.readFileSync(owlChatPath, 'utf8');
-  assert.match(owlChat, /applyLiveVolumeFromEvent/);
-  assert.match(owlChat, /vabes-audio-setting/);
+  assert.doesNotThrow(() => assertOwlChatLiveVolumeSource(owlChat));
+  assert.match(owlChat, /wireLiveVolumeListener/);
+});
+
+test('index.html embed includes the generated live-speech-volume runtime verbatim', () => {
+  const runtime = fs.readFileSync(runtimePath, 'utf8').trim();
+  const html = fs.readFileSync(indexPath, 'utf8');
+  assert.ok(
+    html.includes(runtime),
+    'embedded owl assets must contain app/live-speech-volume-runtime.js unchanged',
+  );
+  const embeddedOwlChatMarker = 'function wireLiveVolumeListener(){const L=liveVol();';
+  assert.ok(
+    html.includes(embeddedOwlChatMarker),
+    'embedded owl-chat must use wireLiveVolumeListener production bind',
+  );
 });
 
 test('deliberate mutation: runtime bundle must not omit bindVabesAudioSettingListener', () => {
