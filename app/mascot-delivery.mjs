@@ -5,10 +5,14 @@ import { resolveCyberVabesMascotAsset } from './lib/mascot-cyber-vabes-delivery.
 
 const PROJECT_ROOT = fileURLToPath(new URL('../', import.meta.url));
 const MARKER = '<!-- VABES_MASCOT_THEMES -->';
-const SCRIPT_NAMES = ['theme-art.js', 'theme-motion.js', 'activity-state.js', 'theme-settings.js'];
+const SCRIPT_NAMES = ['theme-art.js', 'theme-motion.js', 'activity-state.js', 'theme-settings.js', 'cyber-frame.js', 'cyber-home.js'];
 const ICON_IDS = ['planning', 'analysis', 'coding', 'architecture', 'testing', 'debugging', 'review', 'documentation', 'waiting', 'owner-decision'];
 const TEAM_IDS = ['01-vabes', '02-bid', '03-ada', '04-ori', '05-evi', '06-sofa', '07-pip', '08-patch'];
 const FILES = new Map([
+  ...['cyber-stage.html', 'cyber-stage.js', 'cyber-stage.css'].map(name => [
+    '/mascot/' + name,
+    ['app/mascot/' + name, name.endsWith('.html') ? 'text/html; charset=utf-8' : name.endsWith('.css') ? 'text/css; charset=utf-8' : 'text/javascript; charset=utf-8'],
+  ]),
   ...['team-art.js', 'preview-team.js'].map(name => ['/mascot/' + name, ['app/mascot/' + name, 'text/javascript; charset=utf-8']]),
   ...TEAM_IDS.flatMap(id => ['master', 'turnaround'].map(view => {
     const file = id === '01-vabes' ? view + '.png' : view === 'master' && id === '03-ada' ? 'master-transparent-v2.png' : view + '-transparent.png';

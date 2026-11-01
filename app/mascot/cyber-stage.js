@@ -1,0 +1,2 @@
+/* Isolate the supplied runtime from application CSS. */
+window.vabesReady=VabesPuppet.mount(document.getElementById('hero'),{rigUrl:'/mascot/cyber/vabes/rig.json',partsBase:'/mascot/cyber/vabes/parts/'}).then(owl=>{owl.setSound(false);document.documentElement.style.colorScheme=frameElement?parent.getComputedStyle(frameElement).colorScheme:'dark';document.documentElement.style.setProperty('background','transparent','important');document.body.style.setProperty('background','transparent','important');window.vabesPuppet=owl;return owl;});
