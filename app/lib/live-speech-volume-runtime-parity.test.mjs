@@ -23,6 +23,7 @@ const EXPECTED_EXPORTS = [
   'applyChatLiveVolumeFromDetail',
   'applyLiveVolumeFromEvent',
   'bindVabesAudioSettingListener',
+  'wireOwlChatLiveVolumeListener',
 ];
 
 function loadRuntimeExports() {
@@ -41,7 +42,7 @@ test('build-live-speech-volume regenerates runtime with production listener expo
   }
 });
 
-test('owl-chat production path uses bindVabesAudioSettingListener only', async () => {
+test('owl-chat production path uses wireOwlChatLiveVolumeListener only', async () => {
   const { assertOwlChatLiveVolumeSource } = await import(
     pathToFileURL(bindTestPath).href
   );
@@ -57,7 +58,8 @@ test('index.html embed includes the generated live-speech-volume runtime verbati
     html.includes(runtime),
     'embedded owl assets must contain app/live-speech-volume-runtime.js unchanged',
   );
-  const embeddedOwlChatMarker = 'function wireLiveVolumeListener(){const L=liveVol();';
+  const embeddedOwlChatMarker =
+    'function wireLiveVolumeListener(){const L=liveVol();if(!L?.wireOwlChatLiveVolumeListener)return;';
   assert.ok(
     html.includes(embeddedOwlChatMarker),
     'embedded owl-chat must use wireLiveVolumeListener production bind',

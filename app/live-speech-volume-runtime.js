@@ -145,6 +145,34 @@ function bindVabesAudioSettingListener(
   return onEvent;
 }
 
+/** Canonical owl-chat mount — keep in sync with app/owl-chat.js wireLiveVolumeListener(). */
+function wireOwlChatLiveVolumeListener(
+  doc,
+  state,
+  { liveVolumeModule, getCommittedVolume, talk = () => {}, speechSynthesis = null },
+) {
+  return bindVabesAudioSettingListener(doc, state, {
+    liveVolumeModule,
+    getCommittedVolume,
+    talk,
+    speechSynthesis,
+  });
+}
+
+function assertOwlChatLiveVolumeSource(owlChatSource) {
+  const src = String(owlChatSource || '');
+  if (!src.includes('wireOwlChatLiveVolumeListener')) {
+    throw new Error('owl-chat must register live volume via wireOwlChatLiveVolumeListener');
+  }
+  if (src.includes('function applyLiveVolumeFromDetail')) {
+    throw new Error('owl-chat must not keep legacy applyLiveVolumeFromDetail handler');
+  }
+  const chatAdds = (src.match(/addEventListener\(\s*['"]vabes-audio-setting['"]/g) || []).length;
+  if (chatAdds > 0) {
+    throw new Error('owl-chat must not add vabes-audio-setting directly; use bindVabesAudioSettingListener');
+  }
+}
+
 globalThis.VabesLiveSpeechVolume = Object.freeze({
   clampUnitVolume,
   resolveLiveVolumeFromEvent,
@@ -155,5 +183,6 @@ globalThis.VabesLiveSpeechVolume = Object.freeze({
   applyChatLiveVolumeFromDetail,
   applyLiveVolumeFromEvent,
   bindVabesAudioSettingListener,
+  wireOwlChatLiveVolumeListener,
 });
 })();

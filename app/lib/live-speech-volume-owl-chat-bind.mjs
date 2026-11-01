@@ -16,8 +16,8 @@ export function wireOwlChatLiveVolumeListener(
 
 export function assertOwlChatLiveVolumeSource(owlChatSource) {
   const src = String(owlChatSource || '');
-  if (!src.includes('bindVabesAudioSettingListener')) {
-    throw new Error('owl-chat must register live volume via bindVabesAudioSettingListener');
+  if (!src.includes('wireOwlChatLiveVolumeListener')) {
+    throw new Error('owl-chat must register live volume via wireOwlChatLiveVolumeListener');
   }
   if (src.includes('function applyLiveVolumeFromDetail')) {
     throw new Error('owl-chat must not keep legacy applyLiveVolumeFromDetail handler');
