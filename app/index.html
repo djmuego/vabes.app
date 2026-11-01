@@ -790,7 +790,11 @@ globalThis.VabesOwlArt = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-2
   panel.innerHTML=`<div class="owl-settings-head"><b id="owlSettingsTitle"></b><button type="button" id="owlSettingsClose" aria-label="Закрыть">×</button></div><p id="owlBridgeStatus" class="owl-settings-status"></p><label class="owl-setting-row" for="owlBehavior"><span id="owlBehaviorLabel"></span><select id="owlBehavior"><option value="calm"></option><option value="balanced"></option><option value="active"></option></select></label><p id="owlBehaviorHint" class="owl-settings-hint"></p><label class="owl-setting-row" for="owlOpacity"><span id="owlOpacityLabel"></span><output id="owlOpacityValue"></output></label><input id="owlOpacity" type="range" min="45" max="100" step="5"><p id="owlAppearanceHint" class="owl-settings-hint"></p><label class="owl-setting-row"><span id="owlSoundLabel"></span><input id="owlSoundEnabled" type="checkbox"></label><label class="owl-setting-row" for="owlSoundVolume"><span id="owlVolumeLabel"></span><output id="owlVolumeValue"></output></label><input id="owlSoundVolume" type="range" min="0" max="100" step="5"><div class="owl-preview-label" id="owlPreviewLabel"></div><div class="owl-previews"><button type="button" data-owl-sound="event"></button><button type="button" data-owl-sound="attention"></button><button type="button" data-owl-sound="alert"></button></div><p id="owlSoundHint" class="owl-settings-hint"></p><p id="owlPreviewFeedback" class="owl-settings-hint" role="status"></p>`;
   document.body.append(panel);
   const el=id=>document.getElementById(id);
-  function broadcast(){document.dispatchEvent(new CustomEvent('vabes-audio-setting',{detail:{enabled,volume}}));}
+  function broadcast(){
+    const build=globalThis.VabesLiveSpeechVolume?.buildAudioSettingDetail;
+    const detail=build?build({enabled,volume,volumeDraft}):{enabled,volume:volumeDraft??volume};
+    document.dispatchEvent(new CustomEvent('vabes-audio-setting',{detail}));
+  }
   function applyHeaderMotion(){const value=presentation.owner==='header'&&motionPreference()&&behavior!=='calm'?'on':'off';if(behavior==='active'&&presentation.owner==='header')owl.removeAttribute('event-only');else owl.setAttribute('event-only','');if(owl.getAttribute('motion')!==value)owl.setAttribute('motion',value);}
   // W87: moving between Home (owl in the centre) and other pages (owl on the menu perch) is one continuous flight, never a jump.
   let transit=null,lastHomeRect=null,homeRectRaf=0;const presentationBootAt=performance.now();
@@ -907,7 +911,8 @@ globalThis.VabesOwlArt = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-2
       if(!pendingMotion){receiveMotion(state.motion);broadcastMotion();}
       if(!pendingOpacity&&opacityDraft===null){receiveOpacity(state.opacity);broadcastOpacity();}
       if(!pendingAttention)receiveAttention(state);broadcastAttention();applyNativeMood();
-      if(!pendingSettings&&volumeDraft===null){receiveSoundOptions(state);enabled=!!state.sound;volume=Math.max(0,Math.min(1,Number(state.volume)||0));audio.setEnabled(enabled);audio.setVolume(volume);storage.set('volume',volume);broadcast();syncFlightSound();}
+      const pollSound=globalThis.VabesLiveSpeechVolume?.shouldApplyPolledSoundVolume;
+      if((pollSound?pollSound({volumeDraft,pendingSettings}):!pendingSettings&&volumeDraft===null)){receiveSoundOptions(state);enabled=!!state.sound;volume=Math.max(0,Math.min(1,Number(state.volume)||0));audio.setEnabled(enabled);audio.setVolume(volume);storage.set('volume',volume);broadcast();syncFlightSound();}
       const presence=await request('/presence',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({clientId,visible:document.visibilityState==='visible'})});if(presence.app!=='VabesOwl')throw new Error('Unexpected bridge presence');bridgeState=presence;bridgeAt=Date.now();
     }catch{bridgeState=null;}finally{heartbeatBusy=false;syncNativeFlight();syncAttentionWaiting();labels();}
   }
@@ -1428,6 +1433,7 @@ globalThis.VabesOwlArt = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-2
 (() => {
   'use strict';
   if(globalThis.VabesHomeAssistants)return;
+  const VISIBILITY_STORAGE='vabes.home.assistants.visible.v1';
   const styles=new WeakMap(),clamp=(value,min,max)=>Math.max(min,Math.min(max,Number(value)||0));
   const ease=value=>{value=clamp(value,0,1);return value*value*(3-2*value);};
   const validPoint=point=>point&&Number.isFinite(point.x)&&Number.isFinite(point.y);
@@ -1474,8 +1480,10 @@ globalThis.VabesOwlArt = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-2
       const node=doc.createElement('span');node.className='vfh-helper';node.setAttribute('data-helper-side',side);node.setAttribute('data-helper-slot',String(slot));node.setAttribute('role','img');node.hidden=true;root.appendChild(node);
       return {node,side,slot,heroId:null,home:null,flight:null};
     }));
-    let destroyed=false,artKey='',geometry=null,lastNow=null,serial=0;
+    let destroyed=false,artKey='',geometry=null,lastNow=null,serial=0,visible=true,presence=null;
+    try{const saved=(doc.defaultView?.localStorage||globalThis.localStorage)?.getItem(VISIBILITY_STORAGE);if(saved==='true'||saved==='false')visible=saved==='true';}catch{}
     const usedEvents=new Set();
+    function state(){root.setAttribute('data-visible',String(visible));root.setAttribute('data-state',presence?(visible?'arriving':'leaving'):(visible?'visible':'hidden'));root.setAttribute('aria-hidden',String(!visible));}
     function ensureArt(){
       const art=globalThis.VabesTeamArt;if(!art?.characters||!art.svg)return false;
       const main=globalThis.VabesMascotPreferences?.read?.().profile?.heroId||'01-vabes';
@@ -1496,14 +1504,15 @@ globalThis.VabesOwlArt = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-2
       if(destroyed)return [];
       const ready=ensureArt(),area=stage.getBoundingClientRect?.();if(!area?.width||!area.height)return [];
       const obstacles=[];
-      for(const node of stage.querySelectorAll?.('.vfh-node,.vfh-center,.vfh-scene-caption,.vfh-side-label,.vfh-console')||[]){if(node.hidden||node.className==='vfh-console'&&consoleRig?.visible===false)continue;const box=relative(node,area);if(box)obstacles.push(box);}
+      // The responsive center container includes free side space; protect its painted children instead.
+      for(const node of stage.querySelectorAll?.('.vfh-node,.vfh-center>.vfh-figure,.vfh-name,.vfh-mode,.vfh-detail,.vfh-center>.vfh-btn,.vfh-scene-caption,.vfh-side-label,.vfh-console')||[]){if(node.hidden||node.className==='vfh-console'&&consoleRig?.visible===false)continue;const box=relative(node,area);if(box)obstacles.push(box);}
       geometry={width:area.width,height:area.height,obstacles,figure:relative(figure||owl,area)};
       const positions=layoutPositions(geometry);
-      for(let i=0;i<helpers.length;i++){const helper=helpers[i];helper.home=positions[i];helper.node.hidden=!ready||!helper.home.available;helper.node.style.setProperty('--helper-size',helper.home.size+'px');if(!helper.flight)paint(helper,helper.home,0);}
-      root.setAttribute('data-layout-ready',String(ready&&positions.every(point=>point.available)));return positions;
+      for(let i=0;i<helpers.length;i++){const helper=helpers[i];helper.home=positions[i];helper.node.hidden=!ready||!helper.home.available||!visible&&!presence;helper.node.style.setProperty('--helper-size',helper.home.size+'px');if(!helper.flight&&!presence){helper.node.style.opacity=visible?'1':'0';paint(helper,helper.home,0);}}
+      root.setAttribute('data-layout-ready',String(ready&&positions.every(point=>point.available)));state();return positions;
     }
-    function paint(helper,point,bank){
-      helper.node.style.left=point.x.toFixed(2)+'px';helper.node.style.top=point.y.toFixed(2)+'px';helper.node.style.transform=`translate(-50%,-50%) rotate(${bank.toFixed(2)}deg)`;helper.node.setAttribute('data-flying',String(!!helper.flight));
+    function paint(helper,point,bank,flying=!!helper.flight){
+      helper.current={x:point.x,y:point.y};helper.node.style.left=point.x.toFixed(2)+'px';helper.node.style.top=point.y.toFixed(2)+'px';helper.node.style.transform=`translate(-50%,-50%) rotate(${bank.toFixed(2)}deg)`;helper.node.setAttribute('data-flying',String(flying));
     }
     function routePoint(route,t){
       try{
@@ -1516,8 +1525,31 @@ globalThis.VabesOwlArt = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-2
       }catch{return null;}
     }
     function mix(a,b,t){return {x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t};}
+    function nearby(helper){
+      const home=helper.home,margin=home.size/2+6,sign=helper.side==='left'?-1:1;
+      const x=clamp(home.x+sign*32,margin,geometry.width-margin),rise=Math.abs(x-home.x)<18?38:26;
+      return {x,y:clamp(home.y-rise,margin,geometry.height-margin)};
+    }
+    function settlePresence(){
+      presence=null;
+      for(const helper of helpers){helper.node.hidden=!visible||!artKey||!helper.home?.available;helper.node.style.opacity=visible?'1':'0';if(helper.home)paint(helper,helper.home,0,false);}
+      state();
+    }
+    function setVisible(value){
+      if(destroyed||typeof value!=='boolean')return {visible,persisted:false,error:destroyed?'disposed':'invalid-visibility'};
+      if(value!==visible){
+        const wasVisible=visible,previous=presence;visible=value;
+        const from=helpers.map(helper=>({point:helper.current?{...helper.current}:helper.home,opacity:helper.node.hidden?0:clamp(helper.node.style.opacity??1,0,1)}));
+        for(const helper of helpers){helper.flight=null;helper.node.removeAttribute('data-event-kind');helper.node.removeAttribute('data-target-id');}
+        presence={elapsed:0,lastAt:lastNow,duration:visible?560:430,from};
+        for(let i=0;i<helpers.length;i++){const helper=helpers[i];if(!helper.home?.available||!geometry)continue;helper.node.hidden=!artKey;const point=visible&&!wasVisible&&!previous?nearby(helper):from[i].point||helper.home;presence.from[i].point=point;helper.node.style.opacity=String(from[i].opacity);paint(helper,point,0,true);}
+        if(doc.hidden)settlePresence();else state();
+      }
+      let persisted=true;try{const storage=doc.defaultView?.localStorage||globalThis.localStorage;if(!storage)throw new Error('Storage unavailable');storage.setItem(VISIBILITY_STORAGE,String(visible));}catch{persisted=false;}
+      return {visible,persisted};
+    }
     function notify({kind,side,at,route,targetId}={}){
-      if(destroyed||!['activity','question','answer','work','send','receive'].includes(kind))return false;
+      if(destroyed||!visible||presence||!['activity','question','answer','work','send','receive'].includes(kind))return false;
       if(!geometry||!artKey)layout();if(!routePoint(route,0)||!routePoint(route,1))return false;
       side=side==='right'?'right':'left';at=Number.isFinite(at)?at:lastNow||0;
       const eventKey=kind+'|'+side+'|'+String(targetId||'')+'|'+at;if(usedEvents.has(eventKey))return false;
@@ -1525,11 +1557,23 @@ globalThis.VabesOwlArt = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-2
       usedEvents.add(eventKey);if(usedEvents.size>32)usedEvents.delete(usedEvents.values().next().value);
       helper.flight={route,began:at,elapsed:0,lastAt:at,duration:2200,previous:{...helper.home}};helper.node.setAttribute('data-event-kind',kind);helper.node.setAttribute('data-target-id',String(targetId||''));return true;
     }
-    function reset(){for(const helper of helpers){helper.flight=null;helper.node.removeAttribute('data-event-kind');helper.node.removeAttribute('data-target-id');if(helper.home)paint(helper,helper.home,0);}}
+    function reset(){for(const helper of helpers){helper.flight=null;helper.node.removeAttribute('data-event-kind');helper.node.removeAttribute('data-target-id');}if(!presence)settlePresence();}
     function tick(now,{animate=true,owned=true}={}){
       if(destroyed)return;root.setAttribute('data-owned',String(owned));if(!artKey&&ensureArt())layout();
       now=Number.isFinite(now)?now:lastNow||0;lastNow=now;
-      if(!animate||!owned||doc.hidden){reset();return;}
+      if(!animate||!owned||doc.hidden){reset();settlePresence();return;}
+      if(presence){
+        presence.elapsed+=presence.lastAt===null?0:clamp(now-presence.lastAt,0,80);presence.lastAt=now;let complete=true;
+        for(let i=0;i<helpers.length;i++){
+          const helper=helpers[i];if(!helper.home?.available||!geometry)continue;
+          const delay=helper.slot*90,u=clamp((presence.elapsed-delay)/presence.duration,0,1),k=ease(u),from=presence.from[i],target=visible?helper.home:nearby(helper);
+          const point=mix(from.point||helper.home,target,k);point.y-=Math.sin(Math.PI*u)*(visible?2:4);
+          const margin=helper.home.size/2+6;point.x=clamp(point.x,margin,geometry.width-margin);point.y=clamp(point.y,margin,geometry.height-margin);
+          helper.node.hidden=!artKey||!visible&&u>=1;helper.node.style.opacity=(from.opacity+((visible?1:0)-from.opacity)*k).toFixed(3);
+          paint(helper,point,(helper.side==='left'?-1:1)*Math.sin(Math.PI*u)*4,u<1);if(u<1)complete=false;
+        }
+        if(complete)settlePresence();return;
+      }
       for(const helper of helpers){
         const flight=helper.flight;if(!flight||!helper.home||!geometry)continue;
         if(now<flight.began)continue;flight.elapsed+=clamp(now-flight.lastAt,0,80);flight.lastAt=now;
@@ -1542,9 +1586,9 @@ globalThis.VabesOwlArt = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-2
       }
     }
     layout();
-    return {layout,notify,tick,reset,get count(){return helpers.length;},destroy(){if(destroyed)return;destroyed=true;reset();root.remove();entry.count--;if(!entry.count){entry.node.remove();styles.delete(doc);}}};
+    return {layout,notify,tick,reset,setVisible,get visible(){return visible;},get transitioning(){return !!presence;},get count(){return helpers.length;},destroy(){if(destroyed)return;destroyed=true;presence=null;reset();root.remove();entry.count--;if(!entry.count){entry.node.remove();styles.delete(doc);}}};
   }
-  globalThis.VabesHomeAssistants=Object.freeze({mount,layoutPositions,version:1});
+  globalThis.VabesHomeAssistants=Object.freeze({mount,layoutPositions,visibilityStorageKey:VISIBILITY_STORAGE,version:2});
 })();
 /* VABES_HOME_CONSOLE_END */
 /* Read-only home flow. The host owns navigation; no network or process actions. */
@@ -1615,7 +1659,7 @@ globalThis.VabesOwlArt = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-2
     style.id = STYLE_ID;
     style.textContent = `
       .vfh-root{--vfh-gold:#d6c4a5;--vfh-ink:#f1eee8;--vfh-dim:#a19e96;--vfh-green:#9bc7b0;--vfh-amber:#e6bc7c;--vfh-blue:#91b7bf;color:var(--vfh-ink);font-family:Inter,'Segoe UI',sans-serif;isolation:isolate;display:grid;grid-template-rows:auto minmax(340px,1fr) auto auto;gap:14px}
-      .vfh-root *{box-sizing:border-box}.vfh-head{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:0 2px 2px}.vfh-kicker{font:500 9px/1.5 'JetBrains Mono',monospace;letter-spacing:.16em;color:var(--vfh-gold)}.vfh-heading{font-size:clamp(23px,2.2vw,34px);font-weight:500;letter-spacing:-.045em;line-height:1.2;margin:7px 0}.vfh-sub{font-size:12px;line-height:1.6;color:var(--vfh-dim);margin:0}.vfh-head-actions{display:flex;gap:8px;flex:none}
+      .vfh-root *{box-sizing:border-box}.vfh-head{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:0 2px 2px}.vfh-kicker{font:500 9px/1.5 'JetBrains Mono',monospace;letter-spacing:.16em;color:var(--vfh-gold)}.vfh-heading{font-size:clamp(23px,2.2vw,34px);font-weight:500;letter-spacing:-.045em;line-height:1.2;margin:7px 0}.vfh-sub{font-size:12px;line-height:1.6;color:var(--vfh-dim);margin:0}.vfh-head-actions{display:flex;gap:8px;flex:none;flex-wrap:wrap;justify-content:flex-end;max-width:50%}
       .vfh-btn{font:500 11px/1.5 Inter,'Segoe UI',sans-serif;color:var(--vfh-ink);background:#ffffff04;border:1px solid #ffffff17;border-radius:9px;padding:9px 13px;cursor:pointer;transition:border-color .2s,background .2s,transform .2s}.vfh-btn:hover{background:#d6c4a50c;border-color:#d6c4a570}.vfh-btn:focus-visible,.vfh-node:focus-visible,.vfh-stat:focus-visible{outline:2px solid var(--vfh-gold);outline-offset:4px}.vfh-btn--primary{color:#29251e;background:#deceb1;border-color:#deceb1;box-shadow:0 3px 15px #0003}.vfh-btn--primary:hover{background:#f0dfc0;border-color:#f0dfc0;transform:translateY(-1px)}
       .vfh-stage{position:relative;min-width:0;min-height:340px;border:1px solid #d6c4a51c;border-radius:18px;background:radial-gradient(ellipse at 50% 39%,#cdb58e0b,transparent 46%),radial-gradient(ellipse at 80% 60%,#749aa808,transparent 40%),linear-gradient(145deg,#222321,#1b1d1c 65%,#1f2221);box-shadow:inset 0 1px #ffffff03;isolation:isolate}
       .vfh-stage:before{content:'';position:absolute;inset:0;border-radius:inherit;background-image:radial-gradient(#e9d4ad1c .6px,transparent .8px);background-size:20px 20px;mask-image:radial-gradient(ellipse,#0008,transparent 75%);pointer-events:none}.vfh-stage:after{content:'';position:absolute;left:16px;right:16px;top:16px;bottom:16px;border:1px solid #ffffff03;clip-path:polygon(0 0,24px 0,24px 1px,1px 1px,1px 24px,0 24px,0 0,100% 0,100% 24px,calc(100% - 1px) 24px,calc(100% - 1px) 1px,calc(100% - 24px) 1px,calc(100% - 24px) 0,100% 0,100% 100%,calc(100% - 24px) 100%,calc(100% - 24px) calc(100% - 1px),calc(100% - 1px) calc(100% - 1px),calc(100% - 1px) calc(100% - 24px),100% calc(100% - 24px),100% 100%,0 100%,0 calc(100% - 24px),1px calc(100% - 24px),1px calc(100% - 1px),24px calc(100% - 1px),24px 100%,0 100%);pointer-events:none}
@@ -1627,7 +1671,7 @@ globalThis.VabesOwlArt = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-2
       .vfh-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid #ffffff0d;border-radius:12px;background:#20221f;overflow:hidden}.vfh-stat{padding:13px 18px;display:flex;align-items:center;gap:12px;text-align:left;font:inherit;color:inherit;background:none;border:0;border-right:1px solid #ffffff0d;cursor:pointer}.vfh-stat:last-child{border-right:0}.vfh-stat:hover{background:#d6c4a507}.vfh-stat b{font:400 24px/1 'JetBrains Mono',monospace;color:#e6ddcc;letter-spacing:-.07em;font-variant-numeric:tabular-nums}.vfh-stat span{font-size:10px;line-height:1.5;color:var(--vfh-dim)}.vfh-stat[data-count=pending] b{color:#e6bc7c}.vfh-stat[data-count=completed] b{color:#9bc7b0}
       .vfh-footer{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:0 3px}.vfh-legend{display:flex;gap:18px;flex-wrap:wrap;color:#a6a397;font-size:9px}.vfh-legend span:before{content:'';display:inline-block;width:4px;height:4px;border-radius:50%;background:var(--vfh-blue);margin-right:6px;vertical-align:1px}.vfh-legend .vfh-legend-question:before{background:var(--vfh-amber)}.vfh-legend .vfh-legend-answer:before{background:var(--vfh-green)}.vfh-footnote{font-size:9px;color:#8b8e82;line-height:1.5;margin:0;text-align:right;max-width:420px}.vfh-root[data-animating=false] .vfh-route-light{opacity:.25}
       @media(min-width:900px) and (max-height:800px){.vfh-root{gap:10px;grid-template-rows:auto minmax(310px,1fr) auto auto}.vfh-heading{font-size:27px;margin:5px 0}.vfh-kicker{font-size:8px}.vfh-stage{min-height:310px}.vfh-node{min-height:56px;padding:7px 11px 7px 14px}.vfh-node-name{font-size:11.5px;line-height:1.25}.vfh-node-state{margin-top:3px;font-size:9px;line-height:1.3}.vfh-node-model{font-size:8px;line-height:1.25;margin-top:2px}.vfh-center{--vfh-avatar:clamp(210px,32dvh,255px)}.vfh-mode{font-size:13px;margin-top:7px}.vfh-detail{font-size:9px;margin:5px 0 10px}.vfh-name{margin-top:-19px;font-size:9px}.vfh-stat{padding:10px 16px}.vfh-stat b{font-size:21px}.vfh-side-label{top:21px;font-size:8px}.vfh-scene-caption{bottom:14px;font-size:8px}}
-      .vfh-root[data-mobile=true]{grid-template-rows:auto auto auto auto}.vfh-root[data-mobile=true] .vfh-head{align-items:flex-start;flex-wrap:wrap;gap:14px}.vfh-root[data-mobile=true] .vfh-heading{font-size:26px}.vfh-root[data-mobile=true] .vfh-head-actions{width:100%;justify-content:flex-end}.vfh-root[data-mobile=true] .vfh-stage{height:850px;min-height:850px}.vfh-root[data-mobile=true] .vfh-node{width:42%;min-height:58px;padding:8px 10px 8px 11px}.vfh-root[data-mobile=true] .vfh-node-name{font-size:11px}.vfh-root[data-mobile=true] .vfh-node-model{font-size:8px}.vfh-root[data-mobile=true] .vfh-node-state{font-size:9px;margin-top:5px}.vfh-root[data-mobile=true] .vfh-center{top:48%;width:82%;--vfh-avatar:270px}.vfh-root[data-mobile=true] .vfh-aura{top:43%;width:340px;max-width:95%}.vfh-root[data-mobile=true] .vfh-side-label{font-size:8px;top:23px;left:5%;right:auto}.vfh-root[data-mobile=true] .vfh-side-label--right{top:72%}.vfh-root[data-mobile=true] .vfh-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.vfh-root[data-mobile=true] .vfh-stat{padding:15px}.vfh-root[data-mobile=true] .vfh-stat:nth-child(2){border-right:0}.vfh-root[data-mobile=true] .vfh-stat:nth-child(-n+2){border-bottom:1px solid #ffffff0d}.vfh-root[data-mobile=true] .vfh-footer{align-items:flex-start;flex-direction:column;gap:10px}.vfh-root[data-mobile=true] .vfh-footnote{text-align:left}.vfh-root[data-mobile=true] .vfh-legend{gap:13px}.vfh-root[data-mobile=true] .vfh-scene-caption{font-size:8px;left:5%;right:5%}
+      .vfh-root[data-mobile=true]{grid-template-rows:auto auto auto auto}.vfh-root[data-mobile=true] .vfh-head{align-items:flex-start;flex-wrap:wrap;gap:14px}.vfh-root[data-mobile=true] .vfh-heading{font-size:26px}.vfh-root[data-mobile=true] .vfh-head-actions{width:100%;max-width:none;justify-content:flex-end}.vfh-root[data-mobile=true] .vfh-stage{height:850px;min-height:850px}.vfh-root[data-mobile=true] .vfh-node{width:42%;min-height:58px;padding:8px 10px 8px 11px}.vfh-root[data-mobile=true] .vfh-node-name{font-size:11px}.vfh-root[data-mobile=true] .vfh-node-model{font-size:8px}.vfh-root[data-mobile=true] .vfh-node-state{font-size:9px;margin-top:5px}.vfh-root[data-mobile=true] .vfh-center{top:48%;width:82%;--vfh-avatar:270px}.vfh-root[data-mobile=true] .vfh-aura{top:43%;width:340px;max-width:95%}.vfh-root[data-mobile=true] .vfh-side-label{font-size:8px;top:23px;left:5%;right:auto}.vfh-root[data-mobile=true] .vfh-side-label--right{top:72%}.vfh-root[data-mobile=true] .vfh-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.vfh-root[data-mobile=true] .vfh-stat{padding:15px}.vfh-root[data-mobile=true] .vfh-stat:nth-child(2){border-right:0}.vfh-root[data-mobile=true] .vfh-stat:nth-child(-n+2){border-bottom:1px solid #ffffff0d}.vfh-root[data-mobile=true] .vfh-footer{align-items:flex-start;flex-direction:column;gap:10px}.vfh-root[data-mobile=true] .vfh-footnote{text-align:left}.vfh-root[data-mobile=true] .vfh-legend{gap:13px}.vfh-root[data-mobile=true] .vfh-scene-caption{font-size:8px;left:5%;right:5%}
 
       .vfh-owl{pointer-events:auto;transform:translateY(var(--vfh-hop,0px));transform-origin:50% 87%}.vfh-route--focus{stroke:#ddc8a2bb;stroke-width:1.7}.vfh-node[data-focused=true]{border-color:#d6c4a58c;background:#30352e;box-shadow:0 0 22px #d6c4a508}.vfh-stat:focus-visible{outline-offset:-4px}
       .vfh-figure>.owl-event-comic{left:50%;top:auto;bottom:86%;transform:translateX(-50%);width:230px;z-index:8;text-align:left}.vfh-figure>.owl-event-comic:before{top:auto;bottom:-6px;left:50%;transform:rotate(225deg)}
@@ -1730,6 +1774,9 @@ globalThis.VabesOwlArt = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-2
     const consoleButton=make('button','vfh-btn',actions);consoleButton.type='button';consoleButton.setAttribute('data-console-toggle','');consoleButton.hidden=!consoleRig;
     function labelConsole(){consoleButton.textContent=consoleRig?.visible===false?tr(language,'Показать пульт','Show console'):tr(language,'Скрыть пульт','Hide console');consoleButton.setAttribute('aria-pressed',String(consoleRig?.visible!==false));}
     consoleButton.addEventListener('click',()=>{if(!consoleRig)return;consoleRig.setVisible(consoleRig.visible===false);assistants?.reset();labelConsole();layoutRoutes();sync();});
+    const helpersButton=make('button','vfh-btn',actions);helpersButton.type='button';helpersButton.setAttribute('data-helpers-toggle','');helpersButton.hidden=!assistants;
+    function labelHelpers(){const shown=assistants?.visible!==false;helpersButton.textContent=shown?tr(language,'Убрать сов','Hide helpers'):tr(language,'Позвать сов','Call helpers');helpersButton.setAttribute('aria-pressed',String(shown));helpersButton.setAttribute('aria-label',shown?tr(language,'Убрать четырёх помощников','Hide all four helpers'):tr(language,'Позвать четырёх помощников','Call all four helpers'));}
+    helpersButton.addEventListener('click',()=>{if(!assistants?.setVisible)return;assistants.setVisible(assistants.visible===false);labelHelpers();assistants.tick(win.performance?.now?.()??0,{animate:canAnimate(),owned:ownsOwl()});sync();});
     const away = make('span', 'vfh-away', figure);
     const companionName=make('div','vfh-name',center,'Vabes');
     function labelCompanion(){const id=globalThis.VabesMascotPreferences?.read?.().profile?.heroId,hero=globalThis.VabesTeamArt?.characters?.find(item=>item.id===id);companionName.textContent=hero?(language==='en'?hero.nameEn:hero.nameRu):'Vabes';}
@@ -1890,7 +1937,7 @@ globalThis.VabesOwlArt = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-2
       heading.textContent = tr(language,'Всё связано. Всё под контролем.','Everything connected. Everything under control.');
       sub.textContent = tr(language,'Агенты строят. Сова следит. Решаете вы — днём и ночью.','Agents build. The owl keeps watch. You decide — day and night.');
       projectsButton.textContent = tr(language,'Проекты ↗','Projects ↗');
-      settings.textContent = tr(language,'Режим архитектора','Architect mode');labelConsole();labelCompanion();
+      settings.textContent = tr(language,'Режим архитектора','Architect mode');labelConsole();labelCompanion();labelHelpers();
       leftLabel.textContent = tr(language,'01 / Проекты','01 / Projects');
       rightLabel.textContent = tr(language,'02 / AI-исполнители','02 / AI agents');
       mode.textContent = view.center.label;
@@ -1963,7 +2010,7 @@ globalThis.VabesOwlArt = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-2
         lastFrame = win.performance?.now?.() ?? 0;
         frame = win.requestAnimationFrame(tick);
       } else {
-        consoleRig?.reset();assistants?.reset();nextConsoleBeat=phase+6.5;for(const packet of packets)packet.dot.remove();packets.length=0;
+        consoleRig?.reset();assistants?.reset();assistants?.tick(win.performance?.now?.()??0,{animate:false,owned:ownsOwl()});nextConsoleBeat=phase+6.5;for(const packet of packets)packet.dot.remove();packets.length=0;
         const adapter=getMotion();adapter?.setConsolePress({amount:0});consoleRig?.tick(win.performance?.now?.()??0,{actuate:false,owned:ownsOwl(),theme:adapter?.theme||'natural'});
         for (const packet of packets) packet.dot.setAttribute('opacity', '0');
         for(const card of cardNodes.values())card.removeAttribute('data-signal');signals.clear();
@@ -2265,11 +2312,61 @@ function shouldSilenceLiveSpeech(volume) {
   return clampUnitVolume(volume) === 0;
 }
 
+/** Event payload for vabes-audio-setting: preview draft while dragging, else committed volume. */
+function buildAudioSettingDetail({ enabled, volume, volumeDraft = null }) {
+  const committed = clampUnitVolume(volume);
+  const effective =
+    volumeDraft === null || volumeDraft === undefined
+      ? committed
+      : clampUnitVolume(volumeDraft, committed);
+  return { enabled: !!enabled, volume: effective };
+}
+
+/** Heartbeat/status poll must not overwrite volume while the user is dragging the slider. */
+function shouldApplyPolledSoundVolume({ volumeDraft = null, pendingSettings = false }) {
+  if (pendingSettings) return false;
+  return volumeDraft === null || volumeDraft === undefined;
+}
+
+/**
+ * Production owl-chat listener: same player gain, zero silences without starting new playback.
+ */
+function applyChatLiveVolumeFromDetail(
+  state,
+  detail,
+  { committedVolume = 0.8, talk = () => {}, speechSynthesis = null } = {},
+) {
+  const v = resolveLiveVolumeFromEvent(detail, committedVolume);
+  if (state?.audio) applyLiveSpeechVolume(state.audio, v);
+  if (state?.browserUtterance) state.browserUtterance.volume = v;
+  let synthesisCancelled = false;
+  if (shouldSilenceLiveSpeech(v)) {
+    try {
+      state?.audio?.pause?.();
+    } catch {
+      /* ignore */
+    }
+    try {
+      if (speechSynthesis?.cancel) {
+        speechSynthesis.cancel();
+        synthesisCancelled = true;
+      }
+    } catch {
+      /* ignore */
+    }
+    talk(0);
+  }
+  return { volume: v, synthesisCancelled, stopped: shouldSilenceLiveSpeech(v) };
+}
+
 globalThis.VabesLiveSpeechVolume = Object.freeze({
   clampUnitVolume,
   resolveLiveVolumeFromEvent,
   applyLiveSpeechVolume,
   shouldSilenceLiveSpeech,
+  buildAudioSettingDetail,
+  shouldApplyPolledSoundVolume,
+  applyChatLiveVolumeFromDetail,
 });
 })();
 
@@ -3182,7 +3279,7 @@ function toggle(){return state.open?(closePanel(),true):openPanel();}
 function voiceMode(){const v=state.owl?.voice?.provider||'auto';if(v==='off')return 'off';if(v==='browser')return 'browser';if(state.owl?.eleven?.configured&&v!=='browser')return 'eleven';return 'browser';}
 function volume(){const s=dash();const v=Number(s?.volume);return Number.isFinite(v)?Math.max(0,Math.min(1,v)):.8;}
 const liveVol=()=>globalThis.VabesLiveSpeechVolume;
-function applyLiveVolumeFromDetail(detail){const L=liveVol();if(!L)return;const v=L.resolveLiveVolumeFromEvent(detail,volume());if(state.audio)L.applyLiveSpeechVolume(state.audio,v);if(state.browserUtterance)state.browserUtterance.volume=v;if(L.shouldSilenceLiveSpeech(v)){try{state.audio?.pause();}catch{}try{speechSynthesis?.cancel();}catch{}talk(0);}}
+function applyLiveVolumeFromDetail(detail){const L=liveVol();if(!L)return;if(L.applyChatLiveVolumeFromDetail){L.applyChatLiveVolumeFromDetail(state,detail,{committedVolume:volume(),talk,speechSynthesis});return;}const v=L.resolveLiveVolumeFromEvent(detail,volume());if(state.audio)L.applyLiveSpeechVolume(state.audio,v);if(state.browserUtterance)state.browserUtterance.volume=v;if(L.shouldSilenceLiveSpeech(v)){try{state.audio?.pause();}catch{}try{speechSynthesis?.cancel();}catch{}talk(0);}}
 doc.addEventListener('vabes-audio-setting',e=>applyLiveVolumeFromDetail(e.detail));
 function stopSpeaking(){try{state.audio?.pause();}catch{}state.audio=null;state.browserUtterance=null;try{speechSynthesis?.cancel();}catch{}talk(0);cancelAnimationFrame(state.talkRaf);}
 function talk(level){const o=owlEl();try{if(typeof o?.talk==='function')o.talk(level);}catch{}}

@@ -42,10 +42,60 @@ function shouldSilenceLiveSpeech(volume) {
   return clampUnitVolume(volume) === 0;
 }
 
+/** Event payload for vabes-audio-setting: preview draft while dragging, else committed volume. */
+function buildAudioSettingDetail({ enabled, volume, volumeDraft = null }) {
+  const committed = clampUnitVolume(volume);
+  const effective =
+    volumeDraft === null || volumeDraft === undefined
+      ? committed
+      : clampUnitVolume(volumeDraft, committed);
+  return { enabled: !!enabled, volume: effective };
+}
+
+/** Heartbeat/status poll must not overwrite volume while the user is dragging the slider. */
+function shouldApplyPolledSoundVolume({ volumeDraft = null, pendingSettings = false }) {
+  if (pendingSettings) return false;
+  return volumeDraft === null || volumeDraft === undefined;
+}
+
+/**
+ * Production owl-chat listener: same player gain, zero silences without starting new playback.
+ */
+function applyChatLiveVolumeFromDetail(
+  state,
+  detail,
+  { committedVolume = 0.8, talk = () => {}, speechSynthesis = null } = {},
+) {
+  const v = resolveLiveVolumeFromEvent(detail, committedVolume);
+  if (state?.audio) applyLiveSpeechVolume(state.audio, v);
+  if (state?.browserUtterance) state.browserUtterance.volume = v;
+  let synthesisCancelled = false;
+  if (shouldSilenceLiveSpeech(v)) {
+    try {
+      state?.audio?.pause?.();
+    } catch {
+      /* ignore */
+    }
+    try {
+      if (speechSynthesis?.cancel) {
+        speechSynthesis.cancel();
+        synthesisCancelled = true;
+      }
+    } catch {
+      /* ignore */
+    }
+    talk(0);
+  }
+  return { volume: v, synthesisCancelled, stopped: shouldSilenceLiveSpeech(v) };
+}
+
 globalThis.VabesLiveSpeechVolume = Object.freeze({
   clampUnitVolume,
   resolveLiveVolumeFromEvent,
   applyLiveSpeechVolume,
   shouldSilenceLiveSpeech,
+  buildAudioSettingDetail,
+  shouldApplyPolledSoundVolume,
+  applyChatLiveVolumeFromDetail,
 });
 })();

@@ -40,7 +40,11 @@
   panel.innerHTML=`<div class="owl-settings-head"><b id="owlSettingsTitle"></b><button type="button" id="owlSettingsClose" aria-label="Закрыть">×</button></div><p id="owlBridgeStatus" class="owl-settings-status"></p><label class="owl-setting-row" for="owlBehavior"><span id="owlBehaviorLabel"></span><select id="owlBehavior"><option value="calm"></option><option value="balanced"></option><option value="active"></option></select></label><p id="owlBehaviorHint" class="owl-settings-hint"></p><label class="owl-setting-row" for="owlOpacity"><span id="owlOpacityLabel"></span><output id="owlOpacityValue"></output></label><input id="owlOpacity" type="range" min="45" max="100" step="5"><p id="owlAppearanceHint" class="owl-settings-hint"></p><label class="owl-setting-row"><span id="owlSoundLabel"></span><input id="owlSoundEnabled" type="checkbox"></label><label class="owl-setting-row" for="owlSoundVolume"><span id="owlVolumeLabel"></span><output id="owlVolumeValue"></output></label><input id="owlSoundVolume" type="range" min="0" max="100" step="5"><div class="owl-preview-label" id="owlPreviewLabel"></div><div class="owl-previews"><button type="button" data-owl-sound="event"></button><button type="button" data-owl-sound="attention"></button><button type="button" data-owl-sound="alert"></button></div><p id="owlSoundHint" class="owl-settings-hint"></p><p id="owlPreviewFeedback" class="owl-settings-hint" role="status"></p>`;
   document.body.append(panel);
   const el=id=>document.getElementById(id);
-  function broadcast(){document.dispatchEvent(new CustomEvent('vabes-audio-setting',{detail:{enabled,volume}}));}
+  function broadcast(){
+    const build=globalThis.VabesLiveSpeechVolume?.buildAudioSettingDetail;
+    const detail=build?build({enabled,volume,volumeDraft}):{enabled,volume:volumeDraft??volume};
+    document.dispatchEvent(new CustomEvent('vabes-audio-setting',{detail}));
+  }
   function applyHeaderMotion(){const value=presentation.owner==='header'&&motionPreference()&&behavior!=='calm'?'on':'off';if(behavior==='active'&&presentation.owner==='header')owl.removeAttribute('event-only');else owl.setAttribute('event-only','');if(owl.getAttribute('motion')!==value)owl.setAttribute('motion',value);}
   // W87: moving between Home (owl in the centre) and other pages (owl on the menu perch) is one continuous flight, never a jump.
   let transit=null,lastHomeRect=null,homeRectRaf=0;const presentationBootAt=performance.now();
@@ -157,7 +161,8 @@
       if(!pendingMotion){receiveMotion(state.motion);broadcastMotion();}
       if(!pendingOpacity&&opacityDraft===null){receiveOpacity(state.opacity);broadcastOpacity();}
       if(!pendingAttention)receiveAttention(state);broadcastAttention();applyNativeMood();
-      if(!pendingSettings&&volumeDraft===null){receiveSoundOptions(state);enabled=!!state.sound;volume=Math.max(0,Math.min(1,Number(state.volume)||0));audio.setEnabled(enabled);audio.setVolume(volume);storage.set('volume',volume);broadcast();syncFlightSound();}
+      const pollSound=globalThis.VabesLiveSpeechVolume?.shouldApplyPolledSoundVolume;
+      if((pollSound?pollSound({volumeDraft,pendingSettings}):!pendingSettings&&volumeDraft===null)){receiveSoundOptions(state);enabled=!!state.sound;volume=Math.max(0,Math.min(1,Number(state.volume)||0));audio.setEnabled(enabled);audio.setVolume(volume);storage.set('volume',volume);broadcast();syncFlightSound();}
       const presence=await request('/presence',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({clientId,visible:document.visibilityState==='visible'})});if(presence.app!=='VabesOwl')throw new Error('Unexpected bridge presence');bridgeState=presence;bridgeAt=Date.now();
     }catch{bridgeState=null;}finally{heartbeatBusy=false;syncNativeFlight();syncAttentionWaiting();labels();}
   }

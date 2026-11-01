@@ -5,6 +5,9 @@ import {
   resolveLiveVolumeFromEvent,
   applyLiveSpeechVolume,
   shouldSilenceLiveSpeech,
+  buildAudioSettingDetail,
+  shouldApplyPolledSoundVolume,
+  applyChatLiveVolumeFromDetail,
 } from './live-speech-volume.mjs';
 
 function fakePlayer(startVolume = 0.5) {
@@ -38,6 +41,70 @@ test('resolveLiveVolumeFromEvent uses broadcast detail including draft preview',
   assert.equal(resolveLiveVolumeFromEvent({ volume: 0.35 }, 0.8), 0.35);
   assert.equal(resolveLiveVolumeFromEvent({}, 0.55), 0.55);
   assert.equal(resolveLiveVolumeFromEvent(null, 1.5), 1);
+});
+
+test('buildAudioSettingDetail publishes draft while dragging and committed when idle', () => {
+  assert.deepEqual(
+    buildAudioSettingDetail({ enabled: true, volume: 0.8, volumeDraft: 0.2 }),
+    { enabled: true, volume: 0.2 },
+  );
+  assert.deepEqual(buildAudioSettingDetail({ enabled: true, volume: 0.8 }), {
+    enabled: true,
+    volume: 0.8,
+  });
+});
+
+test('fake vabes-audio-setting slider sequence applies to same player without resynthesis', () => {
+  const player = fakePlayer(0.8);
+  const committed = 0.8;
+  const applyFromEvent = (detail) => {
+    applyLiveSpeechVolume(player, resolveLiveVolumeFromEvent(detail, committed));
+  };
+  for (const draft of [0.8, 0.2, 0]) {
+    applyFromEvent(
+      buildAudioSettingDetail({ enabled: true, volume: committed, volumeDraft: draft }),
+    );
+  }
+  assert.equal(player.volume, 0);
+  assert.equal(player.paused, true);
+});
+
+test('production applyChatLiveVolumeFromDetail mutes without starting new playback', () => {
+  const player = fakePlayer(0.8);
+  let talkLevel = 1;
+  let cancelCount = 0;
+  const state = { audio: player, browserUtterance: { volume: 0.8 } };
+  const synth = { cancel() { cancelCount += 1; } };
+  applyChatLiveVolumeFromDetail(
+    state,
+    buildAudioSettingDetail({ enabled: true, volume: 0.8, volumeDraft: 0.2 }),
+    { committedVolume: 0.8, talk: (l) => { talkLevel = l; }, speechSynthesis: synth },
+  );
+  assert.equal(player.volume, 0.2);
+  assert.equal(cancelCount, 0);
+  const zero = applyChatLiveVolumeFromDetail(
+    state,
+    buildAudioSettingDetail({ enabled: true, volume: 0.8, volumeDraft: 0 }),
+    { committedVolume: 0.8, talk: (l) => { talkLevel = l; }, speechSynthesis: synth },
+  );
+  assert.equal(zero.stopped, true);
+  assert.equal(zero.synthesisCancelled, true);
+  assert.equal(player.paused, true);
+  assert.equal(talkLevel, 0);
+  assert.equal(cancelCount, 1);
+});
+
+test('shouldApplyPolledSoundVolume blocks poll while draft or pending save', () => {
+  assert.equal(shouldApplyPolledSoundVolume({ volumeDraft: 0.3, pendingSettings: false }), false);
+  assert.equal(shouldApplyPolledSoundVolume({ volumeDraft: null, pendingSettings: true }), false);
+  assert.equal(shouldApplyPolledSoundVolume({ volumeDraft: null, pendingSettings: false }), true);
+});
+
+test('mutation guard: poll must not run while volumeDraft is active', () => {
+  const broken = ({ pendingSettings }) => !pendingSettings;
+  const ctx = { volumeDraft: 0.5, pendingSettings: false };
+  assert.equal(shouldApplyPolledSoundVolume(ctx), false);
+  assert.notEqual(broken(ctx), shouldApplyPolledSoundVolume(ctx));
 });
 
 test('shouldSilenceLiveSpeech is true only at zero', () => {

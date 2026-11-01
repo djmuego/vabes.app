@@ -159,7 +159,7 @@ function toggle(){return state.open?(closePanel(),true):openPanel();}
 function voiceMode(){const v=state.owl?.voice?.provider||'auto';if(v==='off')return 'off';if(v==='browser')return 'browser';if(state.owl?.eleven?.configured&&v!=='browser')return 'eleven';return 'browser';}
 function volume(){const s=dash();const v=Number(s?.volume);return Number.isFinite(v)?Math.max(0,Math.min(1,v)):.8;}
 const liveVol=()=>globalThis.VabesLiveSpeechVolume;
-function applyLiveVolumeFromDetail(detail){const L=liveVol();if(!L)return;const v=L.resolveLiveVolumeFromEvent(detail,volume());if(state.audio)L.applyLiveSpeechVolume(state.audio,v);if(state.browserUtterance)state.browserUtterance.volume=v;if(L.shouldSilenceLiveSpeech(v)){try{state.audio?.pause();}catch{}try{speechSynthesis?.cancel();}catch{}talk(0);}}
+function applyLiveVolumeFromDetail(detail){const L=liveVol();if(!L)return;if(L.applyChatLiveVolumeFromDetail){L.applyChatLiveVolumeFromDetail(state,detail,{committedVolume:volume(),talk,speechSynthesis});return;}const v=L.resolveLiveVolumeFromEvent(detail,volume());if(state.audio)L.applyLiveSpeechVolume(state.audio,v);if(state.browserUtterance)state.browserUtterance.volume=v;if(L.shouldSilenceLiveSpeech(v)){try{state.audio?.pause();}catch{}try{speechSynthesis?.cancel();}catch{}talk(0);}}
 doc.addEventListener('vabes-audio-setting',e=>applyLiveVolumeFromDetail(e.detail));
 function stopSpeaking(){try{state.audio?.pause();}catch{}state.audio=null;state.browserUtterance=null;try{speechSynthesis?.cancel();}catch{}talk(0);cancelAnimationFrame(state.talkRaf);}
 function talk(level){const o=owlEl();try{if(typeof o?.talk==='function')o.talk(level);}catch{}}
