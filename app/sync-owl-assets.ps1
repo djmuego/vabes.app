@@ -20,9 +20,18 @@ foreach ($entry in @($catalog.entries)) {
 if ($audioMap.Count -ne 10) { throw 'The sound bank must contain exactly ten WAV files.' }
 $defaultMap = [ordered]@{}; foreach ($role in $roles) { $bankId=[string]$catalog.defaultByRole.$role; if ($bankId -notin $expectedIds) { throw 'Invalid default sound assignment.' }; $defaultMap[$role]=$bankId }
 $safeCatalog = [ordered]@{version=[int]$catalog.version;roles=$roles;defaultByRole=$defaultMap;entries=$safeEntries}
-$parts = @('widget\owl-art.js','widget\vabes-owl.js','widget\owl-sounds.js','app\owl-dashboard.js','app\home-console-art.js','app\project-icons.js','app\provider-logos.js','app\home-console.js','app\flow-home.js','app\overview-collapse.js','app\live-speech-volume-runtime.js','app\owl-audio-runtime.js','app\owl-chat.js')
+$parts = @('widget\owl-art.js','widget\vabes-owl.js','widget\owl-sounds.js','app\owl-dashboard.js','app\home-console-art.js','app\project-icons.js','app\provider-logos.js','app\home-console.js','app\home-assistants.js','app\flow-home.js','app\overview-collapse.js','app\live-speech-volume-runtime.js','app\owl-audio-runtime.js','app\owl-chat.js')
 $scripts = @('globalThis.VabesOwlAudioAssets = ' + ($audioMap | ConvertTo-Json -Depth 5 -Compress) + ';','globalThis.VabesSoundCatalog = ' + ($safeCatalog | ConvertTo-Json -Depth 8 -Compress) + ';','for (const [role,id] of Object.entries(globalThis.VabesSoundCatalog.defaultByRole)) globalThis.VabesOwlAudioAssets[role] = globalThis.VabesOwlAudioAssets[id];')
-foreach ($part in $parts) { $scripts += [IO.File]::ReadAllText((Join-Path $projectRoot $part)) }
+foreach ($part in $parts) { $scripts += [IO.File]::ReadAllText((Join-Path $projectRoot $part), [Text.UTF8Encoding]::new($false)) }
+$embedSource = $scripts -join "`n"
+$embedTemp = Join-Path ([IO.Path]::GetTempPath()) ("vabes-embed-" + [guid]::NewGuid().ToString("n") + ".js")
+try {
+  [IO.File]::WriteAllText($embedTemp, $embedSource, [Text.UTF8Encoding]::new($false))
+  & node -e "try { new (require('node:vm').Script)(require('node:fs').readFileSync(process.argv[1],'utf8'), {filename:'embedded-owl-assets.js'}); } catch (error) { console.error('Embedded assets syntax invalid: '+error.message); process.exit(1); }" $embedTemp
+} finally {
+  if (Test-Path -LiteralPath $embedTemp) { Remove-Item -LiteralPath $embedTemp -Force -ErrorAction SilentlyContinue }
+}
+if ($LASTEXITCODE -ne 0) { throw 'Embedded owl scripts failed classic-script syntax validation; HTML was not changed.' }
 if ($ValidateOnly) { Write-Output 'Validated ten embedded bank WAVs, five roles, catalog, aliases, and script sources. HTML was not changed.'; return }
 $content = "<!-- VABES_OWL_ASSETS_START -->`n<script>`n" + ($scripts -join "`n") + "`n</script>`n<!-- VABES_OWL_ASSETS_END -->"
 $html = [IO.File]::ReadAllText($htmlPath)
