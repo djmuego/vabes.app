@@ -15,7 +15,7 @@
 .vfh-sphere-screen{position:absolute;left:28%;right:28%;top:30%;bottom:38%;border-radius:50%;z-index:2;overflow:hidden;display:grid;place-items:center;place-content:center;padding:8px;text-align:center;font:10px/1.35 Inter,'Segoe UI',sans-serif;color:#f6e6d4;background:rgba(12,8,8,.5);box-shadow:inset 0 0 20px #ff2a2a18;pointer-events:none;backdrop-filter:blur(1px)}
 .vfh-sphere-screen:empty:after{content:'Сфера\\A хаб связи';white-space:pre}
 .vfh-owl-sphere svg{width:100%!important;height:100%!important;pointer-events:none;opacity:.78}
-.vfh-pool-ring,.vfh-pool-ring2,.vfh-luna-scene-host,.vfh-sphere-corona,.vfh-aura,.vfh-aura-glow{display:none!important}
+.vfh-pool-ring,.vfh-pool-ring2,.vfh-sphere-corona,.vfh-aura,.vfh-aura-glow{display:none!important}
 .vfh-center{z-index:4!important}
 .vfh-owl-sphere{z-index:0!important}
 .vfh-center>.vfh-name{display:none!important;z-index:5}
@@ -42,8 +42,25 @@
 .vfh-luna-scene-host{display:block!important;position:absolute;inset:0;pointer-events:none;border-radius:50%;overflow:hidden}
 .vfh-sphere-screen{background:transparent!important;box-shadow:none!important;left:29%;right:29%;top:30%;bottom:30%;backdrop-filter:none}
 .vfh-sphere-screen:empty:after{display:none!important}
+.vfh-luna-scene-host{display:block!important;animation:vfh-sphere-spin 140s linear infinite}
+.vfh-sphere-veil{position:absolute;inset:5%;border-radius:50%;pointer-events:none;z-index:1;mix-blend-mode:screen;background:radial-gradient(circle at 50% 44%,rgba(255,255,255,.95) 0%,rgba(255,248,236,.55) 26%,rgba(255,200,120,.22) 48%,rgba(255,179,71,.08) 62%,transparent 72%);animation:vfh-sphere-spin 140s linear infinite}
+.vfh-sphere-screen{animation:vfh-sphere-spin-reverse 140s linear infinite}
+.vfh-hull-flame-bridge{position:absolute;pointer-events:none;z-index:0;transform:translate(-50%,0);overflow:visible;mix-blend-mode:screen;isolation:isolate}
+.vfh-hull-flame-bridge::before{content:'';position:absolute;inset:0;background:linear-gradient(to bottom,rgba(255,179,71,.88) 0%,rgba(255,210,140,.62) 38%,rgba(255,255,255,.42) 72%,transparent 100%);filter:blur(9px);animation:vfh-flame-pulse 2.4s ease-in-out infinite}
+.vfh-hull-flame-bridge::after{content:'';position:absolute;left:50%;bottom:-5%;width:140%;height:42%;transform:translate(-50%,0);border-radius:50%;background:conic-gradient(from 200deg,rgba(255,179,71,.65),rgba(255,255,255,.55),rgba(255,190,110,.5),rgba(255,255,255,.45));filter:blur(11px);animation:vfh-flame-vortex 10s linear infinite}
+@keyframes vfh-sphere-spin{to{transform:rotate(360deg)}}
+@keyframes vfh-sphere-spin-reverse{to{transform:rotate(-360deg)}}
+@keyframes vfh-flame-pulse{50%{opacity:.82}100%{opacity:1}}
+@keyframes vfh-flame-vortex{to{transform:translate(-50%,0) rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.vfh-luna-scene-host,.vfh-sphere-veil,.vfh-sphere-screen,.vfh-hull-flame-bridge::before,.vfh-hull-flame-bridge::after{animation:none!important}}
 `;
       doc.head.append(style);
+
+      const flameBridge = doc.createElement('span');
+      flameBridge.className = 'vfh-hull-flame-bridge';
+      flameBridge.dataset.decorative = 'hull-flame';
+      flameBridge.setAttribute('aria-hidden', 'true');
+      stage.append(flameBridge);
 
       const orb = doc.createElement('button');
       orb.type = 'button';
@@ -60,6 +77,10 @@
       fireOrb.innerHTML = '<span class="vfh-ship-aura vfh-ship-aura--fire" data-ship-aura aria-hidden="true"></span>';
       orb.append(fireOrb);
       const sceneHost=doc.createElement('span');sceneHost.className='vfh-luna-scene-host';sceneHost.dataset.renderer='luna-three-scene';sceneHost.style.cssText='position:absolute;inset:0;display:block;pointer-events:none';orb.prepend(sceneHost);
+      const veil = doc.createElement('span');
+      veil.className = 'vfh-sphere-veil';
+      veil.setAttribute('aria-hidden', 'true');
+      orb.insertBefore(veil, orb.querySelector('.vfh-ship-aura'));
       const stopLuna=globalThis.VabesLunaScene?.mount?.(sceneHost);
       const caption = orb.querySelector('.vfh-pool-caption');
       const anchor = stage.closest('.vfh-root')?.querySelector('[data-helpers-toggle]');
@@ -101,6 +122,12 @@
         fireOrb.style.width = fireSize + 'px';
         fireOrb.style.height = fireSize + 'px';
         fireOrb.style.transform = 'translate(-50%,-50%)';
+        const perchRect = figure?.querySelector('.vfh-perch')?.getBoundingClientRect();
+        const flameTop = perchRect?.height ? perchRect.top + perchRect.height * 0.5 - a.top : attach;
+        flameBridge.style.left = cx + 'px';
+        flameBridge.style.top = Math.round(flameTop) + 'px';
+        flameBridge.style.width = Math.round(size * 0.34) + 'px';
+        flameBridge.style.height = Math.max(10, Math.round(cy - flameTop + size * 0.2)) + 'px';
       }
 
       let fitTimer = 0;
@@ -297,6 +324,7 @@
           doc.removeEventListener('vabes-home-layout', update);
           closePicker();
           stopLuna?.();
+          flameBridge.remove();
           fireOrb.remove();
           orb.remove();
           style.remove();
