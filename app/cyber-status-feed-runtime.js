@@ -22,17 +22,51 @@ function diffCyberStatusFeed(input = {}) {
   return { emits, seenKeys: seen };
 }
 
+/**
+ * First non-empty feed is a silent baseline (keys only). Later polls emit unseen rows.
+ * Empty feeds before baseline do not advance baseline (avoids replay after empty poll).
+ *
+ * @param {{ feed?: object[], seenKeys?: Set<string> | string[], baselined?: boolean }}
+ * @returns {{ emits: { key: string, line: string }[], seenKeys: Set<string>, baselined: boolean }}
+ */
+function advanceCyberStatusFeed(input = {}) {
+  const seen = input.seenKeys instanceof Set ? input.seenKeys : new Set(input.seenKeys || []);
+  const feed = input.feed || [];
+  if (!input.baselined) {
+    if (feed.length === 0) {
+      return { emits: [], seenKeys: seen, baselined: false };
+    }
+    for (const row of feed) {
+      seen.add(cyberStatusFeedRowKey(row));
+    }
+    return { emits: [], seenKeys: seen, baselined: true };
+  }
+  const { emits, seenKeys } = diffCyberStatusFeed({ feed, seenKeys: seen });
+  return { emits, seenKeys, baselined: true };
+}
+
 const CYBER_BOARD_LINE_EVENT = 'vabes-board-line';
 
 let __cyberFeedSeen = new Set();
+let __cyberFeedBaselined = false;
 function emitNewCyberStatusFeedRows(feed, opts) {
-  const { emits, seenKeys } = diffCyberStatusFeed({ feed, seenKeys: __cyberFeedSeen });
+  const { emits, seenKeys, baselined } = advanceCyberStatusFeed({
+    feed,
+    seenKeys: __cyberFeedSeen,
+    baselined: __cyberFeedBaselined,
+  });
   __cyberFeedSeen = seenKeys;
+  __cyberFeedBaselined = baselined;
   for (const row of emits) {
     globalThis.dispatchEvent(new CustomEvent(CYBER_BOARD_LINE_EVENT, {
       detail: { line: row.line, quietMode: !!opts?.quietMode },
     }));
   }
 }
-globalThis.VabesCyberStatusFeed = Object.freeze({ emitNewCyberStatusFeedRows, diffCyberStatusFeed, cyberStatusFeedRowKey });
+globalThis.VabesCyberStatusFeed = Object.freeze({
+  emitNewCyberStatusFeedRows,
+  advanceCyberStatusFeed,
+  diffCyberStatusFeed,
+  cyberStatusFeedRowKey,
+});
 })();

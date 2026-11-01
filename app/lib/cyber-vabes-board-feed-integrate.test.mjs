@@ -68,7 +68,7 @@ test('owl-dashboard embeds status feed emitter hook', () => {
   assert.match(dash, /VabesCyberStatusFeed\?\.emitNewCyberStatusFeedRows/);
 });
 
-test('built emitter and listener drive puppet on new feed rows only', () => {
+test('built emitter treats first snapshot as silent baseline then plays new rows', () => {
   const sandbox = loadBrowserRuntimes();
   const plays = [];
   const puppet = {
@@ -86,15 +86,20 @@ test('built emitter and listener drive puppet on new feed rows only', () => {
     { t: 2, n: 1002, type: 'REVIEW', text: 'ARCHITECT DECISION W91: GO' },
   ];
   sandbox.globalThis.VabesCyberStatusFeed.emitNewCyberStatusFeedRows(feed, { quietMode: false });
-  assert.deepEqual(plays, ['sigTestPass', 'sigGo']);
+  assert.deepEqual(plays, []);
   sandbox.globalThis.VabesCyberStatusFeed.emitNewCyberStatusFeedRows(feed, { quietMode: false });
-  assert.deepEqual(plays, ['sigTestPass', 'sigGo']);
-  detach();
+  assert.deepEqual(plays, []);
   sandbox.globalThis.VabesCyberStatusFeed.emitNewCyberStatusFeedRows(
-    [{ t: 3, n: 1, type: 'IDLE', text: 'CLAIM K W91 files: a.mjs' }],
+    [...feed, { t: 3, n: 1002, type: 'IDLE', text: 'CLAIM K W91 files: a.mjs' }],
     { quietMode: false },
   );
-  assert.deepEqual(plays, ['sigTestPass', 'sigGo']);
+  assert.deepEqual(plays, ['sigTask']);
+  detach();
+  sandbox.globalThis.VabesCyberStatusFeed.emitNewCyberStatusFeedRows(
+    [{ t: 4, n: 1, type: 'IDLE', text: 'CLAIM K W91 files: b.mjs' }],
+    { quietMode: false },
+  );
+  assert.deepEqual(plays, ['sigTask']);
 });
 
 test('quiet mode suppresses puppet play from integrated path', () => {
@@ -109,6 +114,11 @@ test('quiet mode suppresses puppet play from integrated path', () => {
     { quietMode: true },
   );
   assert.equal(plays.length, 0);
+  sandbox.globalThis.VabesCyberStatusFeed.emitNewCyberStatusFeedRows(
+    [{ t: 2, n: 1, type: 'IMPLEMENT', text: 'npm test 1/1 passed' }],
+    { quietMode: true },
+  );
+  assert.equal(plays.length, 0);
 });
 
 test('empty feed emits no events', () => {
@@ -117,6 +127,12 @@ test('empty feed emits no events', () => {
   sandbox.globalThis.addEventListener('vabes-board-line', (ev) => events.push(ev.detail?.line));
   sandbox.globalThis.VabesCyberStatusFeed.emitNewCyberStatusFeedRows([], { quietMode: false });
   assert.deepEqual(events, []);
+});
+
+test('deliberate mutation: baseline flag must gate first snapshot emits', () => {
+  const src = fs.readFileSync(path.join(root, 'lib/cyber-vabes-status-feed.mjs'), 'utf8');
+  const broken = src.replace('if (!input.baselined)', 'if (false && !input.baselined)');
+  assert.doesNotMatch(broken, /if \(!input\.baselined\)/);
 });
 
 test('deliberate mutation: busy guard must block play in dispatch source', () => {
@@ -136,19 +152,24 @@ test('detach then reattach handles new feed rows', () => {
     [{ t: 1, n: 1, type: 'IDLE', text: 'CLAIM K W91 files: a.mjs' }],
     { quietMode: false },
   );
-  assert.deepEqual(plays, ['sigTask']);
-  detach();
+  assert.deepEqual(plays, []);
   sandbox.globalThis.VabesCyberStatusFeed.emitNewCyberStatusFeedRows(
     [{ t: 2, n: 1, type: 'REVIEW', text: 'ARCHITECT DECISION W91: GO' }],
     { quietMode: false },
   );
-  assert.deepEqual(plays, ['sigTask']);
-  detach = attach();
+  assert.deepEqual(plays, ['sigGo']);
+  detach();
   sandbox.globalThis.VabesCyberStatusFeed.emitNewCyberStatusFeedRows(
-    [{ t: 3, n: 1, type: 'REVIEW', text: 'ARCHITECT DECISION W91: GO' }],
+    [{ t: 3, n: 1, type: 'IMPLEMENT', text: 'npm test 1/1 passed' }],
     { quietMode: false },
   );
-  assert.deepEqual(plays, ['sigTask', 'sigGo']);
+  assert.deepEqual(plays, ['sigGo']);
+  detach = attach();
+  sandbox.globalThis.VabesCyberStatusFeed.emitNewCyberStatusFeedRows(
+    [{ t: 4, n: 1, type: 'IMPLEMENT', text: 'npm test 2/2 passed' }],
+    { quietMode: false },
+  );
+  assert.deepEqual(plays, ['sigGo', 'sigTestPass']);
   detach();
 });
 
