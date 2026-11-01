@@ -12,7 +12,7 @@
   radial-gradient(circle at 50% 50%,transparent 52%,#ff4d4d36 58%,#c41e1e1a 66%,transparent 74%);
   box-shadow:0 0 30px #ff2a2a38,inset 0 0 36px #ff1f1f22;filter:saturate(1.08)}
 .vfh-ship-aura:after{content:'';position:absolute;inset:18%;border-radius:50%;border:1px solid #ff6b6b55;box-shadow:0 0 18px #ff303044}
-.vfh-sphere-screen{position:absolute;left:28%;right:28%;top:30%;bottom:38%;border-radius:50%;z-index:2;overflow:hidden;display:grid;place-items:center;place-content:center;padding:8px;text-align:center;font:10px/1.35 Inter,'Segoe UI',sans-serif;color:#f6e6d4;background:rgba(12,8,8,.5);box-shadow:inset 0 0 20px #ff2a2a18;pointer-events:auto;backdrop-filter:blur(1px)}
+.vfh-sphere-screen{position:absolute;left:28%;right:28%;top:30%;bottom:38%;border-radius:50%;z-index:2;overflow:hidden;display:grid;place-items:center;place-content:center;padding:8px;text-align:center;font:10px/1.35 Inter,'Segoe UI',sans-serif;color:#f6e6d4;background:rgba(12,8,8,.5);box-shadow:inset 0 0 20px #ff2a2a18;pointer-events:none;backdrop-filter:blur(1px)}
 .vfh-sphere-screen:empty:after{content:'Сфера\\A хаб связи';white-space:pre}
 .vfh-owl-sphere svg{width:100%!important;height:100%!important;pointer-events:none;opacity:.78}
 .vfh-pool-ring,.vfh-pool-ring2,.vfh-luna-scene-host,.vfh-sphere-corona,.vfh-aura,.vfh-aura-glow{display:none!important}
