@@ -208,7 +208,7 @@ function maybeSpeakDecision(decision){
 function announcePolicy(kind,message,extra={}){
  const msg=String(message||'').trim();if(!msg)return;
  const now=Date.now();if(msg===state.lastAnnounceText&&now-state.lastAnnounce<10*60000)return;
- state.lastAnnounceText=msg;
+ state.lastAnnounceText=msg;state.lastAnnounce=now;
  push('owl',msg,{event:kind});
  const decision=resolveEventSpeech(kind,msg,extra);
  if(decision?.session)state.audioSession=decision.session;
@@ -266,7 +266,7 @@ globalThis.speechSynthesis?.addEventListener?.('voiceschanged',()=>{});
 /* ---------- позывной (W89, шаг 1): «Сова, …» голосом, только по явному включению ---------- */
 const WAKE_DEFAULT={enabled:false,name:''};
 function wakeCfg(){const w=get('wake',WAKE_DEFAULT)||WAKE_DEFAULT;return {enabled:w.enabled===true,name:String(w.name||'').trim().slice(0,24)};}
-function wakeNames(){const n=wakeCfg().name.toLowerCase();const base=lang()==='en'?['owl','hey owl','vabes']:['сова','совушка','вабес','вайбс'];return [...new Set([n,...base].filter(Boolean))];}
+function wakeNames(){const n=wakeCfg().name.toLowerCase();const base=lang()==='en'?['vabes','vibes']:['вайбис','вайбс','вабес'];const blocked=new Set(['sofa','софа']);return [...new Set([n,...base].filter((x)=>x&&!blocked.has(x)))];}
 // «Сова, что происходит?» → «что происходит?»; «сова» → '' (ждём следующую фразу); нет позывного → null.
 function parseWake(transcript,names){const raw=String(transcript||'').replace(/\s+/g,' ').trim();if(!raw)return null;const low=raw.toLowerCase();for(const name of names){const re=new RegExp('(^|[^\\p{L}])'+name.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?=$|[^\\p{L}])','u'),m=re.exec(low);if(!m)continue;const start=m.index+m[1].length;if(low.slice(0,start).trim().split(' ').filter(Boolean).length>2)continue;return raw.slice(start+name.length).replace(/^[\s,.:;!?—-]+/,'').trim();}return null;}
 const wake={rec:null,active:false,restartTimer:0,pill:null,pausedUntil:0};
@@ -320,8 +320,8 @@ function renderSettings(force){
  el('label','',g2,T('Лимит символов в день','Daily character limit')).htmlFor='vowDaily';const dc=el('input','',g2);dc.type='number';dc.id='vowDaily';dc.min='0';dc.max='1000000';dc.step='1000';dc.value=String(o.voice.dailyChars);
  el('label','',g2,T('Голос','Voice')).htmlFor='vowProvider';const pr=el('select','',g2);pr.id='vowProvider';for(const [v,l] of [['auto',T('Авто: ElevenLabs, если есть ключ','Auto: ElevenLabs when a key is saved')],['elevenlabs',T('Только ElevenLabs','ElevenLabs only')],['browser',T('Голос браузера (бесплатно)','Browser voice (free)')],['off',T('Без голоса','No voice')]]){const op=el('option','',pr,l);op.value=v;}pr.value=o.voice.provider;
  const cb=(id,label,val)=>{const row=el('label','settings-row',c2);row.htmlFor=id;el('span','',row,label);const i=el('input','',row);i.type='checkbox';i.id=id;i.checked=val;return i;};
- const wk=wakeCfg(),wrow=el('label','settings-row',c2);wrow.htmlFor='vowWake';el('span','',wrow,T('Позывной: слушать «Сова, …» (микрофон всегда включён, пока вкладка открыта)','Wake word: listen for “Owl, …” (microphone stays on while this tab is open)'));const wcb=el('input','',wrow);wcb.type='checkbox';wcb.id='vowWake';wcb.checked=wk.enabled;if(!(globalThis.SpeechRecognition||globalThis.webkitSpeechRecognition)){wcb.disabled=true;wrow.title=T('Браузер не умеет распознавать речь','This browser has no speech recognition');}
- const nrow=el('label','settings-row',c2);nrow.htmlFor='vowWakeName';el('span','',nrow,T('Имя совы для позывного','Owl name for the wake word'));const wn=el('input','',nrow);wn.type='text';wn.id='vowWakeName';wn.maxLength=24;wn.placeholder=T('Сова','Owl');wn.value=wk.name;
+ const wk=wakeCfg(),wrow=el('label','settings-row',c2);wrow.htmlFor='vowWake';el('span','',wrow,T('Позывной: слушать «Вайбис, …» / «Vabes, …» (микрофон включён, пока вкладка открыта)','Wake word: listen for “Vabes, …” (microphone stays on while this tab is open)'));const wcb=el('input','',wrow);wcb.type='checkbox';wcb.id='vowWake';wcb.checked=wk.enabled;if(!(globalThis.SpeechRecognition||globalThis.webkitSpeechRecognition)){wcb.disabled=true;wrow.title=T('Браузер не умеет распознавать речь','This browser has no speech recognition');}
+ const nrow=el('label','settings-row',c2);nrow.htmlFor='vowWakeName';el('span','',nrow,T('Доп. имя для позывного','Extra wake name'));const wn=el('input','',nrow);wn.type='text';wn.id='vowWakeName';wn.maxLength=24;wn.placeholder=T('необязательно','optional');wn.value=wk.name;
  const wsave=()=>{put('wake',{enabled:wcb.checked,name:wn.value.trim()});syncWake();};wcb.addEventListener('change',wsave);wn.addEventListener('change',wsave);
  el('p','settings-note',c2,T('Распознавание речи — сервис браузера (Chrome/Edge отправляет звук в облако распознавания). По умолчанию выключено; виден индикатор «Слушаю позывной» — нажми его, чтобы выключить. Живой разговор с перебиванием (Gemini Live, как у Луны) — следующий шаг.','Speech recognition is a browser service (Chrome/Edge send audio to their cloud recogniser). Off by default; a “Listening for my name” badge stays visible — click it to turn off. Live conversation with barge-in (Gemini Live, like Luna) is the next step.'));
  const sr=cb('vowSpeakReplies',T('Озвучивать ответы в чате','Speak chat replies'),o.voice.speakReplies!==false),se=cb('vowSpeakEvents',T('Озвучивать важные события и ответы архитектора','Speak important events and architect replies'),o.voice.speakEvents!==false);
