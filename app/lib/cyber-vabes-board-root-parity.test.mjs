@@ -10,6 +10,7 @@ test('generated cyber home board runtime exports listener API', () => {
   const homeBoard = fs.readFileSync(path.join(root, 'cyber-home-board-runtime.js'), 'utf8');
   assert.match(homeBoard, /VabesCyberHomeBoard/);
   assert.match(homeBoard, /attachCyberHomeBoardListener/);
+  assert.match(homeBoard, /const CYBER_BOARD_LINE_EVENT = 'vabes-board-line'/);
   assert.match(homeBoard, /CODE_DELIVERY_RECORD_RE/);
   assert.doesNotMatch(homeBoard, /COMMIT_MARKER_RE/);
 });
