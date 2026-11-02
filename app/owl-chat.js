@@ -12,8 +12,8 @@ async function api(body,{binary=false,timeout=40000}={}){const ctl=new AbortCont
 
 /* ---------- стили ---------- */
 const css=`
-.vow-panel{position:fixed;z-index:90;top:calc(var(--top-h,64px) + 10px);right:16px;width:min(400px,calc(100vw - 32px));max-height:calc(100dvh - var(--top-h,64px) - 26px);display:flex;flex-direction:column;background:var(--card,#1c1f24);color:var(--ink,#e8eaed);border:1px solid var(--line2,#39404a);border-radius:18px;box-shadow:var(--shadow,0 16px 48px rgba(0,0,0,.5));font:13.5px/1.5 var(--sans,system-ui);opacity:0;transform:translateY(-8px) scale(.985);transform-origin:top right;pointer-events:none;transition:opacity .18s ease,transform .22s cubic-bezier(.2,.8,.2,1)}
-.vow-panel.vow-open{opacity:1;transform:none;pointer-events:auto}
+.vow-panel{position:fixed;z-index:90;top:calc(var(--top-h,64px) + 10px);right:0;width:min(400px,calc(100vw - 16px));max-height:calc(100dvh - var(--top-h,64px) - 26px);display:flex;flex-direction:column;background:var(--card,#1c1f24);color:var(--ink,#e8eaed);border:1px solid var(--line2,#39404a);border-right:0;border-radius:18px 0 0 18px;box-shadow:var(--shadow,0 16px 48px rgba(0,0,0,.5));font:13.5px/1.5 var(--sans,system-ui);opacity:0;transform:translateX(104%);transform-origin:center right;pointer-events:none;transition:opacity .18s ease,transform .24s cubic-bezier(.2,.8,.2,1)}
+.vow-panel.vow-open{opacity:1;transform:translateX(0);pointer-events:auto}
 .vow-head{display:flex;align-items:center;gap:10px;padding:12px 12px 10px 14px;border-bottom:1px solid var(--line,#2b3038)}
 .vow-face{width:30px;height:30px;flex:none;border-radius:50%;background:var(--card3,#2a2f36);display:grid;place-items:center}
 .vow-title{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.2}.vow-title b{font-size:14px;font-weight:600}
@@ -23,10 +23,10 @@ const css=`
 .vow-log{flex:1;min-height:120px;overflow-y:auto;padding:14px 14px 6px;display:flex;flex-direction:column;gap:10px;scroll-behavior:smooth}
 .vow-msg{max-width:86%;padding:9px 12px;border-radius:14px;white-space:pre-wrap;word-wrap:break-word;animation:vow-in .22s ease}
 .vow-owl{align-self:flex-start;background:var(--card2,#23272d);border:1px solid var(--line,#2b3038);border-top-left-radius:6px}
-.vow-me{align-self:flex-end;background:#2f8f68;color:#fff;border-top-right-radius:6px}
+.vow-me{align-self:flex-end;background:var(--ok,#c56b72);color:#fff;border-top-right-radius:6px}
 .vow-sys{align-self:center;font-size:11.5px;color:var(--mut,#8f969f);text-align:center;max-width:94%}
 .vow-warn{display:block;margin-top:6px;font-size:11.5px;color:var(--warn,#dcae45)}
-.vow-cmd{margin-top:8px;padding:8px 10px;border-radius:10px;background:rgba(73,181,136,.1);border:1px solid rgba(73,181,136,.35);font-size:12px;line-height:1.45}
+.vow-cmd{margin-top:8px;padding:8px 10px;border-radius:10px;background:rgba(197,107,114,.12);border:1px solid rgba(197,107,114,.38);font-size:12px;line-height:1.45}
 .vow-cmd b{font-weight:600}.vow-cmd .vow-id{font:11px var(--mono,monospace);color:var(--mut,#8f969f)}
 .vow-cmd.vow-done{background:rgba(168,147,220,.1);border-color:rgba(168,147,220,.4)}
 .vow-typing{align-self:flex-start;color:var(--mut,#8f969f);font-size:12px;padding:2px 4px}
@@ -37,14 +37,14 @@ const css=`
 .vow-input{display:flex;align-items:flex-end;gap:6px;padding:10px 10px 8px;border-top:1px solid var(--line,#2b3038)}
 .vow-input textarea{flex:1;resize:none;min-height:38px;max-height:120px;padding:9px 11px;border-radius:12px;border:1px solid var(--line2,#39404a);background:var(--bg,#15171b);color:var(--ink,#e8eaed);font:inherit;line-height:1.4;outline:none}
 .vow-input textarea:focus{border-color:var(--mut,#8f969f)}
-.vow-send{width:38px;height:38px;flex:none;border-radius:12px;border:0;background:#2f8f68;color:#fff;cursor:pointer;display:grid;place-items:center}
+.vow-send{width:38px;height:38px;flex:none;border-radius:12px;border:0;background:var(--ok,#c56b72);color:#fff;cursor:pointer;display:grid;place-items:center}
 .vow-send:disabled{opacity:.45;cursor:default}
 .vow-mic{width:38px;height:38px;flex:none;border-radius:12px;border:1px solid var(--line2,#39404a);background:transparent;color:var(--ink,#e8eaed);cursor:pointer;display:grid;place-items:center}
 .vow-mic.vow-live{border-color:var(--bad,#e3645e);color:var(--bad,#e3645e);animation:vow-pulse 1.2s infinite}
 .vow-foot{display:flex;align-items:center;gap:8px;padding:0 14px 10px;font-size:11.5px;color:var(--mut,#8f969f)}
 .vow-foot select{background:transparent;color:var(--ink,#e8eaed);border:1px solid var(--line,#2b3038);border-radius:8px;padding:2px 6px;font:inherit}
 .vow-toast{position:fixed;z-index:95;max-width:280px;padding:10px 12px;border-radius:14px;background:var(--card,#1c1f24);color:var(--ink,#e8eaed);border:1px solid var(--line2,#39404a);box-shadow:var(--shadow,0 16px 48px rgba(0,0,0,.5));font:12.5px/1.45 var(--sans,system-ui);cursor:pointer;animation:vow-in .25s ease}
-.vow-toast b{display:block;font-size:11px;color:var(--ok,#49b588);margin-bottom:2px;font-weight:600}
+.vow-toast b{display:block;font-size:11px;color:var(--ok,#c56b72);margin-bottom:2px;font-weight:600}
 .vow-wake{position:fixed;z-index:95;left:16px;bottom:56px;border:1px solid rgba(227,100,94,.5);background:var(--card,#1c1f24);color:var(--ink,#e8eaed);border-radius:999px;padding:6px 12px;font:12px/1.2 var(--sans,system-ui);cursor:pointer;box-shadow:var(--shadow,0 6px 18px rgba(0,0,0,.4))}
 .vow-wake::first-letter{color:var(--bad,#e3645e)}
 @keyframes vow-in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
@@ -56,8 +56,8 @@ const css=`
 .vow-set .settings-card{margin:0}
 .vow-set .vow-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .vow-set input[type=password],.vow-set input[type=text],.vow-set input[type=number],.vow-set select{min-width:0;flex:1 1 220px;padding:7px 10px;border-radius:9px;border:1px solid var(--line2,#39404a);background:var(--bg,#15171b);color:var(--ink,#e8eaed);font:inherit}
-.vow-set .vow-state{font-size:12.5px}.vow-set .vow-ok{color:var(--ok,#49b588)}.vow-set .vow-bad{color:var(--bad,#e3645e)}.vow-set .vow-mut{color:var(--mut,#8f969f)}
-.vow-set a{color:var(--ok,#49b588)}
+.vow-set .vow-state{font-size:12.5px}.vow-set .vow-ok{color:var(--ok,#c56b72)}.vow-set .vow-bad{color:var(--bad,#e3645e)}.vow-set .vow-mut{color:var(--mut,#8f969f)}
+.vow-set a{color:var(--ok,#c56b72)}
 .vow-set .vow-grid{display:grid;grid-template-columns:minmax(120px,190px) 1fr;gap:8px 12px;align-items:center}
 @media (max-width:600px){.vow-set .vow-grid{grid-template-columns:1fr}}
 `;
@@ -77,7 +77,7 @@ function build(){
  if(panel)return;
  panel=el('aside','vow-panel',doc.body);panel.setAttribute('role','dialog');panel.setAttribute('aria-modal','false');panel.setAttribute('data-user-content','');panel.hidden=false;panel.setAttribute('aria-hidden','true');
  const head=el('div','vow-head',panel);const face=el('div','vow-face',head);face.innerHTML=faceSvg;
- const title=el('div','vow-title',head);el('b','',title,T('Сова','Owl'));modeLine=el('span','vow-mode',title,'');
+ const title=el('div','vow-title',head);el('b','',title,T('Сова','Owl'));modeLine=el('span','vow-mode',title,'vabes.app');
  speakBtn=el('button','vow-ib',head,'🔊');speakBtn.type='button';speakBtn.addEventListener('click',()=>{put('speak',!speakReplies());if(!speakReplies())stopSpeaking();renderChrome();});
  const gear=el('button','vow-ib',head,'⚙');gear.type='button';gear.addEventListener('click',()=>openVoiceSettings());
  const close=el('button','vow-ib',head,'✕');close.type='button';close.addEventListener('click',()=>closePanel());
@@ -102,7 +102,7 @@ function renderChrome(){
  panel.setAttribute('aria-label',T('Разговор с совой','Chat with the owl'));
  panel.querySelector('.vow-title b').textContent=T('Сова','Owl');
  const brain=o?.gemini?.configured?'Gemini':T('без Gemini','no Gemini'),voice=voiceMode()==='eleven'?'ElevenLabs':voiceMode()==='browser'?T('голос браузера','browser voice'):T('без голоса','silent');
- modeLine.textContent=o?`${brain} · ${voice}`:T('подключаюсь…','connecting…');
+ modeLine.textContent=o?`${brain} · ${voice}`:'vabes.app · '+T('подключаюсь…','connecting…');
  speakBtn.setAttribute('aria-pressed',String(speakReplies()));speakBtn.title=speakReplies()?T('Озвучка ответов включена','Voice replies on'):T('Озвучка ответов выключена','Voice replies off');speakBtn.setAttribute('aria-label',speakBtn.title);
  panel.querySelectorAll('.vow-ib')[1].title=T('Голос и мозг совы — настройки','Owl voice & brain settings');panel.querySelectorAll('.vow-ib')[1].setAttribute('aria-label',panel.querySelectorAll('.vow-ib')[1].title);
  panel.querySelectorAll('.vow-ib')[2].title=T('Закрыть','Close');panel.querySelectorAll('.vow-ib')[2].setAttribute('aria-label',T('Закрыть','Close'));

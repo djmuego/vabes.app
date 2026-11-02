@@ -6,7 +6,10 @@ const configs={
  '02-sealed':{label:'Платформа',floor:.342,cells:[]},
  '03-compact':{label:'Компактный',floor:.342,cells:[]},
  '04-honeycomb':{label:'Соты · 5 мест',floor:.37,cells:[[135,220],[340,220],[1196,220],[1400,220]]},
- '05-flagship':{label:'Флагман · 8 мест',floor:.36,cells:[[128,200],[310,210],[510,230],[1026,230],[1226,210],[1400,200],[768,510]]}
+ '05-flagship':{label:'Флагман · 8 мест',floor:.36,cells:[[128,200],[310,210],[510,230],[1026,230],[1226,210],[1400,200],[768,510]]},
+ '06-solar-seven':{label:'Солнечный подиум · 7',description:'Архитектор и три симметричные пары. Две платформы, четыре опоры и солнечный дисплей.',solar:true,artWidth:1254,artHeight:1254,floor:.225,cells:[[90,155],[245,160],[410,172],[844,172],[1009,160],[1164,155]],cellScales:[.06,.08,.10,.10,.08,.06]},
+ '07-solar-eight':{label:'Солнечный подиум · 8',description:'Архитектор, три пары и маленький герой спереди. Солнце с читаемым каналом сообщений.',solar:true,artWidth:1254,artHeight:1254,floor:.19,cells:[[90,108],[245,118],[410,128],[844,128],[1009,118],[1164,108],[627,348]],cellScales:[.06,.08,.10,.10,.08,.06,.055]},
+ '08-solar-circle':{label:'Солнечный круг · 7',description:'Круговая рассадка: архитектор и три симметричные пары, от крупных спереди к самым маленьким сзади.',solar:true,artWidth:1254,artHeight:1254,floor:.225,displayY:.525,cells:[[320,315],[120,220],[414,120],[840,120],[1134,220],[934,315]],cellScales:[.10,.08,.06,.06,.08,.10]}
 };
 function config(id){return configs[id]||configs['01-classic'];}
 function validate(raw){const seen=new Set(),used=new Set(),valid=id=>Object.hasOwn(configs,id),main=valid(raw?.main)?raw.main:'original';function take(hero){if(!heroes.some(id=>hero==='hero:'+id)||used.has(hero))return null;used.add(hero);return hero;}
@@ -29,7 +32,7 @@ function boardingSlots(fleet,craftId,hero){
 function boardingSlot(fleet,craftId,hero,x=.5,y=.35){
  const main=craftId==='main',craft=main?mainBoarding(fleet):fleet.extras.find(c=>c.id===craftId);if(!craft)return null;
  const cfg=config(craft.variant),available=boardingSlots(fleet,craftId,hero);let best=null,distance=Infinity;
- for(const slot of available){const point=slot.value==='pilot'?[.5,cfg.floor]:cfg.cells[Number(slot.value)].map((v,i)=>v/(i?1024:1536)),d=Math.hypot(x-point[0],y-point[1]);if(d<distance){distance=d;best=slot.value;}}
+ for(const slot of available){const point=slot.value==='pilot'?[.5,cfg.floor]:cfg.cells[Number(slot.value)].map((v,i)=>v/(i?(cfg.artHeight||1024):(cfg.artWidth||1536))),d=Math.hypot(x-point[0],y-point[1]);if(d<distance){distance=d;best=slot.value;}}
  return best;
 }
 function upgradeMainForBoarding(fleet){

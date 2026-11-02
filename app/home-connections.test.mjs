@@ -332,12 +332,12 @@ test('snapshot and silent restore round-trip validated targets and bends without
   assert.equal(api.waypoints('project:source')[0].x, .25);
 });
 
-test('link appearance follows source kind: gold projects, red executors, blue agents and ships', () => {
+test('link appearance follows source kind: red projects and blue assistants and ships', () => {
   const { api } = loadApi();
   const appearance = (sourceId, target) => ({ ...api.linkAppearance(sourceId, target) });
-  assert.deepEqual(appearance('project:alpha', { kind: 'ship', shipId: 'ship:craft-1' }), { channel: 'left', stroke: '#f2c75f', feed: false, marker: 'project' });
-  assert.deepEqual(appearance('provider:beta', { kind: 'architect' }), { channel: 'right', stroke: '#f0444b', feed: false, marker: 'executor' });
-  assert.deepEqual(appearance('lane:4', null), { channel: 'right', stroke: '#f0444b', feed: false, marker: 'executor' });
+  assert.deepEqual(appearance('project:alpha', { kind: 'ship', shipId: 'ship:craft-1' }), { channel: 'left', stroke: '#f16b72', feed: false, marker: 'project' });
+  assert.deepEqual(appearance('provider:beta', { kind: 'architect' }), { channel: 'right', stroke: '#52b8ff', feed: false, marker: 'executor' });
+  assert.deepEqual(appearance('lane:4', null), { channel: 'right', stroke: '#52b8ff', feed: false, marker: 'executor' });
   assert.deepEqual(appearance('ship:craft-1', { kind: 'ship', shipId: 'ship:craft-2' }), { channel: 'right', stroke: '#52b8ff', feed: true, marker: 'ship' });
   assert.deepEqual(appearance('hero:04-ori', { kind: 'architect' }), { channel: null, stroke: '#52b8ff', feed: false, marker: 'agent' });
   assert.equal(appearance('hero:06-sofa', { kind: 'architect' }).marker, 'reserve');

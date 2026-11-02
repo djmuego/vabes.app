@@ -400,7 +400,7 @@
         const branchRoute=globalThis.VabesRouteGeometry?.path(branchPoints,{well})||d;
         link.routePoints=routePoints;link.branchPoints=branchPoints;link.well=well;
         link.path.setAttribute('d',branchRoute);link.handle?.setAttribute('d',branchRoute);cardNodes.get(id)?.setAttribute('data-route-summary',link.roleSummary);
-        if(link.feedGradient){link.feedGradient.setAttribute('x1',link.start.x);link.feedGradient.setAttribute('y1',link.start.y);link.feedGradient.setAttribute('x2',link.end.x);link.feedGradient.setAttribute('y2',link.end.y);for(const [i,stop]of link.feedStops.entries()){stop.setAttribute('stop-color',link.colorSide==='right'?'#80cfff':'#f2cf8e');stop.setAttribute('stop-opacity','1');}for(const line of link.energy||[])line.style.stroke='url(#'+link.gradientId+')';}
+        if(link.feedGradient){link.feedGradient.setAttribute('x1',link.start.x);link.feedGradient.setAttribute('y1',link.start.y);link.feedGradient.setAttribute('x2',link.end.x);link.feedGradient.setAttribute('y2',link.end.y);for(const [i,stop]of link.feedStops.entries()){stop.setAttribute('stop-color',link.colorSide==='right'?'#80cfff':'#ff858b');stop.setAttribute('stop-opacity','1');}for(const line of link.energy||[])line.style.stroke='url(#'+link.gradientId+')';}
          for(const path of link.energy||[])path.setAttribute('d',link.path.getAttribute('d'));if(link.outlet){link.outlet.setAttribute('cx',link.start.x);link.outlet.setAttribute('cy',link.start.y);}for(const packet of packets)if(packet.id===id)packet.mid=link.mid;
       }
       for(const link of connections.values())routes.append(link.port);

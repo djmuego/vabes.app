@@ -48,14 +48,14 @@
   }
 
   // Map markers: one stroke family per role so the legend matches live wires.
-  const EXECUTOR_STROKE = '#f0444b';
+  const EXECUTOR_STROKE = '#52b8ff';
   const AGENT_STROKE = '#52b8ff';
   const CONNECT_LAMP = '#6dffa8';
   const LINK_MARKERS = Object.freeze([
-    Object.freeze({ id: 'project', stroke: '#f2c75f', ru: 'Проекты', en: 'Projects' }),
+    Object.freeze({ id: 'project', stroke: '#f16b72', ru: 'Проекты', en: 'Projects' }),
     Object.freeze({ id: 'executor', stroke: EXECUTOR_STROKE, ru: 'Исполнители', en: 'Executors' }),
     Object.freeze({ id: 'ship', stroke: '#52b8ff', ru: 'Корабли', en: 'Ships' }),
-    Object.freeze({ id: 'reserve', stroke: '#ff6262', ru: 'Фоновые · 3', en: 'Background · 3' }),
+    Object.freeze({ id: 'reserve', stroke: AGENT_STROKE, ru: 'Фоновые · 3', en: 'Background · 3' }),
     Object.freeze({ id: 'core', stroke: '#f2c66f', ru: 'К ядру', en: 'To core' }),
   ]);
   // Simple n8n-like bend presets (normalized stage fractions).
@@ -102,7 +102,7 @@
   }
   function linkAppearance(sourceId, target, agentColor, pilotId) {
     const kind = target?.kind;
-    if (typeof sourceId === 'string' && sourceId.startsWith('project:')) return { channel: 'left', stroke: '#f2c75f', feed: false, marker: 'project' };
+    if (typeof sourceId === 'string' && sourceId.startsWith('project:')) return { channel: 'left', stroke: '#f16b72', feed: false, marker: 'project' };
     if (typeof sourceId === 'string' && (sourceId.startsWith('provider:') || sourceId.startsWith('lane:'))) return { channel: 'right', stroke: EXECUTOR_STROKE, feed: false, marker: 'executor' };
     if (typeof sourceId === 'string' && sourceId.startsWith('hero:')) {
       return { channel: null, stroke: AGENT_STROKE, feed: false, marker: isReserveSource(sourceId, pilotId) ? 'reserve' : 'agent' };
@@ -796,8 +796,11 @@
     };
     const paintedSources = new Set();
     const well = null;
+    const implicitParents = { 'hero:05-evi': 'hero:03-ada', 'hero:03-ada': 'hero:04-ori', 'hero:02-bid': 'hero:05-evi' };
     for (const [sourceId, connection] of connections) {
       if (CARD_ID.test(sourceId)) continue; // Card routes are rendered by the host flow layer.
+      if (/^hero:0[678]-/.test(sourceId) && connection.target.kind === 'architect' && !root.VabesHomeLayout?.seat?.(sourceId)) continue;
+      if (connection.target.kind === 'agent' && implicitParents[sourceId] === connection.target.heroId && !connection.waypoints.length && root.VabesHomeLayout?.seat?.(sourceId) && root.VabesHomeLayout?.seat?.(connection.target.heroId)) continue;
       const source = sources.get(sourceId);
       const targetElement = elementForTarget(stage.ownerDocument, connection.target);
       const sourceCenter = boxes.get(sourceId);
@@ -808,8 +811,16 @@
       const coupled = sourceId === 'architect:main' && connection.target.kind === 'architect';
       const floor = coupled ? source.querySelector?.('.vfh-console-floor')?.getBoundingClientRect() : null;
       const start = coupled ? {x:sourceCenter.left+sourceCenter.width/2,y:(floor?.height?floor.bottom:sourceCenter.top+sourceCenter.height*((root.VabesShipModel?.config(root.VabesHomeLayout?.fleet?.main)?.floor||.36)+.04))} : objectAnchor(source, targetMid, true);
+      const bridgePorts = connection.target.kind === 'architect' && targetElement?.querySelectorAll ? [...targetElement.querySelectorAll('.vfh-console-port[data-console-port]')].filter(node => !!visibleBox(node)) : [];
+      const bridgePort = bridgePorts.length ? bridgePorts.sort((a, b) => {
+        const da = a.getBoundingClientRect(), db = b.getBoundingClientRect();
+        const ax = da.left + da.width / 2, ay = da.top + da.height / 2, bx = db.left + db.width / 2, by = db.top + db.height / 2;
+        const bias = sourceMid.x < targetMid.x ? -1 : 1;
+        return Math.hypot(sourceMid.x - ax, sourceMid.y - ay) - Math.hypot(sourceMid.x - bx, sourceMid.y - by) + ((ax - bx) * bias < 0 ? -.01 : .01);
+      })[0] : null;
       const end = coupled
         ? targetMid
+        : bridgePort ? (() => { const r = bridgePort.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; })()
         : connection.target.kind === 'card' && targetElement
           ? cardConnectionEndpoint(stage.ownerDocument, targetElement, sourceMid)
           : objectAnchor(targetElement, sourceMid);
