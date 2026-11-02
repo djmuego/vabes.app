@@ -48,14 +48,14 @@
   }
 
   // Map markers: one stroke family per role so the legend matches live wires.
-  const EXECUTOR_STROKE = '#52b8ff';
+  const EXECUTOR_STROKE = '#f0444b';
   const AGENT_STROKE = '#52b8ff';
   const CONNECT_LAMP = '#6dffa8';
   const LINK_MARKERS = Object.freeze([
-    Object.freeze({ id: 'project', stroke: '#f16b72', ru: 'Проекты', en: 'Projects' }),
+    Object.freeze({ id: 'project', stroke: '#f2c75f', ru: 'Проекты', en: 'Projects' }),
     Object.freeze({ id: 'executor', stroke: EXECUTOR_STROKE, ru: 'Исполнители', en: 'Executors' }),
     Object.freeze({ id: 'ship', stroke: '#52b8ff', ru: 'Корабли', en: 'Ships' }),
-    Object.freeze({ id: 'reserve', stroke: AGENT_STROKE, ru: 'Фоновые · 3', en: 'Background · 3' }),
+    Object.freeze({ id: 'reserve', stroke: '#ff6262', ru: 'Фоновые · 3', en: 'Background · 3' }),
     Object.freeze({ id: 'core', stroke: '#f2c66f', ru: 'К ядру', en: 'To core' }),
   ]);
   // Simple n8n-like bend presets (normalized stage fractions).
@@ -102,7 +102,7 @@
   }
   function linkAppearance(sourceId, target, agentColor, pilotId) {
     const kind = target?.kind;
-    if (typeof sourceId === 'string' && sourceId.startsWith('project:')) return { channel: 'left', stroke: '#f16b72', feed: false, marker: 'project' };
+    if (typeof sourceId === 'string' && sourceId.startsWith('project:')) return { channel: 'left', stroke: '#f2c75f', feed: false, marker: 'project' };
     if (typeof sourceId === 'string' && (sourceId.startsWith('provider:') || sourceId.startsWith('lane:'))) return { channel: 'right', stroke: EXECUTOR_STROKE, feed: false, marker: 'executor' };
     if (typeof sourceId === 'string' && sourceId.startsWith('hero:')) {
       return { channel: null, stroke: AGENT_STROKE, feed: false, marker: isReserveSource(sourceId, pilotId) ? 'reserve' : 'agent' };
@@ -408,6 +408,11 @@
     const element = elementForTarget(drag.port.ownerDocument, target);
     const rect = element?.getBoundingClientRect();
     if (!rect) return { x: pointerX, y: pointerY };
+    if (target.kind === 'sphere' || target.kind === 'architect') {
+      const stageRect = drag.stage.getBoundingClientRect();
+      const routed = architectRouteMid(drag.port.ownerDocument, stageRect);
+      if (routed) return routed;
+    }
     if (target.kind === 'sphere') {
       const cx = rect.left + rect.width / 2;
       const cy = rect.top + rect.height / 2;
@@ -489,7 +494,29 @@
     return !!element?.closest?.('[data-ship-reactor],.vfh-ship-reactor,.vfh-owl-sphere,[data-owl-sphere],.vfh-owl-sphere--fire,[data-ship-fire-sphere]');
   }
 
+  function fourPerchesActive(doc) {
+    return !!doc.querySelector('.vfh-root[data-four-perches="true"]');
+  }
+
+  function architectRouteMid(doc, stageRect) {
+    if (!fourPerchesActive(doc) || !stageRect?.width) return null;
+    const mobile = !!doc.querySelector('.vfh-root[data-mobile="true"]');
+    const routeW = mobile ? 600 : 1000;
+    const routeH = mobile ? 1000 : 590;
+    const yPct = mobile ? 50 : 44;
+    const pt = { x: routeW * 0.5, y: (yPct / 100) * routeH };
+    return {
+      x: stageRect.left + (pt.x / routeW) * stageRect.width,
+      y: stageRect.top + (pt.y / routeH) * stageRect.height,
+    };
+  }
+
   function hullMagnetBox(doc) {
+    const fire = doc.querySelector('[data-ship-fire-sphere],.vfh-owl-sphere--fire');
+    if (fire) {
+      const fireRect = fire.getBoundingClientRect();
+      if (fireRect.width > 0 && fireRect.height > 0) return fireRect;
+    }
     const main = doc.querySelector('.vfh-console,[data-main-figure],.vfh-center>.vfh-figure');
     if (!main) return null;
     const hull = main.querySelector('.vfh-console-hit,.vfh-console-floor,.vfh-console') || main;
@@ -796,32 +823,24 @@
     };
     const paintedSources = new Set();
     const well = null;
-    const implicitParents = { 'hero:05-evi': 'hero:03-ada', 'hero:03-ada': 'hero:04-ori', 'hero:02-bid': 'hero:05-evi' };
     for (const [sourceId, connection] of connections) {
       if (CARD_ID.test(sourceId)) continue; // Card routes are rendered by the host flow layer.
-      if (/^hero:0[678]-/.test(sourceId) && connection.target.kind === 'architect' && !root.VabesHomeLayout?.seat?.(sourceId)) continue;
-      if (sourceId === 'hero:04-ori' && connection.target.kind === 'architect' && !connection.waypoints.length && root.VabesHomeLayout?.seat?.(sourceId)) continue;
-      if (connection.target.kind === 'agent' && implicitParents[sourceId] === connection.target.heroId && !connection.waypoints.length && root.VabesHomeLayout?.seat?.(sourceId) && root.VabesHomeLayout?.seat?.(connection.target.heroId)) continue;
       const source = sources.get(sourceId);
       const targetElement = elementForTarget(stage.ownerDocument, connection.target);
       const sourceCenter = boxes.get(sourceId);
       const targetCenter = visibleBox(targetElement);
       if (!source || !sourceCenter || !targetCenter || source === targetElement) continue;
-      const targetMid = { x: targetCenter.left + targetCenter.width / 2, y: targetCenter.top + targetCenter.height / 2 };
+      let targetMid = { x: targetCenter.left + targetCenter.width / 2, y: targetCenter.top + targetCenter.height / 2 };
+      if ((connection.target.kind === 'architect' || connection.target.kind === 'sphere') && fourPerchesActive(stage.ownerDocument)) {
+        const routed = architectRouteMid(stage.ownerDocument, stageRect);
+        if (routed) targetMid = routed;
+      }
       const sourceMid = { x: sourceCenter.left + sourceCenter.width / 2, y: sourceCenter.top + sourceCenter.height / 2 };
       const coupled = sourceId === 'architect:main' && connection.target.kind === 'architect';
       const floor = coupled ? source.querySelector?.('.vfh-console-floor')?.getBoundingClientRect() : null;
       const start = coupled ? {x:sourceCenter.left+sourceCenter.width/2,y:(floor?.height?floor.bottom:sourceCenter.top+sourceCenter.height*((root.VabesShipModel?.config(root.VabesHomeLayout?.fleet?.main)?.floor||.36)+.04))} : objectAnchor(source, targetMid, true);
-      const bridgePorts = connection.target.kind === 'architect' && targetElement?.querySelectorAll ? [...targetElement.querySelectorAll('.vfh-console-port[data-console-port]')].filter(node => !!visibleBox(node)) : [];
-      const bridgePort = bridgePorts.length ? bridgePorts.sort((a, b) => {
-        const da = a.getBoundingClientRect(), db = b.getBoundingClientRect();
-        const ax = da.left + da.width / 2, ay = da.top + da.height / 2, bx = db.left + db.width / 2, by = db.top + db.height / 2;
-        const bias = sourceMid.x < targetMid.x ? -1 : 1;
-        return Math.hypot(sourceMid.x - ax, sourceMid.y - ay) - Math.hypot(sourceMid.x - bx, sourceMid.y - by) + ((ax - bx) * bias < 0 ? -.01 : .01);
-      })[0] : null;
       const end = coupled
         ? targetMid
-        : bridgePort ? (() => { const r = bridgePort.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; })()
         : connection.target.kind === 'card' && targetElement
           ? cardConnectionEndpoint(stage.ownerDocument, targetElement, sourceMid)
           : objectAnchor(targetElement, sourceMid);
@@ -1373,7 +1392,7 @@
     return index;
   }
 
-  const api = { get, getConnection, snapshot, restore, waypoints: getWaypoints, getWaypoints, set, disconnect, isDisconnected, setWaypoints, insertWaypoint, moveWaypoint, removeWaypoint, clear, layout, init, linkAppearance, markers: LINK_MARKERS, templates: LINK_TEMPLATES, applyTemplate, storageKey: STORAGE_KEY, cardEdgePort, svgPortClient, cardConnectionEndpoint };
+  const api = { get, getConnection, snapshot, restore, waypoints: getWaypoints, getWaypoints, set, disconnect, isDisconnected, setWaypoints, insertWaypoint, moveWaypoint, removeWaypoint, clear, layout, init, linkAppearance, markers: LINK_MARKERS, templates: LINK_TEMPLATES, applyTemplate, storageKey: STORAGE_KEY, cardEdgePort, svgPortClient, cardConnectionEndpoint, fourPerchesActive, architectRouteMid };
   load();
   root.VabesHomeConnections = api;
   if (root.document?.createElement) init(root.document);

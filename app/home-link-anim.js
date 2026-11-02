@@ -113,14 +113,7 @@
   }
 
   function sample(points, t) {
-    if (!points.length) return null;
-    if (points.length === 1) return copy(points[0]);
-    const u = clamp(t, 0, 1) * (points.length - 1);
-    const i = Math.min(points.length - 2, Math.floor(u));
-    const f = u - i;
-    const a = points[i];
-    const b = points[i + 1];
-    return { x: a.x + (b.x - a.x) * f, y: a.y + (b.y - a.y) * f };
+    return globalThis.VabesHomeLinkPath?.samplePolyline?.(points, t) || null;
   }
 
   function poseActor(id, kind, stage) {
@@ -188,7 +181,9 @@
     doc.head.append(style);
 
     function routePoints(fromId, toId) {
-      return visibleRoutePoints(fromId, toId, stage);
+      const wire = wirePoints(fromId, toId, stage);
+      const visible = visibleRoutePoints(fromId, toId, stage);
+      return globalThis.VabesHomeLinkPath?.chooseRoutePoints?.({ wire, visible }) || visible || wire;
     }
 
     function onConnection(event) {

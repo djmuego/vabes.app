@@ -70,9 +70,30 @@ function isControllerCharacter(characterId) {
   return characterId === 'vabes';
 }
 
+/** W94 / OWL-NAMES: compact four-perch slot labels (name + profession, no side effects). */
+
+/**
+ * @param {{ letter?: string, name?: string, role?: string, controller?: boolean }} member
+ * @returns {{ nameText: string, roleText: string, ariaLabel: string }}
+ */
+function formatFourPerchSlotLabels(member) {
+  const letter = String(member?.letter || '').trim();
+  const name = String(member?.name || '').trim();
+  const role = String(member?.role || '').trim();
+  const nameText = name || letter || '—';
+  const roleText = role;
+  const parts = [];
+  if (letter && name) parts.push(`${letter} · ${name}`);
+  else if (name) parts.push(name);
+  else if (letter) parts.push(letter);
+  if (role) parts.push(role);
+  if (member?.controller) parts.push('controller');
+  const ariaLabel = parts.join(', ') || nameText;
+  return Object.freeze({ nameText, roleText, ariaLabel });
+}
+
 /** Home four-perch layout (W94-HOME-LIFE). Pure geometry + theme slots; no DOM or audio. */
 
-import { fourHomeRoster, isControllerCharacter } from './vabes-family-display.mjs';
 
 /**
  * @param {{ mobile?: boolean }} options
@@ -140,6 +161,7 @@ globalThis.VabesHomeFourPerches = Object.freeze({
   resolveFourPerchCenterPoint,
   fourPerchRouteCenter,
   fourHomeRoster,
+  formatFourPerchSlotLabels,
   FOUR_HOME_CHARACTER_IDS,
 });
 })();

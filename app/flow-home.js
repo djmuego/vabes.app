@@ -65,13 +65,13 @@
     const style = doc.createElement('style');
     style.id = STYLE_ID;
     style.textContent = `
-      .vfh-root{--vfh-gold:#d6c4a5;--vfh-ink:#f1eee8;--vfh-dim:#a19e96;--vfh-green:#9bc7b0;--vfh-amber:#e6bc7c;--vfh-blue:#91b7bf;color:var(--vfh-ink);font-family:Inter,'Segoe UI',sans-serif;isolation:isolate;display:grid;grid-template-rows:auto minmax(600px,1fr) auto auto;gap:14px}
+      .vfh-root{--vfh-gold:#d6c4a5;--vfh-ink:#f1eee8;--vfh-dim:#a19e96;--vfh-green:#9bc7b0;--vfh-amber:#e6bc7c;--vfh-blue:#91b7bf;--vfh-atom-gray:#3a3d42;--vfh-atom-gray-soft:#3a3d4247;--vfh-atom-red:#c4615f;--vfh-atom-red-soft:#c4615f66;--vfh-atom-gold-soft:#d6c4a524;color:var(--vfh-ink);font-family:Inter,'Segoe UI',sans-serif;isolation:isolate;display:grid;grid-template-rows:auto minmax(600px,1fr) auto auto;gap:14px}
       .vfh-root *{box-sizing:border-box}.vfh-head{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:0 2px 2px}.vfh-kicker{font:500 9px/1.5 'JetBrains Mono',monospace;letter-spacing:.16em;color:var(--vfh-gold)}.vfh-heading{font-size:clamp(23px,2.2vw,34px);font-weight:500;letter-spacing:-.045em;line-height:1.2;margin:7px 0}.vfh-sub{font-size:12px;line-height:1.6;color:var(--vfh-dim);margin:0}.vfh-head-actions{display:flex;gap:8px;flex:none;flex-wrap:wrap;justify-content:flex-end;max-width:50%}
       .vfh-btn{font:500 11px/1.5 Inter,'Segoe UI',sans-serif;color:var(--vfh-ink);background:#ffffff04;border:1px solid #ffffff17;border-radius:9px;padding:9px 13px;cursor:pointer;transition:border-color .2s,background .2s,transform .2s}.vfh-btn:hover{background:#d6c4a50c;border-color:#d6c4a570}.vfh-btn:focus-visible,.vfh-node:focus-visible,.vfh-stat:focus-visible{outline:2px solid var(--vfh-gold);outline-offset:4px}.vfh-btn[data-helpers-toggle][aria-pressed=true]{border-color:#c8b98c70;background:#b7a27212;color:#ead8ad}.vfh-btn[data-helpers-toggle][aria-pressed=false]{color:#aaa79d}.vfh-btn--primary{color:#29251e;background:#deceb1;border-color:#deceb1;box-shadow:0 3px 15px #0003}.vfh-btn--primary:hover{background:#f0dfc0;border-color:#f0dfc0;transform:translateY(-1px)}
       .vfh-stage{position:relative;min-width:0;min-height:600px;border:1px solid #d6c4a51c;border-radius:18px;background:radial-gradient(ellipse at 50% 39%,#cdb58e0b,transparent 46%),radial-gradient(ellipse at 80% 60%,#749aa808,transparent 40%),linear-gradient(145deg,#222321,#1b1d1c 65%,#1f2221);box-shadow:inset 0 1px #ffffff03;isolation:isolate}
       .vfh-stage:before{content:'';position:absolute;inset:0;border-radius:inherit;background-image:radial-gradient(#e9d4ad1c .6px,transparent .8px);background-size:20px 20px;mask-image:radial-gradient(ellipse,#0008,transparent 75%);pointer-events:none}.vfh-stage:after{content:'';position:absolute;left:16px;right:16px;top:16px;bottom:16px;border:1px solid #ffffff03;clip-path:polygon(0 0,24px 0,24px 1px,1px 1px,1px 24px,0 24px,0 0,100% 0,100% 24px,calc(100% - 1px) 24px,calc(100% - 1px) 1px,calc(100% - 24px) 1px,calc(100% - 24px) 0,100% 0,100% 100%,calc(100% - 24px) 100%,calc(100% - 24px) calc(100% - 1px),calc(100% - 1px) calc(100% - 1px),calc(100% - 1px) calc(100% - 24px),100% calc(100% - 24px),100% 100%,0 100%,0 calc(100% - 24px),1px calc(100% - 24px),1px calc(100% - 1px),24px calc(100% - 1px),24px 100%,0 100%);pointer-events:none}
       .vfh-routes{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:-1}.vfh-route{fill:none;stroke:#b8b09c26;stroke-width:1;vector-effect:non-scaling-stroke}.vfh-route--question{stroke:#e2b77765}.vfh-route--answer{stroke:#8ac7a44d}.vfh-route-light{fill:none;stroke:#d6c4a555;stroke-width:1.3;stroke-dasharray:26 370;stroke-dashoffset:var(--vfh-signal,0);vector-effect:non-scaling-stroke}.vfh-port{fill:#242622;stroke:#c9b79280;stroke-width:1;vector-effect:non-scaling-stroke}.vfh-packet{fill:var(--vfh-blue);filter:drop-shadow(0 0 4px #91b7bf80)}.vfh-packet--question{fill:var(--vfh-amber)}.vfh-packet--answer{fill:var(--vfh-green)}
-      .vfh-aura{display:none!important;visibility:hidden!important;pointer-events:none!important;position:absolute;left:50%;top:42%;width:clamp(310px,46dvh,520px);aspect-ratio:1;transform:translate(-50%,-50%);z-index:-1}.vfh-aura svg{width:100%;height:100%;overflow:visible}.vfh-orbit{fill:none;stroke:#d4c3a51c;stroke-width:.7}.vfh-orbit--cool{stroke:#91b7bf20}.vfh-orbit-arc{fill:none;stroke:#d6c4a57a;stroke-width:1;stroke-linecap:round;stroke-dasharray:70 1060}.vfh-orbit-tick{stroke:#c4bea754;stroke-width:1}.vfh-orbit-point{fill:#d6c4a5}.vfh-orbit-point--cool{fill:#91b7bf}.vfh-aura-glow{position:absolute;inset:16%;border-radius:50%;background:radial-gradient(ellipse,#d5b67f09,transparent 70%);filter:blur(12px)}
+      .vfh-aura{pointer-events:none;position:absolute;left:50%;top:42%;width:clamp(310px,46dvh,520px);aspect-ratio:1;transform:translate(-50%,-50%);z-index:0;opacity:.92}.vfh-aura svg{width:100%;height:100%;overflow:visible}.vfh-orbit{fill:none;stroke:var(--vfh-atom-gray-soft);stroke-width:.65}.vfh-orbit--accent{stroke:var(--vfh-atom-red-soft)}.vfh-orbit-arc{fill:none;stroke:var(--vfh-atom-red);stroke-width:1;stroke-linecap:round;stroke-dasharray:70 1060;opacity:.55}.vfh-orbit-point{fill:var(--vfh-atom-red)}.vfh-orbit-point--secondary{fill:var(--vfh-atom-gray);opacity:.85}.vfh-aura-glow{position:absolute;inset:16%;border-radius:50%;background:radial-gradient(ellipse,var(--vfh-atom-gold-soft),transparent 72%);filter:blur(12px)}.vfh-root[data-reduced=true] .vfh-orbit-arc,.vfh-root[data-reduced=true] .vfh-orbit-point{opacity:.35}
       .vfh-side-label{position:absolute;top:25px;font:500 9px/1.4 'JetBrains Mono',monospace;letter-spacing:.11em;text-transform:uppercase;color:#b4b0a4;display:flex;align-items:center;gap:9px}.vfh-side-label:before{content:'';width:12px;height:1px;background:#bba78380}.vfh-side-label--left{left:3.5%}.vfh-side-label--right{right:3.5%}.vfh-scene-caption{position:absolute;bottom:18px;left:3.5%;right:3.5%;display:flex;align-items:center;justify-content:space-between;gap:12px;font:9px/1.4 'JetBrains Mono',monospace;color:#888e84;letter-spacing:.08em}.vfh-scene-state{display:flex;align-items:center;gap:7px}.vfh-scene-state:before{content:'';width:4px;height:4px;border-radius:50%;background:#b6b69d;box-shadow:0 0 9px #d6c4a540}
       .vfh-node{position:absolute;transform:translate(-50%,-50%);width:clamp(128px,18%,198px);min-height:58px;padding:8px 12px 8px 14px;text-align:left;color:var(--vfh-ink);font:inherit;border:1px solid #b3b8a91d;border-radius:10px;background:linear-gradient(110deg,#2b2e2ae8,#242724f5);box-shadow:0 5px 20px #00000014;cursor:pointer;z-index:2;transition:border-color .2s,background .2s}.vfh-node:before{content:'';position:absolute;left:0;top:20%;bottom:20%;width:2px;background:#94b5a333;border-radius:3px}.vfh-node:hover{border-color:#d6c4a57a;background:#30342e}.vfh-node--question{border-color:#d5ad6766}.vfh-node--question:before{background:#e0b879}.vfh-node-name{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11.5px;line-height:1.3;font-weight:500;letter-spacing:-.01em}.vfh-node-model{display:block;font:8.5px/1.4 'JetBrains Mono',monospace;color:#ada995;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.vfh-node-state{display:block;color:#abb0a3;font-size:9px;margin-top:4px;line-height:1.3}
       .vfh-center{--vfh-avatar:clamp(230px,34dvh,350px);position:absolute;left:50%;top:32%;width:32%;min-width:235px;transform:translate(-50%,-50%);display:flex;align-items:center;flex-direction:column;text-align:center}.vfh-figure{position:relative;width:var(--vfh-avatar);height:var(--vfh-avatar);flex:none}.vfh-owl{position:relative;z-index:1;display:block;width:100%!important;height:100%!important;pointer-events:none;--vabes-size:var(--vfh-avatar)!important;filter:drop-shadow(0 12px 12px #0003)}.vfh-perch{position:absolute;left:21%;right:21%;bottom:13%;height:4px;border-radius:5px;background:linear-gradient(90deg,#7f7056,#dbcaab 45%,#8f7854);box-shadow:0 2px 3px #0005}.vfh-perch:after{content:'';position:absolute;right:14%;top:3px;width:3px;height:13px;border-radius:2px;background:linear-gradient(#b9a483,#74644b)}.vfh-name{font-size:10px;letter-spacing:.22em;text-transform:uppercase;font-weight:500;color:#c1b99f;margin-top:-22px}.vfh-mode{font-size:15px;letter-spacing:-.025em;color:#eee5d5;margin-top:9px}.vfh-detail{font-size:10px;color:#a4a297;line-height:1.55;max-width:250px;margin:7px 0 13px}.vfh-center .vfh-btn{padding:8px 15px;font-size:11px}
@@ -95,7 +95,9 @@
       .vfh-perch-slot--hover .vfh-perch{visibility:hidden}
       .vfh-perch-slot--hover .vfh-owl{transform:translateY(-6px)}
       .vfh-perch-label{font:500 8px/1.3 'JetBrains Mono',monospace;letter-spacing:.12em;text-transform:uppercase;color:#c1b99f;margin-top:2px;max-width:120%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+      .vfh-perch-role{font:400 7px/1.25 'JetBrains Mono',monospace;letter-spacing:.04em;color:#9a9488;margin-top:1px;max-width:130%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-transform:none}
       .vfh-perch-slot--controller .vfh-perch-label{color:#e6ddcc}
+      .vfh-perch-slot--controller .vfh-perch-role{color:#b8ae9a}
       .vfh-root[data-mobile=true][data-four-perches=true] .vfh-center{bottom:4%;width:94%}
       .vfh-root[data-mobile=true][data-four-perches=true] .vfh-perch-row{inset:10px 2% 26%}
       .vfh-node[data-signal]{animation:vfh-card-signal .6s ease-out;border-color:#d6c4a5cc;box-shadow:0 0 18px #d6c4a529}.vfh-node[data-signal=receive]{border-color:#9bc7b0cc;box-shadow:0 0 20px #9bc7b033}
@@ -151,7 +153,7 @@
     viewport.style.cssText='max-height:70vh;min-height:320px;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#8f7966 #181217;border-radius:22px';
     const stage = make('div', 'vfh-stage', viewport);
     stage.style.overflow='visible';
-    const mapZoom = globalThis.VabesHomeMapZoom?.mount(stage, { viewport, actions }) || null;
+    let mapZoom = globalThis.VabesHomeMapZoom?.mount(stage, { viewport, actions }) || null;
     const linesStyle = doc.createElement('style');
     linesStyle.textContent = '.vfh-stage[data-lines-visible="false"] :is(.vfh-fleet-wires,.vfh-ship-coupling,.vfh-reserve-wires,.vfh-layout-wires),.vfh-stage[data-lines-visible="false"]:not([data-connection-armed]) .vfh-connection-waypoints{visibility:hidden!important;pointer-events:none!important}.vfh-stage[data-lines-visible="false"] .vfh-routes :is(path,line,polyline,polygon),.vfh-stage[data-lines-visible="false"] .vfh-object-connections :is(path,line,polyline,polygon):not([data-current-connection="true"]){visibility:hidden!important;pointer-events:none!important}.vfh-stage[data-lines-visible="false"] :is(.vfh-port,.vfh-packet){visibility:hidden!important;pointer-events:none!important}';
     doc.head.append(linesStyle);
@@ -169,22 +171,23 @@
     showLines(linesVisible);
     const aura = make('div', 'vfh-aura', stage);
     aura.setAttribute('aria-hidden', 'true');
-    aura.hidden = true;
-    aura.style.display = 'none';
     make('div', 'vfh-aura-glow', aura);
     const orbitSvg = svg('svg', {viewBox: '0 0 600 600'}, aura);
     svg('circle', {cx:300, cy:300, r:182, class:'vfh-orbit'}, orbitSvg);
-    svg('circle', {cx:300, cy:300, r:234, class:'vfh-orbit vfh-orbit--cool', 'stroke-dasharray':'1 9'}, orbitSvg);
-    svg('ellipse', {cx:300, cy:300, rx:282, ry:162, transform:'rotate(-32 300 300)', class:'vfh-orbit vfh-orbit--cool'}, orbitSvg);
-    for (let i = 0; i < 48; i++) {
-      const angle = i * Math.PI / 24, inner = i % 4 === 0 ? 245 : 250;
-      svg('line', {x1:300 + Math.cos(angle) * inner, y1:300 + Math.sin(angle) * inner, x2:300 + Math.cos(angle) * 254, y2:300 + Math.sin(angle) * 254, class:'vfh-orbit-tick'}, orbitSvg);
-    }
+    svg('circle', {cx:300, cy:300, r:234, class:'vfh-orbit vfh-orbit--accent', 'stroke-dasharray':'1 9'}, orbitSvg);
+    svg('ellipse', {cx:300, cy:300, rx:282, ry:162, transform:'rotate(-32 300 300)', class:'vfh-orbit vfh-orbit--accent'}, orbitSvg);
+    svg('ellipse', {cx:300, cy:300, rx:198, ry:118, transform:'rotate(18 300 300)', class:'vfh-orbit'}, orbitSvg);
     const rotor = svg('g', {}, orbitSvg);
     svg('circle', {cx:300, cy:300, r:182, class:'vfh-orbit-arc'}, rotor);
     svg('circle', {cx:482, cy:300, r:2.6, class:'vfh-orbit-point'}, rotor);
     const counterRotor = svg('g', {}, orbitSvg);
-    svg('circle', {cx:300, cy:66, r:2.4, class:'vfh-orbit-point vfh-orbit-point--cool'}, counterRotor);
+    svg('circle', {cx:300, cy:66, r:2.4, class:'vfh-orbit-point vfh-orbit-point--secondary'}, counterRotor);
+    function applyAtomRotors(reducedMotion) {
+      const atomTx = globalThis.VabesHomeAtomMotif?.computeAtomRotorTransforms?.(phase, { reducedMotion: !!reducedMotion });
+      if (!atomTx) return;
+      rotor.setAttribute('transform', atomTx.primary);
+      counterRotor.setAttribute('transform', atomTx.secondary);
+    }
     const routes = svg('svg', {class:'vfh-routes', 'aria-hidden':'true'}, stage);routes.style.mask='none';routes.style.webkitMask='none';
     const leftLabel = make('div', 'vfh-side-label vfh-side-label--left', stage), rightLabel = make('div', 'vfh-side-label vfh-side-label--right', stage);
     const nodes = make('div', 'vfh-nodes', stage), perchRow = make('div', 'vfh-perch-row', stage), center = make('div', 'vfh-center', stage);
@@ -207,7 +210,8 @@
     const helpersButton=make('button','vfh-btn',actions);helpersButton.type='button';helpersButton.setAttribute('data-helpers-toggle','');helpersButton.hidden=!assistants;
     function labelHelpers(){const shown=assistants?.visible!==false;helpersButton.textContent=tr(language,'Субагенты','Subagents');helpersButton.setAttribute('aria-pressed',String(shown));helpersButton.setAttribute('aria-label',shown?tr(language,'Скрыть субагентов','Hide subagents'):tr(language,'Показать субагентов','Show subagents'));}
     helpersButton.addEventListener('click',()=>{pool?.openPicker();});
-    let idleIndex=0,nextIdleBeat=12;const pendingEnergyPress=[];
+    let nextIdleBeat=12;const pendingEnergyPress=[];
+    const homeIdleScheduler=globalThis.VabesHomeOwlIdleScheduler?.createHomeOwlIdleScheduler?.()??null;
     editor=globalThis.VabesHomeLayout?.mount(stage,{actions,figure,getData:()=>currentData,onNavigate:options.onNavigate,onChange:()=>{layoutRoutes();assistants?.layout();}})||null;
     pool=globalThis.VabesHomeSphere?.mount(stage)||null;
     galaxy=globalThis.VabesHomeGalaxy?.mount(stage,{figure,owl,consoleRig,onProcessed:(event,now)=>{pendingEnergyPress.push({side:event.side||'right',id:event.id});if(pendingEnergyPress.length>8)pendingEnergyPress.shift();root.setAttribute('data-last-energy-event',event.id);}})||null;
@@ -266,19 +270,33 @@
           decoOwls.push(deco);
           globalThis.VabesMascotMotion?.attach?.(deco, { theme: slot.theme, isPaused: () => true });
         }
-        const label = roster.find(r => r.id === slot.id)?.name || slot.id;
-        make('div', 'vfh-perch-label', slotEl, label);
+        const member = roster.find(r => r.id === slot.id);
+        const formatLabels = fourPerchApi.formatFourPerchSlotLabels || ((m) => ({ nameText: m?.name || slot.id, roleText: m?.role || '', ariaLabel: m?.name || slot.id }));
+        const labels = formatLabels({ ...member, controller: slot.controller });
+        slotEl.setAttribute('aria-label', labels.ariaLabel);
+        make('div', 'vfh-perch-label', slotEl, labels.nameText);
+        if (labels.roleText) make('div', 'vfh-perch-role', slotEl, labels.roleText);
       }
       fourPerchLang = language;
     }
     function syncFourPerchLabels() {
       if (!root.hasAttribute('data-four-perches') || !fourPerchApi?.fourHomeRoster || fourPerchLang === language) return;
       const roster = fourPerchApi.fourHomeRoster(language);
+      const formatLabels = fourPerchApi.formatFourPerchSlotLabels;
       for (const el of perchRow.children) {
         const id = el.getAttribute('data-character');
-        const label = roster.find(r => r.id === id)?.name;
-        const node = el.querySelector?.('.vfh-perch-label');
-        if (node && label) node.textContent = label;
+        const member = roster.find(r => r.id === id);
+        if (!member) continue;
+        const controller = el.classList.contains('vfh-perch-slot--controller');
+        const labels = formatLabels ? formatLabels({ ...member, controller }) : { nameText: member.name, roleText: member.role, ariaLabel: member.name };
+        el.setAttribute('aria-label', labels.ariaLabel);
+        const nameNode = el.querySelector?.('.vfh-perch-label');
+        if (nameNode) nameNode.textContent = labels.nameText;
+        let roleNode = el.querySelector?.('.vfh-perch-role');
+        if (labels.roleText) {
+          if (!roleNode) roleNode = make('div', 'vfh-perch-role', el);
+          roleNode.textContent = labels.roleText;
+        } else if (roleNode) roleNode.remove();
       }
       fourPerchLang = language;
     }
@@ -401,7 +419,7 @@
         const branchRoute=globalThis.VabesRouteGeometry?.path(branchPoints,{well})||d;
         link.routePoints=routePoints;link.branchPoints=branchPoints;link.well=well;
         link.path.setAttribute('d',branchRoute);link.handle?.setAttribute('d',branchRoute);cardNodes.get(id)?.setAttribute('data-route-summary',link.roleSummary);
-        if(link.feedGradient){link.feedGradient.setAttribute('x1',link.start.x);link.feedGradient.setAttribute('y1',link.start.y);link.feedGradient.setAttribute('x2',link.end.x);link.feedGradient.setAttribute('y2',link.end.y);for(const [i,stop]of link.feedStops.entries()){stop.setAttribute('stop-color',link.colorSide==='right'?'#80cfff':'#ff858b');stop.setAttribute('stop-opacity','1');}for(const line of link.energy||[])line.style.stroke='url(#'+link.gradientId+')';}
+        if(link.feedGradient){link.feedGradient.setAttribute('x1',link.start.x);link.feedGradient.setAttribute('y1',link.start.y);link.feedGradient.setAttribute('x2',link.end.x);link.feedGradient.setAttribute('y2',link.end.y);for(const [i,stop]of link.feedStops.entries()){stop.setAttribute('stop-color',link.colorSide==='right'?'#80cfff':'#f2cf8e');stop.setAttribute('stop-opacity','1');}for(const line of link.energy||[])line.style.stroke='url(#'+link.gradientId+')';}
          for(const path of link.energy||[])path.setAttribute('d',link.path.getAttribute('d'));if(link.outlet){link.outlet.setAttribute('cx',link.start.x);link.outlet.setAttribute('cy',link.start.y);}for(const packet of packets)if(packet.id===id)packet.mid=link.mid;
       }
       for(const link of connections.values())routes.append(link.port);
@@ -488,7 +506,10 @@
         const target=focusTarget||hoverTarget||reaction;
         const adapter=getMotion(),canPress=ownsOwl()&&consoleRig?.visible!==false&&!adapter?.director?.listening&&!adapter?.director?.active&&(owl.talkTarget||0)<.025&&(owl.flight||0)<.03&&!owl.liftInfo;
         if(consoleRig&&phase>=nextConsoleBeat){nextConsoleBeat=phase+(behavior==='playful'?2.0:3.4);const workers=view.nodes.filter(node=>node.working>0);if(workers.length&&canPress){const node=workers[activityIndex++%workers.length];dispatchPacket(node,'activity',now);}}
-        if(canPress&&phase>=nextIdleBeat&&view.counts.working===0){nextIdleBeat=phase+14+(idleIndex%3)*4;adapter?.play(['curious','preen','bored','stretch'][idleIndex++%4]);}
+        if(canPress&&phase>=nextIdleBeat){
+          const idlePick=homeIdleScheduler?.pickNext?.({phase,workingCount:view.counts.working,reducedMotion:media?.matches===true,directorActive:!!adapter?.director?.active,directorListening:!!adapter?.director?.listening,talkTarget:owl.talkTarget,flight:owl.flight,liftInfo:!!owl.liftInfo});
+          if(idlePick?.sceneId){nextIdleBeat=idlePick.nextBeat;adapter?.play(idlePick.sceneId);}
+        }
         fleet?.tick(now);reserves?.tick(now);boats?.tick(now,{active:canAnimate()});galaxy?.tick(now);linkAnim?.tick(now);if(pendingEnergyPress.length&&ownsOwl()&&!adapter?.director?.listening&&(owl.talkTarget||0)<.025&&(owl.flight||0)<.03){adapter?.stop();consoleRig?.receive(pendingEnergyPress.shift().side,now);nextIdleBeat=phase+16;}
         const consoleCue=consoleRig?.tick(now,{actuate:canPress,owned:ownsOwl(),theme:adapter?.theme||'natural'});adapter?.setConsolePress(consoleCue||{amount:0});assistants?.tick(now,{animate:canAnimate(),owned:true});
         if(ownsOwl()){
@@ -497,8 +518,7 @@
           owl.style.setProperty?.('--vfh-hop',hop>=0&&hop<1?(-Math.sin(Math.PI*hop)*9).toFixed(2)+'px':'0px');
           owl.draw?.(now / 1000, dt, true);globalThis.VabesCrewMotion?.leadIdle(owl,adapter,now/1000,consoleCue?.amount||0);globalThis.VabesAgentSettings?.animate(globalThis.VabesMascotPreferences?.read?.().profile?.heroId||'01-vabes',owl,now/1000);
         }
-        rotor.setAttribute('transform', `rotate(${(phase*5)%360} 300 300)`);
-        counterRotor.setAttribute('transform', `rotate(${(-phase*3)%360} 300 300)`);
+        applyAtomRotors(media?.matches === true || root.getAttribute('data-reduced') === 'true');
         routes.style.setProperty?.('--vfh-signal', String(-phase*48));
         for(const link of connections.values()){const lit=Number(link.energyUntil)>now;link.light.setAttribute('opacity',lit?'.85':'0');link.light.style.strokeDashoffset=((link.incoming?1:-1)*phase*48).toFixed(2);link.port.setAttribute('data-lit',String(lit));for(let i=0;i<(link.energy?.length||0);i++){link.energy[i].setAttribute('d',link.path.getAttribute('d'));}}
         let answeredActive = false;
@@ -532,6 +552,7 @@
         for (const packet of packets) packet.dot.setAttribute('opacity', '0');
         for(const card of cardNodes.values())card.removeAttribute('data-signal');signals.clear();
         owl.style.setProperty?.('--vfh-hop','0px');if(ownsOwl())owl.draw?.((win.performance?.now?.() ?? 0) / 1000, 1, false);
+        applyAtomRotors(true);
       }
     }
     function update(next, settings = {}) {
@@ -593,6 +614,7 @@
     const offline=()=>{connected=false;baseline=false;reaction=null;hopAt=-Infinity;root.removeAttribute('data-reaction');root.removeAttribute('data-reaction-source');sceneState.textContent=tr(language,'НЕТ СВЯЗИ С ПУЛЬТОМ','DASHBOARD DISCONNECTED');highlight();sync();};
     function homeNotice(e){if(!active||!canAnimate())return;const detail=e.detail||{},lane=list(currentData?.lanes).find(l=>detail.n!=null&&String(l.n)===String(detail.n)),id=lane?providerId(lane.vendor,lane.model):detail.key?'project:'+detail.key:null,node=view.nodes.find(n=>n.id===id);const now=win.performance?.now?.()??0;if(node)dispatchPacket(node,'notice',now,detail);else galaxy?.receive({id:detail.id,name:tr(language,'Система','System'),summary:detail.what,side:'left',slot:1,iconMarkup:globalThis.VabesProjectIcons?.svg('app')||''},now);}
     doc.addEventListener('vabes-home-notice',homeNotice);const connectionChanged=e=>{layoutRoutes();const node=view.nodes.find(n=>n.id===e.detail?.sourceId);if(node&&active)dispatchPacket(node,'connection',win.performance?.now?.()??0,{id:'connection:'+e.detail.sourceId+':'+Date.now(),what:tr(language,'Подключение обновлено','Connection updated')});};doc.addEventListener('vabes-home-connection',connectionChanged);const routingChanged=e=>{if(e.detail?.sourceId)globalThis.VabesHomeConnections?.clear(e.detail.sourceId);layoutRoutes();};doc.addEventListener('vabes-home-routing',routingChanged);
+    viewport.addEventListener('vabes:home-map-zoom',()=>layoutRoutes());
     doc.addEventListener('vabes-data-offline',offline);
     doc.addEventListener('vabes-owl-interact',interact);
     doc.addEventListener('vabes-owl-presentation',presentationChanged);
@@ -635,7 +657,6 @@
       destroyed = true;
       if (frame) win.cancelAnimationFrame(frame);
       frame = 0;
-      mapZoom?.destroy();
       doc.removeEventListener('vabes-home-main-ship-hide',hideMainShip);doc.removeEventListener('vabes-home-main-ship-show',showMainShip);motionAdapter?.setConsolePress({amount:0});linkAnim?.destroy();boats?.destroy();reserves?.destroy();fleet?.destroy();galaxy?.destroy();pool?.destroy();editor?.destroy();assistants?.destroy();consoleRig?.destroy();linesStyle.remove();
       doc.removeEventListener('vabes-home-agent-visit',requestedVisit);doc.removeEventListener('vabes-home-connection',connectionChanged);doc.removeEventListener('vabes-home-routing',routingChanged);doc.removeEventListener('vabes-home-notice',homeNotice);doc.removeEventListener('vabes-mascot-theme',themeChanged);
       observer?.disconnect();

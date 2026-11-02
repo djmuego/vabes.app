@@ -3,6 +3,8 @@ import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import vm from 'node:vm';
 import { cardEdgePort as moduleCardEdgePort } from './lib/home-card-edge-port.mjs';
+import { documentHullMagnetRect as moduleHullMagnetRect } from './lib/home-hull-magnet.mjs';
+import { architectRouteMidClient as moduleArchitectRouteMid } from './lib/home-architect-route-center.mjs';
 
 const source = await readFile(new URL('./home-connections.js', import.meta.url), 'utf8');
 
@@ -332,12 +334,12 @@ test('snapshot and silent restore round-trip validated targets and bends without
   assert.equal(api.waypoints('project:source')[0].x, .25);
 });
 
-test('link appearance follows source kind: red projects and blue assistants and ships', () => {
+test('link appearance follows source kind: gold projects, red executors, blue agents and ships', () => {
   const { api } = loadApi();
   const appearance = (sourceId, target) => ({ ...api.linkAppearance(sourceId, target) });
-  assert.deepEqual(appearance('project:alpha', { kind: 'ship', shipId: 'ship:craft-1' }), { channel: 'left', stroke: '#f16b72', feed: false, marker: 'project' });
-  assert.deepEqual(appearance('provider:beta', { kind: 'architect' }), { channel: 'right', stroke: '#52b8ff', feed: false, marker: 'executor' });
-  assert.deepEqual(appearance('lane:4', null), { channel: 'right', stroke: '#52b8ff', feed: false, marker: 'executor' });
+  assert.deepEqual(appearance('project:alpha', { kind: 'ship', shipId: 'ship:craft-1' }), { channel: 'left', stroke: '#f2c75f', feed: false, marker: 'project' });
+  assert.deepEqual(appearance('provider:beta', { kind: 'architect' }), { channel: 'right', stroke: '#f0444b', feed: false, marker: 'executor' });
+  assert.deepEqual(appearance('lane:4', null), { channel: 'right', stroke: '#f0444b', feed: false, marker: 'executor' });
   assert.deepEqual(appearance('ship:craft-1', { kind: 'ship', shipId: 'ship:craft-2' }), { channel: 'right', stroke: '#52b8ff', feed: true, marker: 'ship' });
   assert.deepEqual(appearance('hero:04-ori', { kind: 'architect' }), { channel: null, stroke: '#52b8ff', feed: false, marker: 'agent' });
   assert.equal(appearance('hero:06-sofa', { kind: 'architect' }).marker, 'reserve');
@@ -409,5 +411,45 @@ test('card edge port helper matches pure module', () => {
   const toward = { x: 400, y: 110 };
   assert.equal(api.cardEdgePort(rect, toward).x, moduleCardEdgePort(rect, toward).x);
   assert.equal(api.cardEdgePort(rect, toward).y, moduleCardEdgePort(rect, toward).y);
+});
+
+test('home-connections source prefers fire sphere for hull magnet selectors', () => {
+  assert.match(source, /querySelector\('\[data-ship-fire-sphere\],\.vfh-owl-sphere--fire'\)/);
+  assert.match(source, /fireRect\.width > 0 && fireRect\.height > 0/);
+});
+
+test('hull magnet module matches embedded selector contract', () => {
+  const doc = {
+    querySelector(sel) {
+      if (String(sel).includes('fire')) {
+        return { getBoundingClientRect: () => ({ left: 500, top: 400, width: 80, height: 80, right: 580, bottom: 480 }) };
+      }
+      return null;
+    },
+  };
+  assert.equal(moduleHullMagnetRect(doc)?.left, 500);
+});
+
+test('architect route mid matches pure module when four perches active', () => {
+  const { api } = loadApi();
+  const stageRect = { left: 40, top: 20, width: 800, height: 472 };
+  const doc = {
+    querySelector(sel) {
+      if (sel === '.vfh-root[data-four-perches="true"]') return {};
+      if (sel === '.vfh-root[data-mobile="true"]') return null;
+      return null;
+    },
+  };
+  const embedded = api.architectRouteMid(doc, stageRect);
+  const pure = moduleArchitectRouteMid(stageRect, { mobile: false });
+  assert.equal(embedded.x, pure.x);
+  assert.equal(embedded.y, pure.y);
+});
+
+test('deliberate mutation: architect route mid ignored without four-perch flag', () => {
+  const { api } = loadApi();
+  const stageRect = { left: 0, top: 0, width: 1000, height: 590 };
+  const doc = { querySelector: () => null };
+  assert.equal(api.architectRouteMid(doc, stageRect), null);
 });
 
