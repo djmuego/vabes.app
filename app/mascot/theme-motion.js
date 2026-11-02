@@ -1063,6 +1063,16 @@ globalThis.VabesHandRig=Object.freeze({install,pose,prop,markup,destroy,solveArm
     watchPointer();
     const natural=owl.svg,originalDraw=owl.draw,director=new MotionDirector(),naturalScene=naturalRig(owl);
     const displayWingVisual=globalThis.VabesDisplayWingMotion?.createDisplayWingVisualState?.()??null;
+    let displayWingRuntime=null,detachDisplayWing=null;
+    function syncDisplayWingBinding(candidate){
+      detachDisplayWing?.();detachDisplayWing=null;
+      if(!candidate?.parts?.['wing-screen'])return;
+      const bind=globalThis.VabesDisplayWingBind;
+      if(!bind?.createDisplayWingRuntime||!bind.attachDisplayWingProductionBinding)return;
+      displayWingRuntime=bind.createDisplayWingRuntime();
+      candidate.displayWingVisual=displayWingRuntime.visual;
+      detachDisplayWing=bind.attachDisplayWingProductionBinding({wingScreenPart:candidate.parts['wing-screen'],runtime:displayWingRuntime,owlId:options.owlId||'vabes',getWorkActive:()=>input().workActive});
+    }
     let renderer=null,theme='natural',destroyed=false,rendered=false,lastResult,consoleRequest={side:'left',amount:0},consoleApplied={side:'left',amount:0,allowed:false};
     const style=owl.ownerDocument.createElement('style');style.textContent='.owl{position:relative}.vmt-art{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}:host([data-mascot-theme="hologram"]),:host([data-mascot-theme="hologram-classic"]){--vfh-hop:0px!important}:host([data-mascot-theme]) .owl>svg:not(.vmt-art){visibility:hidden}';
     owl.shadowRoot.append(style);
@@ -1104,14 +1114,15 @@ globalThis.VabesHandRig=Object.freeze({install,pose,prop,markup,destroy,solveArm
         if(!validThemes.has(next))next='natural';
         if(next===theme)return true;
         let candidate=null;
-        if(next!=='natural')try{candidate=new Renderer(owl.button,next,{displayWingVisual});}catch{next='natural';}
+        if(next!=='natural')try{candidate=new Renderer(owl.button,next,{displayWingVisual:displayWingRuntime?.visual??displayWingVisual});}catch{next='natural';}
         renderer?.destroy();renderer=candidate;theme=next;rendered=false;director.configure({theme});
+        syncDisplayWingBinding(renderer);
         if(theme==='natural')owl.removeAttribute('data-mascot-theme');else owl.setAttribute('data-mascot-theme',theme);
         owl.draw(performance.now()/1000,.016,false);
         options.onChange?.(theme);return theme===arguments[0];
       },
       get theme(){return theme;},get renderer(){return renderer;},
-      destroy(){if(destroyed)return;destroyed=true;const owned=owl.draw===wrapper;if(owned)owl.draw=originalDraw;renderer?.destroy();naturalScene.destroy();style.remove();if(owned)owl.removeAttribute('data-mascot-theme');adapters.delete(owl);attachmentCount--;unwatchPointer();if(owned&&owl.isConnected)originalDraw.call(owl,performance.now()/1000,1,false);}
+      destroy(){if(destroyed)return;destroyed=true;detachDisplayWing?.();detachDisplayWing=null;displayWingRuntime=null;const owned=owl.draw===wrapper;if(owned)owl.draw=originalDraw;renderer?.destroy();naturalScene.destroy();style.remove();if(owned)owl.removeAttribute('data-mascot-theme');adapters.delete(owl);attachmentCount--;unwatchPointer();if(owned&&owl.isConnected)originalDraw.call(owl,performance.now()/1000,1,false);}
     };
     adapters.set(owl,api);attachmentCount++;return api;
   }

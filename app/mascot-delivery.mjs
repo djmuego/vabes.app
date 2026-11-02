@@ -5,7 +5,7 @@ import { resolveCyberVabesMascotAsset } from './lib/mascot-cyber-vabes-delivery.
 
 const PROJECT_ROOT = fileURLToPath(new URL('../', import.meta.url));
 const MARKER = '<!-- VABES_MASCOT_THEMES -->';
-const SCRIPT_NAMES = ['theme-art.js', 'theme-motion.js', 'activity-state.js', 'theme-settings.js', 'cyber-home-board-runtime.js', 'cyber-frame.js', 'cyber-home.js'];
+const SCRIPT_NAMES = ['display-wing-bind.js', 'theme-art.js', 'theme-motion.js', 'activity-state.js', 'theme-settings.js', 'cyber-home-board-runtime.js', 'cyber-frame.js', 'cyber-home.js'];
 const ICON_IDS = ['planning', 'analysis', 'coding', 'architecture', 'testing', 'debugging', 'review', 'documentation', 'waiting', 'owner-decision'];
 const TEAM_IDS = ['01-vabes', '02-bid', '03-ada', '04-ori', '05-evi', '06-sofa', '07-pip', '08-patch'];
 const FILES = new Map([
@@ -31,6 +31,7 @@ const FILES = new Map([
   ['/mascot/cyber-vabes-lab.js', ['app/mascot/cyber-vabes-lab.js', 'text/javascript; charset=utf-8']],
   ['/mascot/cyber-preview-style.js', ['app/mascot/cyber-preview-style.js', 'text/javascript; charset=utf-8']],
   ['/mascot/display-wing-motion.js', ['app/display-wing-motion.js', 'text/javascript; charset=utf-8']],
+  ['/mascot/display-wing-bind.js', ['app/display-wing-bind.js', 'text/javascript; charset=utf-8']],
   ['/mascot/natural-art.js', ['widget/owl-art.js', 'text/javascript; charset=utf-8']],
   ['/mascot/natural-owl.js', ['widget/vabes-owl.js', 'text/javascript; charset=utf-8']],
   ...ICON_IDS.flatMap(id => [96, 192].map(size => ['/mascot/icons/' + id + '-' + size + '.webp', ['brand/mascot/activity-icons-v01/runtime/' + id + '-' + size + '.webp', 'image/webp']]))
