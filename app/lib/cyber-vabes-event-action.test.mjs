@@ -59,6 +59,30 @@ test('BOARD fixtures map to puppet signal actions', () => {
   );
 });
 
+test('RESULT delivery records map to sigCode with result-line reason', () => {
+  const plain = resolveCyberVabesAction({
+    line: 'RESULT: IMPLEMENT W107-CYBER-EVENT-WIRE cursor/W107 abc1234',
+  });
+  assert.equal(plain.action, 'sigCode');
+  assert.equal(plain.reason, 'result-line');
+
+  const stamped = resolveCyberVabesAction({
+    line:
+      '- 2026-11-02T04:32:00+07:00 RESULT: FIX W107-CYBER-EVENT-WIRE cursor/W107 def5678',
+  });
+  assert.equal(stamped.action, 'sigCode');
+  assert.equal(stamped.reason, 'result-line');
+});
+
+test('prose mentioning RESULT must not map to sigCode', () => {
+  const architect = resolveCyberVabesAction({
+    line:
+      '- 2026-11-02T04:29:15+07:00 ARCHITECT DECISION W107-CYBER-EVENT-WIRE: NO-GO; lane must end with RESULT: IMPLEMENT only when delivered.',
+  });
+  assert.notEqual(architect.action, 'sigCode');
+  assert.equal(architect.action, 'sigNoGo');
+});
+
 test('prose mentioning commit must not map to sigCode', () => {
   const prose = resolveCyberVabesAction({
     line: 'K: commit marker is broad and must stay unmapped',
@@ -130,6 +154,12 @@ test('deliberate mutation: prose commit word must not map to sigCode', () => {
   const broken = resolveCyberVabesAction({ line: 'notes about git commit hygiene' });
   assert.notEqual(broken.action, 'sigCode');
   assert.equal(broken.reason, 'unmapped');
+});
+
+test('deliberate mutation: broken RESULT anchor must not classify delivery', () => {
+  const brokenRe = /^(?:READY FOR REVIEW|DONE K|RESULT:)\b/i;
+  const line = 'RESULT: IMPLEMENT W107 sample';
+  assert.equal(brokenRe.test(line), false);
 });
 
 test('all signal actions are known puppet exports', () => {

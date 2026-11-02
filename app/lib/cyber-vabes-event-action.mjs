@@ -42,7 +42,8 @@ const LIMIT_RE = /\b(?:quota|provider.?limit|owner-quota|sigLimit|LIMIT)\b/i;
 const HEARTBEAT_RE = /\bheartbeat\b/i;
 
 /** BOARD lines and status-feed rows that announce code delivery (not prose mentioning "commit"). */
-const CODE_DELIVERY_RECORD_RE = /^(?:READY FOR REVIEW|DONE K|RESULT:)\b/i;
+const CODE_DELIVERY_RECORD_RE =
+  /^(?:READY FOR REVIEW|DONE K)\b|^(?:RESULT:)(?:\s|$)/i;
 
 function boardRecordBody(line) {
   return String(line).replace(/^-\s+\S+\s+/, '').trim();

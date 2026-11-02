@@ -44,7 +44,8 @@ const LIMIT_RE = /\b(?:quota|provider.?limit|owner-quota|sigLimit|LIMIT)\b/i;
 const HEARTBEAT_RE = /\bheartbeat\b/i;
 
 /** BOARD lines and status-feed rows that announce code delivery (not prose mentioning "commit"). */
-const CODE_DELIVERY_RECORD_RE = /^(?:READY FOR REVIEW|DONE K|RESULT:)\b/i;
+const CODE_DELIVERY_RECORD_RE =
+  /^(?:READY FOR REVIEW|DONE K)\b|^(?:RESULT:)(?:\s|$)/i;
 
 function boardRecordBody(line) {
   return String(line).replace(/^-\s+\S+\s+/, '').trim();
@@ -160,6 +161,29 @@ function diffCyberStatusFeed(input = {}) {
     if (line) emits.push({ key, line });
   }
   return { emits, seenKeys: seen };
+}
+
+/**
+ * First non-empty feed is a silent baseline (keys only). Later polls emit unseen rows.
+ * Empty feeds before baseline do not advance baseline (avoids replay after empty poll).
+ *
+ * @param {{ feed?: object[], seenKeys?: Set<string> | string[], baselined?: boolean }}
+ * @returns {{ emits: { key: string, line: string }[], seenKeys: Set<string>, baselined: boolean }}
+ */
+function advanceCyberStatusFeed(input = {}) {
+  const seen = input.seenKeys instanceof Set ? input.seenKeys : new Set(input.seenKeys || []);
+  const feed = input.feed || [];
+  if (!input.baselined) {
+    if (feed.length === 0) {
+      return { emits: [], seenKeys: seen, baselined: false };
+    }
+    for (const row of feed) {
+      seen.add(cyberStatusFeedRowKey(row));
+    }
+    return { emits: [], seenKeys: seen, baselined: true };
+  }
+  const { emits, seenKeys } = diffCyberStatusFeed({ feed, seenKeys: seen });
+  return { emits, seenKeys, baselined: true };
 }
 
 const CYBER_BOARD_LINE_EVENT = 'vabes-board-line';
