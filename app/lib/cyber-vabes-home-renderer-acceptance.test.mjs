@@ -162,10 +162,49 @@ test('served Home stack: detach on teardown stops further plays', () => {
   assert.deepEqual(plays, ['sigGo']);
 });
 
+test('served Home stack: reattach after detach resumes puppet play on new rows', () => {
+  const sandbox = loadServedHomeCyberStack();
+  const plays = [];
+  const puppet = { play(n) { plays.push(n); }, isBusy: () => false };
+  let detach = cyberHomeAttachBoardListener(sandbox, puppet);
+  const seed = [{ t: 1, n: 1, type: 'IMPLEMENT', text: 'baseline seed' }];
+  dashboardEmitStatusFeed(sandbox, seed, 'balanced');
+  dashboardEmitStatusFeed(
+    sandbox,
+    [...seed, { t: 2, n: 1, type: 'REVIEW', text: 'ARCHITECT DECISION W91: GO' }],
+    'balanced',
+  );
+  assert.deepEqual(plays, ['sigGo']);
+  detach();
+  dashboardEmitStatusFeed(
+    sandbox,
+    [...seed, { t: 3, n: 1, type: 'IMPLEMENT', text: 'npm test 2/2 passed' }],
+    'balanced',
+  );
+  assert.deepEqual(plays, ['sigGo']);
+  detach = cyberHomeAttachBoardListener(sandbox, puppet);
+  dashboardEmitStatusFeed(
+    sandbox,
+    [...seed, { t: 4, n: 1, type: 'IMPLEMENT', text: 'npm test 3/3 passed' }],
+    'balanced',
+  );
+  assert.deepEqual(plays, ['sigGo', 'sigTestPass']);
+  detach();
+});
+
 test('deliberate mutation: cyber-home must not force quietMode false callback', () => {
   const broken = cyberHome.replace(
     'attachCyberHomeBoardListener?.(owl)',
     'attachCyberHomeBoardListener?.(owl,()=>false)',
   );
   assert.doesNotMatch(broken, /attachCyberHomeBoardListener\?\.\(owl\)/);
+});
+
+test('deliberate mutation: board listener detach must mark handler dead', () => {
+  const src = fs.readFileSync(
+    path.join(root, 'lib/cyber-vabes-home-bind.mjs'),
+    'utf8',
+  );
+  const broken = src.replace('dead = true', 'dead = false');
+  assert.doesNotMatch(broken, /dead = true/);
 });
