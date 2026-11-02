@@ -12,7 +12,7 @@ async function api(body,{binary=false,timeout=40000}={}){const ctl=new AbortCont
 
 /* ---------- стили ---------- */
 const css=`
-.vow-panel{position:fixed;z-index:90;top:calc(var(--top-h,64px) + 10px);right:0;width:min(400px,calc(100vw - 16px));max-height:calc(100dvh - var(--top-h,64px) - 26px);display:flex;flex-direction:column;background:var(--card,#1c1f24);color:var(--ink,#e8eaed);border:1px solid var(--line2,#39404a);border-right:0;border-radius:18px 0 0 18px;box-shadow:var(--shadow,0 16px 48px rgba(0,0,0,.5));font:13.5px/1.5 var(--sans,system-ui);opacity:0;transform:translateX(104%);transform-origin:center right;pointer-events:none;transition:opacity .18s ease,transform .24s cubic-bezier(.2,.8,.2,1)}
+.vow-panel{position:fixed;z-index:90;top:var(--top-h,64px);right:0;bottom:0;width:min(320px,calc(100vw - 24px));max-height:none;display:flex;flex-direction:column;background:var(--card,#1c1f24);color:var(--ink,#e8eaed);border:1px solid var(--line2,#39404a);border-right:0;border-radius:16px 0 0 16px;box-shadow:-8px 0 32px rgba(0,0,0,.45);font:13px/1.45 var(--sans,system-ui);opacity:0;transform:translateX(100%);transform-origin:center right;pointer-events:none;transition:opacity .16s ease,transform .22s cubic-bezier(.2,.8,.2,1)}
 .vow-panel.vow-open{opacity:1;transform:translateX(0);pointer-events:auto}
 .vow-head{display:flex;align-items:center;gap:10px;padding:12px 12px 10px 14px;border-bottom:1px solid var(--line,#2b3038)}
 .vow-face{width:30px;height:30px;flex:none;border-radius:50%;background:var(--card3,#2a2f36);display:grid;place-items:center}
@@ -50,7 +50,7 @@ const css=`
 @keyframes vow-in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
 @keyframes vow-dot{0%,80%,100%{opacity:.25}40%{opacity:1}}
 @keyframes vow-pulse{0%,100%{box-shadow:0 0 0 0 rgba(227,100,94,.45)}50%{box-shadow:0 0 0 6px rgba(227,100,94,0)}}
-@media (max-width:700px){.vow-panel{top:auto;bottom:0;right:0;left:0;width:100%;max-height:78dvh;border-radius:18px 18px 0 0;transform-origin:bottom center}}
+@media (max-width:700px){.vow-panel{top:var(--top-h,56px);bottom:0;left:auto;width:min(100vw - 20px,320px);max-height:none;border-radius:16px 0 0 16px;border-right:0;transform:translateX(100%)}.vow-panel.vow-open{transform:translateX(0)}}
 @media (prefers-reduced-motion:reduce){.vow-panel,.vow-msg,.vow-toast{transition:none;animation:none}}
 .vow-set{display:grid;gap:14px}
 .vow-set .settings-card{margin:0}

@@ -151,6 +151,7 @@
     viewport.style.cssText='max-height:70vh;min-height:320px;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#8f7966 #181217;border-radius:22px';
     const stage = make('div', 'vfh-stage', viewport);
     stage.style.overflow='visible';
+    const mapZoom = globalThis.VabesHomeMapZoom?.mount(stage, { viewport, actions }) || null;
     const linesStyle = doc.createElement('style');
     linesStyle.textContent = '.vfh-stage[data-lines-visible="false"] :is(.vfh-fleet-wires,.vfh-ship-coupling,.vfh-reserve-wires,.vfh-layout-wires),.vfh-stage[data-lines-visible="false"]:not([data-connection-armed]) .vfh-connection-waypoints{visibility:hidden!important;pointer-events:none!important}.vfh-stage[data-lines-visible="false"] .vfh-routes :is(path,line,polyline,polygon),.vfh-stage[data-lines-visible="false"] .vfh-object-connections :is(path,line,polyline,polygon):not([data-current-connection="true"]){visibility:hidden!important;pointer-events:none!important}.vfh-stage[data-lines-visible="false"] :is(.vfh-port,.vfh-packet){visibility:hidden!important;pointer-events:none!important}';
     doc.head.append(linesStyle);
@@ -634,6 +635,7 @@
       destroyed = true;
       if (frame) win.cancelAnimationFrame(frame);
       frame = 0;
+      mapZoom?.destroy();
       doc.removeEventListener('vabes-home-main-ship-hide',hideMainShip);doc.removeEventListener('vabes-home-main-ship-show',showMainShip);motionAdapter?.setConsolePress({amount:0});linkAnim?.destroy();boats?.destroy();reserves?.destroy();fleet?.destroy();galaxy?.destroy();pool?.destroy();editor?.destroy();assistants?.destroy();consoleRig?.destroy();linesStyle.remove();
       doc.removeEventListener('vabes-home-agent-visit',requestedVisit);doc.removeEventListener('vabes-home-connection',connectionChanged);doc.removeEventListener('vabes-home-routing',routingChanged);doc.removeEventListener('vabes-home-notice',homeNotice);doc.removeEventListener('vabes-mascot-theme',themeChanged);
       observer?.disconnect();

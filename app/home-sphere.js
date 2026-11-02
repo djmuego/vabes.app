@@ -1,4 +1,4 @@
-/* Home hub sphere: solar disc on the ship hull ring, pool picker on outer click. */
+/* Home hub: layered sun (hot core + ignite) + light cold Luna sphere. */
 (() => {
   'use strict';
   globalThis.VabesHomeSphere = {
@@ -6,10 +6,23 @@
       const doc = stage.ownerDocument;
       const style = doc.createElement('style');
       style.textContent = `
-.vfh-owl-sphere{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);width:420px;height:420px;border:0;border-radius:50%;background:transparent;cursor:pointer;z-index:0;padding:0;touch-action:none;overflow:hidden;isolation:isolate}
-.vfh-luna-scene-host{position:absolute;inset:0;display:block;border-radius:50%;overflow:hidden;pointer-events:none;z-index:1}
-.vfh-luna-scene-host canvas{width:100%!important;height:100%!important;display:block;vertical-align:top}
-.vfh-sphere-screen{position:absolute;inset:0;z-index:3;display:grid;place-items:center;padding:8px;text-align:center;pointer-events:none}
+.vfh-owl-sphere{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);width:420px;height:420px;border:0;border-radius:50%;background:#030508;cursor:pointer;z-index:0;padding:0;touch-action:none;overflow:hidden;isolation:isolate}
+.vfh-sphere-sun-stack{position:absolute;inset:0;border-radius:50%;z-index:8;pointer-events:none;overflow:visible;mix-blend-mode:screen}
+.vfh-sphere-hot-core{position:absolute;left:50%;top:50%;width:52%;height:52%;transform:translate(-50%,-50%);border-radius:50%;z-index:2;background:radial-gradient(circle,#fff 0%,#ffecb3 10%,#ffc107 28%,#ff9800 50%,#e65100 72%,transparent 100%);box-shadow:0 0 34px #ffc107,inset 0 0 22px #fffde7;animation:vfh-hot-core-pulse 2.4s ease-in-out infinite alternate}
+@keyframes vfh-hot-core-pulse{to{filter:brightness(1.22);box-shadow:0 0 46px #ffca28,inset 0 0 28px #fff}}
+.vfh-sphere-fire{position:absolute;inset:0;border-radius:50%;z-index:1;background:radial-gradient(circle at 50% 50%,#fff8e155 0%,#ffd54f66 22%,#ff980088 42%,#ff6f0044 58%,transparent 72%);box-shadow:0 0 40px #ffc10788}
+.vfh-sphere-ignite{position:absolute;left:50%;top:50%;width:100%;height:100%;transform:translate(-50%,-50%) scale(.25);border-radius:50%;z-index:3;pointer-events:none;background:radial-gradient(circle,#fffef8 0%,#ffe082 20%,#ffc10799 40%,transparent 64%);opacity:0;mix-blend-mode:screen;animation:vfh-sun-ignite 4.8s ease-out infinite}
+@keyframes vfh-sun-ignite{0%{opacity:0;transform:translate(-50%,-50%) scale(.18)}32%{opacity:.95;transform:translate(-50%,-50%) scale(.62)}58%{opacity:.5;transform:translate(-50%,-50%) scale(.95)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.08)}}
+.vfh-sphere-mine{position:absolute;inset:0;border-radius:50%;z-index:4;pointer-events:none;overflow:hidden}
+.vfh-sphere-cold-light{position:absolute;inset:6%;border-radius:50%;z-index:3;pointer-events:none;background:radial-gradient(circle at 42% 38%,#f0fbff 0%,#9fe4ff 16%,#4fb3ff55 42%,transparent 68%);opacity:.82;mix-blend-mode:screen}
+.vfh-sphere-cold-double{position:absolute;inset:0;border-radius:50%;z-index:1;pointer-events:none;overflow:hidden}
+.vfh-cold-moon-layer{position:absolute;inset:0;margin:auto;width:100%;height:100%;border-radius:50%;pointer-events:none;background:radial-gradient(circle at 38% 34%,#f5fcff 0%,#8fdcff 20%,#3d8fd4 44%,#0d2844 66%,transparent 78%);opacity:.62;mix-blend-mode:screen;animation:vfh-cold-moon-spin 86s linear infinite}
+.vfh-cold-moon-layer--b{width:76%;height:76%;opacity:.48;animation-direction:reverse;animation-duration:112s}
+@keyframes vfh-cold-moon-spin{to{transform:rotate(360deg)}}
+.vfh-luna-scene-host{position:absolute;inset:4%;display:block;border-radius:50%;overflow:hidden;pointer-events:none;z-index:2;opacity:.9;mix-blend-mode:screen}
+.vfh-luna-scene-host canvas{width:100%!important;height:100%!important;display:block;vertical-align:top;filter:brightness(1.22) saturate(1.1) hue-rotate(178deg)}
+@media(prefers-reduced-motion:reduce){.vfh-sphere-hot-core,.vfh-sphere-ignite,.vfh-cold-moon-layer{animation:none!important}.vfh-sphere-ignite{opacity:.4;transform:translate(-50%,-50%) scale(.75)}}
+.vfh-sphere-screen{position:absolute;inset:0;z-index:9;display:grid;place-items:center;padding:8px;text-align:center;pointer-events:none}
 .vfh-sphere-brand{pointer-events:auto;position:relative;z-index:3;font:600 11px/1.2 Inter,'Segoe UI',sans-serif;letter-spacing:.04em;color:#2a1808;text-decoration:none;border-radius:8px;padding:4px 8px;background:rgba(255,255,255,.35)}
 .vfh-sphere-brand:hover,.vfh-sphere-brand:focus-visible{color:#130d05;background:rgba(255,255,255,.55);outline:2px solid rgba(42,24,8,.35);outline-offset:2px}
 .vfh-owl-sphere svg{width:100%!important;height:100%!important;pointer-events:none;opacity:.78}
@@ -35,16 +48,26 @@
       orb.dataset.owlSphere = '';
       orb.dataset.shipGroup = 'main';
       orb.setAttribute('aria-label', 'Дисплей архитектора');
+      orb.dataset.sphereDecor = 'true';
       orb.innerHTML =
-        '<span class="vfh-sphere-screen" data-sphere-screen role="status" aria-live="polite" aria-label="Экран архитектора">' +
-        '<a class="vfh-sphere-brand" href="https://vabes.app/" target="_blank" rel="noopener noreferrer" data-sphere-action="brand">vabes.app</a></span>' +
+        '<span class="vfh-sphere-mine" data-sphere-mine aria-hidden="true">' +
+        '<span class="vfh-sphere-cold-double"><span class="vfh-cold-moon-layer"></span><span class="vfh-cold-moon-layer vfh-cold-moon-layer--b"></span></span>' +
+        '<span class="vfh-sphere-cold-light"></span>' +
+        '</span>' +
+        '<span class="vfh-sphere-sun-stack" aria-hidden="true">' +
+        '<span class="vfh-sphere-fire"></span>' +
+        '<span class="vfh-sphere-hot-core"></span>' +
+        '<span class="vfh-sphere-ignite"></span>' +
+        '</span>' +
+        '<span class="vfh-sphere-screen" data-sphere-screen role="status" aria-live="polite" aria-label="Экран архитектора"></span>' +
         '<span class="vfh-pool-caption"></span>';
       stage.append(orb);
+      const mine = orb.querySelector('.vfh-sphere-mine');
       const sceneHost = doc.createElement('span');
       sceneHost.className = 'vfh-luna-scene-host';
       sceneHost.dataset.renderer = 'luna-three-scene';
       sceneHost.setAttribute('aria-hidden', 'true');
-      orb.prepend(sceneHost);
+      mine.insertBefore(sceneHost, mine.querySelector('.vfh-sphere-cold-light'));
       const stopLuna = globalThis.VabesLunaScene?.mount?.(sceneHost);
       const caption = orb.querySelector('.vfh-pool-caption');
       const anchor = stage.closest('.vfh-root')?.querySelector('[data-helpers-toggle]');
@@ -79,11 +102,10 @@
         const a = stage.getBoundingClientRect();
         const hubRect = hullRingRect();
         if (!a.width || !hubRect?.width) return;
-        const shipRect = figure?.querySelector('.vfh-console')?.getBoundingClientRect?.();
-        const body = shipRect?.width > 0 ? shipRect : hubRect;
-        const size = Math.round(Math.min(body.width * .90, a.width * .92));
-        const cx = Math.round(body.left + body.width / 2 - a.left);
-        const cy = Math.round(body.bottom - a.top + size * .13);
+        const base = Math.min(hubRect.width * 1.02, a.width * 0.62);
+        const size = Math.round(base / 1.5);
+        const cx = Math.round(hubRect.left + hubRect.width / 2 - a.left);
+        const cy = Math.round(hubRect.top + hubRect.height / 2 - a.top + 150);
         const key = cx + '|' + cy + '|' + size;
         if (key === lastFit) return;
         lastFit = key;

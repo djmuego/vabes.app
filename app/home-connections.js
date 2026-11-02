@@ -800,6 +800,7 @@
     for (const [sourceId, connection] of connections) {
       if (CARD_ID.test(sourceId)) continue; // Card routes are rendered by the host flow layer.
       if (/^hero:0[678]-/.test(sourceId) && connection.target.kind === 'architect' && !root.VabesHomeLayout?.seat?.(sourceId)) continue;
+      if (sourceId === 'hero:04-ori' && connection.target.kind === 'architect' && !connection.waypoints.length && root.VabesHomeLayout?.seat?.(sourceId)) continue;
       if (connection.target.kind === 'agent' && implicitParents[sourceId] === connection.target.heroId && !connection.waypoints.length && root.VabesHomeLayout?.seat?.(sourceId) && root.VabesHomeLayout?.seat?.(connection.target.heroId)) continue;
       const source = sources.get(sourceId);
       const targetElement = elementForTarget(stage.ownerDocument, connection.target);

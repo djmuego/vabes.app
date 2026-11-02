@@ -9,7 +9,7 @@ import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
 import { SceneCore } from './SceneCore';
 import { LinkLayer, type LinkLabel } from './LinkLayer';
-import { SPHERE_SCALE, sphereVariant } from './sphere-variant';
+import { SPHERE_SCALE, sphereVariant, type SphereVariant } from './sphere-variant';
 import { Atmosphere } from './Atmosphere';
 import { type SceneEffect, type SceneView } from './scene-state';
 import { startFrameDriver } from './frame-driver';
@@ -129,10 +129,10 @@ interface SceneStageProps {
   view: SceneView; effects?: readonly SceneEffect[]; low?: boolean; reduced?: boolean;
   linksVisible?: boolean; active?: boolean; floorY?: number; fixture?: boolean;
   /** Desktop widget: the same sphere, small, ≤30 FPS, no bloom / atmosphere / links, transparent background. */
-  compact?: CompactScene; fallback?: ReactNode;
+  compact?: CompactScene; fallback?: ReactNode; variant?: SphereVariant;
 }
-export function SceneStage({ view, effects = [], low = false, reduced = false, linksVisible = true, active = true, floorY = -1.75, fixture = false, compact, fallback }: SceneStageProps) {
-  const variant = sphereVariant(location.search);
+export function SceneStage({ view, effects = [], low = false, reduced = false, linksVisible = true, active = true, floorY = -1.75, fixture = false, compact, fallback, variant: variantOverride }: SceneStageProps) {
+  const variant = variantOverride ?? sphereVariant(location.search);
   const [labels, setLabels] = useState<LinkLabel[]>([]);
   const [lost, setLost] = useState(false), [autoLow, setAutoLow] = useState(false);
   const degrade = useCallback(() => setAutoLow(true), []), qualityLow = low || autoLow || compact !== undefined;

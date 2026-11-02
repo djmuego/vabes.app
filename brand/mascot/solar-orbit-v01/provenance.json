@@ -1,0 +1,62 @@
+{
+  "dimensions": [
+    1254,
+    1254
+  ],
+  "sha256": "8c9ba7410952b361ebffec533c609c1fed57f0a03a9aa890c04cc4a3e9670e28",
+  "alpha_range": [
+    0,
+    255
+  ],
+  "floor_samples": {
+    "(627, 240)": [
+      82,
+      71,
+      65,
+      253
+    ],
+    "(210, 395)": [
+      59,
+      50,
+      46,
+      253
+    ],
+    "(165, 745)": [
+      42,
+      37,
+      34,
+      252
+    ],
+    "(410, 956)": [
+      41,
+      35,
+      30,
+      253
+    ],
+    "(844, 956)": [
+      41,
+      34,
+      31,
+      252
+    ],
+    "(1089, 745)": [
+      41,
+      35,
+      32,
+      253
+    ],
+    "(1044, 395)": [
+      58,
+      51,
+      47,
+      252
+    ]
+  },
+  "solar_center": [
+    0.5,
+    0.51
+  ],
+  "crew": 7,
+  "text": "Existing live DOM display, no baked letters",
+  "material": "Standalone SVG adds fully opaque floor underlays"
+}

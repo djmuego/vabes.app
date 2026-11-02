@@ -1,0 +1,39 @@
+{
+  "active": [
+    {
+      "id": "06-solar-seven",
+      "name": "Солнечный подиум · 7",
+      "crew": 7,
+      "file": "solar-7-opaque.svg",
+      "layout": "Архитектор и три симметричные пары, солнце по центру между платформами.",
+      "sha256": "2158413a16e595c1352ae9cc2462f6d4cdc09eaa81049839b5048387b2029e5c"
+    },
+    {
+      "id": "07-solar-eight",
+      "name": "Солнечный подиум · 8",
+      "crew": 8,
+      "file": "solar-8-opaque.svg",
+      "layout": "Архитектор, три пары и маленький герой спереди, солнце по центру.",
+      "sha256": "28db06d4ac0f3a4b26f4ceec9fd8f919a32d863a415da15566fc47c600de5e52"
+    },
+    {
+      "id": "08-solar-circle",
+      "name": "Солнце слева · 7",
+      "crew": 7,
+      "file": "solar-hierarchy-7-opaque.svg",
+      "layout": "Главный по центру; крупная пара ниже, средняя ещё ниже, маленькая на полу; солнце слева.",
+      "sha256": "3580a2b32084ba5c56f4a21d5e7302fd264204cf22249244b89b96a1370bf404"
+    },
+    {
+      "id": "09-solar-orbit",
+      "name": "Вокруг солнца · 7",
+      "crew": 7,
+      "file": "../solar-orbit-v01/solar-orbit-7-opaque.svg",
+      "layout": "Главный сверху; три пары гнёзд вокруг солнца по бокам и снизу, пары постепенно меньше.",
+      "sha256": "24d361bf1a299908d743a9b83005b73a3847d69b665e88048cab25fe75324382"
+    }
+  ],
+  "archived_draft": "solar-circle-7-opaque.svg",
+  "text": "Живой DOM-дисплей, изображения не содержат текста.",
+  "archive": "solar-podium-all-variants-20261102.zip"
+}
