@@ -16,6 +16,7 @@ const bindTestPath = path.join(root, 'app/lib/voice-live-owl-chat-bind.mjs');
 const EXPECTED_EXPORTS = [
   'createVoiceLiveController',
   'createOwlChatVoiceLiveBridge',
+  'attachOwlChatVoiceLiveDocumentLifecycle',
   'VOICE_LIVE_STATES',
 ];
 

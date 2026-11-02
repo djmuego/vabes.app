@@ -186,13 +186,19 @@ function createVoiceLiveController(opts = {}) {
 
     markError(message) {
       flushPlayback('error');
+      activeTurnId = null;
+      suppressUserCapture = false;
       state = 'error';
+      sessionStartedAt = null;
+      notifyReleaseOnce();
       return { ok: true, message: String(message ?? '') };
     },
   };
 }
 
 /** W89-LIVE owl-chat bridge — offline session owner, continuous turns, barge-in. */
+
+const PERMISSION_RECOGNITION_ERRORS = new Set(['not-allowed', 'service-not-allowed']);
 
 /**
  * @param {{
@@ -229,8 +235,47 @@ function createOwlChatVoiceLiveBridge(deps) {
     deps.state.liveListening = false;
   }
 
+  function clearLiveUiSession() {
+    stopLiveRecognition();
+    deps.mic?.classList?.remove('vow-live-session');
+    pendingTurnId = null;
+  }
+
+  /** Idempotent stop/release for explicit stop, document teardown, and permission errors. */
+  function releaseLiveSession() {
+    clearLiveUiSession();
+    if (ctrl.state !== 'off') {
+      ctrl.stopConversation();
+    }
+    deps.renderChrome?.();
+    return { ok: true };
+  }
+
+  function setRecoverableLiveError(code) {
+    deps.state.liveSessionError = {
+      code: String(code || 'error'),
+      recoverable: true,
+    };
+    deps.state.liveSessionBlocked = true;
+  }
+
+  function clearRecoverableLiveError() {
+    deps.state.liveSessionError = null;
+    deps.state.liveSessionBlocked = false;
+  }
+
+  function handleRecognitionError(event) {
+    const code = String(event?.error ?? '');
+    if (!PERMISSION_RECOGNITION_ERRORS.has(code)) return;
+    setRecoverableLiveError(code);
+    ctrl.markError(code);
+    clearLiveUiSession();
+    deps.renderChrome?.();
+  }
+
   function armContinuousRecognition() {
     if (!SR || !isLiveSession()) return;
+    if (deps.state.liveSessionBlocked) return;
     if (deps.state.liveRec) return;
     const rec = new SR();
     const L = deps.lang?.() === 'en' ? 'en-US' : 'ru-RU';
@@ -260,10 +305,11 @@ function createOwlChatVoiceLiveBridge(deps) {
       ctrl.markThinking(turn.turnId);
       void deps.submit(finalText);
     };
-    rec.onerror = () => {};
+    rec.onerror = (ev) => handleRecognitionError(ev);
     rec.onend = () => {
       deps.state.liveRec = null;
       deps.state.liveListening = false;
+      if (deps.state.liveSessionBlocked || ctrl.state === 'error') return;
       if (isLiveSession()) {
         setTimeout(armContinuousRecognition, 250);
       }
@@ -280,6 +326,7 @@ function createOwlChatVoiceLiveBridge(deps) {
   function startLiveConversation() {
     if (!SR) return { ok: false, error: 'no-speech-recognition' };
     if (isLiveSession()) return { ok: false, error: 'already-active' };
+    clearRecoverableLiveError();
     deps.stopSpeaking?.();
     deps.stopWake?.();
     const started = ctrl.startConversation();
@@ -292,11 +339,8 @@ function createOwlChatVoiceLiveBridge(deps) {
   }
 
   function stopLiveConversation() {
-    stopLiveRecognition();
-    deps.mic?.classList?.remove('vow-live-session');
-    pendingTurnId = null;
-    deps.renderChrome?.();
-    return ctrl.stopConversation();
+    clearRecoverableLiveError();
+    return releaseLiveSession();
   }
 
   /**
@@ -307,7 +351,7 @@ function createOwlChatVoiceLiveBridge(deps) {
     if (ev?.altKey && !isLiveSession()) {
       return startLiveConversation();
     }
-    if (ev?.shiftKey && isLiveSession()) {
+    if (ev?.shiftKey && (isLiveSession() || ctrl.state === 'error')) {
       return stopLiveConversation();
     }
     if (isLiveSession() && ctrl.state === 'speaking') {
@@ -336,16 +380,39 @@ function createOwlChatVoiceLiveBridge(deps) {
     return ctrl.completeTurn(turnId);
   }
 
-  return {
+  const bridge = {
     ctrl,
     isLiveSession,
     startLiveConversation,
     stopLiveConversation,
+    releaseLiveSession,
     handleMicClick,
     assistantPlaybackStarted,
     assistantPlaybackFinished,
     stopLiveRecognition,
   };
+
+  return bridge;
+}
+
+/**
+ * Wire hidden-tab and pagehide teardown to idempotent live-session release.
+ * @param {ReturnType<typeof createOwlChatVoiceLiveBridge>} bridge
+ * @param {{ addEventListener?: Function, visibilityState?: string }} doc
+ */
+function attachOwlChatVoiceLiveDocumentLifecycle(bridge, doc) {
+  if (!doc?.addEventListener || bridge._documentLifecycleAttached) return bridge;
+  bridge._documentLifecycleAttached = true;
+  const onTeardown = () => {
+    if (bridge.isLiveSession() || bridge.ctrl.state === 'error') {
+      bridge.releaseLiveSession();
+    }
+  };
+  doc.addEventListener('visibilitychange', () => {
+    if (doc.visibilityState !== 'visible') onTeardown();
+  });
+  doc.addEventListener('pagehide', onTeardown);
+  return bridge;
 }
 
 /** @param {string} owlChatSource */
@@ -357,6 +424,9 @@ function assertOwlChatVoiceLiveSource(owlChatSource) {
   if (!src.includes('ensureLiveBridge')) {
     throw new Error('owl-chat must call ensureLiveBridge on load');
   }
+  if (!src.includes('attachOwlChatVoiceLiveDocumentLifecycle')) {
+    throw new Error('owl-chat must attach W89-LIVE document lifecycle on bridge create');
+  }
   if (!src.includes('assistantPlaybackStarted')) {
     throw new Error('owl-chat speak path must notify assistantPlaybackStarted');
   }
@@ -365,6 +435,7 @@ function assertOwlChatVoiceLiveSource(owlChatSource) {
 globalThis.VabesVoiceLive = Object.freeze({
   createVoiceLiveController,
   createOwlChatVoiceLiveBridge,
+  attachOwlChatVoiceLiveDocumentLifecycle,
   VOICE_LIVE_STATES,
 });
 })();

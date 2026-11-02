@@ -161,7 +161,7 @@ const liveVol=()=>globalThis.VabesLiveSpeechVolume;
 function wireLiveVolumeListener(){const L=liveVol();if(!L?.wireOwlChatLiveVolumeListener)return;L.wireOwlChatLiveVolumeListener(doc,state,{liveVolumeModule:L,getCommittedVolume:volume,talk,speechSynthesis});}
 wireLiveVolumeListener();
 const voiceLive=()=>globalThis.VabesVoiceLive;let liveBridge=null;
-function ensureLiveBridge(){if(liveBridge||!mic)return liveBridge;const VL=voiceLive();if(!VL?.createOwlChatVoiceLiveBridge)return null;liveBridge=VL.createOwlChatVoiceLiveBridge({state,mic,stopSpeaking,stopWake,submit,renderChrome,lang,SpeechRecognition:globalThis.SpeechRecognition||globalThis.webkitSpeechRecognition});return liveBridge;}
+function ensureLiveBridge(){if(liveBridge||!mic)return liveBridge;const VL=voiceLive();if(!VL?.createOwlChatVoiceLiveBridge)return null;liveBridge=VL.createOwlChatVoiceLiveBridge({state,mic,stopSpeaking,stopWake,submit,renderChrome,lang,SpeechRecognition:globalThis.SpeechRecognition||globalThis.webkitSpeechRecognition});VL.attachOwlChatVoiceLiveDocumentLifecycle?.(liveBridge,doc);return liveBridge;}
 function finishAssistantSpeech(){try{ensureLiveBridge()?.assistantPlaybackFinished?.();}catch{}}
 function stopSpeaking(){try{state.audio?.pause();}catch{}state.audio=null;state.browserUtterance=null;try{speechSynthesis?.cancel();}catch{}talk(0);cancelAnimationFrame(state.talkRaf);}
 function talk(level){const o=owlEl();try{if(typeof o?.talk==='function')o.talk(level);}catch{}}

@@ -156,7 +156,11 @@ export function createVoiceLiveController(opts = {}) {
 
     markError(message) {
       flushPlayback('error');
+      activeTurnId = null;
+      suppressUserCapture = false;
       state = 'error';
+      sessionStartedAt = null;
+      notifyReleaseOnce();
       return { ok: true, message: String(message ?? '') };
     },
   };

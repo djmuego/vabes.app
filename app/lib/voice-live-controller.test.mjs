@@ -75,6 +75,54 @@ test('echo guard rejects user transcript while assistant audio is queued', () =>
   assert.equal(ctrl.shouldAcceptUserTranscript('привет').ok, false);
 });
 
+test('markError releases session resources once and clears capture state', () => {
+  let releases = 0;
+  const ctrl = createVoiceLiveController({ onRelease: () => { releases += 1; } });
+  ctrl.startConversation();
+  ctrl.markConnected();
+  const { turnId } = ctrl.beginOwnerTurn();
+  ctrl.enqueueAssistantAudio({
+    turnId,
+    chunkId: 'x',
+    generation: ctrl.playbackGeneration,
+  });
+  assert.equal(ctrl.suppressUserCapture, true);
+  ctrl.markError('provider-down');
+  assert.equal(releases, 1);
+  assert.equal(ctrl.state, 'error');
+  assert.equal(ctrl.activeTurnId, null);
+  assert.equal(ctrl.suppressUserCapture, false);
+  ctrl.markError('again');
+  assert.equal(releases, 1);
+});
+
+test('restart after markError requires completed cleanup then starts fresh session', () => {
+  let releases = 0;
+  const ctrl = createVoiceLiveController({ onRelease: () => { releases += 1; } });
+  ctrl.startConversation();
+  ctrl.markConnected();
+  ctrl.beginOwnerTurn();
+  ctrl.markError('mic-lost');
+  assert.equal(releases, 1);
+  const restart = ctrl.startConversation();
+  assert.equal(restart.ok, true);
+  assert.equal(ctrl.state, 'connecting');
+  assert.equal(ctrl.markConnected().ok, true);
+  const turn = ctrl.beginOwnerTurn();
+  assert.ok(turn.turnId);
+});
+
+test('markError then stopConversation still releases once', () => {
+  let releases = 0;
+  const ctrl = createVoiceLiveController({ onRelease: () => { releases += 1; } });
+  ctrl.startConversation();
+  ctrl.markConnected();
+  ctrl.markError('fail');
+  ctrl.stopConversation();
+  assert.equal(releases, 1);
+  assert.equal(ctrl.state, 'off');
+});
+
 test('deliberate mutation: stale generation must not enqueue assistant audio', () => {
   const ctrl = createVoiceLiveController();
   ctrl.startConversation();

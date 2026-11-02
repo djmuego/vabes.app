@@ -29,6 +29,7 @@ ${bind}
 globalThis.VabesVoiceLive = Object.freeze({
   createVoiceLiveController,
   createOwlChatVoiceLiveBridge,
+  attachOwlChatVoiceLiveDocumentLifecycle,
   VOICE_LIVE_STATES,
 });
 })();
