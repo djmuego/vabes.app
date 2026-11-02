@@ -192,6 +192,30 @@ test('served Home stack: reattach after detach resumes puppet play on new rows',
   detach();
 });
 
+test('served Home stack: reattached listener still honors calm quietMode on new rows', () => {
+  const sandbox = loadServedHomeCyberStack();
+  const plays = [];
+  const puppet = { play(n) { plays.push(n); }, isBusy: () => false };
+  let detach = cyberHomeAttachBoardListener(sandbox, puppet);
+  const seed = [{ t: 1, n: 1, type: 'IMPLEMENT', text: 'baseline seed' }];
+  dashboardEmitStatusFeed(sandbox, seed, 'balanced');
+  detach();
+  detach = cyberHomeAttachBoardListener(sandbox, puppet);
+  dashboardEmitStatusFeed(
+    sandbox,
+    [{ t: 2, n: 1, type: 'IMPLEMENT', text: 'READY FOR REVIEW cursor/W91 abc' }],
+    'calm',
+  );
+  assert.equal(plays.length, 0);
+  dashboardEmitStatusFeed(
+    sandbox,
+    [{ t: 3, n: 1, type: 'REVIEW', text: 'ARCHITECT DECISION W91: GO' }],
+    'balanced',
+  );
+  assert.deepEqual(plays, ['sigGo']);
+  detach();
+});
+
 test('deliberate mutation: cyber-home must not force quietMode false callback', () => {
   const broken = cyberHome.replace(
     'attachCyberHomeBoardListener?.(owl)',
@@ -207,4 +231,10 @@ test('deliberate mutation: board listener detach must mark handler dead', () => 
   );
   const broken = src.replace('dead = true', 'dead = false');
   assert.doesNotMatch(broken, /dead = true/);
+});
+
+test('deliberate mutation: reattached listener must read quietMode from feed detail', () => {
+  const src = fs.readFileSync(path.join(root, 'lib/cyber-vabes-home-bind.mjs'), 'utf8');
+  const broken = src.replace('ev?.detail?.quietMode', 'false /* quiet stripped */');
+  assert.doesNotMatch(broken, /ev\?\.detail\?\.quietMode/);
 });
