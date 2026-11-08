@@ -8,13 +8,16 @@ import { fileURLToPath } from 'node:url';
 import crypto from 'node:crypto';
 import { createAudioGallery } from './audio-gallery-server.mjs';
 import { attachMascotThemes, serveMascotRequest } from './mascot-delivery.mjs';
+import { handleGalaxyRoute } from './lib/galaxy-route.mjs';
 import { createTelegramSettings } from './telegram-settings.mjs';
 import { createPdfReport, normalizeReportPeriod } from './pdf-report.mjs';
 import { createAttentionSettings, createAttentionIncidents, attentionDecisionEligible, appendAttentionHandoff } from './attention-settings.mjs';
 import { providerLimitLabel } from './provider-limit.mjs';
 import { resolveMonitorProviderLimit } from './lib/monitor-provider-limit.mjs';
+import { enrichMonitorOwlStatus } from './lib/monitor-owl-voice-module.mjs';
 import { createProjectRegistry, pickProjectFolder, cancelProjectFolder } from './project-registry.mjs';
 import { createManagedCycleFiles, managedProviderStatus } from './managed-loop.mjs';
+import { handlePlanApiGet } from './lib/monitor-plan-api.mjs';
 import { createOwlBrain, parseCommands, newCommandId } from './owl-brain.mjs';
 import { spawn as rawSpawn, execFileSync } from 'node:child_process';
 function spawn(cmd, args, opts) { const c = rawSpawn(cmd, args, opts); c.on('error', (e) => { console.error('spawn error', cmd, e.message); slog(`spawn error ${cmd}: ${e.message}`); }); return c; }
@@ -964,7 +967,7 @@ function appendOwnerCommand(key, text, via) {
   return { id, key, name: pr.name || key, text: body, at: stamp };
 }
 owlBrain = createOwlBrain({ dir: OWLDIR, getStatus: () => status(), projects: () => Object.entries(cfg.projects || {}).map(([key, p]) => ({ key, name: p.name || key })), forward: appendOwnerCommand, readCommands: ownerCommands, log: slog });
-function owlStatusSafe() { try { return owlBrain ? owlBrain.publicStatus() : null; } catch (e) { slog('owl status error ' + e.message); return null; } }
+function owlStatusSafe() { try { const raw = owlBrain ? owlBrain.publicStatus() : null; return enrichMonitorOwlStatus(raw); } catch (e) { slog('owl status error ' + e.message); return null; } }
 function owlRoute(req, res) {
   const origin = req.headers.origin || '';
   if (req.headers['x-loops-token'] !== TOKEN || (origin && !/^http:\/\/(127\.0\.0\.1|localhost):\d+$/.test(origin))) { res.writeHead(403); return res.end('forbidden'); }
@@ -985,10 +988,18 @@ const server = http.createServer((req, res) => {
   try {
     if (serveMascotRequest(req,res)) return;
     if (audioGallery.handle(req,res)) return;
+    if (handleGalaxyRoute(req, res, { appDir: here })) return;
     if (req.method === 'GET' && req.url.startsWith('/api/status')) { cors(req, res); return sendJson(res, status()); }
     if (req.method === 'GET' && req.url.startsWith('/api/lane')) { cors(req, res); const n = Number(new URL(req.url, 'http://x').searchParams.get('n')); const d = laneDetail(n); return d ? sendJson(res, d) : sendJson(res, { error: 'нет такого цикла' }, 404); }
     if (req.method === 'GET' && req.url.startsWith('/api/tokens')) { cors(req, res); const d = new URL(req.url, 'http://x').searchParams.get('days'); return sendJson(res, tokensReport(d)); }
     if (req.method === 'GET' && req.url.startsWith('/api/history')) { cors(req, res); const options = reportOptions(new URL(req.url, 'http://x').searchParams, 7); try { return sendJson(res, history(options.days, options)); } catch (e) { return reportRequestError(res, e, options.language); } }
+    if (req.method === 'GET' && req.url.split('?')[0] === '/api/plan') {
+      const origin = req.headers.origin || '';
+      if (req.headers['x-loops-token'] !== TOKEN || (origin && !/^http:\/\/(127\.0\.0\.1|localhost):\d+$/.test(origin))) { res.writeHead(403); return res.end('forbidden'); }
+      const projectKey = new URL(req.url, 'http://x').searchParams.get('project');
+      const { status, body } = handlePlanApiGet(projectKey, cfg.projects || {});
+      return sendJson(res, body, status);
+    }
     if (req.method === 'GET' && req.url.split('?')[0] === '/api/report.pdf') {
       const origin = req.headers.origin || '';
       if (req.headers['x-loops-token'] !== TOKEN || (origin && !/^http:\/\/(127\.0\.0\.1|localhost):\d+$/.test(origin))) { res.writeHead(403); return res.end('forbidden'); }

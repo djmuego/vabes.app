@@ -70,6 +70,36 @@ export function trProject(language, ru, en) {
 }
 
 /**
+ * @param {string | undefined} reason
+ * @param {'ru' | 'en'} language
+ */
+export function planNoDataReasonText(reason, language = 'ru') {
+  const r = String(reason ?? '').trim();
+  const map = {
+    'modules.json-missing': trProject(language, 'нет файла modules.json', 'no modules.json file'),
+    'modules.json-unreadable': trProject(language, 'modules.json не читается', 'modules.json unreadable'),
+    'api-missing': trProject(language, 'сервер без /api/plan — перезапусти табло', 'server without /api/plan — restart board'),
+    network: trProject(language, 'нет связи с табло', 'no connection to board'),
+    'unknown-project': trProject(language, 'проект не в реестре', 'project not in registry'),
+  };
+  if (map[r]) return map[r];
+  if (r.startsWith('modules.json:')) return trProject(language, 'битый JSON в modules.json', 'invalid JSON in modules.json');
+  return r || trProject(language, 'причина не указана', 'reason unknown');
+}
+
+/** @param {Record<string, unknown> | null} plan @param {string} moduleId */
+export function findPlanModule(plan, moduleId) {
+  if (!plan || !moduleId) return null;
+  const id = String(moduleId).trim();
+  for (const g of plan.groups || []) {
+    const hit = (g.modules || []).find((m) => m && String(m.id) === id);
+    if (hit) return { ...hit, groupId: g.id, groupTitle: g.title };
+  }
+  const flat = (plan.modules || []).find((m) => m && String(m.id) === id);
+  return flat ? { ...flat, groupId: flat.group, groupTitle: '' } : null;
+}
+
+/**
  * @param {{
  *   projectName: string,
  *   goal?: string | null,
@@ -119,13 +149,17 @@ export function renderModuleBlock(mod, ctx) {
   const id = String(mod?.id ?? '').trim();
   const title = String(mod?.title ?? (id || '—'));
   const bar = moduleBarModel(mod?.written, mod?.verified, language);
+  const isEstimate = mod?.dataState === 'estimate' || mod?.estimateOnly;
+  const isNoData = mod?.dataState === 'no-data';
   const wStyle = bar.written != null ? ` style="width:${Math.max(0, Math.min(100, bar.written))}%"` : '';
   const vStyle = bar.verified != null ? ` style="width:${Math.max(0, Math.min(100, bar.verified))}%"` : '';
-  return `<button type="button" class="ppl-module" data-plan-module="${esc(id)}" data-tone="${esc(bar.tone)}">
+  const estCls = isEstimate ? ' ppl-bar--estimate' : '';
+  const modCls = isNoData ? ' ppl-module--nodata' : isEstimate ? ' ppl-module--estimate' : '';
+  return `<button type="button" class="ppl-module${modCls}" data-plan-module="${esc(id)}" data-tone="${esc(bar.tone)}">
   <span class="ppl-module-title" data-user-content>${esc(title)}</span>
   <span class="ppl-bars" aria-hidden="true">
-    <span class="ppl-bar ppl-bar-written"><i${wStyle}></i></span>
-    <span class="ppl-bar ppl-bar-verified"><i${vStyle}></i></span>
+    <span class="ppl-bar ppl-bar-written${estCls}"><i${wStyle}></i></span>
+    <span class="ppl-bar ppl-bar-verified${estCls}"><i${vStyle}></i></span>
   </span>
   <span class="ppl-module-pct">
     <span class="ppl-pct-written" title="${esc(trProject(language, 'Написано (в main)', 'Written (in main)'))}">${esc(bar.writtenPct)}</span>
@@ -156,13 +190,8 @@ export function renderPlanMap(plan, ctx) {
   const esc = ctx.esc;
   const language = ctx.language === 'en' ? 'en' : 'ru';
   if (!plan || plan.state === 'no-data') {
-    const reason = String(plan?.reason ?? '');
-    const hint = trProject(
-      language,
-      'Карта модулей появится, когда у проекта будет .dispatch/modules.json (PLAN-INTEG).',
-      'The module map appears when the project has .dispatch/modules.json (PLAN-INTEG).',
-    );
-    return `<div class="ppl-empty box"><p><b>${esc(trProject(language, 'Пока нет данных плана', 'No plan data yet'))}</b></p><p class="mut">${esc(hint)}${reason ? ` <span class="dim">(${esc(reason)})</span>` : ''}</p></div>`;
+    const reason = planNoDataReasonText(plan?.reason, language);
+    return `<div class="ppl-empty box"><p><b>${esc(trProject(language, 'Пока нет данных плана', 'No plan data yet'))}</b></p><p class="mut">${esc(reason)}</p></div>`;
   }
   const groups = Array.isArray(plan.groups) ? plan.groups : [];
   const orphan =
@@ -175,14 +204,47 @@ export function renderPlanMap(plan, ctx) {
   }
   const totals = plan.totals && typeof plan.totals === 'object' ? plan.totals : {};
   const totalBar = moduleBarModel(totals.written, totals.verified, language);
+  const source = plan.source === 'evidence' ? trProject(language, 'по BOARD', 'from BOARD') : trProject(language, 'оценка', 'estimate');
   return `<header class="ppl-map-head">
     <div class="ppl-totals" data-tone="${esc(totalBar.tone)}">
       <span>${esc(trProject(language, 'Проект', 'Project'))}</span>
       <strong>${esc(totalBar.verifiedPct)}</strong>
       <span class="mut">· ${esc(trProject(language, 'написано', 'written'))} ${esc(totalBar.writtenPct)}</span>
+      <span class="dim">· ${esc(source)}</span>
     </div>
   </header>
+  ${renderScopeSummary(plan, ctx)}
   <div class="ppl-map">${body}</div>`;
+}
+
+/**
+ * @param {Record<string, unknown>} plan
+ * @param {{ esc: (s: string) => string, language?: 'ru' | 'en' }} ctx
+ */
+export function renderScopeSummary(plan, ctx) {
+  const esc = ctx.esc;
+  const language = ctx.language === 'en' ? 'en' : 'ru';
+  const totals = plan.totals && typeof plan.totals === 'object' ? plan.totals : {};
+  const modules = Array.isArray(plan.modules) ? plan.modules.filter((m) => m && !m.hidden) : [];
+  let sliceCount = 0;
+  let docCount = 0;
+  for (const m of modules) {
+    if (Array.isArray(m.slices)) sliceCount += m.slices.length;
+    if (Array.isArray(m.docs)) docCount += m.docs.length;
+  }
+  const baseline = plan.baseline && typeof plan.baseline === 'object' ? plan.baseline : null;
+  const baselineNote = baseline?.note ? String(baseline.note) : '';
+  const hidden = Number(totals.hiddenCount) || 0;
+  return `<aside class="ppl-scope box" aria-labelledby="ppl-scope-title">
+    <h3 id="ppl-scope-title">${esc(trProject(language, 'Сколько заложено', 'Planned scope'))}</h3>
+    <dl class="ppl-scope-grid">
+      <div><dt>${esc(trProject(language, 'Модули', 'Modules'))}</dt><dd>${esc(String(totals.moduleCount ?? modules.length))}${hidden ? ` <span class="mut">+${hidden} ${esc(trProject(language, 'скрыто', 'hidden'))}</span>` : ''}</dd></div>
+      <div><dt>${esc(trProject(language, 'Срезы', 'Slices'))}</dt><dd>${esc(String(sliceCount))}</dd></div>
+      <div><dt>${esc(trProject(language, 'Документы', 'Docs'))}</dt><dd>${esc(String(docCount))}</dd></div>
+      <div><dt>${esc(trProject(language, 'База', 'Baseline'))}</dt><dd>${baselineNote ? esc(baselineNote) : esc(trProject(language, 'не зафиксирована', 'not recorded'))}</dd></div>
+    </dl>
+    <p class="mut ppl-legend">${esc(trProject(language, 'Светлая полоса — написано в main; сплошная — уровень проверки. Пунктир — только оценка.', 'Light bar — written in main; solid — verified level. Dashed — estimate only.'))}</p>
+  </aside>`;
 }
 
 export function renderLaunchTray(power, ctx) {
@@ -316,17 +378,100 @@ export function renderProjectCyclesPanel(ctx) {
  * @param {string} subsectionId
  * @param {{ esc: (s: string) => string, language?: 'ru' | 'en', moduleId?: string }} ctx
  */
+/**
+ * @param {Record<string, unknown> | null} plan
+ * @param {{ esc: (s: string) => string, language?: 'ru' | 'en' }} ctx
+ */
+export function renderDocsPanel(plan, ctx) {
+  const esc = ctx.esc;
+  const language = ctx.language === 'en' ? 'en' : 'ru';
+  const mapDocs = Array.isArray(plan?.mapDocs) ? plan.mapDocs : [];
+  const hot = Array.isArray(plan?.hotFiles) ? plan.hotFiles : [];
+  const mapList = mapDocs.length
+    ? `<ul class="ppl-doc-list">${mapDocs.map((p) => `<li><code data-user-content>${esc(String(p))}</code></li>`).join('')}</ul>`
+    : `<p class="mut">${esc(trProject(language, 'Карта в lanes.json (mapDocs) не задана.', 'No mapDocs in lanes.json.'))}</p>`;
+  const hotList = hot.length
+    ? `<ul class="ppl-doc-list">${hot.map((p) => `<li><code>${esc(String(p))}</code></li>`).join('')}</ul>`
+    : '';
+  return `<section class="ppl-panel-body" data-project-part="docs">
+    <h3>${esc(trProject(language, 'Карта и Obsidian', 'Map & vault'))}</h3>
+    ${mapList}
+    ${hot.length ? `<h4>${esc(trProject(language, 'Горячие файлы (merge)', 'Hot files (merge)'))}</h4>${hotList}` : ''}
+    <p class="mut">${esc(trProject(language, 'Открытие файлов — в проводнике или Obsidian. Скелет vault на диске позже.', 'Open files in Explorer or Obsidian. Vault skeleton deploy later.'))}</p>
+  </section>`;
+}
+
+/**
+ * @param {Record<string, unknown> | null} plan
+ * @param {{ esc: (s: string) => string, language?: 'ru' | 'en' }} ctx
+ */
+export function renderPlanJournalPanel(plan, ctx) {
+  const esc = ctx.esc;
+  const language = ctx.language === 'en' ? 'en' : 'ru';
+  const ch = plan?.changes && typeof plan.changes === 'object' ? plan.changes : null;
+  const hist = plan?.history && typeof plan.history === 'object' ? plan.history : null;
+  const status = !ch?.present
+    ? trProject(language, 'Файл modules-changes.jsonl ещё не создан.', 'modules-changes.jsonl not created yet.')
+    : trProject(
+        language,
+        `Записей: ${ch.lines ?? 0}${ch.badLines ? ` · битых строк: ${ch.badLines}` : ''}`,
+        `Entries: ${ch.lines ?? 0}${ch.badLines ? ` · bad lines: ${ch.badLines}` : ''}`,
+      );
+  const histText = hist?.present
+    ? trProject(language, `Снимков: ${hist.lines ?? 0}`, `Snapshots: ${hist.lines ?? 0}`)
+    : trProject(language, 'modules-history.jsonl пишет только табло.', 'modules-history.jsonl is board-only.');
+  return `<section class="ppl-panel-body" data-project-part="plan-journal">
+    <h3>${esc(trProject(language, 'Журнал изменений плана', 'Plan change log'))}</h3>
+    <p>${esc(status)}</p>
+    <p class="mut">${esc(histText)}</p>
+  </section>`;
+}
+
+/**
+ * @param {Record<string, unknown> | null} plan
+ * @param {string | null | undefined} moduleId
+ * @param {{ esc: (s: string) => string, language?: 'ru' | 'en' }} ctx
+ */
+export function renderModuleCardPanel(plan, moduleId, ctx) {
+  const esc = ctx.esc;
+  const language = ctx.language === 'en' ? 'en' : 'ru';
+  const mod = findPlanModule(plan, moduleId);
+  if (!mod) {
+    return `<section class="ppl-panel-body ppl-overlay-stub" data-project-part="module-card">
+      <p class="mut">${esc(trProject(language, 'Выбери модуль на карте.', 'Pick a module on the map.'))}</p>
+      <button type="button" class="btn" data-project-sub="plan-launch">${esc(trProject(language, 'К карте', 'Back to map'))}</button>
+    </section>`;
+  }
+  const bar = moduleBarModel(mod.written, mod.verified, language);
+  const slices = Array.isArray(mod.slices) && mod.slices.length ? mod.slices.join(', ') : '—';
+  const docs = Array.isArray(mod.docs) && mod.docs.length
+    ? `<ul>${mod.docs.map((d) => `<li><code data-user-content>${esc(String(d))}</code></li>`).join('')}</ul>`
+    : `<p class="mut">—</p>`;
+  return `<section class="ppl-panel-body ppl-module-card" data-project-part="module-card">
+    <button type="button" class="btn ppl-back" data-project-sub="plan-launch">← ${esc(trProject(language, 'Карта', 'Map'))}</button>
+    <header class="ppl-module-card-head">
+      <h3 data-user-content>${esc(String(mod.title))}</h3>
+      <p class="mut">${esc([mod.groupTitle, mod.weight, mod.phase].filter(Boolean).join(' · '))}</p>
+    </header>
+  <div class="ppl-bars ppl-bars-lg" data-tone="${esc(bar.tone)}">
+      <span class="ppl-bar ppl-bar-written${mod.dataState === 'estimate' ? ' ppl-bar--estimate' : ''}"><i style="width:${bar.written != null ? Math.max(0, Math.min(100, bar.written)) : 0}%"></i></span>
+      <span class="ppl-bar ppl-bar-verified${mod.dataState === 'estimate' ? ' ppl-bar--estimate' : ''}"><i style="width:${bar.verified != null ? Math.max(0, Math.min(100, bar.verified)) : 0}%"></i></span>
+    </div>
+    <p><b>${esc(bar.verifiedPct)}</b> <span class="mut">/ ${esc(bar.writtenPct)}</span></p>
+    <h4>${esc(trProject(language, 'Префиксы срезов', 'Slice prefixes'))}</h4>
+    <p><code>${esc(slices)}</code></p>
+    <h4>${esc(trProject(language, 'Документы модуля', 'Module docs'))}</h4>
+    ${docs}
+  </section>`;
+}
+
 export function renderSubsectionStub(subsectionId, ctx) {
   const esc = ctx.esc;
   const language = ctx.language === 'en' ? 'en' : 'ru';
   const meta = PROJECT_SUBSECTIONS.find((s) => s.id === subsectionId);
   const title = meta ? trProject(language, meta.label.ru, meta.label.en) : subsectionId;
   if (subsectionId === 'module-card') {
-    const mid = ctx.moduleId ? String(ctx.moduleId) : trProject(language, 'модуль', 'module');
-    return `<section class="ppl-panel-body ppl-overlay-stub" data-project-part="module-card">
-      <h3>${esc(title)} · ${esc(mid)}</h3>
-      <p class="mut">${esc(trProject(language, 'Срезы, документы, «Принял» — срез PLAN-5', 'Slices, docs, owner accept — PLAN-5 slice'))}</p>
-    </section>`;
+    return renderModuleCardPanel(ctx.plan || null, ctx.moduleId, ctx);
   }
   const notes = {
     assign: trProject(language, 'PLAN-A1…A3: циклы, бриф, «Назначить»', 'PLAN-A1…A3: lanes, brief, assign'),
@@ -373,13 +518,19 @@ export function renderProjectWorkspace(input) {
       return `<button type="button" role="tab"${on} data-project-sub="${esc(t.id)}">${esc(label)}</button>`;
     })
     .join('');
-  const totals = input.plan && typeof input.plan === 'object' && input.plan.state !== 'no-data' ? input.plan.totals : {};
+  const planRec = input.plan && typeof input.plan === 'object' ? input.plan : null;
+  const totals = planRec && planRec.state !== 'no-data' ? planRec.totals : {};
+  const planTarget =
+    input.target ||
+    (planRec?.target && typeof planRec.target === 'object'
+      ? planRec.target.label || planRec.target.date
+      : null);
   const header = renderProjectHeader({
     esc,
     language,
     projectName: input.projectName,
     goal: input.goal,
-    target: input.target,
+    target: planTarget,
     written: totals?.written ?? null,
     verified: totals?.verified ?? null,
     blockers: input.blockers,
@@ -394,7 +545,11 @@ export function renderProjectWorkspace(input) {
       loading: input.loading,
     });
   } else if (activeSub === 'module-card') {
-    body = renderSubsectionStub('module-card', { esc, language, moduleId: input.moduleId });
+    body = renderModuleCardPanel(input.plan, input.moduleId, { esc, language });
+  } else if (activeSub === 'docs') {
+    body = renderDocsPanel(input.plan, { esc, language });
+  } else if (activeSub === 'plan-journal') {
+    body = renderPlanJournalPanel(input.plan, { esc, language });
   } else if (activeSub === 'cycles') {
     body = renderProjectCyclesPanel({
       esc,

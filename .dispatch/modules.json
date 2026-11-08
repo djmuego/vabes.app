@@ -1,0 +1,118 @@
+{
+  "v": 0,
+  "project": "vabes",
+  "title": "Vabes",
+  "updated": "2026-11-08T17:00:00+07:00",
+  "target": {
+    "date": "2026-12-11",
+    "label": "Коммерция после заморозки Луны"
+  },
+  "hotFiles": ["app/index.html", "app/monitor.mjs"],
+  "weights": { "S": 1, "M": 2, "L": 3 },
+  "baseline": {
+    "at": "2026-11-08T17:00:00+07:00",
+    "by": "owner-request",
+    "note": "Стартовая карта vNext для W143: план на экране, без автоматической записи процентов агентами."
+  },
+  "groups": [
+    { "id": "engine", "title": "Движок циклов (P0)" },
+    { "id": "cycles", "title": "Циклы во все проекты (P1)" },
+    { "id": "interface", "title": "Простота разделов (P1)" },
+    { "id": "home", "title": "Главная (FREEZE)" },
+    { "id": "plan", "title": "План проекта (W143)" },
+    { "id": "commerce", "title": "Коммерция (после 11.12)" }
+  ],
+  "modules": [
+    {
+      "id": "engine-integ",
+      "title": "ENGINE-INTEGRATION",
+      "group": "engine",
+      "weight": "L",
+      "phase": "uphill",
+      "slices": ["ENGINE-INTEG", "STATE-GUARD", "LIVENESS"],
+      "docs": ["Obsidian/00 Главное/00 Карта исполнения vNext.md"],
+      "estimate": { "pct": 35, "written": 20, "note": "окно перезапуска впереди" }
+    },
+    {
+      "id": "luna-mem",
+      "title": "LUNA-FIRST-MEMORY",
+      "group": "engine",
+      "weight": "M",
+      "phase": "uphill",
+      "slices": ["LUNA-FIRST", "MEMHOLD"],
+      "docs": [],
+      "estimate": { "pct": 25, "written": 15 }
+    },
+    {
+      "id": "runner-dist",
+      "title": "RUNNER-DISTRIBUTION",
+      "group": "cycles",
+      "weight": "M",
+      "phase": "uphill",
+      "slices": ["RUNNER-DIST", "G32"],
+      "docs": [],
+      "estimate": { "pct": 20, "written": 10 }
+    },
+    {
+      "id": "tablo-ui",
+      "title": "Табло и разделы",
+      "group": "interface",
+      "weight": "L",
+      "phase": "downhill",
+      "slices": ["W130", "W89", "UI-PROJECT"],
+      "docs": ["Obsidian/30 Интерфейс"],
+      "estimate": { "pct": 55, "written": 45 }
+    },
+    {
+      "id": "project-plan",
+      "title": "Страница «Проект»",
+      "group": "plan",
+      "weight": "L",
+      "phase": "uphill",
+      "slices": ["PLAN-", "W143", "PROJECT-PLAN"],
+      "docs": ["plans/project-plan-page-for-cursor.en.md"],
+      "estimate": { "pct": 30, "written": 18 }
+    },
+    {
+      "id": "plan-api",
+      "title": "GET /api/plan и карта",
+      "group": "plan",
+      "weight": "M",
+      "phase": "uphill",
+      "slices": ["PLAN-INTEG", "PLAN-1", "PLAN-2"],
+      "docs": [],
+      "estimate": { "pct": 40, "written": 22 }
+    },
+    {
+      "id": "home-map",
+      "title": "Главная · карта",
+      "group": "home",
+      "weight": "M",
+      "phase": "downhill",
+      "slices": ["W94", "HOME-"],
+      "docs": [],
+      "hidden": true,
+      "estimate": { "pct": 70, "written": 60 }
+    },
+    {
+      "id": "galaxy",
+      "title": "Галактика (вне циклов)",
+      "group": "home",
+      "weight": "S",
+      "phase": "downhill",
+      "slices": ["GALAXY"],
+      "docs": [],
+      "estimate": { "pct": 15, "written": 10 }
+    },
+    {
+      "id": "commerce",
+      "title": "Лицензия и поставка",
+      "group": "commerce",
+      "weight": "L",
+      "phase": "uphill",
+      "slices": ["G29", "G30", "G31"],
+      "docs": [".business"],
+      "estimate": { "pct": 5, "written": 0 }
+    }
+  ]
+}
