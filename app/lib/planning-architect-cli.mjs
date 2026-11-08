@@ -4,6 +4,7 @@
  */
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -71,10 +72,67 @@ function tr(lang, key) {
   return lang === 'en' ? bag.en : bag.ru;
 }
 
+/** Windows service / hidden monitor often lacks User PATH — resolve common install dirs. */
+function wellKnownCliPaths(commandName) {
+  const name = String(commandName || '').toLowerCase();
+  const out = [];
+  if (process.platform !== 'win32') return out;
+  const local = process.env.LOCALAPPDATA || path.join(os.homedir(), 'AppData', 'Local');
+  const appData = process.env.APPDATA || path.join(os.homedir(), 'AppData', 'Roaming');
+  if (name === 'agent' || name === 'cursor-agent') {
+    if (local) {
+      out.push(path.join(local, 'cursor-agent', 'agent.cmd'));
+      out.push(path.join(local, 'cursor-agent', 'agent.ps1'));
+    }
+  }
+  if (name === 'codex') {
+    const roots = [
+      path.join('D:', 'project', 'tools', 'node'),
+      path.join('Z:', 'tools', 'node'),
+    ];
+    for (const root of roots) {
+      try {
+        const dirs = fs.readdirSync(root, { withFileTypes: true });
+        for (const d of dirs) {
+          if (!d.isDirectory()) continue;
+          const ps1 = path.join(root, d.name, 'codex.ps1');
+          const cmd = path.join(root, d.name, 'codex.cmd');
+          if (fs.existsSync(ps1)) out.push(ps1);
+          if (fs.existsSync(cmd)) out.push(cmd);
+        }
+      } catch {
+        /* optional roots */
+      }
+    }
+    if (appData) {
+      out.push(path.join(appData, 'npm', 'codex.cmd'));
+    }
+  }
+  return out.filter((p) => fs.existsSync(p));
+}
+
 function resolveExecutable(candidates) {
+  const seen = new Set();
+  const tryList = [];
   for (const name of candidates) {
+    if (!name || seen.has(name)) continue;
+    seen.add(name);
+    tryList.push(name);
+    for (const fixed of wellKnownCliPaths(name)) {
+      if (!seen.has(fixed)) {
+        seen.add(fixed);
+        tryList.push(fixed);
+      }
+    }
+  }
+  for (const entry of tryList) {
+    if (path.isAbsolute(entry) && fs.existsSync(entry)) {
+      const probe = spawnImpl(entry, ['--version'], { encoding: 'utf8', windowsHide: true, timeout: 12000, shell: entry.endsWith('.cmd') });
+      if (probe.status === 0 || (probe.stdout || probe.stderr)) return entry;
+      continue;
+    }
     if (process.platform === 'win32') {
-      const where = spawnImpl('where.exe', [name], { encoding: 'utf8', windowsHide: true, timeout: 8000 });
+      const where = spawnImpl('where.exe', [entry], { encoding: 'utf8', windowsHide: true, timeout: 8000 });
       if (where.status === 0) {
         const line = String(where.stdout || '')
           .split(/\r?\n/)
@@ -83,8 +141,8 @@ function resolveExecutable(candidates) {
         if (line && fs.existsSync(line)) return line;
       }
     }
-    const probe = spawnImpl(name, ['--version'], { encoding: 'utf8', windowsHide: true, timeout: 5000 });
-    if (probe.status === 0 || probe.error?.code !== 'ENOENT') return name;
+    const probe = spawnImpl(entry, ['--version'], { encoding: 'utf8', windowsHide: true, timeout: 12000 });
+    if (probe.status === 0 || probe.error?.code !== 'ENOENT') return entry;
   }
   return null;
 }
@@ -188,6 +246,7 @@ export function runPlanningArchitectCli(input = {}) {
     windowsHide: true,
     timeout,
     maxBuffer: 4 * 1024 * 1024,
+    shell: process.platform === 'win32' && /\.cmd$/i.test(exe),
   });
   if (run.error) {
     return { ok: false, source: channel, message: tr(lang, 'routeNotConfigured'), detail: run.error.message };

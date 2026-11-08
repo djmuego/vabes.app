@@ -26,6 +26,15 @@ foreach ($p in $old) { Stop-Process -Id $p.ProcessId -Force -ErrorAction Silentl
 if ($old.Count) { Write-Host "Остановлен старый сервер табло: $($old.Count)" -ForegroundColor Yellow; Start-Sleep -Milliseconds 800 }
 try { $busy = @(Get-NetTCPConnection -LocalPort 7090 -State Listen -ErrorAction Stop) } catch { $busy = @() }
 foreach ($b in $busy) { $bp = Get-Process -Id $b.OwningProcess -ErrorAction SilentlyContinue; if ($bp -and $bp.ProcessName -eq 'node') { Write-Host "Порт 7090 держал node (PID $($bp.Id)) — останавливаю" -ForegroundColor Yellow; Stop-Process -Id $bp.Id -Force; Start-Sleep -Milliseconds 800 } elseif ($bp) { Write-Host "Порт 7090 занят программой $($bp.ProcessName) (PID $($bp.Id)) — закрой её" -ForegroundColor Red } }
+# PATH для скрытого табло: Cursor Agent / CLI часто только в User PATH (интерактивный шелл видит, monitor — нет).
+$agentBin = Join-Path $env:LOCALAPPDATA 'cursor-agent'
+if (Test-Path -LiteralPath $agentBin) {
+  if ($env:PATH -notlike "*$agentBin*") { $env:PATH = "$agentBin;$env:PATH" }
+}
+$cursorBin = Join-Path $env:LOCALAPPDATA 'Programs\cursor\resources\app\bin'
+if (Test-Path -LiteralPath $cursorBin) {
+  if ($env:PATH -notlike "*$cursorBin*") { $env:PATH = "$cursorBin;$env:PATH" }
+}
 # 3) запустить новый сервер без окна (Node Луны v22 — проверенная версия; иначе node из PATH)
 $node = $null
 foreach ($c in @((Join-Path $root 'node\node.exe'), 'D:\project\AI-Assistant-Luna\tools\node-v22.14.0-win-x64\node.exe', 'D:\project\tools\node\node-v24.20.0-win-x64\node.exe')) { if (-not $node -and (Test-Path $c)) { $node = $c } }
