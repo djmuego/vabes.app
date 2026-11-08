@@ -21,6 +21,8 @@ const priorityPath = path.join(root, 'app', 'lib', 'project-priority.mjs');
 const tasksPath = path.join(root, 'app', 'lib', 'plan-project-tasks.mjs');
 const chatChromePath = path.join(root, 'app', 'lib', 'chat-message-chrome.mjs');
 const planningComposePath = path.join(root, 'app', 'lib', 'planning-compose-options.mjs');
+const planningThreadsPath = path.join(root, 'app', 'lib', 'planning-chat-threads.mjs');
+const architectScopePath = path.join(root, 'app', 'lib', 'planning-architect-scope.mjs');
 const body =
   stripModuleSyntax(fs.readFileSync(priorityPath, 'utf8')) +
   '\n' +
@@ -29,6 +31,10 @@ const body =
   stripModuleSyntax(fs.readFileSync(chatChromePath, 'utf8')) +
   '\n' +
   stripModuleSyntax(fs.readFileSync(planningComposePath, 'utf8')) +
+  '\n' +
+  stripModuleSyntax(fs.readFileSync(planningThreadsPath, 'utf8')) +
+  '\n' +
+  stripModuleSyntax(fs.readFileSync(architectScopePath, 'utf8')) +
   '\n' +
   stripModuleSyntax(fs.readFileSync(sourcePath, 'utf8'));
 const snippet = `${markerStart}
@@ -91,6 +97,11 @@ globalThis.VabesProjectPlanLaunch = Object.freeze({
   hubPriorityTierColor,
   renderHubPriorityPopoverContent,
   projectConnectionState,
+  buildPlanningChatThreads,
+  renderPlanningChatRailHTML,
+  renderPlanningChatContextMenuHTML,
+  planningHeroForLane,
+  renderPlanningPanel,
 });
 })();
 </script>

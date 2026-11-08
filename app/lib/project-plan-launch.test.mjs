@@ -162,6 +162,24 @@ test('control panel internal tabs list five sections', () => {
   assert.doesNotMatch(sideNav, /data-project-sub="logs"/);
 });
 
+test('renderPlanningPanel includes chat rail and context menu', () => {
+  const html = renderPlanningPanel({
+    esc,
+    language: 'ru',
+    projectKey: 'pulsatoria',
+    projectName: 'Пульсатория',
+    messages: [],
+    companionName: 'Vabes',
+    lanes: [{ n: 1, letter: 'O', lane: 'O', power: 'on', state: 'working' }],
+    planningActiveThreadId: 'architect',
+  });
+  assert.match(html, /data-planning-chats/);
+  assert.match(html, /data-planning-chat-menu/);
+  assert.match(html, /ppl-planning-layout/);
+  assert.match(html, /ppl-planning-project-badge/);
+  assert.match(html, /data-planning-project-key="pulsatoria"/);
+});
+
 test('renderPlanningPanel includes superhero channel and power selects', () => {
   const html = renderPlanningPanel({
     esc,
@@ -218,17 +236,26 @@ test('hub card lists cycle descriptions under chips', () => {
     esc,
     language: 'ru',
     projects: [{
-      key: 'vabes', name: 'Vabes', lamp: 'green', on: 2, total: 2, planState: 'ok',
+      key: 'vabes',
+      name: 'Vabes',
+      lamp: 'green',
+      on: 2,
+      total: 2,
+      planState: 'ok',
+      description: 'Краткое описание проекта.',
       lanes: [
         { n: 14, lane: 'IMPLEMENT', role: 'код', power: 'on', state: 'working' },
         { n: 15, lane: 'Cursor A', role: 'выпуск + код', power: 'on', state: 'idle' },
       ],
     }],
   });
-  assert.match(html, /ppl-hub-card-cycle-descs/);
-  assert.match(html, /IMPLEMENT — код/);
-  assert.match(html, /Cursor A — выпуск \+ код/);
+  assert.match(html, /ppl-hub-card-desc/);
+  assert.match(html, /ppl-hub-cycle-battery/);
+  assert.match(html, /ppl-hub-cycle-desc-row/);
+  assert.match(html, />код</);
+  assert.match(html, />выпуск \+ код</);
   assert.match(html, /ppl-hub-card-cycles-block/);
+  assert.match(html, /ppl-hub-cycle-cell--empty/);
 });
 
 test('side rail blocks: nav then context then readiness', () => {

@@ -21,6 +21,12 @@ import {
   PLANNING_DEFAULT_EXECUTOR_POWER,
   PLANNING_DEFAULT_HERO_ID,
 } from './planning-compose-options.mjs';
+import { renderPlanningArchitectScopeHTML } from './planning-architect-scope.mjs';
+import {
+  buildPlanningChatThreads,
+  renderPlanningChatRailHTML,
+  renderPlanningChatContextMenuHTML,
+} from './planning-chat-threads.mjs';
 
 /** Top of sidebar — project chat (W156). */
 export const PROJECT_NAV_CHAT = Object.freeze({
@@ -1672,6 +1678,9 @@ export function hubCycleMiniClass(lane) {
  * Short process line for hub card (lanes.json role/description, else lane name).
  * @param {{ lane?: string, role?: string, description?: string, label?: string, taskItem?: string }} lane
  */
+/** Fixed cycle slots per hub card — uniform grid on every project. */
+export const HUB_CYCLE_SLOT_COUNT = 5;
+
 export function hubLaneCycleDescription(lane) {
   const l = lane || {};
   const laneName = String(l.lane || '').trim();
@@ -1682,6 +1691,16 @@ export function hubLaneCycleDescription(lane) {
   if (laneName) return laneName;
   const task = String(l.taskItem || '').trim();
   return task;
+}
+
+/** Short label under battery cell (role / task, no lane prefix). */
+export function hubLaneCycleShort(lane) {
+  const l = lane || {};
+  const meta = String(l.description || l.label || l.role || '').trim();
+  if (meta) return meta;
+  const laneName = String(l.lane || '').trim();
+  if (laneName) return laneName;
+  return String(l.taskItem || '').trim();
 }
 
 /**
@@ -1710,52 +1729,62 @@ function hubProjectLampStatusText(lamp, on, total, language) {
  * @param {'ru' | 'en'} language
  * @param {(s: string) => string} esc
  */
+function hubCycleSlotNumbers(lanes) {
+  const byNum = new Map();
+  for (const lane of Array.isArray(lanes) ? lanes : []) {
+    const n = lane?.n;
+    if (n == null || !Number.isFinite(Number(n))) continue;
+    byNum.set(Number(n), lane);
+  }
+  const sorted = [...byNum.keys()].sort((a, b) => a - b);
+  const slots = [];
+  for (let i = 0; i < HUB_CYCLE_SLOT_COUNT; i++) slots.push(sorted[i] ?? null);
+  return { byNum, slots };
+}
+
 function renderHubCardCycles(lanes, language, esc, meta = {}) {
   const total = Number(meta.total) || 0;
-  const emptyCycleHtml = () => {
-    const emptyLabel = trProject(
-      language,
-      total > 0 ? 'Нет данных по циклам' : 'Нет агентов',
-      total > 0 ? 'No agent data' : 'No agents',
-    );
-    return `<p class="ppl-hub-card-cycles ppl-hub-card-cycles--empty mut" role="status">${esc(emptyLabel)}</p>`;
-  };
-  if (!Array.isArray(lanes) || !lanes.length) return emptyCycleHtml();
-  const chips = lanes
-    .map((lane) => {
-      const n = lane?.n;
-      if (n == null || !Number.isFinite(Number(n))) return '';
+  const { byNum, slots } = hubCycleSlotNumbers(lanes);
+  const aria = trProject(language, 'Циклы проекта', 'Project agents');
+  const cells = slots
+    .map((n) => {
+      if (n == null) {
+        return `<span class="ppl-hub-cycle-cell ppl-hub-cycle-cell--empty" aria-hidden="true"></span>`;
+      }
+      const lane = byNum.get(n);
+      if (!lane) {
+        return `<span class="ppl-hub-cycle-cell ppl-hub-cycle-cell--empty" aria-hidden="true"></span>`;
+      }
       const detail = [lane.lane, lane.vendor].filter(Boolean).join(' · ');
       const state = lane.stateLabel || lane.state || '';
       const task = lane.taskItem ? ` — ${lane.taskItem}` : '';
       const hintDown =
-        lane.state === 'stuck' ||
-        lane.power === 'down' ||
-        lane.power === 'off';
+        lane.state === 'stuck' || lane.power === 'down' || lane.power === 'off';
       const action = hintDown
         ? trProject(language, 'Нажми — запустить', 'Click to start')
         : trProject(language, 'Нажми — подробности', 'Click for details');
       const title = `№${n}${detail ? ` ${detail}` : ''}${state ? `: ${state}` : ''}${task}. ${action}`;
-      return `<button type="button" class="ml ${hubCycleMiniClass(lane)}" data-ml="${esc(String(n))}" title="${esc(title)}">${esc(String(n))}</button>`;
+      return `<button type="button" class="ppl-hub-cycle-cell ml ${hubCycleMiniClass(lane)}" data-ml="${esc(String(n))}" title="${esc(title)}"><span class="ppl-hub-cycle-cell-n">${esc(String(n))}</span></button>`;
     })
-    .filter(Boolean)
     .join('');
-  if (!chips) return emptyCycleHtml();
-  const aria = trProject(language, 'Циклы проекта', 'Project agents');
-  const descLines = lanes
-    .map((lane) => {
-      const n = lane?.n;
-      if (n == null || !Number.isFinite(Number(n))) return '';
-      const text = hubLaneCycleDescription(lane);
-      if (!text) return '';
-      return `<li class="ppl-hub-card-cycle-desc"><span class="ppl-hub-card-cycle-desc-n" aria-hidden="true">${esc(String(n))}</span><span class="ppl-hub-card-cycle-desc-t" data-user-content>${esc(text)}</span></li>`;
+  const descCells = slots
+    .map((n) => {
+      if (n == null) return `<span class="ppl-hub-cycle-desc-cell ppl-hub-cycle-desc-cell--empty" aria-hidden="true"></span>`;
+      const lane = byNum.get(n);
+      const text = lane ? hubLaneCycleShort(lane) : '';
+      if (!text) return `<span class="ppl-hub-cycle-desc-cell ppl-hub-cycle-desc-cell--empty" aria-hidden="true"></span>`;
+      return `<span class="ppl-hub-cycle-desc-cell" title="${esc(hubLaneCycleDescription(lane))}"><span class="ppl-hub-card-cycle-desc-t" data-user-content>${esc(text)}</span></span>`;
     })
-    .filter(Boolean)
     .join('');
-  const descHtml = descLines
-    ? `<ul class="ppl-hub-card-cycle-descs" aria-label="${esc(trProject(language, 'Описание циклов', 'Agent descriptions'))}">${descLines}</ul>`
-    : '';
-  return `<div class="ppl-hub-card-cycles-block"><div class="ppl-hub-card-cycles mini" role="group" aria-label="${esc(aria)}">${chips}</div>${descHtml}</div>`;
+  const emptyHint =
+    !slots.some((n) => n != null) && total < 1
+      ? `<p class="ppl-hub-card-cycles ppl-hub-card-cycles--empty mut" role="status">${esc(trProject(language, 'Нет агентов', 'No agents'))}</p>`
+      : '';
+  return `<div class="ppl-hub-card-cycles-block">
+    <div class="ppl-hub-cycle-battery" role="group" aria-label="${esc(aria)}">${cells}</div>
+    <div class="ppl-hub-cycle-desc-row" aria-label="${esc(trProject(language, 'Роли циклов', 'Agent roles'))}">${descCells}</div>
+    ${emptyHint}
+  </div>`;
 }
 
 /**
@@ -1923,16 +1952,24 @@ function renderProjectHubCard(p, language, esc) {
   const status = hubProjectLampStatusText(lamp, p.on, p.total, language);
   const tip = hubCardHitTooltip(p, language, esc);
   const tipWithLamp = `${status.text} · ${tip}`;
+  const faceDesc = hubCardDescriptionFace(p, language);
+  const descHtml = faceDesc
+    ? `<p class="ppl-hub-card-desc" title="${esc(faceDesc)}">${esc(faceDesc)}</p>`
+    : `<p class="ppl-hub-card-desc ppl-hub-card-desc--empty" aria-hidden="true">&#8203;</p>`;
   const cyclesHtml = renderHubCardCycles(p.lanes, language, esc, { total: p.total });
   const phaseHtml = renderProjectListCompletion(p, language, esc, 'compact');
   return `<article class="ppl-hub-card ppl-hub-card--grid" data-tone="${esc(lamp)}">
     <header class="ppl-hub-card-head">
       <button type="button" class="ppl-hub-hit" data-project-select="${esc(p.key)}" title="${tipWithLamp}">
-        <span class="ppl-hub-title-row ppl-hub-card-name">${renderProjectConnDot(p, language, esc)}<span data-user-content>${esc(p.name)}</span></span>
+        <div class="ppl-hub-card-identity">
+          <span class="ppl-hub-card-status-line">${renderProjectConnDot(p, language, esc)}</span>
+          <span class="ppl-hub-card-name" data-user-content>${esc(p.name)}</span>
+          ${descHtml}
+        </div>
       </button>
       ${renderProjectHubCardActions(p, language, esc)}
     </header>
-    <div class="ppl-hub-card-foot">${cyclesHtml}</div>
+    <div class="ppl-hub-card-mid">${cyclesHtml}</div>
     ${phaseHtml}
   </article>`;
 }
@@ -2404,6 +2441,9 @@ export function renderProjectSideRail(input) {
  *   planningHeroSelected?: string,
  *   planningChannelSelected?: string,
  *   planningExecutorPowerSelected?: string,
+ *   chatsVscShell?: boolean,
+ *   scopeProjects?: Array<{ key: string, name?: string }>,
+ *   architectScopeSelected?: string[],
  * }} ctx
  */
 function renderPlanningOptionRow(esc, language, projectKey, { id, labelFor, label, options, selected, dataAttr, busy, extraClass = '' }) {
@@ -2463,6 +2503,7 @@ export function renderPlanningPanel(ctx) {
               msgId,
               at: m.at,
               feedback: m.feedback === 'up' || m.feedback === 'down' ? m.feedback : null,
+              editable: role === 'assistant',
             });
             return `<div class="ppl-planning-msg ppl-planning-msg--${role}" data-chat-msg-id="${esc(msgId)}" data-chat-project-key="${esc(ctx.projectKey)}"><span class="ppl-planning-msg-label">${esc(label)}</span><p class="vabes-chat-msg-body" data-user-content>${esc(String(m.text || ''))}</p>${warn}${fwd}${toolbar}</div>`;
           })
@@ -2470,18 +2511,54 @@ export function renderPlanningPanel(ctx) {
   const busyLine = busy
     ? `<p class="ppl-planning-typing mut" data-planning-typing>${esc(trProject(language, `${companion} думает…`, `${companion} is thinking…`))}</p>`
   : '';
-  return `<section class="ppl-panel-body ppl-planning" data-project-part="planning"${busy ? ' data-planning-busy="1"' : ''}>
+  const activeThreadId = String(ctx.planningActiveThreadId || 'architect');
+  const chatThreads = Array.isArray(ctx.planningChatThreads)
+    ? ctx.planningChatThreads
+    : buildPlanningChatThreads({
+        language,
+        lanes: ctx.lanes,
+        channelId: channelSelected,
+        companionHeroId: heroSelected,
+        saved: ctx.planningChatThreadsSaved,
+        planningBusy: busy,
+        activeThreadId,
+      });
+  const chatRail = renderPlanningChatRailHTML(esc, language, chatThreads, activeThreadId);
+  const chatMenu = renderPlanningChatContextMenuHTML(esc, language);
+  const projectLabel = String(ctx.projectName || projectKey || '').trim();
+  const projectBadge =
+    projectKey && projectLabel
+      ? `<span class="ppl-planning-project-badge" data-planning-project-key="${esc(projectKey)}" title="${esc(projectKey)}">${esc(projectLabel)}</span>`
+      : '';
+  const chatsVsc = !!ctx.chatsVscShell;
+  const routeBanner = chatsVsc
+    ? `<p class="chats-vsc-route-banner" data-chats-route-banner role="status">${esc(
+        trProject(language, 'Подписка подключена', 'Subscription connected'),
+      )}</p>`
+    : '';
+  return `<section class="ppl-panel-body ppl-planning${chatsVsc ? ' ppl-planning--chats-vsc' : ''}" data-project-part="planning" data-planning-project-key="${esc(projectKey)}" data-planning-thread="${esc(activeThreadId)}" data-planning-architect-channel="${esc(channelSelected)}"${busy ? ' data-planning-busy="1"' : ''}>
     <header class="ppl-planning-head">
       <div class="ppl-planning-head-row">
         <h3>${esc(trProject(language, 'Планирование', 'Planning'))}</h3>
+        ${projectBadge}
       </div>
       <p class="mut">${esc(intro)}</p>
     </header>
-    <div class="ppl-planning-chat" data-planning-chat aria-live="polite">
-      <div class="ppl-planning-thread" data-planning-thread>${thread}${busyLine}</div>
+    <div class="ppl-planning-layout">
+      <div class="ppl-planning-chat" data-planning-chat aria-live="polite">
+        <div class="ppl-planning-thread" data-planning-thread>${thread}${busyLine}</div>
+      </div>
+      ${chatRail}
     </div>
+    ${chatMenu}
+    ${routeBanner}
     <form class="ppl-planning-compose" data-planning-form data-planning-key="${esc(ctx.projectKey)}">
       <label class="sr-only" for="pplPlanningInput">${esc(trProject(language, 'Сообщение', 'Message'))}</label>
+      ${
+        chatsVsc && Array.isArray(ctx.scopeProjects) && ctx.scopeProjects.length
+          ? renderPlanningArchitectScopeHTML(esc, language, ctx.scopeProjects, ctx.architectScopeSelected || [projectKey], { busy })
+          : ''
+      }
       <textarea id="pplPlanningInput" data-planning-input name="message" rows="4" placeholder="${esc(trProject(language, 'Идея, гипотеза, вопрос…', 'Idea, hypothesis, question…'))}"${busy ? ' disabled' : ''}></textarea>
       <div class="ppl-planning-attach-row">
         <input type="file" id="pplPlanningFile" data-planning-file accept=".md,.txt,text/plain,text/markdown" hidden${busy ? ' disabled' : ''} />
@@ -2633,6 +2710,10 @@ export function renderProjectWorkspace(input) {
       planningHeroSelected: input.planningHeroSelected,
       planningChannelSelected: input.planningChannelSelected,
       planningExecutorPowerSelected: input.planningExecutorPowerSelected,
+      lanes: input.lanes,
+      planningActiveThreadId: input.planningActiveThreadId,
+      planningChatThreads: input.planningChatThreads,
+      planningChatThreadsSaved: input.planningChatThreadsSaved,
     });
   } else if (activeSub === 'plan' || activeSub === 'plan-launch') {
     body = renderPlanLaunchPanel({
