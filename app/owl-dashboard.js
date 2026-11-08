@@ -81,19 +81,31 @@
       tr.raf=requestAnimationFrame(frame);
     }));
   }
-  function syncPresentation(){
+  let presentationDomKey='';
+  function computePresentationOwner(){
     const state=nativeAvailable()?bridgeState:null,mode=state?.mode;
     const known=!!state&&(typeof state.visible==='boolean'||mode==='hidden'||state.flightFlying===true||['auto','desktop'].includes(mode)&&typeof state.docked==='boolean');
     const external=!!state&&(state.visible===true||state.flightFlying===true||['auto','desktop'].includes(mode)&&state.docked===false&&state.visible!==false);
-    const owner=mode==='hidden'?'hidden':state&&!known?'unknown':external?'native':section==='home'&&homeSlot?.isConnected?'home':'header';
+    return mode==='hidden'?'hidden':state&&!known?'unknown':external?'native':section==='home'&&homeSlot?.isConnected?'home':'header';
+  }
+  function syncPresentation(force=false){
+    const state=nativeAvailable()?bridgeState:null,mode=state?.mode;
+    const owner=computePresentationOwner();
+    const target=owner==='home'?homeSlot:headerSlot;
+    const size=owner==='home'?'320':'72';
+  const owlHidden=['native','hidden','unknown'].includes(owner);
+    const domKey=owner+'|'+(target?.id||'')+'|'+size+'|'+owlHidden+'|'+(owner==='header');
+    if(!force&&!transit&&domKey===presentationDomKey&&owl.parentElement===target&&(comic.parentElement===target)&&headerSlot.hidden===(owner!=='header')){presentation={owner,nativeConnected:!!state,nativeConfirmed:!!state&&(typeof state.visible==='boolean'||mode==='hidden'||state.flightFlying===true||['auto','desktop'].includes(mode)&&typeof state.docked==='boolean'),nativeMode:state?mode||null:null};if(document.body.getAttribute('data-vabes-owl-owner')!==owner)document.body.setAttribute('data-vabes-owl-owner',owner);applyHeaderMotion();return;}
+    presentationDomKey=domKey;
+    const known=!!state&&(typeof state.visible==='boolean'||mode==='hidden'||state.flightFlying===true||['auto','desktop'].includes(mode)&&typeof state.docked==='boolean');
     const previous=presentation.owner;
     let transitFrom=null;if(previous!==owner&&['home','header'].includes(previous)&&['home','header'].includes(owner)&&transitAllowed()){const r=owl.getBoundingClientRect();transitFrom=r.width>8?{left:r.left,top:r.top,width:r.width,height:r.height}:previous==='home'?lastHomeRect:null;}
     presentation={owner,nativeConnected:!!state,nativeConfirmed:known,nativeMode:state?mode||null:null};
     if(owner!=='header'&&inAppFlight)cancelDashboardFlight();
-    const target=owner==='home'?homeSlot:headerSlot;
     if(owl.parentElement!==target){if(typeof target.moveBefore==='function'&&owl.isConnected)target.moveBefore(owl,null);else target.appendChild(owl);}
     if(comic.parentElement!==target)target.appendChild(comic);
-    owl.classList.toggle('vfh-owl',owner==='home');const size=owner==='home'?'320':'72';if(owl.getAttribute('size')!==size)owl.setAttribute('size',size);
+    owl.classList.toggle('vfh-owl',owner==='home');if(owl.getAttribute('size')!==size)owl.setAttribute('size',size);
+    if(owner==='header'){owl.style.removeProperty('transform');owl.style.removeProperty('--vfh-hop');owl.style.removeProperty('width');owl.style.removeProperty('height');}
     owl.hidden=['native','hidden','unknown'].includes(owner);owl.style.visibility=transit?'hidden':'';if(owl.hidden&&transit)endTransit();owl.button.tabIndex=owl.hidden?-1:0;
     if(owl.hidden){owl.setAttribute('aria-hidden','true');comic.hidden=true;}else owl.removeAttribute('aria-hidden');
     headerSlot.hidden=owner!=='header';
@@ -168,7 +180,7 @@
       const pollSound=globalThis.VabesLiveSpeechVolume?.shouldApplyPolledSoundVolume;
       if((pollSound?pollSound({volumeDraft,pendingSettings}):!pendingSettings&&volumeDraft===null)){receiveSoundOptions(state);enabled=!!state.sound;volume=Math.max(0,Math.min(1,Number(state.volume)||0));audio.setEnabled(enabled);audio.setVolume(volume);storage.set('volume',volume);broadcast();syncFlightSound();}
       const presence=await request('/presence',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({clientId,visible:document.visibilityState==='visible'})});if(presence.app!=='VabesOwl')throw new Error('Unexpected bridge presence');bridgeState=presence;bridgeAt=Date.now();
-    }catch{bridgeState=null;}finally{heartbeatBusy=false;syncNativeFlight();syncAttentionWaiting();labels();}
+    }catch{bridgeState=null;}finally{heartbeatBusy=false;syncNativeFlight();syncAttentionWaiting();if(!panel.hidden)labels();}
   }
   async function setSoundOptions(values){
     if(!values||typeof values!=='object'||Array.isArray(values)||!Object.keys(values).length||Object.keys(values).some(key=>!['sound','volume','soundAssignments','soundTheme','flightSound'].includes(key)))throw new TypeError('Unsupported sound settings');
