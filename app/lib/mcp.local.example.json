@@ -1,0 +1,10 @@
+[
+  {
+    "id": "github",
+    "label": "GitHub (read-only)",
+    "command": "github-mcp-server",
+    "args": ["stdio", "--read-only", "--toolsets", "repos,pull_requests,actions"],
+    "locality": "external",
+    "secretNames": ["GITHUB_MCP_TOKEN"]
+  }
+]

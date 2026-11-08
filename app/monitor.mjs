@@ -18,6 +18,11 @@ import { enrichMonitorOwlStatus } from './lib/monitor-owl-voice-module.mjs';
 import { createProjectRegistry, pickProjectFolder, cancelProjectFolder } from './project-registry.mjs';
 import { createManagedCycleFiles, managedProviderStatus } from './managed-loop.mjs';
 import { handlePlanApiGet } from './lib/monitor-plan-api.mjs';
+import { handleChatApi } from './lib/monitor-chat-api.mjs';
+import { handleMcpApi } from './lib/monitor-mcp-api.mjs';
+import { createVabesMcpStack, VABES_MCP_STACK_ALLOWED } from './lib/vabes-mcp-stack.mjs';
+import { handleStackLibraryApi } from './lib/monitor-stack-library-api.mjs';
+import { createOwlDataBackup, lastOwlBackupMeta } from './lib/vabes-owl-backup.mjs';
 import { handleProjectIntegrPost } from './lib/monitor-project-integr-api.mjs';
 import { validateProjectPriorityPayload } from './lib/plan-model.mjs';
 import { createOwlBrain, parseCommands, newCommandId } from './owl-brain.mjs';
@@ -489,6 +494,7 @@ function status() {
     summary: sum, telegram: tgStatus(), projectRegistry: projectRegistry.status(), attentionPolicy: attentionSettings.publicStatus(), guard: { ...GUARD, events: guardEvents.slice(0, 10), dups: lanes.filter((l) => l.dup > 1).map((l) => l.n) },
     caps: { total: lanes.reduce((a, l) => a + (l.cap || 0), 0), used: lanes.reduce((a, l) => a + (l.capUsed || 0), 0) }, tokens: TOKS,
     owl: owlStatusSafe(),
+    mcp: mcpStatusSafe(),
   };
 }
 
@@ -696,6 +702,14 @@ function act(body) {
     case 'tg-test': return [{ async: true, run: () => tgSend('✅ Табло циклов: связь с Telegram работает. Отчёты будут приходить сюда.').then(() => 'Telegram: сообщение доставлено') }];
     case 'tg-send': return [{ async: true, run: () => telegram.sendReport({ days: body.days || 1, project: body.project, day: body.day, from: body.from, to: body.to, language: body.language, timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone }).then(() => (body.language || tgStatus().language) === 'en' ? 'PDF report sent to Telegram' : 'PDF-отчёт отправлен в Telegram') }];
     case 'logs-open-export': { const e = readJson(path.join(LT, 'last-export.json')); return [openPath(e && e.zip, true)]; }
+    case 'owl-backup': {
+      const out = createOwlDataBackup(OWLDIR);
+      return [`резервная копия базы: ${out.fileCount} файлов · ${out.at}`];
+    }
+    case 'owl-backup-open': {
+      const last = lastOwlBackupMeta(OWLDIR);
+      return [openPath(last?.dir || path.join(OWLDIR, 'backups'))];
+    }
     default: return control(body);
   }
 }
@@ -1053,7 +1067,31 @@ function appendOwnerCommand(key, text, via) {
   return { id, key, name: pr.name || key, text: body, at: stamp };
 }
 owlBrain = createOwlBrain({ dir: OWLDIR, getStatus: () => status(), projects: () => Object.entries(cfg.projects || {}).map(([key, p]) => ({ key, name: p.name || key })), forward: appendOwnerCommand, readCommands: ownerCommands, log: slog });
+let vabesMcpHost = null;
+if (VABES_MCP_STACK_ALLOWED) {
+  vabesMcpHost = createVabesMcpStack({
+    owlDir: OWLDIR,
+    licenseActive: () => owlBrain.settings().licenseActive === true,
+    mcpSettings: () => owlBrain.settings().mcp,
+    log: (message, fields) => slog(`mcp ${message}${fields ? ' ' + JSON.stringify(fields) : ''}`),
+  });
+}
 function owlStatusSafe() { try { const raw = owlBrain ? owlBrain.publicStatus() : null; return enrichMonitorOwlStatus(raw); } catch (e) { slog('owl status error ' + e.message); return null; } }
+function mcpStatusSafe() {
+  if (!VABES_MCP_STACK_ALLOWED || !vabesMcpHost) return { feature: false, runtime: false };
+  try {
+    const s = owlBrain?.settings?.().mcp;
+    return {
+      feature: true,
+      runtime: true,
+      primaryConnector: s?.primaryConnector !== false,
+      ...vabesMcpHost.list(),
+    };
+  } catch (e) {
+    slog('mcp status error ' + e.message);
+    return { feature: true, runtime: true, enabled: false, servers: [] };
+  }
+}
 function owlRoute(req, res) {
   const origin = req.headers.origin || '';
   if (req.headers['x-loops-token'] !== TOKEN || (origin && !/^http:\/\/(127\.0\.0\.1|localhost):\d+$/.test(origin))) { res.writeHead(403); return res.end('forbidden'); }
@@ -1075,6 +1113,39 @@ const server = http.createServer((req, res) => {
     if (serveMascotRequest(req,res)) return;
     if (audioGallery.handle(req,res)) return;
     if (handleGalaxyRoute(req, res, { appDir: here })) return;
+    if (req.url && (req.url.split('?')[0] === '/api/chat' || req.url.split('?')[0] === '/api/chat/events')) {
+      return void handleChatApi(req, res, {
+        token: TOKEN,
+        projects: cfg.projects || {},
+        log: slog,
+        licenseActive: () => owlBrain.settings().licenseActive === true,
+        reasoning: () => owlBrain.settings().reasoning,
+        mcpSettings: () => owlBrain.settings().mcp,
+        mcpSnapshot: () => (vabesMcpHost ? vabesMcpHost.list() : null),
+        mcpHost: vabesMcpHost,
+      }).catch((e) => {
+        slog('chat api error ' + (e && e.message));
+        try { if (!res.headersSent) sendJson(res, { ok: false, error: 'internal' }, 500); } catch {}
+      });
+    }
+    if (req.url && (req.url.split('?')[0] === '/api/mcp' || req.url.split('?')[0] === '/api/mcp/refresh')) {
+      return void handleMcpApi(req, res, { token: TOKEN, host: vabesMcpHost, log: slog }).catch((e) => {
+        slog('mcp api error ' + (e && e.message));
+        try { if (!res.headersSent) sendJson(res, { ok: false, error: 'internal' }, 500); } catch {}
+      });
+    }
+    if (req.url && req.url.split('?')[0].startsWith('/api/stack-library')) {
+      cors(req, res);
+      return void handleStackLibraryApi(req, res, {
+        token: TOKEN,
+        configDir: path.join(OWLDIR, 'config'),
+        licenseActive: () => owlBrain.settings().licenseActive === true,
+        log: slog,
+      }).catch((e) => {
+        slog('stack-library api error ' + (e && e.message));
+        try { if (!res.headersSent) sendJson(res, { ok: false, error: 'internal' }, 500); } catch {}
+      });
+    }
     if (req.method === 'GET' && req.url.startsWith('/api/status')) { cors(req, res); return sendJson(res, status()); }
     if (req.method === 'GET' && req.url.startsWith('/api/lane')) { cors(req, res); const n = Number(new URL(req.url, 'http://x').searchParams.get('n')); const d = laneDetail(n); return d ? sendJson(res, d) : sendJson(res, { error: 'нет такого цикла' }, 404); }
     if (req.method === 'GET' && req.url.startsWith('/api/tokens')) { cors(req, res); const d = new URL(req.url, 'http://x').searchParams.get('days'); return sendJson(res, tokensReport(d)); }

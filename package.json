@@ -7,10 +7,12 @@
     "node": ">=22"
   },
   "dependencies": {
+    "@modelcontextprotocol/sdk": "1.30.0",
     "fontkit": "2.0.4",
     "pdfkit": "0.20.2"
   },
   "scripts": {
-    "test": "node --test"
+    "test": "node --test",
+    "test:mcp": "node --test app/lib/mcp-config.test.mjs app/lib/mcp-github-preset.test.mjs app/lib/mcp-host.test.mjs app/lib/vabes-mcp-runtime.test.mjs app/lib/vabes-mcp-stack.test.mjs app/lib/monitor-mcp-api.test.mjs app/lib/vabes-connector-route.test.mjs app/lib/vabes-connector-executor.test.mjs app/lib/architect-subscription-gate.test.mjs"
   }
 }

@@ -1,9 +1,12 @@
-import test from 'node:test';
+import test, { after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { createOwlBrain, parseCommands, localAnswer, explicitForward, boardDigest, parseGeminiReply, resolveProject, maskOwlSecrets } from './owl-brain.mjs';
+import { createOwlBrain, parseCommands, localAnswer, explicitForward, boardDigest, parseGeminiReply, coalesceGeminiReplyText, resolveProject, maskOwlSecrets } from './owl-brain.mjs';
+import { setPlanningArchitectCliSpawnForTests } from './lib/planning-architect-cli.mjs';
+
+after(() => setPlanningArchitectCliSpawnForTests(null));
 
 const FAKE_GEMINI = 'AIza' + 'x'.repeat(35);
 const FAKE_ELEVEN = 'sk_' + 'a1'.repeat(24);
@@ -19,6 +22,19 @@ const STATUS = {
 
 function setup(extra = {}) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'owl-'));
+  if (extra.licenseActive) {
+    fs.writeFileSync(
+      path.join(dir, 'owl.json'),
+      JSON.stringify({
+        licenseActive: true,
+        planning: { architectChannel: 'cursor' },
+        reasoning: {
+          channel: 'cursor',
+          enabled: { cursor: true, codex: true, claude: true, gemini: false, deepseek: false },
+        },
+      }),
+    );
+  }
   const forwarded = []; const calls = [];
   const responses = extra.responses || [];
   const fetch = async (url, init = {}) => {
@@ -45,6 +61,77 @@ test('без ключей: статус без секретов, локальн�
   assert.equal(r.source, 'local'); assert.match(r.reply, /работают 2 цикла/); assert.match(r.reply, /Ждут тебя: 1 решение/);
 });
 
+test('чат совы + Cursor CLI: без ключа Gemini идёт через подписку', async () => {
+  setPlanningArchitectCliSpawnForTests((cmd, args) => {
+    if (cmd === 'where.exe' || cmd === 'agent') {
+      if (args?.[0] === '--version') return { status: 0, stdout: '1.0', stderr: '' };
+      if (Array.isArray(args) && args.includes('-p')) {
+        return { status: 0, stdout: 'На табло 2 цикла.', stderr: '' };
+      }
+      return { status: 0, stdout: 'C:\\bin\\agent.exe', stderr: '' };
+    }
+    return { status: 0, stdout: '', stderr: '' };
+  });
+  const { brain, calls } = setup({ licenseActive: true });
+  const r = (await brain.handle({
+    op: 'chat',
+    text: 'Перечисли три гипотезы по задаче W161 для лейна O',
+    lang: 'ru',
+    project: 'vabes',
+    architectProvider: 'cursor',
+  })).data;
+  assert.equal(r.source, 'cursor');
+  assert.match(r.reply, /цикл|W161|план|гипотез/i);
+  assert.equal(calls.length, 0, 'Gemini fetch не должен вызываться');
+  setPlanningArchitectCliSpawnForTests(null);
+});
+
+test('чат совы: CLI недоступен — маршрут не настроен, без Gemini', async () => {
+  setPlanningArchitectCliSpawnForTests(() => ({ status: 1, error: { code: 'ENOENT' }, stdout: '', stderr: '' }));
+  const { brain, calls } = setup({ licenseActive: true });
+  const r = (await brain.handle({
+    op: 'chat',
+    text: 'Перечисли три гипотезы по задаче W161 для лейна O',
+    lang: 'ru',
+    project: 'vabes',
+    architectProvider: 'cursor',
+  })).data;
+  assert.equal(r.source, 'local');
+  assert.match(r.reply, /маршрут не настроен/i);
+  assert.ok(!String(r.reply).match(/ключ Gemini/i));
+  assert.equal(calls.length, 0, 'Gemini fetch не должен вызываться');
+  setPlanningArchitectCliSpawnForTests(null);
+});
+
+test('планирование + Cursor CLI: без ключа Gemini не просит Gemini', async () => {
+  setPlanningArchitectCliSpawnForTests((cmd, args) => {
+    if (cmd === 'where.exe' || cmd === 'agent') {
+      if (args?.[0] === '--version') return { status: 0, stdout: '1.0', stderr: '' };
+      if (Array.isArray(args) && args.includes('-p')) {
+        return { status: 0, stdout: 'Шаг 1: релиз.', stderr: '' };
+      }
+      return { status: 0, stdout: 'C:\\bin\\agent.exe', stderr: '' };
+    }
+    return { status: 0, stdout: '', stderr: '' };
+  });
+  const { brain, calls } = setup({ licenseActive: true });
+  const r = (
+    await brain.handle({
+      op: 'chat',
+      context: 'planning',
+      architectProvider: 'cursor',
+      text: 'что дальше по релизу?',
+      project: 'vabes',
+      lang: 'ru',
+    })
+  ).data;
+  assert.equal(r.source, 'cursor');
+  assert.match(r.reply, /Шаг 1/);
+  assert.ok(!String(r.reply).match(/ключ Gemini/i));
+  assert.equal(calls.length, 0, 'Gemini fetch не должен вызываться');
+  setPlanningArchitectCliSpawnForTests(null);
+});
+
 test('явное «передай архитектору» без Gemini уходит слово в слово в выбранный проект', async () => {
   const { brain, forwarded } = setup();
   const r = (await brain.handle({ op: 'chat', text: 'Передай архитектору: подними приоритет мобильного пульта', project: 'vabes', lang: 'ru' })).data;
@@ -68,7 +155,7 @@ test('Gemini: запрос с ключом в заголовке, табло в 
   const ctx = setup({ responses: [geminiText({ reply: 'Передала архитектору WebMoon: ускорить биллинг.', speak: 'Передала архитектору.', forward: true, project: 'webmoon', command: 'Ускорить биллинг кабинета', mood: 'happy' })] });
   await ctx.brain.handle({ op: 'save', geminiKey: FAKE_GEMINI });
   const secretInText = 'sk_' + 'z9'.repeat(20);
-  const r = (await ctx.brain.handle({ op: 'chat', text: 'скажи вебмуну ускорить биллинг, вот ключ ' + secretInText, lang: 'ru', history: [{ role: 'owl', text: 'Привет' }, { role: 'user', text: 'как дела' }, { role: 'owl', text: 'Норм' }] })).data;
+  const r = (await ctx.brain.handle({ op: 'chat', text: 'скажи вебмуну ускорить биллинг, вот ключ ' + secretInText, lang: 'ru', architectProvider: 'gemini', history: [{ role: 'owl', text: 'Привет' }, { role: 'user', text: 'как дела' }, { role: 'owl', text: 'Норм' }] })).data;
   assert.equal(r.source, 'gemini'); assert.equal(r.mood, 'happy');
   const call = ctx.calls[0];
   assert.match(call.url, /models\/gemini-flash-latest:generateContent$/);
@@ -85,7 +172,7 @@ test('Gemini: запрос с ключом в заголовке, табло в 
 test('Gemini 404 → список моделей → лучшая flash → повтор', async () => {
   const ctx = setup({ responses: [json({ error: { message: 'models/x is not found' } }, 404), json({ models: [{ name: 'models/gemini-3.5-flash-lite', supportedGenerationMethods: ['generateContent'] }, { name: 'models/gemini-3.8-flash', supportedGenerationMethods: ['generateContent'] }, { name: 'models/gemini-3.1-flash-live-preview', supportedGenerationMethods: ['bidiGenerateContent'] }] }), geminiText({ reply: 'Всё спокойно.', forward: false })] });
   await ctx.brain.handle({ op: 'save', geminiKey: FAKE_GEMINI });
-  const r = (await ctx.brain.handle({ op: 'chat', text: 'как дела', lang: 'ru' })).data;
+  const r = (await ctx.brain.handle({ op: 'chat', text: 'как дела', lang: 'ru', architectProvider: 'gemini' })).data;
   assert.equal(r.reply, 'Всё спокойно.'); assert.equal(r.model, 'gemini-3.8-flash');
   assert.match(ctx.calls[2].url, /gemini-3\.8-flash:generateContent/);
 });
@@ -93,7 +180,7 @@ test('Gemini 404 → список моделей → лучшая flash → по
 test('Gemini отклонил ключ → локальный ответ с предупреждением', async () => {
   const ctx = setup({ responses: [json({ error: { message: 'API key not valid. Please pass a valid API key.' } }, 400)] });
   await ctx.brain.handle({ op: 'save', geminiKey: FAKE_GEMINI });
-  const r = (await ctx.brain.handle({ op: 'chat', text: 'что происходит', lang: 'ru' })).data;
+  const r = (await ctx.brain.handle({ op: 'chat', text: 'что происходит', lang: 'ru', architectProvider: 'gemini' })).data;
   assert.equal(r.source, 'local'); assert.match(r.warning, /отклонил ключ/);
   const st = (await ctx.brain.handle({ op: 'status' })).data.owl;
   assert.equal(st.gemini.lastError.code, 'gemini-auth');
@@ -142,5 +229,13 @@ test('утилиты: проекты по псевдонимам, явная п�
   assert.match(boardDigest(STATUS, 'ru'), /РЕШЕНИЯ ЖДУТ ВЛАДЕЛЬЦА: 1/);
   const parsed = parseGeminiReply({ candidates: [{ content: { parts: [{ text: 'думаю', thought: true }, { text: '{"reply":"Ок","forward":false}' }] } }] });
   assert.equal(parsed.reply, 'Ок');
+  const rawJson = '{"project":"pulsatoria","forward":false,"mood":"calm"}';
+  assert.equal(coalesceGeminiReplyText({ forward: false }, rawJson), '');
+  assert.equal(
+    parseGeminiReply({
+      candidates: [{ content: { parts: [{ text: '{"reply":"Текст","project":"vabes","forward":false}' }] }, finishReason: 'STOP' }],
+    }).reply,
+    'Текст',
+  );
   assert.equal(localAnswer('что ждёт меня', STATUS, 'ru').mood, 'attention');
 });

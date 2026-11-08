@@ -5,11 +5,27 @@
 // Без ключей сова работает локально: доклад по табло + передача команд + голос браузера.
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { normalizeSpeakEventsMode } from './lib/owl-event-announce-scope.mjs';
 import {
+  PLANNING_ARCHITECT_CHANNELS,
   PLANNING_DEFAULT_ARCHITECT_CHANNEL,
   evaluatePlanningBillingRoute,
+  isCliArchitectChannel,
+  isApiArchitectChannel,
 } from './lib/planning-compose-options.mjs';
+import { gateArchitectSubscriptionRoute } from './lib/architect-subscription-gate.mjs';
+import { architectScopePromptLines, resolveArchitectProjectScope } from './lib/planning-architect-scope.mjs';
+import {
+  PLANNING_ROUTE_NOT_CONFIGURED,
+  probePlanningArchitectCli,
+  runPlanningArchitectCli,
+} from './lib/planning-architect-cli.mjs';
+import {
+  DEFAULT_REASONING,
+  normalizeReasoningSettings,
+  reasoningSubscriptionReady,
+} from './lib/owl-reasoning-route.mjs';
 import crypto from 'node:crypto';
 
 export const OWL_VERSION = '1.0.0';
@@ -40,6 +56,10 @@ const DEFAULTS = Object.freeze({
     speakReplies: true, speakEvents: true, speakEventsMode: 'important', dailyChars: 20000,
   },
   forwardDefault: 'vabes',
+  licenseActive: false,
+  mcp: { enabled: true, privacy: false, primaryConnector: true },
+  planning: { architectChannel: PLANNING_DEFAULT_ARCHITECT_CHANNEL, defaultHero: '01-vabes' },
+  reasoning: { ...DEFAULT_REASONING, enabled: { ...DEFAULT_REASONING.enabled } },
 });
 const SECRET_RX = /\b\d{8,10}:[A-Za-z0-9_-]{30,}\b|\bsk-[A-Za-z0-9_-]{20,}\b|\bsk_[A-Za-z0-9]{30,}\b|\bAIza[0-9A-Za-z_-]{30,}\b|\bgh[pousr]_[A-Za-z0-9]{30,}\b|\bAKIA[0-9A-Z]{16}\b|\bxox[baprs]-[A-Za-z0-9-]{20,}\b|-----BEGIN [A-Z ]*PRIVATE KEY-----/g;
 export const maskOwlSecrets = (s) => String(s ?? '').replace(SECRET_RX, '[SECRET]');
@@ -182,7 +202,9 @@ export function localAnswer(text, S, lang = 'ru', commands = []) {
     speak = en ? `${s.working || 0} cycles are working${workSpeak ? ': ' + workSpeak : ''}. ${decSpeak} ${attSpeak} Releases today: ${relN}.` : `Работают ${s.working || 0} ${plural(s.working || 0, 'цикл', 'цикла', 'циклов')}${workSpeak ? ': ' + workSpeak : ''}. ${decSpeak} ${attSpeak} Выпусков сегодня: ${relN}.`;
     mood = att.some((a) => a.level === 'red') ? 'alert' : open.length ? 'attention' : 'calm';
   } else {
-    reply = en ? 'Without Gemini I only understand status questions. If this is an instruction, start with «Tell the architect:» — I will pass it on word for word.' : 'Без Gemini я понимаю только вопросы о состоянии. Если это поручение — начни с «Передай архитектору:», передам слово в слово.';
+    reply = en
+      ? 'With the subscription route I understand status questions and explicit commands. For an instruction, start with «Tell the architect:» — I will pass it on word for word.'
+      : 'При маршруте подписки я понимаю вопросы о состоянии и явные команды. Для поручения — начни с «Передай архитектору:», передам слово в слово.';
     return { reply, speak: reply, mood: 'thinking', forwardSuggested: true };
   }
   const pending = commands.filter((c) => !c.reply).length;
@@ -214,8 +236,9 @@ const PLANNING_ARCHITECT_ADDENDUM = {
   ].join('\n'),
 };
 
-export function systemPrompt(lang, projects, digest, { planning = false } = {}) {
+export function systemPrompt(lang, projects, digest, { planning = false, focusProject = null, architectScopeLines = [] } = {}) {
   const list = projects.map((p) => `${p.key} (${p.name})`).join(', ');
+  const focusKey = focusProject ? String(focusProject).trim() : '';
   return [
     'Ты — Сова, голос и глаза платформы Vabes. Владелец — Алекс. Ты следишь за циклами AI-разработки (Codex, Claude, Cursor) во всех его проектах и докладываешь ему.',
     'Характер: тёплая, внимательная, спокойная, с лёгким юмором; говоришь коротко и по делу, как живой ассистент. Обращаешься на «ты».',
@@ -229,6 +252,15 @@ export function systemPrompt(lang, projects, digest, { planning = false } = {}) 
     'Никогда не повторяй ключи, токены и пароли, даже если владелец их прислал.',
     '',
   ...(planning ? ['', lang === 'en' ? PLANNING_ARCHITECT_ADDENDUM.en : PLANNING_ARCHITECT_ADDENDUM.ru] : []),
+    ...(planning && architectScopeLines.length ? ['', ...architectScopeLines] : []),
+    ...(planning && focusKey
+      ? [
+          '',
+          lang === 'en'
+            ? `PLANNING UI PROJECT: ${focusKey}. JSON field "project" must be ${focusKey} unless the owner explicitly names another project in this message.`
+            : `ПРОЕКТ В ИНТЕРФЕЙСЕ ПЛАНИРОВАНИЯ: ${focusKey}. Поле JSON "project" — ${focusKey}, если владелец в этом сообщении явно не назвал другой проект.`,
+        ]
+      : []),
     '',
     'ДАННЫЕ ТАБЛО (живые, только факты):',
     digest,
@@ -246,6 +278,38 @@ const RESPONSE_SCHEMA = {
   },
   required: ['reply', 'forward'],
 };
+
+/** Pull a string field from truncated or raw Gemini JSON text when full parse failed. */
+export function extractJsonStringField(text, field) {
+  const f = String(field || '').trim();
+  const raw = String(text || '');
+  if (!f || !raw.includes(`"${f}"`)) return '';
+  const rx = new RegExp(`"${f}"\\s*:\\s*"((?:[^"\\\\]|\\\\.)*)"`);
+  const m = raw.match(rx);
+  if (!m) return '';
+  try {
+    return JSON.parse(`"${m[1]}"`);
+  } catch {
+    return m[1].replace(/\\n/g, '\n').replace(/\\"/g, '"').trim();
+  }
+}
+
+export function coalesceGeminiReplyText(parsed, rawText) {
+  let reply = oneLine(parsed?.reply || parsed?.speak || '', 1200);
+  if (!reply.trim()) reply = oneLine(extractJsonStringField(rawText, 'reply') || extractJsonStringField(rawText, 'speak'), 1200);
+  const raw = String(rawText || '').trim();
+  if (!reply.trim() && raw.startsWith('{')) {
+    try {
+      const o = JSON.parse(raw);
+      if (o && typeof o === 'object') reply = oneLine(o.reply || o.speak || '', 1200);
+    } catch {
+      if (/"reply"\s*:/.test(raw)) reply = oneLine(extractJsonStringField(raw, 'reply') || extractJsonStringField(raw, 'speak'), 1200);
+    }
+  }
+  if (!reply.trim() && raw.startsWith('{') && /"project"\s*:/.test(raw)) return '';
+  return reply;
+}
+
 export function parseGeminiReply(json) {
   const cand = json && Array.isArray(json.candidates) ? json.candidates[0] : null;
   if (!cand) {
@@ -259,9 +323,11 @@ export function parseGeminiReply(json) {
     const m = text.match(/\{[\s\S]*\}/); if (m) { try { out = JSON.parse(m[0]); } catch {} }
   }
   if (!out || typeof out !== 'object') out = { reply: text, forward: false };
+  const reply = coalesceGeminiReplyText(out, text);
+  const speak = oneLine(out.speak || out.reply || reply || '', 400);
   return {
-    reply: oneLine(out.reply || out.speak || '', 1200),
-    speak: oneLine(out.speak || out.reply || '', 400),
+    reply: reply || speak,
+    speak,
     forward: out.forward === true && !!String(out.command || '').trim(),
     project: oneLine(out.project, 40),
     command: oneLine(out.command, 800),
@@ -295,11 +361,30 @@ export function createOwlBrain(options) {
     const voice = { ...DEFAULTS.voice, ...(raw.voice || {}) };
     voice.speakEventsMode = normalizeSpeakEventsMode(voice);
     voice.speakEvents = voice.speakEventsMode !== 'off';
+    const architectChannel = String(raw.planning?.architectChannel || DEFAULTS.planning.architectChannel).toLowerCase();
+    const allowedChannel = PLANNING_ARCHITECT_CHANNELS.some((c) => c.id === architectChannel);
+    const planning = {
+      architectChannel: allowedChannel ? architectChannel : DEFAULTS.planning.architectChannel,
+      defaultHero: String(raw.planning?.defaultHero || DEFAULTS.planning.defaultHero).trim() || DEFAULTS.planning.defaultHero,
+    };
+    const reasoning = normalizeReasoningSettings({
+      ...(raw.reasoning || {}),
+      channel: planning.architectChannel,
+    });
+    const mcpRaw = raw.mcp && typeof raw.mcp === 'object' ? raw.mcp : {};
     return {
       gemini: { ...DEFAULTS.gemini, ...(raw.gemini || {}) },
       deepseek: { ...DEFAULTS.deepseek, ...(raw.deepseek || {}) },
       voice,
       forwardDefault: raw.forwardDefault || DEFAULTS.forwardDefault,
+      licenseActive: raw.licenseActive === true,
+      mcp: {
+        enabled: mcpRaw.enabled !== false,
+        privacy: mcpRaw.privacy === true,
+        primaryConnector: mcpRaw.primaryConnector !== false,
+      },
+      planning,
+      reasoning,
     };
   }
   function keyOf(kind) {
@@ -337,6 +422,13 @@ export function createOwlBrain(options) {
       eleven: { configured: !!e, source: e ? e.source : null, savedAt: e && e.at ? e.at : null, lastError: lastError.eleven },
       voice: { ...s.voice },
       forwardDefault: s.forwardDefault,
+      licenseActive: s.licenseActive === true,
+      mcp: { ...s.mcp },
+      planning: { architectChannel: s.planning.architectChannel, defaultHero: s.planning.defaultHero },
+      reasoning: {
+        ...s.reasoning,
+        subscriptionReady: reasoningSubscriptionReady(s.reasoning, s.reasoning.lastProbe),
+      },
       usage: { day: u.day, ttsChars: u.ttsChars || 0, ttsCalls: u.ttsCalls || 0, geminiCalls: u.geminiCalls || 0 },
       lunaVoices: LUNA_VOICES, elevenModels: ELEVEN_MODELS,
       projects: projectList(),
@@ -346,7 +438,16 @@ export function createOwlBrain(options) {
 
   function save(body) {
     const cur = readJson(SETFILE, {}) || {};
-    const next = { gemini: { ...(cur.gemini || {}) }, deepseek: { ...(cur.deepseek || {}) }, voice: { ...(cur.voice || {}) }, forwardDefault: cur.forwardDefault };
+    const next = {
+      gemini: { ...(cur.gemini || {}) },
+      deepseek: { ...(cur.deepseek || {}) },
+      voice: { ...(cur.voice || {}) },
+      forwardDefault: cur.forwardDefault,
+      licenseActive: cur.licenseActive === true,
+      mcp: { ...DEFAULTS.mcp, ...(cur.mcp || {}) },
+      planning: { ...DEFAULTS.planning, ...(cur.planning || {}) },
+      reasoning: normalizeReasoningSettings({ ...(cur.reasoning || {}), ...(DEFAULT_REASONING) }),
+    };
     const lang = body.lang === 'en' ? 'en' : 'ru';
     for (const [field, kind] of [['geminiKey', 'gemini'], ['elevenKey', 'eleven'], ['deepseekKey', 'deepseek']]) {
       if (body[field] == null || body[field] === '') continue;
@@ -393,6 +494,48 @@ export function createOwlBrain(options) {
       next.voice.speakEvents = m !== 'off';
     }
     if (body.forwardDefault != null) next.forwardDefault = resolveProject(body.forwardDefault, projectList(), DEFAULTS.forwardDefault);
+    if (body.licenseActive != null) next.licenseActive = body.licenseActive === true;
+    if (body.mcp && typeof body.mcp === 'object') {
+      const m = body.mcp;
+      next.mcp = {
+        ...next.mcp,
+        ...(m.enabled != null ? { enabled: m.enabled === true } : {}),
+        ...(m.privacy != null ? { privacy: m.privacy === true } : {}),
+        ...(m.primaryConnector != null ? { primaryConnector: m.primaryConnector === true } : {}),
+      };
+    }
+    if (body.planning && body.planning.architectChannel != null) {
+      const ch = String(body.planning.architectChannel).trim().toLowerCase();
+      if (!PLANNING_ARCHITECT_CHANNELS.some((c) => c.id === ch)) {
+        throw new OwlError('invalid-channel', lang === 'en' ? 'Unknown architect channel.' : 'Неизвестный канал архитектора.');
+      }
+      next.planning = { ...(next.planning || {}), architectChannel: ch };
+      next.reasoning = { ...normalizeReasoningSettings(next.reasoning), channel: ch };
+    }
+    if (body.planning && body.planning.defaultHero != null) {
+      const hero = String(body.planning.defaultHero).trim();
+      if (!/^[0-9]{2}-[a-z]+$/.test(hero)) {
+        throw new OwlError('invalid-hero', lang === 'en' ? 'Invalid planning hero id.' : 'Неверный id персонажа.');
+      }
+      next.planning = { ...(next.planning || {}), defaultHero: hero };
+    }
+    if (body.reasoning && typeof body.reasoning === 'object') {
+      const r = body.reasoning;
+      const merged = normalizeReasoningSettings({
+        ...next.reasoning,
+        ...r,
+        enabled: { ...next.reasoning.enabled, ...(r.enabled || {}) },
+      });
+      if (r.channel != null) {
+        const ch2 = String(r.channel).trim().toLowerCase();
+        if (!PLANNING_ARCHITECT_CHANNELS.some((c) => c.id === ch2)) {
+          throw new OwlError('invalid-channel', lang === 'en' ? 'Unknown architect channel.' : 'Неизвестный канал архитектора.');
+        }
+        merged.channel = ch2;
+        next.planning = { ...(next.planning || {}), architectChannel: ch2 };
+      }
+      next.reasoning = merged;
+    }
     writeJson(SETFILE, next);
     return { ok: true, message: tr(lang, 'saved'), owl: publicStatus() };
   }
@@ -423,7 +566,18 @@ export function createOwlBrain(options) {
     return flash[0] ? flash[0].id : (list[0] && list[0].id) || null;
   }
 
-  async function askGemini({ text, lang, history, S, cmds, planning = false, modelOverride = null, maxInput = 2000 }) {
+  async function askGemini({
+    text,
+    lang,
+    history,
+    S,
+    cmds,
+    planning = false,
+    modelOverride = null,
+    maxInput = 2000,
+    focusProject = null,
+    architectScopeLines = [],
+  }) {
     const k = keyOf('gemini'); if (!k) return null;
     const s = settings(); const projs = projectList();
     const digest = boardDigest(S, lang, cmds);
@@ -435,7 +589,9 @@ export function createOwlBrain(options) {
     while (contents.length && contents[0].role !== 'user') contents.shift();
     contents.push({ role: 'user', parts: [{ text: oneLine(text, maxInput) }] });
     const body = {
-      systemInstruction: { parts: [{ text: systemPrompt(lang, projs, digest, { planning }) }] },
+      systemInstruction: {
+        parts: [{ text: systemPrompt(lang, projs, digest, { planning, focusProject, architectScopeLines }) }],
+      },
       contents,
       generationConfig: { temperature: s.gemini.temperature, maxOutputTokens: planning ? 4096 : 2048, responseMimeType: 'application/json', responseSchema: RESPONSE_SCHEMA },
     };
@@ -472,22 +628,131 @@ export function createOwlBrain(options) {
     let S = null; try { S = getStatus(); } catch (e) { log('owl: status failed ' + e.message); }
     const cmds = commands(8); const projs = projectList(); const s = settings();
     const uiProject = resolveProject(body.project, projs, s.forwardDefault);
-    // Явное «передай архитектору: …» уходит без нейросети, слово в слово.
+    const projectLabel = projs.find((p) => p.key === uiProject)?.name || uiProject;
+    const architectScope =
+      planning && Array.isArray(body.architectProjectKeys)
+        ? resolveArchitectProjectScope(body.architectProjectKeys, projs)
+        : planning
+          ? resolveArchitectProjectScope([uiProject], projs)
+          : null;
+    const scopeLines =
+      architectScope && planning ? architectScopePromptLines(lang, architectScope) : [];
+    const focusForGemini = architectScope?.mode === 'single' ? architectScope.keys[0] : null;
+    const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+    const planningWorkdirs = {
+      vabes: repoRoot,
+      pulsatoria: 'D:\\project\\PULSATORIA',
+      webmoon: 'D:\\project\\webmoon',
+    };
+  // Явное «передай архитектору: …» уходит без нейросети, слово в слово.
     const direct = explicitForward(text);
-    if (direct && !keyOf('gemini')) {
+    if (direct) {
       const fwd = forward(uiProject, direct, 'сова');
       const reply = lang === 'en' ? `Sent to the architect (${fwd.name}): «${oneLine(direct, 160)}». The reply will appear here.` : `Передала архитектору (${fwd.name}): «${oneLine(direct, 160)}». Ответ появится здесь.`;
       return { ok: true, source: 'local', reply, speak: lang === 'en' ? 'Sent to the architect.' : 'Передала архитектору.', mood: 'happy', forwarded: fwd };
     }
-    const requestedChannel =
-      planning && body.architectProvider
-        ? String(body.architectProvider).trim().toLowerCase()
-        : planning
-          ? PLANNING_DEFAULT_ARCHITECT_CHANNEL
-          : null;
+    const settingsChannel = s.planning.architectChannel || PLANNING_DEFAULT_ARCHITECT_CHANNEL;
+    const requestedChannel = body.architectProvider
+      ? String(body.architectProvider).trim().toLowerCase()
+      : settingsChannel;
+    if (!planning && isCliArchitectChannel(requestedChannel)) {
+      const locEarly = localAnswer(text, S, lang, cmds);
+      if (!locEarly.forwardSuggested) {
+        return { ok: true, source: 'local', ...locEarly };
+      }
+    }
     const geminiModelReq = planning && body.geminiModel ? String(body.geminiModel).trim() : '';
-    let answer = null; let source = 'local'; let warning = null;
-    if (keyOf('gemini')) {
+
+    const reasoning = s.reasoning || normalizeReasoningSettings({});
+    if (isCliArchitectChannel(requestedChannel)) {
+      const gate = gateArchitectSubscriptionRoute({
+        channel: requestedChannel,
+        lang,
+        reasoning,
+        licenseActive: s.licenseActive === true,
+        fromPlanning: planning,
+        architectProvider: requestedChannel,
+      });
+      if (!gate.allowed) {
+        const off = gate.message;
+        return {
+          ok: true,
+          source: 'local',
+          reply: off,
+          speak: oneLine(off, 400),
+          mood: 'thinking',
+          architectProvider: requestedChannel,
+          subscriptionGate: gate.code,
+        };
+      }
+      const digest = !planning ? boardDigest(S, lang, cmds) : '';
+      const scopeWorkKey =
+        architectScope?.mode === 'single' && architectScope.keys[0]
+          ? architectScope.keys[0]
+          : architectScope?.keys?.[0] || uiProject;
+      const cli = runPlanningArchitectCli({
+        channel: requestedChannel,
+        text,
+        lang,
+        projectLabel,
+        workdir: planningWorkdirs[scopeWorkKey] || planningWorkdirs.vabes,
+        variant: planning ? 'planning' : 'owl',
+        boardDigest: digest,
+        architectScope: architectScope || undefined,
+      });
+      const planningRoute = planning
+        ? evaluatePlanningBillingRoute({ requestedChannel, actualSource: cli.ok ? requestedChannel : 'local' })
+        : null;
+      if (cli.ok) {
+        const replyText = oneLine(cli.reply, planning ? 8000 : 1200);
+        const base = {
+          ok: true,
+          source: requestedChannel,
+          reply: replyText,
+          speak: oneLine(replyText, 400),
+          mood: 'thinking',
+          architectProvider: requestedChannel,
+        };
+        if (planning) {
+          return {
+            ...base,
+            planningRoute,
+            executorPower: body.executorPower ? String(body.executorPower).trim() : null,
+            planningHero: body.planningHero ? String(body.planningHero).trim() : null,
+          };
+        }
+        return base;
+      }
+      const fail =
+        cli.message || (lang === 'en' ? PLANNING_ROUTE_NOT_CONFIGURED.en : PLANNING_ROUTE_NOT_CONFIGURED.ru);
+      const failOut = {
+        ok: true,
+        source: 'local',
+        reply: fail,
+        speak: oneLine(fail, 400),
+        mood: 'thinking',
+        architectProvider: requestedChannel,
+      };
+      if (planning) return { ...failOut, planningRoute };
+      return failOut;
+    }
+
+    if (isApiArchitectChannel(requestedChannel)) {
+      const needKey = requestedChannel === 'gemini' ? 'gemini' : 'deepseek';
+      if (!keyOf(needKey)) {
+        const msg =
+          lang === 'en'
+            ? `Paid API (${requestedChannel}) is selected but no key is saved. Planning uses subscription CLI (Cursor) by default — switch the channel selector. Gemini is for voice/TTS only unless you explicitly pick Gemini API here.`
+            : `Выбран платный API (${requestedChannel}), но ключ не сохранён. По умолчанию планирование идёт через подписку (Cursor CLI). Gemini в настройках — для озвучки, если явно не выбран канал Gemini API.`;
+        return { ok: true, source: 'local', reply: msg, speak: oneLine(msg, 400), mood: 'thinking', architectProvider: requestedChannel };
+      }
+    }
+
+    let answer = null;
+    let source = 'local';
+    let warning = null;
+    const useGemini = requestedChannel === 'gemini' && keyOf('gemini');
+    if (useGemini) {
       try {
         answer = await askGemini({
           text,
@@ -498,31 +763,37 @@ export function createOwlBrain(options) {
           planning,
           modelOverride: geminiModelReq || null,
           maxInput: planning ? 12000 : 2000,
+          focusProject: planning ? focusForGemini || uiProject : null,
+          architectScopeLines: planning ? scopeLines : [],
         });
         source = 'gemini';
-      } catch (e) { warning = e instanceof OwlError ? tr(lang, e.code === 'gemini-auth' ? 'geminiAuth' : e.code === 'gemini-quota' ? 'geminiQuota' : e.code === 'gemini-model' ? 'geminiModel' : 'geminiDown') : tr(lang, 'geminiDown'); }
-      if (answer && answer.empty) { answer = null; warning = warning || tr(lang, 'geminiDown'); }
+      } catch (e) {
+        warning = e instanceof OwlError ? tr(lang, e.code === 'gemini-auth' ? 'geminiAuth' : e.code === 'gemini-quota' ? 'geminiQuota' : e.code === 'gemini-model' ? 'geminiModel' : 'geminiDown') : tr(lang, 'geminiDown');
+      }
+      if (answer && answer.empty) {
+        answer = null;
+        warning = warning || tr(lang, 'geminiDown');
+      }
     }
     if (!answer) {
-      if (planning && keyOf('gemini')) {
-        const fallback = lang === 'en'
-          ? 'Gemini did not return text. Check the model in the selector and the key in Settings → Owl voice & brain.'
-          : 'Gemini не вернул текст. Проверь модель в селекторе и ключ в Настройках → голос и мозг совы.';
-        return { ok: true, source: 'local', warning: warning || fallback, reply: fallback, speak: fallback, mood: 'thinking' };
+      if (planning && requestedChannel === 'gemini' && keyOf('gemini')) {
+        const fallback =
+          lang === 'en'
+            ? 'Gemini API did not return text. Check the model or switch to Cursor (subscription) in the channel selector.'
+            : 'Gemini API не вернул текст. Проверь модель или выбери Cursor (подписка) в селекторе канала.';
+        return { ok: true, source: 'local', warning: warning || fallback, reply: fallback, speak: fallback, mood: 'thinking', architectProvider: requestedChannel };
       }
       const loc = localAnswer(text, S, lang, cmds);
-      if (direct) {
-        const fwd = forward(uiProject, direct, 'сова');
-        return { ok: true, source: 'local', warning, reply: (lang === 'en' ? `Sent to the architect (${fwd.name}).` : `Передала архитектору (${fwd.name}).`), speak: lang === 'en' ? 'Sent to the architect.' : 'Передала архитектору.', mood: 'happy', forwarded: fwd };
+      if (planning) {
+        const hint =
+          lang === 'en'
+            ? 'Planning uses subscription CLI (Cursor/Codex/Claude). Pick a channel in the selector or «Tell the architect:» for a board command without AI.'
+            : 'Планирование идёт через подписку (CLI Cursor/Codex/Claude). Выбери канал в селекторе или «Передай архитектору:» без нейросети.';
+        return { ok: true, source: 'local', warning: warning || null, reply: loc.reply ? `${loc.reply}\n\n${hint}` : hint, speak: oneLine(loc.speak || hint, 400), mood: loc.mood || 'thinking', architectProvider: requestedChannel };
       }
-      if (planning && !keyOf('gemini')) {
-        const noKey = tr(lang, 'noGeminiKey');
-        const hint = lang === 'en'
-          ? `${noKey} Planning chat needs Gemini (or start with «Tell the architect:» for a board command without AI).`
-          : `${noKey} Для планирования нужен Gemini (или начни с «Передай архитектору:» — команда на доску без нейросети).`;
-        return { ok: true, source: 'local', warning: hint, reply: hint, speak: hint, mood: 'thinking' };
-      }
-      return { ok: true, source: 'local', warning: warning || (keyOf('gemini') ? null : tr(lang, 'noGeminiKey')), ...loc };
+      const legacyGeminiWarn =
+        requestedChannel === 'gemini' && !keyOf('gemini') ? tr(lang, 'noGeminiKey') : null;
+      return { ok: true, source: 'local', warning: warning || legacyGeminiWarn, ...loc };
     }
     let forwarded = null;
     if (answer.forward && answer.command) {
@@ -706,6 +977,31 @@ export function createOwlBrain(options) {
           out.deepseek = { ok: false, message: e.code === 'deepseek-auth' ? tr(lang, 'deepseekAuth') : `${e.message || tr(lang, 'deepseekDown')}`.trim() };
         }
       }
+    }
+    const cliTargets = ['reasoning', 'cursor', 'codex', 'claude'].filter((name) => want(name));
+    if (cliTargets.length) {
+      const sNow = settings();
+      const channels = cliTargets.includes('reasoning')
+        ? ['cursor', 'codex', 'claude'].filter((id) => sNow.reasoning.enabled?.[id] !== false)
+        : cliTargets;
+      const probes = {};
+      const lines = [];
+      for (const ch of channels) {
+        const p = probePlanningArchitectCli(ch, lang);
+        probes[ch] = { ok: p.ok, configured: p.configured, message: p.message };
+        lines.push(`${ch}: ${p.ok ? (lang === 'en' ? 'CLI found' : 'CLI найден') : p.message}`);
+      }
+      const cur = readJson(SETFILE, {}) || {};
+      cur.reasoning = {
+        ...normalizeReasoningSettings(cur.reasoning),
+        lastProbe: { ...(cur.reasoning?.lastProbe || {}), ...Object.fromEntries(Object.entries(probes).map(([k, v]) => [k, { ok: v.ok, at: now() }])) },
+      };
+      writeJson(SETFILE, cur);
+      out.reasoning = {
+        ok: Object.values(probes).some((p) => p.ok),
+        probes,
+        message: lines.join(' · '),
+      };
     }
     return out;
   }
