@@ -33,7 +33,7 @@ export function createProjectRegistry({ file, legacyProjects = {}, legacyLanes =
   const read = () => {
     let data; try { data = JSON.parse(fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, '')); } catch (e) { if (e.code === 'ENOENT') return { version: 1, projects: [], cycles: [], nextLane: Math.max(1000, ...legacyLanes.map(l => Number(l.n) + 1)) }; fail('registry-read-error'); }
     if (!data || data.version !== 1 || !Array.isArray(data.projects) || !Array.isArray(data.cycles) || !Number.isSafeInteger(data.nextLane) || data.nextLane < 1) fail('registry-read-error');
-    if (data.projects.some(p => !p || typeof p.key !== 'string' || !/^[a-z][a-z0-9-]{0,47}$/.test(p.key) || Object.hasOwn(legacyProjects, p.key) || typeof p.name !== 'string' || typeof p.folder !== 'string' || !path.isAbsolute(p.folder)) || new Set(data.projects.map(p => p.key)).size !== data.projects.length) fail('registry-read-error');
+    if (data.projects.some(p => !p || typeof p.key !== 'string' || !/^[a-z][a-z0-9-]{0,47}$/.test(p.key) || typeof p.name !== 'string' || typeof p.folder !== 'string' || !path.isAbsolute(p.folder)) || new Set(data.projects.map(p => p.key)).size !== data.projects.length) fail('registry-read-error');
     const keys = new Set([...Object.keys(legacyProjects), ...data.projects.map(p => p.key)]);
     if (data.cycles.some(c => !c || !keys.has(c.project) || !Number.isSafeInteger(c.n) || c.n < 1 || typeof c.id !== 'string' || typeof c.folder !== 'string' || !path.isAbsolute(c.folder) || !PROVIDERS.some(p => p.id === c.provider) || !ROLES.includes(c.role)) || new Set(data.cycles.map(c => c.n)).size !== data.cycles.length) fail('registry-read-error');
     return data;
@@ -45,7 +45,20 @@ export function createProjectRegistry({ file, legacyProjects = {}, legacyLanes =
   };
   const merged = data => {
     const projects = { ...legacyProjects };
-    for (const project of data.projects) projects[project.key] = { name: project.name, folder: project.folder, repository: project.repository, statusFile: path.join(project.folder, '.dispatch', 'status.json'), questionsFile: path.join(project.folder, '.dispatch', 'QUESTIONS.md'), claims: path.join(project.folder, '.dispatch', 'claims'), mapDocs: [] };
+    for (const project of data.projects) {
+      const legacy = legacyProjects[project.key] || {};
+      const base = {
+        ...legacy,
+        name: project.name || legacy.name || project.key,
+        folder: project.folder,
+        repository: project.repository ?? legacy.repository ?? '',
+      };
+      base.statusFile = legacy.statusFile || path.join(project.folder, '.dispatch', 'status.json');
+      base.questionsFile = legacy.questionsFile || path.join(project.folder, '.dispatch', 'QUESTIONS.md');
+      base.claims = legacy.claims || path.join(project.folder, '.dispatch', 'claims');
+      base.mapDocs = Array.isArray(legacy.mapDocs) && legacy.mapDocs.length ? legacy.mapDocs : [];
+      projects[project.key] = base;
+    }
     const lanes = [...legacyLanes, ...data.cycles.filter(c => projects[c.project]).map(c => ({ n: c.n, key: c.project, project: projects[c.project].name, lane: c.name, role: c.role, vendor: c.provider, letter: c.letter, dir: c.folder, launcher: c.launcher, imported: !c.managed, managed: c.managed === true, registryId: c.id }))];
     return { projects, lanes };
   };
@@ -66,9 +79,10 @@ export function createProjectRegistry({ file, legacyProjects = {}, legacyLanes =
     const name = input.name.trim(), root = folder(input.folder); let key = input.key || slug(name);
     if (typeof key !== 'string' || !/^[a-z][a-z0-9-]{0,47}$/.test(key)) fail('invalid-project');
     if (data.projects.some(p => samePath(p.folder) === samePath(root))) fail('project-exists');
-    const exists = candidate => Object.hasOwn(legacyProjects, candidate) || data.projects.some(p => p.key === candidate);
-    if (!input.key && exists(key)) { const base = key.slice(0, 40); let suffix = 2; while (exists(base + '-' + suffix)) suffix++; key = base + '-' + suffix; }
-    if (exists(key)) fail('project-exists');
+    const userKeyTaken = (candidate) => data.projects.some(p => p.key === candidate);
+    const slugTaken = (candidate) => Object.hasOwn(legacyProjects, candidate) || userKeyTaken(candidate);
+    if (!input.key && slugTaken(key)) { const base = key.slice(0, 40); let suffix = 2; while (slugTaken(base + '-' + suffix)) suffix++; key = base + '-' + suffix; }
+    if (userKeyTaken(key)) fail('project-exists');
     data.projects.push({ key, name, folder: root, repository: repository(input.repository), createdAt: new Date(now()).toISOString() }); return { key };
   });
   const update = input => mutate(data => {

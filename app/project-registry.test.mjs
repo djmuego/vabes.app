@@ -53,6 +53,39 @@ test('automatic keys disambiguate Cyrillic names without accepting duplicate fol
   assert.equal(a.ok, true); assert.equal(b.ok, true); assert.notEqual(a.key, b.key); assert.equal(f.registry.create({ name: 'Третий', folder: second }).errorCode, 'project-exists');
 });
 
+test('user registry overlay keeps lanes.json project metadata for monitor and plan', () => {
+  const f = fixture();
+  const dispatch = path.join(f.project, '.dispatch');
+  fs.mkdirSync(dispatch);
+  fs.writeFileSync(path.join(dispatch, 'status.json'), '{}');
+  const legacyProjects = {
+    ...f.legacyProjects,
+    hub: {
+      name: 'Hub',
+      statusFile: path.join(dispatch, 'status.json'),
+      questionsFile: path.join(f.project, 'BOARD.md'),
+      claims: path.join(f.project, '.business'),
+      mapDocs: [path.join(f.project, 'BOARD.md'), path.join(f.project, 'PLAN.md')],
+    },
+  };
+  fs.mkdirSync(path.dirname(f.file), { recursive: true });
+  fs.writeFileSync(f.file, JSON.stringify({
+    version: 1,
+    projects: [{ key: 'hub', name: 'Hub overlay', folder: f.project, repository: 'https://github.com/example/hub', createdAt: new Date().toISOString() }],
+    cycles: [],
+    nextLane: 1000,
+  }, null, 2));
+  const registry = createProjectRegistry({ file: f.file, legacyProjects, legacyLanes: f.legacyLanes, isRunning: () => false });
+  assert.equal(registry.status().errorCode, null);
+  const cfg = { projects: { ...legacyProjects }, lanes: [...f.legacyLanes] };
+  assert.equal(registry.apply(cfg), true);
+  assert.deepEqual(cfg.projects.hub.mapDocs, legacyProjects.hub.mapDocs);
+  assert.equal(cfg.projects.hub.claims, legacyProjects.hub.claims);
+  assert.equal(cfg.projects.hub.questionsFile, legacyProjects.hub.questionsFile);
+  assert.equal(cfg.projects.hub.statusFile, legacyProjects.hub.statusFile);
+  assert.equal(cfg.projects.hub.repository, 'https://github.com/example/hub');
+});
+
 test('picker has an owned topmost dialog and explicit cancellation frees the wizard without a late result', async () => {
  let child,kills=0,args;const pending=pickProjectFolder({platform:'win32',spawnImpl:(exe,argv)=>{args=argv;child=new EventEmitter();child.stdout=new EventEmitter();child.kill=()=>kills++;return child;}});
  assert.match(args.at(-1),/TopMost=\$true/);assert.match(args.at(-1),/ShowDialog\(\$owner\)/);
