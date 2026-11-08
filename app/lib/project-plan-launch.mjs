@@ -1,4 +1,10 @@
 /** W143 scaffold: project workspace «План и запуск» + layout for all 10 subsections. */
+import {
+  buildProjectTaskRows,
+  filterProjectTaskRows,
+  launchCapacitySummary,
+  listStallHints,
+} from './plan-project-tasks.mjs';
 
 /** @type {ReadonlyArray<{ id: string, label: { ru: string, en: string }, default?: boolean, kind?: 'header' | 'overlay' | 'panel' }>} */
 export const PROJECT_SUBSECTIONS = Object.freeze([
@@ -88,6 +94,32 @@ export function planNoDataReasonText(reason, language = 'ru') {
 }
 
 /** @param {Record<string, unknown> | null} plan @param {string} moduleId */
+/**
+ * @param {number | null | undefined} verified
+ * @param {number | null | undefined} written
+ * @param {string | undefined} planState
+ * @param {'ru' | 'en'} language
+ */
+export function formatProjectStage(verified, written, planState, language = 'ru') {
+  const lang = language === 'en' ? 'en' : 'ru';
+  if (planState !== 'ok' || verified == null || !Number.isFinite(Number(verified))) {
+    return {
+      text: trProject(lang, 'Стадия: нет данных плана', 'Stage: no plan data'),
+      tone: 'muted',
+    };
+  }
+  const v = Number(verified);
+  const tone = planBarTone(v);
+  const w =
+    written != null && Number.isFinite(Number(written))
+      ? ` · ${trProject(lang, 'в main', 'in main')} ${formatPlanPercent(Number(written), { language: lang })}`
+      : '';
+  return {
+    text: `${trProject(lang, 'Стадия', 'Stage')}: ${formatPlanPercent(v, { language: lang })}${w}`,
+    tone,
+  };
+}
+
 export function findPlanModule(plan, moduleId) {
   if (!plan || !moduleId) return null;
   const id = String(moduleId).trim();
@@ -115,7 +147,10 @@ export function renderProjectHeader(input) {
   const esc = input.esc;
   const language = input.language === 'en' ? 'en' : 'ru';
   const bar = moduleBarModel(input.written, input.verified, language);
-  const blockers = Array.isArray(input.blockers) ? input.blockers.filter(Boolean).slice(0, 3) : [];
+  const blockers = [
+    ...(Array.isArray(input.stallHints) ? input.stallHints : []),
+    ...(Array.isArray(input.blockers) ? input.blockers.filter(Boolean) : []),
+  ].slice(0, 4);
   const goal = input.goal ? String(input.goal) : '';
   const target = input.target ? String(input.target) : '';
   const blockersHtml = blockers.length
@@ -258,6 +293,19 @@ export function renderLaunchTray(power, ctx) {
     `${on}/${total} циклов в работе · в очереди ${draft}`,
     `${on}/${total} agents running · queued ${draft}`,
   );
+  const cap = launchCapacitySummary(ctx.lanes || []);
+  const extra =
+    cap.capTotal > 0
+      ? trProject(
+          language,
+          `Осталось итераций сегодня: ${cap.capLeft} из ${cap.capTotal} · остановлено циклов: ${cap.stopped}`,
+          `Iterations left today: ${cap.capLeft} of ${cap.capTotal} · stopped agents: ${cap.stopped}`,
+        )
+      : trProject(
+          language,
+          `Остановлено циклов: ${cap.stopped} (лимиты не заданы)`,
+          `Stopped agents: ${cap.stopped} (no caps set)`,
+        );
   return `<footer class="ppl-launch-tray" aria-label="${esc(trProject(language, 'Запуск циклов', 'Cycle launch'))}">
     <p class="ppl-launch-status mut">${esc(status)}</p>
     <div class="ppl-launch-actions">
@@ -265,25 +313,79 @@ export function renderLaunchTray(power, ctx) {
       <button type="button" class="btn" data-plan-launch="prepare" disabled>${esc(trProject(language, 'Подготовить', 'Prepare'))}</button>
       <button type="button" class="btn pri" data-plan-launch="start">${esc(trProject(language, 'Запустить', 'Start'))}</button>
     </div>
-    <p class="ppl-launch-extra mut">${esc(trProject(language, 'Ещё можно запустить — после PLAN-S3 (мощность)', 'More capacity — after PLAN-S3'))}</p>
+    <p class="ppl-launch-extra mut">${esc(extra)}</p>
   </footer>`;
 }
 
 /**
- * @param {{ esc: (s: string) => string, language?: 'ru' | 'en', plan: unknown, power: unknown, loading?: boolean }} ctx
+ * @param {Array<Record<string, unknown>>} rows
+ * @param {{ esc: (s: string) => string, language?: 'ru' | 'en' }} ctx
+ */
+export function renderTasksNow(rows, ctx) {
+  const esc = ctx.esc;
+  const language = ctx.language === 'en' ? 'en' : 'ru';
+  if (!rows.length) {
+    return `<p class="mut">${esc(trProject(language, 'Нет задач в выбранном фильтре.', 'No tasks for this filter.'))}</p>`;
+  }
+  const list = rows
+    .slice(0, 12)
+    .map((r) => {
+      const mod =
+        r.moduleTitle != null
+          ? `<span class="ppl-task-mod">${esc(String(r.moduleTitle))}</span>`
+          : `<span class="mut">—</span>`;
+      const who =
+        r.lane != null
+          ? `<span class="ppl-task-lane">${esc(String(r.lane))}</span>`
+          : r.kind === 'decision'
+            ? `<span class="ppl-task-lane">${esc(trProject(language, 'Решение', 'Decision'))}</span>`
+            : `<span class="mut">${esc(trProject(language, 'очередь', 'queue'))}</span>`;
+      const meta = [r.vendor, r.model].filter(Boolean).join(' · ');
+      return `<li class="ppl-task" data-task-kind="${esc(String(r.kind))}">
+        <div class="ppl-task-top"><strong>${esc(String(r.id))}</strong> ${mod}</div>
+        <p class="ppl-task-text" data-user-content>${esc(String(r.text))}</p>
+        <p class="ppl-task-meta mut">${who}${meta ? ` · ${esc(meta)}` : ''}</p>
+      </li>`;
+    })
+    .join('');
+  return `<ul class="ppl-task-list">${list}</ul>`;
+}
+
+/**
+ * @param {{
+ *   esc: (s: string) => string,
+ *   language?: 'ru' | 'en',
+ *   plan: unknown,
+ *   power: unknown,
+ *   loading?: boolean,
+ *   taskFilter?: string,
+ *   projectStatus?: { tasks?: Record<string, string>, decisions?: unknown[], queue?: unknown, waiting?: unknown },
+ *   lanes?: unknown[],
+ * }} ctx
  */
 export function renderPlanLaunchPanel(ctx) {
   const esc = ctx.esc;
   const language = ctx.language === 'en' ? 'en' : 'ru';
+  const filter = ctx.taskFilter === 'owner' || ctx.taskFilter === 'today' ? ctx.taskFilter : 'all';
   const filters = ['owner', 'all', 'today'].map((id) => {
     const labels = {
       owner: trProject(language, 'Ждёт меня', 'Waiting on me'),
       all: trProject(language, 'Все', 'All'),
       today: trProject(language, '★ Сегодня', '★ Today'),
     };
-    const on = id === 'all' ? ' on' : '';
-    return `<button type="button" class="ppl-filter${on}" data-plan-filter="${esc(id)}" disabled>${esc(labels[id])}</button>`;
+    const on = id === filter ? ' on' : '';
+    return `<button type="button" class="ppl-filter${on}" data-plan-filter="${esc(id)}">${esc(labels[id])}</button>`;
   });
+  const ps = ctx.projectStatus || {};
+  const taskRows = filterProjectTaskRows(
+    buildProjectTaskRows({
+      tasks: ps.tasks || {},
+      lanes: ctx.lanes || [],
+      decisions: Array.isArray(ps.decisions) ? ps.decisions : [],
+      plan: ctx.plan && typeof ctx.plan === 'object' ? ctx.plan : null,
+    }),
+    filter,
+  );
   const map = ctx.loading
     ? `<p class="ppl-empty mut">${esc(trProject(language, 'Загружаю план…', 'Loading plan…'))}</p>`
     : renderPlanMap(ctx.plan, { esc, language });
@@ -291,11 +393,11 @@ export function renderPlanLaunchPanel(ctx) {
     <div class="ppl-filters" role="group" aria-label="${esc(trProject(language, 'Фильтр задач', 'Task filter'))}">${filters.join('')}</div>
     <div class="ppl-now box">
       <h3>${esc(trProject(language, 'Задачи сейчас', 'Tasks now'))}</h3>
-      <p class="mut">${esc(trProject(language, 'Герой · цикл · модель — после PLAN-T1', 'Hero · lane · model — after PLAN-T1'))}</p>
+      ${renderTasksNow(taskRows, { esc, language })}
     </div>
     <h3 class="ppl-section-title">${esc(trProject(language, 'Карта модулей', 'Module map'))}</h3>
     ${map}
-    ${renderLaunchTray(ctx.power || {}, { esc, language, draftCount: 0 })}
+    ${renderLaunchTray(ctx.power || {}, { esc, language, draftCount: 0, lanes: ctx.lanes })}
   </section>`;
 }
 
@@ -465,6 +567,94 @@ export function renderModuleCardPanel(plan, moduleId, ctx) {
   </section>`;
 }
 
+/**
+ * @param {{
+ *   esc: (s: string) => string,
+ *   language?: 'ru' | 'en',
+ *   lanes?: unknown[],
+ *   waiting?: Record<string, string>,
+ * }} ctx
+ */
+export function renderExecutionPanel(ctx) {
+  const esc = ctx.esc;
+  const language = ctx.language === 'en' ? 'en' : 'ru';
+  const lanes = Array.isArray(ctx.lanes) ? ctx.lanes : [];
+  const waiting = ctx.waiting && typeof ctx.waiting === 'object' ? ctx.waiting : {};
+  const rows = lanes
+    .map((l) => {
+      const cap =
+        l.cap != null
+          ? `${l.capUsed ?? 0}/${l.cap}`
+          : trProject(language, 'без лимита', 'no cap');
+      return `<tr>
+        <td>№${esc(String(l.n))}</td>
+        <td data-user-content>${esc(String(l.lane || ''))}</td>
+        <td>${esc(String(l.model || l.vendor || ''))}</td>
+        <td>${esc(String(l.stateLabel || l.state || ''))}</td>
+        <td><code>${esc(cap)}</code></td>
+        <td><button type="button" class="btn sm" data-tog="${esc(String(l.n))}">⏻</button></td>
+      </tr>`;
+    })
+    .join('');
+  const waitList = Object.entries(waiting)
+    .map(([k, v]) => `<li><b>${esc(k)}</b>: <span data-user-content>${esc(String(v))}</span></li>`)
+    .join('');
+  return `<section class="ppl-panel-body" data-project-part="execution">
+    <p class="mut">${esc(trProject(language, 'Дневные лимиты и питание циклов проекта. Смена модели — в настройках цикла (карточка).', 'Daily caps and agent power for this project.'))}</p>
+    <div class="ppl-table-wrap"><table class="ppl-table"><thead><tr>
+      <th>#</th><th>${esc(trProject(language, 'Цикл', 'Agent'))}</th><th>${esc(trProject(language, 'Модель', 'Model'))}</th><th>${esc(trProject(language, 'Состояние', 'State'))}</th><th>cap</th><th></th>
+    </tr></thead><tbody>${rows || `<tr><td colspan="6" class="mut">${esc(trProject(language, 'Нет циклов', 'No agents'))}</td></tr>`}</tbody></table></div>
+    ${waitList ? `<h4>${esc(trProject(language, 'Ожидание', 'Waiting'))}</h4><ul class="ppl-wait-list">${waitList}</ul>` : ''}
+  </section>`;
+}
+
+/**
+ * @param {Record<string, unknown> | null} plan
+ * @param {{ esc: (s: string) => string, language?: 'ru' | 'en' }} ctx
+ */
+export function renderBoardPanel(plan, ctx) {
+  const esc = ctx.esc;
+  const language = ctx.language === 'en' ? 'en' : 'ru';
+  if (!plan || plan.state !== 'ok') {
+    return `<section class="ppl-panel-body ppl-stub" data-project-part="board">
+      <p class="mut">${esc(trProject(language, 'Нужна карта modules.json и BOARD для уровней.', 'Need modules.json and BOARD for levels.'))}</p>
+    </section>`;
+  }
+  const source =
+    plan.source === 'evidence'
+      ? trProject(language, 'Уровни с BOARD', 'Levels from BOARD')
+      : trProject(language, 'Только оценка', 'Estimate only');
+  const items = [];
+  for (const g of plan.groups || []) {
+    for (const m of g.modules || []) {
+      if (!m || m.hidden) continue;
+      items.push({ title: m.title, verified: m.verified, written: m.written, state: m.dataState });
+    }
+  }
+  items.sort((a, b) => (Number(b.verified) || 0) - (Number(a.verified) || 0));
+  const list = items
+    .slice(0, 20)
+    .map((m) => {
+      const bar = moduleBarModel(m.written, m.verified, language);
+      return `<tr data-tone="${esc(bar.tone)}">
+        <td data-user-content>${esc(String(m.title))}</td>
+        <td>${esc(bar.verifiedPct)}</td>
+        <td>${esc(bar.writtenPct)}</td>
+        <td class="mut">${esc(String(m.state || ''))}</td>
+      </tr>`;
+    })
+    .join('');
+  return `<section class="ppl-panel-body" data-project-part="board">
+    <p class="mut">${esc(source)}${plan.updated ? ` · ${esc(String(plan.updated))}` : ''}</p>
+    <div class="ppl-table-wrap"><table class="ppl-table"><thead><tr>
+      <th>${esc(trProject(language, 'Модуль', 'Module'))}</th>
+      <th>${esc(trProject(language, 'Уровень', 'Level'))}</th>
+      <th>${esc(trProject(language, 'В main', 'In main'))}</th>
+      <th>${esc(trProject(language, 'Источник', 'Source'))}</th>
+    </tr></thead><tbody>${list}</tbody></table></div>
+  </section>`;
+}
+
 export function renderSubsectionStub(subsectionId, ctx) {
   const esc = ctx.esc;
   const language = ctx.language === 'en' ? 'en' : 'ru';
@@ -491,6 +681,72 @@ export function renderSubsectionStub(subsectionId, ctx) {
 
 /**
  * @param {{
+ *   esc: (s: string) => string,
+ *   language?: 'ru' | 'en',
+ *   projects?: Array<{
+ *     key: string,
+ *     name: string,
+ *     lamp?: string,
+ *     on?: number,
+ *     total?: number,
+ *     goal?: string | null,
+ *     description?: string | null,
+ *     verified?: number | null,
+ *     written?: number | null,
+ *     planState?: string | null,
+ *     openDecisions?: number,
+ *     taskCount?: number,
+ *   }>,
+ * }} input
+ */
+export function renderProjectList(input) {
+  const esc = input.esc;
+  const language = input.language === 'en' ? 'en' : 'ru';
+  const rows = Array.isArray(input.projects) ? input.projects.filter((p) => p && p.key && p.key !== 'all') : [];
+  if (!rows.length) {
+    return `<div class="ppl-list-screen">${emptyListMessage(esc, language)}</div>`;
+  }
+  const cards = rows
+    .map((p) => {
+      const lamp = String(p.lamp || 'gray');
+      const cnt = `${Number(p.on) || 0}/${Number(p.total) || 0}`;
+      const desc = String(
+        p.description || p.goal || trProject(language, 'Краткое описание появится в status.json.', 'Short description will come from status.json.'),
+      ).trim();
+      const stage = formatProjectStage(p.verified, p.written, p.planState, language);
+      const meta = [
+        `${cnt} ${trProject(language, 'циклов', 'agents')}`,
+        p.openDecisions ? trProject(language, `решений: ${p.openDecisions}`, `decisions: ${p.openDecisions}`) : null,
+        p.taskCount ? trProject(language, `задач: ${p.taskCount}`, `tasks: ${p.taskCount}`) : null,
+      ]
+        .filter(Boolean)
+        .join(' · ');
+      return `<article class="ppl-list-card" data-tone="${esc(lamp)}">
+        <button type="button" class="ppl-list-open" data-project-pick="${esc(p.key)}">
+          <span class="lamp g-${esc(lamp)}" aria-hidden="true"></span>
+          <span class="ppl-list-main">
+            <b data-user-content>${esc(p.name)}</b>
+            <span class="ppl-list-stage" data-stage-tone="${esc(stage.tone)}">${esc(stage.text)}</span>
+          </span>
+          <span class="ppl-list-chev" aria-hidden="true">›</span>
+        </button>
+        <p class="ppl-list-desc" data-user-content>${esc(desc)}</p>
+        <p class="ppl-list-meta mut">${esc(meta)}</p>
+      </article>`;
+    })
+    .join('');
+  return `<div class="ppl-list-screen" data-project-part="list">
+    <p class="mut ppl-list-lead">${esc(trProject(language, 'Выбери проект — внутри карта модулей, задачи, циклы и доска.', 'Pick a project — inside: module map, tasks, agents, and board.'))}</p>
+    <div class="ppl-list-grid" role="list">${cards}</div>
+  </div>`;
+}
+
+function emptyListMessage(esc, language) {
+  return `<p class="ppl-empty mut">${esc(trProject(language, 'Проекты ещё не зарегистрированы в табло.', 'No projects registered on the board yet.'))}</p>`;
+}
+
+/**
+ * @param {{
  *   projectKey: string,
  *   projectName: string,
  *   activeSub?: string,
@@ -502,6 +758,8 @@ export function renderSubsectionStub(subsectionId, ctx) {
  *   loading?: boolean,
  *   moduleId?: string | null,
  *   lanes?: unknown[],
+ *   taskFilter?: string,
+ *   projectStatus?: { tasks?: Record<string, string>, decisions?: unknown[], queue?: unknown, waiting?: Record<string, string> },
  *   language?: 'ru' | 'en',
  *   esc: (s: string) => string,
  * }} input
@@ -525,6 +783,7 @@ export function renderProjectWorkspace(input) {
     (planRec?.target && typeof planRec.target === 'object'
       ? planRec.target.label || planRec.target.date
       : null);
+  const stallHints = listStallHints(planRec, language);
   const header = renderProjectHeader({
     esc,
     language,
@@ -534,6 +793,7 @@ export function renderProjectWorkspace(input) {
     written: totals?.written ?? null,
     verified: totals?.verified ?? null,
     blockers: input.blockers,
+    stallHints,
   });
   let body;
   if (activeSub === 'plan-launch') {
@@ -543,6 +803,9 @@ export function renderProjectWorkspace(input) {
       plan: input.plan,
       power: input.power,
       loading: input.loading,
+      taskFilter: input.taskFilter,
+      projectStatus: input.projectStatus,
+      lanes: input.lanes,
     });
   } else if (activeSub === 'module-card') {
     body = renderModuleCardPanel(input.plan, input.moduleId, { esc, language });
@@ -557,10 +820,20 @@ export function renderProjectWorkspace(input) {
       projectKey: input.projectKey,
       lanes: input.lanes,
     });
+  } else if (activeSub === 'execution') {
+    body = renderExecutionPanel({
+      esc,
+      language,
+      lanes: input.lanes,
+      waiting: input.projectStatus?.waiting,
+    });
+  } else if (activeSub === 'board') {
+    body = renderBoardPanel(input.plan, { esc, language });
   } else {
     body = renderSubsectionStub(activeSub, { esc, language });
   }
   return `<div class="ppl-shell" data-project-key="${esc(input.projectKey)}">
+    <button type="button" class="btn ppl-back ppl-back-top" data-project-back>← ${esc(trProject(language, 'Все проекты', 'All projects'))}</button>
     ${header}
     <nav class="ppl-subnav" role="tablist" aria-label="${esc(trProject(language, 'Подразделы проекта', 'Project sections'))}">${subnav}</nav>
     <div class="ppl-panel" role="tabpanel">${body}</div>
