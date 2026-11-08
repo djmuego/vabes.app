@@ -237,6 +237,81 @@ export function renderPlanLaunchPanel(ctx) {
   </section>`;
 }
 
+function powerClass(power) {
+  const p = String(power ?? '').toLowerCase();
+  if (p === 'on' || p === 'stopping') return 'on';
+  if (p === 'stuck' || p === 'down') return 'bad';
+  if (p === 'hold') return 'warn';
+  return 'off';
+}
+
+/**
+ * @param {{
+ *   n: number,
+ *   lane?: string,
+ *   vendor?: string,
+ *   model?: string,
+ *   state?: string,
+ *   stateLabel?: string,
+ *   power?: string,
+ *   cap?: number | null,
+ *   capUsed?: number | null,
+ *   taskItem?: string,
+ *   taskLabel?: string,
+ * }} lane
+ * @param {{ esc: (s: string) => string, language?: 'ru' | 'en' }} ctx
+ */
+export function renderProjectCycleRow(lane, ctx) {
+  const esc = ctx.esc;
+  const language = ctx.language === 'en' ? 'en' : 'ru';
+  const n = Number(lane?.n);
+  if (!Number.isFinite(n)) return '';
+  const pwr = powerClass(lane.power);
+  const cap =
+    lane.cap != null && Number.isFinite(lane.cap)
+      ? `${lane.capUsed ?? 0}/${lane.cap}`
+      : trProject(language, '—', '—');
+  const task = lane.taskItem
+    ? `<span class="k">${esc(lane.taskLabel || '')}</span> <span data-user-content>${esc(lane.taskItem)}</span>`
+    : '';
+  const note = task || `<span class="mut">${esc(lane.stateLabel || lane.state || '')}</span>`;
+  return `<article class="ppl-cycle ppl-cycle--${esc(pwr)}" data-card="${esc(String(n))}">
+    <button type="button" class="ppl-cycle-power" data-tog="${esc(String(n))}" title="${esc(trProject(language, 'Запуск / остановка', 'Start / stop'))}"><span class="lamp"></span></button>
+    <div class="ppl-cycle-main">
+      <span class="ppl-cycle-n">№${esc(String(n))}</span>
+      <b class="ppl-cycle-lane" data-user-content>${esc(String(lane.lane || ''))}</b>
+      <span class="ppl-cycle-meta mut">${esc([lane.vendor, lane.model].filter(Boolean).join(' · '))}</span>
+    </div>
+    <div class="ppl-cycle-now">${note}</div>
+    <div class="ppl-cycle-cap" title="${esc(trProject(language, 'Итерации сегодня', 'Iterations today'))}">${esc(cap)}</div>
+    <button type="button" class="btn ppl-cycle-open" data-card="${esc(String(n))}">${esc(trProject(language, 'Окно', 'Open'))}</button>
+  </article>`;
+}
+
+/**
+ * @param {{
+ *   esc: (s: string) => string,
+ *   language?: 'ru' | 'en',
+ *   projectKey?: string,
+ *   lanes?: unknown[],
+ * }} ctx
+ */
+export function renderProjectCyclesPanel(ctx) {
+  const esc = ctx.esc;
+  const language = ctx.language === 'en' ? 'en' : 'ru';
+  const lanes = Array.isArray(ctx.lanes) ? ctx.lanes : [];
+  const key = String(ctx.projectKey || '');
+  const list = lanes.length
+    ? `<div class="ppl-cycle-list">${lanes.map((l) => renderProjectCycleRow(l, ctx)).join('')}</div>`
+    : `<p class="ppl-empty mut">${esc(trProject(language, 'У этого проекта пока нет циклов в реестре.', 'This project has no agents in the registry yet.'))}</p>
+    <button type="button" class="btn" data-project-action="cycle" data-project-key="${esc(key)}">${esc(trProject(language, 'Добавить цикл', 'Add agent'))}</button>`;
+  return `<section class="ppl-panel-body ppl-cycles" data-project-part="cycles">
+    <p class="mut">${esc(trProject(language, 'Только циклы выбранного проекта. Управление питанием — ⏻ или кнопка проекта в шапке.', 'Agents for this project only. Power: ⏻ or the project button in the header.'))}</p>
+    ${list}
+    ${lanes.length ? `<div class="ppl-cycles-foot"><button type="button" class="btn" data-go="lanes">${esc(trProject(language, 'Все карточки циклов', 'All agent cards'))}</button></div>` : ''}
+  </section>`;
+}
+
 /**
  * @param {string} subsectionId
  * @param {{ esc: (s: string) => string, language?: 'ru' | 'en', moduleId?: string }} ctx
@@ -281,6 +356,7 @@ export function renderSubsectionStub(subsectionId, ctx) {
  *   blockers?: string[],
  *   loading?: boolean,
  *   moduleId?: string | null,
+ *   lanes?: unknown[],
  *   language?: 'ru' | 'en',
  *   esc: (s: string) => string,
  * }} input
@@ -319,6 +395,13 @@ export function renderProjectWorkspace(input) {
     });
   } else if (activeSub === 'module-card') {
     body = renderSubsectionStub('module-card', { esc, language, moduleId: input.moduleId });
+  } else if (activeSub === 'cycles') {
+    body = renderProjectCyclesPanel({
+      esc,
+      language,
+      projectKey: input.projectKey,
+      lanes: input.lanes,
+    });
   } else {
     body = renderSubsectionStub(activeSub, { esc, language });
   }

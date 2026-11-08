@@ -35,6 +35,8 @@ globalThis.VabesProjectPlanLaunch = Object.freeze({
   renderPlanMap,
   renderLaunchTray,
   renderPlanLaunchPanel,
+  renderProjectCycleRow,
+  renderProjectCyclesPanel,
   renderSubsectionStub,
   renderProjectWorkspace,
   renderPlanLaunchPage,

@@ -6,6 +6,7 @@ import {
   planBarTone,
   formatPlanPercent,
   renderPlanMap,
+  renderProjectCyclesPanel,
   renderProjectWorkspace,
 } from './project-plan-launch.mjs';
 
@@ -32,6 +33,17 @@ test('renderPlanMap no-data', () => {
   const html = renderPlanMap({ state: 'no-data', reason: 'api-unavailable' }, { esc, language: 'ru' });
   assert.match(html, /нет данных плана/i);
   assert.match(html, /api-unavailable/);
+});
+
+test('renderProjectCyclesPanel lists lanes', () => {
+  const html = renderProjectCyclesPanel({
+    esc,
+    language: 'ru',
+    projectKey: 'pulsatoria',
+    lanes: [{ n: 14, lane: 'IMPLEMENT', vendor: 'Cursor', stateLabel: 'ожидание', power: 'on', cap: 20, capUsed: 3 }],
+  });
+  assert.match(html, /data-tog="14"/);
+  assert.match(html, /IMPLEMENT/);
 });
 
 test('renderProjectWorkspace includes map and launch tray', () => {
