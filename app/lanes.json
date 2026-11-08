@@ -144,6 +144,30 @@
       "key": "redhub",
       "letter": "S",
       "launcher": "D:\\project\\_ПУЛЬТ\\Циклы\\Red-Hub — Цикл Sonnet.cmd"
+    },
+    {
+      "n": 14,
+      "project": "PULSATORIA",
+      "lane": "IMPLEMENT",
+      "role": "D1 визуал (Composer)",
+      "vendor": "cursor",
+      "dir": "D:\\project\\PULSATORIA\\tools\\cursor-loop-implement",
+      "key": "pulsatoria",
+      "letter": "I",
+      "launcher": "D:\\project\\_ПУЛЬТ\\Циклы\\PULSATORIA — Cursor Implement.cmd",
+      "_comment": "2026-11-08: Cursor + composer-2.5; import via Vabes UI; board BOARD.md"
+    },
+    {
+      "n": 15,
+      "project": "PULSATORIA",
+      "lane": "PLAN",
+      "role": "Спеки D1 (SMART)",
+      "vendor": "cursor",
+      "dir": "D:\\project\\PULSATORIA\\tools\\cursor-loop-plan",
+      "key": "pulsatoria",
+      "letter": "P",
+      "launcher": "D:\\project\\_ПУЛЬТ\\Циклы\\PULSATORIA — Cursor Plan.cmd",
+      "_comment": "2026-11-08: PLAN_ONLY; runtime model composer-2.5 (Sonnet weekly cap — see plan config)"
     }
   ],
   "locks": {
@@ -185,6 +209,17 @@
       "statusFile": "D:\\project\\Red-Hub-Pro\\.dispatch\\status.json",
       "name": "Red Hub",
       "questionsFile": "D:\\project\\Red-Hub-Pro\\github-repository\\BOARD.md"
+    },
+    "pulsatoria": {
+      "claims": "D:\\project\\PULSATORIA\\.business",
+      "mapDocs": [
+        "D:\\project\\PULSATORIA\\BOARD.md",
+        "D:\\project\\PULSATORIA\\PULSATORIA_RULES_AND_PLAN.md",
+        "D:\\project\\PULSATORIA\\HANDOFF-LOOPS.md"
+      ],
+      "statusFile": "D:\\project\\PULSATORIA\\BOARD.md",
+      "name": "PULSATORIA",
+      "questionsFile": "D:\\project\\PULSATORIA\\BOARD.md"
     }
   },
   "pult": "D:\\project\\_ПУЛЬТ",
