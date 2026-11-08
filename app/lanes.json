@@ -168,6 +168,40 @@
       "letter": "P",
       "launcher": "D:\\project\\_ПУЛЬТ\\Циклы\\PULSATORIA — Cursor Plan.cmd",
       "_comment": "2026-11-08: PLAN_ONLY; runtime model composer-2.5 (Sonnet weekly cap — see plan config)"
+    },
+    {
+      "n": 16,
+      "project": "Vabes",
+      "lane": "Cursor K",
+      "role": "выпуск + код (Composer)",
+      "vendor": "cursor",
+      "dir": "D:\\project\\vabes.app\\tools\\cursor-loop",
+      "key": "vabes",
+      "letter": "K",
+      "launcher": "D:\\project\\_ПУЛЬТ\\Циклы\\Vabes — Cursor K.cmd",
+      "_comment": "2026-11-08: owner — зарегистрировать Vabes на табло; W143 Проект UI + карта"
+    },
+    {
+      "n": 17,
+      "project": "Vabes",
+      "lane": "Codex",
+      "role": "ревью + план",
+      "vendor": "codex",
+      "dir": "D:\\project\\vabes.app\\tools\\codex-loop",
+      "key": "vabes",
+      "letter": "C",
+      "launcher": "D:\\project\\_ПУЛЬТ\\Циклы\\Vabes — Цикл Codex.cmd"
+    },
+    {
+      "n": 18,
+      "project": "Vabes",
+      "lane": "Sonnet",
+      "role": "код + ревью",
+      "vendor": "claude",
+      "dir": "D:\\project\\vabes.app\\tools\\claude-sonnet-loop",
+      "key": "vabes",
+      "letter": "S",
+      "launcher": "D:\\project\\_ПУЛЬТ\\Циклы\\Vabes — Цикл Claude Sonnet.cmd"
     }
   ],
   "locks": {
@@ -220,6 +254,17 @@
       "statusFile": "D:\\project\\PULSATORIA\\BOARD.md",
       "name": "PULSATORIA",
       "questionsFile": "D:\\project\\PULSATORIA\\BOARD.md"
+    },
+    "vabes": {
+      "claims": "D:\\project\\vabes.app\\.dispatch\\claims",
+      "mapDocs": [
+        "D:\\project\\vabes.app\\BOARD.md",
+        "D:\\project\\vabes.app\\Obsidian\\00 Главное\\00 Карта исполнения vNext.md",
+        "D:\\project\\vabes.app\\plans\\project-plan-page-for-cursor.en.md"
+      ],
+      "statusFile": "D:\\project\\vabes.app\\.dispatch\\status.json",
+      "name": "Vabes",
+      "questionsFile": "D:\\project\\vabes.app\\.dispatch\\QUESTIONS.md"
     }
   },
   "pult": "D:\\project\\_ПУЛЬТ",
