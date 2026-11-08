@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createMcpHost } from './mcp-host.mjs';
 import { resolveMcpHostEnabled, mcpEnvKillSwitch } from './vabes-mcp-runtime.mjs';
+import { probePlanningArchitectCli } from './planning-architect-cli.mjs';
 
 const SECRET_RX = /^[A-Za-z0-9_\-.]{8,200}$/;
 
@@ -39,6 +40,7 @@ export function createVabesMcpStack(opts) {
     getSecret: readSecret,
     connect: opts.connect,
     commandExists: opts.commandExists,
+    probeSubscriptionCli: opts.probeSubscriptionCli ?? ((channel) => probePlanningArchitectCli(channel)),
     log: opts.log,
   });
 }

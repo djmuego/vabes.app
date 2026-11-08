@@ -7,6 +7,12 @@ import { isCliArchitectChannel, isApiArchitectChannel } from './planning-compose
 import { normalizeReasoningSettings } from './owl-reasoning-route.mjs';
 import { probePlanningArchitectCli } from './planning-architect-cli.mjs';
 import { resolveVabesConnectorRoute, VABES_CONNECTOR_ROUTE } from './vabes-connector-route.mjs';
+import {
+  isMcpPlanningConnector,
+  mcpConnectorReadyFor,
+  resolveCliChannelForPlanningConnector,
+  resolveMcpServerId,
+} from './vabes-mcp-connector-id.mjs';
 
 export const ARCHITECT_SUBSCRIPTION_GATE = Object.freeze({
   OK: 'ok',
@@ -74,6 +80,55 @@ export function gateArchitectSubscriptionRoute(input = {}) {
     };
   }
 
+  if (isMcpPlanningConnector(channel)) {
+    const serverId = resolveMcpServerId(channel);
+  const cliChannel = resolveCliChannelForPlanningConnector(channel);
+    if (connector.primary && mcpConnectorReadyFor(input.mcpSnapshot, serverId)) {
+      return {
+        allowed: true,
+        code: ARCHITECT_SUBSCRIPTION_GATE.MCP_PRIMARY,
+        channel,
+        route: VABES_CONNECTOR_ROUTE.MCP,
+        probe: { ok: true },
+        connector: { ...connector, mcpReady: true, planningConnector: channel },
+        message: '',
+      };
+    }
+    if (reasoning.enabled[cliChannel] === false) {
+      return {
+        allowed: false,
+        code: ARCHITECT_SUBSCRIPTION_GATE.CHANNEL_DISABLED,
+        channel,
+        route: 'subscription-cli',
+        message: lang === 'en' ? MSG.channelDisabled.en(cliChannel) : MSG.channelDisabled.ru(cliChannel),
+      };
+    }
+    const probe = input.skipProbe
+      ? input.probeResult || { ok: true }
+      : input.probeResult || probePlanningArchitectCli(cliChannel, lang);
+    if (!probe.ok) {
+      return {
+        allowed: false,
+        code: ARCHITECT_SUBSCRIPTION_GATE.CLI_MISSING,
+        channel,
+        route: 'subscription-cli',
+        message: probe.message || (lang === 'en' ? MSG.cliMissing.en(cliChannel) : MSG.cliMissing.ru(cliChannel)),
+        probe,
+        connector,
+      };
+    }
+    return {
+      allowed: true,
+      code: ARCHITECT_SUBSCRIPTION_GATE.OK,
+      channel,
+      route: VABES_CONNECTOR_ROUTE.CLI,
+      probe,
+      connector,
+      fallbackCli: cliChannel,
+      message: '',
+    };
+  }
+
   if (!isCliArchitectChannel(channel)) {
     if (isApiArchitectChannel(channel)) {
       return {
@@ -108,7 +163,7 @@ export function gateArchitectSubscriptionRoute(input = {}) {
     ? input.probeResult || { ok: true }
     : input.probeResult || probePlanningArchitectCli(channel, lang);
 
-  if (connector.primary && connector.mcpHost) {
+  if (connector.primary && connector.mcpHost && connector.mcpReady) {
     const msg = connector.mcpReady
       ? (lang === 'en'
           ? 'Primary connector: MCP host (stdio). CLI is fallback.'

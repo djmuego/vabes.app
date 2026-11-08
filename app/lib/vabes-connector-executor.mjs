@@ -4,13 +4,14 @@
 import { gateArchitectSubscriptionRoute } from './architect-subscription-gate.mjs';
 import { runPlanningArchitectCli } from './planning-architect-cli.mjs';
 import { mcpConnectorReady } from './vabes-mcp-runtime.mjs';
+import { mcpConnectorReadyFor } from './vabes-mcp-connector-id.mjs';
 import { VABES_CONNECTOR_ROUTE } from './vabes-connector-route.mjs';
 
 function runCli(input) {
   const channel = String(input.channel || 'cursor').toLowerCase();
   const lang = input.lang === 'en' ? 'en' : 'ru';
   const gate = gateArchitectSubscriptionRoute({
-    channel,
+    channel: input.connectorId || channel,
     lang,
     reasoning: input.reasoning,
     licenseActive: input.licenseActive === true,
@@ -27,7 +28,10 @@ function runCli(input) {
     text: input.text,
     lang,
     projectLabel: input.projectLabel,
-    variant: 'planning',
+    workdir: input.workdir,
+    variant: input.variant || 'planning',
+    boardDigest: input.boardDigest,
+    architectScope: input.architectScope,
   });
   const reply = typeof run.reply === 'string' ? run.reply : String(run.message || '');
   return run.ok
@@ -41,6 +45,8 @@ function runCli(input) {
  */
 export async function runMcpPrimaryWithFailover(input, deps = {}) {
   const channel = String(input.channel || 'cursor').toLowerCase();
+  const connectorId = String(input.connectorId || channel).toLowerCase();
+  const mcpServerId = input.mcpServerId ?? null;
   const lang = input.lang === 'en' ? 'en' : 'ru';
   const primary = input.mcp?.primaryConnector !== false && input.mcp?.enabled !== false;
   let snap = input.mcpSnapshot || null;
@@ -48,25 +54,28 @@ export async function runMcpPrimaryWithFailover(input, deps = {}) {
   if (primary && deps.mcpHost && input.licenseActive === true) {
     try {
       if (!snap && typeof deps.mcpHost.list === 'function') snap = deps.mcpHost.list();
-      if (!mcpConnectorReady(snap) && typeof deps.mcpHost.refresh === 'function') {
+      if (!mcpConnectorReadyFor(snap, mcpServerId) && typeof deps.mcpHost.refresh === 'function') {
         snap = await deps.mcpHost.refresh();
       }
-      if (mcpConnectorReady(snap)) {
+      if (mcpConnectorReadyFor(snap, mcpServerId)) {
         const gate = gateArchitectSubscriptionRoute({
-          channel,
+          channel: connectorId,
           lang,
           reasoning: input.reasoning,
           licenseActive: true,
           mcp: input.mcp,
           mcpSnapshot: snap,
         });
-        const cli = runCli({ ...input, skipProbe: true, probeResult: { ok: true } });
+        const cli = runCli({ ...input, channel, connectorId, skipProbe: true, probeResult: { ok: true }, mcpSnapshot: snap });
         if (cli.ok) {
+          const server = mcpServerId ? (snap.servers || []).find((s) => s.id === mcpServerId) : null;
+          const tools = server?.toolCount ?? (snap.servers || []).reduce((n, s) => n + (s.toolCount || 0), 0);
           return {
             ...cli,
             route: VABES_CONNECTOR_ROUTE.MCP,
-            connector: gate.connector,
-            tools: (snap.servers || []).reduce((n, s) => n + (s.toolCount || 0), 0),
+            connector: gate.connector || connectorId,
+            mcpServerId: mcpServerId || server?.id || null,
+            tools,
           };
         }
         return {

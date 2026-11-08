@@ -1,6 +1,7 @@
 /**
- * Settings → Подключения: MCP host + LLM routing (loopback /api/owl + /api/mcp).
+ * Settings → Подключения: MCP vibes.app + LLM routing (loopback /api/owl + /api/mcp).
  */
+import { MCP_CONNECTOR_CATALOG } from './lib/mcp-connector-catalog.mjs';
 
 const HEROES = [
   { id: '01-vabes', ru: 'Vabes', en: 'Vabes' },
@@ -41,7 +42,7 @@ function mcpServerSummary(mcp, lang) {
     return tx(lang, 'MCP отключён переменной VABES_MCP_HOST=0.', 'MCP disabled by VABES_MCP_HOST=0.');
   }
   if (!mcp?.feature) {
-    return tx(lang, 'Хост MCP не поднят — перезапусти табло.', 'MCP host not started — restart the dashboard.');
+    return tx(lang, 'MCP vibes.app не поднят — перезапусти табло.', 'MCP vibes.app not started — restart the dashboard.');
   }
   const servers = mcp.servers || [];
   const running = servers.filter((s) => s.state === 'running');
@@ -49,8 +50,8 @@ function mcpServerSummary(mcp, lang) {
   if (!mcp.enabled) {
     return tx(
       lang,
-      'Включи MCP в настройках ниже и локальную лицензию.',
-      'Turn on MCP below and local license.',
+      'Включи MCP vibes.app ниже и локальную лицензию.',
+      'Turn on MCP vibes.app below and local license.',
     );
   }
   if (!running.length) {
@@ -65,6 +66,28 @@ function mcpServerSummary(mcp, lang) {
     `Stdio: ${running.length} сервер(ов), ${tools} инструмент(ов).`,
     `Stdio: ${running.length} server(s), ${tools} tool(s).`,
   );
+}
+
+function renderMcpConnectorCatalog(host, mcp, lang) {
+  const el = host.querySelector('#settingMcpConnectorCatalog');
+  if (!el) return;
+  el.replaceChildren();
+  const byId = new Map((mcp?.servers || []).map((s) => [s.id, s]));
+  for (const entry of MCP_CONNECTOR_CATALOG) {
+    const preset = entry.preset();
+    const live = byId.get(preset.id);
+    const state = live?.state || tx(lang, 'не в config', 'not in config');
+    const row = document.createElement('div');
+    row.className = 'settings-note';
+    const kind =
+      entry.kind === 'subscription-cli'
+        ? tx(lang, 'CLI подписка', 'subscription CLI')
+        : entry.kind === 'stdio'
+          ? 'stdio'
+          : tx(lang, 'встроенный', 'builtin');
+    row.textContent = `${preset.label} · ${kind} · ${state}`;
+    el.append(row);
+  }
 }
 
 function renderMcpList(host, mcp, lang) {
@@ -116,6 +139,7 @@ export function renderConnectionsSettings(dashboard, lang = 'ru') {
 
   const status = root.querySelector('#settingMcpStatus');
   if (status) status.textContent = mcpServerSummary(mcp, lang);
+  renderMcpConnectorCatalog(root, mcp, lang);
   renderMcpList(root, mcp, lang);
 
   const route = root.querySelector('#settingConnectorRoute');

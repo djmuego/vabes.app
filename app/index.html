@@ -1457,12 +1457,14 @@ textarea:focus-visible,
     <div class="settings-card-head"><h2 id="settingsConnectorsTitle" data-settings-copy="connectors">Подключения и коннекторы</h2><span class="settings-badge" data-settings-copy="available">Доступно</span></div>
     <p class="settings-note"><button type="button" class="btn" data-go="stack-library">Библиотека знаний</button> <span data-settings-copy="libraryStacksHint">— отборные стеки: проверка на вирусы и вредоносное ПО, постоянные обновления.</span></p>
     <div id="settingsConnectionsMcp">
-     <h3 class="settings-card-sub" data-settings-copy="mcpHostTitle">MCP-хост (основной коннектор)</h3>
-     <label class="settings-toggle settings-toggle-block"><input type="checkbox" id="settingMcpEnabled" /><span data-settings-copy="mcpEnabledLabel">Включить MCP-хост</span></label>
+     <h3 class="settings-card-sub" data-settings-copy="mcpHostTitle">MCP vibes.app (основной коннектор)</h3>
+     <label class="settings-toggle settings-toggle-block"><input type="checkbox" id="settingMcpEnabled" /><span data-settings-copy="mcpEnabledLabel">Включить MCP vibes.app</span></label>
      <label class="settings-toggle settings-toggle-block"><input type="checkbox" id="settingMcpPrimary" /><span data-settings-copy="mcpPrimaryLabel">MCP — основной коннектор (CLI запасной)</span></label>
      <label class="settings-toggle settings-toggle-block"><input type="checkbox" id="settingMcpPrivacy" /><span data-settings-copy="mcpPrivacyLabel">Приватность: без внешних MCP</span></label>
      <p class="settings-state" id="settingMcpStatus"></p>
      <p class="settings-state" id="settingConnectorRoute"></p>
+     <p class="settings-note" data-settings-copy="mcpConnectorCatalogTitle">Коннекторы MCP vibes.app</p>
+     <div id="settingMcpConnectorCatalog" class="settings-note"></div>
      <div id="settingMcpServers"></div>
      <button type="button" class="btn" id="settingMcpRefresh" data-settings-copy="mcpRefresh">Обновить stdio-сессии</button>
      <p class="settings-feedback" id="settingMcpFeedback" role="status"></p>
@@ -5740,6 +5742,8 @@ const PLANNING_SUPERHEROES = Object.freeze([
 
 /** @type {ReadonlyArray<{ id: string, labelRu: string, labelEn: string }>} */
 const PLANNING_ARCHITECT_CHANNELS = Object.freeze([
+  { id: 'mcp-vibes-app', labelRu: 'MCP vibes.app', labelEn: 'MCP vibes.app' },
+  { id: 'github', labelRu: 'GitHub (MCP)', labelEn: 'GitHub (MCP)' },
   { id: 'cursor', labelRu: 'Cursor (подписка, CLI)', labelEn: 'Cursor (subscription, CLI)' },
   { id: 'codex', labelRu: 'Codex (подписка, CLI)', labelEn: 'Codex (subscription, CLI)' },
   { id: 'claude', labelRu: 'Claude Code (подписка, CLI)', labelEn: 'Claude Code (subscription, CLI)' },
@@ -8642,7 +8646,7 @@ function renderPlanningPanel(ctx) {
         ${renderPlanningOptionRow(esc, language, projectKey, {
           id: 'pplPlanningChannel',
           labelFor: 'planningChannel',
-          label: trProject(language, 'Архитектор (канал)', 'Architect (channel)'),
+          label: trProject(language, 'Коннектор / модель', 'Connector / model'),
           options: PLANNING_ARCHITECT_CHANNELS,
           selected: channelSelected,
           dataAttr: 'data-planning-channel',
@@ -9792,6 +9796,8 @@ async function submitProjectPlanningMessage(key,bundle){
   }
   let warn=r.warning||null;
   if(r.model)warn=(warn?warn+' · ':'')+(LANG==='en'?`Model: ${r.model}`:`Модель: ${r.model}`);
+  if(r.connectorRoute)warn=(warn?warn+' · ':'')+(LANG==='en'?`Route: ${r.connectorRoute}`:`Маршрут: ${r.connectorRoute}`);
+  if(r.mcpServerId)warn=(warn?warn+' · ':'')+(LANG==='en'?`MCP: ${r.mcpServerId}`:`MCP: ${r.mcpServerId}`);
   if(r.source)warn=(warn?warn+' · ':'')+(LANG==='en'?`Source: ${r.source}`:`Источник: ${r.source}`);
   const prior=loadProjectPlanningMessages(key,threadId);
   if(!planningDuplicateAssistant(prior,replyText))pushProjectPlanningMessage(key,{role:'assistant',text:replyText,warning:warn||null,forwardedId:r.forwarded?.id||null},threadId);
@@ -11091,7 +11097,7 @@ const SETTINGS_TEXT={
  telegramPrivacy:['Токен хранится в локальном файле и не возвращается в интерфейс. Пустое поле сохраняет прежний токен. Изменения применяются только кнопкой «Сохранить настройки».','The token stays in a local file and is never returned to the interface. Leave the field blank to keep it. Changes apply only when you select Save settings.'],telegramSettings:['Ручной отчёт и дополнительные настройки','Manual report and advanced settings'],
  tgToken:['Токен бота','Bot token'],tgChannel:['Канал','Channel'],tgDaily:['Время ежедневного PDF-отчёта','Daily PDF report time'],tgTimeZone:['Часовой пояс','Time zone'],tgProjects:['Проекты в отчёте','Projects to include'],tgAllProjects:['Все проекты','All projects'],tgEnable:['Ежедневный PDF-отчёт','Daily PDF report'],tgReportLanguage:['Язык отчёта','Report language'],tgSave:['Сохранить настройки','Save settings'],tgVerify:['Проверить доступ','Verify access'],tgChannelHint:['Укажи @username канала или его числовой ID. Бот должен быть администратором с правом публиковать сообщения.','Enter the channel @username or numeric ID. The bot must be an administrator with permission to post messages.'],tgEnableHint:['Сначала сохрани бота и канал без автоотчёта, затем проверь доступ. После успешной проверки можно включить расписание и снова сохранить.','First save the bot and channel with automatic reports off, then verify access. After a successful check, enable the schedule and save again.'],tgVerifyHint:['Проверка читает сведения о боте, канале и правах администратора. Тестовые сообщения не отправляются. Проверяются только сохранённые настройки.','Verification reads bot, channel and administrator details. It sends no test messages and checks saved settings only.'],tgSetupGuide:['Как подключить Telegram','Connect Telegram'],tgGuide1:['Если бот уже создан, возьми его токен в @BotFather. Для нового бота используй /newbot. Вставляй токен только в поле выше.','For an existing bot, get its token from @BotFather. Use /newbot to create a new bot. Paste the token only into the field above.'],tgGuide2:['Добавь бота администратором своего канала и включи право публикации сообщений.','Add the bot as a channel administrator and allow it to post messages.'],tgGuide3:['Укажи канал, время, часовой пояс и проекты. Сохрани, проверь доступ, затем включи автоотчёт и сохрани ещё раз.','Choose the channel, time, time zone and projects. Save, verify access, then enable automatic reports and save again.'],
  projectList:['Открыть список','Load project list'],projects:['Проекты','Projects'],projectsPlan:['Добавляй проекты и агентов. Сначала сохрани настройки, затем запускай агентов из табло.','Add projects and agents. Save their settings first, then start agents from the dashboard.'],
- connectors:['Подключения и коннекторы','Connections and connectors'],libraryStacksHint:['Отборные подборки, проверка на вирусы и вредоносное ПО, постоянные обновления, авторские методики.','Curated picks, malware checks, regular updates, proprietary methodologies.'],mcpHostTitle:['MCP-хост','MCP host'],mcpEnabledLabel:['Включить MCP-хост','Enable MCP host'],mcpPrimaryLabel:['MCP — основной коннектор','MCP as primary connector'],mcpPrivacyLabel:['Приватность: без внешних MCP','Privacy: no external MCP'],mcpRefresh:['Обновить stdio-сессии','Refresh stdio sessions'],llmRoutingTitle:['Маршрут LLM и персонажи','LLM routing and characters'],llmMode:['Режим','Mode'],llmChannel:['Канал архитектора','Architect channel'],llmHero:['Персонаж планирования','Planning character'],llmGeminiModel:['Модель Gemini','Gemini model'],connectorsPlan:['Коннекторы из библиотеки знаний; MCP — первый стек. CLI дополняет.','Connectors from the knowledge library; MCP is stack #1. CLI supplements.'],viewSources:['Посмотреть источники логов','View log sources'],
+ connectors:['Подключения и коннекторы','Connections and connectors'],libraryStacksHint:['Отборные подборки, проверка на вирусы и вредоносное ПО, постоянные обновления, авторские методики.','Curated picks, malware checks, regular updates, proprietary methodologies.'],mcpHostTitle:['MCP vibes.app','MCP vibes.app'],mcpEnabledLabel:['Включить MCP vibes.app','Enable MCP vibes.app'],mcpPrimaryLabel:['MCP — основной коннектор','MCP as primary connector'],mcpPrivacyLabel:['Приватность: без внешних MCP','Privacy: no external MCP'],mcpRefresh:['Обновить stdio-сессии','Refresh stdio sessions'],mcpConnectorCatalogTitle:['Коннекторы MCP vibes.app','MCP vibes.app connectors'],llmRoutingTitle:['Маршрут LLM и персонажи','LLM routing and characters'],llmMode:['Режим','Mode'],llmChannel:['Канал архитектора','Architect channel'],llmHero:['Персонаж планирования','Planning character'],llmGeminiModel:['Модель Gemini','Gemini model'],connectorsPlan:['Коннекторы из библиотеки знаний; MCP — первый стек. CLI дополняет.','Connectors from the knowledge library; MCP is stack #1. CLI supplements.'],viewSources:['Посмотреть источники логов','View log sources'],
  license:['Лицензия и устройство','License and device'],licensePlan:['Активация ключом WebMoon, пробный период, Базовый и Pro, перенос на другое устройство. Проверка лицензий и ограничения тарифов ещё не подключены.','WebMoon key activation, a trial, Basic and Pro, and device transfers. License validation and plan limits are not connected yet.'],licenseActiveLabel:['Локальная лицензия (разработка)','Local license (development)'],licenseActiveHint:['Выключено по умолчанию. Включение разрешает маршрут мета-архитектора через подписку CLI и MCP-хост (без биллинга WebMoon).','Off by default. When on, the meta-architect subscription CLI route and MCP host are allowed (no WebMoon billing).'],
  remote:['Удалённый доступ и веб','Remote access and web'],remotePlan:['Безопасный доступ к табло с телефона, личный кабинет, ответы агентам через Telegram и защищённая связь с локальным приложением. Сейчас табло работает локально.','Secure phone access, an account portal, Telegram replies to agents, and a protected link to the local app. The dashboard currently runs locally.']
 };

@@ -118,7 +118,7 @@ test('owner prompt helpers list secret names not values', () => {
     args: [],
     secretNames: [],
   });
-  assert.match(test, /Проверить MCP/);
+  assert.match(test, /MCP vibes\.app/);
 });
 
 test('withTimeout rejects slow ops', async () => {
@@ -164,6 +164,25 @@ test('mcp.add refused without owner gate', async () => {
     locality: 'external',
   });
   assert.equal(out.error, 'refused');
+});
+
+test('subscription-cli connector running without stdio spawn', async () => {
+  const { mcpCursorPreset } = await import('./mcp-cursor-preset.mjs');
+  const row = mcpCursorPreset();
+  const host = createMcpHost({
+    configDir: tempConfig([row]),
+    enabled: () => true,
+    privacy: () => false,
+    getSecret: () => undefined,
+    probeSubscriptionCli: () => ({ ok: true }),
+    connect: async () => {
+      throw new Error('stdio should not run for subscription-cli');
+    },
+    commandExists: () => true,
+  });
+  const listed = await host.refresh();
+  assert.equal(listed.servers[0]?.state, 'running');
+  assert.equal(listed.servers[0]?.toolCount, 1);
 });
 
 test('missing binary → state missing without spawn', async () => {

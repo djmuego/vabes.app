@@ -9,7 +9,11 @@ import {
   MCP_SERVER_CAP,
   MCP_TOOL_CAP,
 } from './mcp-config.mjs';
-import { enrichGithubMcpEnv, isGithubMcpCommand, mcpCommandOnPath } from './mcp-github-preset.mjs';
+import { isGithubMcpCommand, mcpCommandOnPath } from './mcp-github-preset.mjs';
+import { isCursorMcpCommand, cursorMcpOnPath } from './mcp-cursor-preset.mjs';
+import { isCodexMcpCommand, codexMcpOnPath } from './mcp-codex-preset.mjs';
+import { enrichMcpConnectorEnv } from './mcp-connector-env.mjs';
+import { subscriptionCliChannelFromArgs } from './mcp-subscription-cli-preset.mjs';
 
 export const MCP_DISCOVER_TIMEOUT_MS = 10_000;
 /** Args marker for in-repo builtin MCP entry (fs-ro port optional later). */
@@ -40,16 +44,20 @@ export function formatMcpAddOwnerPrompt(input) {
   return lines.join('\n');
 }
 
-export function formatMcpTestOwnerPrompt(input) {
+/** Owner gate prompt for MCP vibes.app binding (was «mcp.test»). */
+export function formatMcpVibesAppOwnerPrompt(input) {
   const { id, label, command, args, secretNames } = input;
   const argsSuffix = args.length ? ` ${args.join(' ')}` : '';
   const lines = [
-    `Проверить MCP-сервер «${label}» (${id})`,
+    `MCP vibes.app: подключить сервер «${label}» (${id})`,
     `Команда: ${command}${argsSuffix}`,
   ];
   if (secretNames.length) lines.push(`Секреты (только имена): ${secretNames.join(', ')}`);
   return lines.join('\n');
 }
+
+/** @deprecated use formatMcpVibesAppOwnerPrompt */
+export const formatMcpTestOwnerPrompt = formatMcpVibesAppOwnerPrompt;
 
 /** @template T @param {Promise<T>} op @param {number} timeoutMs @param {string} [label] */
 export function withTimeout(op, timeoutMs, label = 'mcp_timeout') {
@@ -96,7 +104,7 @@ export async function connectStdioMcpSession(opts) {
     stderr: 'pipe',
   });
   transport.stderr?.on('data', () => undefined);
-  const client = new Client({ name: 'vabes-mcp-host', version: '0.1.0' });
+  const client = new Client({ name: 'vibes.app-mcp-host', version: '0.1.0' });
   let closed = false;
   const close = async () => {
     if (closed) return;
@@ -138,6 +146,8 @@ export async function connectStdioMcpSession(opts) {
 }
 
 function defaultCommandExists(command) {
+  if (isCursorMcpCommand(command)) return cursorMcpOnPath();
+  if (isCodexMcpCommand(command)) return codexMcpOnPath();
   if (isGithubMcpCommand(command) || /[\\/]/.test(command) || /^[A-Za-z]:/.test(command)) {
     return mcpCommandOnPath(command);
   }
@@ -262,7 +272,19 @@ export function createMcpHost(options) {
       log('mcp binary missing', { id: row.config.id });
       return;
     }
-    const env = enrichGithubMcpEnv(
+    const subCh = subscriptionCliChannelFromArgs(row.config.args);
+    if (subCh) {
+      const probe = await Promise.resolve(options.probeSubscriptionCli?.(subCh));
+      if (!probe?.ok) {
+        reset(row, 'missing');
+        log('mcp subscription cli missing', { id: row.config.id, channel: subCh });
+        return;
+      }
+      row.state = 'running';
+      row.toolCount = 1;
+      return;
+    }
+    const env = enrichMcpConnectorEnv(
       row.config.command,
       buildMcpChildEnv(row.config.secretNames, options.getSecret),
     );
@@ -398,8 +420,8 @@ export function createMcpHost(options) {
       if (!ask) return { error: 'refused', reason: 'no_permission_gate' };
       const { id: sid, label, command, args, secretNames } = row.config;
       const decision = await ask(
-        'mcp.test',
-        formatMcpTestOwnerPrompt({
+        'mcp.vibes.app',
+        formatMcpVibesAppOwnerPrompt({
           id: sid,
           label,
           command,

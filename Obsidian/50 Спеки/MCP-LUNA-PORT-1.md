@@ -21,7 +21,7 @@
 |----------|---------|
 | Инвентарь | Таблица модулей Luna ↔ Vabes актуальна |
 | Vabes runtime | `mcp-host` / `mcp-config` / loopback / матрица прав (owner ask, секреты не в JSON) |
-| Luna | I1 RPC `mcp.list` / `mcp.add` / `mcp.remove` / `mcp.test` не регрессируют |
+| Luna | I1 RPC `mcp.list` / `mcp.add` / `mcp.remove` / `mcp.test` не регрессируют; на Vabes owner-gate подключения — **`mcp.vibes.app`** (бренд **MCP vibes.app**) |
 | Fake-тесты | Без живого CLI и без реальных spawn в CI |
 | **Покрытие тестами** | **≥90%** по срезу W172: `app/lib/mcp-config.mjs`, `mcp-github-preset.mjs`, `mcp-host.mjs`, `vabes-mcp-stack.mjs`, `monitor-mcp-api.mjs` (и их `*.test.mjs`); замер — `node --test` + отчёт покрытия (c8 или встроенный Node coverage); **целевой уровень 90%** |
 
@@ -60,9 +60,9 @@
 
 ## Тесты (текущий срез)
 
-**Команда:** `npm run test:mcp` (40 тестов, fake connect, без живого spawn в CI).
+**Команда:** `npm run mcp:vibes.app` (алиас `test:mcp`; fake connect, без живого spawn в CI).
 
-**Подробный отчёт:** `Obsidian/40 Работа/MCP-LUNA-PORT — отчёт тестов 09.11.md`.
+**Подробный отчёт:** `Obsidian/40 Работа/MCP-LUNA-PORT — отчёт MCP vibes.app 09.11.md`.
 
 **Покрытие:** `mcp-config`, `mcp-github-preset`, `vabes-mcp-stack`, `monitor-mcp-api` **≥90%** line; **`mcp-host.mjs` ~57–70%** — W172 ещё не закрыт по критерию 90% на весь срез.
 
@@ -70,6 +70,6 @@
 
 - Нет пакета `@modelcontextprotocol/sdk` → живой stdio refresh без inject connect не поднимется
 - Нет UI Connect/MCP на табло (только статус в `/api/status` → `mcp`)
-- `mcp.add` / owner-карточки не подключены к UI Vabes
+- `mcp.add` / owner-карточки **MCP vibes.app** не полностью в UI Vabes
 - Builtin fs-ro и MCP-сервер Vabes для Луны (W125) — отдельные срезы
 - Покрытие **ниже 90%** — W172 не READY

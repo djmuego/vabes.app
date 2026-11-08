@@ -1066,8 +1066,17 @@ function appendOwnerCommand(key, text, via) {
   slog(`owner command ${key}/${id} via ${via || 'сову'}: ${body}`);
   return { id, key, name: pr.name || key, text: body, at: stamp };
 }
-owlBrain = createOwlBrain({ dir: OWLDIR, getStatus: () => status(), projects: () => Object.entries(cfg.projects || {}).map(([key, p]) => ({ key, name: p.name || key })), forward: appendOwnerCommand, readCommands: ownerCommands, log: slog });
 let vabesMcpHost = null;
+owlBrain = createOwlBrain({
+  dir: OWLDIR,
+  getStatus: () => status(),
+  projects: () => Object.entries(cfg.projects || {}).map(([key, p]) => ({ key, name: p.name || key })),
+  forward: appendOwnerCommand,
+  readCommands: ownerCommands,
+  log: slog,
+  getMcpHost: () => vabesMcpHost,
+  mcpSnapshot: () => (vabesMcpHost ? vabesMcpHost.list() : null),
+});
 if (VABES_MCP_STACK_ALLOWED) {
   vabesMcpHost = createVabesMcpStack({
     owlDir: OWLDIR,

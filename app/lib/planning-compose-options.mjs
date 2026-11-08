@@ -14,6 +14,8 @@ export const PLANNING_SUPERHEROES = Object.freeze([
 
 /** @type {ReadonlyArray<{ id: string, labelRu: string, labelEn: string }>} */
 export const PLANNING_ARCHITECT_CHANNELS = Object.freeze([
+  { id: 'mcp-vibes-app', labelRu: 'MCP vibes.app', labelEn: 'MCP vibes.app' },
+  { id: 'github', labelRu: 'GitHub (MCP)', labelEn: 'GitHub (MCP)' },
   { id: 'cursor', labelRu: 'Cursor (подписка, CLI)', labelEn: 'Cursor (subscription, CLI)' },
   { id: 'codex', labelRu: 'Codex (подписка, CLI)', labelEn: 'Codex (subscription, CLI)' },
   { id: 'claude', labelRu: 'Claude Code (подписка, CLI)', labelEn: 'Claude Code (subscription, CLI)' },
@@ -44,6 +46,8 @@ export function isApiArchitectChannel(id) {
 }
 
 const CHANNEL_LABEL = {
+  'mcp-vibes-app': { ru: 'MCP vibes.app', en: 'MCP vibes.app' },
+  github: { ru: 'GitHub MCP', en: 'GitHub MCP' },
   cursor: { ru: 'Cursor CLI', en: 'Cursor CLI' },
   codex: { ru: 'Codex CLI', en: 'Codex CLI' },
   claude: { ru: 'Claude Code CLI', en: 'Claude Code CLI' },

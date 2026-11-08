@@ -13,6 +13,7 @@
   },
   "scripts": {
     "test": "node --test",
-    "test:mcp": "node --test app/lib/mcp-config.test.mjs app/lib/mcp-github-preset.test.mjs app/lib/mcp-host.test.mjs app/lib/vabes-mcp-runtime.test.mjs app/lib/vabes-mcp-stack.test.mjs app/lib/monitor-mcp-api.test.mjs app/lib/vabes-connector-route.test.mjs app/lib/vabes-connector-executor.test.mjs app/lib/architect-subscription-gate.test.mjs"
+    "mcp:vibes.app": "node --test app/lib/mcp-config.test.mjs app/lib/mcp-github-preset.test.mjs app/lib/mcp-cursor-preset.test.mjs app/lib/mcp-codex-preset.test.mjs app/lib/mcp-connector-env.test.mjs app/lib/vabes-mcp-connector-id.test.mjs app/lib/mcp-host.test.mjs app/lib/vabes-mcp-runtime.test.mjs app/lib/vabes-mcp-stack.test.mjs app/lib/monitor-mcp-api.test.mjs app/lib/vabes-connector-route.test.mjs app/lib/vabes-connector-executor.test.mjs app/lib/architect-subscription-gate.test.mjs",
+    "test:mcp": "npm run mcp:vibes.app"
   }
 }

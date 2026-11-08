@@ -14,6 +14,8 @@ import {
   isCliArchitectChannel,
   isApiArchitectChannel,
 } from './lib/planning-compose-options.mjs';
+import { isMcpPlanningConnector, resolveCliChannelForPlanningConnector, resolveMcpServerId } from './lib/vabes-mcp-connector-id.mjs';
+import { runMcpPrimaryWithFailover } from './lib/vabes-connector-executor.mjs';
 import { gateArchitectSubscriptionRoute } from './lib/architect-subscription-gate.mjs';
 import { architectScopePromptLines, resolveArchitectProjectScope } from './lib/planning-architect-scope.mjs';
 import {
@@ -664,7 +666,9 @@ export function createOwlBrain(options) {
     const geminiModelReq = planning && body.geminiModel ? String(body.geminiModel).trim() : '';
 
     const reasoning = s.reasoning || normalizeReasoningSettings({});
-    if (isCliArchitectChannel(requestedChannel)) {
+    if (isCliArchitectChannel(requestedChannel) || isMcpPlanningConnector(requestedChannel)) {
+      const mcpSnapshot =
+        typeof options.mcpSnapshot === 'function' ? options.mcpSnapshot() : options.mcpSnapshot || null;
       const gate = gateArchitectSubscriptionRoute({
         channel: requestedChannel,
         lang,
@@ -672,6 +676,8 @@ export function createOwlBrain(options) {
         licenseActive: s.licenseActive === true,
         fromPlanning: planning,
         architectProvider: requestedChannel,
+        mcp: s.mcp,
+        mcpSnapshot,
       });
       if (!gate.allowed) {
         const off = gate.message;
@@ -690,16 +696,41 @@ export function createOwlBrain(options) {
         architectScope?.mode === 'single' && architectScope.keys[0]
           ? architectScope.keys[0]
           : architectScope?.keys?.[0] || uiProject;
-      const cli = runPlanningArchitectCli({
-        channel: requestedChannel,
-        text,
-        lang,
-        projectLabel,
-        workdir: planningWorkdirs[scopeWorkKey] || planningWorkdirs.vabes,
-        variant: planning ? 'planning' : 'owl',
-        boardDigest: digest,
-        architectScope: architectScope || undefined,
-      });
+      const cliChannel = resolveCliChannelForPlanningConnector(requestedChannel);
+      const mcpHost = typeof options.getMcpHost === 'function' ? options.getMcpHost() : options.mcpHost;
+      const execOut = planning && mcpHost
+        ? await runMcpPrimaryWithFailover(
+            {
+              text,
+              lang,
+              channel: cliChannel,
+              connectorId: requestedChannel,
+              mcpServerId: resolveMcpServerId(requestedChannel),
+              projectLabel,
+              workdir: planningWorkdirs[scopeWorkKey] || planningWorkdirs.vabes,
+              variant: planning ? 'planning' : 'owl',
+              boardDigest: digest,
+              architectScope: architectScope || undefined,
+              licenseActive: s.licenseActive === true,
+              mcp: s.mcp,
+              reasoning,
+              mcpSnapshot,
+            },
+            { mcpHost },
+          )
+        : null;
+      const cli =
+        execOut ||
+        runPlanningArchitectCli({
+          channel: cliChannel,
+          text,
+          lang,
+          projectLabel,
+          workdir: planningWorkdirs[scopeWorkKey] || planningWorkdirs.vabes,
+          variant: planning ? 'planning' : 'owl',
+          boardDigest: digest,
+          architectScope: architectScope || undefined,
+        });
       const planningRoute = planning
         ? evaluatePlanningBillingRoute({ requestedChannel, actualSource: cli.ok ? requestedChannel : 'local' })
         : null;
@@ -707,11 +738,13 @@ export function createOwlBrain(options) {
         const replyText = oneLine(cli.reply, planning ? 8000 : 1200);
         const base = {
           ok: true,
-          source: requestedChannel,
+          source: cli.source || requestedChannel,
           reply: replyText,
           speak: oneLine(replyText, 400),
           mood: 'thinking',
           architectProvider: requestedChannel,
+          connectorRoute: cli.route || null,
+          mcpServerId: cli.mcpServerId || null,
         };
         if (planning) {
           return {
