@@ -17,9 +17,18 @@ function stripModuleSyntax(source) {
     .replace(/^export /gm, '');
 }
 
+const priorityPath = path.join(root, 'app', 'lib', 'project-priority.mjs');
 const tasksPath = path.join(root, 'app', 'lib', 'plan-project-tasks.mjs');
+const chatChromePath = path.join(root, 'app', 'lib', 'chat-message-chrome.mjs');
+const planningComposePath = path.join(root, 'app', 'lib', 'planning-compose-options.mjs');
 const body =
+  stripModuleSyntax(fs.readFileSync(priorityPath, 'utf8')) +
+  '\n' +
   stripModuleSyntax(fs.readFileSync(tasksPath, 'utf8')) +
+  '\n' +
+  stripModuleSyntax(fs.readFileSync(chatChromePath, 'utf8')) +
+  '\n' +
+  stripModuleSyntax(fs.readFileSync(planningComposePath, 'utf8')) +
   '\n' +
   stripModuleSyntax(fs.readFileSync(sourcePath, 'utf8'));
 const snippet = `${markerStart}
@@ -28,8 +37,18 @@ const snippet = `${markerStart}
 (() => {
 ${body}
 globalThis.VabesProjectPlanLaunch = Object.freeze({
+  PROJECT_PRIORITY_TIERS,
+  PROJECT_PRIORITY_DEFAULT_RANK,
+  normalizeProjectPriority,
+  projectPriorityFromSliderIndex,
+  projectPriorityTierIndex,
+  projectPriorityAriaText,
+  PROJECT_WORKSPACE_NAV,
   PROJECT_SUBSECTIONS,
+  PROJECT_SIDE_NAV,
   DEFAULT_PROJECT_SUB,
+  normalizeProjectSub,
+  renderProjectSideNav,
   planBarTone,
   formatPlanPercent,
   moduleBarModel,
@@ -41,6 +60,8 @@ globalThis.VabesProjectPlanLaunch = Object.freeze({
   renderLaunchTray,
   renderPlanLaunchPanel,
   renderProjectCycleRow,
+  renderProjectAlertsPanel,
+  renderProjectReviewsPanel,
   renderProjectCyclesPanel,
   formatProjectStage,
   planNoDataReasonText,
@@ -52,10 +73,24 @@ globalThis.VabesProjectPlanLaunch = Object.freeze({
   renderTasksNow,
   renderExecutionPanel,
   renderBoardPanel,
+  renderProjectStandardsPanel,
+  renderProjectMergePanel,
   renderSubsectionStub,
+  PROJECT_FRAMEWORK_NAV_GROUP,
+  PROJECT_NAV_CHAT,
+  PROJECT_NAV_SIDEBAR_GROUPS,
+  resolveProjectNavGroupsExpanded,
+  PROJECT_NAV_GROUP_KNOWLEDGE,
+  PROJECT_PANEL_STATUS,
+  wrapProjectWorkspacePanel,
+  renderProjectKnowledgeStub,
   renderProjectList,
   renderProjectWorkspace,
   renderPlanLaunchPage,
+  hubPrioritySliderApplyState,
+  hubPriorityTierColor,
+  renderHubPriorityPopoverContent,
+  projectConnectionState,
 });
 })();
 </script>

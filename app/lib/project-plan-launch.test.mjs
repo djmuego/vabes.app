@@ -28,6 +28,7 @@ import {
   moduleReadinessBucket,
   collectPlanModules,
   renderProjectSideReadiness,
+  renderPlanningPanel,
 } from './project-plan-launch.mjs';
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
@@ -159,6 +160,22 @@ test('control panel internal tabs list five sections', () => {
   assert.doesNotMatch(sideNav, /data-project-sub="tokens"/);
   assert.doesNotMatch(sideNav, /data-project-sub="reviews"/);
   assert.doesNotMatch(sideNav, /data-project-sub="logs"/);
+});
+
+test('renderPlanningPanel includes superhero channel and power selects', () => {
+  const html = renderPlanningPanel({
+    esc,
+    language: 'ru',
+    projectKey: 'pulsatoria',
+    projectName: 'Пульсатория',
+    messages: [],
+    companionName: 'Vabes',
+  });
+  assert.match(html, /data-planning-hero/);
+  assert.match(html, /01-vabes/);
+  assert.match(html, /data-planning-channel/);
+  assert.match(html, /data-planning-executor/);
+  assert.match(html, /data-planning-form/);
 });
 
 test('workspace panels wrap with status badge', () => {
