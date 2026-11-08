@@ -20,8 +20,8 @@
   "idlePauseMinutes": 30,
   "maxConsecutiveFailures": 3,
   "maxIterations": 1000,
-  "dailyMaxIterations": 30,
-  "capSince": "2026-11-01T10:31:23.4114439+07:00",
+  "dailyMaxIterations": 45,
+  "capSince": "2026-11-03T12:16:03.705Z",
   "promptViaStdin": true,
   "idleBaseMinutes": 30
 }

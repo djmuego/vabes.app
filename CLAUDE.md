@@ -4,8 +4,9 @@ Current as of 2026-11-01. Explicit current owner instructions and environment co
 
 ## Canonical identity and records
 
-- Product and owl: **Vabes**. Domain: **vabes.app**. Family: **WebMoon Pro**.
-- Physical workspace: `D:\project\vibes.app`. Do not rename that live directory through a branding replacement.
+- Product: **Vabes**. Domain: **vabes.app**. Family: **WebMoon Pro**.
+- Physical workspace: **`D:\project\vabes.app`** — this is the only canonical path, confirmed by the owner 03.11.2026. **`D:\project\vibes.app` is a dead, deprecated folder from an early misspelling** (through "i"/"VIC"): never create, write, reference, or resurrect anything under that path. The owner tried deleting it several times and could not — some unidentified running program or sync still holds a lock on a file inside it — so it currently still exists on disk, stripped down, but it is not live and must be treated as gone. Any script, launcher, doc, or path string still pointing at `vibes.app` is a bug to be found and fixed, not a second source of truth.
+- "Owl" in file names (`app/owl-*.mjs/js`), the `vabes-owl` element and some labels is a legacy singular term from when the product had one mascot. The roster now has several named characters (Vabes, Ada, Byte, Evi, Sofa); do not assume code literally named "owl" still means only one bird, and do not introduce new "owl"-specific names outside `app/home-*`/`app/mascot/*` (frozen, see Scope). A full terminology pass from "owl" to a general term is owner-requested but not yet scoped — see task `OWL-TERMINOLOGY-AUDIT` and `.business/Персонаж Vabes — выбор и персонализация.md`; do not rename these files/identifiers piecemeal as a side effect of unrelated work.
 - Current plan: `Obsidian/00 Главное/00 Карта исполнения vNext.md`.
 - Full owner requirements: `Obsidian/40 Работа/Реестр пожеланий владельца — Vabes.md`.
 - The original methodology in `Obsidian/90 Источники` is immutable. Methodology v2 is an opt-in recommendation; it does not silently migrate projects or active cycles.
@@ -41,6 +42,12 @@ Current as of 2026-11-01. Explicit current owner instructions and environment co
 - The server is loopback-only. Control and PDF export require the page token and allowed local Origin. Validate all tool/action parameters on the server.
 - A handoff to an architect is a request and audit record, not an invented owner answer. Preserve financial/access/production/data boundaries and existing role permissions.
 - STOP/HOLD, duplicate detection, bounded retries, provider limits and manual cancellation must survive polling and restarts. No automatic safety bypass to make a demo look successful.
+
+## Design quality bar
+
+- Visual and interaction work is judged against this product's own brand materials (`brand/tokens.css`, `brand/brandbook-ru.md`) and the audit in `Obsidian/30 Интерфейс`, not against a generic AI-generated look. Avoid default framework styling, stock gradients, emoji used as icons, and anything that reads as a templated dashboard rather than this product's own voice. Symmetric and minimal is the target, not busy or decorative.
+- Before marking a UI slice READY, re-check (after the change, not only before): alignment/symmetry (equal padding, consistent grid), capitalization (Russian sentence case per brandbook, not Title Case; consistent EN casing across the same view), and animation timing/easing consistent with existing motion nearby. Re-look once; a thing checked only while writing it is not checked.
+- Noticing something awkward outside your claimed scope is expected, not an invitation to fix it there — that is scope creep and risks another agent's in-flight file. Record it instead: one short line with file, what looks off, and a concrete proposed fix, appended to the claim's note on `BOARD.md` or, with nothing open, to `Obsidian/30 Интерфейс/Аудит простоты разделов — 03.11.md` as a new dated bullet. The architect reviews these and decides priority; a suggestion is not approval to act on it.
 
 ## Knowledge structure
 

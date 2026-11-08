@@ -104,6 +104,7 @@ export function createTelegramSettings({ file, stateFile, getProjects, getEvents
     for (const p of getProjects()) if (p && typeof p.key === 'string' && p.key && !found.has(p.key)) found.set(p.key, { key: p.key, name: secretSafe(p.name || p.key).slice(0, 120) });
     return [...found.values()];
   };
+  const selectedProjects = c => projectList().filter(p => c.projectMode === 'all' || c.projects.includes(p.key));
   const config = () => {
     const raw = read(file);
     return { ...DEFAULTS, ...raw, token: typeof raw.token === 'string' ? raw.token.trim() : '', chatId: typeof raw.chatId === 'string' ? raw.chatId.trim() : '', enabled: raw.enabled === true, projects: Array.isArray(raw.projects) ? raw.projects.filter(p => typeof p === 'string') : [], language: raw.language === 'en' ? 'en' : 'ru' };
@@ -251,8 +252,16 @@ export function createTelegramSettings({ file, stateFile, getProjects, getEvents
     if (!TOKEN_PATTERN.test(c.token) || !CHAT_PATTERN.test(c.chatId)) throw new TelegramSettingsError('not-configured', c.language);
     try {
       const days = Math.max(1, Math.min(90, Math.round(Number(options.days) || 1)));
-      const events = await getEvents({ days, project: options.project, day: options.day, from: options.from, to: options.to, timeZone: options.timeZone || c.timeZone });
-      const pdf = await makePdf({ events, projects: projectList(), days, project: options.project || 'all', day: options.day || null, from: options.from, to: options.to, timeZone: options.timeZone || c.timeZone, language: options.language === 'en' ? 'en' : options.language === 'ru' ? 'ru' : c.language, includeOwner: true, now: now() });
+      const selected = selectedProjects(c);
+      if (!selected.length) throw new TelegramSettingsError('invalid-projects', c.language);
+      const projectOpt = options.project;
+      if (projectOpt && projectOpt !== 'all' && !selected.some(p => p.key === projectOpt)) throw new TelegramSettingsError('invalid-projects', c.language);
+      const pdfProjects = projectOpt && projectOpt !== 'all' ? selected.filter(p => p.key === projectOpt) : selected;
+      if (!pdfProjects.length) throw new TelegramSettingsError('invalid-projects', c.language);
+      const allowedKeys = new Set(pdfProjects.map(p => p.key));
+      let events = await getEvents({ days, project: options.project, day: options.day, from: options.from, to: options.to, timeZone: options.timeZone || c.timeZone });
+      if (Array.isArray(events)) events = events.filter(e => allowedKeys.has(e.key));
+      const pdf = await makePdf({ events, projects: pdfProjects, days, project: options.project || 'all', day: options.day || null, from: options.from, to: options.to, timeZone: options.timeZone || c.timeZone, language: options.language === 'en' ? 'en' : options.language === 'ru' ? 'ru' : c.language, includeOwner: true, now: now() });
       if (fingerprint(config()) !== fingerprint(c)) throw new TelegramSettingsError('verification-required', c.language);
       return await sendDocument(pdf, { capturedConfig: c });
     } catch (e) { const safe = e instanceof TelegramSettingsError ? e : new TelegramSettingsError(['invalid-report-range', 'invalid-timezone'].includes(e?.code) ? e.code : 'report-error', c.language); recordError(safe); throw safe; }
@@ -271,7 +280,7 @@ export function createTelegramSettings({ file, stateFile, getProjects, getEvents
       const schedule = st.schedule?.reportKey === reportKey ? st.schedule : { reportKey, attempts: 0, nextAttemptAt: null };
       if (schedule.attempts >= MAX_ATTEMPTS) return { skipped: 'attempt-limit' };
       if (Date.parse(schedule.nextAttemptAt || '') > now()) return { skipped: 'backoff' };
-      const projects = projectList().filter(p => c.projectMode === 'all' || c.projects.includes(p.key));
+      const projects = selectedProjects(c);
       if (!projects.length) throw new TelegramSettingsError('invalid-projects', c.language);
       schedule.attempts++; schedule.nextAttemptAt = null; st.schedule = schedule;
       write(stateFile, st);

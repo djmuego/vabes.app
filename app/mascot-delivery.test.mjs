@@ -108,12 +108,12 @@ test('isolated preview server has no monitor status or control routes', async t 
 });
 
 
-test('eight-hero preview serves only exact selected references and isolated modules', t => {
+test('nine-hero preview serves only exact selected references and isolated modules', t => {
  const f=fixture(t);
  for(const name of ['team-art.js','preview-team.js']){f.write('app/mascot/'+name,'/* isolated preview */');assert.equal(request(f.projectRoot,'/mascot/'+name).code,200);}
- const ids=['01-vabes','02-bid','03-ada','04-ori','05-evi','06-sofa','07-pip','08-patch'];
+ const ids=['01-vabes','02-bid','03-ada','04-ori','05-evi','06-sofa','07-pip','08-patch','09-adam'];
  for(const id of ids)for(const view of ['master','turnaround']){
-  const name=id==='01-vabes'?view+'.png':id==='03-ada'&&view==='master'?'master-transparent-v2.png':view+'-transparent.png';
+  const name=(id==='01-vabes'||id==='09-adam')?view+'.png':id==='03-ada'&&view==='master'?'master-transparent-v2.png':view+'-transparent.png';
   const content='selected:'+id+':'+view;f.write('brand/agents/chibi-team-v01/'+id+'/'+name,content);
   const r=request(f.projectRoot,'/mascot/team/refs/'+id+'/'+view+'.png');assert.equal(r.code,200);assert.equal(r.headers['content-type'],'image/png');assert.equal(r.body.toString(),content);
  }

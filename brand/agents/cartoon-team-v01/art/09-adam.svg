@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 320" fill="none" role="img" aria-labelledby="adam-name" class="vct-art" data-character="09-adam" data-family="pip-patch-adam" data-hand-color="#77949a">
+<title id="adam-name">Adam · A · старший брат Pip и Patch</title>
+<defs>
+  <linearGradient id="adam-plumage" x1="85" y1="42" x2="224" y2="263" gradientUnits="userSpaceOnUse"><stop stop-color="#d3b08b"/><stop offset=".48" stop-color="#986748"/><stop offset="1" stop-color="#583f34"/></linearGradient>
+  <linearGradient id="adam-feather" x1="90" y1="167" x2="225" y2="264" gradientUnits="userSpaceOnUse"><stop stop-color="#986748"/><stop offset="1" stop-color="#583f34"/></linearGradient>
+  <linearGradient id="adam-ivory" x1="111" y1="65" x2="193" y2="229" gradientUnits="userSpaceOnUse"><stop stop-color="#fffef8"/><stop offset=".55" stop-color="#fff2d9"/><stop offset="1" stop-color="#c3ac78"/></linearGradient>
+  <linearGradient id="adam-metal" x1="107" y1="192" x2="205" y2="260" gradientUnits="userSpaceOnUse"><stop stop-color="#164f5d"/><stop offset=".44" stop-color="#164f5d"/><stop offset="1" stop-color="#172229"/></linearGradient>
+  <linearGradient id="adam-trim" x1="81" y1="74" x2="234" y2="264" gradientUnits="userSpaceOnUse"><stop stop-color="#fff7da"/><stop offset=".43" stop-color="#c3ac78"/><stop offset="1" stop-color="#986748"/></linearGradient>
+  <radialGradient id="adam-iris" cx=".4" cy=".34" r=".7"><stop stop-color="#d7f5fa"/><stop offset=".5" stop-color="#91c9e0"/><stop offset="1" stop-color="#356479"/></radialGradient>
+  <linearGradient id="adam-beak" x1="151" y1="139" x2="169" y2="165" gradientUnits="userSpaceOnUse"><stop stop-color="#fff2c7"/><stop offset=".5" stop-color="#d9ad64"/><stop offset="1" stop-color="#8c633b"/></linearGradient>
+</defs>
+<ellipse data-part="shadow" cx="160" cy="284" rx="58" ry="4" fill="#0d1820" opacity=".12"/>
+<g data-part="feet-left" data-limb="leg" data-ankle-x="127" data-ankle-y="269">
+  <path data-part="leg-left" d="M127 254L127 269" stroke="#77949a" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="127" cy="261.5" r="2.5" fill="#e2d2b2" stroke="#77949a"/>
+  <g data-part="shoe-left"><circle data-part="ankle-left" cx="127" cy="269" r="2.7" fill="#c3ac78" stroke="#77949a"/>
+  <path d="M133 266Q116 264 114 274L133 274Z" fill="#e2d2b2" stroke="#77949a" stroke-width="1.4" stroke-linejoin="round"/></g></g>
+<g data-part="feet-right" data-limb="leg" data-ankle-x="193" data-ankle-y="269">
+  <path data-part="leg-right" d="M193 254L193 269" stroke="#77949a" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="193" cy="261.5" r="2.5" fill="#e2d2b2" stroke="#77949a"/>
+  <g data-part="shoe-right"><circle data-part="ankle-right" cx="193" cy="269" r="2.7" fill="#c3ac78" stroke="#77949a"/>
+  <path d="M187 266Q204 264 206 274L187 274Z" fill="#e2d2b2" stroke="#77949a" stroke-width="1.4" stroke-linejoin="round"/></g></g>
+<g data-part="wing-left" data-limb="arm" data-arm-pivot-x="104" data-arm-pivot-y="191" data-arm-tip-x="92" data-arm-tip-y="238">
+  <path d="M104 191Q89 198 87 214" stroke="#77949a" stroke-width="7" stroke-linecap="round"/>
+  <circle cx="104" cy="191" r="4" fill="#e5d4b2" stroke="#77949a"/>
+  <g data-part="forearm-left"><path d="M87 214Q85 226 92 233" stroke="#77949a" stroke-width="6" stroke-linecap="round"/>
+  <circle cx="87" cy="214" r="3.4" fill="#e5d4b2" stroke="#77949a"/>
+  <g data-part="hand-left"><path d="M86 232Q83 245 92 246Q101 244 98 233Z" fill="#eee4ce" stroke="#77949a" stroke-width="1.5"/>
+  <path d="M90 238v4M94 238v4" stroke="#77949a" stroke-width=".9" stroke-linecap="round"/></g></g></g><g data-part="wing-right" data-limb="arm" data-arm-pivot-x="216" data-arm-pivot-y="191" data-arm-tip-x="228" data-arm-tip-y="238">
+  <path d="M216 191Q231 198 233 214" stroke="#77949a" stroke-width="7" stroke-linecap="round"/>
+  <circle cx="216" cy="191" r="4" fill="#e5d4b2" stroke="#77949a"/>
+  <g data-part="forearm-right"><path d="M233 214Q235 226 228 233" stroke="#77949a" stroke-width="6" stroke-linecap="round"/>
+  <circle cx="233" cy="214" r="3.4" fill="#e5d4b2" stroke="#77949a"/>
+  <g data-part="hand-right"><path d="M222 232Q219 245 228 246Q237 244 234 233Z" fill="#eee4ce" stroke="#77949a" stroke-width="1.5"/>
+  <path d="M226 238v4M230 238v4" stroke="#77949a" stroke-width=".9" stroke-linecap="round"/></g></g></g>
+<g data-part="torso">
+  <path d="M110 157Q160 144 210 157Q231 193 218 235Q201 264 160 269Q119 264 102 235Q89 193 110 157Z" fill="url(#adam-plumage)" stroke="#583f34" stroke-width="2"/>
+  <path d="M119 169Q160 181 201 169Q218 211 197 244Q160 264 123 244Q102 211 119 169Z" fill="url(#adam-ivory)"/>
+  <path d="M121 182L139 198L160 187L181 198L199 182L192 239L160 257L128 239Z" fill="url(#adam-metal)" stroke="url(#adam-trim)" stroke-width="1.4"/>
+  <path d="M128 185L140 196M192 185L180 196M136 252Q160 263 184 252" stroke="#c3ac78" stroke-width="1.5" stroke-linecap="round"/>
+  <g data-part="identity"><path d="M137 204Q160 198 183 204L182 242Q160 258 138 242Z" fill="url(#adam-metal)" stroke="url(#adam-trim)" stroke-width="1.7"/>
+  <path data-glyph="A" d="M143 247L155 211H165L177 247H169L166 237H154L151 247ZM156 230H164L160 217Z" fill="#fff2d9" fill-rule="evenodd"/>
+  <path d="M142 208H148M172 208H178" stroke="#c1dfe7" stroke-width="1.8" stroke-linecap="round"/></g>
+  </g>
+<g data-part="head-lift"><g data-part="head-yaw"><g data-part="head"><g data-part="crest"><path d="M129 65Q126 49 141 37Q163 20 197 29Q203 31 207 35Q198 45 180 47Q191 51 190 62Z" fill="#957443" stroke="#583f34" stroke-width="1.8"/><path d="M140 49Q162 30 193 34M148 56Q164 45 180 44" stroke="#d1b27a" stroke-width="1.7" stroke-linecap="round"/></g><path d="M78 81Q95 55 128 61Q160 53 192 61Q225 55 242 81Q262 117 244 148Q221 177 160 184Q99 177 76 148Q58 117 78 81Z" fill="url(#adam-plumage)" stroke="#583f34" stroke-width="2.3"/><path d="M85 85Q109 68 137 88L160 108L183 88Q211 68 235 85Q251 116 229 142Q207 162 178 147L160 133L142 147Q113 162 91 142Q69 116 85 85Z" fill="url(#adam-ivory)" stroke="url(#adam-trim)" stroke-width="1.3"/><path d="M85 75Q116 64 142 88L160 101L178 88Q204 64 235 75L210 78L180 100L160 121L140 100L110 78Z" fill="url(#adam-plumage)"/><g data-part="brow-left"><path d="M79 91Q111 77 140 90" stroke="url(#adam-trim)" stroke-width="3.1" stroke-linecap="round"/></g><g data-part="brow-right"><path d="M180 90Q209 77 241 91" stroke="url(#adam-trim)" stroke-width="3.1" stroke-linecap="round"/></g><g data-part="eye-left">
+  <ellipse cx="114" cy="117" rx="34" ry="39" fill="url(#adam-trim)"/>
+  <ellipse cx="114" cy="117" rx="31" ry="36" fill="#232c2b"/>
+  <defs><clipPath id="adam-eye-window-left"><ellipse cx="114" cy="117" rx="30" ry="35"/></clipPath></defs><g clip-path="url(#adam-eye-window-left)"><g data-part="gaze-left"><ellipse cx="114" cy="117" rx="28" ry="33" fill="url(#adam-iris)"/><ellipse cx="115" cy="118" rx="20" ry="28" fill="#111e23"/><ellipse cx="108" cy="104" rx="7" ry="9" fill="#fffdf7"/><circle cx="122" cy="130" r="2.1" fill="#f4fff3" opacity=".75"/></g></g>
+</g><g data-part="lid-left" opacity="0"><ellipse cx="114" cy="117" rx="32" ry="37" fill="url(#adam-ivory)"/><path d="M87 120Q114 136 141 120" stroke="url(#adam-plumage)" stroke-width="3.5" stroke-linecap="round"/></g><g data-part="eye-right">
+  <ellipse cx="206" cy="117" rx="34" ry="39" fill="url(#adam-trim)"/>
+  <ellipse cx="206" cy="117" rx="31" ry="36" fill="#232c2b"/>
+  <defs><clipPath id="adam-eye-window-right"><ellipse cx="206" cy="117" rx="30" ry="35"/></clipPath></defs><g clip-path="url(#adam-eye-window-right)"><g data-part="gaze-right"><ellipse cx="206" cy="117" rx="28" ry="33" fill="url(#adam-iris)"/><ellipse cx="207" cy="118" rx="20" ry="28" fill="#111e23"/><ellipse cx="200" cy="104" rx="7" ry="9" fill="#fffdf7"/><circle cx="214" cy="130" r="2.1" fill="#f4fff3" opacity=".75"/></g></g>
+</g><g data-part="lid-right" opacity="0"><ellipse cx="206" cy="117" rx="32" ry="37" fill="url(#adam-ivory)"/><path d="M179 120Q206 136 233 120" stroke="url(#adam-plumage)" stroke-width="3.5" stroke-linecap="round"/></g><path d="M90 156L108 165M230 156L212 165" stroke="#c3ac78" stroke-opacity=".5" stroke-width="1.2" stroke-linecap="round"/><ellipse data-part="mouth" cx="160" cy="153" rx="6" ry="8" fill="#3b2f2b" opacity="0"/><path data-part="jaw" d="M153 150L160 161L167 150L160 169Z" fill="url(#adam-beak)"/><g data-part="beak"><path d="M160 132Q173 139 169 149L160 162L151 149Q147 139 160 132Z" fill="url(#adam-beak)" stroke="#9c794c" stroke-width="1"/><path d="M160 135V156L154 145Z" fill="#fff5d5"/></g></g></g></g>
+</svg>

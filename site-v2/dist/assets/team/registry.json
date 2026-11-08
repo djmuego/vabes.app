@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "registryId": "vabes-eight-heroes-v1",
-  "version": 1,
+  "registryId": "vabes-nine-heroes-v1",
+  "version": 2,
   "scope": "public-site-browser",
   "characters": [
     {
@@ -205,7 +205,7 @@
       "nameRu": "Sofa",
       "nameEn": "Sofa",
       "initial": "S",
-      "group": "reserve",
+      "group": "main",
       "roleRu": "Документация · знания",
       "roleEn": "Documentation and knowledge",
       "skillsRu": [
@@ -263,7 +263,7 @@
       "mottoEn": "What if we try it this way?",
       "greetingRu": "Я Пип. А если нажать дважды? Или вообще ничего не ввести? Обожаю хорошие вопросы!",
       "greetingEn": "I’m Pip. What if we click twice? Or enter nothing at all? I love a good question!",
-      "rank": 7,
+      "rank": 8,
       "rankLabelRu": "Младший тестировщик",
       "rankLabelEn": "Junior tester",
       "seniority": "youngest",
@@ -302,7 +302,7 @@
       "mottoEn": "Every oddity leaves a trail.",
       "greetingRu": "Я Патч, близнец Пипа. Вчера работало? Прекрасное начало детектива. Посмотрим, какие остались следы.",
       "greetingEn": "I’m Patch, Pip’s twin. It worked yesterday? A fine opening for a mystery. Let’s follow the clues.",
-      "rank": 7,
+      "rank": 8,
       "rankLabelRu": "Младший интегратор",
       "rankLabelEn": "Junior integrator",
       "seniority": "youngest",
@@ -313,6 +313,45 @@
       "reference": {
         "master": "/assets/team/08-patch-master.png?v=3a354bc065",
         "turnaround": "/assets/team/08-patch-turnaround.png?v=816faed1b0"
+      },
+      "real3dModel": false
+    },
+    {
+      "id": "09-adam",
+      "identityId": "adam",
+      "nameRu": "Adam",
+      "nameEn": "Adam",
+      "initial": "A",
+      "group": "reserve",
+      "roleRu": "Автоматизация проверок",
+      "roleEn": "Test automation",
+      "skillsRu": [
+        "Повторяемые проверки",
+        "Тестовые данные",
+        "Регрессионные сценарии"
+      ],
+      "skillsEn": [
+        "Repeatable checks",
+        "Test fixtures",
+        "Regression scenarios"
+      ],
+      "storyRu": "Adam собрал сортировщик печенья, но Pip и Patch оставили ему только крошки. Тогда он сделал проверку, которая находит даже одну пропавшую крошку. Теперь старший брат превращает неожиданные находки близнецов в повторяемые тесты — и иногда сам подкидывает им загадку.",
+      "storyEn": "Adam built a cookie sorter, but Pip and Patch left him only crumbs. So he wrote a check that could spot even one missing crumb. Their older brother now turns the twins’ surprises into repeatable tests, and occasionally plants a mystery of his own.",
+      "mottoRu": "Один раз удивились — второй раз проверили.",
+      "mottoEn": "A surprise once. A test next time.",
+      "greetingRu": "Я Адам, старший брат Пипа и Патча. Они находят приключения, а я превращаю их в проверки. Начнём с одного понятного сценария?",
+      "greetingEn": "I’m Adam, Pip and Patch’s older brother. They find adventures; I turn them into checks. Shall we start with one clear scenario?",
+      "rank": 7,
+      "rankLabelRu": "Старший брат · автоматизатор",
+      "rankLabelEn": "Older brother · test automation",
+      "seniority": "older-reserve",
+      "hierarchyLevel": 3,
+      "color": "#164f5d",
+      "compatibilityTheme": "robot",
+      "art": "/assets/team/09-adam.svg?v=a17dfe3d13",
+      "reference": {
+        "master": "/assets/team/09-adam-master.png?v=370ba72a51",
+        "turnaround": "/assets/team/09-adam-turnaround.png?v=d583c92a4c"
       },
       "real3dModel": false
     }

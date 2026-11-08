@@ -1,4 +1,4 @@
-﻿# vibes.app — перезапуск сервера табло без окон (главный архитектор 01.11): останавливает старый node с monitor.mjs, поднимает новый, ждёт /api/status.
+﻿# vabes.app — перезапуск сервера табло без окон (главный архитектор 01.11): останавливает старый node с monitor.mjs, поднимает новый, ждёт /api/status.
 # Не открывает Edge и не трогает компаньона — для обновления сервера из кнопки/скрипта. Полный запуск с окном — start-monitor.ps1.
 $ErrorActionPreference = 'Continue'
 $root = Split-Path -Parent $PSScriptRoot; $mon = Join-Path $root 'app'; $tmp = Join-Path $root '.tmp'

@@ -1,0 +1,9 @@
+# UTF8-GUARD-A5 review — 9f6eb3ce50650623ab01c6188a49d4e6118378b9
+
+Verdict: NO-GO for the specified CP1251/multi-layer mojibake repair contract at this exact READY HEAD. Scoped pure-source review only; no tests rerun and no runtime, status-file mutation, monitor wiring, or restart.
+
+Evidence: `app/lib/utf8-guard.mjs` implements `decodeLatin1AsUtf8` with `Buffer.from(str, 'latin1')`. This cannot decode the specified CP1251-read-as-UTF-8 corruption: such strings contain Cyrillic code points above U+00FF (for example `РЎ`, U+0420 U+040E), which Node's `latin1` encoder truncates to bytes 0x20 and 0x0E, producing whitespace/control characters rather than the intended UTF-8 byte sequence. The source comment/contract says CP1251↔UTF-8, while tests synthesize only Latin-1 byte reinterpretation (`Buffer.from(good, 'utf8').toString('latin1')`), so they do not cover the stated failure mode. The CLI's preview can therefore be materially wrong for the actual multi-layer status corruption.
+
+Bounded next task for K: retain dry-run-only behavior; implement a code-point-safe CP1251-to-byte conversion for the documented corruption layers, reject invalid/control-heavy decodes without changing the input, and add fixtures containing actual CP1251 mojibake (including multiple layers and unchanged clean Russian). Demonstrate idempotence and unchanged owner-answer counts; submit a newer READY SHA. Keep `--apply` refused pending a separate C GO. Do not wire a status writer or restart anything in this slice.
+
+READY-reported 8/8 focused and 105/105 suite counts were not rerun. The live status document is known to contain 29 violations from the READY note; this review did not inspect/repair its values. Runtime/API, monitor wiring, and apply behavior remain unverified.

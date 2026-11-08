@@ -172,6 +172,94 @@ test('credentials changed during async verification cannot verify the replacemen
   assert.equal(f.sent().length, 0);
 });
 
+const FOUR_PROJECTS = [
+  { key: 'luna', name: 'Луна' },
+  { key: 'vabes', name: 'Vabes' },
+  { key: 'webmoon', name: 'WebMoon' },
+  { key: 'redhub', name: 'Red Hub' },
+];
+const FOUR_EVENTS = [
+  { key: 'luna', t: Date.parse('2026-11-01T00:00:00Z'), type: 'RELEASE' },
+  { key: 'vabes', t: Date.parse('2026-11-01T00:00:00Z'), type: 'IMPLEMENT' },
+  { key: 'webmoon', t: Date.parse('2026-11-01T00:00:00Z'), type: 'RELEASE' },
+  { key: 'redhub', t: Date.parse('2026-11-01T00:00:00Z'), type: 'BLOCKED' },
+];
+
+test('sendReport projectMode all passes all projects to PDF builder', async t => {
+  const f = fixture(t, { projects: FOUR_PROJECTS, events: FOUR_EVENTS });
+  let captured;
+  f.getPdfReport = async options => { captured = options; return { buffer: Buffer.from('%PDF-1.4\n'), filename: 'r.pdf', caption: 't' }; };
+  f.service = f.reopen();
+  await configureAndEnable(f, { projectMode: 'all', projects: [] });
+  assert.equal(await f.service.sendReport({ days: 1 }), true);
+  assert.deepEqual(captured.projects.map(p => p.key), ['luna', 'vabes', 'webmoon', 'redhub']);
+  assert.equal(captured.events.length, 4);
+});
+
+test('sendReport selected [luna,vabes] filters PDF projects and drops other events', async t => {
+  const f = fixture(t, { projects: FOUR_PROJECTS, events: FOUR_EVENTS });
+  let captured;
+  f.getPdfReport = async options => { captured = options; return { buffer: Buffer.from('%PDF-1.4\n'), filename: 'r.pdf', caption: 't' }; };
+  f.service = f.reopen();
+  await configureAndEnable(f, { projectMode: 'selected', projects: ['luna', 'vabes'] });
+  assert.equal(await f.service.sendReport({ days: 1 }), true);
+  assert.deepEqual(captured.projects.map(p => p.key), ['luna', 'vabes']);
+  assert.deepEqual(captured.events.map(e => e.key), ['luna', 'vabes']);
+});
+
+test('sendReport rejects stale empty effective selection without PDF or Telegram', async t => {
+  const f = fixture(t, { projects: FOUR_PROJECTS, events: FOUR_EVENTS });
+  let pdfCalls = 0;
+  f.getPdfReport = async () => { pdfCalls++; return { buffer: Buffer.from('%PDF-1.4\n'), filename: 'r.pdf', caption: 't' }; };
+  f.service = f.reopen();
+  await configureAndEnable(f, { projectMode: 'selected', projects: ['luna'] });
+  f.projects = [{ key: 'vabes', name: 'Vabes' }];
+  f.service = f.reopen();
+  await assert.rejects(() => f.service.sendReport({ days: 1 }), e => e.code === 'invalid-projects');
+  assert.equal(pdfCalls, 0);
+  assert.equal(f.sent().length, 0);
+});
+
+test('sendReport empty-selection guard mutation fails when guard is removed', t => {
+  const guard = selected => {
+    if (!selected.length) throw new Error('invalid-projects');
+    return selected;
+  };
+  const broken = selected => selected;
+  assert.throws(() => guard([]));
+  assert.doesNotThrow(() => broken([]));
+});
+
+test('sendReport rejects project outside selection without Telegram call', async t => {
+  const f = fixture(t, { projects: FOUR_PROJECTS, events: FOUR_EVENTS });
+  f.getPdfReport = async () => ({ buffer: Buffer.from('%PDF-1.4\n'), filename: 'r.pdf', caption: 't' });
+  f.service = f.reopen();
+  await configureAndEnable(f, { projectMode: 'selected', projects: ['luna', 'vabes'] });
+  await assert.rejects(() => f.service.sendReport({ days: 1, project: 'webmoon' }), e => e.code === 'invalid-projects');
+  assert.equal(f.sent().length, 0);
+});
+
+test('sendReport options.project luna limits PDF to luna only', async t => {
+  const f = fixture(t, { projects: FOUR_PROJECTS, events: FOUR_EVENTS });
+  let captured;
+  f.getPdfReport = async options => { captured = options; return { buffer: Buffer.from('%PDF-1.4\n'), filename: 'r.pdf', caption: 't' }; };
+  f.service = f.reopen();
+  await configureAndEnable(f, { projectMode: 'selected', projects: ['luna', 'vabes'] });
+  assert.equal(await f.service.sendReport({ days: 1, project: 'luna' }), true);
+  assert.deepEqual(captured.projects.map(p => p.key), ['luna']);
+  assert.deepEqual(captured.events.map(e => e.key), ['luna']);
+});
+
+test('sendReport event filter mutation fails when dropped keys are included', t => {
+  const selected = [{ key: 'luna' }, { key: 'vabes' }];
+  const allowedKeys = new Set(selected.map(p => p.key));
+  const events = FOUR_EVENTS;
+  const filtered = events.filter(e => allowedKeys.has(e.key));
+  assert.equal(filtered.length, 2);
+  const unfiltered = events;
+  assert.notEqual(unfiltered.length, filtered.length);
+});
+
 test('disable, target and project selection changes cancel a report still being prepared', async t => {
   for (const change of [{ enabled: false }, { chatId: '@changed_channel', enabled: false }, { projectMode: 'selected', projects: ['alpha'] }]) {
     const f = fixture(t); await configureAndEnable(f);

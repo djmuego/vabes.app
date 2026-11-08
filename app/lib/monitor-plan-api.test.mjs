@@ -7,6 +7,7 @@ import {
   planResponseForProjectWithEvidence,
   resolveBoardFileForProject,
   resolveOwnerAnswersFileForProject,
+  resolveProjectRecord,
 } from './monitor-plan-api.mjs';
 import { SLICE_LEVEL } from './plan-evidence.mjs';
 
@@ -22,6 +23,13 @@ const MODULES_JSON = JSON.stringify({
 
 const BOARD = `- 2026-11-01T10:38:39+07:00 READY FOR REVIEW cursor/W91 6d5fbaadc997af7b1659acd2fea1d1817fa4e15d
 `;
+
+test('resolveProjectRecord matches registry keys case-insensitively', () => {
+  const projects = { Vabes: { name: 'Vabes', statusFile: 'D:\\x\\.dispatch\\status.json' } };
+  assert.deepEqual(resolveProjectRecord('vabes', projects), { key: 'Vabes', pr: projects.Vabes });
+  assert.deepEqual(resolveProjectRecord('Vabes', projects), { key: 'Vabes', pr: projects.Vabes });
+  assert.equal(resolveProjectRecord('missing', projects).pr, null);
+});
 
 test('resolveBoardFileForProject prefers boardFile then mapDocs', () => {
   assert.equal(

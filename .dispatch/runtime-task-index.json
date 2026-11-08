@@ -1,9 +1,185 @@
 {
   "version": 1,
-  "updatedAt": "2026-11-01T19:15:49+07:00",
+  "updatedAt": "2026-11-06T11:18:44+07:00",
   "canonicalRoot": "D:\\project\\vabes.app",
   "taskSource": "Explicit absolute paths; do not resolve against worktree cwd",
   "tasks": [
+    {
+      "id": "ENGINE-INTEGRATION",
+      "decisionId": "ENGINE-INTEGRATION-20261103",
+      "spec": "D:\\project\\vabes.app\\plans\\engine-integration-window-for-cursor.en.md",
+      "priority": 0,
+      "implementer": "C",
+      "reviewer": "Vabes architect",
+      "state": "blocked-window-closed-current-pass",
+      "next": "C: Current pass cannot run integration: the 04:00-07:00 +07 window and 07:30 retry have elapsed; the direct turn policy forbids server restart, and no 2026-11-06 OWNER WINDOW OPEN record exists. No merge/copy/restart/canary. Resume only in a future valid owner-authorized window with every v2 gate met. K next P0 remains the existing STATE-GUARD JSON-AUTH timestamp-selection fix after exact claim check; acceptance unchanged."
+    },
+    {
+      "id": "BOARD-GALAXY-ROUTE",
+      "decisionId": "GALAXY-ONE-PATH-20261104",
+      "spec": "D:\\project\\vabes.app\\plans\\board-galaxy-route-for-cursor.en.md",
+      "priority": 0,
+      "implementer": "K",
+      "reviewer": "C",
+      "state": "source-ready-reviewed-root-integrated-runtime-unverified",
+      "next": "Already complete at READY SHA bade8bd819037a0d3b6a2d191ee134bfbf43b732: branch HEAD matches reviewed GO; primary app/monitor.mjs and app/lib/galaxy-route.mjs contain the route. Do not reimplement. Runtime acceptance remains gated on ENGINE-INTEGRATION owner window (currently closed). K next: KA-2-FIX only per D:\\project\\vabes.app\\plans\\keep-awake-ka2-child-error-followup-for-cursor.en.md after D: free space >= 15 GB and exact file-claim check; while below threshold, do not start a loop task."
+    },
+    {
+      "id": "KEEP-AWAKE-MODES",
+      "decisionId": "W146-20261104",
+      "spec": "D:\\project\\vabes.app\\plans\\keep-awake-modes-for-cursor.en.md",
+      "priority": 0,
+      "implementer": "K",
+      "reviewer": "C",
+      "state": "KA-1 GO-SEC 21a7512; KA-2 GO-SEC 4bf3d3c (reviewed; child error/backoff follow-up needed)",
+      "next": "K: after current BOARD-GALAXY-ROUTE claim release and exact file-claim check, take KA-2-FIX only per D:\\project\\vabes.app\\plans\\keep-awake-ka2-child-error-followup-for-cursor.en.md. No restart/runtime claim. KA-3 remains after this fix and integration window."
+    },
+    {
+      "id": "NO-POPUP-1",
+      "decisionId": "NO-POPUP-20261104",
+      "spec": "D:\\project\\vabes.app\\plans\\no-popup-audit-for-cursor.en.md",
+      "priority": 0,
+      "implementer": "K",
+      "reviewer": "C",
+      "state": "NP-1 audit done 01:41",
+      "next": "K: NP-2 fixes inside D:\\project\\vabes.app only; patches for other projects go to their architect inboxes; then NP-3 counter."
+    },
+    {
+      "id": "STATUS-COLOR-TOKEN-SPLIT",
+      "decisionId": "OWNER-PORTAL-DESIGN-20261104",
+      "spec": "D:\\project\\vabes.app\\plans\\status-color-token-split-for-cursor.en.md",
+      "priority": 0,
+      "implementer": "K",
+      "reviewer": "C",
+      "state": "queued (owner-confirmed 04.11, was missing from the index)",
+      "next": "K: after current claim release and exact-file claim check, implement only the independent green semantic tokens per the handoff; source-only until owner-window renderer QA."
+    },
+    {
+      "id": "EVENT-SOUNDS",
+      "decisionId": "W145-20261104",
+      "spec": "D:\\project\\vabes.app\\plans\\event-sounds-for-cursor.en.md",
+      "priority": 1,
+      "implementer": "K",
+      "reviewer": "C",
+      "state": "SND-1 scoped source GO at 32586e9d93a96c6358b940a15076f00df8125f54; SND-2 remains sequenced after SND-1 and manifest prerequisites.",
+      "next": "K: take KA-2-FIX per the current absolute manifest after exact file-claim check; D: had 49.61 GB free at review time (>=15 GB gate passes). Keep SND-2 after SND-1 and manifest prerequisites; no wiring/runtime before ENGINE-INTEGRATION."
+    },
+    {
+      "id": "PROJECT-PLAN-PAGE",
+      "decisionId": "W143-20261104",
+      "spec": "D:\\project\\vabes.app\\plans\\project-plan-page-for-cursor.en.md",
+      "priority": 1,
+      "implementer": "K",
+      "reviewer": "C",
+      "state": "PLAN-1 SCOPED GO at e3150e8 (FIX-r3, 05.11 03:00); PLAN-2 GO at 17878c1; PLAN-2-WIRE GO-SEC at 6bff5f8. Stacked on cursor/PROJECT-PLAN-PAGE (head e3150e8). Nothing live in the primary (no app/lib/plan-*.mjs). Vabes has no .dispatch/modules.json.",
+      "next": "Both owner addenda dated 2026-11-05 are already present in this spec: 'Addendum 2026-11-05' (single-task assignment/start) and 'Addendum 2026-11-05 (2)' (multi-operation launch session). W143/W154 are recorded in the canonical map and owner registry. Do not recreate. Sequence remains PLAN-0 only after explicit owner GO to seed Vabes modules.json, then PLAN-INTEG in a future owner-authorized integration window for the GOed stack; only then K may take PLAN-2b. No main/integration/runtime/restart before those gates.",
+      "addendum": "D:\\project\\vabes.app\\plans\\project-plan-page-for-cursor.en.md#addendum-2026-11-05",
+      "addendum2": "D:\\project\\vabes.app\\plans\\project-plan-page-for-cursor.en.md - section \"Addendum 2026-11-05 (2)\""
+    },
+    {
+      "id": "BRAND-TEXT-PULT",
+      "decisionId": "HERO-CANON-20261104",
+      "spec": "D:\\project\\vabes.app\\.business\\galaxy\\Р В Р’В Р РЋРЎС™Р В Р’В Р вЂ™Р’В°Р В Р Р‹Р В РЎвЂњР В Р Р‹Р Р†Р вЂљРЎв„ўР В Р’В Р РЋРІР‚СћР В Р’В Р вЂ™Р’В»Р В Р Р‹Р В Р вЂ°Р В Р’В Р В РІР‚В¦Р В Р Р‹Р Р†Р вЂљРІвЂћвЂ“Р В Р’В Р Р†РІР‚С›РІР‚вЂњ Р В Р’В Р РЋРІР‚вЂњР В Р’В Р вЂ™Р’ВµР В Р Р‹Р В РІР‚С™Р В Р’В Р РЋРІР‚СћР В Р’В Р Р†РІР‚С›РІР‚вЂњ Р В Р’В Р РЋРІР‚В Р В Р Р‹Р РЋРІР‚СљР В Р’В Р В РІР‚В Р В Р’В Р вЂ™Р’ВµР В Р’В Р СћРІР‚ВР В Р’В Р РЋРІР‚СћР В Р’В Р РЋР’ВР В Р’В Р вЂ™Р’В»Р В Р’В Р вЂ™Р’ВµР В Р’В Р В РІР‚В¦Р В Р’В Р РЋРІР‚ВР В Р Р‹Р В Р РЏ.md",
+      "priority": 1,
+      "implementer": "K",
+      "reviewer": "C",
+      "state": "queued",
+      "next": "K: text-only slice on the Pult. Visible RU/EN strings that present the owl as the identity become hero wording: Р В РІР‚в„ўР вЂ™Р’В«Р В Р’В Р РЋРІР‚в„ўР В Р’В Р РЋРІР‚вЂњР В Р’В Р вЂ™Р’ВµР В Р’В Р В РІР‚В¦Р В Р Р‹Р Р†Р вЂљРЎв„ўР В Р Р‹Р Р†Р вЂљРІвЂћвЂ“ Р В Р Р‹Р В РЎвЂњР В Р Р‹Р Р†Р вЂљРЎв„ўР В Р Р‹Р В РІР‚С™Р В Р’В Р РЋРІР‚СћР В Р Р‹Р В Р РЏР В Р Р‹Р Р†Р вЂљРЎв„ў. Р В Р’В Р В Р вЂ№Р В Р’В Р РЋРІР‚СћР В Р’В Р В РІР‚В Р В Р’В Р вЂ™Р’В° Р В Р Р‹Р В РЎвЂњР В Р’В Р вЂ™Р’В»Р В Р’В Р вЂ™Р’ВµР В Р’В Р СћРІР‚ВР В Р’В Р РЋРІР‚ВР В Р Р‹Р Р†Р вЂљРЎв„ў.Р В РІР‚в„ўР вЂ™Р’В» Р В Р вЂ Р Р†Р вЂљР’В Р Р†Р вЂљРІвЂћСћ Р В РІР‚в„ўР вЂ™Р’В«Р В Р’В Р РЋРІР‚в„ўР В Р’В Р РЋРІР‚вЂњР В Р’В Р вЂ™Р’ВµР В Р’В Р В РІР‚В¦Р В Р Р‹Р Р†Р вЂљРЎв„ўР В Р Р‹Р Р†Р вЂљРІвЂћвЂ“ Р В Р Р‹Р В РЎвЂњР В Р Р‹Р Р†Р вЂљРЎв„ўР В Р Р‹Р В РІР‚С™Р В Р’В Р РЋРІР‚СћР В Р Р‹Р В Р РЏР В Р Р‹Р Р†Р вЂљРЎв„ў. Vabes Р В Р Р‹Р В РЎвЂњР В Р’В Р вЂ™Р’В»Р В Р’В Р вЂ™Р’ВµР В Р’В Р СћРІР‚ВР В Р’В Р РЋРІР‚ВР В Р Р‹Р Р†Р вЂљРЎв„ў.Р В РІР‚в„ўР вЂ™Р’В», Р В РІР‚в„ўР вЂ™Р’В«Р В Р’В Р В Р вЂ№Р В Р’В Р РЋРІР‚СћР В Р’В Р В РІР‚В Р В Р’В Р вЂ™Р’В° Р В Р’В Р В РІР‚В¦Р В Р’В Р вЂ™Р’В° Р В Р Р‹Р В РІР‚С™Р В Р’В Р вЂ™Р’В°Р В Р’В Р вЂ™Р’В±Р В Р’В Р РЋРІР‚СћР В Р Р‹Р Р†Р вЂљР Р‹Р В Р’В Р вЂ™Р’ВµР В Р’В Р РЋР’В Р В Р Р‹Р В РЎвЂњР В Р Р‹Р Р†Р вЂљРЎв„ўР В Р’В Р РЋРІР‚СћР В Р’В Р вЂ™Р’В»Р В Р’В Р вЂ™Р’ВµР В РІР‚в„ўР вЂ™Р’В» Р В Р вЂ Р Р†Р вЂљР’В Р Р†Р вЂљРІвЂћСћ Р В РІР‚в„ўР вЂ™Р’В«Р В Р’В Р Р†Р вЂљРЎС™Р В Р’В Р вЂ™Р’ВµР В Р Р‹Р В РІР‚С™Р В Р’В Р РЋРІР‚СћР В Р’В Р Р†РІР‚С›РІР‚вЂњ Р В Р’В Р В РІР‚В¦Р В Р’В Р вЂ™Р’В° Р В Р Р‹Р В РІР‚С™Р В Р’В Р вЂ™Р’В°Р В Р’В Р вЂ™Р’В±Р В Р’В Р РЋРІР‚СћР В Р Р‹Р Р†Р вЂљР Р‹Р В Р’В Р вЂ™Р’ВµР В Р’В Р РЋР’В Р В Р Р‹Р В РЎвЂњР В Р Р‹Р Р†Р вЂљРЎв„ўР В Р’В Р РЋРІР‚СћР В Р’В Р вЂ™Р’В»Р В Р’В Р вЂ™Р’ВµР В РІР‚в„ўР вЂ™Р’В», Р В РІР‚в„ўР вЂ™Р’В«Р В Р’В Р В Р вЂ№Р В Р’В Р РЋРІР‚СћР В Р’В Р В РІР‚В Р В Р’В Р вЂ™Р’В° Р В Р Р‹Р В РЎвЂњР В Р’В Р РЋРІР‚СњР В Р Р‹Р В РІР‚С™Р В Р Р‹Р Р†Р вЂљРІвЂћвЂ“Р В Р Р‹Р Р†Р вЂљРЎв„ўР В Р’В Р вЂ™Р’В°Р В РІР‚в„ўР вЂ™Р’В» Р В Р вЂ Р Р†Р вЂљР’В Р Р†Р вЂљРІвЂћСћ Р В РІР‚в„ўР вЂ™Р’В«Р В Р’В Р Р†Р вЂљРЎС™Р В Р’В Р вЂ™Р’ВµР В Р Р‹Р В РІР‚С™Р В Р’В Р РЋРІР‚СћР В Р’В Р Р†РІР‚С›РІР‚вЂњ Р В Р Р‹Р В РЎвЂњР В Р’В Р РЋРІР‚СњР В Р Р‹Р В РІР‚С™Р В Р Р‹Р Р†Р вЂљРІвЂћвЂ“Р В Р Р‹Р Р†Р вЂљРЎв„ўР В РІР‚в„ўР вЂ™Р’В», Р В РІР‚в„ўР вЂ™Р’В«Р В Р’В Р В Р вЂ№Р В Р’В Р В РІР‚В Р В Р’В Р РЋРІР‚СћР В Р’В Р вЂ™Р’В±Р В Р’В Р РЋРІР‚СћР В Р’В Р СћРІР‚ВР В Р’В Р В РІР‚В¦Р В Р Р‹Р Р†Р вЂљРІвЂћвЂ“Р В Р’В Р вЂ™Р’Вµ Р В Р Р‹Р В РЎвЂњР В Р’В Р РЋРІР‚СћР В Р’В Р В РІР‚В Р В Р Р‹Р Р†Р вЂљРІвЂћвЂ“Р В РІР‚в„ўР вЂ™Р’В» Р В Р вЂ Р Р†Р вЂљР’В Р Р†Р вЂљРІвЂћСћ Р В РІР‚в„ўР вЂ™Р’В«Р В Р’В Р В Р вЂ№Р В Р’В Р В РІР‚В Р В Р’В Р РЋРІР‚СћР В Р’В Р вЂ™Р’В±Р В Р’В Р РЋРІР‚СћР В Р’В Р СћРІР‚ВР В Р’В Р В РІР‚В¦Р В Р Р‹Р Р†Р вЂљРІвЂћвЂ“Р В Р’В Р вЂ™Р’Вµ Р В Р’В Р РЋРІР‚вЂњР В Р’В Р вЂ™Р’ВµР В Р Р‹Р В РІР‚С™Р В Р’В Р РЋРІР‚СћР В Р’В Р РЋРІР‚ВР В РІР‚в„ўР вЂ™Р’В». Inventory first (app/index.html, app/flow-home.js, app/home-*.js, app/owl-chat.js, widget), table old Р В Р вЂ Р Р†Р вЂљР’В Р Р†Р вЂљРІвЂћСћ new. Technical Owl names, files and ids are NOT renamed. Allowed exception to the frozen old Home map (GALAXY-ONE-PATH): strings only, no new features. Worktree; integration in the owner window with the PRIMARY-DRIFT GUARD."
+    },
+    {
+      "id": "LUNA-FIRST-MEMORY",
+      "decisionId": "LUNA-FIRST-MEMORY-20261103",
+      "spec": "D:\\project\\vabes.app\\plans\\luna-first-memory-for-cursor.en.md",
+      "priority": 0,
+      "implementer": "K",
+      "reviewer": "C",
+      "state": "rework-v2",
+      "next": "K: rework slice 2 to v2 - MEMHOLD STOP files only, release deletes only MEMHOLD and starts lanes 20 s apart Luna first, RESTART never lifts MEMHOLD/HOLD, Opus #5 priority 1. Slice 2 b1d0b33 is NO-GO as is."
+    },
+    {
+      "id": "RUNNER-DISTRIBUTION",
+      "decisionId": "RUNNER-DISTRIBUTION-20261103",
+      "spec": "D:\\project\\vabes.app\\plans\\runner-distribution-for-cursor.en.md",
+      "priority": 1,
+      "implementer": "K",
+      "reviewer": "C",
+      "state": "queued-after-ENGINE-INTEGRATION",
+      "next": "K: slice 2 = A1-5 Opus plan-queue consumer (PLAN READY <project>:<id> <path>) + runner.json/runnerVersion in /api/status; C applies only after CHIEF ARCHITECT GO RUNNER <lane>; canary #12 -> #3 -> #8."
+    },
+    {
+      "id": "GALAXY-RF",
+      "decisionId": "GALAXY-ONE-PATH-20261104",
+      "spec": "D:\\project\\vabes.app\\plans\\galaxy-refactor\\11-react-flow-rebuild-handoff.en.md",
+      "priority": 9,
+      "implementer": "NOT A LOOP (owner's Codex chat Р В РІР‚в„ўР вЂ™Р’В«Р В Р’В Р Р†Р вЂљРЎС™Р В Р’В Р вЂ™Р’В°Р В Р’В Р вЂ™Р’В»Р В Р’В Р вЂ™Р’В°Р В Р’В Р РЋРІР‚СњР В Р Р‹Р Р†Р вЂљРЎв„ўР В Р’В Р РЋРІР‚ВР В Р’В Р РЋРІР‚СњР В Р’В Р вЂ™Р’В°Р В РІР‚в„ўР вЂ™Р’В», Chat A)",
+      "state": "out-of-loops",
+      "next": "Never claim in K/C/S. Chat A resumes from galaxy-preview v0 per D:\\project\\vabes.app\\plans\\galaxy-refactor\\22-chat-a-resume-0411.en.md (GX-1..GX-5). Board route /galaxy/ = task BOARD-GALAXY-ROUTE. Old Home map frozen for everyone until CHIEF ARCHITECT RELEASE GALAXY-HOME. | 2026-11-05 owner decisions: no sphere, no ships, nine heroes, loop quality first. Galaxy v1 = Team of heroes per 23-team-view-v1.en.md (slices GT-1..GT-5, six acceptance checks); it narrows 11/22, boundaries of 22 unchanged.",
+      "scopeV1": "D:\\project\\vabes.app\\plans\\galaxy-refactor\\23-team-view-v1.en.md"
+    },
+    {
+      "id": "LOOP-STRONG-BLOCK-ROUTING",
+      "decisionId": "CHIEF-ARCH-LOOP-ENGINE-20261103",
+      "spec": "D:\\project\\vabes.app\\plans\\loop-strong-block-routing-for-cursor.en.md",
+      "queue": "D:\\project\\vabes.app\\plans\\loop-engine-queue-a-for-cursor.en.md",
+      "priority": 0,
+      "implementer": "K",
+      "reviewer": "C",
+      "state": "A1-2-r4 SCOPED GO at 7066d9a; source-only; runner/runtime unverified",
+      "next": "A1-2 exact-ID fix accepted at r4. A1-3 remains separate. Current K routing: reconcile post-READY source changes in BOARD-INCIDENT-SLA-2 worktree and submit a clean newer READY for C review; no runtime/restart."
+    },
+    {
+      "id": "LOOP-PROVIDER-LIMIT-WAIT",
+      "decisionId": "CHIEF-ARCH-LOOP-ENGINE-20261103",
+      "spec": "D:\\project\\vabes.app\\plans\\loop-provider-limit-wait-for-cursor.en.md",
+      "queue": "D:\\project\\vabes.app\\plans\\loop-engine-queue-a-for-cursor.en.md",
+      "priority": 0,
+      "implementer": "K",
+      "reviewer": "C",
+      "state": "A3-2-r2 scoped source GO at 51eaaf5ebe0dd5b364e7031bfb7101309a852cf7; r3 is not reviewable: READY prefix cf5a8ae7 mismatches verified branch HEAD cf5a8ae5d7f0fbc3bbe04ff2e48a9ad67aefaf34, HEAD postdates READY, and app/lib/limit-wait-cli.test.mjs is modified. Runtime unverified.",
+      "next": "K: preserve current post-READY edits; after exact file-claim check, reconcile the candidate and submit a new READY with full SHA matching HEAD and no uncommitted diff. No runner launch/provider/runtime/restart. P0-LIMIT-SIGNAL remains blocked pending an official typed signal."
+    },
+    {
+      "id": "STATE-GUARD",
+      "decisionId": "STATE-GUARD-20261102",
+      "spec": "D:\\project\\vabes.app\\plans\\state-guard-for-cursor.en.md",
+      "priority": 0,
+      "implementer": "K",
+      "reviewer": "C",
+      "state": "NO-GO at verified READY SHA 8f4c4ed7c8260b9bd0b9783b46b210aaab815e57: duplicate equal-time JSON-AUTH markers are order-dependent and can authorize despite a conflicting hash; impossible calendar date 2026-02-30 is accepted; source-only.",
+      "next": "K: after exact file-claim check, fail closed on exact/conflicting duplicate markers for one path+timestamp regardless of row order; strictly validate calendar dates; add duplicate-order, exact-duplicate, Feb-30 and leap-day regressions; preserve existing zone/future/stale/newest-hash/one-use cases; submit newer clean READY. No runtime/restart/provider.",
+      "reviewCommit": "8f4c4ed7c8260b9bd0b9783b46b210aaab815e57",
+      "reviewedAt": "2026-11-06T07:12:23+07:00"
+    },
+    {
+      "id": "OWNER-QUEUE-HYGIENE",
+      "decisionId": "OWNER-QUEUE-HYGIENE-20261102",
+      "spec": "D:\\project\\vabes.app\\plans\\owner-queue-hygiene-for-cursor.en.md",
+      "priority": 0,
+      "implementer": "K",
+      "reviewer": "C",
+      "state": "queued",
+      "next": "K: QH-1 only - pure app/lib/decision-model.mjs + node:test + fixtures (60 legacy decisions of status.json, every OWNER-ANSWERS line with secrets masked). Then QH-2..QH-5, one slice per claim."
+    },
+    {
+      "id": "PRIMARY-CHECKOUT-SEPARATION",
+      "decisionId": "PRIMARY-CHECKOUT-SEPARATION-20261102",
+      "spec": "D:\\project\\vabes.app\\plans\\primary-checkout-separation-runbook.en.md",
+      "priority": 3,
+      "implementer": "NOT K",
+      "state": "awaiting-owner-go",
+      "next": "Do not start. Runbook for the owner's Codex desktop (or C with explicit owner GO) with lane K stopped. Needs the owner's GO first.",
+      "importance": "P0 - needs owner GO; kept out of the K work queue"
+    },
+    {
+      "id": "BOARD-LIVENESS-IDENTITY",
+      "decisionId": "BOARD-LIVENESS-IDENTITY-20261102",
+      "spec": "D:\\project\\vabes.app\\plans\\board-liveness-identity-for-cursor.en.md",
+      "priority": 1,
+      "implementer": "K",
+      "reviewer": "C",
+      "state": "queued-after-STATE-GUARD-and-OWNER-QUEUE-HYGIENE",
+      "next": "K: classifyLiveness pure function + tests only; wiring is a second slice after the restart gate."
+    },
     {
       "id": "P0-FALSE-LIMIT",
       "decisionId": "P0-FALSE-LIMIT-ONBOARDING-VOICE-CONFIRM-20261101",
@@ -16,13 +192,19 @@
       "id": "OWL-NAMES-VABES",
       "decisionId": "OWNER-VABES-FAMILY-NAMES",
       "spec": "D:\\project\\vabes.app\\plans\\vabes-family-names-for-cursor.en.md",
-      "priority": 0
+      "priority": 0,
+      "state": "superseded-handoff-current-canon-and-owner-freeze",
+      "next": "Do not implement the five-entry handoff. After the chief architect lifts FREEZE-HOME and the owner releases the W147-W148 single-writer paths, reconcile any remaining display migration against brand/agents/team-registry-v01.json and docs/characters/BIBLE.md; create a new bounded slice only for verified remaining work. Preserve stable IDs, custom names, assets and voices. No main, deploy or runtime actions.",
+      "evidence": "plans/vabes-family-names-for-cursor.en.md (supersededBy); brand/agents/team-registry-v01.json (9 identities); docs/characters/BIBLE.md; Obsidian/00 Главное/00 Карта исполнения vNext.md:468-470; BOARD.md:850,1993,2077."
     },
     {
       "id": "W94-HOME-LIFE",
       "decisionId": "W94",
       "spec": "D:\\project\\vabes.app\\plans\\home-owl-life-links-palette-for-cursor.en.md",
-      "priority": 0
+      "priority": 3,
+      "frozenFrom": "",
+      "state": "FROZEN by chief architect 2026-11-02 until owner Home documentation is re-checked (reversible; BOARD record lifts it)",
+      "next": "Do not start or continue. Take STATE-GUARD / OWNER-QUEUE-HYGIENE first."
     },
     {
       "id": "W91-LIVE-VOLUME",
@@ -40,15 +222,18 @@
       "id": "UI-PROJECT-COLLAPSE",
       "decisionId": "UI-PROJECT-COLLAPSE",
       "spec": "D:\\project\\vabes.app\\plans\\project-sections-collapse-for-cursor.en.md",
-      "priority": 1,
-      "state": "root-source-integrated-go-runtime-and-visual-qa-unverified",
-      "reviewCommit": "3d5c55504cdbecf0ac33da755921edf5492eb24e"
+      "priority": 0,
+      "state": "primary working copy contains reviewed boolean-toggle correction; source is modified relative to root HEAD cb13f11; served/runtime behavior remains unverified",
+      "reviewCommit": "3d5c55504cdbecf0ac33da755921edf5492eb24e",
+      "next": "K: after exact source-claim/release check, do not duplicate the planner fix from reviewed SHA 82926106148560e431a1f38a6dd47c9473196e18; compare the actually served index revision with the current boolean/object helper and verify collapse then expand in an owner-authorized window (aria-expanded, list visibility, persisted 0/1/0). No server restart. If served source is stale, record the integration blocker; if matching source still fails, isolate a new defect and submit a clean newer READY SHA. Runtime and responsive visual acceptance remain unverified."
     },
     {
       "id": "G07",
       "decisionId": "TOKENS-DATASET-CURATION",
       "spec": "D:\\project\\vabes.app\\plans\\tokens-log-curation-for-cursor.en.md",
-      "priority": 2
+      "priority": 2,
+      "state": "TOKENS-DATASET-CURATION reconciled to canonical G07 (P1), not a second ID. Existing A-D split is ready. Source-only acceptance is scoped: A redaction patterns; B pure metrics and iteration telemetry. Task outcomes/rework lack an authoritative task/acceptance/attempt-history source. C, D and UI/runtime remain incomplete; G07 stays partial.",
+      "next": "After STATE-GUARD, OWNER-QUEUE-HYGIENE, BOARD-INCIDENT-SLA and W89 in the current work order, and after exact claim/worktree checks, K continues the first incomplete slice in D:\\project\\vabes.app\\plans\\tokens-g07-slices-for-cursor.en.md (A -> B/C -> D; B/C parallel only on disjoint files). Do not duplicate accepted modules or create a new task/spec ID. Keep raw logs immutable; measured/estimated/unknown usage and counterfactual API-equivalent cost separate from actual subscription/spend; source/runtime status separate."
     },
     {
       "id": "G21",
@@ -69,8 +254,8 @@
       "priority": 1,
       "implementer": "K",
       "reviewer": "C",
-      "state": "queued-after-current-claims",
-      "next": "K: slice SLA-1 only (pure incident ladder, ledger, plain-Russian text, K and C incident replays; injected clock; no wiring, no restart). Then SLA-2 wiring and SLA-3 restart gate. G10-RECOVERY and ARCHITECT-OFFLINE-ROUTING keep their own scope: do not duplicate."
+      "state": "SCOPED GO at READY SHA 208ae877591a39a5c86ea023ecac7265c0cd6c0f for fail-closed non-Codex routing; source-only; runtime unverified. Current monitor input has only unstructured iteration-log tail and filesystem mtime; no authoritative non-Codex invocation evidence contract.",
+      "next": "Future non-Codex positive support is blocked until a provider-specific producer contract binds structured evidence to the current invocation; document source/fields/provenance and add fresh, stale, and text-echo regressions before wiring. Do not treat Codex P0-LIMIT-SIGNAL as a non-Codex unlock. No provider calls/runtime/restart. Review: D:\\project\\vabes.app\\.dispatch\\reviews\\BOARD-INCIDENT-SLA-CLAUDE-TEXT-UNKNOWN-208ae87-20261106.md"
     },
     {
       "id": "W89",
@@ -95,18 +280,19 @@
       "id": "W103",
       "decisionId": "W103-APP-UI-V2-MAP",
       "spec": "D:\\project\\vabes.app\\plans\\design-unify-and-owl-professions-for-cursor.en.md",
-      "priority": 0,
-      "state": "app-screen-map-ready; profession-display-wing-rig-spec-and-owl-bible-outline-ready; Cursor one-theme implementation next",
+      "priority": 3,
+      "state": "FROZEN by chief architect 2026-11-02 until owner Home documentation is re-checked (reversible; BOARD record lifts it)",
       "reviewCommit": null,
-      "next": "K: check exact active source claims, then implement wing-screen/wing-screen-content/accessory in one compatible existing theme with focused tests; leave W99/W102 storyboard triggers SOURCE-PENDING until canonical IDs are verified."
+      "next": "Do not start or continue. Take STATE-GUARD / OWNER-QUEUE-HYGIENE first.",
+      "frozenFrom": "app-screen-map-ready; profession-display-wing-rig-spec-and-owl-bible-outline-ready; Cursor one-theme implementation next"
     },
     {
       "id": "P0-LIMIT-SIGNAL",
       "decisionId": "P0-LIMIT-SIGNAL-20261101",
       "spec": "D:\\project\\vabes.app\\plans\\p0-limit-signal-for-cursor.en.md",
       "priority": 2,
-      "state": "blocked-signal",
-      "next": "No implementation until a documented structured provider-quota refusal signal tied to the current invocation exists; K continues independent manifest work."
+      "state": "blocked-signal-confirmed-2026-11-06: official codex exec --json turn.failed/error expose message-only ThreadErrorEvent; internal typed quota details are not forwarded to JSONL.",
+      "next": "No positive implementation until official exec --json exposes a typed quota-refusal field/event tied to the current invocation. Keep unknown/HOLD and do not parse message strings. K continues independent manifest work after exact READY/worktree reconciliation. Evidence: D:\\project\\vabes.app\\.dispatch\\reviews\\P0-LIMIT-SIGNAL-OFFICIAL-EVIDENCE-20261106.md"
     },
     {
       "id": "W113",
@@ -120,6 +306,116 @@
         "D:\\project\\vabes.app\\data\\voice\\lines.jsonl"
       ],
       "nextStep": "Review the lead text/casting brief, then integrate one bounded local-bank scene through existing Cursor K after its current claim; paid generation remains disabled."
+    },
+    {
+      "id": "TELEGRAM-REPORT-PROJECT-FILTER",
+      "decisionId": "OWNER-TELEGRAM-LUNA-VABES-20261103",
+      "spec": "D:\\project\\vabes.app\\plans\\telegram-report-project-filter-for-cursor.en.md",
+      "priority": 1,
+      "implementer": "K",
+      "reviewer": "C",
+      "state": "queued",
+      "next": "K: slice TG-FILTER-1 only - sendReport in app/telegram-settings.mjs uses the same selected-project filter as tick (helper + tests, <=25 changed lines). Board setting already switched by owner order: selected [luna, vabes]. No credentials, no restart; stop at READY."
+    },
+    {
+      "id": "VIBES-PATH-AUDIT",
+      "decisionId": "OWNER-VIBES-FOLDER-DEAD-20261103",
+      "priority": 1,
+      "implementer": "K",
+      "reviewer": "C",
+      "state": "audit-complete-read-only; 198 location-token rows / 218 occurrences across 63 files",
+      "next": "Audit complete (198 file/line/token rows across 63 files). Follow-up VIBES-PATH-ACTIVE-DOCS is now scoped in the absolute spec; K takes it after STATE-GUARD, OWNER-QUEUE-HYGIENE, BOARD-INCIDENT-SLA, W89, and G07, then exact file-claim checks. Do not access the retired directory or rewrite history. Evidence: D:\\project\\vabes.app\\Obsidian\\40 Работа\\Отчёт VIBES-PATH-AUDIT 2026-11-06.md"
+    },
+    {
+      "id": "VIBES-PATH-ACTIVE-DOCS",
+      "decisionId": "OWNER-VIBES-FOLDER-DEAD-20261103",
+      "spec": "D:\\project\\vabes.app\\plans\\vibes-path-active-docs-for-cursor.en.md",
+      "priority": 1,
+      "implementer": "K",
+      "reviewer": "C",
+      "state": "spec-ready-queued-after-current-priority-order",
+      "next": "K: documentation-only corrections to the exact allowlist in the spec after the current P0 work order and exact file-claim checks. Preserve history; never access the retired directory; no runtime actions.",
+      "evidence": "D:\\project\\vabes.app\\Obsidian\\40 Работа\\Отчёт VIBES-PATH-AUDIT 2026-11-06.md",
+      "createdAt": "2026-11-06T10:46:02+07:00"
+    },
+    {
+      "id": "BULK-GO-DOUBTFUL-QUEUE",
+      "decisionId": "OWNER-BULK-GO-TRIAGE-20261103",
+      "spec": "D:\\project\\vabes.app\\plans\\bulk-go-doubtful-queue-for-cursor.en.md",
+      "priority": 1,
+      "implementer": "K",
+      "reviewer": "C",
+      "state": "queued-after-OWNER-QUEUE-HYGIENE",
+      "next": "Do not start before QH-1 and QH-4 of OWNER-QUEUE-HYGIENE are READY and merged - this spec borrows their kind/since taxonomy and bare-GO guard. Then K: slice per spec - app/lib/bulk-resolve.mjs (pure) + node:test with the three fixture cases (precedent item resolves, MONEY-no-precedent always parks even with a confident stub answer, low-confidence answer-source parks). No wiring until the pure module is green."
+    },
+    {
+      "id": "TEAM-QUALITY-FEED",
+      "decisionId": "OWNER-LOOP-QUALITY-FIRST-20261105",
+      "spec": "D:\\project\\vabes.app\\plans\\team-quality-feed-for-cursor.en.md",
+      "priority": 1,
+      "implementer": "K",
+      "reviewer": "C",
+      "state": "TQ-2 untracked artifacts resolved as out of scope: compare-good.mjs and utf8-debug.mjs are pre-existing UTF8-guard debug files, preserved unchanged. Current HEAD 42ddc5e621cedb06d294a6d8be7bebced72e9c7a still mismatches READY prefix 42ddc5e8; no review verdict; source/runtime remain distinct.",
+      "next": "K: preserve both untracked debug files unchanged; verify the exact TQ-2 claim, then submit a fresh READY with the full verified SHA 42ddc5e621cedb06d294a6d8be7bebced72e9c7a and list those files as excluded. If untracked files block review, use a separate isolated worktree; do not clean/delete. C reviews only once explicitly awaiting review at the verified SHA. TQ-3 stays after TQ-2; no monitor wiring/restart before ENGINE-INTEGRATION. Evidence: D:\\project\\vabes.app\\.dispatch\\team-quality-tq2-ownership-20261106.md"
+    },
+    {
+      "id": "MINI-CYCLES-STRIP",
+      "decisionId": "OWNER-CYCLES-GLANCE-20261104",
+      "spec": "D:\\project\\vabes.app\\plans\\mini-cycles-strip-for-cursor.en.md",
+      "priority": 2,
+      "implementer": "K",
+      "reviewer": "C",
+      "state": "spec-ready-queued-after-C0-C2-and-STATUS-COLOR-TOKEN-SPLIT",
+      "next": "K: after exact BOARD evidence for C0-C2 and reviewed source GO for STATUS-COLOR-TOKEN-SPLIT, and after the current P0 order/active claim release, take one integrated slice per D:\\project\\vabes.app\\plans\\mini-cycles-strip-for-cursor.en.md. Recheck exact file claims before source edits; no control APIs, Galaxy edits, main/integration/runtime/restart."
+    },
+    {
+      "id": "BATCH-START-SMART-DEFAULTS",
+      "decisionId": "OWNER-BATCH-START-UX-20261103",
+      "spec": "D:\\project\\vabes.app\\plans\\batch-start-smart-defaults-for-cursor.en.md",
+      "priority": 2,
+      "implementer": "K",
+      "reviewer": "C",
+      "state": "reviewed-no-go-at-verified-ready-sha-d27a9545b762d47a90247aa3790bcd7e62432964; source-only",
+      "next": "K: BATCH-DEFAULTS-GROUP-KEY-FIX only: key by the existing BATCH_UI tuple [vendor, model || ''] (project excluded; model filtering spans projects). Add a deterministic batchCapStorageKey helper; test same-pair round-trip/across-project identity, different-provider/model isolation, and fallback 30. Applying to multiple selected groups writes each distinct pair. Keep this pure module/tests only; wire actual dialog read/write call sites after exact source-claim release. Submit newer clean READY; no runtime/restart/provider."
+    },
+    {
+      "id": "OWL-TERMINOLOGY-AUDIT",
+      "decisionId": "OWNER-OWL-TERM-20261103",
+      "priority": 3,
+      "implementer": "K",
+      "reviewer": "C",
+      "state": "queued-after-first-sales",
+      "next": "Re-added 2026-11-05 (lost in a concurrent rewrite). Visible Pult strings already handled by BRAND-TEXT-PULT (DONE 2026-11-05 02:44). Remaining: read-only grep of internal 'owl'/'Р В Р Р‹Р В РЎвЂњР В Р’В Р РЋРІР‚СћР В Р’В Р В РІР‚В Р В Р’В Р вЂ™Р’В°' identifiers outside frozen Home files, table in Obsidian 30 Р В Р’В Р вЂ™Р’ВР В Р’В Р В РІР‚В¦Р В Р Р‹Р Р†Р вЂљРЎв„ўР В Р’В Р вЂ™Р’ВµР В Р Р‹Р В РІР‚С™Р В Р Р‹Р Р†Р вЂљРЎвЂєР В Р’В Р вЂ™Р’ВµР В Р’В Р Р†РІР‚С›РІР‚вЂњР В Р Р‹Р В РЎвЂњ, no renames. Low priority under the one-stream rule."
+    },
+    {
+      "id": "LANE-LOG-VIEW",
+      "decisionId": "W124-20261105",
+      "spec": "D:\\project\\vabes.app\\plans\\lane-log-view-for-cursor.en.md",
+      "priority": 1,
+      "implementer": "K",
+      "reviewer": "C",
+      "state": "reviewed-no-go at 92ba55a; generated inline output contains invalid classic-script imports; source-only",
+      "next": "K: after exact file-claim check, make generated inline output valid as a classic script with no static ESM imports and add a generated-output parse regression; regenerate only in the worktree. Keep stale-response tests. Root integration/runtime remain owner-window gated; no restart."
+    },
+    {
+      "id": "LOOP-GUARD-V2-DISK-UNKNOWN-FIX",
+      "decisionId": "LOOP-GUARD-V2-UNKNOWN-DISK-20261105",
+      "spec": "D:\\project\\vabes.app\\plans\\loop-guard-v2-disk-unknown-for-cursor.en.md",
+      "priority": 0,
+      "implementer": "K",
+      "reviewer": "C",
+      "state": "queued-after-STATE-GUARD, OWNER-QUEUE-HYGIENE, BOARD-INCIDENT-SLA, W89, G07; current claim release required",
+      "next": "K: one source-only unknown-disk gate slice from reviewed base 4a2cfb72f22563054f408f1b73cbb8bc2911afb1; see the absolute spec. No live wiring or restart."
+    },
+    {
+      "id": "STATE-GUARD-JSON-BOARD-AUTH",
+      "decisionId": "STATE-GUARD-20261102",
+      "spec": "D:\\project\\vabes.app\\plans\\state-guard-json-board-auth-for-cursor.en.md",
+      "priority": 0,
+      "implementer": "K",
+      "reviewer": "C",
+      "state": "queued-after-NO-GO-at-READY-SHA-4307902",
+      "next": "K: per the absolute spec, pass strict per-path BOARD authorization tied to the exact expected SHA-256 and refresh the baseline once; keep unknown/malformed authorization fail-closed; focused tests only; stop at READY, no runtime/restart."
     }
   ],
   "reviewQueue": "D:\\project\\vabes.app\\.dispatch\\review-queue.json"

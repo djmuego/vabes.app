@@ -1,0 +1,117 @@
+{
+  "schemaVersion": 1,
+  "packageId": "adam-v01",
+  "characterId": "09-adam",
+  "identityId": "adam",
+  "displayName": "Adam",
+  "initial": "A",
+  "roleRu": "Автоматизация проверок",
+  "roleEn": "Test automation",
+  "group": "reserve",
+  "rank": 7,
+  "rosterCount": 9,
+  "mainCount": 6,
+  "reserveCount": 3,
+  "identityPolicy": "Names, roles, specialties and family relationships stay unchanged across skins.",
+  "status": "assets_prepared_owner_artistic_review_pending",
+  "ownerAccepted": false,
+  "liveAppIntegrated": true,
+  "publicSiteDeployed": false,
+  "nativeWidgetBuilt": false,
+  "real3dMeshIncluded": false,
+  "liveCyberPuppetIncluded": false,
+  "voiceRecorded": false,
+  "generationTool": "built-in image_gen for cyber references; source-native SVG for 2D",
+  "files": [
+    {
+      "file": "adam-2d.svg",
+      "kind": "native-svg",
+      "bytes": 8627,
+      "sha256": "a17dfe3d1329bef3e16aaee10e576a3915f4f61998939897709515ffc4dc8764"
+    },
+    {
+      "file": "rig.json",
+      "kind": "joint-descriptor",
+      "bytes": 2917,
+      "sha256": "38f636baa678b3320e7cda176a53fe13636fe18e699377699fc67cb294310e92"
+    },
+    {
+      "file": "cyber-master.png",
+      "kind": "static-cyber-master",
+      "bytes": 1741032,
+      "sha256": "370ba72a519ee46f2fb42d37ad62d06a7675d6add2b9ff1b25859397b641ca1b",
+      "dimensions": [
+        1130,
+        1392
+      ],
+      "mode": "RGBA",
+      "alphaRange": [
+        0,
+        255
+      ],
+      "transparentPixels": 827346,
+      "allCornersTransparent": true
+    },
+    {
+      "file": "cyber-turnaround.png",
+      "kind": "static-four-view-reference",
+      "bytes": 1680238,
+      "sha256": "d583c92a4c8ddc7f36d1ccfe3538e8e834cf8540011e21e2d419027bef73af68",
+      "dimensions": [
+        1983,
+        793
+      ],
+      "mode": "RGBA",
+      "alphaRange": [
+        0,
+        255
+      ],
+      "transparentPixels": 930771,
+      "allCornersTransparent": true
+    },
+    {
+      "file": "build-2d.mjs",
+      "kind": "vector-source",
+      "bytes": 9890,
+      "sha256": "e6849464d1ade1fc1087882e074189a9e0c54150c94d266c699a3a694db2dfa0"
+    },
+    {
+      "file": "provenance.json",
+      "kind": "generation-provenance",
+      "bytes": 6965,
+      "sha256": "a8fe7db463ae229ef8ecc48aeffc07a967b86ea1fc860e341a578216b43a8f12"
+    },
+    {
+      "file": "family-preview.html",
+      "kind": "offline-character-gallery",
+      "bytes": 41518,
+      "sha256": "05718af392d386eec8df66a7ad701da2fd8b6865c69783881985f5b3cb385b23"
+    },
+    {
+      "file": "family-preview.png",
+      "kind": "character-comparison-preview",
+      "bytes": 408493,
+      "sha256": "0bf738840b4762d2ab302dd84a2587a7c6c11f6d10a2c30f23eaa6348caadefb"
+    }
+  ],
+  "technicalValidation": {
+    "pngDecoded": true,
+    "genuineAlpha": true,
+    "cornersTransparent": true,
+    "svgRequiredParts": 30,
+    "sharedHandRigVersion": 2,
+    "sharedRigPosesChecked": 3,
+    "fullSceneMatrixRun": false,
+    "evidence": "qa-result.json"
+  },
+  "canonicalCopies": {
+    "svg": "brand/agents/cartoon-team-v01/art/09-adam.svg",
+    "master": "brand/agents/chibi-team-v01/09-adam/master.png",
+    "turnaround": "brand/agents/chibi-team-v01/09-adam/turnaround.png"
+  },
+  "documentation": "docs/characters/adam.md",
+  "integrationScope": "Local web character picker and explicit main-companion preference; no public-site deploy or native build",
+  "integrationEvidence": ".tmp/adam-preview-v01",
+  "familyScale": 0.78,
+  "youngerTwinScale": 0.58
+}

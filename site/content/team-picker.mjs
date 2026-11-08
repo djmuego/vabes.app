@@ -6,14 +6,14 @@ import crypto from 'node:crypto';
 // Visible proper names stay English; canonical spoken text and audio hashes remain untouched.
 export function displayCharacterNames(value,characters){
  let text=String(value??'');
- const aliases=[['vabes','Вабес(?:а|у|ом|е)?'],['ada','Ад(?:а|ы|е|у|ой|ою)'],['bid','(?:Бид(?:а|у|ом|е)?|Биго|Бик(?:а|у|ом|е)?)'],['evi','Эви'],['sofa','Соф(?:а|ы|е|у|ой|ою)'],['ori','Ори'],['pip','Пип(?:а|у|ом|е)?'],['patch','Патч(?:а|у|ем|е)?']];
+ const aliases=[['vabes','Вабес(?:а|у|ом|е)?'],['ada','Ад(?:а|ы|е|у|ой|ою)'],['bid','(?:Бид(?:а|у|ом|е)?|Биго|Бик(?:а|у|ом|е)?)'],['evi','Эви'],['sofa','Соф(?:а|ы|е|у|ой|ою)'],['ori','Ори'],['adam','Адам(?:а|у|ом|е)?'],['pip','Пип(?:а|у|ом|е)?'],['patch','Патч(?:а|у|ем|е)?']];
  for(const [identity,pattern]of aliases){const name=characters.find(c=>c.identityId===identity)?.nameEn;if(name)text=text.replace(new RegExp('(^|[^А-Яа-яЁё])(?:'+pattern+')(?=$|[^А-Яа-яЁё])','g'),(_,prefix)=>prefix+name);}
  return text;
 }
 
 export async function exportTeamAssets(projectRoot,out){
  const registry=JSON.parse(await fs.readFile(path.join(projectRoot,'brand/agents/team-registry-v01.json'),'utf8'));
- if(registry.schemaVersion!==1||registry.characters.length!==8||new Set(registry.characters.map(c=>c.id)).size!==8)throw Error('Invalid eight-hero identity registry');
+ if(registry.schemaVersion!==1||registry.characters.length!==9||new Set(registry.characters.map(c=>c.id)).size!==9)throw Error('Invalid nine-hero identity registry');
  const assetDir=path.join(out,'assets/team');await fs.mkdir(assetDir,{recursive:true});
  const assetPaths=[];
  const characters=[];
@@ -32,6 +32,7 @@ export async function exportTeamAssets(projectRoot,out){
  const audioClips={ru:{},en:{}},audioEntries=[];
  for(const hero of registry.characters)for(const language of ['ru','en']){
   const entry=voiceManifest.clips.find(c=>c.heroId===hero.id&&c.language===language);
+  if(!entry&&hero.voiceStatus==='not_recorded'&&!voiceManifest.clips.some(c=>c.heroId===hero.id))continue;
   if(!entry||entry.audio!==language+'/'+hero.id+'.mp3'||entry.text!==hero[language==='ru'?'greetingRu':'greetingEn'])throw Error('Offline greeting is stale: '+language+'/'+hero.id);
   const bytes=await fs.readFile(path.join(voiceDirectory,entry.audio)),digest=crypto.createHash('sha256').update(bytes).digest('hex');
   if(digest!==entry.sha256||bytes.length!==entry.bytes)throw Error('Offline greeting hash mismatch: '+language+'/'+hero.id);

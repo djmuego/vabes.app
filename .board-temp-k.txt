@@ -1,0 +1,2 @@
+﻿- 2026-11-06T04:06:30+07:00 READY FOR REVIEW cursor/W89-DRAWER a0faddc615ce0d88f69beeed09f1e61a139f44b1 reviewer: Codex -- W89-DRAWER-4-INDEX: lifecycle-r4 shell index + drawer runtime embed + syncDrawerLayout wiring; 19/19 drawer focused + npm pass; createOwlChatDrawerSync mutation caught. Owner-window PRIMARY-DRIFT; no restart.
+- 2026-11-06T04:06:30+07:00 DONE K W89-DRAWER-4-INDEX cursor/W89-DRAWER a0faddc -- claim released.

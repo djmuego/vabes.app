@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "roster": "nine-hero-2026-11-02",
+  "rosterCount": 9,
+  "mainCount": 6,
+  "reserveCount": 3,
+  "existingIdentitiesAndSpecialtiesPreserved": true,
+  "displayOrder": [
+    "01-vabes",
+    "02-bid",
+    "03-ada",
+    "04-ori",
+    "05-evi",
+    "06-sofa",
+    "09-adam",
+    "07-pip",
+    "08-patch"
+  ],
+  "logoLineup": {
+    "text": "VABES.APP",
+    "beforeDot": [
+      "01-vabes",
+      "03-ada",
+      "02-bid",
+      "05-evi",
+      "06-sofa"
+    ],
+    "afterDot": [
+      "09-adam",
+      "07-pip",
+      "08-patch"
+    ],
+    "otherTeamMembers": [
+      "04-ori"
+    ]
+  },
+  "runtimeBuilt": true,
+  "publicSiteDeployed": false,
+  "artisticReview": "pending",
+  "integrationScope": "local-web-picker",
+  "familyScale": {
+    "main": 1,
+    "adam": 0.78,
+    "twins": 0.58
+  }
+}

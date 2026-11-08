@@ -97,7 +97,7 @@ let D = {lanes: [], decisions: []};
  function renderGreeting() {
   const state = greeting?.read() || {status: 'text-only', muted: false};
   const caption = state.heroId === team?.hero?.id && state.language === lang && state.caption ? state.caption : heroText(team?.hero, 'greeting');
-  put('greetingCaption', caption.replace(/Вабес(?:а|у|ом|е)?/g,'Vabes').replace(/Патч(?:а|у|ем|е)?/g,'Patch').replace(/Пип(?:а|у|ом|е)?/g,'Pip').replace(/Соф(?:а|ы|е|у|ой)/g,'Sofa').replace(/Ад(?:а|ы|е|у|ой)/g,'Ada').replace(/Эви/g,'Evi').replace(/Ори/g,'Ori').replace(/Бид(?:а|у|ом|е)?/g,'Bik').replace(/Биго|Бик/g,'Bik'));
+  put('greetingCaption', caption.replace(/Адам(?:а|у|ом|е)?(?=[\s.,!?—–:;]|$)/g,'Adam').replace(/Вабес(?:а|у|ом|е)?/g,'Vabes').replace(/Патч(?:а|у|ем|е)?/g,'Patch').replace(/Пип(?:а|у|ом|е)?/g,'Pip').replace(/Соф(?:а|ы|е|у|ой)/g,'Sofa').replace(/Ад(?:а|ы|е|у|ой)/g,'Ada').replace(/Эви/g,'Evi').replace(/Ори/g,'Ori').replace(/Бид(?:а|у|ом|е)?/g,'Bik').replace(/Биго|Бик/g,'Bik'));
   const messages = {
    idle: ['Нажмите на героя или на «Послушать приветствие».', 'Click a character or “Play introduction”.'],
    starting: ['Подготовка локального приветствия…', 'Starting the local introduction…'],
@@ -126,17 +126,91 @@ let D = {lanes: [], decisions: []};
    if (!dead) sync();
   }
  }
+ const personalMoves = {
+  '01-vabes': {scene:'ship-aura-check', title:['Проверить энергию корабля','Check ship energy']},
+  '03-ada': {scene:'working-build', title:['Собрать голограмму','Build a hologram']},
+  '02-bid': {scene:'ship-repair', title:['Подтянуть крепление','Tighten a fitting']},
+  '05-evi': {scene:'ship-shield', title:['Поднять защиту','Raise the shield']},
+  '06-sofa': {scene:'prop-paperplane', title:['Отправить записку самолётиком','Send a paper-plane note']},
+  '04-ori': {scene:'ship-route', title:['Проложить маршрут','Plot a route']},
+  '09-adam': {scene:'ship-tablet', title:['Сверить проверки на планшете','Run through tablet checks']},
+  '07-pip': {scene:'twins-spar', cue:'snowball-left', title:['Бросить снежок влево','Throw a snowball left']},
+  '08-patch': {scene:'catch', cue:'snowball-catch', title:['Поймать снежок','Catch a snowball']}
+ };
+ const personalMove = $('personalMove');
+ personalMove.onclick = () => {
+  const move = personalMoves[team?.hero?.id];
+  if (move) playScene(move.scene, false, {cue: move.cue, once: true});
+ };
+ const logoDot = $('oriLogoDot');
+ const wordmark = logoDot.closest('.team-wordmark');
+ const logoHero = team?.characters.find(hero => hero.logoGlyph === '.');
+ function selectWordmarkHero(id) {
+  if (team.hero?.id === id) return;
+  referenceKind = 'master';
+  resetTeamPlayback();
+  team.selectHero(id);
+ }
+ if (logoHero) {
+  const halves = {
+   before: wordmark.querySelector('[data-wordmark-half="before"]'),
+   after: wordmark.querySelector('[data-wordmark-half="after"]')
+  };
+  for (const half of Object.values(halves)) half.replaceChildren();
+  for (const hero of [...team.characters].sort((a, b) => a.logoOrder - b.logoOrder)) {
+   if (hero.id === logoHero.id) continue;
+   const token = document.createElement('button');
+   token.type = 'button';
+   token.className = 'team-wordmark-token';
+   token.onclick = () => selectWordmarkHero(hero.id);
+   token.dataset.logoHero = hero.id;
+   const figure = document.createElement('span');
+   figure.className = 'team-wordmark-figure';
+   figure.innerHTML = teamArt.svg(hero.id, 'preview-logo-' + hero.id);
+   const letter = document.createElement('span');
+   letter.className = 'team-wordmark-glyph';
+   letter.textContent = hero.initial;
+   token.append(figure, letter);
+   const half = hero.logoOrder < logoHero.logoOrder ? halves.before : halves.after;
+   half.append(token);
+  }
+  logoDot.dataset.logoHero = logoHero.id;
+  logoDot.querySelector('.team-wordmark-figure').innerHTML = teamArt.svg(logoHero.id, 'preview-logo-ori');
+  // Crop the wordmark copies to the artwork, so padding in each source SVG
+  // does not affect the height or baseline of its character.
+  const figures = [...wordmark.querySelectorAll('.team-wordmark-figure > svg')];
+  const bounds = figures.map(svg => {
+   for (const part of svg.querySelectorAll('[data-part="shadow"], [data-part="aura"], [data-part="anchor-light"], [data-part="sparkle"]')) part.remove();
+   return {svg, box: svg.getBBox()};
+  }).filter(({box}) => box.width > 0 && box.height > 0);
+  const aspect = Math.max(1, ...bounds.map(({box}) => box.width / box.height));
+  for (const {svg, box} of bounds) {
+   const width = box.height * aspect;
+   svg.setAttribute('viewBox', [box.x + (box.width - width) / 2, box.y, width, box.height].join(' '));
+  }
+  logoDot.onclick = () => selectWordmarkHero(logoHero.id);
+ }
+
  function renderTeam() {
   if (!team) return;
   const mainGrid = $('mainTeamGrid'), reserveGrid = $('reserveTeamGrid');
   mainGrid.replaceChildren(); reserveGrid.replaceChildren();
-  for (const hero of [...team.characters].sort((a, b) => (a.rank || 99) - (b.rank || 99))) {
+  $('teamGrid').dataset.roster = 'nine';
+  for (const token of wordmark.querySelectorAll('[data-logo-hero]')) {
+   const name = team.characters.find(hero => hero.id === token.dataset.logoHero)?.nameEn;
+   const label = tr('Выбрать ', 'Select ') + name;
+   token.setAttribute('aria-label', label);
+   token.setAttribute('aria-pressed', String(team.hero?.id === token.dataset.logoHero));
+   token.title = label;
+  }
+  for (const hero of [...team.characters].sort((a, b) => (a.logoOrder || a.rank || 99) - (b.logoOrder || b.rank || 99))) {
    const button = document.createElement('button');
    button.type = 'button'; button.className = 'team-card'; button.dataset.hero = hero.id;
    button.setAttribute('aria-pressed', String(team.hero?.id === hero.id));
    const thumbnail = document.createElement('span'); thumbnail.className = 'team-thumbnail'; thumbnail.setAttribute('aria-hidden', 'true');
    button.dataset.group = hero.group; button.dataset.rank = String(hero.rank || ''); button.dataset.seniority = hero.seniority || '';
    button.dataset.hierarchyLevel = String(hero.hierarchyLevel ?? '');
+   button.style.setProperty('--family-scale', String(hero.familyScale || 1));
    thumbnail.dataset.style = team.style;
    if (team.style === '3d-reference') {
     const source = safeReference(hero.reference?.master);
@@ -170,6 +244,9 @@ let D = {lanes: [], decisions: []};
    (hero.group === 'reserve' ? reserveGrid : mainGrid).append(button);
   }
   const hero = team.hero;
+  const move = personalMoves[hero?.id];
+  if (move) put('personalMove', tr('Фирменный жест · ', 'Signature move · ') + tr(...move.title));
+  personalMove.hidden = !move || !supportsMotion();
   put('heroName', heroText(hero, 'name')); put('selectedHeroName', heroText(hero, 'name')); put('selectedHeroRole', heroText(hero, 'role')); put('meetLinkName', heroText(hero, 'name'));  put('heroInitial', hero?.initial || '');
   put('heroRole', heroText(hero, 'role'));
   put('heroRank', tr('Ранг в легенде команды: ', 'Team story rank: ') + (hero?.rank ? hero.rank + ' · ' : '') + heroText(hero, 'rankLabel'));
@@ -227,6 +304,7 @@ let D = {lanes: [], decisions: []};
   put('pause', reduced.matches ? tr('Меньше движения', 'Reduced motion') : paused ? tr('Продолжить', 'Resume') : tr('Пауза', 'Pause'));
   $('pause').disabled = !supportsMotion() || reduced.matches;
   $('playOnce').disabled = unavailable || reduced.matches;
+  personalMove.disabled = unavailable || reduced.matches;
   $('sceneSelect').disabled=unavailable || reduced.matches;
   for(const id of ['buttonsCalm','buttonsRush','buttonsLazy','cueSelect'])$(id).disabled=unavailable || reduced.matches;
   $('hop').disabled = unavailable || paused || reduced.matches;
@@ -340,7 +418,7 @@ let D = {lanes: [], decisions: []};
   paused = false; lookUntil = -Infinity;
   selectScene(id);
   owl.talk?.(0);
-  const playOptions={loop: !fromShowcase && $('sceneLoop').checked && sceneById(id).loopable,
+  const playOptions={loop: !settings.once && !fromShowcase && $('sceneLoop').checked && sceneById(id).loopable,
    speed: Number($('sceneSpeed').value), intensity: Number($('sceneIntensity').value)};
   if(settings.cue)instance.playCue(settings.cue,playOptions);else instance.play(id,playOptions);
   configure(); sync(); updateReadout(read());
@@ -384,11 +462,11 @@ let D = {lanes: [], decisions: []};
   if (owl.getAttribute('lang') !== lang) owl.setAttribute('lang', lang);
   if (D?.decisions?.[0]?.id === 'DEMO') D = {...D, decisions: [{...D.decisions[0], what: tr('Какой образ вам нравится?', 'Which appearance do you prefer?')}]};
   const pairs = {
-   atelier: ['ЛАБОРАТОРИЯ ДВИЖЕНИЯ', 'MOTION LABORATORY'], homeEyebrow: ['ВОСЕМЬ ГЕРОЕВ · ОДНА КОМАНДА', 'EIGHT HEROES · ONE TEAM'],
+   atelier: ['ЛАБОРАТОРИЯ ДВИЖЕНИЯ', 'MOTION LABORATORY'], homeEyebrow: ['ДЕВЯТЬ ГЕРОЕВ · ОДНА КОМАНДА', 'NINE HEROES · ONE TEAM'],
    title: ['Характер в каждом движении.', 'Personality in every movement.'],
    intro: ['Выберите спутника, познакомьтесь с его характером и попробуйте небольшие сцены. Голосовое знакомство — только по вашему нажатию.', 'Choose a companion, meet its personality and try a short scene. Voice introductions start only when you click.'],
    stageMode: ['ЛАБОРАТОРИЯ · БЕЗ ЖИВЫХ ЗАДАНИЙ', 'LABORATORY · NO LIVE TASKS'], selectTitle: ['Выберите своего героя', 'Choose your character'],
-   selectIntro: ['Восемь характеров. Два вида одного персонажа.', 'Eight personalities. Two views of the same identity.'],
+   selectIntro: ['Девять характеров. Одна команда.', 'Nine personalities. One team.'],
    stageFoot: ['Без микрофона и живых задач. Голос — по нажатию, автопоказ — по вашему выбору.', 'No microphone or live tasks. Voice starts on click; showcase starts only when you choose it.'],
    raiseArms: ['Руки вверх','Arms up'],liftWeights: ['Гантели','Dumbbells'],boxNow: ['Бокс','Boxing'],
    stop: ['Завершить', 'Stop'], hop: ['Подпрыгнуть', 'Hop'], lookUp: ['Посмотреть вверх', 'Look up'],
@@ -407,14 +485,14 @@ let D = {lanes: [], decisions: []};
    activityTitle: ['Чем занята сова', 'What the owl is doing'],
    activityIntro: ['В табло значки появляются по фактам. Здесь выберите пример для просмотра.', 'In the dashboard, icons follow observed events. Choose a demonstration here.'],
    neutral: ['Нет подтверждённой деятельности', 'No confirmed activity'],
-   mainTeamTitle: ['Основной состав · 5', 'Main team · 5'], reserveTeamTitle: ['Маленький резерв · 3', 'Little reserves · 3'],
+   mainTeamTitle: ['Основной состав · 6', 'Main team · 6'], reserveTeamTitle: ['Adam и близнецы · 3', 'Adam and the twins · 3'],
    meetEyebrow: ['03 / ЗНАКОМСТВО', '03 / MEET YOUR COMPANION'], meetTitle: ['Познакомьтесь ближе.', 'Get to know your companion.'], meetIntro: ['Характер, голос и ваш выбор — всё о выбранном герое в одном месте.', 'Personality, voice and your choice — a closer look at your selected companion.'], meetLinkLabel: ['Познакомиться с', 'Meet'], teamEyebrow: ['01 / ВЫБОР ПЕРСОНАЖА', '01 / CHOOSE YOUR COMPANION'], style2d: ['2D · движение', '2D · motion'], style3d: ['3D · референс', '3D · reference'],
    referenceBadge: ['3D · РЕФЕРЕНС', '3D · REFERENCE'], referenceMaster: ['Основной вид', 'Master view'], referenceTurnaround: ['Четыре ракурса', 'Four views'],
    loreTitle: ['Немного характера', 'A little character'], greetingTitle: ['Знакомство', 'An introduction'], greetingReplay: ['Послушать приветствие', 'Play introduction'],
    greetingNote: ['Приветствие звучит только по вашему нажатию. Голос можно выключить в любой момент.', 'Introductions play only when you click. You can mute the voice at any time.'],
    skillsNote: ['Любой герой может стать главным. Его имя сохранится при смене скина.', 'Any character can be your main companion. Their name stays the same when you change skins.'],
    moodWatch: ['Посмотреть реакцию ↑', 'See the reaction ↑'],activityWatch: ['Посмотреть реакцию ↑', 'See the reaction ↑'],
-   footer: ['Восемь героев · 2D-движение и статичные 3D-референсы · голос по нажатию, без живых заданий', 'Eight heroes · 2D motion and static 3D references · voice on click, no live tasks']
+   footer: ['Девять героев · 2D-движение и статичные 3D-референсы · голос по нажатию, без живых заданий', 'Nine heroes · 2D motion and static 3D references · voice on click, no live tasks']
   };
   for (const [id, pair] of Object.entries(pairs)) put(id, pair[lang === 'en' ? 1 : 0]);
   put('language', lang === 'ru' ? 'EN' : 'RU');
@@ -431,7 +509,7 @@ let D = {lanes: [], decisions: []};
   $('sceneGrid').setAttribute('aria-label', tr('Сцены для просмотра', 'Preview scenes'));
   $('sceneProgress').setAttribute('aria-label', tr('Ход сцены', 'Scene progress'));
   $('sceneReadout').setAttribute('aria-label', tr('Состояние сцены', 'Scene state'));
-  $('teamGrid').setAttribute('aria-label', tr('Восемь персонажей', 'Eight characters'));
+  $('teamGrid').setAttribute('aria-label', tr('Девять персонажей', 'Nine characters'));
   $('styleGroup').setAttribute('aria-label', tr('Вид персонажа', 'Character style'));
   $('referenceGroup').setAttribute('aria-label', tr('Изображение референса', 'Reference image'));
   reactionFeedback();team?.setLanguage?.(lang); renderScenes(); renderSceneSelect(); renderCueOptions(); renderTeam(); renderBodyScenes(); controls(); updateReadout(read()); if (supportsMotion()) api.refresh(); sourceLabel();

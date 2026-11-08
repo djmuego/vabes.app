@@ -4,7 +4,11 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { CONTROLLER_WAKE_ALIASES } from './vabes-family-display.mjs';
-import { buildOwlChatWakeNames } from './owl-wake-names.mjs';
+import {
+  buildOwlChatWakeNames,
+  formatWakeListeningPill,
+  formatWakeListeningPillShort,
+} from './owl-wake-names.mjs';
 import { assertOwlChatWakeNamesWiring } from './owl-wake-names-owl-chat-bind.mjs';
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -27,6 +31,13 @@ test('buildOwlChatWakeNames merges custom name and blocks ambiguous Sofa', () =>
   assert.equal(merged[0], 'мой');
   assert.ok(!merged.includes('софа'));
   assert.deepEqual(buildOwlChatWakeNames('en', 'Sofa'), buildOwlChatWakeNames('en'));
+});
+
+test('formatWakeListeningPill mentions Vabes and legacy Sova/Owl', () => {
+  assert.match(formatWakeListeningPill('ru'), /Вабс/);
+  assert.match(formatWakeListeningPill('ru'), /Сова/);
+  assert.match(formatWakeListeningPill('en'), /Vabes/i);
+  assert.match(formatWakeListeningPillShort('en'), /^●/);
 });
 
 test('owl-chat source delegates wakeNames to VabesOwlWakeNames runtime', () => {

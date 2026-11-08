@@ -69,7 +69,6 @@ function isControllerCharacter(characterId) {
   return characterId === 'vabes';
 }
 
-/** Owner-approved controller wake aliases (OWL-NAMES / W89 supersession). Not character dialogue names. */
 const CONTROLLER_WAKE_ALIASES = Object.freeze({
   ru: Object.freeze(['вайбис', 'вайбс', 'вабес']),
   en: Object.freeze(['vabes', 'vibes']),
@@ -108,9 +107,37 @@ function buildOwlChatWakeNames(language = 'ru', customName = '') {
   return [...new Set([...approved, ...legacy])];
 }
 
+/** On-screen wake badge while the mic listens (voice module §d). */
+function formatWakeListeningPill(language = 'ru') {
+  return language === 'en'
+    ? 'Listening: say “Vabes, …” or “Owl, …”'
+    : 'Слушаю: скажи «Вабс, …» или «Сова, …»';
+}
+
+function formatWakeListeningPillShort(language = 'ru') {
+  const line = formatWakeListeningPill(language);
+  return `● ${line}`;
+}
+
+function formatWakeOffHint(language = 'ru') {
+  return language === 'en'
+    ? 'Click to turn the wake word off'
+    : 'Нажми, чтобы выключить позывной';
+}
+
+function formatWakeSettingsLabel(language = 'ru') {
+  return language === 'en'
+    ? 'Wake word: listen for “Vabes, …” or “Owl, …” (mic stays on while this tab is open)'
+    : 'Позывной: слушать «Вабс, …» или «Сова, …» (микрофон включён, пока вкладка открыта)';
+}
+
 globalThis.VabesOwlWakeNames = Object.freeze({
   buildOwlChatWakeNames,
   controllerWakeAliases,
   CONTROLLER_WAKE_ALIASES,
+  formatWakeListeningPill,
+  formatWakeListeningPillShort,
+  formatWakeOffHint,
+  formatWakeSettingsLabel,
 });
 })();

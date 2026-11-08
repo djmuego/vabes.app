@@ -12,7 +12,7 @@ export function stripMainBundle(source){
 }
 export function bundleMainMascot({root=fileURLToPath(new URL('../',import.meta.url)),check=false}={}){
   const target=path.join(root,'app/mascot/theme-settings.js'),source=fs.readFileSync(target,'utf8');
-  const modules=['team-art.js','team-preference.js','companion-follow.js'].map(name=>fs.readFileSync(path.join(root,'app/mascot',name),'utf8').trimEnd());
+  const modules=['team-art.js','team-preference.js','companion-follow.js','live-motion.js'].map(name=>fs.readFileSync(path.join(root,'app/mascot',name),'utf8').trimEnd());
   const output=MAIN_BUNDLE_START+'\n'+modules.join('\n')+'\n'+MAIN_BUNDLE_END+'\n'+stripMainBundle(source);
   if(check&&output!==source)throw new Error('Main companion bundle is stale; run node tools/bundle-main-mascot.mjs');
   if(!check&&output!==source)fs.writeFileSync(target,output,'utf8');

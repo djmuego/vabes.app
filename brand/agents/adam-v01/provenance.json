@@ -1,0 +1,90 @@
+{
+  "schemaVersion": 1,
+  "actor": "adam",
+  "label": {
+    "ru": "Adam",
+    "en": "Adam"
+  },
+  "chestLetter": "A",
+  "generator": "built-in image_gen",
+  "created": "2026-11-02",
+  "status": "static cyber references; artistic review pending; no mesh, live cyber puppet or recorded voice",
+  "references": [
+    "brand/agents/chibi-team-v01/07-pip/master-transparent.png",
+    "brand/agents/chibi-team-v01/08-patch/master-transparent.png"
+  ],
+  "assets": [
+    {
+      "source": "C:/Users/alex/.codex/generated_images/01a193ec-6bf4-7d12-be60-2c646f76fd98/exec-61c18249-2e43-439b-9e88-54faf8319fef.png",
+      "file": "cyber-master.png",
+      "kind": "front neutral master",
+      "prompt": "Use case: stylized-concept. Asset: the ninth original Vabes.app family character, Adam, a transparent full-body cyber-owl FRONT MASTER reference for later skin/rig work.\nReference image 1 is Pip; reference image 2 is Patch. These are STYLE AND FAMILY references, not edit targets. Create ONLY their OLDER BROTHER Adam, not either twin and not a collage. Preserve the family's distinctive warm chestnut-and-white feather face pattern, enormous alert eyes, small dark owl beak, coherent high-end cream ceramic and graphite robot armor, compact friendly proportions and THREE-FINGER articulate hands. Adam is a young-adult mentor with understated mischievous confidence, not a baby, old man or bodybuilder. His head is slightly less oversized, torso slightly taller and shoulders a little more mature than the twins, but he remains a compact charming owl. An asymmetrical swept feather crest, bright GLACIER BLUE eyes, deep PETROL BLUE / TEAL armor accents with restrained BRASS trims, warm chestnut/cream feathers. Clearly related to the two references, with a unique mature silhouette. No beard or mustache, no hair pretending to be human.\nOne unmistakable capital A centered on the round chest medallion, warm pale gold on graphite, no other text anywhere. Exactly one Adam. FULL straight-on FRONT view, neutral A-pose, arms slightly away, empty relaxed three-finger hands and SHORT complete feet, both planted on same baseline. Head centered, no tilt. Compact arms and legs for expressive physical animation, no wings, no cape, no weapon, no props, no background objects. Every crest/hand/toe fully in frame with generous margins. Premium coherent stylized 3D-reference rendering, tactile detailed feathers organized into clean masses, convincing ceramic materials, clean readable silhouette at interface size, restrained highlights, soft even studio lighting, no exaggerated bloom. Genuinely transparent background and no ground plane or shadow rectangle. This is a static image reference, not a 3D mesh. Do not alter or include the reference characters.",
+      "sha256": "370ba72a519ee46f2fb42d37ad62d06a7675d6add2b9ff1b25859397b641ca1b",
+      "bytes": 1741032,
+      "dimensions": [
+        1130,
+        1392
+      ],
+      "mode": "RGBA",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "transparentPixels": 827346,
+      "opaquePixelBounds": [
+        114,
+        26,
+        1017,
+        1338
+      ]
+    },
+    {
+      "source": "C:/Users/alex/.codex/generated_images/01a193ec-6bf4-7d12-be60-2c646f76fd98/exec-26d40690-df10-4b71-a5ae-6b051b34113f.png",
+      "file": "turnaround-draft.png",
+      "kind": "superseded edge framing draft",
+      "prompt": "Use case: stylized-concept. Create one transparent FOUR-VIEW CHARACTER TURNAROUND SHEET of the supplied Adam MASTER image. The input image is the identity/reference master. Preserve precisely the same original owl Adam: swept chestnut/white crest, glacier blue eyes, cream ceramic/petrol teal blue/graphite armor with restrained brass trims, THREE-FINGER robot hands, short complete feet, distinct young-adult older-brother proportions and round chest badge with capital A. No redesign. Layout one horizontal row, four equally sized full-body rotations left to right: FRONT, true LEFT-FACING PROFILE (only near eye and real beak profile, not a three-quarter), BACK (no eyes or front badge), FRONT THREE-QUARTER facing right, around45degrees. Same baseline and same scale; neutral relaxed A-pose with arms slightly away, empty hands, no head tilt, all silhouettes separated by comfortable clear margins. Front badge A remains where visible, no letters on back. The three-quarter must be a true whole-body rotation including armor/feet/head, near side bigger and far side receding. Consistent high-end stylized 3D rendering, studio even lighting, clearly organized feather masses, no dramatic cast shadow. Genuinely transparent background, no floor, no panels or dividers, no labels/text except visible chest A. Only Adam, four rotations, no Pip/Patch, no props, no wings or cape. This is a static modeling reference sheet, not a 3D mesh.",
+      "sha256": "f973dd6f4d3c269717edbd6b4a693d4b17b770c226415a1855efb551cadc2410",
+      "bytes": 2871477,
+      "dimensions": [
+        1920,
+        819
+      ],
+      "mode": "RGBA",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "transparentPixels": 185113,
+      "opaquePixelBounds": [
+        28,
+        15,
+        1908,
+        788
+      ]
+    },
+    {
+      "source": "C:/Users/alex/.codex/generated_images/01a193ec-6bf4-7d12-be60-2c646f76fd98/exec-a1bac93d-7a3f-4436-a9e5-b0a6342dd0d8.png",
+      "file": "cyber-turnaround.png",
+      "kind": "front left-profile back right-three-quarter, clear margins",
+      "prompt": "Precise layout correction of the supplied Adam four-view turnaround image. Keep exactly the same Adam identity, face, feather colors, petrol/cream/brass armor, glacier-blue eyes, A medallion, three-finger hands, short feet and four rotation designs. Preserve FRONT, true LEFT PROFILE, BACK, FRONT THREE-QUARTER right in this order. CORRECT framing only: all four whole bodies must fit fully including every finger and toe; NONE touching any canvas edge. Make each character smaller on a WIDER horizontal canvas with at least 6% total canvas width clear transparent margin at LEFT and RIGHT, 6% height above crest and below feet, and clearly separated gaps between all silhouettes. The leftmost left fingertips and rightmost right fingertips must be well inside the canvas. Same size and baseline for all four. Exactly four separated full bodies. Actual alpha transparency; no shadows, floor or color haze. No labels or text except chest A where visible. Do not add anything. Static3D-style model reference, not an actual model.",
+      "sha256": "d583c92a4c8ddc7f36d1ccfe3538e8e834cf8540011e21e2d419027bef73af68",
+      "bytes": 1680238,
+      "dimensions": [
+        1983,
+        793
+      ],
+      "mode": "RGBA",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "transparentPixels": 930771,
+      "opaquePixelBounds": [
+        145,
+        78,
+        1837,
+        714
+      ]
+    }
+  ]
+}

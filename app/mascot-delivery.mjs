@@ -7,7 +7,7 @@ const PROJECT_ROOT = fileURLToPath(new URL('../', import.meta.url));
 const MARKER = '<!-- VABES_MASCOT_THEMES -->';
 const SCRIPT_NAMES = ['display-wing-bind.js', 'theme-art.js', 'theme-motion.js', 'activity-state.js', 'theme-settings.js', 'cyber-home-board-runtime.js', 'cyber-frame.js', 'cyber-home.js'];
 const ICON_IDS = ['planning', 'analysis', 'coding', 'architecture', 'testing', 'debugging', 'review', 'documentation', 'waiting', 'owner-decision'];
-const TEAM_IDS = ['01-vabes', '02-bid', '03-ada', '04-ori', '05-evi', '06-sofa', '07-pip', '08-patch'];
+const TEAM_IDS = ['01-vabes', '02-bid', '03-ada', '04-ori', '05-evi', '06-sofa', '07-pip', '08-patch', '09-adam'];
 const FILES = new Map([
   ...['cyber-stage.html', 'cyber-stage.js', 'cyber-stage.css'].map(name => [
     '/mascot/' + name,
@@ -15,7 +15,7 @@ const FILES = new Map([
   ]),
   ...['team-art.js', 'preview-team.js'].map(name => ['/mascot/' + name, ['app/mascot/' + name, 'text/javascript; charset=utf-8']]),
   ...TEAM_IDS.flatMap(id => ['master', 'turnaround'].map(view => {
-    const file = id === '01-vabes' ? view + '.png' : view === 'master' && id === '03-ada' ? 'master-transparent-v2.png' : view + '-transparent.png';
+    const file = (id === '01-vabes' || id === '09-adam') ? view + '.png' : view === 'master' && id === '03-ada' ? 'master-transparent-v2.png' : view + '-transparent.png';
     return ['/mascot/team/refs/' + id + '/' + view + '.png', ['brand/agents/chibi-team-v01/' + id + '/' + file, 'image/png']];
   })),
   ...SCRIPT_NAMES.map(name => [

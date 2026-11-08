@@ -5,11 +5,17 @@
 // Без ключей сова работает локально: доклад по табло + передача команд + голос браузера.
 import fs from 'node:fs';
 import path from 'node:path';
+import { normalizeSpeakEventsMode } from './lib/owl-event-announce-scope.mjs';
+import {
+  PLANNING_DEFAULT_ARCHITECT_CHANNEL,
+  evaluatePlanningBillingRoute,
+} from './lib/planning-compose-options.mjs';
 import crypto from 'node:crypto';
 
 export const OWL_VERSION = '1.0.0';
 const GEMINI_BASE = 'https://generativelanguage.googleapis.com/v1beta';
 const ELEVEN_BASE = 'https://api.elevenlabs.io';
+const DEEPSEEK_BASE = 'https://api.deepseek.com';
 // Голоса из каталога Луны (тот же аккаунт ElevenLabs): тёплый женский — по умолчанию для совы.
 export const LUNA_VOICES = Object.freeze([
   { id: 'D5RRIJYa9pFwxiSpbGbR', name: 'Victoria — Warm & Cinematic', gender: 'female', language: 'ru', note: 'тёплый, мягкий — голос Луны' },
@@ -26,11 +32,12 @@ export const ELEVEN_MODELS = Object.freeze([
 ]);
 const DEFAULTS = Object.freeze({
   gemini: { model: 'gemini-flash-latest', temperature: 0.6 },
+  deepseek: { model: 'deepseek-chat', balanceManual: '', balance: null },
   voice: {
     provider: 'auto', // auto: ElevenLabs при ключе, иначе голос браузера · elevenlabs · browser · off
     model: 'eleven_flash_v2_5', voiceRu: 'D5RRIJYa9pFwxiSpbGbR', voiceEn: 'D5RRIJYa9pFwxiSpbGbR',
     speed: 1.0, stability: 0.45, similarity: 0.8, style: 0.15,
-    speakReplies: true, speakEvents: true, dailyChars: 20000,
+    speakReplies: true, speakEvents: true, speakEventsMode: 'important', dailyChars: 20000,
   },
   forwardDefault: 'vabes',
 });
@@ -59,6 +66,9 @@ const TEXT = {
     elevenDown: 'ElevenLabs сейчас не отвечает.',
     dailyLimit: 'Дневной лимит символов озвучки исчерпан — говорю голосом браузера.',
     noElevenKey: 'Ключ ElevenLabs не сохранён.',
+    noDeepseekKey: 'Ключ DeepSeek не сохранён.',
+    deepseekAuth: 'DeepSeek отклонил ключ. Проверь его в настройках.',
+    deepseekDown: 'DeepSeek сейчас не отвечает.',
     saved: 'Сохранено.',
   },
   en: {
@@ -73,6 +83,9 @@ const TEXT = {
     elevenDown: 'ElevenLabs is not responding right now.',
     dailyLimit: 'Daily voice character limit reached — using the browser voice.',
     noElevenKey: 'No ElevenLabs key saved.',
+    noDeepseekKey: 'No DeepSeek key saved.',
+    deepseekAuth: 'DeepSeek rejected the key. Check it in settings.',
+    deepseekDown: 'DeepSeek is not responding right now.',
     saved: 'Saved.',
   },
 };
@@ -186,7 +199,22 @@ export function explicitForward(text) {
 }
 
 // ---------- системная инструкция Gemini ----------
-export function systemPrompt(lang, projects, digest) {
+const PLANNING_ARCHITECT_ADDENDUM = {
+  ru: [
+    'РЕЖИМ ПЛАНИРОВАНИЯ ПРОЕКТА: ты выступаешь как архитектор-консультант в чате «Планирование».',
+    'Отвечай развёрнуто по идеям, модулям, рискам и границам; не ограничивайся сводкой табло.',
+    'forward=false, если владелец просто обсуждает, уточняет план или прислал документ для разбора.',
+    'forward=true только при явной просьбе передать поручение архитектору-агенту (лейн O) или сформулировать команду на исполнение.',
+  ].join('\n'),
+  en: [
+    'PROJECT PLANNING MODE: you act as the architect advisor in the Planning chat.',
+    'Answer substantively about ideas, modules, risks, and scope — not only board status.',
+    'forward=false when the owner is brainstorming or sent a document for review.',
+    'forward=true only when they explicitly ask to pass a command to architect lane O.',
+  ].join('\n'),
+};
+
+export function systemPrompt(lang, projects, digest, { planning = false } = {}) {
   const list = projects.map((p) => `${p.key} (${p.name})`).join(', ');
   return [
     'Ты — Сова, голос и глаза платформы Vabes. Владелец — Алекс. Ты следишь за циклами AI-разработки (Codex, Claude, Cursor) во всех его проектах и докладываешь ему.',
@@ -199,6 +227,8 @@ export function systemPrompt(lang, projects, digest) {
     'reply — 1–4 предложения для экрана, можно номера циклов и задач. speak — то же короче (до 2 предложений) для озвучки: без номеров коммитов, ссылок, эмодзи и скобок.',
     'mood: calm — всё спокойно; happy — хорошие новости; thinking — не хватает данных; attention — ждут решения владельца; alert — тревоги/поломки.',
     'Никогда не повторяй ключи, токены и пароли, даже если владелец их прислал.',
+    '',
+  ...(planning ? ['', lang === 'en' ? PLANNING_ARCHITECT_ADDENDUM.en : PLANNING_ARCHITECT_ADDENDUM.ru] : []),
     '',
     'ДАННЫЕ ТАБЛО (живые, только факты):',
     digest,
@@ -249,23 +279,35 @@ export function createOwlBrain(options) {
   const SETFILE = path.join(dir, 'owl.json');
   const USAGEFILE = path.join(dir, 'owl-usage.json');
   const SECDIR = path.join(dir, 'secrets');
-  const KEYFILE = { gemini: path.join(SECDIR, 'gemini.key'), eleven: path.join(SECDIR, 'elevenlabs.key') };
+  const KEYFILE = {
+    gemini: path.join(SECDIR, 'gemini.key'),
+    eleven: path.join(SECDIR, 'elevenlabs.key'),
+    deepseek: path.join(SECDIR, 'deepseek.key'),
+  };
   const cache = new Map(); let cacheBytes = 0;
-  let voicesCache = null; let modelsCache = null; let resolvedModel = null; let lastError = { gemini: null, eleven: null };
+  let voicesCache = null; let modelsCache = null; let deepseekBalanceCache = null;
+  let resolvedModel = null; let lastError = { gemini: null, eleven: null, deepseek: null };
 
   const readJson = (f, d) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch { return d; } };
   const writeJson = (f, v) => { fs.mkdirSync(path.dirname(f), { recursive: true }); const tmp = f + '.tmp'; fs.writeFileSync(tmp, JSON.stringify(v, null, 2)); fs.renameSync(tmp, f); };
   function settings() {
     const raw = readJson(SETFILE, {}) || {};
+    const voice = { ...DEFAULTS.voice, ...(raw.voice || {}) };
+    voice.speakEventsMode = normalizeSpeakEventsMode(voice);
+    voice.speakEvents = voice.speakEventsMode !== 'off';
     return {
       gemini: { ...DEFAULTS.gemini, ...(raw.gemini || {}) },
-      voice: { ...DEFAULTS.voice, ...(raw.voice || {}) },
+      deepseek: { ...DEFAULTS.deepseek, ...(raw.deepseek || {}) },
+      voice,
       forwardDefault: raw.forwardDefault || DEFAULTS.forwardDefault,
     };
   }
   function keyOf(kind) {
     try { const k = fs.readFileSync(KEYFILE[kind], 'utf8').trim(); if (KEY_RX.test(k)) return { key: k, source: 'file', at: fs.statSync(KEYFILE[kind]).mtimeMs }; } catch {}
-    const e = kind === 'gemini' ? (env.GEMINI_API_KEY || env.GOOGLE_API_KEY || env.GOOGLE_GENERATIVE_AI_API_KEY) : (env.ELEVENLABS_API_KEY || env.XI_API_KEY);
+    let e = null;
+    if (kind === 'gemini') e = env.GEMINI_API_KEY || env.GOOGLE_API_KEY || env.GOOGLE_GENERATIVE_AI_API_KEY;
+    else if (kind === 'eleven') e = env.ELEVENLABS_API_KEY || env.XI_API_KEY;
+    else if (kind === 'deepseek') e = env.DEEPSEEK_API_KEY;
     if (e && KEY_RX.test(String(e).trim())) return { key: String(e).trim(), source: 'env', at: null };
     return null;
   }
@@ -279,10 +321,19 @@ export function createOwlBrain(options) {
   function commands(limit = 8) { try { return (readCommands && readCommands(limit)) || []; } catch { return []; } }
 
   function publicStatus() {
-    const s = settings(); const g = keyOf('gemini'); const e = keyOf('eleven'); const u = usage();
+    const s = settings(); const g = keyOf('gemini'); const e = keyOf('eleven'); const d = keyOf('deepseek'); const u = usage();
     return {
       version: OWL_VERSION,
       gemini: { configured: !!g, source: g ? g.source : null, savedAt: g && g.at ? g.at : null, model: s.gemini.model, activeModel: resolvedModel || s.gemini.model, lastError: lastError.gemini },
+      deepseek: {
+        configured: !!d,
+        source: d ? d.source : null,
+        savedAt: d && d.at ? d.at : null,
+        model: s.deepseek.model,
+        balance: s.deepseek.balance || null,
+        balanceManual: oneLine(s.deepseek.balanceManual || '', 80) || null,
+        lastError: lastError.deepseek,
+      },
       eleven: { configured: !!e, source: e ? e.source : null, savedAt: e && e.at ? e.at : null, lastError: lastError.eleven },
       voice: { ...s.voice },
       forwardDefault: s.forwardDefault,
@@ -295,24 +346,35 @@ export function createOwlBrain(options) {
 
   function save(body) {
     const cur = readJson(SETFILE, {}) || {};
-    const next = { gemini: { ...(cur.gemini || {}) }, voice: { ...(cur.voice || {}) }, forwardDefault: cur.forwardDefault };
+    const next = { gemini: { ...(cur.gemini || {}) }, deepseek: { ...(cur.deepseek || {}) }, voice: { ...(cur.voice || {}) }, forwardDefault: cur.forwardDefault };
     const lang = body.lang === 'en' ? 'en' : 'ru';
-    for (const [field, kind] of [['geminiKey', 'gemini'], ['elevenKey', 'eleven']]) {
+    for (const [field, kind] of [['geminiKey', 'gemini'], ['elevenKey', 'eleven'], ['deepseekKey', 'deepseek']]) {
       if (body[field] == null || body[field] === '') continue;
       const k = String(body[field]).trim();
       if (!KEY_RX.test(k)) throw new OwlError('invalid-key', lang === 'en' ? 'The key format looks wrong — paste the whole key without spaces.' : 'Формат ключа не похож на ключ — вставь его целиком, без пробелов.');
       fs.mkdirSync(SECDIR, { recursive: true });
       fs.writeFileSync(KEYFILE[kind], k + '\n', { mode: 0o600 });
       lastError[kind] = null;
-      if (kind === 'gemini') { resolvedModel = null; modelsCache = null; } else { voicesCache = null; }
+      if (kind === 'gemini') { resolvedModel = null; modelsCache = null; } else if (kind === 'eleven') { voicesCache = null; } else { deepseekBalanceCache = null; }
       log(`owl: ${kind} key saved (${k.length} chars)`);
     }
-    for (const [flag, kind] of [['clearGemini', 'gemini'], ['clearEleven', 'eleven']]) {
-      if (body[flag] === true) { try { fs.renameSync(KEYFILE[kind], KEYFILE[kind] + '.removed-' + new Date(now()).toISOString().replace(/[:.]/g, '-')); } catch {} lastError[kind] = null; log(`owl: ${kind} key removed by owner`); }
+    for (const [flag, kind] of [['clearGemini', 'gemini'], ['clearEleven', 'eleven'], ['clearDeepseek', 'deepseek']]) {
+      if (body[flag] === true) {
+        try { fs.renameSync(KEYFILE[kind], KEYFILE[kind] + '.removed-' + new Date(now()).toISOString().replace(/[:.]/g, '-')); } catch {}
+        lastError[kind] = null;
+        if (kind === 'deepseek') next.deepseek.balance = null;
+        log(`owl: ${kind} key removed by owner`);
+      }
     }
-    const g = body.gemini || {}; const v = body.voice || {};
+    const g = body.gemini || {}; const ds = body.deepseek || {}; const v = body.voice || {};
     if (g.model != null) { const m = String(g.model).trim(); if (!MODEL_RX.test(m)) throw new OwlError('invalid-model', lang === 'en' ? 'Invalid Gemini model id.' : 'Неверное имя модели Gemini.'); next.gemini.model = m; resolvedModel = null; }
     if (g.temperature != null) next.gemini.temperature = clamp(g.temperature, 0, 1.5, DEFAULTS.gemini.temperature);
+    if (ds.model != null) {
+      const m = String(ds.model).trim();
+      if (!MODEL_RX.test(m)) throw new OwlError('invalid-model', lang === 'en' ? 'Invalid DeepSeek model id.' : 'Неверное имя модели DeepSeek.');
+      next.deepseek.model = m;
+    }
+    if (ds.balanceManual != null) next.deepseek.balanceManual = oneLine(ds.balanceManual, 80);
     if (v.provider != null) { if (!['auto', 'elevenlabs', 'browser', 'off'].includes(v.provider)) throw new OwlError('invalid-provider', 'provider'); next.voice.provider = v.provider; }
     if (v.model != null) { const m = String(v.model).trim(); if (!MODEL_RX.test(m)) throw new OwlError('invalid-model', lang === 'en' ? 'Invalid voice model id.' : 'Неверное имя модели голоса.'); next.voice.model = m; }
     for (const f of ['voiceRu', 'voiceEn']) if (v[f] != null) { const id = String(v[f]).trim(); if (!VOICE_RX.test(id)) throw new OwlError('invalid-voice', lang === 'en' ? 'Invalid voice id.' : 'Неверный ID голоса.'); next.voice[f] = id; }
@@ -322,6 +384,14 @@ export function createOwlBrain(options) {
     if (v.style != null) next.voice.style = clamp(v.style, 0, 1, DEFAULTS.voice.style);
     if (v.dailyChars != null) next.voice.dailyChars = Math.round(clamp(v.dailyChars, 0, 1000000, DEFAULTS.voice.dailyChars));
     for (const f of ['speakReplies', 'speakEvents']) if (v[f] != null) next.voice[f] = v[f] === true;
+    if (v.speakEventsMode != null) {
+      const m = String(v.speakEventsMode);
+      if (!['off', 'important', 'all'].includes(m)) {
+        throw new OwlError('invalid-speak-events', lang === 'en' ? 'Invalid event voice mode.' : 'Неверный режим озвучки событий.');
+      }
+      next.voice.speakEventsMode = m;
+      next.voice.speakEvents = m !== 'off';
+    }
     if (body.forwardDefault != null) next.forwardDefault = resolveProject(body.forwardDefault, projectList(), DEFAULTS.forwardDefault);
     writeJson(SETFILE, next);
     return { ok: true, message: tr(lang, 'saved'), owl: publicStatus() };
@@ -353,24 +423,29 @@ export function createOwlBrain(options) {
     return flash[0] ? flash[0].id : (list[0] && list[0].id) || null;
   }
 
-  async function askGemini({ text, lang, history, S, cmds }) {
+  async function askGemini({ text, lang, history, S, cmds, planning = false, modelOverride = null, maxInput = 2000 }) {
     const k = keyOf('gemini'); if (!k) return null;
     const s = settings(); const projs = projectList();
     const digest = boardDigest(S, lang, cmds);
     const contents = [];
     for (const h of (Array.isArray(history) ? history : []).slice(-10)) {
-      const t = oneLine(h && h.text, 700); if (!t) continue;
+      const t = oneLine(h && h.text, planning ? 1200 : 700); if (!t) continue;
       contents.push({ role: h.role === 'owl' ? 'model' : 'user', parts: [{ text: t }] });
     }
     while (contents.length && contents[0].role !== 'user') contents.shift();
-    contents.push({ role: 'user', parts: [{ text: oneLine(text, 2000) }] });
+    contents.push({ role: 'user', parts: [{ text: oneLine(text, maxInput) }] });
     const body = {
-      systemInstruction: { parts: [{ text: systemPrompt(lang, projs, digest) }] },
+      systemInstruction: { parts: [{ text: systemPrompt(lang, projs, digest, { planning }) }] },
       contents,
-      generationConfig: { temperature: s.gemini.temperature, maxOutputTokens: 2048, responseMimeType: 'application/json', responseSchema: RESPONSE_SCHEMA },
+      generationConfig: { temperature: s.gemini.temperature, maxOutputTokens: planning ? 4096 : 2048, responseMimeType: 'application/json', responseSchema: RESPONSE_SCHEMA },
     };
-    const call = async (model) => http(`${GEMINI_BASE}/models/${encodeURIComponent(model)}:generateContent`, { method: 'POST', headers: { 'content-type': 'application/json', 'x-goog-api-key': k.key }, body: JSON.stringify(body) }, 30000);
-    let model = resolvedModel || s.gemini.model;
+    const call = async (model) => http(`${GEMINI_BASE}/models/${encodeURIComponent(model)}:generateContent`, { method: 'POST', headers: { 'content-type': 'application/json', 'x-goog-api-key': k.key }, body: JSON.stringify(body) }, planning ? 90000 : 30000);
+    const pickModel = () => {
+      const want = String(modelOverride || '').trim();
+      if (want && MODEL_RX.test(want)) return want;
+      return resolvedModel || s.gemini.model;
+    };
+    let model = pickModel();
     let res = await call(model);
     if (res.status === 404) {
       try { const picked = pickFlash(await geminiModels(true)); if (picked && picked !== model) { model = picked; resolvedModel = picked; log(`owl: gemini model fallback → ${picked}`); res = await call(model); } } catch (e) { log('owl: gemini models list failed: ' + e.message); }
@@ -391,7 +466,8 @@ export function createOwlBrain(options) {
 
   async function chat(body) {
     const lang = body.lang === 'en' ? 'en' : 'ru';
-    const text = String(body.text || '').slice(0, 4000);
+    const planning = body.context === 'planning' || body.fromPlanning === true;
+    const text = String(body.text || '').slice(0, planning ? 28000 : 4000);
     if (!text.trim()) throw new OwlError('empty', lang === 'en' ? 'Say something to the owl.' : 'Скажи сове что-нибудь.');
     let S = null; try { S = getStatus(); } catch (e) { log('owl: status failed ' + e.message); }
     const cmds = commands(8); const projs = projectList(); const s = settings();
@@ -403,17 +479,48 @@ export function createOwlBrain(options) {
       const reply = lang === 'en' ? `Sent to the architect (${fwd.name}): «${oneLine(direct, 160)}». The reply will appear here.` : `Передала архитектору (${fwd.name}): «${oneLine(direct, 160)}». Ответ появится здесь.`;
       return { ok: true, source: 'local', reply, speak: lang === 'en' ? 'Sent to the architect.' : 'Передала архитектору.', mood: 'happy', forwarded: fwd };
     }
+    const requestedChannel =
+      planning && body.architectProvider
+        ? String(body.architectProvider).trim().toLowerCase()
+        : planning
+          ? PLANNING_DEFAULT_ARCHITECT_CHANNEL
+          : null;
+    const geminiModelReq = planning && body.geminiModel ? String(body.geminiModel).trim() : '';
     let answer = null; let source = 'local'; let warning = null;
     if (keyOf('gemini')) {
-      try { answer = await askGemini({ text, lang, history: body.history, S, cmds }); source = 'gemini'; }
-      catch (e) { warning = e instanceof OwlError ? tr(lang, e.code === 'gemini-auth' ? 'geminiAuth' : e.code === 'gemini-quota' ? 'geminiQuota' : e.code === 'gemini-model' ? 'geminiModel' : 'geminiDown') : tr(lang, 'geminiDown'); }
-      if (answer && answer.empty) { answer = null; warning = tr(lang, 'geminiDown'); }
+      try {
+        answer = await askGemini({
+          text,
+          lang,
+          history: body.history,
+          S,
+          cmds,
+          planning,
+          modelOverride: geminiModelReq || null,
+          maxInput: planning ? 12000 : 2000,
+        });
+        source = 'gemini';
+      } catch (e) { warning = e instanceof OwlError ? tr(lang, e.code === 'gemini-auth' ? 'geminiAuth' : e.code === 'gemini-quota' ? 'geminiQuota' : e.code === 'gemini-model' ? 'geminiModel' : 'geminiDown') : tr(lang, 'geminiDown'); }
+      if (answer && answer.empty) { answer = null; warning = warning || tr(lang, 'geminiDown'); }
     }
     if (!answer) {
+      if (planning && keyOf('gemini')) {
+        const fallback = lang === 'en'
+          ? 'Gemini did not return text. Check the model in the selector and the key in Settings → Owl voice & brain.'
+          : 'Gemini не вернул текст. Проверь модель в селекторе и ключ в Настройках → голос и мозг совы.';
+        return { ok: true, source: 'local', warning: warning || fallback, reply: fallback, speak: fallback, mood: 'thinking' };
+      }
       const loc = localAnswer(text, S, lang, cmds);
       if (direct) {
         const fwd = forward(uiProject, direct, 'сова');
         return { ok: true, source: 'local', warning, reply: (lang === 'en' ? `Sent to the architect (${fwd.name}).` : `Передала архитектору (${fwd.name}).`), speak: lang === 'en' ? 'Sent to the architect.' : 'Передала архитектору.', mood: 'happy', forwarded: fwd };
+      }
+      if (planning && !keyOf('gemini')) {
+        const noKey = tr(lang, 'noGeminiKey');
+        const hint = lang === 'en'
+          ? `${noKey} Planning chat needs Gemini (or start with «Tell the architect:» for a board command without AI).`
+          : `${noKey} Для планирования нужен Gemini (или начни с «Передай архитектору:» — команда на доску без нейросети).`;
+        return { ok: true, source: 'local', warning: hint, reply: hint, speak: hint, mood: 'thinking' };
       }
       return { ok: true, source: 'local', warning: warning || (keyOf('gemini') ? null : tr(lang, 'noGeminiKey')), ...loc };
     }
@@ -422,7 +529,32 @@ export function createOwlBrain(options) {
       const key = resolveProject(answer.project, projs, uiProject);
       forwarded = forward(key, answer.command, 'сова');
     }
-    return { ok: true, source, model: answer.model, reply: answer.reply || (lang === 'en' ? 'Done.' : 'Готово.'), speak: answer.speak || answer.reply, mood: answer.mood, forwarded, truncated: answer.truncated || false };
+    const replyText = oneLine(answer.reply || answer.speak || '', planning ? 8000 : 1200)
+      || (lang === 'en' ? 'Done.' : 'Готово.');
+    const planningRoute = planning
+      ? evaluatePlanningBillingRoute({ requestedChannel, actualSource: source })
+      : null;
+  const billingWarning =
+      planningRoute?.apiFallback
+        ? (lang === 'en'
+          ? `Paid API (${planningRoute.actualSource}) was used instead of ${planningRoute.requestedChannel} CLI — subscription route not wired yet.`
+          : `Ответ через платный API (${planningRoute.actualSource}) вместо ${planningRoute.requestedChannel} CLI — маршрут подписки ещё не подключён.`)
+        : null;
+    return {
+      ok: true,
+      source,
+      model: answer.model || geminiModelReq || null,
+      reply: replyText,
+      speak: oneLine(answer.speak || answer.reply || '', 400) || replyText,
+      mood: answer.mood,
+      forwarded,
+      truncated: answer.truncated || false,
+      warning: [warning, billingWarning].filter(Boolean).join(' · ') || null,
+      planningRoute,
+      architectProvider: requestedChannel,
+      executorPower: planning && body.executorPower ? String(body.executorPower).trim() : null,
+      planningHero: planning && body.planningHero ? String(body.planningHero).trim() : null,
+    };
   }
 
   function command(body) {
@@ -497,20 +629,82 @@ export function createOwlBrain(options) {
     return data;
   }
 
+  function normalizeDeepseekBalance(j) {
+    const list = Array.isArray(j?.balance_infos) ? j.balance_infos : [];
+    const primary = list.find((x) => x && x.currency) || list[0] || null;
+    if (!primary) return { currency: null, total: null, granted: null, toppedUp: null, isAvailable: j?.is_available === true };
+    return {
+      currency: oneLine(primary.currency, 8) || null,
+      total: primary.total_balance != null ? String(primary.total_balance) : null,
+      granted: primary.granted_balance != null ? String(primary.granted_balance) : null,
+      toppedUp: primary.topped_up_balance != null ? String(primary.topped_up_balance) : null,
+      isAvailable: j?.is_available === true,
+    };
+  }
+
+  function persistDeepseekBalance(balance) {
+    if (!balance) return;
+    const cur = readJson(SETFILE, {}) || {};
+    const next = { ...(cur.deepseek || {}), balance: { ...balance, at: now() } };
+    writeJson(SETFILE, { ...cur, deepseek: next });
+  }
+
+  async function deepseekBalance({ lang, force = false } = {}) {
+    const k = keyOf('deepseek');
+    if (!k) throw new OwlError('no-key', tr(lang, 'noDeepseekKey'));
+    if (!force && deepseekBalanceCache && now() - deepseekBalanceCache.at < 5 * 60000) return deepseekBalanceCache.data;
+    const res = await http(`${DEEPSEEK_BASE}/user/balance`, { headers: { Authorization: `Bearer ${k.key}` } }, 15000);
+    if (res.status === 401 || res.status === 403) {
+      const msg = await providerMessage(res);
+      lastError.deepseek = { at: now(), code: 'deepseek-auth', status: res.status, message: msg };
+      throw new OwlError('deepseek-auth', tr(lang, 'deepseekAuth') + (msg ? ` (${msg})` : ''), 502);
+    }
+    if (!res.ok) {
+      const msg = await providerMessage(res);
+      lastError.deepseek = { at: now(), code: 'deepseek-down', status: res.status, message: msg };
+      throw new OwlError('deepseek-down', `${tr(lang, 'deepseekDown')} ${msg || ''}`.trim(), 502);
+    }
+    lastError.deepseek = null;
+    const j = await res.json();
+    const data = normalizeDeepseekBalance(j);
+    deepseekBalanceCache = { at: now(), data };
+    persistDeepseekBalance(data);
+    return data;
+  }
+
   async function test(body) {
-    const lang = body.lang === 'en' ? 'en' : 'ru'; const out = { ok: true };
-    if (body.target !== 'eleven') {
+    const lang = body.lang === 'en' ? 'en' : 'ru';
+    const target = body.target ? String(body.target) : 'all';
+    const want = (name) => target === 'all' || target === name;
+    const out = { ok: true };
+    if (want('gemini')) {
       if (!keyOf('gemini')) out.gemini = { ok: false, message: tr(lang, 'noGeminiKey') };
       else {
-        try { const list = await geminiModels(true); const want = settings().gemini.model; const has = list.some((m) => m.id === want) || /latest$/.test(want); out.gemini = { ok: true, models: list.slice(0, 40), modelOk: has, suggested: has ? want : pickFlash(list), message: lang === 'en' ? `Key works. Models available: ${list.length}.` : `Ключ работает. Доступно моделей: ${list.length}.` }; }
+        try { const list = await geminiModels(true); const modelWant = settings().gemini.model; const has = list.some((m) => m.id === modelWant) || /latest$/.test(modelWant); out.gemini = { ok: true, models: list.slice(0, 40), modelOk: has, suggested: has ? modelWant : pickFlash(list), message: lang === 'en' ? `Key works. Models available: ${list.length}.` : `Ключ работает. Доступно моделей: ${list.length}.` }; }
         catch (e) { out.gemini = { ok: false, message: e.code === 'gemini-auth' ? tr(lang, 'geminiAuth') : `${tr(lang, 'geminiDown')} ${e.message || ''}`.trim() }; }
       }
     }
-    if (body.target !== 'gemini') {
+    if (want('eleven')) {
       if (!keyOf('eleven')) out.eleven = { ok: false, message: tr(lang, 'noElevenKey') };
       else {
         try { const v = await voices({ lang, force: true }); out.eleven = { ok: true, voices: v.voices.length, subscription: v.subscription, message: lang === 'en' ? `Key works. Voices in the account: ${v.voices.length}.` : `Ключ работает. Голосов в аккаунте: ${v.voices.length}.` }; }
         catch (e) { out.eleven = { ok: false, message: e.message }; }
+      }
+    }
+    if (want('deepseek')) {
+      if (!keyOf('deepseek')) out.deepseek = { ok: false, message: tr(lang, 'noDeepseekKey') };
+      else {
+        try {
+          const balance = await deepseekBalance({ lang, force: true });
+          const parts = [];
+          if (balance.total != null) parts.push(`${balance.total}${balance.currency ? ' ' + balance.currency : ''}`);
+          const hint = parts.length
+            ? (lang === 'en' ? `Key works. Balance: ${parts.join(' · ')}.` : `Ключ работает. Баланс: ${parts.join(' · ')}.`)
+            : (lang === 'en' ? 'Key works. Balance endpoint answered.' : 'Ключ работает. Баланс получен.');
+          out.deepseek = { ok: true, balance, message: hint };
+        } catch (e) {
+          out.deepseek = { ok: false, message: e.code === 'deepseek-auth' ? tr(lang, 'deepseekAuth') : `${e.message || tr(lang, 'deepseekDown')}`.trim() };
+        }
       }
     }
     return out;

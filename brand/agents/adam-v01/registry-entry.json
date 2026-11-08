@@ -1,0 +1,257 @@
+{
+  "id": "09-adam",
+  "identityId": "adam",
+  "nameRu": "Adam",
+  "nameEn": "Adam",
+  "displayName": "Adam",
+  "initial": "A",
+  "role": "Автоматизация проверок",
+  "roleRu": "Автоматизация проверок",
+  "roleEn": "Test automation",
+  "signature": "Старший брат. Даже шалости проходят повторную проверку.",
+  "sourceAppearanceId": null,
+  "preserved": false,
+  "color": "#164f5d",
+  "referenceId": "09-adam",
+  "rosterVersion": "nine-hero-2026-11-02",
+  "asset": "art/09-adam.svg",
+  "bytes": 8627,
+  "sha256": "a17dfe3d1329bef3e16aaee10e576a3915f4f61998939897709515ffc4dc8764",
+  "real3dModel": false,
+  "group": "reserve",
+  "skillsRu": [
+    "Повторяемые проверки",
+    "Тестовые данные",
+    "Регрессионные сценарии"
+  ],
+  "skillsEn": [
+    "Repeatable checks",
+    "Test fixtures",
+    "Regression scenarios"
+  ],
+  "reference": {
+    "master": "/mascot/team/refs/09-adam/master.png",
+    "turnaround": "/mascot/team/refs/09-adam/turnaround.png",
+    "masterSource": "09-adam/master.png",
+    "turnaroundSource": "09-adam/turnaround.png"
+  },
+  "rig": {
+    "id": "09-adam",
+    "version": 1,
+    "geometry": "native-svg-2d",
+    "viewBox": 320,
+    "feet": true,
+    "wings": true,
+    "hover": false,
+    "limbAppearance": "short-articulated-arms-and-legs",
+    "visibleWings": false,
+    "requiredParts": [
+      "head",
+      "head-yaw",
+      "head-lift",
+      "torso",
+      "eye-left",
+      "eye-right",
+      "gaze-left",
+      "gaze-right",
+      "lid-left",
+      "lid-right",
+      "brow-left",
+      "brow-right",
+      "wing-left",
+      "wing-right",
+      "feet-left",
+      "feet-right",
+      "beak",
+      "jaw",
+      "mouth",
+      "identity"
+    ],
+    "articulatedParts": [
+      "forearm-left",
+      "forearm-right",
+      "hand-left",
+      "hand-right",
+      "leg-left",
+      "leg-right",
+      "ankle-left",
+      "ankle-right",
+      "shoe-left",
+      "shoe-right"
+    ],
+    "headPivot": {
+      "x": 160,
+      "y": 158
+    },
+    "headYawPivot": {
+      "x": 160,
+      "y": 140
+    },
+    "torsoPivot": {
+      "x": 160,
+      "y": 257
+    },
+    "rootPivot": {
+      "x": 160,
+      "y": 266
+    },
+    "beakPivot": {
+      "x": 160,
+      "y": 132
+    },
+    "eyes": {
+      "left": {
+        "x": 114,
+        "y": 117
+      },
+      "right": {
+        "x": 206,
+        "y": 117
+      }
+    },
+    "headBounds": {
+      "top": 24,
+      "left": 67,
+      "right": 253
+    },
+    "wingPivots": {
+      "left": {
+        "x": 104,
+        "y": 191
+      },
+      "right": {
+        "x": 216,
+        "y": 191
+      }
+    },
+    "footPivots": {
+      "left": {
+        "x": 127,
+        "y": 254
+      },
+      "right": {
+        "x": 193,
+        "y": 254
+      }
+    },
+    "footScenePivots": {
+      "left": {
+        "x": 127,
+        "y": 254
+      },
+      "right": {
+        "x": 193,
+        "y": 254
+      }
+    },
+    "footContacts": {
+      "left": {
+        "x": 124,
+        "y": 274
+      },
+      "right": {
+        "x": 196,
+        "y": 274
+      }
+    },
+    "armJoints": {
+      "left": {
+        "shoulder": {
+          "x": 104,
+          "y": 191
+        },
+        "elbow": {
+          "x": 87,
+          "y": 214
+        },
+        "wrist": {
+          "x": 92,
+          "y": 238
+        }
+      },
+      "right": {
+        "shoulder": {
+          "x": 216,
+          "y": 191
+        },
+        "elbow": {
+          "x": 233,
+          "y": 214
+        },
+        "wrist": {
+          "x": 228,
+          "y": 238
+        }
+      }
+    },
+    "legJoints": {
+      "left": {
+        "hip": {
+          "x": 127,
+          "y": 254
+        },
+        "knee": {
+          "x": 127,
+          "y": 261.5
+        },
+        "ankle": {
+          "x": 127,
+          "y": 269
+        }
+      },
+      "right": {
+        "hip": {
+          "x": 193,
+          "y": 254
+        },
+        "knee": {
+          "x": 193,
+          "y": 261.5
+        },
+        "ankle": {
+          "x": 193,
+          "y": 269
+        }
+      }
+    },
+    "compatibility": {
+      "handRig": "app/mascot/hand-rig.js",
+      "handRigVersion": 2,
+      "natural": false,
+      "installBehavior": "rebuilds the canonical arm and foot slot contents",
+      "sceneIntegration": "not installed; descriptor and anchors only",
+      "ankleAfterInstall": "pose() exposes feet-*.dataset.ankleX and ankleY"
+    }
+  },
+  "compatibilityTheme": "robot",
+  "svgSource": "brand/agents/cartoon-team-v01/art/09-adam.svg",
+  "referenceSource": {
+    "master": "brand/agents/chibi-team-v01/09-adam/master.png",
+    "turnaround": "brand/agents/chibi-team-v01/09-adam/turnaround.png"
+  },
+  "storyRu": "Adam собрал сортировщик печенья, но Pip и Patch оставили ему только крошки. Тогда он сделал проверку, которая находит даже одну пропавшую крошку. Теперь старший брат превращает неожиданные находки близнецов в повторяемые тесты — и иногда сам подкидывает им загадку.",
+  "storyEn": "Adam built a cookie sorter, but Pip and Patch left him only crumbs. So he wrote a check that could spot even one missing crumb. Their older brother now turns the twins’ surprises into repeatable tests, and occasionally plants a mystery of his own.",
+  "mottoRu": "Один раз удивились — второй раз проверили.",
+  "mottoEn": "A surprise once. A test next time.",
+  "greetingRu": "Я Адам, старший брат Пипа и Патча. Они находят приключения, а я превращаю их в проверки. Начнём с одного понятного сценария?",
+  "greetingEn": "I’m Adam, Pip and Patch’s older brother. They find adventures; I turn them into checks. Shall we start with one clear scenario?",
+  "rank": 7,
+  "rankLabelRu": "Старший брат · автоматизатор",
+  "rankLabelEn": "Older brother · test automation",
+  "seniority": "older-reserve",
+  "hierarchyLevel": 3,
+  "relationships": {
+    "youngerBrothers": [
+      "07-pip",
+      "08-patch"
+    ],
+    "sibling": "06-sofa"
+  },
+  "artStatus": "prepared_owner_review_pending",
+  "voiceStatus": "not_recorded",
+  "cyberStatus": "static_reference_only_no_live_puppet",
+  "logoOrder": 6,
+  "familyScale": 0.78,
+  "lifeStage": "older-brother",
+  "sizeNoteRu": "Немного старше и крупнее близнецов, меньше основной команды."
+}

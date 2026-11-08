@@ -116,7 +116,7 @@ export function homeMain(lang, { logos = new Set() } = {}) {
  </div>
 </section>
 
-<section class="section section--product">
+<section class="section section--product" id="product">
  <div class="wrap split split--reverse">
   <div class="split-copy">
    <div class="section-head reveal">

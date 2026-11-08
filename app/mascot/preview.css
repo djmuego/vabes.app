@@ -534,3 +534,86 @@ body.light .reference-controls button{color:var(--ink);background:var(--panel)}b
 .cue-demo select { min-width:0;width:100%;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);font-size:11px; }
 .cue-demo p { grid-column:1/-1;margin:0;font-size:10px;color:var(--muted); }
 @media(max-width:680px){.cue-demo{grid-template-columns:1fr;}.cue-demo p{grid-column:1;}}
+
+
+/* Logo order and default family sizes are separate from story rank. */
+#teamGrid[data-roster="nine"] #reserveTeamGrid .team-thumbnail { width:60px; height:60px; align-items:end; }
+#teamGrid[data-roster="nine"] #reserveTeamGrid .team-thumbnail > svg,
+#teamGrid[data-roster="nine"] #reserveTeamGrid .team-thumbnail > img { width:calc(64px * var(--family-scale,1)); height:calc(64px * var(--family-scale,1)); }
+#teamGrid[data-roster="nine"] #reserveTeamGrid .team-card { align-items:center; }
+#teamGrid[data-roster="nine"] #reserveTeamGrid .team-card-copy { align-self:stretch; }
+@media(max-width:420px){
+ #teamGrid[data-roster="nine"] #reserveTeamGrid .team-thumbnail { width:54px; height:54px; }
+ #teamGrid[data-roster="nine"] #reserveTeamGrid .team-thumbnail > svg,
+ #teamGrid[data-roster="nine"] #reserveTeamGrid .team-thumbnail > img { width:calc(58px * var(--family-scale,1)); height:calc(58px * var(--family-scale,1)); }
+}
+
+/* The wordmark uses its own scale and baseline for all character art. */
+.personal-move { margin-top: 8px; color: var(--gold); max-width: 100%; }
+.team-wordmark {
+ --logo-token: min(49px, 10.6cqi);
+ container-type: inline-size;
+ display: flex;
+ justify-content: center;
+ align-items: end;
+ margin: 10px 0 16px;
+ color: var(--gold);
+}
+.team-wordmark-half { display: flex; align-items: end; }
+.team-wordmark-token, .team-wordmark-toggle {
+ position: relative;
+ display: grid;
+ justify-items: center;
+ align-items: end;
+ width: var(--logo-token);
+}
+.team-wordmark-token, .team-wordmark-toggle {
+ min-height: 44px;
+ min-width: 24px;
+ padding: 0;
+ border: 0;
+ background: transparent;
+}
+.team-wordmark button[aria-pressed="true"] { background: transparent; }
+.team-wordmark button:hover .team-wordmark-glyph,
+.team-wordmark button[aria-pressed="true"] .team-wordmark-glyph { border-color: var(--gold); }
+.team-wordmark-token[data-logo-hero="01-vabes"] {
+ --logo-token: min(56px, 12.1cqi);
+}
+.team-wordmark-figure {
+ display: grid;
+ place-items: end center;
+ width: var(--logo-token);
+ height: var(--logo-token);
+}
+.team-wordmark-figure > svg {
+ display: block;
+ width: 100%;
+ height: 100%;
+ overflow: visible;
+}
+.team-wordmark-glyph {
+ position: absolute;
+ left: 50%;
+ bottom: calc(var(--logo-token) * .14);
+ transform: translateX(-50%);
+ display: grid;
+ place-items: center;
+ width: calc(var(--logo-token) * .39);
+ height: calc(var(--logo-token) * .39);
+ border: 1px solid #b99b66;
+ border-radius: 32%;
+ background: #202627;
+ color: #fff1d2;
+ font: 700 clamp(8px, 2.2vw, 16px)/1 ui-monospace, monospace;
+}
+
+.team-wordmark-toggle { flex: 0 0 var(--logo-token); }
+.team-wordmark-toggle .team-wordmark-glyph { font-size: 0; }
+.team-wordmark-toggle .team-wordmark-glyph::before {
+ content: '';
+ width: 26%;
+ aspect-ratio: 1;
+ border-radius: 50%;
+ background: currentColor;
+}

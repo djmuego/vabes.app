@@ -25,6 +25,16 @@ const css=`
 .vow-owl{align-self:flex-start;background:var(--card2,#23272d);border:1px solid var(--line,#2b3038);border-top-left-radius:6px}
 .vow-me{align-self:flex-end;background:var(--ok,#c56b72);color:#fff;border-top-right-radius:6px}
 .vow-sys{align-self:center;font-size:11.5px;color:var(--mut,#8f969f);text-align:center;max-width:94%}
+.vabes-chat-msg-foot{margin-top:8px;padding-top:6px;border-top:1px solid color-mix(in srgb,var(--line,#2b3038) 70%,transparent);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;width:100%}
+.vabes-chat-msg-time{font-size:10px;color:var(--mut,#8f969f);font-variant-numeric:tabular-nums}
+.vabes-chat-msg-tools{display:flex;gap:4px;flex-wrap:wrap}
+.vabes-chat-msg-btn{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;padding:0;border:1px solid var(--line2,#39404a);background:transparent;color:var(--mut,#8f969f);border-radius:8px;cursor:pointer;line-height:1;font:inherit}
+.vabes-chat-msg-btn:hover{color:var(--ink,#e8eaed);border-color:var(--mut,#8f969f);background:color-mix(in srgb,var(--card,#1c1f24) 80%,transparent)}
+.vabes-chat-msg-btn[aria-pressed="true"]{border-color:var(--mut,#8f969f);color:var(--ink,#e8eaed);background:var(--card,#1c1f24)}
+.vabes-chat-msg-ic{display:block;flex:none;opacity:.92}
+.vow-me .vabes-chat-msg-foot{border-top-color:rgba(255,255,255,.25)}
+.vow-me .vabes-chat-msg-time{color:rgba(255,255,255,.75)}
+.vow-me .vabes-chat-msg-btn{border-color:rgba(255,255,255,.35);background:rgba(0,0,0,.12);color:rgba(255,255,255,.92)}
 .vow-warn{display:block;margin-top:6px;font-size:11.5px;color:var(--warn,#dcae45)}
 .vow-cmd{margin-top:8px;padding:8px 10px;border-radius:10px;background:rgba(197,107,114,.12);border:1px solid rgba(197,107,114,.38);font-size:12px;line-height:1.45}
 .vow-cmd b{font-weight:600}.vow-cmd .vow-id{font:11px var(--mono,monospace);color:var(--mut,#8f969f)}
@@ -150,10 +160,33 @@ function renderChrome(){
  chips.replaceChildren();const list=[[T('Что происходит?','What is happening?'),'ask'],[T('Что ждёт меня?','What needs me?'),'ask'],[T('Что сломалось?','What is broken?'),'ask'],[T('Передать архитектору…','Send to architect…'),'fwd']];
  for(const [label,kind] of list){const b=el('button','vow-chip',chips,label);b.type='button';b.addEventListener('click',()=>{if(kind==='fwd'){input.value=T('Передай архитектору: ','Tell the architect: ');input.focus();input.dispatchEvent(new Event('input'));}else submit(label);});}
 }
+function formatChatMsgTime(t){const d=new Date(Number(t)||Date.now());return d.toLocaleString(lang()==='en'?'en-US':'ru-RU',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'});}
+function newChatMsgId(){return 'oc-'+Date.now()+'-'+Math.random().toString(36).slice(2,7);}
+function attachChatMessageChrome(node,{msgId,at,feedback,noToolbar}){
+ if(noToolbar)return;
+ const foot=el('footer','vabes-chat-msg-foot',node);
+ const time=el('time','vabes-chat-msg-time',foot,formatChatMsgTime(at));
+ time.dateTime=new Date(Number(at)||Date.now()).toISOString();
+ const tools=el('div','vabes-chat-msg-tools',foot);
+ tools.setAttribute('role','group');
+ tools.setAttribute('aria-label',T('Действия с сообщением','Message actions'));
+ const icons={copy:'<svg class="vabes-chat-msg-ic" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" stroke="currentColor" stroke-width="1.5" fill="none"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg>',up:'<svg class="vabes-chat-msg-ic" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11v8a1 1 0 0 0 1 1h2a1 1 0 0 0 1-1v-5h2v5a1 1 0 0 0 1 1h2a1 1 0 0 0 1-1v-8l-4-4-4 4Z" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linejoin="round"/></svg>',down:'<svg class="vabes-chat-msg-ic" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 13v-8a1 1 0 0 0-1-1h-2a1 1 0 0 0-1 1v5h-2V5a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v8l4 4 4-4Z" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linejoin="round"/></svg>',listen:'<svg class="vabes-chat-msg-ic" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 8v8l8-4-8-4Z" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linejoin="round"/><rect x="4" y="5" width="2" height="14" rx="1" fill="currentColor"/></svg>'};
+ const mk=(act,label,pressed)=>{const b=el('button','vabes-chat-msg-btn',tools);b.type='button';b.innerHTML=icons[act]||'';b.dataset.chatAct=act;b.dataset.chatMsgId=msgId;if(pressed)b.setAttribute('aria-pressed','true');else if(act==='up'||act==='down')b.setAttribute('aria-pressed','false');b.title=label;b.setAttribute('aria-label',label);return b;};
+ mk('copy',T('Копировать','Copy'));
+ mk('up',T('Нравится','Like'),feedback==='up');
+ mk('down',T('Не нравится','Dislike'),feedback==='down');
+ mk('listen',T('Слушать','Listen'));
+ node.dataset.chatMsgId=msgId;
+}
+function chatMsgBodyText(node){return node?.querySelector?.('.vabes-chat-msg-body')?.textContent||'';}
+function historyEntry(msgId){return state.history.find(h=>h.id===msgId);}
 function bubble(role,text,extra){
- const m=el('div','vow-msg '+(role==='owl'?'vow-owl':role==='me'?'vow-me':'vow-sys'),log,text);
+ const m=el('div','vow-msg '+(role==='owl'?'vow-owl':role==='me'?'vow-me':'vow-sys'),log);
+ const msgId=extra?.id||newChatMsgId();
+ el('div','vabes-chat-msg-body',m,text);
  if(extra?.warning){el('span','vow-warn',m,extra.warning);}
  if(extra?.forwarded){const c=el('div','vow-cmd',m);c.dataset.cmd=extra.forwarded.id;renderCmd(c,extra.forwarded);}
+ if(!extra?.noToolbar)attachChatMessageChrome(m,{msgId,at:extra?.t||Date.now(),feedback:extra?.feedback});
  return m;
 }
 function renderCmd(node,f){
@@ -169,7 +202,7 @@ function renderLog(){
  for(const h of state.history)bubble(h.role,h.text,h);
  log.scrollTop=log.scrollHeight;
 }
-function push(role,text,extra={}){state.history.push({role,text:String(text||''),t:Date.now(),...extra});saveHistory();if(log){const b=bubble(role,text,extra);log.scrollTop=log.scrollHeight;return b;}}
+function push(role,text,extra={}){const entry={role,text:String(text||''),t:extra.t||Date.now(),id:extra.id||newChatMsgId(),...extra};state.history.push(entry);saveHistory();if(log){const b=bubble(role,text,entry);log.scrollTop=log.scrollHeight;return b;}}
 function setBusy(v){state.busy=v;if(send)send.disabled=v||!input.value.trim();if(v&&!typing){typing=el('div','vow-typing',log);typing.innerHTML=T('Сова думает','The owl is thinking')+' <i></i><i></i><i></i>';log.scrollTop=log.scrollHeight;}else if(!v&&typing){typing.remove();typing=null;}const o=owlEl();try{if(v)o?.setEmotion?.('thinking');}catch{}}
 async function submit(text){
  const q=String(text??input.value).trim();if(!q||state.busy)return;
@@ -336,6 +369,21 @@ function renderSettings(force){
  const fb1=el('p','settings-note settings-feedback',c1,testOut.gemini?.message||'');fb1.setAttribute('role','status');
  sv1.addEventListener('click',()=>saveSettings({geminiKey:gk.value.trim()||undefined,gemini:{model:gm.value.trim()||'gemini-flash-latest'}},fb1));
  ts1.addEventListener('click',async()=>{fb1.textContent=T('Проверяю…','Testing…');const r=await api({op:'test',target:'gemini'});testOut.gemini=r?.gemini||{message:r?.message};fb1.textContent=testOut.gemini?.message||'';if(testOut.gemini?.ok&&testOut.gemini.modelOk===false&&testOut.gemini.suggested)fb1.textContent+=' '+T('Модель не найдена, рекомендую: ','Model not found, suggested: ')+testOut.gemini.suggested;await refresh();renderSettings(true);});
+ // DeepSeek API (платные запросы по W162 — ключ здесь, не в чате архитектора)
+ const cDs=el('section','settings-card',setRoot);const hDs=el('div','settings-card-head',cDs);el('h2','',hDs,T('Платный API — DeepSeek','Paid API — DeepSeek'));el('span','settings-badge',hDs,o.deepseek?.configured?T('Подключён','Connected'):T('Не подключён','Not connected'));
+ el('p','settings-note',cDs,T('Дешёвый платный API для редких запросов (поиск, запасной канал). Ключ хранится только на этом компьютере; планирование архитектора — через подписки Cursor, Codex, Claude.','Low-cost paid API for occasional requests (search, fallback). Key stays on this machine; architect planning uses Cursor, Codex, and Claude subscriptions.');
+ const stDs=el('p','vow-state',cDs);const bal=o.deepseek?.balance,balMan=o.deepseek?.balanceManual;stDs.className='vow-state '+(o.deepseek?.lastError?'vow-bad':o.deepseek?.configured?'vow-ok':'vow-mut');
+ let stDsTxt=o.deepseek?.lastError?T('Ошибка: ','Error: ')+(o.deepseek.lastError.message||o.deepseek.lastError.code):o.deepseek?.configured?T('Ключ сохранён','Key saved')+(o.deepseek.source==='env'?T(' (из переменной окружения)',' (from environment)'):o.deepseek.savedAt?' · '+fmtTime(o.deepseek.savedAt):''):T('Ключа нет.','No key yet.');
+ if(o.deepseek?.configured&&!o.deepseek?.lastError){if(bal?.total!=null)stDsTxt+=` · ${T('баланс','balance')} ${bal.total}${bal.currency?' '+bal.currency:''}`;else if(balMan)stDsTxt+=` · ${T('баланс (вручную)','balance (manual)')}: ${balMan}`;}
+ stDs.textContent=stDsTxt;
+ const gDs=el('div','vow-grid',cDs);el('label','',gDs,T('Ключ DeepSeek API','DeepSeek API key')).htmlFor='vowDsKey';const dk=el('input','',gDs);dk.type='password';dk.id='vowDsKey';dk.autocomplete='off';dk.spellcheck=false;dk.placeholder=o.deepseek?.configured?T('•••••• сохранён — вставь новый, чтобы заменить','•••••• saved — paste a new one to replace'):'sk-…';
+ el('label','',gDs,T('Модель по умолчанию','Default model')).htmlFor='vowDsModel';const dm=el('input','',gDs);dm.type='text';dm.id='vowDsModel';dm.value=o.deepseek?.model||'deepseek-chat';
+ el('label','',gDs,T('Баланс (вручную, необязательно)','Balance (manual, optional)')).htmlFor='vowDsBal';const db=el('input','',gDs);db.type='text';db.id='vowDsBal';db.autocomplete='off';db.spellcheck=false;db.placeholder=T('например 12.50 USD','e.g. 12.50 USD');db.value=balMan||'';
+ const rDs=el('div','vow-row',cDs);const svDs=el('button','btn',rDs,T('Сохранить','Save'));svDs.type='button';const tsDs=el('button','btn',rDs,T('Проверить ключ и баланс','Test key and balance'));tsDs.type='button';if(o.deepseek?.configured&&o.deepseek?.source==='file'){const delDs=el('button','btn',rDs,T('Удалить ключ','Remove key'));delDs.type='button';delDs.addEventListener('click',()=>saveSettings({clearDeepseek:true}));}
+ const aDs=el('a','',rDs,T('Где взять ключ ↗','Get a key ↗'));aDs.href='https://platform.deepseek.com/api_keys';aDs.target='_blank';aDs.rel='noopener noreferrer';
+ const fbDs=el('p','settings-note settings-feedback',cDs,testOut.deepseek?.message||'');fbDs.setAttribute('role','status');
+ svDs.addEventListener('click',()=>saveSettings({deepseekKey:dk.value.trim()||undefined,deepseek:{model:dm.value.trim()||'deepseek-chat',balanceManual:db.value.trim()}},fbDs));
+ tsDs.addEventListener('click',async()=>{fbDs.textContent=T('Проверяю…','Testing…');const r=await api({op:'test',target:'deepseek'});testOut.deepseek=r?.deepseek||{message:r?.message};fbDs.textContent=testOut.deepseek?.message||'';await refresh();renderSettings(true);});
  // Голос
  const c2=el('section','settings-card',setRoot);const h2=el('div','settings-card-head',c2);el('h2','',h2,T('Голос совы — ElevenLabs','Owl voice — ElevenLabs'));el('span','settings-badge',h2,o.eleven.configured?T('Подключён','Connected'):T('Голос браузера','Browser voice'));
  const st2=el('p','vow-state',c2);st2.className='vow-state '+(o.eleven.lastError?'vow-bad':o.eleven.configured?'vow-ok':'vow-mut');const sub=voicesData?.subscription;st2.textContent=o.eleven.lastError?T('Ошибка: ','Error: ')+(o.eleven.lastError.message||o.eleven.lastError.code):o.eleven.configured?T('Ключ сохранён','Key saved')+(o.eleven.source==='env'?T(' (из переменной окружения)',' (from environment)'):o.eleven.savedAt?' · '+fmtTime(o.eleven.savedAt):'')+(sub&&sub.limit?` · ${T('тариф','plan')} ${sub.tier||''}: ${Number(sub.used||0).toLocaleString()} / ${Number(sub.limit).toLocaleString()} ${T('симв.','chars')}`:''):T('Ключа нет — сова говорит голосом браузера.','No key — the owl uses the browser voice.');
@@ -382,7 +430,8 @@ async function saveSettings(patch,feedback){
 async function speakSample(voice,L){const text=L==='en'?'Hi Alex! I am the Vabes owl. Every cycle is under my watch — everything is under control.':'Привет, Алекс! Я сова Vabes. Все циклы у меня на виду — всё под контролем.';if(!voice)return speak(text,{kind:'sample'});stopSpeaking();const r=await api({op:'tts',text,voice,lang:L,preview:true},{binary:true});if(r?.ok&&r.blob){const u=URL.createObjectURL(r.blob),a=new Audio(u);a.volume=volume();state.audio=a;a.addEventListener('ended',()=>URL.revokeObjectURL(u),{once:true});a.play().catch(()=>{});}}
 // первая загрузка настроек при открытии вкладки
 doc.addEventListener('click',e=>{if(e.target.closest?.('[data-settings-page="voice"]'))setTimeout(async()=>{await refresh();if(state.owl?.eleven?.configured&&!voicesData){const v=await api({op:'voices'});if(v?.ok){voicesData=v;renderSettings(true);}}},30);});
+doc.addEventListener('click',async e=>{const btn=e.target.closest?.('.vow-msg [data-chat-act]');if(!btn)return;const card=btn.closest('.vow-msg');const msgId=card?.dataset.chatMsgId||btn.dataset.chatMsgId;const entry=historyEntry(msgId);const text=entry?.text||chatMsgBodyText(card);const act=btn.dataset.chatAct;if(act==='copy'){try{await navigator.clipboard.writeText(text);toast?.(T('Скопировано.','Copied.'));}catch{}}else if(act==='listen')void speak(text,{kind:'reply'});else if(act==='up'||act==='down'){if(entry){entry.feedback=entry.feedback===(act==='up'?'up':'down')?null:(act==='up'?'up':'down');saveHistory();btn.parentElement?.querySelectorAll('[data-chat-act=up],[data-chat-act=down]').forEach(b=>{const on=b.dataset.chatAct==='up'&&entry.feedback==='up'||b.dataset.chatAct==='down'&&entry.feedback==='down';b.setAttribute('aria-pressed',on?'true':'false');});}}});
 tabLabel();
 
-globalThis.VabesOwlChat=Object.freeze({open:openPanel,close:closePanel,toggle,announce,announcePolicy,speak,stop:stopSpeaking,refresh,parseWake,wakeNames,syncWake,get isOpen(){return state.open;}});
+globalThis.VabesOwlChat=Object.freeze({open:openPanel,close:closePanel,toggle,announce,announcePolicy,speak,stop:stopSpeaking,refresh,parseWake,wakeNames,syncWake,request:(body,opts)=>api(body,opts),get isOpen(){return state.open;}});
 })();

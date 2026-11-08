@@ -45,7 +45,7 @@ export function createProjectStripDom() {
   };
 
   const power = { contains(node) {
-    return node?.dataset?.pw != null;
+    return node?.dataset?.projectOpen != null;
   } };
 
   makeButton(SECTION_TOGGLE_ELEMENT_ID);

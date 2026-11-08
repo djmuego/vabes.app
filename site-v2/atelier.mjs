@@ -29,7 +29,7 @@ function professionCard(prof, lang, t, i) {
 export function atelier(lang,{number=''}={}){
  const t=(en,ru)=>tx(lang,en,ru),first=ATELIER_PROFESSIONS[0],shown=value=>esc(displayCharacterNames(value,ATELIER_PROFESSIONS));
  return `<section class="section atelier-section" id="character"><div class="wrap">
-  <div class="section-head section-head--row"><div class="reveal"><p class="eyebrow">${number?number+' · ':''}${t('Eight characters. One team.','Восемь характеров. Одна команда.')}</p><h2>${t('Character in every movement.','Характер в каждом движении.')}</h2></div><p class="lead reveal">${t('Find a familiar face. Then meet the character behind it.','Сначала выберите образ. Затем познакомьтесь с характером.')}</p></div>
+  <div class="section-head section-head--row"><div class="reveal"><p class="eyebrow">${number?number+' · ':''}${t('Nine characters. One team.','Девять героев. Одна команда.')}</p><h2>${t('Character in every movement.','Характер в каждом движении.')}</h2></div><p class="lead reveal">${t('Find a familiar face. Then meet the character behind it.','Сначала выберите образ. Затем познакомьтесь с характером.')}</p></div>
   <div class="companion-picker" data-atelier data-lang="${lang}">
    <section class="atelier companion-choose reveal" data-companion-section="choose" aria-label="${t('Choose your companion','Выбор спутника')}">
     <div class="atelier-stage">
@@ -43,7 +43,7 @@ export function atelier(lang,{number=''}={}){
     <div class="atelier-panel">
      <div class="companion-roster-heading"><p class="eyebrow">${t('01 · Your choice','01 · Ваш выбор')}</p><div class="team-style-row" role="group" aria-label="${t('Appearance','Облик')}"><button type="button" class="chip-btn" data-team-style="2d" aria-pressed="true">2D</button><button type="button" class="chip-btn" data-team-style="3d-reference" aria-pressed="false">${t('3D · reference','3D · референс')}</button></div></div>
      <p class="atelier-label">${t('The main team','Основной состав')}</p>
-     <div class="appearance-grid appearance-grid--team team-main-formation" data-team-main role="radiogroup" aria-label="${t('Main team · five characters','Основной состав · пять персонажей')}">${ATELIER_PROFESSIONS.filter(p=>p.group==='main').sort((a,b)=>a.rank-b.rank).map((p,i)=>professionCard(p,lang,t,i)).join('')}</div>
+     <div class="appearance-grid appearance-grid--team team-main-formation" data-team-main role="radiogroup" aria-label="${t('Main team · six characters','Основной состав · шесть персонажей')}">${ATELIER_PROFESSIONS.filter(p=>p.group==='main').sort((a,b)=>a.rank-b.rank).map((p,i)=>professionCard(p,lang,t,i)).join('')}</div>
      <p class="atelier-label team-reserve-heading">${t('Three younger companions','Три младших спутника')}</p><div class="team-reserve-list" data-team-reserve role="radiogroup" aria-label="${t('Reserve team · three characters','Резерв · три персонажа')}">${ATELIER_PROFESSIONS.filter(p=>p.group==='reserve').sort((a,b)=>a.rank-b.rank).map(p=>professionCard(p,lang,t,1)).join('')}</div>
      <a class="link-arrow companion-next" href="#companion-meet" data-team-meet-link>${t('Meet '+first.nameEn,'Познакомиться с '+first.nameEn)} ↓</a>
     </div>

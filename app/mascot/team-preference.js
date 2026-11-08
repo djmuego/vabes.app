@@ -3,7 +3,7 @@
   'use strict';
   if(globalThis.VabesMascotPreferences)return;
   const STORAGE='vabes.mascot.main.v1',THEME_STORAGE='vabes.owl.visualTheme';
-  const compatibility=Object.freeze({'01-vabes':'natural','02-bid':'hologram','03-ada':'robot','04-ori':'hologram','05-evi':'hologram-classic','06-sofa':'hologram','07-pip':'hologram','08-patch':'hologram'});
+  const compatibility=Object.freeze({'01-vabes':'natural','02-bid':'hologram','03-ada':'robot','04-ori':'hologram','05-evi':'hologram-classic','06-sofa':'hologram','07-pip':'hologram','08-patch':'hologram','09-adam':'robot'});
   const themes=new Set(['natural','robot','hologram','hologram-classic']),doc=globalThis.document;
   const preview=doc?.documentElement?.dataset?.mascotPreview==='true';
   const scope=Object.freeze({kind:'browser-origin',origin:globalThis.location?.origin||'unknown'});

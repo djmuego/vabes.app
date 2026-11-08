@@ -143,3 +143,21 @@
  .companion-meet-card{padding:23px 19px}
 }
 @media(prefers-reduced-motion:reduce){.companion-picker *{scroll-behavior:auto;transition:none!important;animation:none!important}}
+
+/* Six main companions fit in two equal rows. */
+.companion-picker .team-main-formation {
+ grid-template-columns: repeat(3, minmax(0, 1fr));
+ grid-template-rows: repeat(2, minmax(0, 1fr));
+}
+.companion-picker .team-main-formation .appearance[data-rank] {
+ grid-column: auto;
+ grid-row: auto;
+}
+.companion-picker .team-main-formation .appearance[data-rank="1"] .team-thumb {
+ width: 44px;
+ height: 44px;
+}
+.companion-picker .team-reserve-list .appearance[data-hero="09-adam"] .team-thumb {
+ width: 34px;
+ height: 34px;
+}

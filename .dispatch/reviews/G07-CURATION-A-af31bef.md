@@ -1,0 +1,8 @@
+# G07-CURATION-A r2 source review
+
+- Candidate: `cursor/G07-CURATION-A` at verified HEAD `af31bef20eb3df9227e44bdcd42bac39ba0f6416`.
+- Verdict: NO-GO for a general secret-safe export claim. Scoped GO for the six-stage plumbing, correctness unknown, per-line parse quarantine and new-output-only apply guard at source level.
+- Evidence: the pipeline now orders collect, dedup, normalize, redact, score and report; `scoreEpisode` returns `correctnessEvidence: null`; partial JSONL parse lines become quarantined with reason; apply rejects non-empty outputs and reports source hash drift against an existing manifest. System messages are dropped from accepted JSONL. The redaction allowlist in `tools/log-curation/lib/redaction.mjs` covers `sk-` prefixed tokens, Bearer, `api_key` and `ghp_` prefixed tokens only. It does not cover common credential families such as GitHub fine-grained `github_pat_` / `gho_` tokens or Slack `xox[baprs]-` tokens; these can pass into accepted output. This is a reproducible source-level coverage gap against the required secret-redaction stage.
+- Checks: read-only source/diff inspection; tests not run. READY reports 13/13 focused and 110/110 suite; not independently verified. No app/runtime/provider actions.
+- Next bounded task for K: extend deterministic redaction to documented common token families with positive and near-miss fixtures; include each in accepted-output assertions, preserve ordinary lookalike text, and submit a newer READY SHA. Keep dry-run default, system-role removal, output collision/drift guard and source hashes unchanged.
+- Runtime/UI/owner acceptance remain unverified.

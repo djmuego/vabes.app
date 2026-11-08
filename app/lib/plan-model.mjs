@@ -1,9 +1,92 @@
-/** W143 PLAN-1: read/validate plan files; estimate-only totals (evidence in PLAN-2). */
+/** W143 PLAN-1: read/validate plan files; estimate-only totals (evidence in PLAN-2).
+ *  Vabes: every managed project MUST have its own modules.json map (architect-owned module set). */
 
 import fs from 'node:fs';
 import path from 'node:path';
 
 export const DEFAULT_WEIGHTS = Object.freeze({ S: 1, M: 2, L: 3 });
+
+import {
+  PROJECT_PRIORITY_TIERS,
+  PROJECT_PRIORITY_DEFAULT_RANK,
+  normalizeProjectPriority,
+  compareProjectPriority,
+  coerceProjectPriorityTier,
+  tierFromNumericRank,
+  projectPriorityTierIndex,
+  projectPriorityFromSliderIndex,
+  projectPriorityAriaText,
+} from './project-priority.mjs';
+
+export {
+  PROJECT_PRIORITY_TIERS,
+  PROJECT_PRIORITY_DEFAULT_RANK,
+  normalizeProjectPriority,
+  compareProjectPriority,
+  coerceProjectPriorityTier,
+  tierFromNumericRank,
+  projectPriorityTierIndex,
+  projectPriorityFromSliderIndex,
+  projectPriorityAriaText,
+};
+
+/**
+ * @param {unknown} status
+ */
+export function priorityFromStatus(status) {
+  if (!status || typeof status !== 'object') return normalizeProjectPriority(null);
+  return normalizeProjectPriority(/** @type {Record<string, unknown>} */ (status).priority);
+}
+
+/**
+ * Unified completion phase for hub cards and API (`readiness.phase`).
+ * @param {number | null | undefined} verified
+ */
+export function readinessPhaseFromVerified(verified) {
+  if (verified == null || !Number.isFinite(Number(verified))) {
+    return {
+      id: 'none',
+      tone: 'muted',
+      label: { ru: 'Нет данных', en: 'No data' },
+    };
+  }
+  const v = Number(verified);
+  let id;
+  let label;
+  if (v >= 85) {
+    id = 'finishing';
+    label = { ru: 'Финиш', en: 'Finishing' };
+  } else if (v >= 55) {
+    id = 'build-out';
+    label = { ru: 'Сборка', en: 'Build-out' };
+  } else if (v >= 25) {
+    id = 'development';
+    label = { ru: 'Разработка', en: 'Development' };
+  } else {
+    id = 'kickoff';
+    label = { ru: 'Старт', en: 'Kickoff' };
+  }
+  const tone = v >= 50 ? 'blue' : v >= 25 ? 'gold' : 'red';
+  return { id, tone, label, verified: v };
+}
+
+/**
+ * @param {unknown} body
+ * @returns {{ ok: true, priority: ReturnType<typeof normalizeProjectPriority> } | { ok: false, reason: string }}
+ */
+export function validateProjectPriorityPayload(body) {
+  if (!body || typeof body !== 'object') return { ok: false, reason: 'invalid-payload' };
+  const tier = body.tier;
+  const rank = body.rank;
+  if (tier == null && rank == null) return { ok: false, reason: 'missing-priority' };
+  if (tier != null && typeof tier !== 'string') return { ok: false, reason: 'invalid-tier' };
+  if (rank != null && rank !== '' && !Number.isFinite(Number(rank))) return { ok: false, reason: 'invalid-rank' };
+  const priority =
+    rank != null && rank !== '' && (tier == null || tier === '')
+      ? normalizeProjectPriority(Number(rank))
+      : normalizeProjectPriority({ tier, rank: rank != null && rank !== '' ? Number(rank) : undefined });
+  return { ok: true, priority };
+}
 
 /**
  * @param {unknown} weight
@@ -54,8 +137,17 @@ function isPlainRecord(value) {
 
 /**
  * @param {unknown} doc
- * @returns {{ ok: true, doc: Record<string, unknown> } | { ok: false, reason: string }}
+ * @returns {{ ok: true, moduleCount: number, visibleCount: number } | { ok: false, reason: string }}
  */
+export function assertModularPlan(doc) {
+  if (!isPlainRecord(doc)) return { ok: false, reason: 'modular-plan-missing' };
+  const modules = Array.isArray(doc.modules) ? doc.modules : [];
+  if (!modules.length) return { ok: false, reason: 'modular-plan-empty' };
+  const visible = modules.filter((m) => m && !m.hidden);
+  if (!visible.length) return { ok: false, reason: 'modular-plan-no-visible' };
+  return { ok: true, moduleCount: modules.length, visibleCount: visible.length };
+}
+
 export function validateModulesDocument(doc) {
   if (!isPlainRecord(doc)) {
     return { ok: false, reason: 'modules-not-object' };

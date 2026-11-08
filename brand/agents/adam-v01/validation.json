@@ -1,0 +1,25 @@
+{
+  "status": "passed",
+  "rosterCount": 9,
+  "mainCount": 6,
+  "reserveCount": 3,
+  "castMatchesRegistry": true,
+  "allNamesEnglish": true,
+  "identityIdsUnique": true,
+  "packageHashesVerified": 8,
+  "svgReproducible": true,
+  "sharedRigSmoke": "3 poses and install/destroy checked in Firefox",
+  "full118SceneMatrixRun": false,
+  "cyberImages": "static transparent references, no live puppet or mesh",
+  "appRuntimeBuilt": true,
+  "sitePublished": false,
+  "integrationScope": "local-web-picker-and-explicit-main-choice",
+  "browserChecksPassed": 17,
+  "browserChecksFailed": 0,
+  "responsiveWidths": [
+    1440,
+    390,
+    320
+  ],
+  "evidence": ".tmp/adam-preview-v01/browser-report.json"
+}

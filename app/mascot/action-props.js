@@ -44,7 +44,16 @@
   const hand=type=>{const g=item(s,type);position(g,right);return g;},stage=(type,key=type)=>item(s,type,'stage',key);
   if(['tablet','radar','chart','spanner','comb','camera','listen','water','fishing','umbrella','magnifier','coffee','plane','magic','clean','blaster','dish','cable','timer','cola'].includes(kind)){
    const g=hand(kind);let angle=0;
-   if(kind==='tablet'||kind==='chart'){g.setAttribute('transform','translate('+right.x+' '+right.y+') rotate('+Math.sin(phase*2)*2+')');g.querySelector('[data-swipe]')?.setAttribute('transform','translate('+Math.sin(u*25)*9+' 0)');g.querySelector('[data-route-path]')?.setAttribute('stroke-dashoffset',String(55*(1-ease((u-.15)/.65))));}
+   if(kind==='tablet'||kind==='chart'){
+    position(g,{x:right.x,y:right.y});
+    const swipe=g.querySelector('[data-swipe]');
+    if(swipe){
+     const x=left.x-right.x,y=left.y-right.y,contact=x>-43&&x<-4&&y>-25&&y<-3;
+     swipe.setAttribute('visibility',contact?'visible':'hidden');
+     swipe.setAttribute('transform','translate('+(x+13)+' '+(y+20)+')');
+    }
+    g.querySelector('[data-route-path]')?.setAttribute('stroke-dashoffset',String(55*(1-ease((u-.15)/.65))));
+   }
    if(kind==='radar'){g.querySelector('[data-radar-sweep]').setAttribute('transform','rotate('+(u*720)+' -22 -17)');g.querySelector('[data-radar-dot]').setAttribute('opacity',String(.35+.65*Math.max(0,Math.sin(u*30))));}
    if(kind==='spanner')angle=Math.sin(u*45)*18;
    if(kind==='comb')angle=-30+Math.sin(u*24)*12;

@@ -12,11 +12,11 @@ function computeDock(view,size,anchors=[],obstacles=[]){
 function navigationTarget(event,location){
  if(event.defaultPrevented||event.button>0||event.ctrlKey||event.metaKey||event.altKey||event.shiftKey)return null;
  const node=event.target?.closest?.('button[data-sec],a[href]');if(!node||node.disabled||node.closest?.('form')||node.hasAttribute?.('download'))return null;
- if(node.tagName?.toLowerCase()==='button')return node.closest?.('nav#side')&&/^(home|decisions|alerts|overview|lanes|archive|tokens|logs|pult|settings)$/.test(node.dataset.sec)&&location.hash!=='#'+node.dataset.sec?{node,kind:'section',key:node.dataset.sec}:null;
+ if(node.tagName?.toLowerCase()==='button')return node.closest?.('nav#side')&&/^(home|project|decisions|lanes|archive|tokens|logs|pult|settings)$/.test(node.dataset.sec)&&location.hash!=='#'+node.dataset.sec?{node,kind:'section',key:node.dataset.sec}:null;
  if(node.target&&node.target!=='_self'||node.getAttribute?.('aria-disabled')==='true')return null;
  let url;try{url=new URL(node.href||node.getAttribute('href'),location.href);}catch{return null;}
  if(url.origin!==location.origin||!['/','/mascot/preview'].includes(url.pathname))return null;
- if(url.pathname===location.pathname&&url.search===location.search){if(!/^#(home|decisions|alerts|overview|lanes|archive|tokens|logs|pult|settings)$/.test(url.hash)||url.hash===location.hash)return null;}
+ if(url.pathname===location.pathname&&url.search===location.search){if(!/^#(home|project|decisions|lanes|archive|tokens|logs|pult|settings|overview)(?::|\/|$)/.test(url.hash)||url.hash===location.hash)return null;}
  return{node,kind:'url',key:url.href};
 }
 function syncElement(target,source){

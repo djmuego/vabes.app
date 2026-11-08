@@ -3,6 +3,7 @@ import http from 'node:http';
 import { spawn } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { buildCorsSelftestMonitorSpawnOptions } from './lib/cors-selftest-spawn.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const port = await new Promise((resolve, reject) => {
@@ -14,10 +15,13 @@ const port = await new Promise((resolve, reject) => {
   s.on('error', reject);
 });
 
-const child = spawn(process.execPath, [path.join(here, 'monitor.mjs')], {
-  env: { ...process.env, LOOPS_MONITOR_PORT: String(port) },
-  stdio: ['ignore', 'pipe', 'pipe'],
-});
+const monitorScript = path.join(here, 'monitor.mjs');
+const { argv, options } = buildCorsSelftestMonitorSpawnOptions(
+  process.execPath,
+  monitorScript,
+  port,
+);
+const child = spawn(argv[0], argv.slice(1), options);
 await new Promise((resolve, reject) => {
   const t = setTimeout(() => reject(new Error('monitor start timeout')), 8000);
   child.stdout.on('data', (b) => {

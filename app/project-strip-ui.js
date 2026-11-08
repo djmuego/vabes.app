@@ -17,8 +17,10 @@ function focusTargetAfterStripToggle(action = {}) {
   return null;
 }
 
-/** Click handler for #projectStripSectionToggle (mirrors index.html). */
-function planSectionToggleClick({ sectionCollapsed }) {
+/** @param {boolean|{ sectionCollapsed: boolean }} state — index.html passes a bare boolean. */
+function planSectionToggleClick(state) {
+  const sectionCollapsed =
+    state !== null && typeof state === 'object' ? state.sectionCollapsed : Boolean(state);
   const next = !sectionCollapsed;
   return {
     sectionCollapsed: next,
@@ -27,8 +29,10 @@ function planSectionToggleClick({ sectionCollapsed }) {
   };
 }
 
-/** Click handler for #projectStripExpand (mirrors index.html). */
-function planListExpandClick({ listExpanded }) {
+/** @param {boolean|{ listExpanded: boolean }} state — index.html passes a bare boolean. */
+function planListExpandClick(state) {
+  const listExpanded =
+    state !== null && typeof state === 'object' ? state.listExpanded : Boolean(state);
   const next = !listExpanded;
   return {
     listExpanded: next,

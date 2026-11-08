@@ -44,13 +44,16 @@ function solveLeg(a,p={},side='right'){
  const k=side==='left'?'L':'R',sign=side==='left'?-1:1,kick=clamp(p['kick'+k],0,1),angle=clamp(p['leg'+k],-130,130),lift=clamp(p['footLift'+k],0,24),slide=clamp(p['stride'+k],-24,24),v=rotatePoint(0,a.length*(1+3*kick),angle),ankle={x:a.x+v.x+slide,y:a.y+v.y-lift},dx=ankle.x-a.x,dy=ankle.y-a.y,d=Math.hypot(dx,dy),directionX=d>.00001?dx/d:0,directionY=d>.00001?dy/d:1,segment=Math.max(a.length*.51,d*.505)*(1+clamp(p['knee'+k],0,90)/90*.28),height=Math.sqrt(Math.max(0,segment*segment-d*d*.25)),knee={x:(a.x+ankle.x)/2+sign*directionY*height,y:(a.y+ankle.y)/2-sign*directionX*height};
  return {ankle,knee,angle,foot:clamp(p['foot'+k],-45,45),segment};
 }
-function pose(svg,p={},time=0,{moving=true,talk=0}={}){
- const rig=rigs.get(svg);if(!rig)return;if(!moving&&rig.painted)return;rig.painted=true;time=moving?Number(time)||0:0;
- for(const side of ['left','right']){const a=rig.arms[side],gesture=moving?Math.sin(time*2+(side==='left'?0:1.7))*clamp(talk,0,1)*8:0,q=solveArm(a,p,side,gesture);
+function paintArm(a,q){
   a.upper.setAttribute('d','M '+a.x+' '+a.y+' Q '+((a.x+q.ex)/2)+' '+(a.y+4*a.s)+' '+q.ex+' '+q.ey);
   a.lower.setAttribute('d','M '+q.ex+' '+q.ey+' Q '+q.hx+' '+((q.ey+q.hy)/2)+' '+q.hx+' '+(q.hy-5*a.s));a.joint.setAttribute('cx',q.ex);a.joint.setAttribute('cy',q.ey);
   a.node.setAttribute('transform','rotate('+q.angle+' '+a.x+' '+a.y+')');a.forearm.setAttribute('transform','rotate('+q.elbow+' '+q.ex+' '+q.ey+')');a.hand.setAttribute('transform','translate('+(q.hx-a.hx)+' '+(q.hy-a.hy)+') rotate('+q.wrist+' '+a.hx+' '+a.hy+')');a.current=q;
   a.node.dataset.armExtension=q.stretch.toFixed(3);a.hand.dataset.jointX=q.worldHand.x.toFixed(3);a.hand.dataset.jointY=q.worldHand.y.toFixed(3);
+}
+function pose(svg,p={},time=0,{moving=true,talk=0}={}){
+ const rig=rigs.get(svg);if(!rig)return;if(!moving&&rig.painted)return;rig.painted=true;time=moving?Number(time)||0:0;
+ for(const side of ['left','right']){const a=rig.arms[side],gesture=moving?Math.sin(time*2+(side==='left'?0:1.7))*clamp(talk,0,1)*8:0,q=solveArm(a,p,side,gesture);
+  paintArm(a,q);
   const f=rig.feet[side],leg=solveLeg(f,p,side);f.node.removeAttribute('transform');f.leg.setAttribute('d','M '+f.x+' '+f.y+' L '+leg.knee.x+' '+leg.knee.y+' L '+leg.ankle.x+' '+leg.ankle.y);f.knee.setAttribute('cx',leg.knee.x);f.knee.setAttribute('cy',leg.knee.y);f.shoe.setAttribute('transform','translate('+(leg.ankle.x-f.x)+' '+(leg.ankle.y-f.fy)+') rotate('+leg.foot+' '+f.x+' '+f.fy+')');f.node.dataset.ankleX=leg.ankle.x.toFixed(3);f.node.dataset.ankleY=leg.ankle.y.toFixed(3);
  }
 }
@@ -81,7 +84,13 @@ function bodyProp(svg,scene,progress){
   if(kind==='dumbbell'&&scene==='dumbbell-curl'){g.setAttribute('visibility',i===0?'hidden':'visible');}else g.removeAttribute('visibility');
   if(kind==='juggle'){const t=((u*3.2+i/3)%1);point={x:cx+Math.cos(t*Math.PI*2)*58,y:rig.arms.right.y-45-Math.sin(t*Math.PI)*65};}
   if(kind==='blaster'){point=right;for(const bubble of g.querySelectorAll('[data-bubble]')){const phase=(u*3+Number(bubble.dataset.bubble)/3)%1;bubble.setAttribute('cx',30+phase*38);bubble.setAttribute('cy',-4-Math.sin(phase*Math.PI)*18);bubble.setAttribute('fill','#a7dfdf');bubble.setAttribute('fill-opacity','.15');bubble.setAttribute('stroke','#c1eeeb');bubble.setAttribute('opacity',String(1-phase));}}
-  if(kind==='tablet'){point={x:right.x-24,y:right.y-4};rotation=Math.sin(u*Math.PI*4)*3;g.querySelector('[data-device-cursor]')?.setAttribute('transform','translate('+Math.sin(u*18)*12+' '+Math.cos(u*12)*5+')');}
+  if(kind==='tablet'){
+   point={x:right.x-24,y:right.y-12};
+   const cursor=g.querySelector('[data-device-cursor]');
+   const x=left.x-point.x,y=left.y-point.y,contact=x>-20&&x<20&&y>-13&&y<11;
+   cursor.setAttribute('visibility',contact?'visible':'hidden');
+   cursor.setAttribute('transform','translate('+(x-10)+' '+(y+8)+')');
+  }
   if(kind==='console'){point={x:cx,y:rig.arms.right.y+48};for(const key of g.querySelectorAll('[data-console-key]')){const hit=(Math.sin(u*65+(key.dataset.consoleKey==='left'?0:Math.PI))*.5+.5);key.setAttribute('fill',hit>.75?'#a9ddd8':'#d5bd8e');key.setAttribute('transform','translate(0 '+(hit*1.5)+')');}}
   if(kind==='hologram'){point={x:cx,y:rig.arms.right.y+5};g.querySelector('[data-hologram-content]')?.setAttribute('transform','translate('+Math.sin(u*12)*2+' '+Math.sin(u*8)*3+')');g.querySelector('[data-hologram-dot]')?.setAttribute('transform','translate('+Math.sin(u*16)*14+' '+Math.cos(u*11)*10+')');}
   if(kind==='guitar'){g.setAttribute('visibility',i===0?'visible':'hidden');point={x:cx+3,y:rig.arms.right.y+31};rotation=-10;}
@@ -112,11 +121,86 @@ function funProp(svg,scene,progress){
  if(scene==='high-five'){x=a.x+40;y=a.y-11;scale*=.7;}
  root.setAttribute('transform','translate('+x+' '+y+') rotate('+rotation+') scale('+scale+')');
 }
+// Target the display in the arm parent's coordinate system. This keeps
+// contact stable when the selected skin shifts or rotates its body.
+const tabletScenes = new Set(['ship-tablet','ship-route','working-read','working-write']);
+function guideTabletHand(svg, rig, scene, progress) {
+ if (!tabletScenes.has(scene) || progress <= .07 || progress >= .93) return;
+ const arm = rig.arms.left, holder = handPosition(svg,'right');
+ const from = handPosition(svg,'left');
+ const rootMatrix = svg.getScreenCTM(), parentMatrix = arm.node.parentNode.getScreenCTM?.();
+ if (!holder || !from || !rootMatrix || !parentMatrix) return;
+ const phase = clamp((progress-.07)/.12,0,1)*clamp((.93-progress)/.12,0,1);
+ const tap = Math.sin(progress*Math.PI*6);
+ const goalX = holder.x - 27 + 6*tap;
+ const goalY = holder.y - 15 + 4*Math.cos(progress*Math.PI*6);
+ const x = from.x + (goalX-from.x)*phase;
+ const y = from.y + (goalY-from.y)*phase;
+ const m = parentMatrix.inverse().multiply(rootMatrix);
+ const dx = m.a*x+m.c*y+m.e-arm.x, dy = m.b*x+m.d*y+m.f-arm.y;
+ const upper = Math.hypot(arm.ex-arm.x,arm.ey-arm.y);
+ const lower = Math.hypot(arm.hx-arm.ex,arm.hy-arm.ey);
+ const distance = Math.max(.001,Math.hypot(dx,dy));
+ const reach = clamp((distance/(upper+lower)*1.04-1)/2.5,0,1);
+ const stretch = 1+2.5*reach;
+ const a = upper*stretch, b = lower*stretch, d = Math.min(distance,a+b-.001);
+ const radians = Math.atan2(dy,dx)+Math.acos(clamp((a*a+d*d-b*b)/(2*a*d),-1,1));
+ const elbowX = a*Math.cos(radians), elbowY = a*Math.sin(radians);
+ const wristRadians = Math.atan2(dy-elbowY,dx-elbowX);
+ const degrees = 180/Math.PI;
+ const q = solveArm(arm,{armL:radians*degrees-Math.atan2(arm.ey-arm.y,arm.ex-arm.x)*degrees,reachL:reach},'left');
+ q.elbow = wristRadians*degrees - Math.atan2(arm.hy-arm.ey,arm.hx-arm.ex)*degrees - q.angle;
+ q.wrist = -q.angle-q.elbow;
+ q.worldHand = {x:arm.x+dx,y:arm.y+dy};
+ paintArm(arm,q);
+}
+const foregroundScenes = new Set([
+ 'ship-tablet','ship-route','working-read','working-write','desk-type','button-tap','button-mash',
+ 'ship-buttons-calm','ship-buttons-rush','ship-buttons-lazy','ship-lever','ship-joystick',
+ 'ship-launch','ship-receive','ship-signal-left','ship-signal-right','ship-signal-both'
+]);
+function paintForegroundHands(svg, rig, scene, progress) {
+ if (!foregroundScenes.has(scene) || progress <= .07 || progress >= .93) {
+  if (rig.foreground?.getAttribute('visibility') === 'visible') {
+   rig.foreground.setAttribute('visibility','hidden');
+   for (const arm of Object.values(rig.arms)) arm.hand.removeAttribute('visibility');
+  }
+  return;
+ }
+ if (!rig.foreground) {
+  const layer = svg.ownerDocument.createElementNS(ns,'g');
+  layer.setAttribute('data-part','foreground-hands');
+  layer.setAttribute('aria-hidden','true');
+  layer.setAttribute('pointer-events','none');
+  rig.foreground = layer;
+  rig.undo.push({node:layer,created:true});
+  for (const side of ['left','right']) {
+   const palm = rig.arms[side].hand.cloneNode(true);
+   palm.removeAttribute('data-part');
+   palm.dataset.foregroundHand = side;
+   layer.appendChild(palm);
+  }
+ }
+ if (svg.lastElementChild !== rig.foreground) svg.appendChild(rig.foreground);
+ rig.foreground.setAttribute('visibility','visible');
+ const rootMatrix = svg.getScreenCTM();
+ if (!rootMatrix) return;
+ const inverse = rootMatrix.inverse();
+ for (const palm of rig.foreground.children) {
+  const hand = rig.arms[palm.dataset.foregroundHand].hand;
+  const matrix = hand.getScreenCTM();
+  if (!matrix) continue;
+  hand.setAttribute('visibility','hidden');
+  const {a,b,c,d,e,f} = inverse.multiply(matrix);
+  palm.setAttribute('transform', 'matrix('+[a,b,c,d,e,f].join(' ')+')');
+ }
+}
 function prop(svg,scene,progress,options={}){
- const actionRig=rigs.get(svg);if(actionRig)globalThis.VabesActionProps?.draw(svg,scene,progress,{left:handPosition(svg,'left'),right:handPosition(svg,'right'),cx:(actionRig.arms.left.x+actionRig.arms.right.x)/2,shoulderY:actionRig.arms.right.y,hipY:actionRig.feet.right.y,aim:options.aim||null});
+ const actionRig=rigs.get(svg);if(actionRig)guideTabletHand(svg,actionRig,scene,progress);
+ if(actionRig)globalThis.VabesActionProps?.draw(svg,scene,progress,{left:handPosition(svg,'left'),right:handPosition(svg,'right'),cx:(actionRig.arms.left.x+actionRig.arms.right.x)/2,shoulderY:actionRig.arms.right.y,hipY:actionRig.feet.right.y,aim:options.aim||null});
  bodyProp(svg,scene,progress);
  funProp(svg,scene,progress);
- const rig=rigs.get(svg);if(!rig)return;let ball=rig.ball;
+ const rig=rigs.get(svg);if(!rig)return;paintForegroundHands(svg,rig,scene,progress);let ball=rig.ball;
  if(!ball){ball=svg.ownerDocument.createElementNS(ns,'g');ball.setAttribute('data-part','paper-ball');ball.setAttribute('aria-hidden','true');ball.innerHTML='<circle r="4.5" fill="#ede5d3" stroke="#ac9773" stroke-width=".8"/><path d="M-3-1 0-3 2 0-1 2 2 3" stroke="#b5a387" stroke-width=".7" fill="none"/>';svg.appendChild(ball);rig.ball=ball;rig.undo.push({node:ball,created:true});}
  const u=clamp(progress,0,1),catching=scene==='catch',active=(scene==='paper-toss'||catching)&&u>.12&&u<.86;ball.setAttribute('visibility',active?'visible':'hidden');if(!active)return;
  if(catching&&options.aim){const hand=handPosition(svg,'left'),aim=options.aim,box=svg.viewBox?.baseVal,minX=(box?.x||0)+10,maxX=(box?.x||0)+(box?.width||304)-10,minY=(box?.y||0)+10,maxY=(box?.y||0)+(box?.height||304)-10,k=clamp((u-.2)/.5,0,1),origin={x:clamp(hand.x+(Number(aim.x)||0)*110,minX,maxX),y:clamp(hand.y+(Number(aim.y)||0)*110,minY,maxY)},x=origin.x+(hand.x-origin.x)*k,y=origin.y+(hand.y-origin.y)*k-Math.sin(Math.PI*k)*14;ball.setAttribute('transform','translate('+x+' '+y+') rotate('+(k*220)+')');return;}

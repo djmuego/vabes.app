@@ -28,7 +28,7 @@ test('only explicit exact registry IDs with a real 2D skin can save a main compa
   assert.equal(f.writes.length,0);assert.equal(f.renders.length,0);assert.equal(f.api.read().profile,null);
 });
 
-test('saving each of eight companions commits the profile and legacy theme then applies the same shared artwork',()=>{
+test('saving each of nine companions commits the profile and legacy theme then applies the same shared artwork',()=>{
   for(const hero of registry.characters){
     const f=fixture({initial:{'runtime.jobs':'keep jobs','chat.history':'keep history'}}),result=f.api.save(hero.id,{skin:'2d'}),theme=f.api.compatibility[hero.id];
     assert.equal(result.ok,true);assert.equal(result.persisted,true);assert.equal(result.applied,true);assert.equal(result.profile.heroId,hero.id);

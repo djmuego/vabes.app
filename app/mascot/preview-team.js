@@ -7,7 +7,7 @@
  let saved={};try{saved=JSON.parse(localStorage.getItem(key)||'{}')||{};}catch{}
  const query=new URLSearchParams(globalThis.location?.search||'');
  let hero=find(query.get('hero'))||find(saved.hero)||characters[0],style=query.get('skin')==='2d'?'2d':saved.style==='3d-reference'?'3d-reference':'2d',lang='ru',instance=null,dead=false;
- const theme=()=>hero.sourceAppearanceId||'hologram';
+ const theme=()=>hero.sourceAppearanceId||hero.compatibilityTheme||'hologram';
  const persist=()=>{try{localStorage.setItem(key,JSON.stringify({hero:hero.id,style}));}catch{}};
  const notify=()=>{for(const fn of listeners)fn({hero,style});document.dispatchEvent(new CustomEvent('vabes-preview-team',{detail:{heroId:hero.id,style}}));};
  // This facade exists only in the preview page. Shared artwork and default application themes are untouched.

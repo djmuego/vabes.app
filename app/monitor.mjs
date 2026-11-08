@@ -18,6 +18,8 @@ import { enrichMonitorOwlStatus } from './lib/monitor-owl-voice-module.mjs';
 import { createProjectRegistry, pickProjectFolder, cancelProjectFolder } from './project-registry.mjs';
 import { createManagedCycleFiles, managedProviderStatus } from './managed-loop.mjs';
 import { handlePlanApiGet } from './lib/monitor-plan-api.mjs';
+import { handleProjectIntegrPost } from './lib/monitor-project-integr-api.mjs';
+import { validateProjectPriorityPayload } from './lib/plan-model.mjs';
 import { createOwlBrain, parseCommands, newCommandId } from './owl-brain.mjs';
 import { spawn as rawSpawn, execFileSync } from 'node:child_process';
 function spawn(cmd, args, opts) { const c = rawSpawn(cmd, args, opts); c.on('error', (e) => { console.error('spawn error', cmd, e.message); slog(`spawn error ${cmd}: ${e.message}`); }); return c; }
@@ -257,7 +259,7 @@ function laneStatus(l, now, P) {
   return {
     n: l.n, key: l.key, project: l.project, lane: l.lane, role: l.role, vendor: l.vendor, letter: l.letter, dup: g.dup, guard: g.burst || null,
     pauseSec: Number(conf.pauseSeconds || conf.pauseSec || 0) || null,
-    model: conf.model || '', cap: Number(conf.dailyMaxIterations || 0), doneToday: today.length, capUsed, hopsToday, capFrom, byType, hours,
+    model: conf.model || '', cap: Number(conf.dailyMaxIterations || 0), weeklyCap: Number(conf.weeklyMaxIterations || 0) || null, doneToday: today.length, capUsed, hopsToday, capFrom, byType, hours,
     state, power, note, alerts, providerLimit: quotaWaiting ? providerLimit : null, procAlive, inIteration, iterMin, timeoutMin, pendingRestart: pendingRestart.has(l.n),
     task: (state === 'working' || state === 'stuck') ? currentTask(l, inIteration ? open.start : 0) : null,
     waiting: (state === 'idle' || state === 'pause' || state === 'cap') ? ((WAIT[l.key] || {})[l.letter] || '') : '',
@@ -514,7 +516,7 @@ function laneDetail(n) {
     },
     hours24: hours,
     iterations: (() => { let tk = {}; try { const T = tokensReport(3).lanes.find((x) => x.n === l.n); if (T) for (const q of T.perIter) tk[q.t] = q.tokens; } catch {} return P.iters.slice(-40).reverse().map((r) => ({ ...decorate(l.key, r), tokens: tk[r.t] ?? null })); })(),
-    config: { cap: conf.dailyMaxIterations ?? null, capSince: conf.capSince || null, timeout: conf.iterationTimeoutMinutes ?? null, pauseSec: conf.pauseBetweenIterationsSeconds ?? null, idleMin: conf.idlePauseMinutes ?? null, model: conf.model || '(по умолчанию)', strongModel: conf.strongModel || '', command: conf.command || '' },
+    config: { cap: conf.dailyMaxIterations ?? null, weeklyCap: conf.weeklyMaxIterations ?? null, capSince: conf.capSince || null, timeout: conf.iterationTimeoutMinutes ?? null, pauseSec: conf.pauseBetweenIterationsSeconds ?? null, idleMin: conf.idlePauseMinutes ?? null, model: conf.model || '(по умолчанию)', strongModel: conf.strongModel || '', command: conf.command || '' },
     paths: { dir: l.dir, log: path.join(l.dir, 'logs', 'loop.log'), launcher: l.launcher || '' },
     rawTail: P.raw.filter(Boolean).slice(-30),
   };
@@ -542,6 +544,12 @@ function startLane(l) {
   return launch(l);
 }
 function stopLane(l) { pendingRestart.delete(l.n); const sf = path.join(l.dir, 'STOP'); if (!readText(sf)) fs.writeFileSync(sf, 'stop (табло ' + new Date().toISOString() + ')'); return 'остановится после текущей итерации'; }
+function pauseLane(l) {
+  const st = laneStatus(l, Date.now());
+  if (st.power === 'hold') return 'HOLD — ждёт решения владельца';
+  if (st.power !== 'on') return st.power === 'stopping' ? 'уже выключается после итерации' : 'не работает — пауза не нужна';
+  return stopLane(l);
+}
 function killLane(l) {
   if (!IS_WIN) return 'не Windows';
   const pid = Number((readText(path.join(l.dir, 'loop.pid')) || '').trim()) || 0; if (!pid || !alive(pid)) return 'gone';
@@ -567,18 +575,21 @@ function fixLane(l) {
 function laneSet(body) {
   if (body.lane) return cfg.lanes.filter((l) => l.n === Number(body.lane));
   if (body.project === 'all') return cfg.lanes;
-  if (body.project) return cfg.lanes.filter((l) => l.key === body.project && !(body.project === 'luna' && l.letter === 'O' && body.action === 'stop'));
+  if (body.project) {
+    const skipOpusStop = body.project === 'luna' && (body.action === 'stop' || body.action === 'pause');
+    return cfg.lanes.filter((l) => l.key === body.project && !(skipOpusStop && l.letter === 'O'));
+  }
   if (body.vendor) return cfg.lanes.filter((l) => l.vendor === body.vendor);
   return [];
 }
 function control(body) {
-  const set = laneSet(body); const fn = { start: startLane, stop: stopLane, restart: restartLane, fix: fixLane }[body.action];
+  const set = laneSet(body); const fn = { start: startLane, stop: stopLane, pause: pauseLane, restart: restartLane, fix: fixLane }[body.action];
   if (!fn) throw new Error('bad action');
   let delay = 0;
   return set.map((l) => {
     let r;
     try {
-      if (body.action === 'stop') r = fn(l);
+      if (body.action === 'stop' || body.action === 'pause') r = fn(l);
       else {
         const st = laneStatus(l, Date.now()); const needsLaunch = !st.procAlive || st.state === 'stuck';
         if (!needsLaunch || delay === 0) { r = fn(l); if (needsLaunch) delay++; }
@@ -609,6 +620,35 @@ function runSync(force) {
 }
 if (IS_WIN) { setTimeout(() => runSync(), 20000); setInterval(() => runSync(), 15 * 60000); }
 function projectMutation(result) { if (!result.ok) return result; projectRegistry.apply(cfg); if (result.startRequested === true && result.cycle) { const lane = cfg.lanes.find(l => l.n === result.cycle.n); result.startResult = lane ? startLane(lane) : 'цикл не найден'; } return result; }
+function updateProjectPriority(body) {
+  const key = String(body?.key ?? '')
+    .trim()
+    .toLowerCase();
+  if (!key || !cfg.projects?.[key]) return { ok: false, errorCode: 'project-not-found' };
+  const valid = validateProjectPriorityPayload(body);
+  if (!valid.ok) return { ok: false, errorCode: 'invalid-project', message: valid.reason };
+  const pr = cfg.projects[key];
+  const statusFile = String(pr.statusFile ?? '').trim();
+  if (!statusFile) return { ok: false, errorCode: 'invalid-project' };
+  let st;
+  try {
+    st = readJson(statusFile) || {};
+  } catch {
+    st = {};
+  }
+  if (!st.project) st.project = pr.name || key;
+  st.priority = valid.priority;
+  st.updated = new Date().toISOString();
+  try {
+    fs.mkdirSync(path.dirname(statusFile), { recursive: true });
+    const tmp = statusFile + '.' + crypto.randomBytes(4).toString('hex') + '.tmp';
+    fs.writeFileSync(tmp, JSON.stringify(st, null, 2) + '\n', 'utf8');
+    fs.renameSync(tmp, statusFile);
+  } catch {
+    return { ok: false, errorCode: 'registry-write-error' };
+  }
+  return { ok: true, key, priority: st.priority };
+}
 function act(body) {
   const l = body.lane ? cfg.lanes.find((x) => x.n === Number(body.lane)) : null;
   switch (body.action) {
@@ -621,6 +661,7 @@ function act(body) {
     case 'project-cycle-import': return [projectMutation(projectRegistry.importCycle(body))];
     case 'project-cycle-create': return [projectMutation(projectRegistry.createCycle(body))];
     case 'project-cycle-remove': return [projectMutation(projectRegistry.removeCycle(body))];
+    case 'project-priority': return [updateProjectPriority(body)];
     case 'open-log': return [openPath(l && path.join(l.dir, 'logs', 'loop.log'))];
     case 'open-iter': return [openPath(l && latestIterLog(l))];
     case 'open-dir': return [openPath(l && l.dir)];
@@ -644,6 +685,7 @@ function act(body) {
     case 'answer': return [answerDecision(body)];
     case 'cap': return setCap(body);
     case 'cap-reset': return resetCap(body);
+    case 'agent-limits': return setAgentLimits(body);
     case 'dedupe': return [l ? `${l.n} · ${l.lane}: ${dedupeLane(l)}` : 'нет цикла'];
     case 'attention-status': return [{ ok: true, attentionPolicy: attentionSettings.publicStatus() }];
     case 'attention-configure': return [attentionSettings.configure(body)];
@@ -710,6 +752,50 @@ function setCap(body) {
 function resetCap(body) {
   const set = laneSet({ ...body, action: 'cap-reset' }); const out = [];
   for (const l of set) { const f = path.join(l.dir, 'config.json'); const j = readJson(f); if (!j) { out.push(`${l.n}: нет config.json`); continue; } j.capSince = new Date().toISOString(); fs.writeFileSync(f, JSON.stringify(j, null, 2) + '\n'); out.push(`${l.n} · ${l.lane}: счётчик дня сброшен — цикл продолжит с лимитом ${j.dailyMaxIterations ?? '—'}`); }
+  return out.length ? out : ['нет циклов'];
+}
+
+const WEEKLY_CAP_MAX = 700;
+
+function parseLimitField(raw, max, label) {
+  if (raw === undefined || raw === null || raw === '') return { skip: true };
+  const v = Math.round(Number(raw));
+  if (!Number.isFinite(v) || v < 1 || v > max) return { error: `${label} должен быть от 1 до ${max}` };
+  return { value: v };
+}
+
+function setAgentLimits(body) {
+  const set = laneSet(body);
+  if (!set.length) return ['нет циклов'];
+  const daily = parseLimitField(body.daily, GUARD.capMax, 'Дневной лимит');
+  if (daily.error) return [daily.error];
+  const weekly = parseLimitField(body.weekly, WEEKLY_CAP_MAX, 'Недельный лимит');
+  if (weekly.error) return [weekly.error];
+  if (daily.skip && weekly.skip) return ['укажи дневной или недельный лимит'];
+  const out = [];
+  for (const l of set) {
+    const f = path.join(l.dir, 'config.json');
+    const raw = readText(f);
+    if (raw == null) { out.push(`${l.n} · ${l.lane}: нет config.json`); continue; }
+    let j;
+    try { j = JSON.parse(raw); } catch { out.push(`${l.n} · ${l.lane}: config.json не читается`); continue; }
+    const parts = [];
+    if (!daily.skip) {
+      const old = j.dailyMaxIterations;
+      j.dailyMaxIterations = daily.value;
+      if (body.resetDay) j.capSince = new Date().toISOString();
+      parts.push(`день ${old ?? '—'} → ${daily.value}`);
+    }
+    if (!weekly.skip) {
+      const oldW = j.weeklyMaxIterations;
+      j.weeklyMaxIterations = weekly.value;
+      parts.push(`неделя ${oldW ?? '—'} → ${weekly.value}`);
+    }
+    try { fs.copyFileSync(f, path.join(l.dir, '.tmp-config.bak')); } catch {}
+    fs.writeFileSync(f, JSON.stringify(j, null, 2) + '\n');
+    out.push(`${l.n} · ${l.project} · ${l.lane}: ${parts.join('; ')}`);
+    appendOwnerLog(l.key, `лимиты цикла №${l.n} ${l.lane}: ${parts.join('; ')}`);
+  }
   return out.length ? out : ['нет циклов'];
 }
 
@@ -999,6 +1085,21 @@ const server = http.createServer((req, res) => {
       const projectKey = new URL(req.url, 'http://x').searchParams.get('project');
       const { status, body } = handlePlanApiGet(projectKey, cfg.projects || {});
       return sendJson(res, body, status);
+    }
+    if (req.url === '/api/project-integr' && req.method === 'POST') {
+      const origin = req.headers.origin || '';
+      if (req.headers['x-loops-token'] !== TOKEN || (origin && !/^http:\/\/(127\.0\.0\.1|localhost):\d+$/.test(origin))) { res.writeHead(403); return res.end('forbidden'); }
+      let raw = '';
+      req.on('data', (c) => { raw += c; if (raw.length > 16000) req.destroy(); });
+      return req.on('end', async () => {
+        try {
+          const body = JSON.parse(raw || '{}');
+          const { status, body: out } = await handleProjectIntegrPost(body, cfg.projects || {}, { log: slog });
+          sendJson(res, out, status);
+        } catch (e) {
+          sendJson(res, { ok: false, error: 'bad-json', message: String(e?.message || e) }, 400);
+        }
+      });
     }
     if (req.method === 'GET' && req.url.split('?')[0] === '/api/report.pdf') {
       const origin = req.headers.origin || '';

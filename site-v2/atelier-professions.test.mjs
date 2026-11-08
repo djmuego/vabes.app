@@ -7,9 +7,9 @@ import {
   professionById
 } from './atelier-professions.mjs';
 
-test('eight display professions derive from the shared registry without migrating runtime jobs', () => {
-  assert.equal(ATELIER_PROFESSIONS.length, 8);
-  assert.equal(new Set(ATELIER_PROFESSIONS.map(p=>p.heroId)).size,8);
+test('nine display professions derive from the shared registry without migrating runtime jobs', () => {
+  assert.equal(ATELIER_PROFESSIONS.length, 9);
+  assert.equal(new Set(ATELIER_PROFESSIONS.map(p=>p.heroId)).size,9);
   assert.equal(ATELIER_PROFESSIONS.filter(p=>p.initial==='P').length,2);
   assert.equal(professionById('vabes')?.appearance, 'natural');
   assert.equal(professionByAppearance('robot')?.id, 'ada');

@@ -1,6 +1,6 @@
 {
   "version": "site-v2",
-  "mascotInput": "published-snapshot",
+  "mascotInput": "current-shared-source",
   "routes": [
     "",
     "features/",
@@ -27,16 +27,16 @@
     "v2.css": "1df2e8df87",
     "v2.js": "f88948df64",
     "theme-init.js": "5c185e32e9",
-    "assets/owls.js": "248ada5f76",
-    "assets/mascot/natural-art.js": "83bee965b8",
-    "assets/mascot/natural-owl.js": "f76cacbfcd",
-    "assets/mascot/theme-art.js": "5f9f7ca832",
-    "assets/mascot/theme-motion.js": "760bd195fd",
-    "companion-picker.css": "b694fd2ac6",
+    "assets/owls.js": "416f64af35",
+    "assets/mascot/natural-art.js": "1724d89f96",
+    "assets/mascot/natural-owl.js": "07f78e21bc",
+    "assets/mascot/theme-art.js": "8aa249e29a",
+    "assets/mascot/theme-motion.js": "010c6bc8ff",
+    "companion-picker.css": "4adc9cae52",
     "assets/mascot/character-greetings.js": "14fbcb59f0",
     "team-atelier.js": "ddfa370236",
-    "assets/mascot/team-art.js": "30e3a37151",
-    "assets/team/registry-global.js": "1160b33dec",
+    "assets/mascot/team-art.js": "5e95c686b5",
+    "assets/team/registry-global.js": "aabbf773e5",
     "assets/team/01-vabes.svg": "f6314d4355",
     "assets/team/01-vabes-master.png": "430da4b430",
     "assets/team/01-vabes-turnaround.png": "a63add006f",
@@ -61,6 +61,9 @@
     "assets/team/08-patch.svg": "ded57cef59",
     "assets/team/08-patch-master.png": "3a354bc065",
     "assets/team/08-patch-turnaround.png": "816faed1b0",
+    "assets/team/09-adam.svg": "a17dfe3d13",
+    "assets/team/09-adam-master.png": "370ba72a51",
+    "assets/team/09-adam-turnaround.png": "d583c92a4c",
     "assets/greetings/ru/01-vabes-837de1bfa2.mp3": "837de1bfa2",
     "assets/greetings/en/01-vabes-46552cfa7a.mp3": "46552cfa7a",
     "assets/greetings/ru/02-bid-52c7acd1d0.mp3": "52c7acd1d0",
@@ -78,13 +81,13 @@
     "assets/greetings/ru/08-patch-874b8e3611.mp3": "874b8e3611",
     "assets/greetings/en/08-patch-2400b0d8a7.mp3": "2400b0d8a7",
     "assets/greetings/manifest.json": "aa17a8c595",
-    "assets/team/registry.json": "f00704e7e8",
-    "assets/team/registry.js": "c0931e8452"
+    "assets/team/registry.json": "2c38a6145f",
+    "assets/team/registry.js": "14835b44a6"
   },
   "teamRegistry": {
-    "id": "vabes-eight-heroes-v1",
-    "version": 1,
-    "sha256": "e0a2615330c1c68ad17adda34406f6909d5fb39cdc5bfed50339b06363537fb7"
+    "id": "vabes-nine-heroes-v1",
+    "version": 2,
+    "sha256": "c1c78155d9518cab442abd6205baaf4ef55239072ebf92c1cd3f32f3e0ae5f4a"
   },
-  "builtAt": "2026-11-01T13:55:27.760Z"
+  "builtAt": "2026-11-03T18:59:11.740Z"
 }

@@ -5,7 +5,10 @@ import path from 'node:path';
 import {
   aggregateWeightedPercent,
   buildPlanView,
+  compareProjectPriority,
   loadPlanFromDispatchDir,
+  normalizeProjectPriority,
+  readinessPhaseFromVerified,
   parseJsonDocument,
   planResponseForProject,
   validateModulesDocument,
@@ -226,4 +229,24 @@ test('deliberate mutation: weight map changes project verified total', () => {
   const base = buildPlanView(doc);
   const mut = buildPlanView({ ...doc, weights: { S: 3, M: 2, L: 1 } });
   assert.notEqual(base.totals.verified, mut.totals.verified);
+});
+
+test('normalizeProjectPriority tier and numeric rank', () => {
+  const fire = normalizeProjectPriority({ tier: 'fire', rank: 90 });
+  assert.equal(fire.tier, 'fire');
+  assert.equal(fire.sortKey, 90);
+  const legacyHigh = normalizeProjectPriority({ tier: 'high', rank: 80 });
+  assert.equal(legacyHigh.tier, 'fire');
+  const fromNum = normalizeProjectPriority(75);
+  assert.equal(fromNum.tier, 'spark');
+  assert.ok(compareProjectPriority(normalizeProjectPriority('water'), fire) > 0);
+  assert.ok(compareProjectPriority(normalizeProjectPriority({ tier: 'idle' }), normalizeProjectPriority({ tier: 'fire' })) > 0);
+});
+
+test('readinessPhaseFromVerified maps hub stages', () => {
+  assert.equal(readinessPhaseFromVerified(10).id, 'kickoff');
+  assert.equal(readinessPhaseFromVerified(40).id, 'development');
+  assert.equal(readinessPhaseFromVerified(60).id, 'build-out');
+  assert.equal(readinessPhaseFromVerified(90).id, 'finishing');
+  assert.equal(readinessPhaseFromVerified(null).id, 'none');
 });

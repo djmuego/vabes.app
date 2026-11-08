@@ -149,7 +149,8 @@
     el('owlSoundEnabled').checked=enabled;el('owlSoundEnabled').disabled=pendingSettings;el('owlSoundVolume').value=Math.round(shownVolume*100);el('owlSoundVolume').disabled=pendingSettings;el('owlVolumeValue').textContent=Math.round(shownVolume*100)+'%';
     el('owlSoundHint').textContent=t('Без фоновых звуков. Повторы зова ограничены настройками внимания. Свои WAV и интервалы — в разделе «Настройки».','No idle sounds. Attention settings limit repeated calls. Custom WAV files and intervals are in Settings.');
     el('owlBridgeStatus').textContent=nativeAvailable()?(bridgeState.mode==='hidden'?t('Сова скрыта вручную. Автовозврат и звуки отключены в виджете.','Owl manually hidden. Automatic return and widget sounds are disabled.'):bridgeState.mode==='desktop'?t('Windows-виджет закреплён на рабочем столе. Автопосадка включается в его меню.','Windows owl is pinned to the desktop. Enable automatic docking from its menu.'):t('Связь с Windows-совой есть. Сворачивай табло — она появится внизу справа.','Windows owl connected. Minimize the dashboard and she will appear at the bottom right.')):t('Windows-виджет не подключён. Сова в шапке работает; звуки браузера доступны после нажатия.','Windows widget is not connected. The header owl works; browser audio unlocks after a click.');
-    const bell=el('bell');if(bell){bell.classList.toggle('on',enabled);bell.setAttribute('aria-label',t('Настройки совы и звуков','Owl and sound settings'));bell.title=t('Vabes: звуки событий, громкость и подключение виджета','Vabes: event sounds, volume, and widget connection');}
+    const bell=el('bell');if(bell){bell.classList.remove('on');bell.setAttribute('aria-label',t('Уведомления','Notifications'));bell.title=t('Уведомления и события','Notifications and events');}
+    const soundBtn=el('headerSoundToggle');if(soundBtn){soundBtn.classList.toggle('on',enabled);}
   }
   async function request(path,options={}){
     const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),1500);
@@ -224,8 +225,8 @@
     try{await request('/sounds/'+action,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({kind})});return true;}
     catch{return false;}finally{pendingSound=false;broadcastAttention();}
   }
-  function showSettings(){labels();panel.hidden=false;el('bell')?.setAttribute('aria-expanded','true');void audio.unlock();el('owlSettingsClose').focus();}
-  function closeSettings(){panel.hidden=true;el('bell')?.setAttribute('aria-expanded','false');el('bell')?.focus();}
+  function showSettings(){labels();panel.hidden=false;void audio.unlock();el('owlSettingsClose').focus();}
+  function closeSettings(){panel.hidden=true;}
   el('owlSettingsClose').onclick=closeSettings;
   el('owlBehavior').onchange=e=>void setBehavior(e.target.value);
   el('owlOpacity').oninput=e=>{const value=Number(e.target.value)/100;previewOpacity(value);el('owlOpacityValue').textContent=Math.round(value*100)+'%';};
@@ -238,7 +239,7 @@
     el('owlPreviewFeedback').textContent=played?(nativeAvailable()?t('Запрос на прослушивание передан Windows-сове.','Preview requested from the Windows owl.'):t('Образец воспроизведён.','Preview played.')):!enabled?t('Включи звуки, чтобы прослушать образец.','Enable sounds to hear a preview.'):volume===0?t('Увеличь громкость выше нуля.','Raise the volume above zero.'):t('Нажми ещё раз после окончания текущего образца.','Try again after the current preview ends.');
   });
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.hidden){closeSettings();e.stopPropagation();}});
-  document.addEventListener('pointerdown',e=>{if(!panel.hidden&&!panel.contains(e.target)&&!e.target.closest('#bell'))closeSettings();});
+  document.addEventListener('pointerdown',e=>{if(!panel.hidden&&!panel.contains(e.target)&&!e.target.closest('#headerSoundToggle')&&!e.target.closest('[data-settings-action="owl-sound-controls"]'))closeSettings();});
   document.addEventListener('pointerdown',()=>void audio.unlock(),{capture:true});
   document.addEventListener('keydown',()=>void audio.unlock(),{capture:true});
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')reassure();else cancelDashboardFlight();void heartbeat();});

@@ -6005,6 +6005,80 @@ function renderChatMessageToolbarHTML(esc, language, ctx) {
   </footer>`;
 }
 
+/** Planning compose: nine heroes, architect channel, executor power (W160/W166 UI). */
+
+const PLANNING_SUPERHEROES = Object.freeze([
+  { id: '01-vabes', nameRu: 'Vabes', nameEn: 'Vabes' },
+  { id: '02-bid', nameRu: 'Bik', nameEn: 'Bik' },
+  { id: '03-ada', nameRu: 'Ada', nameEn: 'Ada' },
+  { id: '04-ori', nameRu: 'Ori', nameEn: 'Ori' },
+  { id: '05-evi', nameRu: 'Evi', nameEn: 'Evi' },
+  { id: '06-sofa', nameRu: 'Sofa', nameEn: 'Sofa' },
+  { id: '07-pip', nameRu: 'Pip', nameEn: 'Pip' },
+  { id: '08-patch', nameRu: 'Patch', nameEn: 'Patch' },
+  { id: '09-adam', nameRu: 'Adam', nameEn: 'Adam' },
+]);
+
+/** @type {ReadonlyArray<{ id: string, labelRu: string, labelEn: string }>} */
+const PLANNING_ARCHITECT_CHANNELS = Object.freeze([
+  { id: 'cursor', labelRu: 'Cursor (подписка, CLI)', labelEn: 'Cursor (subscription, CLI)' },
+  { id: 'codex', labelRu: 'Codex (подписка, CLI)', labelEn: 'Codex (subscription, CLI)' },
+  { id: 'claude', labelRu: 'Claude Code (подписка, CLI)', labelEn: 'Claude Code (subscription, CLI)' },
+  { id: 'deepseek', labelRu: 'DeepSeek API', labelEn: 'DeepSeek API' },
+  { id: 'gemini', labelRu: 'Gemini API', labelEn: 'Gemini API' },
+]);
+
+/** @type {ReadonlyArray<{ id: string, labelRu: string, labelEn: string }>} */
+const PLANNING_EXECUTOR_POWER = Object.freeze([
+  { id: 'economy', labelRu: 'Экономно — лёгкие модели', labelEn: 'Economy — lighter models' },
+  { id: 'balanced', labelRu: 'Стандарт', labelEn: 'Standard' },
+  { id: 'max', labelRu: 'Максимум — самые мощные', labelEn: 'Maximum — strongest models' },
+]);
+
+const PLANNING_DEFAULT_ARCHITECT_CHANNEL = 'cursor';
+const PLANNING_DEFAULT_EXECUTOR_POWER = 'balanced';
+const PLANNING_DEFAULT_HERO_ID = '01-vabes';
+
+const CLI_ARCHITECT_CHANNELS = Object.freeze(['cursor', 'codex', 'claude']);
+const API_ARCHITECT_CHANNELS = Object.freeze(['gemini', 'deepseek']);
+
+function isCliArchitectChannel(id) {
+  return CLI_ARCHITECT_CHANNELS.includes(String(id || '').toLowerCase());
+}
+
+function isApiArchitectChannel(id) {
+  return API_ARCHITECT_CHANNELS.includes(String(id || '').toLowerCase());
+}
+
+const CHANNEL_LABEL = {
+  cursor: { ru: 'Cursor CLI', en: 'Cursor CLI' },
+  codex: { ru: 'Codex CLI', en: 'Codex CLI' },
+  claude: { ru: 'Claude Code CLI', en: 'Claude Code CLI' },
+  gemini: { ru: 'Gemini API', en: 'Gemini API' },
+  deepseek: { ru: 'DeepSeek API', en: 'DeepSeek API' },
+  local: { ru: 'локально', en: 'local' },
+};
+
+/**
+ * @param {{ requestedChannel?: string, actualSource?: string }} input
+ */
+function evaluatePlanningBillingRoute(input = {}) {
+  const requested = String(input.requestedChannel || PLANNING_DEFAULT_ARCHITECT_CHANNEL).toLowerCase();
+  const actual = String(input.actualSource || 'local').toLowerCase();
+  const actualIsPaidApi = actual === 'gemini' || actual === 'deepseek';
+  const apiFallback = isCliArchitectChannel(requested) && actualIsPaidApi;
+  const reqLabel = CHANNEL_LABEL[requested] || { ru: requested, en: requested };
+  const actLabel = CHANNEL_LABEL[actual] || { ru: actual, en: actual };
+  return {
+    requestedChannel: requested,
+    actualSource: actual,
+    apiFallback,
+    showTopWarning: apiFallback,
+    labelRu: apiFallback ? `⚠ Платный ${actLabel.ru} вместо ${reqLabel.ru}` : '',
+    labelEn: apiFallback ? `⚠ Paid ${actLabel.en} instead of ${reqLabel.en}` : '',
+  };
+}
+
 /** W143 scaffold: project workspace «План и запуск» + layout for all 10 subsections. */
 /** Top of sidebar — project chat (W156). */
 const PROJECT_NAV_CHAT = Object.freeze({
@@ -9261,7 +9335,7 @@ function render(){
   const badge=(id,v,cls)=>{const e=$(id);if(!e)return;e.hidden=!v;e.textContent=v;e.className='bd '+(cls||'')};
   badge('b-lanes',s.working,'ok');
   const [lc0]=logsLamp(D.logs); badge('b-logs',lc0==='red'?'!':'',lc0==='red'?'red':'');
-  renderNeck(); renderTiles(); renderSidebarSystemMetrics(); renderOverview(); renderOwn(); renderAlerts(); renderProjects(); renderDock(); if(SEC==='logs')renderLogsBox(); if(SEC==='project'&&!MODAL)renderProjectPage(); if(POP)renderPop(); notify(); renderSettings(); renderHome();
+  renderNeck(); renderTiles(); renderSidebarSystemMetrics(); renderOverview(); renderOwn(); renderAlerts(); renderProjects(); renderDock(); if(SEC==='logs')renderLogsBox(); if(SEC==='project'&&!MODAL&&(!PROJECT_FOCUS_KEY||PROJECT_PLAN_LOADING))renderProjectPage(); if(POP)renderPop(); notify(); renderSettings(); renderHome();
 }
 function renderNeck(){const n=D.bottlenecks||[];$('neck').innerHTML=n.length?`<span class="nk lbl">Что тормозит сейчас</span>`+n.map(b=>`<span class="nk ${b.level} ${b.pop?'click':''}" ${b.pop?`data-pop="${b.pop}"`:''}>${b.icon} ${esc(b.text)}</span>`).join(''):`<span class="nk ok">✓ Ничего не тормозит — все циклы в работе, решений от тебя не ждут</span>`}
 function logsLamp(L){if(!L)return['red','—'];if(L.running)return['run','идёт сбор'];const s=L.sync;if(!s||!s.at)return['red','не собирались'];if(s.state==='error')return['red','ошибка'];const m=(Date.now()-new Date(s.at).getTime())/60000;return[m<=25?'green':m<=90?'amber':'red',ago(s.at)+' назад']}

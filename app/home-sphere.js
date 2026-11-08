@@ -133,9 +133,9 @@
 
       function update() {
         const n = all().filter(inside).length;
-        const label = 'Свободные совы · ' + n;
+        const label = 'Свободные герои · ' + n;
         if (caption.textContent !== label) caption.textContent = label;
-        orb.setAttribute('aria-label', 'Дисплей архитектора · свободные совы: ' + n);
+        orb.setAttribute('aria-label', 'Дисплей архитектора · свободные герои: ' + n);
       }
 
       function release(node, event) {

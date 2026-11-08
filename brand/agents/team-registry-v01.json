@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "registryId": "vabes-eight-heroes-v1",
-  "version": 1,
+  "registryId": "vabes-nine-heroes-v1",
+  "version": 2,
   "identityScope": "Shared display identities and specialties; no job, voice or account role migration",
   "characters": [
     {
@@ -16,7 +16,7 @@
       "preserved": true,
       "color": "#b89258",
       "referenceId": "01-vabes",
-      "rosterVersion": "eight-hero-2026-11-01",
+      "rosterVersion": "nine-hero-2026-11-02",
       "asset": "art/01-vabes.svg",
       "bytes": 5602,
       "sha256": "f6314d4355c790b674bcd0c58f02354bfb6e15f1f236318ed660cf445a8478cb",
@@ -58,7 +58,9 @@
       "rankLabelEn": "Chief architect",
       "seniority": "lead",
       "hierarchyLevel": 0,
-      "displayName": "Vabes"
+      "displayName": "Vabes",
+      "logoOrder": 1,
+      "familyScale": 1
     },
     {
       "id": "02-bid",
@@ -72,7 +74,7 @@
       "preserved": false,
       "color": "#d79161",
       "referenceId": "02-bid",
-      "rosterVersion": "eight-hero-2026-11-01",
+      "rosterVersion": "nine-hero-2026-11-02",
       "asset": "art/02-bid.svg",
       "bytes": 7409,
       "sha256": "87870e7639647ffa6c263d85f7d4ef9317522de5cde32dea5ded3030fe878178",
@@ -216,7 +218,9 @@
       "rankLabelEn": "Systems engineer",
       "seniority": "core",
       "hierarchyLevel": 2,
-      "displayName": "Bik"
+      "displayName": "Bik",
+      "logoOrder": 3,
+      "familyScale": 1
     },
     {
       "id": "03-ada",
@@ -230,7 +234,7 @@
       "preserved": true,
       "color": "#80d7e4",
       "referenceId": "03-ada",
-      "rosterVersion": "eight-hero-2026-11-01",
+      "rosterVersion": "nine-hero-2026-11-02",
       "asset": "art/03-ada.svg",
       "bytes": 9994,
       "sha256": "6032fed88e828358bf186f66974cd400d5632d327ef375a2dbf7d28ed6850cdd",
@@ -272,7 +276,9 @@
       "rankLabelEn": "Senior developer",
       "seniority": "core",
       "hierarchyLevel": 2,
-      "displayName": "Ada"
+      "displayName": "Ada",
+      "logoOrder": 2,
+      "familyScale": 1
     },
     {
       "id": "04-ori",
@@ -286,7 +292,7 @@
       "preserved": false,
       "color": "#8ea9e6",
       "referenceId": "04-ori",
-      "rosterVersion": "eight-hero-2026-11-01",
+      "rosterVersion": "nine-hero-2026-11-02",
       "asset": "art/04-ori.svg",
       "bytes": 7323,
       "sha256": "8f698ad8a46cb581d2cd089679026afa35c6b10473b1ba5f7def4151748a1a67",
@@ -430,7 +436,10 @@
       "rankLabelEn": "Left hand",
       "seniority": "core",
       "hierarchyLevel": 1,
-      "displayName": "Ori"
+      "displayName": "Ori",
+      "logoOrder": 6,
+      "familyScale": 1,
+      "logoGlyph": "."
     },
     {
       "id": "05-evi",
@@ -444,7 +453,7 @@
       "preserved": true,
       "color": "#aeacf1",
       "referenceId": "05-evi",
-      "rosterVersion": "eight-hero-2026-11-01",
+      "rosterVersion": "nine-hero-2026-11-02",
       "asset": "art/05-evi.svg",
       "bytes": 10425,
       "sha256": "2ceb73fb245a2737bad7f9ef00ce106dacd5a2adc614b0c4a8ba03f9be4d02fb",
@@ -486,7 +495,9 @@
       "rankLabelEn": "Right hand",
       "seniority": "senior",
       "hierarchyLevel": 1,
-      "displayName": "Evi"
+      "displayName": "Evi",
+      "logoOrder": 4,
+      "familyScale": 1
     },
     {
       "id": "06-sofa",
@@ -500,13 +511,13 @@
       "preserved": false,
       "color": "#aa8d76",
       "referenceId": "06-sofa",
-      "rosterVersion": "eight-hero-2026-11-01",
+      "rosterVersion": "nine-hero-2026-11-02",
       "asset": "art/06-sofa.svg",
       "bytes": 8014,
       "sha256": "dc650c89e1bdcc21701e0a4a8ba22f48fa6be6f8e994641eb8fc18b1969aefaf",
       "real3dModel": false,
       "roleRu": "Документация · знания",
-      "group": "reserve",
+      "group": "main",
       "roleEn": "Documentation and knowledge",
       "skillsRu": [
         "Документация",
@@ -644,7 +655,15 @@
       "rankLabelEn": "Junior knowledge keeper",
       "seniority": "junior",
       "hierarchyLevel": 3,
-      "displayName": "Sofa"
+      "displayName": "Sofa",
+      "relationships": {
+        "youngerBrothers": [
+          "07-pip",
+          "08-patch"
+        ]
+      },
+      "logoOrder": 5,
+      "familyScale": 1
     },
     {
       "id": "07-pip",
@@ -658,7 +677,7 @@
       "preserved": false,
       "color": "#9edbc7",
       "referenceId": "07-pip",
-      "rosterVersion": "eight-hero-2026-11-01",
+      "rosterVersion": "nine-hero-2026-11-02",
       "asset": "art/07-pip.svg",
       "bytes": 7535,
       "sha256": "c7ea207c2dca36ceaa36c4c618b0b5767833d2bde4d52c46cc82c5b1cccb94e1",
@@ -797,12 +816,26 @@
       "mottoEn": "What if we try it this way?",
       "greetingRu": "Я Пип. А если нажать дважды? Или вообще ничего не ввести? Обожаю хорошие вопросы!",
       "greetingEn": "I’m Pip. What if we click twice? Or enter nothing at all? I love a good question!",
-      "rank": 7,
+      "rank": 8,
       "rankLabelRu": "Младший тестировщик",
       "rankLabelEn": "Junior tester",
       "seniority": "youngest",
       "hierarchyLevel": 4,
-      "displayName": "Pip"
+      "displayName": "Pip",
+      "relationships": {
+        "olderSibling": "06-sofa",
+        "olderSister": "06-sofa",
+        "olderBrother": "09-adam",
+        "olderSiblings": [
+          "06-sofa",
+          "09-adam"
+        ],
+        "twinOf": "08-patch"
+      },
+      "logoOrder": 8,
+      "familyScale": 0.58,
+      "lifeStage": "youngest-twin",
+      "sizeNoteRu": "Самые маленькие в семье; заметно меньше основной команды и немного меньше Adam."
     },
     {
       "id": "08-patch",
@@ -816,7 +849,7 @@
       "preserved": false,
       "color": "#b9a2e4",
       "referenceId": "08-patch",
-      "rosterVersion": "eight-hero-2026-11-01",
+      "rosterVersion": "nine-hero-2026-11-02",
       "asset": "art/08-patch.svg",
       "bytes": 7607,
       "sha256": "ded57cef591ea92273ad3f11a514ac591ce815014e540479b958e9e36313f397",
@@ -955,12 +988,283 @@
       "mottoEn": "Every oddity leaves a trail.",
       "greetingRu": "Я Патч, близнец Пипа. Вчера работало? Прекрасное начало детектива. Посмотрим, какие остались следы.",
       "greetingEn": "I’m Patch, Pip’s twin. It worked yesterday? A fine opening for a mystery. Let’s follow the clues.",
-      "rank": 7,
+      "rank": 8,
       "rankLabelRu": "Младший интегратор",
       "rankLabelEn": "Junior integrator",
       "seniority": "youngest",
       "hierarchyLevel": 4,
-      "displayName": "Patch"
+      "displayName": "Patch",
+      "relationships": {
+        "olderSibling": "06-sofa",
+        "olderSister": "06-sofa",
+        "olderBrother": "09-adam",
+        "olderSiblings": [
+          "06-sofa",
+          "09-adam"
+        ],
+        "twinOf": "07-pip"
+      },
+      "logoOrder": 9,
+      "familyScale": 0.58,
+      "lifeStage": "youngest-twin",
+      "sizeNoteRu": "Самые маленькие в семье; заметно меньше основной команды и немного меньше Adam."
+    },
+    {
+      "id": "09-adam",
+      "identityId": "adam",
+      "nameRu": "Adam",
+      "nameEn": "Adam",
+      "displayName": "Adam",
+      "initial": "A",
+      "role": "Автоматизация проверок",
+      "roleRu": "Автоматизация проверок",
+      "roleEn": "Test automation",
+      "signature": "Старший брат. Даже шалости проходят повторную проверку.",
+      "sourceAppearanceId": null,
+      "preserved": false,
+      "color": "#164f5d",
+      "referenceId": "09-adam",
+      "rosterVersion": "nine-hero-2026-11-02",
+      "asset": "art/09-adam.svg",
+      "bytes": 8627,
+      "sha256": "a17dfe3d1329bef3e16aaee10e576a3915f4f61998939897709515ffc4dc8764",
+      "real3dModel": false,
+      "group": "reserve",
+      "skillsRu": [
+        "Повторяемые проверки",
+        "Тестовые данные",
+        "Регрессионные сценарии"
+      ],
+      "skillsEn": [
+        "Repeatable checks",
+        "Test fixtures",
+        "Regression scenarios"
+      ],
+      "reference": {
+        "master": "/mascot/team/refs/09-adam/master.png",
+        "turnaround": "/mascot/team/refs/09-adam/turnaround.png",
+        "masterSource": "09-adam/master.png",
+        "turnaroundSource": "09-adam/turnaround.png"
+      },
+      "rig": {
+        "id": "09-adam",
+        "version": 1,
+        "geometry": "native-svg-2d",
+        "viewBox": 320,
+        "feet": true,
+        "wings": true,
+        "hover": false,
+        "limbAppearance": "short-articulated-arms-and-legs",
+        "visibleWings": false,
+        "requiredParts": [
+          "head",
+          "head-yaw",
+          "head-lift",
+          "torso",
+          "eye-left",
+          "eye-right",
+          "gaze-left",
+          "gaze-right",
+          "lid-left",
+          "lid-right",
+          "brow-left",
+          "brow-right",
+          "wing-left",
+          "wing-right",
+          "feet-left",
+          "feet-right",
+          "beak",
+          "jaw",
+          "mouth",
+          "identity"
+        ],
+        "articulatedParts": [
+          "forearm-left",
+          "forearm-right",
+          "hand-left",
+          "hand-right",
+          "leg-left",
+          "leg-right",
+          "ankle-left",
+          "ankle-right",
+          "shoe-left",
+          "shoe-right"
+        ],
+        "headPivot": {
+          "x": 160,
+          "y": 158
+        },
+        "headYawPivot": {
+          "x": 160,
+          "y": 140
+        },
+        "torsoPivot": {
+          "x": 160,
+          "y": 257
+        },
+        "rootPivot": {
+          "x": 160,
+          "y": 266
+        },
+        "beakPivot": {
+          "x": 160,
+          "y": 132
+        },
+        "eyes": {
+          "left": {
+            "x": 114,
+            "y": 117
+          },
+          "right": {
+            "x": 206,
+            "y": 117
+          }
+        },
+        "headBounds": {
+          "top": 24,
+          "left": 67,
+          "right": 253
+        },
+        "wingPivots": {
+          "left": {
+            "x": 104,
+            "y": 191
+          },
+          "right": {
+            "x": 216,
+            "y": 191
+          }
+        },
+        "footPivots": {
+          "left": {
+            "x": 127,
+            "y": 254
+          },
+          "right": {
+            "x": 193,
+            "y": 254
+          }
+        },
+        "footScenePivots": {
+          "left": {
+            "x": 127,
+            "y": 254
+          },
+          "right": {
+            "x": 193,
+            "y": 254
+          }
+        },
+        "footContacts": {
+          "left": {
+            "x": 124,
+            "y": 274
+          },
+          "right": {
+            "x": 196,
+            "y": 274
+          }
+        },
+        "armJoints": {
+          "left": {
+            "shoulder": {
+              "x": 104,
+              "y": 191
+            },
+            "elbow": {
+              "x": 87,
+              "y": 214
+            },
+            "wrist": {
+              "x": 92,
+              "y": 238
+            }
+          },
+          "right": {
+            "shoulder": {
+              "x": 216,
+              "y": 191
+            },
+            "elbow": {
+              "x": 233,
+              "y": 214
+            },
+            "wrist": {
+              "x": 228,
+              "y": 238
+            }
+          }
+        },
+        "legJoints": {
+          "left": {
+            "hip": {
+              "x": 127,
+              "y": 254
+            },
+            "knee": {
+              "x": 127,
+              "y": 261.5
+            },
+            "ankle": {
+              "x": 127,
+              "y": 269
+            }
+          },
+          "right": {
+            "hip": {
+              "x": 193,
+              "y": 254
+            },
+            "knee": {
+              "x": 193,
+              "y": 261.5
+            },
+            "ankle": {
+              "x": 193,
+              "y": 269
+            }
+          }
+        },
+        "compatibility": {
+          "handRig": "app/mascot/hand-rig.js",
+          "handRigVersion": 2,
+          "natural": false,
+          "installBehavior": "rebuilds the canonical arm and foot slot contents",
+          "sceneIntegration": "not installed; descriptor and anchors only",
+          "ankleAfterInstall": "pose() exposes feet-*.dataset.ankleX and ankleY"
+        }
+      },
+      "compatibilityTheme": "robot",
+      "svgSource": "brand/agents/cartoon-team-v01/art/09-adam.svg",
+      "referenceSource": {
+        "master": "brand/agents/chibi-team-v01/09-adam/master.png",
+        "turnaround": "brand/agents/chibi-team-v01/09-adam/turnaround.png"
+      },
+      "storyRu": "Adam собрал сортировщик печенья, но Pip и Patch оставили ему только крошки. Тогда он сделал проверку, которая находит даже одну пропавшую крошку. Теперь старший брат превращает неожиданные находки близнецов в повторяемые тесты — и иногда сам подкидывает им загадку.",
+      "storyEn": "Adam built a cookie sorter, but Pip and Patch left him only crumbs. So he wrote a check that could spot even one missing crumb. Their older brother now turns the twins’ surprises into repeatable tests, and occasionally plants a mystery of his own.",
+      "mottoRu": "Один раз удивились — второй раз проверили.",
+      "mottoEn": "A surprise once. A test next time.",
+      "greetingRu": "Я Адам, старший брат Пипа и Патча. Они находят приключения, а я превращаю их в проверки. Начнём с одного понятного сценария?",
+      "greetingEn": "I’m Adam, Pip and Patch’s older brother. They find adventures; I turn them into checks. Shall we start with one clear scenario?",
+      "rank": 7,
+      "rankLabelRu": "Старший брат · автоматизатор",
+      "rankLabelEn": "Older brother · test automation",
+      "seniority": "older-reserve",
+      "hierarchyLevel": 3,
+      "relationships": {
+        "youngerBrothers": [
+          "07-pip",
+          "08-patch"
+        ],
+        "sibling": "06-sofa"
+      },
+      "artStatus": "prepared_owner_review_pending",
+      "voiceStatus": "not_recorded",
+      "cyberStatus": "static_reference_only_no_live_puppet",
+      "logoOrder": 7,
+      "familyScale": 0.78,
+      "lifeStage": "older-brother",
+      "sizeNoteRu": "Немного старше и крупнее близнецов, меньше основной команды."
     }
   ],
   "capabilities": {
@@ -970,5 +1274,34 @@
     "accountPreferenceBackendIncluded": false,
     "preferenceScope": "browser-origin"
   },
-  "displayNamePolicy": "English proper names in every interface language; skins never rename identities"
+  "displayNamePolicy": "English proper names in every interface language; skins never rename identities",
+  "displayOrder": [
+    "01-vabes",
+    "02-bid",
+    "03-ada",
+    "04-ori",
+    "05-evi",
+    "06-sofa",
+    "09-adam",
+    "07-pip",
+    "08-patch"
+  ],
+  "logoLineup": {
+    "text": "VABES.APP",
+    "beforeDot": [
+      "01-vabes",
+      "03-ada",
+      "02-bid",
+      "05-evi",
+      "06-sofa"
+    ],
+    "afterDot": [
+      "09-adam",
+      "07-pip",
+      "08-patch"
+    ],
+    "dotHeroId": "04-ori"
+  },
+  "skinIdentityPolicy": "Identity IDs, English names, specialties and family relationships stay the same across all visual skins.",
+  "familySizePolicy": "Default family scale: main adults 1.0; Adam 0.78; twins 0.58. A selected main companion can be enlarged without changing age or identity."
 }

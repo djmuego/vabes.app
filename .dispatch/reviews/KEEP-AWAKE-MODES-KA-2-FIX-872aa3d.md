@@ -1,0 +1,8 @@
+# KEEP-AWAKE-MODES KA-2-FIX review
+
+- Reviewed candidate: `cursor/KEEP-AWAKE-MODES` at `872aa3d910fb504efdfbcd9c0d36aca14f6384db` (verified worktree HEAD).
+- Scope: `app/lib/monitor-keep-awake.mjs` and its focused test only; no runtime wiring or process actions.
+- Evidence: `node --test app/lib/monitor-keep-awake.test.mjs` passed 8/8. The diff adds a capped exponential retry delay, injected clock, synchronous spawn exception containment, child `error` handling, and tests for asynchronous error and retry timing.
+- Verdict: NO-GO for this acceptance as written. The required existing logger/status path is not wired: `onHelperError` defaults to null and the only production-facing effect is clearing the internal child identity. The current monitor has no `createMonitorKeepAwake` caller (verified by search in `app/monitor.mjs`), so a real helper failure can be silently swallowed. The callback only works when an external caller supplies it, and no status/error evidence is exposed. This is a concrete acceptance gap, not a runtime claim.
+- Next bounded task for K: add a required/default error-reporting seam that records a safe bounded error code through the existing monitor logger/status path without exposing sensitive error text; add an integration seam test proving one async child error is observable and retry backoff remains intact. Keep this source-only; runtime wiring/restart remains behind ENGINE-INTEGRATION owner window.
+- Review timestamp: 2026-11-04T06:44:32+07:00 (local, Asia/Bangkok).

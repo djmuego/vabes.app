@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "sourceRegistry": "brand/agents/team-registry-v01.json",
-  "sourceRoster": "eight-hero-2026-11-01",
+  "sourceRoster": "nine-hero-2026-11-02",
   "characters": [
     {
       "id": "01-vabes",
@@ -13,19 +13,21 @@
       "group": "main",
       "roleRu": "Главный архитектор · продукт",
       "roleEn": "Architecture and product",
-      "relationships": {}
+      "relationships": {},
+      "familyScale": 1
     },
     {
       "id": "02-bid",
       "identityId": "bid",
-      "nameRu": "Bid",
-      "nameEn": "Bid",
+      "nameRu": "Bik",
+      "nameEn": "Bik",
       "displayOrdinal": 2,
       "rank": 5,
       "group": "main",
       "roleRu": "Инженерия · DevOps",
       "roleEn": "Engineering and DevOps",
-      "relationships": {}
+      "relationships": {},
+      "familyScale": 1
     },
     {
       "id": "03-ada",
@@ -37,7 +39,8 @@
       "group": "main",
       "roleRu": "Разработка · инструменты",
       "roleEn": "Development and tools",
-      "relationships": {}
+      "relationships": {},
+      "familyScale": 1
     },
     {
       "id": "04-ori",
@@ -49,7 +52,8 @@
       "group": "main",
       "roleRu": "Планы · оркестрация",
       "roleEn": "Planning and orchestration",
-      "relationships": {}
+      "relationships": {},
+      "familyScale": 1
     },
     {
       "id": "05-evi",
@@ -61,7 +65,8 @@
       "group": "main",
       "roleRu": "Ревью · безопасность",
       "roleEn": "Review and security",
-      "relationships": {}
+      "relationships": {},
+      "familyScale": 1
     },
     {
       "id": "06-sofa",
@@ -70,7 +75,7 @@
       "nameEn": "Sofa",
       "displayOrdinal": 6,
       "rank": 6,
-      "group": "reserve",
+      "group": "main",
       "roleRu": "Документация · знания",
       "roleEn": "Documentation and knowledge",
       "relationships": {
@@ -78,37 +83,71 @@
           "07-pip",
           "08-patch"
         ]
-      }
+      },
+      "familyScale": 1
+    },
+    {
+      "id": "09-adam",
+      "identityId": "adam",
+      "nameRu": "Adam",
+      "nameEn": "Adam",
+      "displayOrdinal": 7,
+      "rank": 7,
+      "group": "reserve",
+      "roleRu": "Автоматизация проверок",
+      "roleEn": "Test automation",
+      "relationships": {
+        "youngerBrothers": [
+          "07-pip",
+          "08-patch"
+        ]
+      },
+      "familyScale": 0.78
     },
     {
       "id": "07-pip",
       "identityId": "pip",
       "nameRu": "Pip",
       "nameEn": "Pip",
-      "displayOrdinal": 7,
-      "rank": 7,
+      "displayOrdinal": 8,
+      "rank": 8,
       "group": "reserve",
       "roleRu": "Тестирование · дежурство",
       "roleEn": "QA and on-call",
       "relationships": {
         "olderSibling": "06-sofa",
-        "twinOf": "08-patch"
-      }
+        "twinOf": "08-patch",
+        "olderSister": "06-sofa",
+        "olderBrother": "09-adam",
+        "olderSiblings": [
+          "06-sofa",
+          "09-adam"
+        ]
+      },
+      "familyScale": 0.58
     },
     {
       "id": "08-patch",
       "identityId": "patch",
       "nameRu": "Patch",
       "nameEn": "Patch",
-      "displayOrdinal": 8,
-      "rank": 7,
+      "displayOrdinal": 9,
+      "rank": 8,
       "group": "reserve",
       "roleRu": "Отладка · интеграции",
       "roleEn": "Debugging and integrations",
       "relationships": {
         "olderSibling": "06-sofa",
-        "twinOf": "07-pip"
-      }
+        "twinOf": "07-pip",
+        "olderSister": "06-sofa",
+        "olderBrother": "09-adam",
+        "olderSiblings": [
+          "06-sofa",
+          "09-adam"
+        ]
+      },
+      "familyScale": 0.58
     }
-  ]
+  ],
+  "familySizePolicy": "Default family scale: main adults 1.0; Adam 0.78; twins 0.58. A selected main companion can be enlarged without changing age or identity."
 }

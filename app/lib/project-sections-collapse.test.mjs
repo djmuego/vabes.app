@@ -101,6 +101,36 @@ test('handler: section collapse and expand both schedule live section toggle foc
   assert.equal(expand.focusAfterRender, SECTION_TOGGLE_ELEMENT_ID);
 });
 
+test('production index.html passes bare boolean state (collapse then expand)', () => {
+  let sectionCollapsed = false;
+  const first = planSectionToggleClick(sectionCollapsed);
+  assert.equal(first.sectionCollapsed, true);
+  assert.equal(first.storage, '1');
+  sectionCollapsed = first.sectionCollapsed;
+  const second = planSectionToggleClick(sectionCollapsed);
+  assert.equal(second.sectionCollapsed, false);
+  assert.equal(second.storage, '0');
+
+  let listExpanded = true;
+  const shrink = planListExpandClick(listExpanded);
+  assert.equal(shrink.listExpanded, false);
+  listExpanded = shrink.listExpanded;
+  const grow = planListExpandClick(listExpanded);
+  assert.equal(grow.listExpanded, true);
+});
+
+test('deliberate mutation: object destructuring on boolean stuck collapsed', () => {
+  const broken = ({ sectionCollapsed }) => ({ sectionCollapsed: !sectionCollapsed });
+  let brokenState = false;
+  brokenState = broken(brokenState).sectionCollapsed;
+  brokenState = broken(brokenState).sectionCollapsed;
+  assert.equal(brokenState, true);
+  let fixedState = false;
+  fixedState = planSectionToggleClick(fixedState).sectionCollapsed;
+  fixedState = planSectionToggleClick(fixedState).sectionCollapsed;
+  assert.equal(fixedState, false);
+});
+
 test('handler: list expand toggle schedules live expand control focus', () => {
   const plan = planListExpandClick({ listExpanded: false });
   assert.equal(plan.listExpanded, true);
@@ -184,12 +214,15 @@ test('deliberate mutation: focusing detached toggle after rerender fails regress
   assert.throws(() => detached.focus(), /detached/);
 });
 
-test('index.html uses embedded VabesProjectStrip production handlers', () => {
+test('index.html uses project hub only (no legacy projectStrip)', () => {
   const html = fs.readFileSync(path.join(process.cwd(), 'app', 'index.html'), 'utf8');
-  assert.match(html, /VABES_PROJECT_STRIP_UI_START/);
-  assert.match(html, /globalThis\.VabesProjectStrip/);
-  assert.match(html, /VabesProjectStrip\.planSectionToggleClick/);
-  assert.match(html, /VabesProjectStrip\.applyFocusAfterStripRender/);
+  assert.doesNotMatch(html, /VABES_PROJECT_STRIP_UI_START/);
+  assert.doesNotMatch(html, /globalThis\.VabesProjectStrip/);
+  assert.doesNotMatch(html, /id="projectStrip"/);
+  assert.doesNotMatch(html, /function renderProjectPower/);
+  assert.doesNotMatch(html, /id="projectStripSectionToggle"/);
   assert.doesNotMatch(html, /function projectStripPlanSectionToggle/);
   assert.doesNotMatch(html, /function projectStripResolveFocusAfterRender/);
+  assert.match(html, /renderProjectList/);
+  assert.match(html, /id="projectWorkspace"/);
 });

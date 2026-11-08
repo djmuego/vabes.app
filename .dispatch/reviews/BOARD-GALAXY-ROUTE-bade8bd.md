@@ -1,0 +1,8 @@
+# BOARD-GALAXY-ROUTE review — 2026-11-04
+
+- Candidate: `cursor/BOARD-GALAXY-ROUTE` at `bade8bd819037a0d3b6a2d191ee134bfbf43b732` (verified worktree HEAD).
+- Scope checked: `plans/board-galaxy-route-for-cursor.en.md`; changed files `app/lib/galaxy-route.mjs`, `app/lib/galaxy-route.test.mjs`, `app/monitor.mjs`.
+- Verdict: **GO for the bounded source slice**. Exact path allowlist accepts only `/galaxy`, `/galaxy/`, `/galaxy/index.html`; rejects encoded paths, traversal markers, backslashes and double slashes. File path is fixed under repository root; GET only; missing preview returns 404/no-store; found preview returns HTML/no-store. Monitor hook is before `/` Home routing and leaves `/` route branch unchanged. No token is injected. The single-file preview exists at review time (788100 bytes).
+- Checks: READY reports 6/6 focused tests and 103/103 npm tests, with path-guard mutation caught. This review did not rerun tests. Worktree status was clean. No runtime/server/restart test performed; route remains source-only until ENGINE-INTEGRATION owner window.
+- Remaining boundary: owner-window acceptance must verify `/galaxy/` renders the live badge and `/` still renders the Pult after authorized integration. Do not infer this from source review.
+- Next bounded task for K after this claim: `KEEP-AWAKE-MODES-KA-2-FIX`, exactly as `.dispatch/runtime-task-index.json` specifies, after exact-file claim check; contain child-process error, keep helper state truthful, add bounded deterministic retry backoff. Worktree only; no restart/runtime claim.

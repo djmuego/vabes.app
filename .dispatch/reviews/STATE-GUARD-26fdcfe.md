@@ -1,0 +1,7 @@
+# STATE-GUARD review — 26fdcfebd2c0121f2157f15856d571fc7c807a1e
+
+Verdict: NO-GO for byte-preserving Unicode healing in this pure slice. The acceptance contract preserves original coordination-file bytes and supports UTF-8 text. `longestCommonPrefix` compares bytes, but `classifyAppendOnlyTick` decodes the concatenated healed bytes as UTF-8 without ensuring the common-prefix boundary is a code-point boundary. If the last-good text ends with `ё` (D1 91) and the current reverted file has `я` (D1 8F) at the same position, the byte prefix ends after D1; concatenating the complete last-good bytes with the current suffix beginning at 8F produces invalid UTF-8. A later UTF-8 write may replace or lose that suffix. This is a concrete data-integrity defect in the core pure classifier.
+
+Required bounded fix: keep the heal result as Buffer/bytes through the caller boundary, or calculate the common prefix only at valid UTF-8 character boundaries while retaining exact preserved bytes. Add a fixture with two differing multibyte characters sharing the lead byte, assert exact resulting bytes/text and idempotence. Preserve the incident-size, legitimate-append, mtime-skip, divergence, and no-wiring scope.
+
+Evidence: source review of `app/lib/state-guard.mjs` at the exact branch HEAD. READY reports 12/12 tests, including the eight spec cases and a prefix-ratio mutation; tests were not rerun. Runtime/wiring unverified. No file mutation or runtime action performed.

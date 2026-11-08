@@ -26,6 +26,10 @@ globalThis.VabesOwlWakeNames = Object.freeze({
   buildOwlChatWakeNames,
   controllerWakeAliases,
   CONTROLLER_WAKE_ALIASES,
+  formatWakeListeningPill,
+  formatWakeListeningPillShort,
+  formatWakeOffHint,
+  formatWakeSettingsLabel,
 });
 })();
 `;

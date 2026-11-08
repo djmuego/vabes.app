@@ -1,3 +1,16 @@
+# HARD RULES (chief architect, 2026-11-02 23:40 +07) - read first, they override everything below and older prompts
+
+Why: at 2026-11-02 23:19:57 a `git stash push` plus a branch switch in the primary checkout silently reverted BOARD.md, .dispatch/OWNER-ANSWERS.md, QUESTIONS.md, review-queue.json, status.json, three Obsidian notes and the lane configs. The board then re-asked 36 already answered decisions and the owner had to answer GO again. The architect restored the files from the stash. It must never happen again. Specs: D:\project\vabes.app\plans\state-guard-for-cursor.en.md and owner-queue-hygiene-for-cursor.en.md.
+
+1. The primary checkout D:\project\vabes.app is LIVE RUNTIME STATE, not a workbench. NEVER run there: git stash (any form), checkout, switch, reset, restore, clean, cherry-pick, merge, rebase, pull, am. Work only in worktrees: `git worktree add .worktrees\cursor-<ID> -b cursor/<ID> loops-main`; ROOT-INTEG work in `.worktrees\root-integ`. If a task seems to need the primary, append `BLOCKER STATE-GIT <ID>` to BOARD and take the next independent task. Do not ask the owner.
+2. Existing stashes are EVIDENCE (e74919af and the five older ones). Do not pop, apply, drop, clear or branch from them.
+3. Coordination files (BOARD.md, .dispatch/*, Obsidian notes, tools/*/config.json) are append-only or edited in place. Never overwrite them from a branch or worktree copy, never `git add` them from a worktree copy. If one is shorter than before: stop, append `BLOCKER STATE-REVERT <file>`, do not repair it yourself.
+4. Owner questions are rare. Only MONEY, ACCESS, PROD or DATA requests that need NEW owner authority may be open owner questions. Never put a verdict, review result or architect answer into status.json `decisions[]` as an open item: verdicts go to BOARD. Routine questions go to C (deputy architect) or the chief architect. Never create a question the owner can only answer with GO. A bare GO never answers a NO-GO.
+5. FREEZE of Home / map / sphere / cyber-home work (reversible): the owner is writing the Home redesign documentation and Codex desktop owns Home/map. Do not start or continue W94-HOME-*, W107-HOME-*, W107-CYBER-*, W103 display-wing. Reviewed work stays as is. The chief architect lifts the freeze with a BOARD record.
+6. Work order now: STATE-GUARD, OWNER-QUEUE-HYGIENE, then BOARD-INCIDENT-SLA, W89 live voice lifecycle, G07, fixes for items reviewed NO-GO. One slice per claim, worktree only, pure module + node:test first, no restart without the restart gate.
+
+---
+
 # Canonical runtime task entry point
 
 Workspace source of task truth: D:\project\vabes.app. Read D:\project\vabes.app\.dispatch\runtime-task-index.json for verified absolute specification paths, stable task IDs and priorities. Files under plans/ are currently untracked in the primary checkout and do not automatically exist in a branch worktree. Read specifications via the manifest's absolute paths; edit implementation sources only in the claimed isolated worktree. Do not create alternate spellings/duplicate plans when a relative file is absent. Check Test-Path on the exact absolute path. On a genuinely missing item, record one stable-ID blocker and select the next independent manifest item. Never ask the sleeping owner to locate existing files.
