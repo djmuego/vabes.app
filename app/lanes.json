@@ -148,26 +148,50 @@
     {
       "n": 14,
       "project": "PULSATORIA",
-      "lane": "IMPLEMENT",
-      "role": "D1 визуал (Composer)",
+      "lane": "D1 DESIGN",
+      "role": "Внешний вид панели (Composer)",
       "vendor": "cursor",
       "dir": "D:\\project\\PULSATORIA\\tools\\cursor-loop-implement",
       "key": "pulsatoria",
-      "letter": "I",
-      "launcher": "D:\\project\\_ПУЛЬТ\\Циклы\\PULSATORIA — Cursor Implement.cmd",
-      "_comment": "2026-11-08: Cursor + composer-2.5; import via Vabes UI; board BOARD.md"
+      "letter": "D1",
+      "launcher": "D:\\project\\_ПУЛЬТ\\Циклы\\PULSATORIA — Cursor D1 Design.cmd",
+      "_comment": "2026-11-08: lane 14 D1 web/ only; BOARD ## LANE 14"
     },
     {
       "n": 15,
       "project": "PULSATORIA",
-      "lane": "PLAN",
-      "role": "Спеки D1 (SMART)",
+      "lane": "PM6b",
+      "role": "Модуль 6b — семантический поиск",
       "vendor": "cursor",
-      "dir": "D:\\project\\PULSATORIA\\tools\\cursor-loop-plan",
+      "dir": "D:\\project\\PULSATORIA\\tools\\cursor-loop-mod-6b",
       "key": "pulsatoria",
-      "letter": "P",
-      "launcher": "D:\\project\\_ПУЛЬТ\\Циклы\\PULSATORIA — Cursor Plan.cmd",
-      "_comment": "2026-11-08: PLAN_ONLY; runtime model composer-2.5 (Sonnet weekly cap — see plan config)"
+      "letter": "6b",
+      "launcher": "D:\\project\\_ПУЛЬТ\\Циклы\\PULSATORIA — Cursor PM6b.cmd",
+      "_comment": "2026-11-08: was wrongly PLAN; now mod 6b per four-lane map"
+    },
+    {
+      "n": 19,
+      "project": "PULSATORIA",
+      "lane": "PM9a",
+      "role": "Модуль 9a — Telegram текст",
+      "vendor": "cursor",
+      "dir": "D:\\project\\PULSATORIA\\tools\\cursor-loop-mod-9a",
+      "key": "pulsatoria",
+      "letter": "9a",
+      "launcher": "D:\\project\\_ПУЛЬТ\\Циклы\\PULSATORIA — Cursor PM9a.cmd",
+      "_comment": "2026-11-08: grammY text bot; BOARD ## LANE 19"
+    },
+    {
+      "n": 20,
+      "project": "PULSATORIA",
+      "lane": "PMV0",
+      "role": "Модуль V0 — voice reply UI",
+      "vendor": "cursor",
+      "dir": "D:\\project\\PULSATORIA\\tools\\cursor-loop-mod-v0",
+      "key": "pulsatoria",
+      "letter": "V0",
+      "launcher": "D:\\project\\_ПУЛЬТ\\Циклы\\PULSATORIA — Cursor PMV0.cmd",
+      "_comment": "2026-11-08: web voice/mic chrome; BOARD ## LANE 20"
     },
     {
       "n": 16,
@@ -249,7 +273,8 @@
       "mapDocs": [
         "D:\\project\\PULSATORIA\\BOARD.md",
         "D:\\project\\PULSATORIA\\PULSATORIA_RULES_AND_PLAN.md",
-        "D:\\project\\PULSATORIA\\HANDOFF-LOOPS.md"
+        "D:\\project\\PULSATORIA\\HANDOFF-LOOPS.md",
+        "D:\\project\\PULSATORIA\\docs\\2026-11-08-future-9a-9b-telegram-and-6b-embeddings.md"
       ],
       "statusFile": "D:\\project\\PULSATORIA\\BOARD.md",
       "name": "PULSATORIA",
