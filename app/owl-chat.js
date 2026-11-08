@@ -64,9 +64,45 @@ const css=`
 const style=el('style');style.textContent=css;doc.head.append(style);
 
 /* ---------- состояние ---------- */
-const state={open:false,busy:false,owl:null,history:get('history',[]).slice(-30),seen:new Set(get('seenReplies',[])),cmds:new Map(),audio:null,actx:null,analyser:null,talkRaf:0,listening:false,rec:null,lastAnnounce:0,lastAnnounceText:''};
+const state={open:false,busy:false,owl:null,history:get('history',[]).slice(-30),seen:new Set(get('seenReplies',[])),cmds:new Map(),audio:null,actx:null,analyser:null,talkRaf:0,listening:false,rec:null,lastAnnounce:0,lastAnnounceText:'',lastVoicePlayback:null,audioSession:null};
+const eventAnnounce=()=>globalThis.VabesOwlEventAnnounce;
+const owlAudio=()=>globalThis.VabesOwlAudio||null;
+function owlPresenceInputs(){
+ const api=owlAudio();let schedule;try{schedule=JSON.parse(get('quietSchedule',null));if(schedule===null)schedule=undefined;}catch{schedule=undefined;}
+ return {mode:api?api.migratePresenceMode(get('presenceMode','on')):'on',schedule:api?api.migrateQuietSchedule(schedule):undefined,baseChannels:{voice:true,text:true,thought:false,sound:true}};
+}
+function eventSpeakEnabled(importance){
+ const o=state.owl,mode=eventAnnounce()?.normalizeSpeakEventsMode(o?.voice)||(o?.voice?.speakEvents===false?'off':'important');
+ return eventAnnounce()?eventAnnounce().shouldAnnounceEventVoice({mode,importance}):o?.voice?.speakEvents!==false;
+}
+function resolveEventSpeech(kind,message,extra={}){
+ if(extra.decision)return extra.decision;
+ const api=owlAudio();if(!api)return null;
+ if(!state.audioSession)state.audioSession=api.createOwlAudioSession();
+ const s=dash(),o=state.owl,pres=owlPresenceInputs();
+ const importance=Number.isInteger(extra.importance)?extra.importance:(kind==='alert'?1:2);
+ return api.composeEventSpeech({...pres,session:state.audioSession,importance,eventImportance:importance,kind,message,eventId:extra.eventId||null,lang:lang(),notificationsEnabled:s?.enabled!==false,speakEventsEnabled:eventSpeakEnabled(importance),tabVisible:doc.visibilityState==='visible',recording:state.listening,muted:s?.enabled===false,userVolume:volume(),now:Date.now()});
+}
+function maybeSpeakDecision(decision){
+ if(!decision?.speak)return;
+ const s=dash();if(s&&s.enabled===false)return;if(!eventSpeakEnabled(Number.isInteger(decision.importance)?decision.importance:2))return;
+ if(doc.visibilityState!=='visible')return;
+ setTimeout(()=>speak(decision.spokenText||decision.message,{kind:'event',volume:decision.volume}),650);
+}
+function announcePolicy(kind,message,extra={}){
+ const msg=String(message||'').trim();if(!msg)return;
+ const now=Date.now(),importance=Number.isInteger(extra.importance)?extra.importance:(kind==='alert'?1:2);
+ const ea=eventAnnounce(),plan=ea?ea.planEventAnnounceChat({state,message:msg,now,importance,kind,voiceSettings:state.owl?.voice}):{accept:msg!==state.lastAnnounceText||now-state.lastAnnounce>=10*60000,speak:eventSpeakEnabled(importance),msg};
+ if(!plan.accept)return;
+ if(!ea){state.lastAnnounceText=msg;state.lastAnnounce=now;}
+ push('owl',plan.msg,{event:kind});
+ const decision=resolveEventSpeech(kind,plan.msg,extra);
+ if(decision?.session)state.audioSession=decision.session;
+ maybeSpeakDecision(decision);
+}
 const saveHistory=()=>put('history',state.history.slice(-30));
 const speakReplies=()=>get('speak',true)!==false;
+const voiceChrome=()=>globalThis.VabesOwlVoiceChrome;
 const owlEl=()=>doc.getElementById('brandOwl')||doc.querySelector('vabes-owl');
 const dash=()=>globalThis.VabesDashboard?.status||null;
 
@@ -101,8 +137,9 @@ function renderChrome(){
  try{globalThis.VabesMascotMotion?.attach?.(owlEl())?.configure?.({listening:state.listening});}catch{}
  panel.setAttribute('aria-label',T('Разговор с совой','Chat with the owl'));
  panel.querySelector('.vow-title b').textContent=T('Сова','Owl');
- const brain=o?.gemini?.configured?'Gemini':T('без Gemini','no Gemini'),voice=voiceMode()==='eleven'?'ElevenLabs':voiceMode()==='browser'?T('голос браузера','browser voice'):T('без голоса','silent');
- modeLine.textContent=o?`${brain} · ${voice}`:'vabes.app · '+T('подключаюсь…','connecting…');
+ const VC=voiceChrome();
+ if(VC?.formatOwlChatModeLine)modeLine.textContent=VC.formatOwlChatModeLine(o,lang(),state.lastVoicePlayback);
+ else{const brain=o?.gemini?.configured?'Gemini':T('без Gemini','no Gemini'),voice=voiceMode()==='eleven'?'ElevenLabs':voiceMode()==='browser'?T('голос браузера','browser voice'):T('без голоса','silent');modeLine.textContent=o?`${brain} · ${voice}`:'vabes.app · '+T('подключаюсь…','connecting…');}
  speakBtn.setAttribute('aria-pressed',String(speakReplies()));speakBtn.title=speakReplies()?T('Озвучка ответов включена','Voice replies on'):T('Озвучка ответов выключена','Voice replies off');speakBtn.setAttribute('aria-label',speakBtn.title);
  panel.querySelectorAll('.vow-ib')[1].title=T('Голос и мозг совы — настройки','Owl voice & brain settings');panel.querySelectorAll('.vow-ib')[1].setAttribute('aria-label',panel.querySelectorAll('.vow-ib')[1].title);
  panel.querySelectorAll('.vow-ib')[2].title=T('Закрыть','Close');panel.querySelectorAll('.vow-ib')[2].setAttribute('aria-label',T('Закрыть','Close'));
@@ -145,7 +182,8 @@ async function submit(text){
  if(r.forwarded){state.cmds.set(r.forwarded.id,{...r.forwarded,reply:null});}
  push('owl',r.reply,{warning:r.warning||null,forwarded:r.forwarded||null});
  react(r.mood);
- if(speakReplies())speak(r.speak||r.reply,{kind:'reply'});
+ const ow=state.owl,VCs=voiceChrome();
+ if(VCs?.shouldSpeakChatReply?VCs.shouldSpeakChatReply({speakReplies:speakReplies(),provider:ow?.voice?.provider||'auto',elevenConfigured:Boolean(ow?.eleven?.configured)}):speakReplies())speak(r.speak||r.reply,{kind:'reply'});
  if(r.forwarded)setTimeout(poll,4000);
 }
 function react(mood){const o=owlEl();if(!o)return;try{if(mood==='happy'){o.setEmotion?.('happy');o.pulse?.(2.5);}else if(mood==='alert'||mood==='attention')o.pulse?.(2);setTimeout(restoreMood,4500);}catch{}}
@@ -163,7 +201,8 @@ wireLiveVolumeListener();
 const voiceLive=()=>globalThis.VabesVoiceLive;let liveBridge=null;
 function ensureLiveBridge(){if(liveBridge||!mic)return liveBridge;const VL=voiceLive();if(!VL?.createOwlChatVoiceLiveBridge)return null;liveBridge=VL.createOwlChatVoiceLiveBridge({state,mic,stopSpeaking,stopWake,submit,renderChrome,lang,SpeechRecognition:globalThis.SpeechRecognition||globalThis.webkitSpeechRecognition});VL.attachOwlChatVoiceLiveDocumentLifecycle?.(liveBridge,doc);return liveBridge;}
 function finishAssistantSpeech(){try{ensureLiveBridge()?.assistantPlaybackFinished?.();}catch{}}
-function stopSpeaking(){try{state.audio?.pause();}catch{}state.audio=null;state.browserUtterance=null;try{speechSynthesis?.cancel();}catch{}talk(0);cancelAnimationFrame(state.talkRaf);}
+function noteVoicePlayback(usedPath,ttsError){const VC=voiceChrome();if(!VC?.playbackFromSpeakAttempt)return;state.lastVoicePlayback=VC.playbackFromSpeakAttempt({usedPath,ttsError:ttsError||null,lang:lang()});renderChrome();}
+function stopSpeaking(){try{state.audio?.pause();}catch{}state.audio=null;state.browserUtterance=null;state.lastVoicePlayback=null;try{speechSynthesis?.cancel();}catch{}talk(0);cancelAnimationFrame(state.talkRaf);const VC=voiceChrome();if(VC?.formatOwlChatModeLine)renderChrome();}
 function talk(level){const o=owlEl();try{if(typeof o?.talk==='function')o.talk(level);}catch{}}
 function talkLoop(getLevel){cancelAnimationFrame(state.talkRaf);const tick=()=>{const l=getLevel();if(l<0){talk(0);return;}talk(l);state.talkRaf=requestAnimationFrame(tick);};state.talkRaf=requestAnimationFrame(tick);}
 async function speak(text,{kind='reply'}={}){
@@ -178,12 +217,16 @@ async function speak(text,{kind='reply'}={}){
    let analyser=null;try{state.actx=state.actx||new (globalThis.AudioContext||globalThis.webkitAudioContext)();if(state.actx.state==='suspended')await state.actx.resume();const src=state.actx.createMediaElementSource(a);analyser=state.actx.createAnalyser();analyser.fftSize=512;src.connect(analyser);analyser.connect(state.actx.destination);}catch{analyser=null;}
    const buf=analyser?new Uint8Array(analyser.fftSize):null;
    a.addEventListener('ended',()=>{URL.revokeObjectURL(url);if(state.audio===a){state.audio=null;}talk(0);finishAssistantSpeech();},{once:true});
-   try{await a.play();}catch{URL.revokeObjectURL(url);finishAssistantSpeech();return speakBrowser(t);}
+   noteVoicePlayback('eleven',null);
+   try{await a.play();}catch{URL.revokeObjectURL(url);noteVoicePlayback('browser',{code:'play-failed'});finishAssistantSpeech();return speakBrowser(t);}
    talkLoop(()=>{if(state.audio!==a||a.paused||a.ended)return -1;if(!analyser)return .35+.3*Math.abs(Math.sin(performance.now()/90));analyser.getByteTimeDomainData(buf);let s=0;for(const v of buf){const d=(v-128)/128;s+=d*d;}return Math.min(1,Math.sqrt(s/buf.length)*4.2);});
    return true;
   }
+  const err=r?.error?{code:r.error}:null;
+  noteVoicePlayback('browser',err);
   if(r&&r.error&&!['provider-browser','no-key'].includes(r.error)&&kind==='reply'&&state.open)push('sys',r.message||T('ElevenLabs недоступен — говорю голосом браузера.','ElevenLabs unavailable — using the browser voice.'));
  }
+ if(mode==='browser')noteVoicePlayback('browser',{code:'provider-browser'});
  return speakBrowser(t);
 }
 function pickBrowserVoice(){const vs=globalThis.speechSynthesis?.getVoices?.()||[],L=lang();const want=L==='en'?/^en/i:/^ru/i;const fem=L==='en'?/(female|zira|aria|jenny|libby|sonia|samantha|google uk english female)/i:/(svetlana|irina|dariya|ekaterina|milena|female|google русский)/i;return vs.find(v=>want.test(v.lang)&&fem.test(v.name))||vs.find(v=>want.test(v.lang))||null;}
@@ -196,12 +239,12 @@ function speakBrowser(t){
 }
 /* Важные события от совы табло: озвучить (по настройкам) и записать в разговор. */
 function announce(kind,message){
+ if(owlAudio()||eventAnnounce())return announcePolicy(kind,message,{});
  const msg=String(message||'').trim();if(!msg)return;
  const now=Date.now();if(msg===state.lastAnnounceText&&now-state.lastAnnounce<10*60000)return;
- state.lastAnnounceText=msg;
+ state.lastAnnounceText=msg;state.lastAnnounce=now;
  push('owl',msg,{event:kind});
- const s=dash(),o=state.owl;if(s&&s.enabled===false)return;if(o&&o.voice&&o.voice.speakEvents===false)return;
- if(now-state.lastAnnounce<45000)return;state.lastAnnounce=now;
+ const s=dash();if(s&&s.enabled===false)return;if(!eventSpeakEnabled(kind==='alert'?1:2))return;
  if(doc.visibilityState!=='visible')return;
  setTimeout(()=>speak(msg,{kind:'event'}),650);
 }
@@ -229,7 +272,7 @@ function ingestCommands(list){
   if(c.reply&&!state.seen.has(c.id)){state.seen.add(c.id);put('seenReplies',[...state.seen].slice(-200));
    if(prev||Date.now()-Date.parse(String(c.reply.at).replace(' ','T'))<6*3600000){const text=T('Архитектор ответил на «','The architect replied to «')+String(c.text).slice(0,80)+'»: '+c.reply.text;
     if(state.open)push('owl',text,{forwarded:c});else{toast(T('Ответ архитектора','Architect reply'),c.reply.text);state.history.push({role:'owl',text,t:Date.now(),forwarded:c});saveHistory();}
-    const o=state.owl;if(!(o&&o.voice&&o.voice.speakEvents===false)&&dash()?.enabled!==false)speak(T('Архитектор ответил. ','The architect replied. ')+c.reply.text,{kind:'event'});}}}
+    if(eventSpeakEnabled(2)&&dash()?.enabled!==false)speak(T('Архитектор ответил. ','The architect replied. ')+c.reply.text,{kind:'event'});}}}
  if(log)log.querySelectorAll('.vow-cmd[data-cmd]').forEach(n=>{const c=state.cmds.get(n.dataset.cmd);if(c)renderCmd(n,c);});
 }
 let toastNode=null,toastTimer=0;
@@ -252,8 +295,9 @@ function wakeNames(){const w=wakeCfg();const W=globalThis.VabesOwlWakeNames;if(W
 // «Сова, что происходит?» → «что происходит?»; «сова» → '' (ждём следующую фразу); нет позывного → null.
 function parseWake(transcript,names){const raw=String(transcript||'').replace(/\s+/g,' ').trim();if(!raw)return null;const low=raw.toLowerCase();for(const name of names){const re=new RegExp('(^|[^\\p{L}])'+name.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?=$|[^\\p{L}])','u'),m=re.exec(low);if(!m)continue;const start=m.index+m[1].length;if(low.slice(0,start).trim().split(' ').filter(Boolean).length>2)continue;return raw.slice(start+name.length).replace(/^[\s,.:;!?—-]+/,'').trim();}return null;}
 const wake={rec:null,active:false,restartTimer:0,pill:null,pausedUntil:0};
+function wakePillLabels(){const W=globalThis.VabesOwlWakeNames,L=lang();if(W?.formatWakeListeningPillShort&&W?.formatWakeOffHint)return{text:W.formatWakeListeningPillShort(L),title:W.formatWakeOffHint(L)};return{text:'● '+T('Слушаю: скажи «Вабс, …»','Listening: say “Vabes, …”'),title:T('Нажми, чтобы выключить позывной','Click to turn the wake word off')};}
 function wakePill(on){if(on&&!wake.pill){wake.pill=el('button','vow-wake',doc.body);wake.pill.type='button';wake.pill.addEventListener('click',()=>{put('wake',{...wakeCfg(),enabled:false});stopWake();renderSettings(true);});}
- if(wake.pill){wake.pill.hidden=!on;wake.pill.textContent='● '+T('Слушаю позывной','Listening for my name');wake.pill.title=T('Нажми, чтобы выключить позывной','Click to turn the wake word off');}}
+ if(wake.pill){wake.pill.hidden=!on;const lbl=wakePillLabels();wake.pill.textContent=lbl.text;wake.pill.title=lbl.title;}}
 function stopWake(){wake.active=false;clearTimeout(wake.restartTimer);try{wake.rec?.abort();}catch{}wake.rec=null;wakePill(false);}
 function startWake(){
  const SR=globalThis.SpeechRecognition||globalThis.webkitSpeechRecognition,cfg=wakeCfg();
@@ -279,6 +323,8 @@ function renderSettings(force){
  if(!o){if(!host.childNodes.length)host.textContent=T('Загружаю настройки совы…','Loading owl settings…');return;}
  if(setRoot&&host.contains(setRoot)&&!force&&host.contains(doc.activeElement))return;
  host.replaceChildren();setRoot=el('div','vow-set',host);
+ const wkNow=wakeCfg();const VC=voiceChrome();const vCard=VC?.voiceModuleCardFromOwlPublic?.(o,{lang:lang(),wakeEnabled:wkNow.enabled,micGranted:null});
+ if(vCard){const sum=el('p','vow-module-status settings-note',setRoot);sum.setAttribute('role','status');sum.textContent=[vCard.brain,vCard.voice,vCard.mic,vCard.wake].join(' · ');}
  // Мозг
  const c1=el('section','settings-card',setRoot);const h1=el('div','settings-card-head',c1);el('h2','',h1,T('Мозг совы — Gemini','Owl brain — Gemini'));el('span','settings-badge',h1,o.gemini.configured?T('Подключён','Connected'):T('Не подключён','Not connected'));
  el('p','settings-note',c1,T('Сова отвечает словами по живому табло и понимает поручения. Без ключа она докладывает по шаблону и передаёт только явные команды («Передай архитектору: …»).','The owl answers from the live board and understands instructions. Without a key it reports from templates and forwards only explicit commands (“Tell the architect: …”).'));
@@ -302,16 +348,21 @@ function renderSettings(force){
  el('label','',g2,T('Лимит символов в день','Daily character limit')).htmlFor='vowDaily';const dc=el('input','',g2);dc.type='number';dc.id='vowDaily';dc.min='0';dc.max='1000000';dc.step='1000';dc.value=String(o.voice.dailyChars);
  el('label','',g2,T('Голос','Voice')).htmlFor='vowProvider';const pr=el('select','',g2);pr.id='vowProvider';for(const [v,l] of [['auto',T('Авто: ElevenLabs, если есть ключ','Auto: ElevenLabs when a key is saved')],['elevenlabs',T('Только ElevenLabs','ElevenLabs only')],['browser',T('Голос браузера (бесплатно)','Browser voice (free)')],['off',T('Без голоса','No voice')]]){const op=el('option','',pr,l);op.value=v;}pr.value=o.voice.provider;
  const cb=(id,label,val)=>{const row=el('label','settings-row',c2);row.htmlFor=id;el('span','',row,label);const i=el('input','',row);i.type='checkbox';i.id=id;i.checked=val;return i;};
- const wk=wakeCfg(),wrow=el('label','settings-row',c2);wrow.htmlFor='vowWake';el('span','',wrow,T('Позывной: слушать «Сова, …» (микрофон всегда включён, пока вкладка открыта)','Wake word: listen for “Owl, …” (microphone stays on while this tab is open)'));const wcb=el('input','',wrow);wcb.type='checkbox';wcb.id='vowWake';wcb.checked=wk.enabled;if(!(globalThis.SpeechRecognition||globalThis.webkitSpeechRecognition)){wcb.disabled=true;wrow.title=T('Браузер не умеет распознавать речь','This browser has no speech recognition');}
+ const wakeSettingsLabel=globalThis.VabesOwlWakeNames?.formatWakeSettingsLabel?.(lang())||T('Позывной: слушать «Вабс, …» или «Сова, …» (микрофон включён, пока вкладка открыта)','Wake word: listen for “Vabes, …” or “Owl, …” (mic stays on while this tab is open)');
+ const wk=wakeCfg(),wrow=el('label','settings-row',c2);wrow.htmlFor='vowWake';el('span','',wrow,wakeSettingsLabel);const wcb=el('input','',wrow);wcb.type='checkbox';wcb.id='vowWake';wcb.checked=wk.enabled;if(!(globalThis.SpeechRecognition||globalThis.webkitSpeechRecognition)){wcb.disabled=true;wrow.title=T('Браузер не умеет распознавать речь','This browser has no speech recognition');}
  const nrow=el('label','settings-row',c2);nrow.htmlFor='vowWakeName';el('span','',nrow,T('Имя совы для позывного','Owl name for the wake word'));const wn=el('input','',nrow);wn.type='text';wn.id='vowWakeName';wn.maxLength=24;wn.placeholder=T('Сова','Owl');wn.value=wk.name;
  const wsave=()=>{put('wake',{enabled:wcb.checked,name:wn.value.trim()});syncWake();};wcb.addEventListener('change',wsave);wn.addEventListener('change',wsave);
- el('p','settings-note',c2,T('Распознавание речи — сервис браузера (Chrome/Edge отправляет звук в облако распознавания). По умолчанию выключено; виден индикатор «Слушаю позывной» — нажми его, чтобы выключить. Живой разговор с перебиванием (Gemini Live, как у Луны) — следующий шаг.','Speech recognition is a browser service (Chrome/Edge send audio to their cloud recogniser). Off by default; a “Listening for my name” badge stays visible — click it to turn off. Live conversation with barge-in (Gemini Live, like Luna) is the next step.'));
- const sr=cb('vowSpeakReplies',T('Озвучивать ответы в чате','Speak chat replies'),o.voice.speakReplies!==false),se=cb('vowSpeakEvents',T('Озвучивать важные события и ответы архитектора','Speak important events and architect replies'),o.voice.speakEvents!==false);
+ el('p','settings-note',c2,T('Распознавание речи — сервис браузера (Chrome/Edge отправляет звук в облако распознавания). По умолчанию выключено; когда включено, на экране виден индикатор «Слушаю: скажи „Вабс, …“» — нажми его, чтобы выключить. Живой разговор с перебиванием (Gemini Live, как у Луны) — следующий шаг.','Speech recognition is a browser service (Chrome/Edge send audio to their cloud recogniser). Off by default; when on, a “Listening: say Vabes, …” badge is visible — click it to turn off. Live conversation with barge-in (Gemini Live, like Luna) is the next step.'));
+ const sr=cb('vowSpeakReplies',T('Озвучивать ответы в чате','Speak chat replies'),o.voice.speakReplies!==false);
+ el('label','',g2,T('Озвучивать события','Announce events')).htmlFor='vowSpeakEventsMode';
+ const sem=el('select','',g2);sem.id='vowSpeakEventsMode';
+ const evMode=eventAnnounce()?.normalizeSpeakEventsMode(o.voice)||(o.voice.speakEvents===false?'off':'important');
+ for(const [v,l] of [['important',T('Важные и ответы архитектора','Important + architect replies')],['all',T('Все события','All events')],['off',T('Выкл','Off')]]){const op=el('option','',sem,l);op.value=v;}sem.value=evMode;
  el('p','settings-note',c2,T(`Сегодня озвучено ${o.usage.ttsChars} симв. (${o.usage.ttsCalls} фраз). Повторы фраз берутся из кэша и не тратят символы.`,`Voiced today: ${o.usage.ttsChars} chars (${o.usage.ttsCalls} phrases). Repeated phrases come from cache for free.`));
  const r2=el('div','vow-row',c2);const sv2=el('button','btn',r2,T('Сохранить','Save'));sv2.type='button';const ts2=el('button','btn',r2,T('Обновить голоса','Refresh voices'));ts2.type='button';const hear=el('button','btn',r2,T('Сказать фразу','Say a phrase'));hear.type='button';if(o.eleven.configured&&o.eleven.source==='file'){const del=el('button','btn',r2,T('Удалить ключ','Remove key'));del.type='button';del.addEventListener('click',()=>saveSettings({clearEleven:true}));}
  const a2=el('a','',r2,T('Где взять ключ ↗','Get a key ↗'));a2.href='https://elevenlabs.io/app/settings/api-keys';a2.target='_blank';a2.rel='noopener noreferrer';
  const fb2=el('p','settings-note settings-feedback',c2,testOut.eleven?.message||'');fb2.setAttribute('role','status');
- sv2.addEventListener('click',()=>saveSettings({elevenKey:ek.value.trim()||undefined,voice:{voiceRu:vr.value,voiceEn:ve.value,model:em.value,speed:Number(sp.value),dailyChars:Number(dc.value),provider:pr.value,speakReplies:sr.checked,speakEvents:se.checked}},fb2));
+ sv2.addEventListener('click',()=>saveSettings({elevenKey:ek.value.trim()||undefined,voice:{voiceRu:vr.value,voiceEn:ve.value,model:em.value,speed:Number(sp.value),dailyChars:Number(dc.value),provider:pr.value,speakReplies:sr.checked,speakEventsMode:sem.value,speakEvents:sem.value!=='off'}},fb2));
  ts2.addEventListener('click',async()=>{fb2.textContent=T('Загружаю голоса аккаунта…','Loading account voices…');const r=await api({op:'voices',force:true});if(r?.ok){voicesData=r;fb2.textContent=r.configured?T(`Голосов в аккаунте: ${r.voices.length}. Сверху — самые подходящие сове.`,`Voices in the account: ${r.voices.length}. Best owl matches first.`):(r.message||'');}else fb2.textContent=r?.message||T('Ошибка','Error');renderSettings(true);});
  hear.addEventListener('click',()=>speakSample(null,lang()));
  // Поручения
@@ -333,5 +384,5 @@ async function speakSample(voice,L){const text=L==='en'?'Hi Alex! I am the Vabes
 doc.addEventListener('click',e=>{if(e.target.closest?.('[data-settings-page="voice"]'))setTimeout(async()=>{await refresh();if(state.owl?.eleven?.configured&&!voicesData){const v=await api({op:'voices'});if(v?.ok){voicesData=v;renderSettings(true);}}},30);});
 tabLabel();
 
-globalThis.VabesOwlChat=Object.freeze({open:openPanel,close:closePanel,toggle,announce,speak,stop:stopSpeaking,refresh,parseWake,wakeNames,syncWake,get isOpen(){return state.open;}});
+globalThis.VabesOwlChat=Object.freeze({open:openPanel,close:closePanel,toggle,announce,announcePolicy,speak,stop:stopSpeaking,refresh,parseWake,wakeNames,syncWake,get isOpen(){return state.open;}});
 })();
