@@ -142,7 +142,12 @@
     const root = make('section', 'vfh-root', host);
     const header = make('div', 'vfh-head', root), intro = make('div', '', header);
     const kicker = make('div', 'vfh-kicker', intro), heading = make('h1', 'vfh-heading', intro), sub = make('p', 'vfh-sub', intro);
-    const actions = make('div', 'vfh-head-actions', header), projectsButton = make('button', 'vfh-btn', actions);
+    const actions = make('div', 'vfh-head-actions', header);
+    const startChatButton = make('button', 'vfh-btn vfh-btn--primary', actions);
+    startChatButton.type = 'button';
+    startChatButton.setAttribute('data-flow-start-chat', '');
+    startChatButton.addEventListener('click', () => { try { globalThis.VabesOwlChat?.openHub?.({ agentId: 'vabes' }); } catch {} });
+    const projectsButton = make('button', 'vfh-btn', actions);
     projectsButton.type = 'button';
     projectsButton.setAttribute('data-flow-projects','');projectsButton.addEventListener('click',()=>view.empty?options.onAddProject?.():options.onNavigate?.('overview'));
     const settings = make('button', 'vfh-btn', actions);
@@ -448,7 +453,10 @@
       root.setAttribute('aria-label', tr(language,'Рабочий поток Vabes','Vabes workflow'));
       kicker.textContent = tr(language,'VABES / ЦЕНТР УПРАВЛЕНИЯ','VABES / COMMAND CENTER');
       heading.textContent = tr(language,'Всё связано. Всё под контролем.','Everything connected. Everything under control.');
-      sub.textContent = tr(language,'Агенты строят. Сова следит. Решаете вы — днём и ночью.','Agents build. The owl keeps watch. You decide — day and night.');
+      sub.textContent = tr(language,'Агенты строят. Vabes следит. Решаете вы — днём и ночью.','Agents build. Vabes keeps watch. You decide — day and night.');
+      startChatButton.textContent = tr(language, 'Начать', 'Start');
+      startChatButton.title = tr(language, 'Открыть чат с командой Vabes', 'Open the Vabes team chat');
+      startChatButton.setAttribute('aria-label', startChatButton.title);
       projectsButton.textContent = tr(language,'Проекты ↗','Projects ↗');
       settings.textContent = tr(language,'Режим архитектора','Architect mode');labelConsole();labelCompanion();labelHelpers();
       leftLabel.textContent = tr(language,'01 / Проекты','01 / Projects');
@@ -575,8 +583,12 @@
       while (answersSeen.size > 512) answersSeen.delete(answersSeen.values().next().value);
       if (next && typeof next === 'object') baseline = true;
       for (const [key, at] of freshAnswers) if (now - at > 2200) freshAnswers.delete(key);
+      if (!active) {
+        sync();
+        return;
+      }
       render();
-      if(active)for(const [id,kind]of incoming)react(id,kind);
+      for(const [id,kind]of incoming)react(id,kind);
       if (fresh && canAnimate()&&ownsOwl()) owl.setEmotion?.('happy');
     }
 
@@ -609,7 +621,7 @@
       highlight();
     }
     const interact=()=>{if(active&&ownsOwl()){react(null,'greeting');owl.pointer&&(owl.pointer.x=0);}};
-    const presentationChanged=event=>{owner=event.detail?.owner||'home';figure.setAttribute('data-owner',owner);away.textContent=owner==='native'?tr(language,'Сова на рабочем столе','Owl on your desktop'):owner==='hidden'?tr(language,'Сова скрыта','Owl is hidden'):owner==='unknown'?tr(language,'Уточняю состояние виджета…','Checking widget state…'):'';sync();};
+    const presentationChanged=event=>{owner=event.detail?.owner||'home';figure.setAttribute('data-owner',owner);away.textContent=owner==='native'?tr(language,'Герой на рабочем столе','Hero on your desktop'):owner==='hidden'?tr(language,'Герой скрыт','Hero is hidden'):owner==='unknown'?tr(language,'Уточняю состояние виджета…','Checking widget state…'):'';sync();};
     figure.addEventListener('pointerenter',()=>{if(!consoleRig&&canAnimate()&&ownsOwl())hopAt=win.performance?.now?.()??0;});
     const offline=()=>{connected=false;baseline=false;reaction=null;hopAt=-Infinity;root.removeAttribute('data-reaction');root.removeAttribute('data-reaction-source');sceneState.textContent=tr(language,'НЕТ СВЯЗИ С ПУЛЬТОМ','DASHBOARD DISCONNECTED');highlight();sync();};
     function homeNotice(e){if(!active||!canAnimate())return;const detail=e.detail||{},lane=list(currentData?.lanes).find(l=>detail.n!=null&&String(l.n)===String(detail.n)),id=lane?providerId(lane.vendor,lane.model):detail.key?'project:'+detail.key:null,node=view.nodes.find(n=>n.id===id);const now=win.performance?.now?.()??0;if(node)dispatchPacket(node,'notice',now,detail);else galaxy?.receive({id:detail.id,name:tr(language,'Система','System'),summary:detail.what,side:'left',slot:1,iconMarkup:globalThis.VabesProjectIcons?.svg('app')||''},now);}

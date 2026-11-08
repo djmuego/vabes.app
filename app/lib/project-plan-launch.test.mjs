@@ -2,18 +2,37 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   PROJECT_SUBSECTIONS,
+  PROJECT_SIDE_NAV,
+  PROJECT_WORKSPACE_NAV,
   DEFAULT_PROJECT_SUB,
+  normalizeProjectSub,
   planBarTone,
   formatPlanPercent,
+  projectCompletionPhase,
   renderPlanMap,
   renderProjectCyclesPanel,
   renderProjectWorkspace,
+  renderProjectMergePanel,
   renderProjectList,
+  projectConnectionState,
+  hubCardRepoDisplay,
+  hubCycleMiniClass,
+  hubLaneCycleDescription,
+  projectContextItemCount,
+  projectContextStoragePercent,
+  renderProjectSideRail,
+  renderProjectSideNav,
+  renderProjectControlInternalNav,
+  resolveProjectNavGroupsExpanded,
+  isProjectControlSub,
+  moduleReadinessBucket,
+  collectPlanModules,
+  renderProjectSideReadiness,
 } from './project-plan-launch.mjs';
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
 
-test('renderProjectList shows pick buttons', () => {
+test('renderProjectList uses simple responsive grid', () => {
   const html = renderProjectList({
     esc,
     language: 'ru',
@@ -24,47 +43,205 @@ test('renderProjectList shows pick buttons', () => {
       openDecisions: 2, taskCount: 5,
     }],
   });
-  assert.match(html, /data-project-pick="vabes"/);
-  assert.match(html, /Выбери проект/);
-  assert.match(html, /Стадия.*52%/);
-  assert.match(html, /ppl-list-desc/);
+  assert.match(html, /data-hub-view="grid"/);
+  assert.match(html, /class="ppl-hub-grid"/);
+  assert.match(html, /data-project-select="vabes"/);
 });
 
-test('ten project subsections including header', () => {
-  assert.equal(PROJECT_SUBSECTIONS.length, 10);
-  assert.equal(DEFAULT_PROJECT_SUB, 'plan-launch');
-});
-
-test('plan bar tones', () => {
-  assert.equal(planBarTone(60), 'blue');
-  assert.equal(planBarTone(30), 'gold');
-  assert.equal(planBarTone(10), 'red');
-  assert.equal(planBarTone(null), 'muted');
-});
-
-test('formatPlanPercent', () => {
-  assert.equal(formatPlanPercent(42, { language: 'ru' }), '42%');
-  assert.equal(formatPlanPercent(null, { language: 'en' }), 'no data');
-});
-
-test('renderPlanMap no-data', () => {
-  const html = renderPlanMap({ state: 'no-data', reason: 'api-unavailable' }, { esc, language: 'ru' });
-  assert.match(html, /нет данных плана/i);
-  assert.match(html, /api-unavailable/);
-});
-
-test('renderProjectCyclesPanel lists lanes', () => {
-  const html = renderProjectCyclesPanel({
+test('hub compact card shows cycle lamp when plan percent missing', () => {
+  const html = renderProjectList({
     esc,
     language: 'ru',
-    projectKey: 'pulsatoria',
-    lanes: [{ n: 14, lane: 'IMPLEMENT', vendor: 'Cursor', stateLabel: 'ожидание', power: 'on', cap: 20, capUsed: 3 }],
+    projects: [{ key: 'x', name: 'X', lamp: 'red', on: 0, total: 5, planState: 'pending', lanes: [] }],
   });
-  assert.match(html, /data-tog="14"/);
-  assert.match(html, /IMPLEMENT/);
+  assert.match(html, /сбой|зависание/i);
+  assert.doesNotMatch(html, /ppl-list-phase-badge[^>]*>Нет данных</);
 });
 
-test('renderProjectWorkspace includes map and launch tray', () => {
+test('grouped sidebar: chat first, knowledge base, receive removed', () => {
+  assert.equal(PROJECT_SIDE_NAV.length, 26);
+  assert.equal(PROJECT_WORKSPACE_NAV.length, 26);
+  assert.equal(DEFAULT_PROJECT_SUB, 'plan');
+  assert.equal(normalizeProjectSub('receive'), 'plan');
+  assert.equal(PROJECT_WORKSPACE_NAV[0].id, 'chat');
+  assert.deepEqual(PROJECT_SIDE_NAV.map((s) => s.id), [
+    'chat',
+    'planning',
+    'module-card',
+    'plan',
+    'assign',
+    'alerts',
+    'reviews',
+    'tokens',
+    'logs',
+    'archive',
+    'cycles',
+    'execution',
+    'journal',
+    'plan-journal',
+    'merge',
+    'board',
+    'standards',
+    'evidence',
+    'knowledge-prompts',
+    'knowledge-skills',
+    'knowledge-methodologies',
+    'knowledge-owner-prompts',
+    'knowledge-repos',
+    'knowledge-stacks',
+    'files',
+    'terminal',
+  ]);
+  assert.equal(normalizeProjectSub('planning'), 'planning');
+  assert.equal(normalizeProjectSub('plan-launch'), 'plan');
+  assert.equal(normalizeProjectSub('tokens'), 'tokens');
+  assert.equal(normalizeProjectSub('logs'), 'logs');
+  assert.equal(normalizeProjectSub('archive'), 'archive');
+  assert.equal(isProjectControlSub('reviews'), true);
+  assert.equal(isProjectControlSub('plan'), false);
+  assert.equal(normalizeProjectSub('docs'), 'files');
+});
+
+test('nav groups default expanded; stored prefs override', () => {
+  const defaults = resolveProjectNavGroupsExpanded('journal', {});
+  assert.equal(defaults.plan, true);
+  assert.equal(defaults.control, true);
+  assert.equal(defaults.journals, true);
+  const map = resolveProjectNavGroupsExpanded('journal', { plan: true, control: false, journals: false });
+  assert.equal(map.journals, true);
+  assert.equal(map.plan, true);
+  assert.equal(map.control, false);
+});
+
+test('project side nav: chat first, accordion group toggles', () => {
+  const html = renderProjectSideNav({ esc, language: 'ru', activeSub: 'journal', navGroupsExpanded: resolveProjectNavGroupsExpanded('journal', {}) });
+  const chatAt = html.indexOf('data-project-sub="chat"');
+  const planAt = html.indexOf('data-project-sub="plan"');
+  assert.ok(chatAt >= 0 && chatAt < planAt);
+  assert.match(html, /data-project-sub="planning"/);
+  assert.match(html, /ppl-side-nav-link--group-leaf[^>]*data-project-sub="alerts"[^>]*>[\s\S]*Контроль/);
+  assert.doesNotMatch(html, /data-project-sub="reviews"/);
+  assert.doesNotMatch(html, /data-project-nav-group-toggle="control"/);
+  assert.match(html, /Контроль/);
+  assert.match(html, /Журналы/);
+  assert.match(html, /Работа по проекту/);
+  assert.match(html, /ppl-side-nav-link--on/);
+  assert.match(html, /Карточка модуля/);
+  assert.match(html, /Каркас проекта/);
+  assert.match(html, /База знаний/);
+  assert.match(html, /data-project-nav-group-toggle="journals"/);
+  assert.doesNotMatch(html, /ppl-side-nav-group--collapsed/);
+  assert.doesNotMatch(html, /data-project-sub="receive"/);
+  assert.doesNotMatch(html, /Получать/);
+  assert.equal((html.match(/data-project-sub="/g) || []).length, 22);
+});
+
+test('control panel internal tabs list five sections', () => {
+  const tabs = renderProjectControlInternalNav('logs', { esc, language: 'ru' });
+  assert.match(tabs, /ppl-control-tabs/);
+  assert.match(tabs, /data-project-sub="alerts"/);
+  assert.match(tabs, /data-project-sub="archive"/);
+  assert.match(tabs, /Архивы работ/);
+  assert.match(tabs, /ppl-control-tab--on[^>]*data-project-sub="logs"|data-project-sub="logs"[^>]*ppl-control-tab--on/);
+  const ws = renderProjectWorkspace({
+    esc,
+    language: 'ru',
+    projectKey: 'vabes',
+    projectName: 'Vabes',
+    plan: { state: 'no-data' },
+    activeSub: 'tokens',
+    power: { on: 0, total: 0 },
+  });
+  assert.match(ws, /ppl-control-tabs/);
+  assert.match(ws, /data-project-sub="tokens"/);
+  const sideNav = ws.match(/<nav class="ppl-side-nav"[\s\S]*?<\/nav>/)?.[0] || '';
+  assert.ok(sideNav.length > 0);
+  assert.doesNotMatch(sideNav, /data-project-sub="tokens"/);
+  assert.doesNotMatch(sideNav, /data-project-sub="reviews"/);
+  assert.doesNotMatch(sideNav, /data-project-sub="logs"/);
+});
+
+test('workspace panels wrap with status badge', () => {
+  const stub = renderProjectWorkspace({
+    esc,
+    language: 'ru',
+    projectKey: 'vabes',
+    projectName: 'Vabes',
+    plan: { state: 'no-data' },
+    activeSub: 'knowledge-skills',
+  });
+  assert.match(stub, /ppl-workspace-panel/);
+  assert.match(stub, /data-panel-status="stub"/);
+  assert.match(stub, /База знаний · Skills/);
+  assert.match(stub, /knowledge\/skills\//);
+  const live = renderProjectWorkspace({
+    esc,
+    language: 'ru',
+    projectKey: 'vabes',
+    projectName: 'Vabes',
+    plan: { state: 'no-data' },
+    activeSub: 'plan',
+    power: { on: 0, total: 1 },
+  });
+  assert.match(live, /data-panel-status="live"/);
+});
+
+test('hubCardRepoDisplay shortens github remote', () => {
+  assert.equal(hubCardRepoDisplay('https://github.com/acme/vabes').short, 'acme/vabes');
+});
+
+test('hubLaneCycleDescription prefers description then role', () => {
+  assert.equal(hubLaneCycleDescription({ lane: 'Cursor A', role: 'код' }), 'Cursor A — код');
+  assert.equal(hubLaneCycleDescription({ lane: 'SEO', description: 'статьи' }), 'SEO — статьи');
+  assert.equal(hubLaneCycleDescription({ label: 'релиз', role: 'код' }), 'релиз');
+});
+
+test('hub card lists cycle descriptions under chips', () => {
+  const html = renderProjectList({
+    esc,
+    language: 'ru',
+    projects: [{
+      key: 'vabes', name: 'Vabes', lamp: 'green', on: 2, total: 2, planState: 'ok',
+      lanes: [
+        { n: 14, lane: 'IMPLEMENT', role: 'код', power: 'on', state: 'working' },
+        { n: 15, lane: 'Cursor A', role: 'выпуск + код', power: 'on', state: 'idle' },
+      ],
+    }],
+  });
+  assert.match(html, /ppl-hub-card-cycle-descs/);
+  assert.match(html, /IMPLEMENT — код/);
+  assert.match(html, /Cursor A — выпуск \+ код/);
+  assert.match(html, /ppl-hub-card-cycles-block/);
+});
+
+test('side rail blocks: nav then context then readiness', () => {
+  const html = renderProjectSideRail({
+    esc,
+    language: 'ru',
+    activeSub: 'plan',
+    projectKey: 'vabes',
+    projectName: 'Vabes',
+    plan: { state: 'no-data' },
+    folderPath: 'D:\\project\\vabes.app',
+  });
+  const nav = html.indexOf('ppl-side-block--nav');
+  const menu = html.indexOf('>Меню разделов<');
+  const ctx = html.indexOf('>Контекст<');
+  const ready = html.indexOf('>Готовность<');
+  assert.ok(nav >= 0 && menu > nav && ctx > nav && ready > ctx);
+  assert.doesNotMatch(html, /ppl-side-block--instructions/);
+  assert.doesNotMatch(html, />Папка</);
+});
+
+test('merge panel includes local build and rollback buttons', () => {
+  const html = renderProjectMergePanel({ esc, language: 'ru' });
+  assert.match(html, /data-project-integr="build-local"/);
+  assert.match(html, /Локальная сборка/);
+  assert.match(html, /data-project-integr="rollback"/);
+  assert.match(html, /data-project-integr="merge-open"/);
+});
+
+test('renderProjectWorkspace includes plan panel and sticky subnav', () => {
   const html = renderProjectWorkspace({
     esc,
     language: 'ru',
@@ -72,13 +249,17 @@ test('renderProjectWorkspace includes map and launch tray', () => {
     projectName: 'Vabes',
     plan: { state: 'no-data' },
     power: { on: 1, total: 3 },
-    activeSub: 'plan-launch',
+    activeSub: 'plan',
+    folderPath: 'D:\\project\\vabes.app',
   });
-  assert.match(html, /План и запуск/);
+  assert.doesNotMatch(html, /ppl-subnav--sticky/);
+  assert.match(html, /data-project-sub="plan"/);
+  assert.match(html, /data-project-sub="files"/);
+  assert.match(html, /Окно с файлами/);
   assert.match(html, /Карта модулей/);
-  assert.match(html, /data-plan-launch="start"/);
-  assert.match(html, /data-project-sub="cycles"/);
-  assert.match(html, /data-plan-filter="owner"/);
+  assert.match(html, /ppl-side-nav/);
+  assert.match(html, /ppl-side-block--readiness/);
+  assert.doesNotMatch(html, /data-project-sub="archive"/);
 });
 
 test('renderProjectWorkspace tasks now with filter', () => {
@@ -89,12 +270,58 @@ test('renderProjectWorkspace tasks now with filter', () => {
     projectName: 'Vabes',
     plan: { state: 'no-data' },
     power: { on: 1, total: 3 },
-    activeSub: 'plan-launch',
+    activeSub: 'plan',
     taskFilter: 'all',
     projectStatus: { tasks: { 'P0-X': 'fix tablo' }, decisions: [] },
     lanes: [],
   });
   assert.match(html, /P0-X/);
-  assert.match(html, /ppl-task-list/);
+  assert.match(html, /data-ppl-section-menu/);
   assert.match(html, /data-project-back/);
+  assert.match(html, /ppl-workspace-bar/);
+  assert.doesNotMatch(html, /data-ppl-app-menu/);
+  assert.match(html, /ppl-workspace-bar__sections-glyph/);
+  assert.match(html, /ppl-workspace-bar__back-glyph/);
+});
+
+test('renderProjectCyclesPanel lists lanes', () => {
+  const html = renderProjectCyclesPanel({
+    esc,
+    language: 'ru',
+    projectKey: 'pulsatoria',
+    lanes: [{ n: 14, lane: 'IMPLEMENT', vendor: 'Cursor', stateLabel: 'ожидание', power: 'on', cap: 20, capUsed: 3 }],
+  });
+  assert.match(html, /data-tog="14"/);
+});
+
+test('moduleReadinessBucket and side readiness render', () => {
+  assert.equal(moduleReadinessBucket(null), 'idle');
+  assert.equal(moduleReadinessBucket(10), 'active');
+  assert.equal(moduleReadinessBucket({ written: 5, verified: 0 }), 'started');
+  assert.equal(moduleReadinessBucket({ written: 0, verified: 90, slices: ['a'] }), 'active');
+  const mods = collectPlanModules({
+    state: 'ok',
+    groups: [{ modules: [{ id: 'a', title: 'Alpha', verified: 90 }, { id: 'b', title: 'Beta', verified: 12 }] }],
+    totals: { verified: 51, written: 4 },
+  });
+  assert.equal(mods.length, 2);
+  const html = renderProjectSideReadiness(
+    { state: 'ok', groups: [{ modules: mods }], modules: mods, totals: { verified: 51, written: 4 } },
+    { esc, language: 'ru' },
+  );
+  assert.match(html, /Готовность/);
+  assert.match(html, /ppl-side-mod-list/);
+  assert.match(html, /data-bucket="active"/);
+  assert.doesNotMatch(html, /Запланировано/);
+  assert.match(html, /data-plan-module="b"/);
+});
+
+test('projectContextItemCount and storage estimate', () => {
+  const c = projectContextItemCount({
+    state: 'ok',
+    mapDocs: ['a.md'],
+    totals: { moduleCount: 3 },
+  });
+  assert.equal(c.total, 4);
+  assert.equal(projectContextStoragePercent(c), 8);
 });

@@ -273,10 +273,9 @@
       "mapDocs": [
         "D:\\project\\PULSATORIA\\BOARD.md",
         "D:\\project\\PULSATORIA\\PULSATORIA_RULES_AND_PLAN.md",
-        "D:\\project\\PULSATORIA\\HANDOFF-LOOPS.md",
-        "D:\\project\\PULSATORIA\\docs\\2026-11-08-future-9a-9b-telegram-and-6b-embeddings.md"
+        "D:\\project\\PULSATORIA\\HANDOFF-LOOPS.md"
       ],
-      "statusFile": "D:\\project\\PULSATORIA\\BOARD.md",
+      "statusFile": "D:\\project\\PULSATORIA\\.dispatch\\status.json",
       "name": "PULSATORIA",
       "questionsFile": "D:\\project\\PULSATORIA\\BOARD.md"
     },
