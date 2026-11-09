@@ -195,7 +195,7 @@ function owlRouteFromSettings(owl) {
   return PLANNING_ARCHITECT_ROUTE_AUTO_ID;
 }
 
-function patchFromLlmRoute(routeId) {
+export function patchFromLlmRoute(routeId) {
   const route = normalizePlanningRouteSelection(routeId);
   if (route === 'gemini') return { reasoning: { mode: 'gemini' }, planning: { architectChannel: 'gemini' } };
   if (route === 'deepseek') return { reasoning: { mode: 'auto' }, planning: { architectChannel: 'deepseek' } };
@@ -248,7 +248,7 @@ export function renderConnectionsSettings(dashboard, lang = 'ru') {
   const priv = root.querySelector('#settingMcpPrivacy');
   if (priv && !priv.dataset.busy) priv.checked = mcpCfg.privacy === true;
   const primary = root.querySelector('#settingMcpPrimary');
-  if (primary && !primary.dataset.busy) primary.checked = mcpCfg.primaryConnector !== false;
+  if (primary && !primary.dataset.busy) primary.checked = mcpCfg.primaryConnector === true;
 
   const advMode = root.querySelector('#settingLlmModeAdvanced');
   const adv = root.querySelector('#settingLlmAdvanced');
@@ -276,7 +276,7 @@ export function renderConnectionsSettings(dashboard, lang = 'ru') {
   syncMvpSettingsVisibility(root, reasoningMode);
   const route = root.querySelector('#settingConnectorRoute');
   if (route) {
-    const primaryOn = mcpCfg.primaryConnector !== false && mcpCfg.enabled !== false;
+    const primaryOn = mcpCfg.primaryConnector === true && mcpCfg.enabled !== false;
     const ready = mcp?.enabled && (mcp.servers || []).some((s) => s.state === 'running' && (s.toolCount || 0) > 0);
     if (reasoningMode === 'auto' || reasoningMode === 'subscription') {
       route.textContent = ready
@@ -323,6 +323,26 @@ async function refreshMcpFromUi(lang) {
   return j;
 }
 
+/** One-shot persist for license + MCP toggles (Settings → Подключения). */
+export function collectMcpBlockSavePatch() {
+  const lic = document.getElementById('settingLicenseActive');
+  const en = document.getElementById('settingMcpEnabled');
+  const priv = document.getElementById('settingMcpPrivacy');
+  const primary = document.getElementById('settingMcpPrimary');
+  return {
+    licenseActive: lic?.checked === true,
+    mcp: {
+      enabled: en?.checked === true,
+      privacy: priv?.checked === true,
+      primaryConnector: primary?.checked === true,
+    },
+  };
+}
+
+export async function saveMcpBlockFromUi(lang) {
+  return owlSave(collectMcpBlockSavePatch(), lang);
+}
+
 export function bindConnectionsSettings(opts = {}) {
   const lang = () => (opts.lang === 'en' ? 'en' : globalThis.LANG === 'en' ? 'en' : 'ru');
   const feedback = (id, ru, en) => {
@@ -337,31 +357,34 @@ export function bindConnectionsSettings(opts = {}) {
     if (box.dataset.busy) return;
     box.dataset.busy = '1';
     box.disabled = true;
+    let savedOwl;
     try {
       if (id === 'settingMcpEnabled') {
-        await owlSave({ mcp: { enabled: box.checked } }, lang());
+        savedOwl = await owlSave({ mcp: { enabled: box.checked } }, lang());
         feedback('settingMcpFeedback', 'MCP сохранён. Может понадобиться «Обновить».', 'MCP saved. You may need Refresh.');
       } else if (id === 'settingMcpPrivacy') {
-        await owlSave({ mcp: { privacy: box.checked } }, lang());
+        savedOwl = await owlSave({ mcp: { privacy: box.checked } }, lang());
         feedback('settingMcpFeedback', 'Режим приватности сохранён.', 'Privacy mode saved.');
       } else if (id === 'settingMcpPrimary') {
-        await owlSave({ mcp: { primaryConnector: box.checked } }, lang());
+        savedOwl = await owlSave({ mcp: { primaryConnector: box.checked } }, lang());
         feedback('settingMcpFeedback', 'Приоритет коннектора сохранён.', 'Connector priority saved.');
       } else if (id === 'settingLlmRoute') {
-        await owlSave(patchFromLlmRoute(box.value), lang());
+        savedOwl = await owlSave(patchFromLlmRoute(box.value), lang());
         feedback('settingLlmFeedback', 'Маршрут архитектора сохранён.', 'Architect route saved.');
       } else if (id === 'settingLlmModeAdvanced') {
-        await owlSave({ reasoning: { mode: box.value } }, lang());
+        savedOwl = await owlSave({ reasoning: { mode: box.value } }, lang());
         feedback('settingLlmFeedback', 'Расширенный режим сохранён.', 'Advanced mode saved.');
       } else if (id === 'settingLlmHero') {
-        await owlSave({ planning: { defaultHero: box.value } }, lang());
+        savedOwl = await owlSave({ planning: { defaultHero: box.value } }, lang());
         feedback('settingLlmFeedback', 'Персонаж планирования сохранён.', 'Planning character saved.');
       } else if (id === 'settingLlmGeminiModel') {
-        await owlSave({ gemini: { model: box.value.trim() } }, lang());
+        savedOwl = await owlSave({ gemini: { model: box.value.trim() } }, lang());
         feedback('settingLlmFeedback', 'Модель Gemini сохранена.', 'Gemini model saved.');
       }
-      if (typeof opts.onSaved === 'function') opts.onSaved();
+      if (savedOwl) document.dispatchEvent(new CustomEvent('vabes-owl-settings-saved', { detail: { owl: savedOwl } }));
+      if (typeof opts.onSaved === 'function') opts.onSaved(savedOwl);
     } catch {
+      document.dispatchEvent(new Event('vabes-owl-settings-save-failed'));
       feedback(
         id.startsWith('settingMcp') ? 'settingMcpFeedback' : 'settingLlmFeedback',
         'Не удалось сохранить.',
@@ -375,6 +398,23 @@ export function bindConnectionsSettings(opts = {}) {
   });
 
   document.addEventListener('click', async (event) => {
+    if (event.target?.id === 'settingMcpSave') {
+      const btn = event.target;
+      btn.disabled = true;
+      try {
+        const savedOwl = await saveMcpBlockFromUi(lang());
+        feedback('settingMcpFeedback', 'Сохранено.', 'Saved.');
+        document.dispatchEvent(new CustomEvent('vabes-owl-settings-saved', { detail: { owl: savedOwl } }));
+        if (typeof opts.onSaved === 'function') opts.onSaved(savedOwl);
+      } catch {
+        document.dispatchEvent(new Event('vabes-owl-settings-save-failed'));
+        feedback('settingMcpFeedback', 'Не удалось сохранить.', 'Could not save.');
+      } finally {
+        btn.disabled = false;
+        if (typeof opts.onRender === 'function') opts.onRender();
+      }
+      return;
+    }
     if (event.target?.id !== 'settingMcpRefresh') return;
     const btn = event.target;
     btn.disabled = true;
