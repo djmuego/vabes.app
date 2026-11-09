@@ -26,7 +26,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File hub/mcp/install-vabes-mcp.ps
 
 ## Чеклист без регрессий
 
-- [ ] `npm run mcp:vibes.app` — все тесты зелёные.
+- [x] `npm run mcp:vibes.app` — 73/73 (09.11.2026, resume после deadline_exceeded).
 - [ ] Короткое сообщение в планировании (Codex/Cursor) — ответ, `source` = CLI.
 - [ ] После Refresh — каталог коннекторов показывает running для cursor/codex (если бинарники в PATH).
 - [ ] Режим **Авто** не блокирует чат при выключенном MCP.
