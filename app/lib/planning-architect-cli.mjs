@@ -79,6 +79,17 @@ function tr(lang, key) {
   return lang === 'en' ? bag.en : bag.ru;
 }
 
+const CODEX_STDERR_PREFIX =
+  /^(reading prompt from stdin|openai codex v|--------|workdir:|model:|provider:|approval:|sandbox:|reasoning effort:|session id:)/i;
+
+function normalizeCliReply(channel, combined) {
+  const text = String(combined || '').replace(/\u0000/g, '').trim();
+  if (channel !== 'codex') return text;
+  const lines = text.split(/\r?\n/);
+  const body = lines.filter((line) => !CODEX_STDERR_PREFIX.test(line.trim())).join('\n').trim();
+  return body || text;
+}
+
 /** Windows service / hidden monitor often lacks User PATH — resolve common install dirs. */
 function wellKnownCliPaths(commandName) {
   const name = String(commandName || '').toLowerCase();
@@ -292,7 +303,7 @@ export function runPlanningArchitectCli(input = {}) {
   if (run.status !== 0 && !combined) {
     return { ok: false, source: channel, message: tr(lang, 'routeNotConfigured'), exitCode: run.status };
   }
-  const reply = combined.replace(/\u0000/g, '').trim();
+  const reply = normalizeCliReply(channel, combined);
   if (!reply) {
     return { ok: false, source: channel, message: tr(lang, 'emptyCli'), exitCode: run.status };
   }

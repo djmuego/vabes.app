@@ -19,6 +19,14 @@ $cursorBin = Join-Path $env:LOCALAPPDATA 'Programs\cursor\resources\app\bin'
 if (Test-Path -LiteralPath $cursorBin) {
   if ($env:PATH -notlike "*$cursorBin*") { $env:PATH = "$cursorBin;$env:PATH" }
 }
+foreach ($codexBin in @(
+  'D:\project\tools\node\node-v24.20.0-win-x64',
+  'Z:\tools\node\node-v24.20.0-win-x64'
+)) {
+  if (Test-Path -LiteralPath $codexBin) {
+    if ($env:PATH -notlike "*$codexBin*") { $env:PATH = "$codexBin;$env:PATH" }
+  }
+}
 Start-Process -FilePath $node -ArgumentList ('"' + (Join-Path $mon 'monitor.mjs') + '"') -WorkingDirectory $mon -WindowStyle Hidden
 $ver = $null
 for ($i = 0; $i -lt 40 -and -not $ver; $i++) { Start-Sleep -Milliseconds 500; try { $ver = (Invoke-RestMethod 'http://127.0.0.1:7090/api/status' -TimeoutSec 3 -UseBasicParsing).version } catch {} }
