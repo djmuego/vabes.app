@@ -14,6 +14,7 @@ searchSummary-en: >-
 | Тема | Заметка |
 | --- | --- |
 | Отчёт фазы 1, пошаговое подключение | [[MCP-LUNA-PORT — отчёт MCP vibes.app 09.11]] |
+| Пакет MVP `hub/mcp/` | `hub/mcp/README.ru.md`; заметка `.dispatch/mcp-mvp-production-owner-note.ru.md` |
 | Спека W172 / инвентарь Luna ↔ Vabes | [[MCP-LUNA-PORT-1]] |
 | MCP vs CLI в планировании | см. `.dispatch/planning-mcp-vs-cli-owner-note.ru.md` (зеркало в репо, не дублировать длинные таблицы) |
 | Образец JSON | `app/lib/mcp.local.example.json` |
