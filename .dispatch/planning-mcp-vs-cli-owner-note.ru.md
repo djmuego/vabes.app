@@ -2,7 +2,8 @@
 
 Связанные файлы: `app/lib/owl-reasoning-route.mjs`, `app/lib/architect-subscription-gate.mjs`, `app/lib/vabes-connector-route.mjs`, `app/lib/planning-compose-options.mjs`, `app/lib/vabes-mcp-connector-id.mjs`, `app/lib/vabes-connector-executor.mjs`, `app/settings-connections-runtime.mjs`, селектор в `app/lib/project-plan-launch.mjs` / `app/index.html`.
 
-См. также короче про маршрут CLI: [planning-architect-route-owner-note.ru.md](./planning-architect-route-owner-note.ru.md).
+См. также короче про маршрут CLI: [planning-architect-route-owner-note.ru.md](./planning-architect-route-owner-note.ru.md).  
+См. также заполнение формы пользовательского MCP (поля Имя, STDIO, команда, аргументы, env, cwd): [mcp-custom-connector-cheatsheet.ru.md](./mcp-custom-connector-cheatsheet.ru.md) (`doc-id`: **MCP-CUSTOM-CONNECTOR-CHEATSHEET**; зеркало: `Obsidian/40 Работа/MCP — шпаргалка пользовательский коннектор.ru.md`, образец [`app/lib/mcp.local.example.json`](../app/lib/mcp.local.example.json)).
 
 ## Два уровня выбора канала
 
