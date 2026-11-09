@@ -84,6 +84,17 @@ body.nav-top .topnav-aside .side-system{display:none}
 .notify-row .lv{flex:none;width:8px;height:8px;border-radius:50%;margin-top:5px}
 .notify-empty{margin:0;padding:4px 6px;font-size:12px;color:var(--mut)}
 .notify-badge{position:absolute;top:-2px;right:-2px;min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:var(--bad);color:#fff;font-size:9px;font-weight:600;line-height:16px;text-align:center;pointer-events:none}
+.header-profile-wrap{position:relative;display:inline-flex;vertical-align:middle}
+.header-profile-pop{position:absolute;right:0;top:calc(100% + 8px);z-index:45;width:min(280px,calc(100vw - 24px));background:var(--card);border:1px solid var(--line2);border-radius:14px;box-shadow:var(--shadow);padding:10px 12px 12px}
+.header-profile-pop[hidden]{display:none!important}
+.profile-pop-user{display:flex;align-items:center;gap:10px;padding:6px 4px 12px;margin:0 0 8px;border-bottom:1px solid var(--line)}
+.profile-pop-avatar{width:38px;height:38px;border-radius:10px;border:1px solid var(--line);background:var(--card2);display:grid;place-items:center;font:600 13px/1 var(--sans);color:var(--ink);flex:none}
+.profile-pop-copy{min-width:0}
+.profile-pop-name{margin:0;font:550 13px/1.35 var(--sans)}
+.profile-pop-meta{margin:4px 0 0;font:11px/1.45 var(--mut);color:var(--mut)}
+.profile-menu-row{display:flex;align-items:center;gap:8px;width:100%;padding:8px 6px;border:0;border-radius:8px;background:transparent;color:inherit;font-size:12px;line-height:1.45;text-align:left;cursor:pointer}
+.profile-menu-row:hover{background:var(--card2)}
+#headerProfileBtn.on{background:var(--card2);color:var(--ink)}
 #headerSoundToggle svg{display:block}
 .header-settings-wrap{position:relative;display:inline-flex}
 .header-settings-wrap .notify-badge{top:-1px;right:-1px}
@@ -1386,7 +1397,8 @@ textarea:focus-visible,
     <button type="button" class="pw" id="repBtn" title="Отчёт за день: итог, нейросети, проекты, блоки">Отчёт</button>
     <button type="button" class="ibtn" id="headerSoundToggle" aria-pressed="false" aria-label="Звуки событий" title="Звуки при критических событиях на табло"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18 6a8.5 8.5 0 0 1 0 12"/></svg></button>
     <span class="header-settings-wrap"><button type="button" class="ibtn" id="headerSettingsToggle" data-sec="settings" aria-label="Настройки" title="Настройки, мета-архитектор и логи"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z"/><path d="M19.4 15a1.7 1.7 0 0 0 .4 1.9l.1.1a2.1 2.1 0 0 1-1.5 3.6 2.1 2.1 0 0 1-1.5-.6l-.1-.1a1.7 1.7 0 0 0-1.9-.4 1.7 1.7 0 0 0-1 1.6V22a2.1 2.1 0 0 1-4.2 0v-.2a1.7 1.7 0 0 0-1-1.6 1.7 1.7 0 0 0-1.9.4l-.1.1a2.1 2.1 0 0 1-3.6-1.5 2.1 2.1 0 0 1 .6-1.5l.1-.1a1.7 1.7 0 0 0 .4-1.9 1.7 1.7 0 0 0-1.6-1H2.1a2.1 2.1 0 0 1 0-4.2h.2a1.7 1.7 0 0 0 1.6-1 1.7 1.7 0 0 0-.4-1.9l-.1-.1a2.1 2.1 0 0 1 1.5-3.6 2.1 2.1 0 0 1 1.5.6l.1.1a1.7 1.7 0 0 0 1.9.4 1.7 1.7 0 0 0 1-1.6V2a2.1 2.1 0 0 1 4.2 0v.2a1.7 1.7 0 0 0 1 1.6 1.7 1.7 0 0 0 1.9-.4l.1-.1a2.1 2.1 0 0 1 3.6 1.5 2.1 2.1 0 0 1-.6 1.5l-.1.1a1.7 1.7 0 0 0-.4 1.9 1.7 1.7 0 0 0 1.6 1H22a2.1 2.1 0 0 1 0 4.2h-.2a1.7 1.7 0 0 0-1.6 1Z"/></svg><span class="notify-badge" id="b-logs" hidden></span></button></span>
-    <div class="header-notify-wrap"><button type="button" class="ibtn" id="bell" aria-controls="headerNotifyPop" aria-haspopup="dialog" aria-expanded="false" aria-label="Уведомления" title="Уведомления и события"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9Z"/><path d="M10 21h4"/></svg><span class="notify-badge" id="notifyBadge" hidden></span></button><div id="headerNotifyPop" class="header-notify-pop" role="dialog" aria-labelledby="notifyPopTitle" hidden></div></div></div>
+    <div class="header-notify-wrap"><button type="button" class="ibtn" id="bell" aria-controls="headerNotifyPop" aria-haspopup="dialog" aria-expanded="false" aria-label="Уведомления" title="Уведомления и события"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9Z"/><path d="M10 21h4"/></svg><span class="notify-badge" id="notifyBadge" hidden></span></button><div id="headerNotifyPop" class="header-notify-pop" role="dialog" aria-labelledby="notifyPopTitle" hidden></div></div>
+    <div class="header-profile-wrap"><button type="button" class="ibtn" id="headerProfileBtn" aria-controls="headerProfilePop" aria-haspopup="menu" aria-expanded="false" aria-label="Профиль" title="Профиль владельца"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M20 21a8 8 0 0 0-16 0"/><circle cx="12" cy="8" r="4"/></svg></button><div id="headerProfilePop" class="header-profile-pop" role="menu" aria-labelledby="profilePopTitle" hidden></div></div></div>
   </div>
   <nav class="side side--top" id="side" aria-label="Разделы табло">
    <div class="side-main" id="sideMain">
@@ -10140,7 +10152,7 @@ const FILT={all:l=>true,working:l=>l.state==='working',idle:l=>l.state==='idle'|
 const VN={cursor:'Cursor',codex:'Codex',claude:'Claude'};
 const CPU=[];
 if(ls('sec','')==='home')lsSet('sec','overview');
-let D=null, SEC=ls('sec','overview')||'overview', FILTER=ls('f','all'), FMODE=ls('fm','imp'), DOCK=ls('dock','0')==='1', BELL=ls('bell','0')==='1', POP=null, POPEL=null, MODAL=null, MD=null, RAWOPEN=false, seenRed=null, HEADER_NOTIFY_OPEN=false;
+let D=null, SEC=ls('sec','overview')||'overview', FILTER=ls('f','all'), FMODE=ls('fm','imp'), DOCK=ls('dock','0')==='1', BELL=ls('bell','0')==='1', POP=null, POPEL=null, MODAL=null, MD=null, RAWOPEN=false, seenRed=null, HEADER_NOTIFY_OPEN=false, HEADER_PROFILE_OPEN=false;
 
 const DASH_DIALOG=(()=>{
  let dialog,titleEl,bodyEl,footEl,resolveFn,returnFocus;
@@ -11270,6 +11282,7 @@ function closeHeaderNotify(){
   bell?.setAttribute('aria-expanded','false');
 }
 function toggleHeaderNotify(){
+  if(HEADER_PROFILE_OPEN)closeHeaderProfile();
   HEADER_NOTIFY_OPEN=!HEADER_NOTIFY_OPEN;
   const pop=$('headerNotifyPop'), bell=$('bell');
   if(HEADER_NOTIFY_OPEN){
@@ -11277,6 +11290,55 @@ function toggleHeaderNotify(){
     if(pop)pop.hidden=false;
     bell?.setAttribute('aria-expanded','true');
   }else closeHeaderNotify();
+}
+function headerProfileCompanionLabel(){
+  const id=globalThis.VabesMascotPreferences?.read?.().profile?.heroId||'01-vabes';
+  const hero=globalThis.VabesTeamArt?.characters?.find((item)=>item.id===id);
+  if(hero)return LANG==='en'?hero.nameEn:hero.nameRu;
+  return 'Vabes';
+}
+function renderHeaderProfilePop(){
+  const pop=$('headerProfilePop');
+  if(!pop)return;
+  const owner=txNotify('Владелец','Owner');
+  const initial=String(owner).trim().charAt(0).toUpperCase()||'V';
+  const companion=headerProfileCompanionLabel();
+  const langLabel=LANG==='en'?'English':'Русский';
+  pop.innerHTML=`<div class="notify-pop-head"><b id="profilePopTitle">${esc(txNotify('Профиль','Profile'))}</b><button type="button" class="x" data-profile-close title="${esc(txNotify('Закрыть','Close'))}">✕</button></div>
+    <div class="profile-pop-user" role="presentation">
+      <span class="profile-pop-avatar" aria-hidden="true">${esc(initial)}</span>
+      <div class="profile-pop-copy">
+        <p class="profile-pop-name">${esc(owner)}</p>
+        <p class="profile-pop-meta">${esc(txNotify(`Герой: ${companion} · локальный профиль`,`Hero: ${companion} · local profile`))}</p>
+      </div>
+    </div>
+    <button type="button" class="profile-menu-row" role="menuitem" data-profile-action="galaxy">${esc(txNotify('Хаб галактики','Galaxy hub'))}</button>
+    <button type="button" class="profile-menu-row" role="menuitem" data-profile-action="settings">${esc(txNotify('Настройки','Settings'))}</button>
+    <button type="button" class="profile-menu-row" role="menuitem" data-profile-action="appearance">${esc(txNotify('Внешний вид','Appearance'))}</button>
+    <button type="button" class="profile-menu-row" role="menuitem" data-profile-action="owl">${esc(txNotify('Сова и профиль героя','Owl and hero profile'))}</button>
+  <div class="notify-pop-foot" style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;padding-top:8px;border-top:1px solid var(--line)">
+    <span class="mut" style="font-size:11px">${esc(txNotify('Язык','Language'))}: ${esc(langLabel)}</span>
+    <button type="button" class="btn" data-profile-lang-toggle>${esc(txNotify(LANG==='en'?'Русский':'English','Switch to '+(LANG==='en'?'Russian':'English')))}</button>
+  </div>`;
+}
+function closeHeaderProfile(){
+  if(!HEADER_PROFILE_OPEN)return;
+  HEADER_PROFILE_OPEN=false;
+  const pop=$('headerProfilePop'), btn=$('headerProfileBtn');
+  if(pop)pop.hidden=true;
+  btn?.classList.remove('on');
+  btn?.setAttribute('aria-expanded','false');
+}
+function toggleHeaderProfile(){
+  if(HEADER_NOTIFY_OPEN)closeHeaderNotify();
+  HEADER_PROFILE_OPEN=!HEADER_PROFILE_OPEN;
+  const pop=$('headerProfilePop'), btn=$('headerProfileBtn');
+  if(HEADER_PROFILE_OPEN){
+    renderHeaderProfilePop();
+    if(pop)pop.hidden=false;
+    btn?.classList.add('on');
+    btn?.setAttribute('aria-expanded','true');
+  }else closeHeaderProfile();
 }
 function renderHeaderNotifyPop(){
   const pop=$('headerNotifyPop');
@@ -11599,6 +11661,19 @@ document.addEventListener('click',e=>{
   if(t.closest('[data-notify-open-feed]')){DOCK=true;lsSet('dock','1');renderDock();closeHeaderNotify();return}
   if(t.closest('#headerSoundToggle')){void toggleHeaderEventSounds();return}
   if(t.closest('#bell')){toggleHeaderNotify();return}
+  if(t.closest('#headerProfileBtn')){toggleHeaderProfile();return}
+  if(t.closest('[data-profile-close]')){closeHeaderProfile();return}
+  const profileAct=t.closest('[data-profile-action]');
+  if(profileAct){
+    const act=profileAct.dataset.profileAction;
+    closeHeaderProfile();
+    if(act==='galaxy')openHubGalaxy();
+    else if(act==='settings')openSettingsPage('general');
+    else if(act==='appearance')openSettingsPage('appearance');
+    else if(act==='owl')openSettingsPage('owl');
+    return;
+  }
+  if(t.closest('[data-profile-lang-toggle]')){setLanguage(LANG==='en'?'ru':'en');closeHeaderProfile();return}
   const aa=t.closest('[data-a]'); if(aa){const k=aa.dataset.a;let v=aa.dataset.v;if(k==='days'){v=+v;A.day=null;clearReportRange();}A[k]=v;lsSet('a.'+k,String(v));if(k==='days'){H=null;renderArchive();loadHistory()}else renderArchive();return}
   const dc=t.closest('[data-day]'); if(dc){A.day=A.day===dc.dataset.day?null:dc.dataset.day;renderArchive();return}
   const ax=t.closest('[data-ax]'); if(ax){const a=ax.dataset.ax;if(a==='range'){applyReportRange();return;}if(!guardReportDates())return;if(a==='pdf'){void downloadReportPdf();return;}if(a==='print')window.print();else if(a==='copy'){const txt=summaryText();navigator.clipboard.writeText(txt).then(()=>toast('Сводка скопирована — вставь в письмо или чат'),()=>toast('Не удалось скопировать'))}else if(a==='save')api({action:'save-archive',...reportScope()});else if(a==='tg'){const tg=D&&D.telegram;if(!tg||!tg.configured){openPop('tg',ax);return}api({action:'tg-send',...reportScope()},'Отправить PDF за выбранный период в Telegram?')}return}
@@ -11610,7 +11685,7 @@ document.addEventListener('click',e=>{
 });
 async function addJournal(){const el=$('jtext');const txt=el.value.trim();if(!txt)return toast('Напиши, что сделал — и нажми «Записать»');const r=await api({action:'journal',text:txt});if(r&&!/Ошибка/.test(r)){el.value='';H=null;loadHistory()}}
 document.addEventListener('input',e=>{const answer=e.target.closest('[data-ans]');if(answer&&e.target.matches('input'))ANSWER_DRAFTS[answer.dataset.k+'|'+answer.dataset.ans]=e.target.value;if(e.target.id==='aq'){A.q=e.target.value;clearTimeout(window._aq);window._aq=setTimeout(()=>{const el=$('aq');const pos=el.selectionStart;renderArchive();const n=$('aq');n.focus();n.setSelectionRange(pos,pos)},250)}});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){setMenuOpen(false);if(DASH_DIALOG.isOpen()){DASH_DIALOG.cancel();return}if(MODAL){closeModal();return}if(POP){closePop();return}if(document.body.classList.contains('ppl-workspace-focus')){PROJECT_PLANNING_MENU_PIN=true;syncProjectPaneFocus();renderProjectPage();return}if(SEC==='project'&&PROJECT_FOCUS_KEY){backToProjectList();return}if(SEC==='project'){exitProjectToHome();return}}if(/^[0-7]$/.test(e.key)&&!e.ctrlKey&&!e.altKey&&!e.metaKey&&!(e.target&&e.target.matches&&e.target.matches('input,textarea,select,[contenteditable=true]'))&&!MODAL){const target=NAV_DIGIT_SECS[+e.key];if(target)setSec(target);return}if(e.key==='Enter'&&e.target.id==='jtext')addJournal();if(e.key==='Enter'&&e.target.closest&&e.target.closest('[data-ans]')){const b=e.target.closest('[data-ans]');sendAnswer(b,e.target.value)}if(e.key==='Enter'&&e.target.closest&&e.target.closest('.capx')){const c=e.target.closest('.capx').querySelector('[data-cap="set"]');if(c)capAction(c)}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){setMenuOpen(false);if(HEADER_PROFILE_OPEN){closeHeaderProfile();return}if(HEADER_NOTIFY_OPEN){closeHeaderNotify();return}if(DASH_DIALOG.isOpen()){DASH_DIALOG.cancel();return}if(MODAL){closeModal();return}if(POP){closePop();return}if(document.body.classList.contains('ppl-workspace-focus')){PROJECT_PLANNING_MENU_PIN=true;syncProjectPaneFocus();renderProjectPage();return}if(SEC==='project'&&PROJECT_FOCUS_KEY){backToProjectList();return}if(SEC==='project'){exitProjectToHome();return}}if(/^[0-7]$/.test(e.key)&&!e.ctrlKey&&!e.altKey&&!e.metaKey&&!(e.target&&e.target.matches&&e.target.matches('input,textarea,select,[contenteditable=true]'))&&!MODAL){const target=NAV_DIGIT_SECS[+e.key];if(target)setSec(target);return}if(e.key==='Enter'&&e.target.id==='jtext')addJournal();if(e.key==='Enter'&&e.target.closest&&e.target.closest('[data-ans]')){const b=e.target.closest('[data-ans]');sendAnswer(b,e.target.value)}if(e.key==='Enter'&&e.target.closest&&e.target.closest('.capx')){const c=e.target.closest('.capx').querySelector('[data-cap="set"]');if(c)capAction(c)}});
 /* Exact-lane controls over the existing authenticated API; no project-wide dispatch. */
 /* Embedded by tools/embed-batch-controls-index.mjs — do not edit by hand. */
 /* Generated by tools/build-batch-controls-runtime.mjs — do not edit by hand. */
@@ -12124,6 +12199,7 @@ function applyLanguage(){
  }
  document.querySelectorAll('[data-lang]').forEach(button=>{button.classList.toggle('on',button.dataset.lang===LANG);button.setAttribute('aria-pressed',String(button.dataset.lang===LANG))});
  UI_OBSERVER?.observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['title','placeholder','aria-label']});
+ if(HEADER_PROFILE_OPEN)renderHeaderProfilePop();
 }
 let UI_PENDING=false;
 const UI_OBSERVER=new MutationObserver(()=>{if(UI_PENDING)return;UI_PENDING=true;queueMicrotask(()=>{UI_PENDING=false;applyLanguage()})});
@@ -12521,7 +12597,7 @@ document.addEventListener('click',event=>{const button=event.target.closest('[da
 applyLanguage();
 
 document.addEventListener('vabes-audio-setting',event=>{BELL=!!event.detail.enabled;lsSet('bell',BELL?'1':'0');syncHeaderSoundToggle();renderSettings()});
-document.addEventListener('pointerdown',e=>{if(!HEADER_NOTIFY_OPEN)return;if(e.target.closest('#headerNotifyPop')||e.target.closest('#bell'))return;closeHeaderNotify();});
+document.addEventListener('pointerdown',e=>{if(HEADER_NOTIFY_OPEN&&!e.target.closest('#headerNotifyPop')&&!e.target.closest('#bell'))closeHeaderNotify();if(HEADER_PROFILE_OPEN&&!e.target.closest('#headerProfilePop')&&!e.target.closest('#headerProfileBtn'))closeHeaderProfile();});
 
 applySidebar();
 (()=>{const topBar=document.querySelector('.top .row1')||document.querySelector('.top');if(!topBar)return;let topH=-1;new ResizeObserver(()=>{const h=Math.round(topBar.getBoundingClientRect().height);if(h>0&&Math.abs(h-topH)>=2){topH=h;document.documentElement.style.setProperty('--top-h',h+'px');}}).observe(topBar);topH=Math.round(topBar.getBoundingClientRect().height);if(topH>0)document.documentElement.style.setProperty('--top-h',topH+'px');})();
