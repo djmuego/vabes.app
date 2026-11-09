@@ -1564,7 +1564,7 @@ body.dashboard-sec-chats .chats-vsc :is(button,select,textarea):focus-visible{ou
 <div class="app-sky" aria-hidden="true"></div>
 <div class="top">
   <div class="row1">
-    <div class="brand"><button class="ibtn" id="mobileMenu" aria-label="Открыть меню" aria-controls="side" aria-expanded="false">☰</button><a class="brand-identity brand-home" id="brandHome" href="/galaxy/" aria-label="Vabes.app — хаб галактики"><b class="brand-wordmark">vabes<span class="brand-domain">.app</span></b></a><span class="brand-perch" aria-label="Сова Vabes на жердочке"><vabes-owl id="brandOwl" event-only placement="bottom" size="72" lang="ru"></vabes-owl><span class="perch-rod" aria-hidden="true"></span></span><span class="conn" id="conn" title="связь с табло"></span></div>
+    <div class="brand"><button class="ibtn" id="mobileMenu" aria-label="Открыть меню" aria-controls="side" aria-expanded="false">☰</button><a class="brand-identity brand-home" id="brandHome" href="#project" aria-label="Vabes.app — главная табло, проекты"><b class="brand-wordmark">vabes<span class="brand-domain">.app</span></b></a><span class="brand-perch" aria-label="Сова Vabes на жердочке"><vabes-owl id="brandOwl" event-only placement="bottom" size="72" lang="ru"></vabes-owl><span class="perch-rod" aria-hidden="true"></span></span><span class="conn" id="conn" title="связь с табло"></span></div>
     <div class="top-actions"><div class="top-power" role="group" aria-label="Нагрузка и управление циклами"><div class="header-sys-sensors" id="headerSystemSensors" aria-label="CPU, RAM и диск" hidden></div><button type="button" class="pw go" id="startAll" aria-pressed="false" title="Запустить все выключенные и упавшие циклы (по одному, с паузой 20 с — чтобы не задушить память)">▶ Запустить все</button><button type="button" class="pw st" id="stopAll" aria-pressed="false" title="Мягко выключить все циклы: каждый доработает текущую итерацию">■ Остановить все</button></div>
     <button type="button" class="pw" id="repBtn" title="Отчёт за день: итог, нейросети, проекты, блоки">Отчёт</button>
     <button type="button" class="ibtn" id="headerSoundToggle" aria-pressed="false" aria-label="Звуки событий" title="Звуки при критических событиях на табло"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18 6a8.5 8.5 0 0 1 0 12"/></svg></button>
@@ -1575,7 +1575,7 @@ body.dashboard-sec-chats .chats-vsc :is(button,select,textarea):focus-visible{ou
   </div>
   <nav class="side side--top" id="side" aria-label="Разделы табло">
    <div class="side-main" id="sideMain">
-    <button type="button" class="nv nv--route" data-sec="home" title="Главная" hidden><span class="lb">Главная</span><span class="key">0</span></button>
+    <button type="button" class="nv" data-sec="home" data-nav-aliases="home,project" title="Главная — план и рабочее пространство проекта"><span class="ic">⌂</span><span class="lb">Главная</span><span class="key">0</span></button>
     <button type="button" class="nv" id="navHub" data-hub-link title="Хаб — карта проектов и команды"><span class="ic">✦</span><span class="lb">Хаб</span></button>
     <button type="button" class="nv" data-sec="project" title="Проекты — план и запуск" id="navProject"><span class="ic">◎</span><span class="lb">Проект</span><span class="key">1</span></button>
     <button type="button" class="nv" data-sec="alerts" title="Тревоги слева, защита справа — только статус и действия по циклам"><span class="ic">≡</span><span class="lb">Тревоги</span><span class="key">5</span></button>
@@ -11671,8 +11671,10 @@ const KIND={MONEY:'Деньги',ACCESS:'Доступ / ключи',PROD:'Вык
 const FILT={all:l=>true,working:l=>l.state==='working',idle:l=>l.state==='idle'||l.state==='pause',cap:l=>l.state==='cap'||l.state==='provider-limit',stopped:l=>l.state==='stopped'||l.state==='hold',stuck:l=>l.state==='stuck',attention:l=>(l.alerts||[]).some(a=>a.level!=='gray')};
 const VN={cursor:'Cursor',codex:'Codex',claude:'Claude'};
 const CPU=[];
-if(ls('sec','')==='home')lsSet('sec','overview');
-let D=null, SEC=ls('sec','overview')||'overview', FILTER=ls('f','all'), FMODE=ls('fm','imp'), DOCK=ls('dock','0')==='1', BELL=ls('bell','0')==='1', POP=null, POPEL=null, MODAL=null, MD=null, RAWOPEN=false, seenRed=null, HEADER_NOTIFY_OPEN=false, HEADER_PROFILE_OPEN=false;
+(function migrateLegacyDashboardSec(){const s=ls('sec','');if(s==='home'||s==='overview')lsSet('sec','project');})();
+function normalizeNavSec(v){const s=String(v||'').trim();if(s==='home'||s==='hub')return 'project';return s;}
+function restoreProjectFocusFromStore(){const k=String(ls('project.key','')||'').trim();if(k)PROJECT_FOCUS_KEY=k;}
+let D=null, SEC=normalizeNavSec(ls('sec','project')||'project'), FILTER=ls('f','all'), FMODE=ls('fm','imp'), DOCK=ls('dock','0')==='1', BELL=ls('bell','0')==='1', POP=null, POPEL=null, MODAL=null, MD=null, RAWOPEN=false, seenRed=null, HEADER_NOTIFY_OPEN=false, HEADER_PROFILE_OPEN=false;
 let HEADER_POWER_OPEN=false;
 const POWER_UI={available:null,busy:false,mode:'normal',error:''};
 
@@ -11784,8 +11786,9 @@ function projectHubAgents(key,action){
  }
 }
 const PAGE_SECS=['meta-architect','project','chats','profile','decisions','alerts','overview','lanes','stack-library','archive','tokens','logs','settings'];
-const NAV_DIGIT_SECS=['overview','project','chats','archive','tokens','logs','settings'];
+const NAV_DIGIT_SECS=['project','project','chats','archive','tokens','logs','settings'];
 function openHubGalaxy(){location.assign('/galaxy/');}
+function goDashboardHome(){restoreProjectFocusFromStore();setSec('project');}
 function topNavSecAliases(button){return String(button?.dataset?.navAliases||button?.dataset?.sec||'').split(',').map(s=>s.trim()).filter(Boolean);}
 function syncPrimaryNavActive(activeSec){
  document.querySelectorAll('#sideMain [data-sec]').forEach(button=>{
@@ -12470,10 +12473,10 @@ async function submitProjectPlanningMessage(key,bundle){
 function parseRouteHash(raw){
  const h=String(raw||'').replace('#','').trim();if(!h)return;
  const i=h.indexOf(':');const sec=i>=0?h.slice(0,i):h;const tail=i>=0?decodeURIComponent(h.slice(i+1)):''; 
- if(sec==='home'){openHubGalaxy();return;}
+ if(sec==='home'){sec='project';}
  if(sec==='project'){
   if(tail){PROJECT_FOCUS_KEY=tail;lsSet('project.key',tail);}
-  else{clearProjectDrilldownState();}
+  else restoreProjectFocusFromStore();
  }else if(PAGE_SECS.includes(sec)){
   clearProjectDrilldownState();
  }
@@ -12557,7 +12560,7 @@ async function loadProjectListPlans(){
  }finally{PROJECT_LIST_PLANS_BUSY=false;}
 }
 function backToProjectList(){clearProjectDrilldownState();ROUTE_HASH_SUPPRESS++;try{history.replaceState(null,'','#project')}catch(e){}queueMicrotask(()=>{ROUTE_HASH_SUPPRESS=Math.max(0,ROUTE_HASH_SUPPRESS-1)});renderProjectPage();}
-function exitProjectToHome(){clearProjectDrilldownState();openHubGalaxy();}
+function exitProjectToHome(){clearProjectDrilldownState();goDashboardHome();}
 async function loadProjectPlan(key){
  if(!key)return;PROJECT_PLAN_LOADING=true;renderProjectPage();
  const loadSeq=++PROJECT_PLAN_LOAD_SEQ;
@@ -12630,7 +12633,7 @@ function projectWorkspaceSubLabel(sub){
  if(!meta||!meta.label)return '';
  return LANG==='en'?meta.label.en:meta.label.ru;
 }
-function setSec(v){if(v!=='chats'&&CHATS_VOICE?.active)CHATS_VOICE.stop();if(v==='meta-architect'){openSettingsPage('meta-architect');return;}if(v==='home'){openHubGalaxy();return;}if(!PAGE_SECS.includes(v))v='overview';
+function setSec(v){if(v!=='chats'&&CHATS_VOICE?.active)CHATS_VOICE.stop();if(v==='meta-architect'){openSettingsPage('meta-architect');return;}v=normalizeNavSec(v);if(v==='home')v='project';if(!PAGE_SECS.includes(v))v='project';
  if(v!=='project')clearProjectDrilldownState();
  SEC=v;document.body.classList.toggle('home-view',v==='home');document.body.classList.toggle('dashboard-sec-project',v==='project');document.body.classList.toggle('dashboard-sec-chats',v==='chats');if(v!=='settings')document.body.classList.remove('settings-nav-top');globalThis.VabesDashboard?.setSection(v);setMenuOpen(false);lsSet('sec',v);ROUTE_HASH_SUPPRESS++;try{history.replaceState(null,'','#'+routeHashForSec(v))}catch(e){}queueMicrotask(()=>{ROUTE_HASH_SUPPRESS=Math.max(0,ROUTE_HASH_SUPPRESS-1)});syncPrimaryNavActive(v);document.querySelectorAll('[data-sec]:not(#sideMain [data-sec])').forEach(b=>{b.classList.toggle('on',b.dataset.sec===v);if(b.dataset.sec===v)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});syncSideRecordsGroup(v);PAGE_SECS.forEach(k=>{const el=$('s-'+k);if(!el)return;if(k==='meta-architect'){el.classList.remove('on');return;}el.classList.toggle('on',k===v);});window.scrollTo(0,0);setMenuOpen(false);if(v==='settings')renderSettings();if(v==='archive')loadHistory();if(v==='tokens')loadTokens();if(v==='project'){if(PROJECT_FOCUS_KEY)void loadProjectPlan(PROJECT_FOCUS_KEY);else PROJECT_PLAN=null;renderProjectPage();}if(v==='chats'){openChatsWithMetaArchitect();renderChatsPage(true);}if(v==='decisions'||v==='overview'){if(D)renderOwn();}if(v==='alerts'){if(D)renderAlerts();}if(D){if(v==='logs')renderLogsBox();if(v==='lanes')renderProjects();renderDock()}renderHome();}
 const fmtTok=n=>n==null?'—':n>=1e6?(n/1e6).toLocaleString(uiLocale(),{maximumFractionDigits:2})+' млн':n>=1e3?Math.round(n/1e3).toLocaleString(uiLocale())+' тыс.':String(n);
@@ -14513,6 +14516,7 @@ applySidebar();
 (()=>{const topBar=document.querySelector('.top .row1')||document.querySelector('.top');if(!topBar)return;let topH=-1;new ResizeObserver(()=>{const h=Math.round(topBar.getBoundingClientRect().height);if(h>0&&Math.abs(h-topH)>=2){topH=h;document.documentElement.style.setProperty('--top-h',h+'px');}}).observe(topBar);topH=Math.round(topBar.getBoundingClientRect().height);if(topH>0)document.documentElement.style.setProperty('--top-h',topH+'px');})();
 document.querySelectorAll('#own,#ovProjects,#projects,#alBody,#guardBox,#logsBox,#tkBody,#atable,#projectWorkspace').forEach(el=>el.innerHTML='<div class="loading-state" role="status">Загрузка…</div>');
 parseRouteHash(location.hash);
+if(SEC==='project'&&!PROJECT_FOCUS_KEY&&!(location.hash||'').replace('#','').startsWith('project'))restoreProjectFocusFromStore();
 
 applyDashboardResolution();renderSettings();setSec(SEC);tick();setInterval(tick,5000);setInterval(()=>{if(MODAL)loadModal()},5000);setInterval(()=>{if(SEC==='archive'&&!POP&&!document.activeElement.matches('input')){H=null;loadHistory()}if(SEC==='tokens'&&!POP){TKD=null;loadTokens()}},120000);
 window.addEventListener('hashchange',()=>{if(ROUTE_HASH_SUPPRESS>0)return;parseRouteHash(location.hash);const h=(location.hash||'').replace('#','').split(':')[0];if(h&&h!==SEC)setSec(h);else if(SEC==='project')renderProjectPage();});
