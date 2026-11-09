@@ -1772,7 +1772,7 @@ body.dashboard-sec-chats .vabes-chat-msg-ic{width:16px;height:16px}
 <div class="app-sky" aria-hidden="true"></div>
 <div class="top">
   <div class="row1">
-    <div class="brand"><button class="ibtn" id="mobileMenu" aria-label="Открыть меню" aria-controls="side" aria-expanded="false">☰</button><a class="brand-identity brand-home" id="brandHome" href="#project" aria-label="Vabes.app — главная табло, проекты"><b class="brand-wordmark">vabes<span class="brand-domain">.app</span></b><span class="clock brand-clock" id="clock" aria-live="off"></span><span class="brand-tagline">Идеи и знания оживают здесь</span></a><span class="brand-perch" aria-label="Агент Vabes"><vabes-owl id="brandOwl" event-only placement="bottom" size="72" lang="ru"></vabes-owl><span class="perch-rod" aria-hidden="true"></span></span><span class="conn" id="conn" title="связь с табло"></span></div>
+    <div class="brand"><button class="ibtn" id="mobileMenu" aria-label="Открыть меню" aria-controls="side" aria-expanded="false">☰</button><a class="brand-identity brand-home" id="brandHome" href="#project" aria-label="Vabes.app — главная табло, проекты"><b class="brand-wordmark">vabes<span class="brand-domain">.app</span></b><span class="clock brand-clock" id="clock" aria-live="off"></span><span class="brand-tagline">От мысли до реализации</span></a><span class="brand-perch" aria-label="Агент Vabes"><vabes-owl id="brandOwl" event-only placement="bottom" size="72" lang="ru"></vabes-owl><span class="perch-rod" aria-hidden="true"></span></span><span class="conn" id="conn" title="связь с табло"></span></div>
     <div class="top-actions"><div class="top-power" role="group" aria-label="Нагрузка и управление циклами"><button type="button" class="pw go" id="startAll" aria-pressed="false" title="Запустить все выключенные и упавшие циклы (по одному, с паузой 20 с — чтобы не задушить память)">▶ Запустить все</button><button type="button" class="pw st" id="stopAll" aria-pressed="false" title="Мягко выключить все циклы: каждый доработает текущую итерацию">■ Остановить все</button></div>
     <button type="button" class="pw" id="repBtn" title="Отчёт за день: итог, нейросети, проекты, блоки">Отчёт</button>
     <button type="button" class="ibtn" id="headerSoundToggle" aria-pressed="false" aria-label="Звуки событий" title="Звуки при критических событиях на табло"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18 6a8.5 8.5 0 0 1 0 12"/></svg></button>
@@ -5978,7 +5978,11 @@ globalThis.VabesOwlEventAnnounce = Object.freeze({
   }
 
   function wakeNames() {
-    return globalThis.VabesOwlWakeNames?.buildOwlChatWakeNames?.() || [];
+    return globalThis.VabesOwlWakeNames?.buildOwlChatWakeNames?.(lang()) || [];
+  }
+
+  function wakePill() {
+    return globalThis.VabesOwlWakeNames?.formatWakeListeningPillShort?.(lang()) || '';
   }
 
   let drawerSync = null;
@@ -14942,7 +14946,7 @@ const UI_EN={
  'Все кнопки папки _ПУЛЬТ, лимиты, защита, Telegram':'Agent controls, applications, limits, safeguards, and Telegram',
  'Цифры 0–9 — разделы.':'Keys 1–9 switch sections.','Esc — закрыть окно.':'Esc closes the current window.','Обновление каждые 5 секунд.':'Updates every 5 seconds.',
  'Свернуть меню':'Collapse menu','Развернуть меню':'Expand menu','Открыть меню':'Open menu','Закрыть меню':'Close menu','Разделы табло':'Dashboard sections',
- 'Связь с табло':'Dashboard connection','связь с табло':'Dashboard connection','Звук и уведомления':'Sound and notifications','Звук и уведомление Windows, когда что-то краснеет':'Sound and desktop notification for new critical alerts',
+ 'Связь с табло':'Dashboard connection','связь с табло':'Dashboard connection','От мысли до реализации':'From thought to reality','Звук и уведомления':'Sound and notifications','Звук и уведомление Windows, когда что-то краснеет':'Sound and desktop notification for new critical alerts',
  'Решений нет':'No decisions needed','Сейчас от тебя не требуется новых решений.':'Nothing needs your decision right now.','Пока нет проектов':'No projects yet','Подключённые проекты появятся здесь.':'Connected projects will appear here.','Циклов не найдено':'No agent runs found','Попробуй выбрать другой фильтр.':'Try another filter.','Показать все':'Show all',
  'Загрузка…':'Loading…','Нет данных':'No data','нет данных':'no data','За этот период записей нет':'No entries for this period','Событий пока нет':'No events yet','Приложения пока не добавлены':'No applications added yet',
  'Лимит провайдера':'Provider limit','Лимит провайдера — нажми для сведений':'Provider limit — click for details','Цель проекта':'Project goal','Цель пока не указана':'No goal set yet','Архитектор всех проектов':'Architect for all projects','Блокер':'Blocker','Дальше':'Next step','Статус':'Status','Ещё не заполнен архитектором':'Not yet provided by the architect','Что нового для тебя':'What’s new','Циклы проекта':'Project agents','Карточки циклов →':'Agent cards →','Контекст проекта и последние изменения':'Project context and latest updates',
