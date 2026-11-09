@@ -6,7 +6,7 @@ import {
   PLANNING_DEFAULT_ARCHITECT_CHANNEL,
 } from './planning-compose-options.mjs';
 
-export const REASONING_MODES = Object.freeze(['subscription', 'local', 'gemini', 'mcp-connector']);
+export const REASONING_MODES = Object.freeze(['auto', 'subscription', 'local', 'gemini', 'mcp-connector']);
 
 export const REASONING_CHANNEL_LABELS = Object.freeze({
   cursor: { ru: 'Cursor (подписка, CLI)', en: 'Cursor (subscription, CLI)' },
@@ -15,7 +15,7 @@ export const REASONING_CHANNEL_LABELS = Object.freeze({
 });
 
 export const DEFAULT_REASONING = Object.freeze({
-  mode: 'mcp-connector',
+  mode: 'auto',
   channel: PLANNING_DEFAULT_ARCHITECT_CHANNEL,
   enabled: Object.freeze({
     cursor: true,
@@ -55,8 +55,25 @@ export function resolveSubscriptionReasoningChannel(input = {}) {
   }
   if (planning) return PLANNING_DEFAULT_ARCHITECT_CHANNEL;
   const r = normalizeReasoningSettings(input.reasoning);
-  if (r.mode !== 'subscription') return null;
+  if (r.mode !== 'subscription' && r.mode !== 'auto') return null;
   return r.channel;
+}
+
+/** @param {string|{ mode?: string }|null|undefined} reasoning */
+export function reasoningPrefersMcpPrimary(reasoning) {
+  const mode =
+    reasoning && typeof reasoning === 'object' && reasoning.mode != null
+      ? String(reasoning.mode)
+      : normalizeReasoningSettings(reasoning).mode;
+  return mode === 'mcp-connector';
+}
+
+/** @param {string|{ mode?: string }|null|undefined} reasoning */
+export function reasoningUsesSubscriptionCli(reasoning) {
+  const mode = normalizeReasoningSettings(
+    reasoning && typeof reasoning === 'object' ? reasoning : {},
+  ).mode;
+  return mode === 'auto' || mode === 'subscription' || mode === 'mcp-connector';
 }
 
 /**
@@ -64,7 +81,7 @@ export function resolveSubscriptionReasoningChannel(input = {}) {
  * @param {Record<string, { ok?: boolean }>} probes
  */
 export function reasoningSubscriptionReady(reasoning, probes = {}) {
-  if (reasoning.mode !== 'subscription') return false;
+  if (reasoning.mode !== 'subscription' && reasoning.mode !== 'auto') return false;
   const ch = reasoning.channel;
   const p = probes[ch];
   if (p && p.ok === true) return true;

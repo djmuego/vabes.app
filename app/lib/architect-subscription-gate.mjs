@@ -3,8 +3,8 @@
  * Active route = channel enabled in settings + CLI binary on PATH (probe).
  * Local licenseActive in owl.json (Settings) or WebMoon tier: pass licenseActive === false to block.
  */
-import { isCliArchitectChannel, isApiArchitectChannel } from './planning-compose-options.mjs';
-import { normalizeReasoningSettings } from './owl-reasoning-route.mjs';
+import { isCliArchitectChannel, isApiArchitectChannel, PLANNING_DEFAULT_ARCHITECT_CHANNEL } from './planning-compose-options.mjs';
+import { normalizeReasoningSettings, reasoningPrefersMcpPrimary } from './owl-reasoning-route.mjs';
 import { probePlanningArchitectCli } from './planning-architect-cli.mjs';
 import { resolveVabesConnectorRoute, VABES_CONNECTOR_ROUTE } from './vabes-connector-route.mjs';
 import {
@@ -61,7 +61,7 @@ function tr(lang, bag) {
  */
 export function gateArchitectSubscriptionRoute(input = {}) {
   const lang = input.lang === 'en' ? 'en' : 'ru';
-  const channel = String(input.channel || input.architectProvider || 'cursor').toLowerCase();
+  const channel = String(input.channel || input.architectProvider || PLANNING_DEFAULT_ARCHITECT_CHANNEL).toLowerCase();
   const reasoning = normalizeReasoningSettings(input.reasoning);
   const connector = resolveVabesConnectorRoute({
     licenseActive: input.licenseActive === true,
@@ -83,7 +83,11 @@ export function gateArchitectSubscriptionRoute(input = {}) {
   if (isMcpPlanningConnector(channel)) {
     const serverId = resolveMcpServerId(channel);
   const cliChannel = resolveCliChannelForPlanningConnector(channel);
-    if (connector.primary && mcpConnectorReadyFor(input.mcpSnapshot, serverId)) {
+    if (
+      reasoningPrefersMcpPrimary(reasoning) &&
+      connector.primary &&
+      mcpConnectorReadyFor(input.mcpSnapshot, serverId)
+    ) {
       return {
         allowed: true,
         code: ARCHITECT_SUBSCRIPTION_GATE.MCP_PRIMARY,
@@ -163,7 +167,7 @@ export function gateArchitectSubscriptionRoute(input = {}) {
     ? input.probeResult || { ok: true }
     : input.probeResult || probePlanningArchitectCli(channel, lang);
 
-  if (connector.primary && connector.mcpHost && connector.mcpReady) {
+  if (reasoningPrefersMcpPrimary(reasoning) && connector.primary && connector.mcpHost && connector.mcpReady) {
     const msg = connector.mcpReady
       ? (lang === 'en'
           ? 'Primary connector: MCP host (stdio). CLI is fallback.'

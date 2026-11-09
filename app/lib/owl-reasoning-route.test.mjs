@@ -2,16 +2,30 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   normalizeReasoningSettings,
+  reasoningPrefersMcpPrimary,
   resolveSubscriptionReasoningChannel,
   reasoningSubscriptionReady,
 } from './owl-reasoning-route.mjs';
 
-test('normalizeReasoningSettings defaults to MCP connector + Cursor channel', () => {
+test('normalizeReasoningSettings defaults to auto + Codex channel', () => {
   const r = normalizeReasoningSettings({});
-  assert.equal(r.mode, 'mcp-connector');
-  assert.equal(r.channel, 'cursor');
+  assert.equal(r.mode, 'auto');
+  assert.equal(r.channel, 'codex');
   assert.equal(r.enabled.codex, true);
   assert.equal(r.enabled.claude, true);
+});
+
+test('auto mode prefers CLI route; mcp-connector mode prefers MCP when primary', () => {
+  assert.equal(reasoningPrefersMcpPrimary({ mode: 'auto' }), false);
+  assert.equal(reasoningPrefersMcpPrimary({ mode: 'subscription' }), false);
+  assert.equal(reasoningPrefersMcpPrimary({ mode: 'mcp-connector' }), true);
+});
+
+test('resolveSubscriptionReasoningChannel: auto mode uses settings channel', () => {
+  const ch = resolveSubscriptionReasoningChannel({
+    reasoning: { mode: 'auto', channel: 'cursor' },
+  });
+  assert.equal(ch, 'cursor');
 });
 
 test('resolveSubscriptionReasoningChannel: owl chat uses settings channel', () => {

@@ -2,6 +2,7 @@
  * Settings → Подключения: MCP vibes.app + LLM routing (loopback /api/owl + /api/mcp).
  */
 import { MCP_CONNECTOR_CATALOG } from './lib/mcp-connector-catalog.mjs';
+import { PLANNING_DEFAULT_ARCHITECT_CHANNEL } from './lib/planning-compose-options.mjs';
 
 const HEROES = [
   { id: '01-vabes', ru: 'Vabes', en: 'Vabes' },
@@ -102,9 +103,26 @@ function renderMcpList(host, mcp, lang) {
   }
 }
 
+function ensureLlmAutoModeUi(root, lang) {
+  const mode = root.querySelector('#settingLlmMode');
+  if (mode && !mode.querySelector('option[value="auto"]')) {
+    const opt = document.createElement('option');
+    opt.value = 'auto';
+    opt.textContent = tx(lang, 'Авто (CLI, затем MCP)', 'Auto (CLI, then MCP)');
+    mode.insertBefore(opt, mode.firstChild);
+  }
+  if (!root.querySelector('#settingLlmAutoHint') && mode?.parentElement) {
+    const hint = document.createElement('p');
+    hint.className = 'settings-note';
+    hint.id = 'settingLlmAutoHint';
+    mode.parentElement.insertAdjacentElement('beforebegin', hint);
+  }
+}
+
 export function renderConnectionsSettings(dashboard, lang = 'ru') {
   const root = document.getElementById('settingsConnectionsMcp');
   if (!root) return;
+  ensureLlmAutoModeUi(root, lang);
   const owl = dashboard?.owl || {};
   const mcp = dashboard?.mcp || {};
   const mcpCfg = owl.mcp || {};
@@ -122,11 +140,18 @@ export function renderConnectionsSettings(dashboard, lang = 'ru') {
   const mode = root.querySelector('#settingLlmMode');
   if (mode && document.activeElement !== mode) {
     const r = owl.reasoning || {};
-    mode.value = r.mode === 'gemini' ? 'gemini' : r.mode === 'local' ? 'local' : 'subscription';
+    mode.value =
+      r.mode === 'gemini'
+        ? 'gemini'
+        : r.mode === 'local'
+          ? 'local'
+          : r.mode === 'subscription'
+            ? 'subscription'
+            : 'auto';
   }
   const ch = root.querySelector('#settingLlmChannel');
   if (ch && document.activeElement !== ch) {
-    ch.value = owl.planning?.architectChannel || 'cursor';
+    ch.value = owl.planning?.architectChannel || PLANNING_DEFAULT_ARCHITECT_CHANNEL;
   }
   const hero = root.querySelector('#settingLlmHero');
   if (hero && document.activeElement !== hero) {
@@ -144,13 +169,41 @@ export function renderConnectionsSettings(dashboard, lang = 'ru') {
 
   const route = root.querySelector('#settingConnectorRoute');
   if (route) {
+    const reasoningMode = owl.reasoning?.mode || 'auto';
     const primaryOn = mcpCfg.primaryConnector !== false && mcpCfg.enabled !== false;
-    const ready = mcp?.enabled && (mcp.servers || []).some((s) => s.state === 'running');
-    route.textContent = primaryOn && ready
-      ? tx(lang, 'Основной коннектор: MCP (stdio). CLI — запасной.', 'Primary connector: MCP (stdio). CLI is fallback.')
-      : primaryOn
-        ? tx(lang, 'Коннектор MCP включён; обнови серверы.', 'MCP connector on; refresh servers.')
-        : tx(lang, 'Маршрут: подписка CLI.', 'Route: subscription CLI.');
+    const ready = mcp?.enabled && (mcp.servers || []).some((s) => s.state === 'running' && (s.toolCount || 0) > 0);
+    if (reasoningMode === 'auto' || reasoningMode === 'subscription') {
+      route.textContent = ready
+        ? tx(
+            lang,
+            'Авто: сначала подписка CLI; MCP подключится, когда stdio готов.',
+            'Auto: subscription CLI first; MCP joins when stdio is ready.',
+          )
+        : tx(
+            lang,
+            'Авто: подписка CLI (Cursor/Codex). MCP — по желанию после «Обновить».',
+            'Auto: subscription CLI (Cursor/Codex). MCP optional after Refresh.',
+          );
+    } else if (reasoningMode === 'mcp-connector' && primaryOn && ready) {
+      route.textContent = tx(
+        lang,
+        'MCP основной (stdio). CLI — запасной.',
+        'MCP primary (stdio). CLI is fallback.',
+      );
+    } else if (reasoningMode === 'mcp-connector' && primaryOn) {
+      route.textContent = tx(lang, 'MCP основной; обнови stdio-сессии.', 'MCP primary; refresh stdio sessions.');
+    } else {
+      route.textContent = tx(lang, 'Маршрут: подписка CLI.', 'Route: subscription CLI.');
+    }
+  }
+
+  const autoHint = root.querySelector('#settingLlmAutoHint');
+  if (autoHint) {
+    autoHint.textContent = tx(
+      lang,
+      'В планировании не выбирай GitHub (MCP) и MCP vibes.app, пока сервер не running — иначе тихий запасной CLI. Асинхронно: «Передай архитектору: …». Каталог проверенных стеков — позже в библиотеке знаний.',
+      'In planning, avoid GitHub (MCP) and MCP vibes.app until the server is running — silent CLI fallback otherwise. Async: “Forward to architect: …”. Verified stack catalog — later in the knowledge library.',
+    );
   }
 }
 

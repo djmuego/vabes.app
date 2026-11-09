@@ -5,6 +5,17 @@ import {
   gateArchitectSubscriptionRoute,
 } from './architect-subscription-gate.mjs';
 
+test('default meta-architect channel is Codex', () => {
+  const g = gateArchitectSubscriptionRoute({
+    licenseActive: true,
+    mcp: { enabled: false, primaryConnector: false },
+    skipProbe: true,
+    probeResult: { ok: true },
+  });
+  assert.equal(g.allowed, true);
+  assert.equal(g.channel, 'codex');
+});
+
 test('blocks API channels for meta-architect', () => {
   const g = gateArchitectSubscriptionRoute({ channel: 'gemini', lang: 'ru', skipProbe: true });
   assert.equal(g.allowed, false);
@@ -55,10 +66,11 @@ test('allows when licenseActive is true', () => {
   assert.equal(g.allowed, true);
 });
 
-test('MCP primary when snapshot ready', () => {
+test('MCP primary when snapshot ready (mcp-connector mode only)', () => {
   const g = gateArchitectSubscriptionRoute({
     channel: 'cursor',
     licenseActive: true,
+    reasoning: { mode: 'mcp-connector' },
     skipProbe: true,
     probeResult: { ok: false },
     mcp: { enabled: true, primaryConnector: true },
@@ -69,4 +81,21 @@ test('MCP primary when snapshot ready', () => {
   });
   assert.equal(g.allowed, true);
   assert.equal(g.route, 'mcp-connector');
+});
+
+test('auto mode uses CLI when MCP ready (no MCP-primary gate)', () => {
+  const g = gateArchitectSubscriptionRoute({
+    channel: 'cursor',
+    licenseActive: true,
+    reasoning: { mode: 'auto' },
+    skipProbe: true,
+    probeResult: { ok: true },
+    mcp: { enabled: true, primaryConnector: true },
+    mcpSnapshot: {
+      enabled: true,
+      servers: [{ id: 'demo', state: 'running', toolCount: 1 }],
+    },
+  });
+  assert.equal(g.allowed, true);
+  assert.equal(g.route, 'subscription-cli');
 });

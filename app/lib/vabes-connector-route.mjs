@@ -1,6 +1,7 @@
 /**
  * Vabes connector preference: MCP host first (W172), subscription CLI supplements.
  */
+import { normalizeReasoningSettings, reasoningPrefersMcpPrimary } from './owl-reasoning-route.mjs';
 import {
   mcpConnectorReady,
   resolveMcpHostEnabled,
@@ -28,12 +29,26 @@ export function resolveVabesConnectorRoute(input = {}) {
   const primary = resolveMcpPrimaryConnector(mcpSettings);
   const snap = input.mcpSnapshot || { enabled: hostOn, servers: [] };
   const ready = hostOn && mcpConnectorReady(snap);
-  const mode = String(input.reasoning?.mode || 'subscription');
+  const reasoning = normalizeReasoningSettings(input.reasoning || {});
+  const mode = reasoning.mode;
 
   if (mode === 'local') {
     return { route: VABES_CONNECTOR_ROUTE.LOCAL, mcpHost: hostOn, mcpReady: ready, primary };
   }
-  if (hostOn && primary) {
+
+  if (mode === 'auto') {
+    return {
+      route: VABES_CONNECTOR_ROUTE.CLI,
+      mcpHost: hostOn,
+      mcpReady: ready,
+      primary: false,
+      mcpBoost: ready,
+      fallback: ready ? VABES_CONNECTOR_ROUTE.MCP : null,
+    };
+  }
+
+  const mcpFirst = reasoningPrefersMcpPrimary(reasoning) && hostOn && primary;
+  if (mcpFirst) {
     return {
       route: ready ? VABES_CONNECTOR_ROUTE.MCP : VABES_CONNECTOR_ROUTE.CLI,
       mcpHost: true,

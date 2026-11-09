@@ -2,6 +2,7 @@
  * MCP-primary executor with automatic CLI failover (W172).
  */
 import { gateArchitectSubscriptionRoute } from './architect-subscription-gate.mjs';
+import { reasoningPrefersMcpPrimary } from './owl-reasoning-route.mjs';
 import { runPlanningArchitectCli } from './planning-architect-cli.mjs';
 import { mcpConnectorReady } from './vabes-mcp-runtime.mjs';
 import { mcpConnectorReadyFor } from './vabes-mcp-connector-id.mjs';
@@ -48,7 +49,10 @@ export async function runMcpPrimaryWithFailover(input, deps = {}) {
   const connectorId = String(input.connectorId || channel).toLowerCase();
   const mcpServerId = input.mcpServerId ?? null;
   const lang = input.lang === 'en' ? 'en' : 'ru';
-  const primary = input.mcp?.primaryConnector !== false && input.mcp?.enabled !== false;
+  const primary =
+    reasoningPrefersMcpPrimary(input.reasoning) &&
+    input.mcp?.primaryConnector !== false &&
+    input.mcp?.enabled !== false;
   let snap = input.mcpSnapshot || null;
 
   if (primary && deps.mcpHost && input.licenseActive === true) {
