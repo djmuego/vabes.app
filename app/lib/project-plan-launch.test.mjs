@@ -30,6 +30,7 @@ import {
   collectPlanModules,
   renderProjectSideReadiness,
   renderPlanningPanel,
+  renderPlanningChatsComposeDock,
 } from './project-plan-launch.mjs';
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
@@ -201,7 +202,34 @@ test('renderPlanningPanel renders assistant messages without TDZ on activeChanne
     planningChannelSelected: 'cursor',
   });
   assert.match(html, /ppl-planning-msg--assistant/);
-  assert.match(html, /data-planning-input/);
+  assert.match(html, /ppl-planning-msg-row--assistant/);
+  assert.match(html, /data-chat-act="forward"/);
+  assert.doesNotMatch(html, /data-planning-input/);
+  const dock = renderPlanningChatsComposeDock({
+    esc,
+    language: 'ru',
+    projectKey: 'vabes',
+    busy: false,
+    chatsVscShell: true,
+    planningActiveThreadId: 'architect',
+    planningChannelSelected: 'cursor',
+    planningExecutorPowerSelected: 'balanced',
+  });
+  assert.match(dock, /data-planning-input/);
+  assert.match(dock, /data-chats-compose-overflow/);
+});
+
+test('renderPlanningPanel shows CLI wait hint while busy', () => {
+  const html = renderPlanningPanel({
+    esc,
+    language: 'ru',
+    projectKey: 'vabes',
+    messages: [],
+    busy: true,
+    planningChannelSelected: 'auto',
+  });
+  assert.match(html, /Архитектор думает/);
+  assert.match(html, /CLI до ~2 мин/);
 });
 
 test('renderPlanningPanel includes channel and power selects without duplicate superhero picker', () => {
@@ -215,11 +243,22 @@ test('renderPlanningPanel includes channel and power selects without duplicate s
   });
   assert.doesNotMatch(html, /data-planning-hero/);
   assert.doesNotMatch(html, /Супергерой/);
-  assert.match(html, /data-planning-channel/);
-  assert.match(html, /data-planning-executor/);
+  assert.match(html, /data-planning-route/);
+  assert.match(html, /Архитектор \(маршрут\)/);
+  assert.doesNotMatch(html, /data-planning-executor/);
   assert.match(html, /data-planning-form/);
   assert.match(html, /ppl-planning-compose-bar/);
   assert.match(html, /data-planning-file-trigger/);
+  assert.match(html, /data-planning-dictate/);
+  assert.match(html, /aria-label="Надиктовать сообщение"/);
+  assert.match(html, /aria-label="Отправить"/);
+});
+
+test('project planning composer keeps voice and send adjacent, while chats uses its separate call control', () => {
+  const planning = renderPlanningPanel({ esc, language: 'ru', projectKey: 'vabes', messages: [] });
+  assert.match(planning, /data-planning-dictate[\s\S]*?<\/button>\s*<button type="submit"/);
+  const chats = renderPlanningChatsComposeDock({ esc, language: 'ru', projectKey: 'vabes', chatsVscShell: true });
+  assert.doesNotMatch(chats, /data-planning-dictate/);
 });
 
 test('workspace panels wrap with status badge', () => {

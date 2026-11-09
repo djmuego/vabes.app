@@ -43,6 +43,15 @@ export const PLANNING_ADVANCED_ARCHITECT_CHANNEL_IDS = Object.freeze([
   'deepseek',
 ]);
 
+/** Unified planning route select (MVP row). */
+export const PLANNING_ARCHITECT_ROUTE_AUTO_ID = 'auto';
+export const PLANNING_ARCHITECT_ROUTE_MVP_IDS = Object.freeze([
+  PLANNING_ARCHITECT_ROUTE_AUTO_ID,
+  'cursor',
+  'codex',
+  'claude',
+]);
+
 /**
  * @param {{ advanced?: boolean }} [opts]
  */
@@ -52,6 +61,60 @@ export function planningArchitectChannelsForUi(opts = {}) {
     ? [...PLANNING_MVP_ARCHITECT_CHANNEL_IDS, ...PLANNING_ADVANCED_ARCHITECT_CHANNEL_IDS]
     : PLANNING_MVP_ARCHITECT_CHANNEL_IDS;
   return PLANNING_ARCHITECT_CHANNELS.filter((c) => ids.includes(c.id));
+}
+
+const ROUTE_LABEL = {
+  auto: { ru: 'Авто (Codex CLI)', en: 'Auto (Codex CLI)' },
+  cursor: { ru: 'Cursor CLI', en: 'Cursor CLI' },
+  codex: { ru: 'Codex CLI', en: 'Codex CLI' },
+  claude: { ru: 'Claude CLI', en: 'Claude Code CLI' },
+};
+
+/**
+ * Options for the single «Архитектор (маршрут)» select in planning compose.
+ * @param {{ advanced?: boolean, language?: 'ru' | 'en' }} [opts]
+ */
+export function planningArchitectRouteForUi(opts = {}) {
+  const advanced = opts.advanced === true;
+  const language = opts.language === 'en' ? 'en' : 'ru';
+  const label = (id) => {
+    const custom = ROUTE_LABEL[id];
+    if (custom) return { id, labelRu: custom.ru, labelEn: custom.en };
+    const row = PLANNING_ARCHITECT_CHANNELS.find((c) => c.id === id);
+    if (!row) return { id, labelRu: id, labelEn: id };
+    const short = CHANNEL_LABEL[id];
+    return {
+      id,
+      labelRu: short?.ru || row.labelRu,
+      labelEn: short?.en || row.labelEn,
+    };
+  };
+  return PLANNING_ARCHITECT_ROUTE_MVP_IDS.map((id) => label(id));
+}
+
+/**
+ * @param {string} stored localStorage project.planning.channel value
+ */
+export function normalizePlanningRouteSelection(stored) {
+  const v = String(stored || '').trim().toLowerCase();
+  if (!v) return PLANNING_ARCHITECT_ROUTE_AUTO_ID;
+  if (v === PLANNING_ARCHITECT_ROUTE_AUTO_ID) return v;
+  if (
+    [...PLANNING_MVP_ARCHITECT_CHANNEL_IDS, ...PLANNING_ADVANCED_ARCHITECT_CHANNEL_IDS].includes(v)
+  ) {
+    return v;
+  }
+  return PLANNING_ARCHITECT_ROUTE_AUTO_ID;
+}
+
+/**
+ * @param {string} routeId
+ * @returns {string|undefined} architectProvider for /api/owl chat (auto → server default)
+ */
+export function planningRouteToArchitectProvider(routeId) {
+  const route = normalizePlanningRouteSelection(routeId);
+  if (route === PLANNING_ARCHITECT_ROUTE_AUTO_ID) return undefined;
+  return route;
 }
 
 /**

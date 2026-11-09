@@ -2,7 +2,11 @@
  * Settings → Подключения: MCP vibes.app + LLM routing (loopback /api/owl + /api/mcp).
  */
 import { MCP_CONNECTOR_CATALOG } from './lib/mcp-connector-catalog.mjs';
-import { PLANNING_DEFAULT_ARCHITECT_CHANNEL } from './lib/planning-compose-options.mjs';
+import {
+  PLANNING_DEFAULT_ARCHITECT_CHANNEL,
+  PLANNING_ARCHITECT_ROUTE_AUTO_ID,
+  normalizePlanningRouteSelection,
+} from './lib/planning-compose-options.mjs';
 
 const HEROES = [
   { id: '01-vabes', ru: 'Vabes', en: 'Vabes' },
@@ -106,67 +110,113 @@ function renderMcpList(host, mcp, lang) {
 const MVP_ARCHITECT_CHANNEL_IDS = ['codex', 'cursor', 'claude'];
 const ADVANCED_ARCHITECT_CHANNEL_IDS = ['gemini', 'deepseek'];
 
-function ensureLlmAutoModeUi(root, lang) {
-  const mode = root.querySelector('#settingLlmMode');
-  if (mode) {
-    const want = [
-      { value: 'auto', ru: 'Авто (CLI, затем MCP)', en: 'Auto (CLI, then MCP)' },
-      { value: 'subscription', ru: 'Подписка CLI', en: 'Subscription CLI' },
-      { value: 'gemini', ru: 'Gemini API', en: 'Gemini API' },
-      { value: 'local', ru: 'Локально', en: 'Local' },
-    ];
-    if (!mode.dataset.mvpOptions) {
-      mode.replaceChildren();
-      for (const o of want) {
-        const opt = document.createElement('option');
-        opt.value = o.value;
-        opt.textContent = tx(lang, o.ru, o.en);
-        mode.append(opt);
-      }
-      mode.dataset.mvpOptions = '1';
-    }
-    let details = root.querySelector('#settingLlmAdvanced');
-    if (!details) {
-      details = document.createElement('details');
-      details.id = 'settingLlmAdvanced';
-      details.className = 'settings-advanced';
-      details.innerHTML = `<summary>${tx(lang, 'Расширенные режимы', 'Advanced modes')}</summary>`;
-      const advMode = document.createElement('label');
-      advMode.className = 'settings-row';
-      advMode.innerHTML = `<span>${tx(lang, 'Режим MCP-first', 'MCP-first mode')}</span><select id="settingLlmModeAdvanced"><option value="mcp-connector">${tx(lang, 'MCP основной (stdio)', 'MCP primary (stdio)')}</option></select>`;
-      details.append(advMode);
-      mode.closest('.settings-card')?.append(details) || root.append(details);
-    }
-  }
-  if (!root.querySelector('#settingLlmAutoHint') && mode?.parentElement) {
-    const hint = document.createElement('p');
-    hint.className = 'settings-note';
-    hint.id = 'settingLlmAutoHint';
-    mode.parentElement.insertAdjacentElement('afterend', hint);
-  }
-}
+const ROUTE_LABELS = [
+  { id: PLANNING_ARCHITECT_ROUTE_AUTO_ID, ru: 'Авто (Codex CLI)', en: 'Auto (Codex CLI)' },
+  { id: 'cursor', ru: 'Cursor CLI', en: 'Cursor CLI' },
+  { id: 'codex', ru: 'Codex CLI', en: 'Codex CLI' },
+  { id: 'claude', ru: 'Claude CLI', en: 'Claude Code CLI' },
+  { id: 'gemini', ru: 'Gemini API', en: 'Gemini API' },
+  { id: 'deepseek', ru: 'DeepSeek API', en: 'DeepSeek API' },
+  { id: 'mcp-vibes-app', ru: 'MCP vibes.app', en: 'MCP vibes.app' },
+  { id: 'github', ru: 'GitHub MCP', en: 'GitHub MCP' },
+  { id: 'local', ru: 'Локально', en: 'Local' },
+];
 
-function syncMvpArchitectChannelSelect(root, lang, owl, advanced) {
-  const ch = root.querySelector('#settingLlmChannel');
-  if (!ch) return;
-  const selected = owl.planning?.architectChannel || PLANNING_DEFAULT_ARCHITECT_CHANNEL;
-  const ids = advanced
-    ? [...MVP_ARCHITECT_CHANNEL_IDS, ...ADVANCED_ARCHITECT_CHANNEL_IDS]
-    : MVP_ARCHITECT_CHANNEL_IDS;
-  if (ch.dataset.mvpAdvanced !== (advanced ? '1' : '0')) {
-    ch.replaceChildren();
-    for (const id of ids) {
-      const meta = CHANNELS.find((c) => c.id === id);
-      if (!meta) continue;
+function ensureLlmRouteUi(root, lang) {
+  const mode = root.querySelector('#settingLlmMode');
+  const channel = root.querySelector('#settingLlmChannel');
+  let route = root.querySelector('#settingLlmRoute');
+  if (!route) {
+    const row = document.createElement('label');
+    row.className = 'settings-row';
+    row.innerHTML = `<span data-settings-copy="llmRoute">${tx(lang, 'Архитектор (маршрут)', 'Architect (route)')}</span>`;
+    route = document.createElement('select');
+    route.id = 'settingLlmRoute';
+    row.append(route);
+    const anchor = mode?.closest('.settings-row') || channel?.closest('.settings-row');
+    if (anchor) anchor.replaceWith(row);
+    else root.querySelector('h3[data-settings-copy="llmRoutingTitle"]')?.insertAdjacentElement('afterend', row);
+    mode?.closest('.settings-row')?.remove();
+    channel?.closest('.settings-row')?.remove();
+  }
+  if (!route.dataset.mvpOptions) {
+    route.replaceChildren();
+    for (const id of [PLANNING_ARCHITECT_ROUTE_AUTO_ID, 'cursor', 'codex', 'claude']) {
+      const meta = ROUTE_LABELS.find((c) => c.id === id);
       const opt = document.createElement('option');
       opt.value = id;
       opt.textContent = tx(lang, meta.ru, meta.en);
-      ch.append(opt);
+      route.append(opt);
     }
-    ch.dataset.mvpAdvanced = advanced ? '1' : '0';
+    const more = document.createElement('optgroup');
+    more.label = tx(lang, 'Ещё…', 'More…');
+    for (const id of ['gemini', 'deepseek', 'mcp-vibes-app', 'github', 'local']) {
+      const meta = ROUTE_LABELS.find((c) => c.id === id);
+      const opt = document.createElement('option');
+      opt.value = id;
+      opt.textContent = tx(lang, meta?.ru || id, meta?.en || id);
+      more.append(opt);
+    }
+    route.append(more);
+    route.dataset.mvpOptions = '1';
   }
-  if (document.activeElement !== ch) {
-    ch.value = ids.includes(selected) ? selected : PLANNING_DEFAULT_ARCHITECT_CHANNEL;
+  let details = root.querySelector('#settingLlmAdvanced');
+  if (!details) {
+    details = document.createElement('details');
+    details.id = 'settingLlmAdvanced';
+    details.className = 'settings-advanced';
+    details.hidden = true;
+    details.innerHTML = `<summary>${tx(lang, 'Расширенные режимы', 'Advanced modes')}</summary>`;
+    const advMode = document.createElement('label');
+    advMode.className = 'settings-row';
+    advMode.innerHTML = `<span>${tx(lang, 'Режим MCP-first', 'MCP-first mode')}</span><select id="settingLlmModeAdvanced"><option value="mcp-connector">${tx(lang, 'MCP основной (stdio)', 'MCP primary (stdio)')}</option></select>`;
+    details.append(advMode);
+    route.closest('.settings-card')?.append(details) || root.append(details);
+  }
+  if (!root.querySelector('#settingLlmAutoHint') && route.parentElement) {
+    const hint = document.createElement('p');
+    hint.className = 'settings-note';
+    hint.id = 'settingLlmAutoHint';
+    route.parentElement.insertAdjacentElement('afterend', hint);
+  }
+}
+
+function owlRouteFromSettings(owl) {
+  const r = owl.reasoning || {};
+  const mode = String(r.mode || 'auto');
+  const ch = String(owl.planning?.architectChannel || PLANNING_DEFAULT_ARCHITECT_CHANNEL).toLowerCase();
+  if (mode === 'gemini' || ch === 'gemini') return 'gemini';
+  if (ch === 'deepseek') return 'deepseek';
+  if (ch === 'mcp-vibes-app' || ch === 'github') return ch;
+  if (mode === 'local') return 'local';
+  if (mode === 'mcp-connector') return 'mcp-vibes-app';
+  if (ch === 'cursor' || ch === 'claude') return ch;
+  if (ch === 'codex' && mode === 'subscription') return 'codex';
+  return PLANNING_ARCHITECT_ROUTE_AUTO_ID;
+}
+
+function patchFromLlmRoute(routeId) {
+  const route = normalizePlanningRouteSelection(routeId);
+  if (route === 'gemini') return { reasoning: { mode: 'gemini' }, planning: { architectChannel: 'gemini' } };
+  if (route === 'deepseek') return { reasoning: { mode: 'auto' }, planning: { architectChannel: 'deepseek' } };
+  if (route === 'local') return { reasoning: { mode: 'local' }, planning: { architectChannel: 'codex' } };
+  if (route === 'mcp-vibes-app' || route === 'github') {
+    return { reasoning: { mode: 'mcp-connector' }, planning: { architectChannel: route } };
+  }
+  if (route === PLANNING_ARCHITECT_ROUTE_AUTO_ID) {
+    return { reasoning: { mode: 'auto' }, planning: { architectChannel: 'codex' } };
+  }
+  return { reasoning: { mode: 'auto' }, planning: { architectChannel: route } };
+}
+
+function syncMvpArchitectRouteSelect(root, lang, owl) {
+  const route = root.querySelector('#settingLlmRoute');
+  if (!route) return;
+  if (document.activeElement !== route) {
+    const pick = owlRouteFromSettings(owl);
+    route.value = [...route.options].some((o) => o.value === pick)
+      ? pick
+      : PLANNING_ARCHITECT_ROUTE_AUTO_ID;
   }
 }
 
@@ -184,7 +234,7 @@ function syncMvpSettingsVisibility(root, reasoningMode) {
 export function renderConnectionsSettings(dashboard, lang = 'ru') {
   const root = document.getElementById('settingsConnectionsMcp');
   if (!root) return;
-  ensureLlmAutoModeUi(root, lang);
+  ensureLlmRouteUi(root, lang);
   const owl = dashboard?.owl || {};
   const reasoningMode = owl.reasoning?.mode || 'auto';
   const mcp = dashboard?.mcp || {};
@@ -200,30 +250,15 @@ export function renderConnectionsSettings(dashboard, lang = 'ru') {
   const primary = root.querySelector('#settingMcpPrimary');
   if (primary && !primary.dataset.busy) primary.checked = mcpCfg.primaryConnector !== false;
 
-  const mode = root.querySelector('#settingLlmMode');
   const advMode = root.querySelector('#settingLlmModeAdvanced');
-  if (mode && document.activeElement !== mode) {
-    const r = owl.reasoning || {};
-    const pick =
-      r.mode === 'gemini'
-        ? 'gemini'
-        : r.mode === 'local'
-          ? 'local'
-          : r.mode === 'subscription'
-            ? 'subscription'
-            : r.mode === 'mcp-connector'
-              ? 'auto'
-              : 'auto';
-    mode.value = pick;
-    if (advMode && document.activeElement !== advMode) {
-      advMode.value = r.mode === 'mcp-connector' ? 'mcp-connector' : 'mcp-connector';
-    }
+  const adv = root.querySelector('#settingLlmAdvanced');
+  if (adv) adv.hidden = reasoningMode !== 'mcp-connector';
+  if (advMode && document.activeElement !== advMode) {
+    advMode.value = reasoningMode === 'mcp-connector' ? 'mcp-connector' : 'mcp-connector';
   }
-  const channelsAdvanced =
-    reasoningMode === 'gemini' ||
-    reasoningMode === 'mcp-connector' ||
-    ADVANCED_ARCHITECT_CHANNEL_IDS.includes(String(owl.planning?.architectChannel || ''));
-  syncMvpArchitectChannelSelect(root, lang, owl, channelsAdvanced);
+  syncMvpArchitectRouteSelect(root, lang, owl);
+  root.querySelector('#settingLlmMode')?.closest('.settings-row')?.setAttribute('hidden', '');
+  root.querySelector('#settingLlmChannel')?.closest('.settings-row')?.setAttribute('hidden', '');
   const hero = root.querySelector('#settingLlmHero');
   if (hero && document.activeElement !== hero) {
     hero.value = owl.planning?.defaultHero || '01-vabes';
@@ -312,15 +347,12 @@ export function bindConnectionsSettings(opts = {}) {
       } else if (id === 'settingMcpPrimary') {
         await owlSave({ mcp: { primaryConnector: box.checked } }, lang());
         feedback('settingMcpFeedback', 'Приоритет коннектора сохранён.', 'Connector priority saved.');
-      } else if (id === 'settingLlmMode') {
-        await owlSave({ reasoning: { mode: box.value } }, lang());
-        feedback('settingLlmFeedback', 'Режим маршрута сохранён.', 'Routing mode saved.');
+      } else if (id === 'settingLlmRoute') {
+        await owlSave(patchFromLlmRoute(box.value), lang());
+        feedback('settingLlmFeedback', 'Маршрут архитектора сохранён.', 'Architect route saved.');
       } else if (id === 'settingLlmModeAdvanced') {
         await owlSave({ reasoning: { mode: box.value } }, lang());
         feedback('settingLlmFeedback', 'Расширенный режим сохранён.', 'Advanced mode saved.');
-      } else if (id === 'settingLlmChannel') {
-        await owlSave({ planning: { architectChannel: box.value } }, lang());
-        feedback('settingLlmFeedback', 'Канал архитектора сохранён.', 'Architect channel saved.');
       } else if (id === 'settingLlmHero') {
         await owlSave({ planning: { defaultHero: box.value } }, lang());
         feedback('settingLlmFeedback', 'Персонаж планирования сохранён.', 'Planning character saved.');

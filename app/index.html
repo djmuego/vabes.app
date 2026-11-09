@@ -1858,9 +1858,8 @@ body.dashboard-sec-chats .chats-vsc :is(button,select,textarea):focus-visible{ou
      <button type="button" class="btn" id="settingMcpRefresh" data-settings-copy="mcpRefresh">Обновить stdio-сессии</button>
      <p class="settings-feedback" id="settingMcpFeedback" role="status"></p>
      <h3 class="settings-card-sub" data-settings-copy="llmRoutingTitle">Маршрут LLM и персонажи</h3>
-     <label class="settings-row"><span data-settings-copy="llmMode">Режим</span><select id="settingLlmMode"><option value="auto">Авто (CLI, затем MCP)</option><option value="subscription">Подписка CLI</option><option value="gemini">Gemini API</option><option value="local">Локально</option></select></label>
+     <label class="settings-row"><span data-settings-copy="llmRoute">Архитектор (маршрут)</span><select id="settingLlmRoute"></select></label>
      <p class="settings-note" id="settingLlmAutoHint"></p>
-     <label class="settings-row"><span data-settings-copy="llmChannel">Канал архитектора</span><select id="settingLlmChannel"><option value="codex">Codex (CLI)</option><option value="cursor">Cursor (подписка, CLI)</option><option value="claude">Claude Code (CLI)</option></select></label>
      <label class="settings-row"><span data-settings-copy="llmHero">Персонаж планирования</span><select id="settingLlmHero"><option value="01-vabes">Vabes</option><option value="06-sofa">Sofa</option><option value="03-ada">Ada</option></select></label>
      <label class="settings-row"><span data-settings-copy="llmGeminiModel">Модель Gemini</span><input id="settingLlmGeminiModel" type="text" spellcheck="false" autocomplete="off" /></label>
      <p class="settings-feedback" id="settingLlmFeedback" role="status"></p>
@@ -6170,6 +6169,15 @@ const PLANNING_ADVANCED_ARCHITECT_CHANNEL_IDS = Object.freeze([
   'deepseek',
 ]);
 
+/** Unified planning route select (MVP row). */
+const PLANNING_ARCHITECT_ROUTE_AUTO_ID = 'auto';
+const PLANNING_ARCHITECT_ROUTE_MVP_IDS = Object.freeze([
+  PLANNING_ARCHITECT_ROUTE_AUTO_ID,
+  'cursor',
+  'codex',
+  'claude',
+]);
+
 /**
  * @param {{ advanced?: boolean }} [opts]
  */
@@ -6179,6 +6187,60 @@ function planningArchitectChannelsForUi(opts = {}) {
     ? [...PLANNING_MVP_ARCHITECT_CHANNEL_IDS, ...PLANNING_ADVANCED_ARCHITECT_CHANNEL_IDS]
     : PLANNING_MVP_ARCHITECT_CHANNEL_IDS;
   return PLANNING_ARCHITECT_CHANNELS.filter((c) => ids.includes(c.id));
+}
+
+const ROUTE_LABEL = {
+  auto: { ru: 'Авто (Codex CLI)', en: 'Auto (Codex CLI)' },
+  cursor: { ru: 'Cursor CLI', en: 'Cursor CLI' },
+  codex: { ru: 'Codex CLI', en: 'Codex CLI' },
+  claude: { ru: 'Claude CLI', en: 'Claude Code CLI' },
+};
+
+/**
+ * Options for the single «Архитектор (маршрут)» select in planning compose.
+ * @param {{ advanced?: boolean, language?: 'ru' | 'en' }} [opts]
+ */
+function planningArchitectRouteForUi(opts = {}) {
+  const advanced = opts.advanced === true;
+  const language = opts.language === 'en' ? 'en' : 'ru';
+  const label = (id) => {
+    const custom = ROUTE_LABEL[id];
+    if (custom) return { id, labelRu: custom.ru, labelEn: custom.en };
+    const row = PLANNING_ARCHITECT_CHANNELS.find((c) => c.id === id);
+    if (!row) return { id, labelRu: id, labelEn: id };
+    const short = CHANNEL_LABEL[id];
+    return {
+      id,
+      labelRu: short?.ru || row.labelRu,
+      labelEn: short?.en || row.labelEn,
+    };
+  };
+  return PLANNING_ARCHITECT_ROUTE_MVP_IDS.map((id) => label(id));
+}
+
+/**
+ * @param {string} stored localStorage project.planning.channel value
+ */
+function normalizePlanningRouteSelection(stored) {
+  const v = String(stored || '').trim().toLowerCase();
+  if (!v) return PLANNING_ARCHITECT_ROUTE_AUTO_ID;
+  if (v === PLANNING_ARCHITECT_ROUTE_AUTO_ID) return v;
+  if (
+    [...PLANNING_MVP_ARCHITECT_CHANNEL_IDS, ...PLANNING_ADVANCED_ARCHITECT_CHANNEL_IDS].includes(v)
+  ) {
+    return v;
+  }
+  return PLANNING_ARCHITECT_ROUTE_AUTO_ID;
+}
+
+/**
+ * @param {string} routeId
+ * @returns {string|undefined} architectProvider for /api/owl chat (auto → server default)
+ */
+function planningRouteToArchitectProvider(routeId) {
+  const route = normalizePlanningRouteSelection(routeId);
+  if (route === PLANNING_ARCHITECT_ROUTE_AUTO_ID) return undefined;
+  return route;
 }
 
 /**
@@ -9357,6 +9419,38 @@ function renderPlanningOptionRow(esc, language, projectKey, { id, labelFor, labe
   </div>`;
 }
 
+function renderPlanningRouteSelectHTML(esc, language, projectKey, { id, selected, busy, channelsAdvanced }) {
+  const sel = normalizePlanningRouteSelection(selected);
+  const mvp = planningArchitectRouteForUi({ advanced: false, language });
+  const mvpHtml = mvp
+    .map((o) => {
+      const text = language === 'en' ? o.labelEn : o.labelRu;
+      return `<option value="${esc(String(o.id))}"${String(o.id) === sel ? ' selected' : ''}>${esc(String(text))}</option>`;
+    })
+    .join('');
+  let moreHtml = '';
+  if (channelsAdvanced) {
+    const extra = planningArchitectChannelsForUi({ advanced: true }).filter(
+      (c) => !mvp.some((m) => m.id === c.id),
+    );
+    if (extra.length) {
+      const groupLabel = esc(trProject(language, 'Ещё…', 'More…'));
+      const inner = extra
+        .map((c) => {
+          const text = language === 'en' ? c.labelEn : c.labelRu;
+          return `<option value="${esc(String(c.id))}"${String(c.id) === sel ? ' selected' : ''}>${esc(String(text))}</option>`;
+        })
+        .join('');
+      moreHtml = `<optgroup label="${groupLabel}">${inner}</optgroup>`;
+    }
+  }
+  return `<div class="ppl-planning-model-row ppl-planning-route-row">
+    <label for="${esc(id)}">${esc(trProject(language, 'Архитектор (маршрут)', 'Architect (route)'))}</label>
+    <select id="${esc(id)}" name="planningArchitectRoute" data-planning-channel data-planning-route data-planning-key="${esc(projectKey)}"${busy ? ' disabled' : ''}>${mvpHtml}${moreHtml}</select>
+    ${channelsAdvanced ? '' : `<button type="button" class="btn btn--ghost ppl-planning-route-more" data-planning-channels-advanced data-planning-key="${esc(projectKey)}"${busy ? ' disabled' : ''}>${esc(trProject(language, 'Ещё…', 'More…'))}</button>`}
+  </div>`;
+}
+
 function renderPlanningMessageBlockHTML(esc, language, m, index, opts) {
   const role = m.role === 'assistant' ? 'assistant' : m.role === 'system' ? 'system' : 'user';
   const label =
@@ -9472,13 +9566,13 @@ function renderPlanningComposeFormInnerHTML(ctx) {
   const projectKey = String(ctx.projectKey || '');
   const busy = !!ctx.busy;
   const chatsVsc = !!ctx.chatsVscShell;
-  const channelSelected = ctx.planningChannelSelected || PLANNING_DEFAULT_ARCHITECT_CHANNEL;
+  const channelSelected = normalizePlanningRouteSelection(
+    ctx.planningChannelSelected || PLANNING_DEFAULT_ARCHITECT_CHANNEL,
+  );
   const powerSelected = ctx.planningExecutorPowerSelected || PLANNING_DEFAULT_EXECUTOR_POWER;
   const channelsAdvanced = ctx.planningChannelsAdvanced === true;
-  const architectChannels = planningArchitectChannelsForUi({ advanced: channelsAdvanced });
-  const executorOptions = planningExecutorPowerForUi({ advanced: channelsAdvanced, language });
-  const showGeminiModels = channelSelected === 'gemini';
-  const showDeepseekModels = channelSelected === 'deepseek';
+  const showGeminiModels = channelsAdvanced && channelSelected === 'gemini';
+  const showDeepseekModels = channelsAdvanced && channelSelected === 'deepseek';
   const activeThreadId = String(ctx.planningActiveThreadId || 'architect');
   const isMetaOrchestrator = activeThreadId === 'architect';
   const composePh = isMetaOrchestrator
@@ -9495,32 +9589,24 @@ function renderPlanningComposeFormInnerHTML(ctx) {
     chatsVsc,
   })}
       <div class="ppl-planning-controls" data-planning-controls${chatsVsc ? ' data-planning-controls--dock' : ''}>
-        <label class="ppl-planning-model-row ppl-planning-advanced-toggle">
-          <input type="checkbox" data-planning-channels-advanced data-planning-key="${esc(projectKey)}"${channelsAdvanced ? ' checked' : ''}${busy ? ' disabled' : ''} />
-          <span>${esc(trProject(language, 'Расширенные каналы (MCP, API)', 'Advanced channels (MCP, API)'))}</span>
-        </label>
-        ${renderPlanningOptionRow(esc, language, projectKey, {
-          id: 'pplPlanningChannel',
-          labelFor: 'planningChannel',
-          label: trProject(language, 'Архитектор (канал)', 'Architect (channel)'),
-          options: architectChannels,
+        ${renderPlanningRouteSelectHTML(esc, language, projectKey, {
+          id: 'pplPlanningRoute',
           selected: channelSelected,
-          dataAttr: 'data-planning-channel',
           busy,
+          channelsAdvanced,
         })}
-        ${renderPlanningOptionRow(esc, language, projectKey, {
-          id: 'pplPlanningExecutor',
-          labelFor: 'planningExecutorPower',
-          label: trProject(
-            language,
-            channelsAdvanced ? 'Мощность исполнителя' : 'Модель исполнителя',
-            channelsAdvanced ? 'Executor power' : 'Executor model',
-          ),
-          options: executorOptions,
-          selected: powerSelected,
-          dataAttr: 'data-planning-executor',
-          busy,
-        })}
+        ${channelsAdvanced
+          ? renderPlanningOptionRow(esc, language, projectKey, {
+              id: 'pplPlanningExecutor',
+              labelFor: 'planningExecutorPower',
+              label: trProject(language, 'Мощность исполнителя', 'Executor power'),
+              options: planningExecutorPowerForUi({ advanced: true, language }),
+              selected: powerSelected,
+              dataAttr: 'data-planning-executor',
+              busy,
+              extraClass: 'ppl-planning-advanced-only',
+            })
+          : ''}
         ${showGeminiModels ? `<div class="ppl-planning-model-row" data-planning-gemini-row>
         <label for="pplPlanningModel">${esc(trProject(language, 'Модель Gemini API', 'Gemini API model'))}</label>
         <select id="pplPlanningModel" name="architectModel" data-planning-model data-planning-key="${esc(projectKey)}"${busy ? ' disabled' : ''}>
@@ -9540,7 +9626,7 @@ function renderPlanningComposeFormInnerHTML(ctx) {
           busy,
         }) : ''}
       </div>
-      <p class="settings-note ppl-planning-route-note" data-planning-route-hint hidden></p>`;
+      <p class="settings-note ppl-planning-route-note" data-planning-route-hint${busy ? '' : ' hidden'}>${busy ? esc(trProject(language, 'Архитектор думает… CLI может отвечать до 2 минут — не закрывай вкладку.', 'Architect is thinking… CLI may take up to 2 minutes — keep this tab open.')) : ''}</p>`;
 }
 
 /** Chats hub: compose dock sits in the bottom stack with CLI strip and thread row. */
@@ -9601,8 +9687,17 @@ function renderPlanningPanel(ctx) {
             }),
           )
           .join('');
+  const routeSel = normalizePlanningRouteSelection(channelSelected);
+  const cliWait =
+    busy && routeSel !== 'gemini' && routeSel !== 'deepseek'
+      ? trProject(
+          language,
+          ' · CLI до ~2 мин',
+          ' · CLI up to ~2 min',
+        )
+      : '';
   const busyLine = busy
-    ? `<p class="ppl-planning-typing mut" data-planning-typing>${esc(trProject(language, `${companion} думает…`, `${companion} is thinking…`))}</p>`
+    ? `<p class="ppl-planning-typing mut" data-planning-typing>${esc(trProject(language, `Архитектор думает…${cliWait}`, `Architect is thinking…${cliWait}`))}</p>`
     : '';
   const isMetaOrchestrator = activeThreadId === 'architect';
   const chatThreads = Array.isArray(ctx.planningChatThreads)
@@ -11765,7 +11860,7 @@ function getPlanningActiveThread(key){return ls(planningActiveThreadKey(key),'ar
 function setPlanningActiveThread(key,threadId){if(!key||!threadId)return;lsSet(planningActiveThreadKey(key),String(threadId));if(String(threadId)==='architect')lsSet('chats.keep-architect-thread','1');else lsSet('chats.keep-architect-thread','0');}
 function ensureMetaArchitectChannel(key){
  if(!key)return;
- if(!String(ls('project.planning.channel.'+key,'')||'').trim())lsSet('project.planning.channel.'+key,'codex');
+ if(!String(ls('project.planning.channel.'+key,'')||'').trim())lsSet('project.planning.channel.'+key,'auto');
 }
 function ensureMetaArchitectWelcome(key){
  if(!key)return;
@@ -12129,7 +12224,12 @@ function loadPlanningChannel(key){
  const k=String(key||'').trim();
  const stored=ls('project.planning.channel.'+k,'');
  if(stored)return stored;
- return k? 'codex':'codex';
+ return k?'auto':'auto';
+}
+function planningRouteToArchitectProvider(route){
+ const r=String(route||'auto').trim().toLowerCase();
+ if(!r||r==='auto')return undefined;
+ return r;
 }
 function architectScopeStorageKey(hostKey){return 'project.planning.architectScope.'+String(hostKey||'').trim();}
 function loadArchitectProjectScope(hostKey,allKeys){
@@ -12328,7 +12428,7 @@ async function submitProjectPlanningMessage(key,bundle){
  if(SEC==='chats')renderChatsPage();else renderProjectPage();
  const history=planningOwlHistory(loadProjectPlanningMessages(key,threadId).slice(0,-1));
  const geminiModel=loadPlanningModel(key)||undefined;
- const architectProvider=loadPlanningChannel(key)||undefined;
+ const architectProvider=planningRouteToArchitectProvider(loadPlanningChannel(key));
  const executorPower=loadPlanningExecutorPower(key)||undefined;
  const planningHero=loadPlanningHero(key)||undefined;
  const scopeEl=SEC==='chats'?document.querySelector('[data-planning-form][data-planning-key="'+key+'"]'):null;
@@ -12555,7 +12655,7 @@ document.addEventListener('change',event=>{
  const ex=event.target.closest?.('[data-planning-executor]');
  if(ex)lsSet('project.planning.executor.'+(ex.dataset.planningKey||PROJECT_FOCUS_KEY),ex.value);
  const advCh=event.target.closest?.('[data-planning-channels-advanced]');
- if(advCh){savePlanningChannelsAdvanced(advCh.checked);if(SEC==='chats')renderChatsPage(true);else renderProjectPage();return;}
+ if(advCh){savePlanningChannelsAdvanced(advCh.type==='checkbox'?advCh.checked:true);if(SEC==='chats')renderChatsPage(true);else renderProjectPage();return;}
 });
 document.addEventListener('contextmenu',event=>{
  const item=event.target.closest?.('.ppl-planning-chat-item');

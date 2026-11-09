@@ -19,7 +19,9 @@ import {
   PLANNING_DEFAULT_HERO_ID,
   loadPlanningHeroes,
   planningArchitectChannelsForUi,
+  planningArchitectRouteForUi,
   planningExecutorPowerForUi,
+  normalizePlanningRouteSelection,
   resolveProjectPlanningHeroId,
 } from './planning-compose-options.mjs';
 import { renderPlanningArchitectScopeHTML } from './planning-architect-scope.mjs';
@@ -2494,6 +2496,38 @@ function renderPlanningOptionRow(esc, language, projectKey, { id, labelFor, labe
   </div>`;
 }
 
+function renderPlanningRouteSelectHTML(esc, language, projectKey, { id, selected, busy, channelsAdvanced }) {
+  const sel = normalizePlanningRouteSelection(selected);
+  const mvp = planningArchitectRouteForUi({ advanced: false, language });
+  const mvpHtml = mvp
+    .map((o) => {
+      const text = language === 'en' ? o.labelEn : o.labelRu;
+      return `<option value="${esc(String(o.id))}"${String(o.id) === sel ? ' selected' : ''}>${esc(String(text))}</option>`;
+    })
+    .join('');
+  let moreHtml = '';
+  if (channelsAdvanced) {
+    const extra = planningArchitectChannelsForUi({ advanced: true }).filter(
+      (c) => !mvp.some((m) => m.id === c.id),
+    );
+    if (extra.length) {
+      const groupLabel = esc(trProject(language, 'Ещё…', 'More…'));
+      const inner = extra
+        .map((c) => {
+          const text = language === 'en' ? c.labelEn : c.labelRu;
+          return `<option value="${esc(String(c.id))}"${String(c.id) === sel ? ' selected' : ''}>${esc(String(text))}</option>`;
+        })
+        .join('');
+      moreHtml = `<optgroup label="${groupLabel}">${inner}</optgroup>`;
+    }
+  }
+  return `<div class="ppl-planning-model-row ppl-planning-route-row">
+    <label for="${esc(id)}">${esc(trProject(language, 'Архитектор (маршрут)', 'Architect (route)'))}</label>
+    <select id="${esc(id)}" name="planningArchitectRoute" data-planning-channel data-planning-route data-planning-key="${esc(projectKey)}"${busy ? ' disabled' : ''}>${mvpHtml}${moreHtml}</select>
+    ${channelsAdvanced ? '' : `<button type="button" class="btn btn--ghost ppl-planning-route-more" data-planning-channels-advanced data-planning-key="${esc(projectKey)}"${busy ? ' disabled' : ''}>${esc(trProject(language, 'Ещё…', 'More…'))}</button>`}
+  </div>`;
+}
+
 function renderPlanningMessageBlockHTML(esc, language, m, index, opts) {
   const role = m.role === 'assistant' ? 'assistant' : m.role === 'system' ? 'system' : 'user';
   const label =
@@ -2609,13 +2643,13 @@ function renderPlanningComposeFormInnerHTML(ctx) {
   const projectKey = String(ctx.projectKey || '');
   const busy = !!ctx.busy;
   const chatsVsc = !!ctx.chatsVscShell;
-  const channelSelected = ctx.planningChannelSelected || PLANNING_DEFAULT_ARCHITECT_CHANNEL;
+  const channelSelected = normalizePlanningRouteSelection(
+    ctx.planningChannelSelected || PLANNING_DEFAULT_ARCHITECT_CHANNEL,
+  );
   const powerSelected = ctx.planningExecutorPowerSelected || PLANNING_DEFAULT_EXECUTOR_POWER;
   const channelsAdvanced = ctx.planningChannelsAdvanced === true;
-  const architectChannels = planningArchitectChannelsForUi({ advanced: channelsAdvanced });
-  const executorOptions = planningExecutorPowerForUi({ advanced: channelsAdvanced, language });
-  const showGeminiModels = channelSelected === 'gemini';
-  const showDeepseekModels = channelSelected === 'deepseek';
+  const showGeminiModels = channelsAdvanced && channelSelected === 'gemini';
+  const showDeepseekModels = channelsAdvanced && channelSelected === 'deepseek';
   const activeThreadId = String(ctx.planningActiveThreadId || 'architect');
   const isMetaOrchestrator = activeThreadId === 'architect';
   const composePh = isMetaOrchestrator
@@ -2632,32 +2666,24 @@ function renderPlanningComposeFormInnerHTML(ctx) {
     chatsVsc,
   })}
       <div class="ppl-planning-controls" data-planning-controls${chatsVsc ? ' data-planning-controls--dock' : ''}>
-        <label class="ppl-planning-model-row ppl-planning-advanced-toggle">
-          <input type="checkbox" data-planning-channels-advanced data-planning-key="${esc(projectKey)}"${channelsAdvanced ? ' checked' : ''}${busy ? ' disabled' : ''} />
-          <span>${esc(trProject(language, 'Расширенные каналы (MCP, API)', 'Advanced channels (MCP, API)'))}</span>
-        </label>
-        ${renderPlanningOptionRow(esc, language, projectKey, {
-          id: 'pplPlanningChannel',
-          labelFor: 'planningChannel',
-          label: trProject(language, 'Архитектор (канал)', 'Architect (channel)'),
-          options: architectChannels,
+        ${renderPlanningRouteSelectHTML(esc, language, projectKey, {
+          id: 'pplPlanningRoute',
           selected: channelSelected,
-          dataAttr: 'data-planning-channel',
           busy,
+          channelsAdvanced,
         })}
-        ${renderPlanningOptionRow(esc, language, projectKey, {
-          id: 'pplPlanningExecutor',
-          labelFor: 'planningExecutorPower',
-          label: trProject(
-            language,
-            channelsAdvanced ? 'Мощность исполнителя' : 'Модель исполнителя',
-            channelsAdvanced ? 'Executor power' : 'Executor model',
-          ),
-          options: executorOptions,
-          selected: powerSelected,
-          dataAttr: 'data-planning-executor',
-          busy,
-        })}
+        ${channelsAdvanced
+          ? renderPlanningOptionRow(esc, language, projectKey, {
+              id: 'pplPlanningExecutor',
+              labelFor: 'planningExecutorPower',
+              label: trProject(language, 'Мощность исполнителя', 'Executor power'),
+              options: planningExecutorPowerForUi({ advanced: true, language }),
+              selected: powerSelected,
+              dataAttr: 'data-planning-executor',
+              busy,
+              extraClass: 'ppl-planning-advanced-only',
+            })
+          : ''}
         ${showGeminiModels ? `<div class="ppl-planning-model-row" data-planning-gemini-row>
         <label for="pplPlanningModel">${esc(trProject(language, 'Модель Gemini API', 'Gemini API model'))}</label>
         <select id="pplPlanningModel" name="architectModel" data-planning-model data-planning-key="${esc(projectKey)}"${busy ? ' disabled' : ''}>
@@ -2677,7 +2703,7 @@ function renderPlanningComposeFormInnerHTML(ctx) {
           busy,
         }) : ''}
       </div>
-      <p class="settings-note ppl-planning-route-note" data-planning-route-hint hidden></p>`;
+      <p class="settings-note ppl-planning-route-note" data-planning-route-hint${busy ? '' : ' hidden'}>${busy ? esc(trProject(language, 'Архитектор думает… CLI может отвечать до 2 минут — не закрывай вкладку.', 'Architect is thinking… CLI may take up to 2 minutes — keep this tab open.')) : ''}</p>`;
 }
 
 /** Chats hub: compose dock sits in the bottom stack with CLI strip and thread row. */
@@ -2738,8 +2764,17 @@ export function renderPlanningPanel(ctx) {
             }),
           )
           .join('');
+  const routeSel = normalizePlanningRouteSelection(channelSelected);
+  const cliWait =
+    busy && routeSel !== 'gemini' && routeSel !== 'deepseek'
+      ? trProject(
+          language,
+          ' · CLI до ~2 мин',
+          ' · CLI up to ~2 min',
+        )
+      : '';
   const busyLine = busy
-    ? `<p class="ppl-planning-typing mut" data-planning-typing>${esc(trProject(language, `${companion} думает…`, `${companion} is thinking…`))}</p>`
+    ? `<p class="ppl-planning-typing mut" data-planning-typing>${esc(trProject(language, `Архитектор думает…${cliWait}`, `Architect is thinking…${cliWait}`))}</p>`
     : '';
   const isMetaOrchestrator = activeThreadId === 'architect';
   const chatThreads = Array.isArray(ctx.planningChatThreads)
