@@ -28,6 +28,12 @@ import {
   renderPlanningChatRailHTML,
   renderPlanningChatContextMenuHTML,
 } from './planning-chat-threads.mjs';
+import {
+  renderAgentNetworkStripHTML,
+  renderPlanningAddAgentDialogHTML,
+  renderViaNetworkBadgeHTML,
+  threadChannelsFromMeta,
+} from './planning-agent-networks.mjs';
 
 /** Top of sidebar — project chat (W156). */
 export const PROJECT_NAV_CHAT = Object.freeze({
@@ -2574,6 +2580,11 @@ export function renderPlanningPanel(ctx) {
   );
   const messages = Array.isArray(ctx.messages) ? ctx.messages : [];
   const busy = !!ctx.busy;
+  const activeThreadId = String(ctx.planningActiveThreadId || 'architect');
+  const activeThreadRow = (Array.isArray(ctx.planningChatThreads) ? ctx.planningChatThreads : []).find(
+    (t) => String(t?.id) === activeThreadId,
+  );
+  const activeChannels = threadChannelsFromMeta(activeThreadRow, channelSelected);
   const thread =
     messages.length === 0
       ? `<p class="ppl-planning-empty mut">${esc(trProject(language, 'Пока пусто — напиши первую мысль.', 'Nothing yet — write your first thought.'))}</p>`
@@ -2591,19 +2602,26 @@ export function renderPlanningPanel(ctx) {
             const fwd = m.forwardedId
               ? `<p class="ppl-planning-fwd mut">${esc(trProject(language, 'Поручение архитектору:', 'To the architect:'))} <code>${esc(String(m.forwardedId))}</code></p>`
               : '';
+            const via =
+              role === 'assistant' && (m.viaChannel || m.source)
+                ? renderViaNetworkBadgeHTML(esc, language, String(m.viaChannel || m.source))
+                : '';
+            const multi =
+              activeChannels.length > 1 && role === 'assistant'
+                ? ' ppl-planning-msg--multi-net'
+                : '';
             const toolbar = renderChatMessageToolbarHTML(esc, language, {
               msgId,
               at: m.at,
               feedback: m.feedback === 'up' || m.feedback === 'down' ? m.feedback : null,
               editable: role === 'assistant',
             });
-            return `<div class="ppl-planning-msg ppl-planning-msg--${role}" data-chat-msg-id="${esc(msgId)}" data-chat-project-key="${esc(ctx.projectKey)}"><span class="ppl-planning-msg-label">${esc(label)}</span><p class="vabes-chat-msg-body" data-user-content>${esc(String(m.text || ''))}</p>${warn}${fwd}${toolbar}</div>`;
+            return `<div class="ppl-planning-msg ppl-planning-msg--${role}${multi}" data-chat-msg-id="${esc(msgId)}" data-chat-project-key="${esc(ctx.projectKey)}"><span class="ppl-planning-msg-label">${esc(label)}${via ? ` ${via}` : ''}</span><p class="vabes-chat-msg-body" data-user-content>${esc(String(m.text || ''))}</p>${warn}${fwd}${toolbar}</div>`;
           })
           .join('');
   const busyLine = busy
     ? `<p class="ppl-planning-typing mut" data-planning-typing>${esc(trProject(language, `${companion} думает…`, `${companion} is thinking…`))}</p>`
-  : '';
-  const activeThreadId = String(ctx.planningActiveThreadId || 'architect');
+    : '';
   const isMetaOrchestrator = activeThreadId === 'architect';
   const chatsVsc = !!ctx.chatsVscShell;
   const chatThreads = Array.isArray(ctx.planningChatThreads)
@@ -2673,6 +2691,11 @@ export function renderPlanningPanel(ctx) {
     </div>
     ${chatMenu}
     ${routeBanner}
+    ${
+      activeChannels.length > 1 || activeThreadRow?.userCreated
+        ? renderAgentNetworkStripHTML(esc, language, activeChannels, { busy, formName: 'threadNetworks' })
+        : ''
+    }
     <form class="ppl-planning-compose" data-planning-form data-planning-key="${esc(ctx.projectKey)}">
       <label class="sr-only" for="pplPlanningInput">${esc(trProject(language, 'Сообщение', 'Message'))}</label>
       ${
@@ -2726,6 +2749,7 @@ export function renderPlanningPanel(ctx) {
       </div>
       <p class="settings-note ppl-planning-route-note" data-planning-route-hint hidden></p>
     </form>
+    ${renderPlanningAddAgentDialogHTML(esc, language, projectKey)}
   </section>`;
 }
 

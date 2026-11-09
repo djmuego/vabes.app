@@ -181,6 +181,29 @@ test('renderPlanningPanel includes chat rail and context menu', () => {
   assert.match(html, /data-planning-project-key="pulsatoria"/);
 });
 
+test('renderPlanningPanel renders assistant messages without TDZ on activeChannels', () => {
+  const html = renderPlanningPanel({
+    esc,
+    language: 'ru',
+    projectKey: 'vabes',
+    projectName: 'Vabes',
+    messages: [{ role: 'assistant', text: 'ok', id: 'cm-1', at: 1 }],
+    companionName: 'Vabes',
+    chatsVscShell: true,
+    planningChatThreads: [
+      {
+        id: 'architect',
+        channels: ['cursor', 'codex'],
+        nickname: 'Arch',
+      },
+    ],
+    planningActiveThreadId: 'architect',
+    planningChannelSelected: 'cursor',
+  });
+  assert.match(html, /ppl-planning-msg--assistant/);
+  assert.match(html, /data-planning-input/);
+});
+
 test('renderPlanningPanel includes channel and power selects without duplicate superhero picker', () => {
   const html = renderPlanningPanel({
     esc,

@@ -9208,6 +9208,11 @@ function renderPlanningPanel(ctx) {
   );
   const messages = Array.isArray(ctx.messages) ? ctx.messages : [];
   const busy = !!ctx.busy;
+  const activeThreadId = String(ctx.planningActiveThreadId || 'architect');
+  const activeThreadRow = (Array.isArray(ctx.planningChatThreads) ? ctx.planningChatThreads : []).find(
+    (t) => String(t?.id) === activeThreadId,
+  );
+  const activeChannels = threadChannelsFromMeta(activeThreadRow, channelSelected);
   const thread =
     messages.length === 0
       ? `<p class="ppl-planning-empty mut">${esc(trProject(language, 'Пока пусто — напиши первую мысль.', 'Nothing yet — write your first thought.'))}</p>`
@@ -9244,14 +9249,9 @@ function renderPlanningPanel(ctx) {
           .join('');
   const busyLine = busy
     ? `<p class="ppl-planning-typing mut" data-planning-typing>${esc(trProject(language, `${companion} думает…`, `${companion} is thinking…`))}</p>`
-  : '';
-  const activeThreadId = String(ctx.planningActiveThreadId || 'architect');
+    : '';
   const isMetaOrchestrator = activeThreadId === 'architect';
   const chatsVsc = !!ctx.chatsVscShell;
-  const activeThreadRow = (Array.isArray(ctx.planningChatThreads) ? ctx.planningChatThreads : []).find(
-    (t) => String(t?.id) === activeThreadId,
-  );
-  const activeChannels = threadChannelsFromMeta(activeThreadRow, channelSelected);
   const chatThreads = Array.isArray(ctx.planningChatThreads)
     ? ctx.planningChatThreads
     : buildPlanningChatThreads({
@@ -9711,6 +9711,645 @@ function chatsChannelSkinLabel(id, language = 'ru') {
   return language === 'en' ? skin.labelEn : skin.labelRu;
 }
 
+/** Planning compose: nine heroes, architect channel, executor power (W160/W166 UI). */
+
+const PLANNING_SUPERHEROES = Object.freeze([
+  { id: '01-vabes', nameRu: 'Vabes', nameEn: 'Vabes' },
+  { id: '02-bid', nameRu: 'Bik', nameEn: 'Bik' },
+  { id: '03-ada', nameRu: 'Ada', nameEn: 'Ada' },
+  { id: '04-ori', nameRu: 'Ori', nameEn: 'Ori' },
+  { id: '05-evi', nameRu: 'Evi', nameEn: 'Evi' },
+  { id: '06-sofa', nameRu: 'Sofa', nameEn: 'Sofa' },
+  { id: '07-pip', nameRu: 'Pip', nameEn: 'Pip' },
+  { id: '08-patch', nameRu: 'Patch', nameEn: 'Patch' },
+  { id: '09-adam', nameRu: 'Adam', nameEn: 'Adam' },
+]);
+
+/** @type {ReadonlyArray<{ id: string, labelRu: string, labelEn: string }>} */
+const PLANNING_ARCHITECT_CHANNELS = Object.freeze([
+  { id: 'mcp-vibes-app', labelRu: 'MCP vibes.app', labelEn: 'MCP vibes.app' },
+  { id: 'github', labelRu: 'GitHub (MCP)', labelEn: 'GitHub (MCP)' },
+  { id: 'cursor', labelRu: 'Cursor (подписка, CLI)', labelEn: 'Cursor (subscription, CLI)' },
+  { id: 'codex', labelRu: 'Codex (подписка, CLI)', labelEn: 'Codex (subscription, CLI)' },
+  { id: 'claude', labelRu: 'Claude Code (подписка, CLI)', labelEn: 'Claude Code (subscription, CLI)' },
+  { id: 'deepseek', labelRu: 'DeepSeek API', labelEn: 'DeepSeek API' },
+  { id: 'gemini', labelRu: 'Gemini API', labelEn: 'Gemini API' },
+]);
+
+/** @type {ReadonlyArray<{ id: string, labelRu: string, labelEn: string }>} */
+const PLANNING_EXECUTOR_POWER = Object.freeze([
+  { id: 'economy', labelRu: 'Экономно — лёгкие модели', labelEn: 'Economy — lighter models' },
+  { id: 'balanced', labelRu: 'Стандарт', labelEn: 'Standard' },
+  { id: 'max', labelRu: 'Максимум — самые мощные', labelEn: 'Maximum — strongest models' },
+]);
+
+const PLANNING_DEFAULT_ARCHITECT_CHANNEL = 'codex';
+const PLANNING_DEFAULT_EXECUTOR_POWER = 'balanced';
+const PLANNING_DEFAULT_HERO_ID = '01-vabes';
+
+/** Project-local architect chat (not portfolio meta-architect). */
+const PROJECT_ARCHITECT_THREAD_ID = 'project-architect';
+
+const PLANNING_HERO_ID_SET = new Set(PLANNING_SUPERHEROES.map((h) => h.id));
+
+/** Default mascot per project key when modules.json has no planningHero. */
+const PROJECT_PLANNING_HERO_BY_KEY = Object.freeze({
+  vabes: '01-vabes',
+  luna: '06-sofa',
+  'ai-assistant-luna': '06-sofa',
+  pulsatoria: '05-evi',
+  webmoon: '03-ada',
+  redhub: '02-bid',
+});
+
+/** Optional display nicknames for project-local architect (overrides roster name). */
+const PROJECT_ARCHITECT_NICKNAME_BY_KEY = Object.freeze({
+  pulsatoria: { en: 'Eva', ru: 'Ева' },
+  redhub: { en: 'Big', ru: 'Big' },
+});
+
+/**
+ * Label for the project-architect chat thread (not portfolio meta).
+ * @param {string} projectKey
+ * @param {string} heroId
+ * @param {'ru' | 'en'} language
+ */
+function projectPlanningArchitectNickname(projectKey, heroId, language = 'ru') {
+  const key = String(projectKey || '').trim().toLowerCase();
+  const lang = language === 'en' ? 'en' : 'ru';
+  const custom = PROJECT_ARCHITECT_NICKNAME_BY_KEY[key];
+  if (custom) return lang === 'en' ? custom.en : custom.ru;
+  const hero = PLANNING_SUPERHEROES.find((h) => h.id === String(heroId || '').trim());
+  if (!hero) return lang === 'en' ? 'Architect' : 'Архитектор';
+  return lang === 'en' ? hero.nameEn : hero.nameRu;
+}
+
+function isKnownPlanningHeroId(id) {
+  return PLANNING_HERO_ID_SET.has(String(id || '').trim());
+}
+
+/**
+ * Resolve the project-local planning mascot from modules.json, status, or key alias.
+ * @param {{ projectKey?: string, modules?: Record<string, unknown> | null, status?: Record<string, unknown> | null, preferredHeroId?: string }} input
+ */
+function resolveProjectPlanningHeroId(input = {}) {
+  const key = String(input.projectKey || '').trim().toLowerCase();
+  const modules = input.modules && typeof input.modules === 'object' ? input.modules : null;
+  const status = input.status && typeof input.status === 'object' ? input.status : null;
+  const mascot =
+    modules?.mascot && typeof modules.mascot === 'object' ? /** @type {Record<string, unknown>} */ (modules.mascot) : null;
+  const fromModules = String(modules?.planningHero || modules?.architectHero || mascot?.heroId || '').trim();
+  const fromStatus = String(status?.planningHero || status?.architectHero || '').trim();
+  const preferred = String(input.preferredHeroId || '').trim();
+  const byKey = PROJECT_PLANNING_HERO_BY_KEY[key];
+  for (const c of [preferred, fromModules, fromStatus, byKey, PLANNING_DEFAULT_HERO_ID]) {
+    if (c && isKnownPlanningHeroId(c)) return c;
+  }
+  return PLANNING_DEFAULT_HERO_ID;
+}
+
+/**
+ * Heroes shown in planning compose for the focused project — not the full nine-hero roster.
+ * @param {{ projectKey?: string, focusKey?: string, projectHeroId?: string, preferredHeroId?: string, saved?: Array<Record<string, unknown>> }} input
+ */
+function loadPlanningHeroes(input = {}) {
+  const focus = String(input.focusKey || input.projectKey || '').trim();
+  const projectKey = String(input.projectKey || focus).trim();
+  const projectHeroId = resolveProjectPlanningHeroId({
+    projectKey,
+    preferredHeroId: input.projectHeroId || input.preferredHeroId,
+  });
+  return PLANNING_SUPERHEROES.filter((h) => h.id === projectHeroId);
+}
+
+const CLI_ARCHITECT_CHANNELS = Object.freeze(['cursor', 'codex', 'claude']);
+const API_ARCHITECT_CHANNELS = Object.freeze(['gemini', 'deepseek']);
+
+function isCliArchitectChannel(id) {
+  return CLI_ARCHITECT_CHANNELS.includes(String(id || '').toLowerCase());
+}
+
+function isApiArchitectChannel(id) {
+  return API_ARCHITECT_CHANNELS.includes(String(id || '').toLowerCase());
+}
+
+const CHANNEL_LABEL = {
+  'mcp-vibes-app': { ru: 'MCP vibes.app', en: 'MCP vibes.app' },
+  github: { ru: 'GitHub MCP', en: 'GitHub MCP' },
+  cursor: { ru: 'Cursor CLI', en: 'Cursor CLI' },
+  codex: { ru: 'Codex CLI', en: 'Codex CLI' },
+  claude: { ru: 'Claude Code CLI', en: 'Claude Code CLI' },
+  gemini: { ru: 'Gemini API', en: 'Gemini API' },
+  deepseek: { ru: 'DeepSeek API', en: 'DeepSeek API' },
+  local: { ru: 'локально', en: 'local' },
+};
+
+/**
+ * @param {{ requestedChannel?: string, actualSource?: string }} input
+ */
+function evaluatePlanningBillingRoute(input = {}) {
+  const requested = String(input.requestedChannel || PLANNING_DEFAULT_ARCHITECT_CHANNEL).toLowerCase();
+  const actual = String(input.actualSource || 'local').toLowerCase();
+  const actualIsPaidApi = actual === 'gemini' || actual === 'deepseek';
+  const apiFallback = isCliArchitectChannel(requested) && actualIsPaidApi;
+  const reqLabel = CHANNEL_LABEL[requested] || { ru: requested, en: requested };
+  const actLabel = CHANNEL_LABEL[actual] || { ru: actual, en: actual };
+  return {
+    requestedChannel: requested,
+    actualSource: actual,
+    apiFallback,
+    showTopWarning: apiFallback,
+    labelRu: apiFallback ? `⚠ Платный ${actLabel.ru} вместо ${reqLabel.ru}` : '',
+    labelEn: apiFallback ? `⚠ Paid ${actLabel.en} instead of ${reqLabel.en}` : '',
+  };
+}
+
+/** Custom planning agents: multi-network attach + chip UI (single chat, route badge on replies). */
+
+/** Networks the owner can attach together (CLI + API backends). */
+const PLANNING_ATTACHABLE_NETWORKS = Object.freeze(
+  PLANNING_ARCHITECT_CHANNELS.map((c) => ({
+    id: c.id,
+    labelRu: c.labelRu,
+    labelEn: c.labelEn,
+    cli: CLI_ARCHITECT_CHANNELS.includes(c.id),
+  })),
+);
+
+const PLANNING_MESSAGES_UI_CAP = 200;
+const PLANNING_MESSAGES_STORE_MAX = 8000;
+
+const NETWORK_ID_SET = new Set(PLANNING_ATTACHABLE_NETWORKS.map((n) => n.id));
+
+function isAttachableNetworkId(id) {
+  return NETWORK_ID_SET.has(String(id || '').toLowerCase());
+}
+
+/**
+ * @param {unknown} raw
+ * @param {string} [fallbackSingle]
+ */
+function normalizeThreadChannels(raw, fallbackSingle = 'codex') {
+  const fb = String(fallbackSingle || 'codex').toLowerCase();
+  let list = [];
+  if (Array.isArray(raw)) list = raw.map((x) => String(x || '').toLowerCase()).filter(isAttachableNetworkId);
+  else if (typeof raw === 'string' && raw.trim()) {
+    try {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) list = parsed.map((x) => String(x || '').toLowerCase()).filter(isAttachableNetworkId);
+      else list = [String(raw).toLowerCase()].filter(isAttachableNetworkId);
+    } catch {
+      list = String(raw)
+        .split(/[,;\s]+/)
+        .map((x) => x.trim().toLowerCase())
+        .filter(isAttachableNetworkId);
+    }
+  }
+  if (!list.length && isAttachableNetworkId(fb)) list = [fb];
+  return [...new Set(list)];
+}
+
+function threadChannelsFromMeta(thread, fallbackSingle) {
+  if (!thread || typeof thread !== 'object') return normalizeThreadChannels(null, fallbackSingle);
+  const fromArr = normalizeThreadChannels(thread.channels, fallbackSingle);
+  if (fromArr.length) return fromArr;
+  return normalizeThreadChannels(thread.channel, fallbackSingle);
+}
+
+function networkLabel(id, language = 'ru') {
+  const lang = language === 'en' ? 'en' : 'ru';
+  const row = PLANNING_ATTACHABLE_NETWORKS.find((n) => n.id === String(id || '').toLowerCase());
+  if (!row) return String(id || '');
+  return lang === 'en' ? row.labelEn : row.labelRu;
+}
+
+function newCustomAgentThreadId() {
+  const tail = Math.random().toString(36).slice(2, 8);
+  return `agent-${Date.now().toString(36)}-${tail}`;
+}
+
+function isCustomAgentThreadId(id) {
+  const s = String(id || '');
+  return /^agent-[a-z0-9][a-z0-9-]{3,64}$/.test(s);
+}
+
+/**
+ * @param {unknown[]} messages
+ * @param {{ compact?: boolean }} [opts]
+ */
+function trimPlanningMessagesForStore(messages, opts = {}) {
+  const list = Array.isArray(messages) ? messages : [];
+  if (opts.compact) return list.slice(-PLANNING_MESSAGES_UI_CAP);
+  if (list.length <= PLANNING_MESSAGES_STORE_MAX) return list;
+  return list.slice(-PLANNING_MESSAGES_STORE_MAX);
+}
+
+/**
+ * @param {(s: string) => string} esc
+ * @param {'ru' | 'en'} language
+ * @param {string[]} channels
+ * @param {{ busy?: boolean, formName?: string, legend?: string }} [opts]
+ */
+function renderAgentNetworkStripHTML(esc, language, channels, opts = {}) {
+  const list = normalizeThreadChannels(channels);
+  const legend =
+    opts.legend ||
+    (language === 'en' ? 'Attached networks' : 'Подключённые нейросети');
+  const hint =
+    language === 'en'
+      ? list.length > 1
+        ? 'Replies show which backend answered.'
+        : 'Add more networks with + to run several CLIs together.'
+      : list.length > 1
+        ? 'В ответе видно, какая сеть ответила.'
+        : 'Кнопка + — несколько CLI одновременно.';
+  const disabled = opts.busy ? ' disabled' : '';
+  const name = esc(opts.formName || 'agentNetworks');
+  const chips = PLANNING_ATTACHABLE_NETWORKS.map((n) => {
+    const on = list.includes(n.id);
+    const label = esc(language === 'en' ? n.labelEn : n.labelRu);
+    return `<label class="ppl-architect-scope-chip ppl-agent-network-chip${on ? ' ppl-architect-scope-chip--on' : ''}">
+      <input type="checkbox" name="${name}" value="${esc(n.id)}" data-planning-network-id="${esc(n.id)}"${on ? ' checked' : ''}${disabled} />
+      <span>${label}</span>
+    </label>`;
+  }).join('');
+  const multi = list.length > 1 ? ' ppl-agent-network-strip--multi' : '';
+  return `<fieldset class="ppl-architect-scope ppl-agent-network-strip${multi}" data-planning-network-strip>
+    <legend class="ppl-architect-scope-legend">${esc(legend)}</legend>
+    <p class="ppl-architect-scope-hint mut">${esc(hint)}</p>
+    <div class="ppl-architect-scope-row" role="group" aria-label="${esc(legend)}">${chips}</div>
+  </fieldset>`;
+}
+
+/**
+ * @param {(s: string) => string} esc
+ * @param {'ru' | 'en'} language
+ * @param {string} viaChannel
+ */
+function renderViaNetworkBadgeHTML(esc, language, viaChannel) {
+  const id = String(viaChannel || '').toLowerCase();
+  if (!id || !isAttachableNetworkId(id)) return '';
+  const label = esc(networkLabel(id, language));
+  return `<span class="ppl-planning-via-network" data-via-network="${esc(id)}" title="${label}">${label}</span>`;
+}
+
+/**
+ * @param {(s: string) => string} esc
+ * @param {'ru' | 'en'} language
+ * @param {string} projectKey
+ */
+function renderPlanningAddAgentDialogHTML(esc, language, projectKey) {
+  const pk = esc(String(projectKey || ''));
+  const title = esc(language === 'en' ? 'Add agent to project' : 'Добавить агента в проект');
+  const heroLabel = esc(language === 'en' ? 'Hero / mascot' : 'Герой');
+  const roleLabel = esc(language === 'en' ? 'Role or specialty' : 'Роль или специальность');
+  const rolePh = esc(
+    language === 'en' ? 'e.g. reviewer, integrations…' : 'например: ревью, интеграции…',
+  );
+  const cancel = esc(language === 'en' ? 'Cancel' : 'Отмена');
+  const save = esc(language === 'en' ? 'Add agent' : 'Добавить');
+  const heroes = [
+    ['01-vabes', 'Vabes'],
+    ['03-ada', 'Ada'],
+    ['05-evi', 'Evi'],
+    ['04-ori', 'Ori'],
+    ['06-sofa', 'Sofa'],
+    ['07-pip', 'Pip'],
+    ['08-patch', 'Patch'],
+  ]
+    .map(([id, name]) => `<option value="${esc(id)}">${esc(name)}</option>`)
+    .join('');
+  const networks = renderAgentNetworkStripHTML(esc, language, ['codex'], {
+    formName: 'newAgentNetworks',
+    legend: language === 'en' ? 'Networks for this agent' : 'Нейросети для агента',
+  });
+  return `<dialog class="ppl-add-agent-dialog" id="planningAddAgentDialog" data-planning-add-agent-dialog>
+    <form method="dialog" class="ppl-add-agent-form" data-planning-add-agent-form data-planning-key="${pk}">
+      <h3 class="ppl-add-agent-title">${title}</h3>
+      <label class="settings-row"><span>${heroLabel}</span><select name="heroId" data-planning-new-hero required>${heroes}</select></label>
+      <label class="settings-row"><span>${roleLabel}</span><input name="role" data-planning-new-role type="text" maxlength="80" placeholder="${rolePh}" required /></label>
+      ${networks}
+      <div class="ppl-add-agent-actions" style="display:flex;gap:8px;margin-top:12px">
+        <button type="button" class="btn" data-planning-add-agent-cancel>${cancel}</button>
+        <button type="submit" class="btn pri" data-planning-add-agent-submit>${save}</button>
+      </div>
+    </form>
+  </dialog>`;
+}
+
+/**
+ * @param {(s: string) => string} esc
+ * @param {'ru' | 'en'} language
+ * @param {string} projectKey
+ */
+function renderPlanningAddAgentButtonHTML(esc, language, projectKey) {
+  const label = esc(language === 'en' ? 'Add agent' : 'Добавить агента');
+  const pk = esc(String(projectKey || ''));
+  return `<button type="button" class="chats-vsc-agent-add-btn ppl-planning-chat-add" data-planning-add-agent data-planning-key="${pk}" title="${label}" aria-label="${label}"><span aria-hidden="true">+</span></button>`;
+}
+
+/** Planning chat threads rail: heroes, nicknames, active architect highlight. */
+
+const ORCHESTRATOR_THREAD_ID = 'architect';
+/** Portfolio-wide storage for the meta-architect thread (messages + active id). */
+const META_ARCHITECT_STORAGE_KEY = 'meta-architect';
+
+function orchestratorDisplayName(language) {
+  return language === 'en' ? 'Orchestrator' : 'Оркестратор';
+}
+
+function metaArchitectDisplayName(language) {
+  return language === 'en' ? 'Vaybis' : 'Вайбис';
+}
+
+function metaArchitectOrchestratorSubtitle(language) {
+  return language === 'en' ? 'Codex · orchestrator · MCP' : 'Codex · оркестратор · MCP';
+}
+
+/**
+ * Drop legacy pre-seeds (hero ids as thread ids, auto lane ghosts, duplicate meta in project store).
+ * @param {Array<Record<string, unknown>>} saved
+ */
+function filterPlanningSavedThreads(saved) {
+  return (Array.isArray(saved) ? saved : []).filter((row) => {
+    if (!row || typeof row !== 'object') return false;
+    const id = String(row.id || '');
+    if (!id || row.archived) return false;
+    if (id === ORCHESTRATOR_THREAD_ID || row.orchestrator) return false;
+    if (isKnownPlanningHeroId(id)) return false;
+    if (/^lane-\d+$/.test(id)) return false;
+    return id === PROJECT_ARCHITECT_THREAD_ID;
+  });
+}
+
+/** Threads safe to persist under project.planning.threads.* (excludes portfolio meta-architect). */
+function planningThreadsMetaForStorage(threads) {
+  return (Array.isArray(threads) ? threads : [])
+    .filter((t) => t && String(t.id) === PROJECT_ARCHITECT_THREAD_ID)
+    .map(({ active, live, ...t }) => t);
+}
+
+/** Same heroId keeps one skin; duplicate threads get "Vabes 1", "Vabes 2", … */
+function applyAgentInstanceLabels(threads, language = 'ru') {
+  const lang = language === 'en' ? 'en' : 'ru';
+  const counts = new Map();
+  const byHero = new Map();
+  for (const t of Array.isArray(threads) ? threads : []) {
+    const hid = String(t?.heroId || '');
+    if (!hid) continue;
+    byHero.set(hid, (byHero.get(hid) || 0) + 1);
+  }
+  return (Array.isArray(threads) ? threads : []).map((t) => {
+    if (!t || typeof t !== 'object') return t;
+    if (String(t.id) === ORCHESTRATOR_THREAD_ID) {
+      return {
+        ...t,
+        nickname: metaArchitectDisplayName(lang),
+        pinned: true,
+        orchestrator: true,
+        archived: false,
+      };
+    }
+    if (String(t.id) === PROJECT_ARCHITECT_THREAD_ID) {
+      const heroId = String(t.heroId || PLANNING_DEFAULT_HERO_ID);
+      const base = projectPlanningArchitectNickname(t.projectKey, heroId, lang);
+      return { ...t, nickname: base };
+    }
+    const heroId = String(t.heroId || PLANNING_DEFAULT_HERO_ID);
+    const hero = PLANNING_SUPERHEROES.find((h) => h.id === heroId);
+    const base = hero ? (lang === 'en' ? hero.nameEn : hero.nameRu) : 'Agent';
+    const nick = String(t.nickname || '').trim();
+    const looksNumbered = new RegExp(`^${base.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s+\\d+$`).test(nick);
+    if (nick && nick !== base && !looksNumbered) return t;
+    if ((byHero.get(heroId) || 0) <= 1 && !nick) return { ...t, nickname: base };
+    const n = (counts.get(heroId) || 0) + 1;
+    counts.set(heroId, n);
+    return { ...t, nickname: `${base} ${n}` };
+  });
+}
+
+function tr(language, ru, en) {
+  return language === 'en' ? en : ru;
+}
+
+/** @param {Record<string, unknown> | null | undefined} lane */
+function planningHeroForLane(lane) {
+  const letter = String(lane?.letter || lane?.lane || '').toUpperCase();
+  if (letter === 'O' || /architect|архитектор/i.test(String(lane?.role || ''))) return '01-vabes';
+  const n = Number(lane?.n);
+  if (Number.isFinite(n) && n > 0) {
+    const idx = (n - 1) % PLANNING_SUPERHEROES.length;
+    return PLANNING_SUPERHEROES[idx]?.id || PLANNING_DEFAULT_HERO_ID;
+  }
+  return PLANNING_DEFAULT_HERO_ID;
+}
+
+/** @param {Record<string, unknown> | null | undefined} lane */
+function isPlanningLaneSessionActive(lane) {
+  const power = String(lane?.power || '');
+  const state = String(lane?.state || '');
+  return state === 'working' || ['on', 'stopping'].includes(power);
+}
+
+/**
+ * @param {Array<{ id: string, pinned?: boolean, live?: boolean, updatedAt?: number, archived?: boolean }>} threads
+ */
+function sortPlanningChatThreads(threads) {
+  return [...(Array.isArray(threads) ? threads : [])].sort((a, b) => {
+    if (a?.id === ORCHESTRATOR_THREAD_ID) return -1;
+    if (b?.id === ORCHESTRATOR_THREAD_ID) return 1;
+    if (Number(!!b.pinned) !== Number(!!a.pinned)) return b.pinned ? 1 : -1;
+    if (Number(!!b.live) !== Number(!!a.live)) return b.live ? 1 : -1;
+    if (a.id === 'architect') return -1;
+    if (b.id === 'architect') return 1;
+    return (Number(b.updatedAt) || 0) - (Number(a.updatedAt) || 0);
+  });
+}
+
+/**
+ * @param {{
+ *   language?: 'ru' | 'en',
+ *   lanes?: unknown[],
+ *   channelId?: string,
+ *   companionHeroId?: string,
+ *   projectKey?: string,
+ *   projectHeroId?: string,
+ *   modulesDoc?: Record<string, unknown> | null,
+ *   statusDoc?: Record<string, unknown> | null,
+ *   includeOrchestrator?: boolean,
+ *   includeLiveLanes?: boolean,
+ *   saved?: Array<Record<string, unknown>>,
+ *   planningBusy?: boolean,
+ *   activeThreadId?: string,
+ * }} input
+ */
+function buildPlanningChatThreads(input = {}) {
+  const language = input.language === 'en' ? 'en' : 'ru';
+  const channelId = String(input.channelId || PLANNING_DEFAULT_ARCHITECT_CHANNEL).toLowerCase();
+  const projectKey = String(input.projectKey || '').trim();
+  const projectHeroId = resolveProjectPlanningHeroId({
+    projectKey,
+    modules: input.modulesDoc,
+    status: input.statusDoc,
+    preferredHeroId: input.projectHeroId || input.companionHeroId,
+  });
+  const saved = filterPlanningSavedThreads(input.saved);
+  const byId = new Map();
+  for (const row of saved) {
+    if (row && typeof row === 'object' && row.id && String(row.id) === PROJECT_ARCHITECT_THREAD_ID) {
+      byId.set(PROJECT_ARCHITECT_THREAD_ID, { ...row, id: PROJECT_ARCHITECT_THREAD_ID, projectKey });
+    }
+  }
+
+  const architectNick = metaArchitectDisplayName(language);
+  const lanes = Array.isArray(input.lanes) ? input.lanes : [];
+  const architectLane = lanes.find(
+    (l) =>
+      l &&
+      typeof l === 'object' &&
+      (String(l.letter || '').toUpperCase() === 'O' || /architect|архитектор/i.test(String(l.role || ''))),
+  );
+  const includeOrchestrator = input.includeOrchestrator !== false;
+  if (includeOrchestrator) {
+    const architectBase = byId.get('architect') || { id: 'architect', nickname: architectNick };
+    const architect = {
+      ...architectBase,
+      id: 'architect',
+      heroId: String(architectBase.heroId || PLANNING_DEFAULT_HERO_ID),
+      nickname: String(architectBase.nickname || architectNick).slice(0, 48),
+      channel: String(architectBase.channel || channelId || 'codex').toLowerCase(),
+      live: !!input.planningBusy || isPlanningLaneSessionActive(architectLane),
+      updatedAt: Number(architectBase.updatedAt) || Date.now(),
+      pinned: true,
+      orchestrator: true,
+      archived: false,
+    };
+    byId.set('architect', architect);
+  } else {
+    byId.delete('architect');
+  }
+
+  const paBase = byId.get(PROJECT_ARCHITECT_THREAD_ID) || {};
+  if (!paBase.archived) {
+    const defaultNick = projectPlanningArchitectNickname(projectKey, projectHeroId, language);
+    byId.set(PROJECT_ARCHITECT_THREAD_ID, {
+      ...paBase,
+      id: PROJECT_ARCHITECT_THREAD_ID,
+      projectKey,
+      heroId: projectHeroId,
+      nickname: defaultNick.slice(0, 48),
+      channel: String(paBase.channel || channelId).toLowerCase(),
+      live: false,
+      pinned: !!paBase.pinned,
+      archived: false,
+      seeded: !paBase.userCreated,
+      updatedAt: Number(paBase.updatedAt) || Date.now(),
+    });
+  }
+
+  if (input.includeLiveLanes === true) {
+    for (const lane of lanes) {
+      if (!lane || typeof lane !== 'object') continue;
+      if (!isPlanningLaneSessionActive(lane)) continue;
+      const letter = String(lane.letter || '').toUpperCase();
+      if (letter === 'O' || /architect|архитектор/i.test(String(lane.role || ''))) continue;
+      const id = `lane-${lane.n}`;
+      const prev = byId.get(id) || {};
+      if (prev.archived) continue;
+      const laneName = String(lane.lane || lane.label || `Lane ${lane.n}`).trim();
+      const heroId = planningHeroForLane(lane);
+      const hero = PLANNING_SUPERHEROES.find((h) => h.id === heroId);
+      const defaultNick = hero ? (language === 'en' ? hero.nameEn : hero.nameRu) : laneName;
+      byId.set(id, {
+        ...prev,
+        id,
+        heroId,
+        nickname: String(prev.nickname || defaultNick).slice(0, 48),
+        laneN: lane.n,
+        live: String(lane.state || '') === 'working',
+        pinned: !!prev.pinned,
+        archived: !!prev.archived,
+        updatedAt: Number(prev.updatedAt) || Date.now(),
+      });
+    }
+  }
+
+  for (const key of [...byId.keys()]) {
+    if (key !== ORCHESTRATOR_THREAD_ID && key !== PROJECT_ARCHITECT_THREAD_ID) byId.delete(key);
+  }
+
+  let list = [...byId.values()].filter((t) => !t.archived);
+  const active = String(input.activeThreadId || 'architect');
+  if (!list.some((t) => t.id === active) && byId.has(active) && !byId.get(active)?.archived) {
+    list.push(byId.get(active));
+  }
+  list = applyAgentInstanceLabels(sortPlanningChatThreads(list), language);
+  return list.map((t) => ({
+    ...t,
+    active: t.id === active,
+  }));
+}
+
+/**
+ * @param {(s: string) => string} esc
+ * @param {'ru' | 'en'} language
+ * @param {Array<Record<string, unknown>>} threads
+ * @param {string} activeThreadId
+ */
+/** Agent/session threads for the current project (excludes meta orchestrator). */
+function projectAgentChatThreads(threads) {
+  return (Array.isArray(threads) ? threads : []).filter(
+    (t) => t && !t.archived && String(t.id) === PROJECT_ARCHITECT_THREAD_ID,
+  );
+}
+
+/** All visible threads under a project in the chats sidebar tree (incl. architect). */
+function projectSidebarChatThreads(threads) {
+  return sortPlanningChatThreads((Array.isArray(threads) ? threads : []).filter((t) => t && !t.archived));
+}
+
+function renderPlanningChatRailHTML(esc, language, threads, activeThreadId) {
+  const visible = sortPlanningChatThreads(
+    (Array.isArray(threads) ? threads : []).filter((t) => t && !t.archived),
+  );
+  const cap = esc(tr(language, 'Чаты', 'Chats'));
+  const empty = esc(tr(language, 'Нет активных', 'None active'));
+  const items = visible
+    .map((t) => {
+      const id = esc(String(t.id || ''));
+      const on = String(t.id) === String(activeThreadId || 'architect');
+      const nick = esc(String(t.nickname || t.id || ''));
+      const heroId = esc(String(t.heroId || PLANNING_DEFAULT_HERO_ID));
+      const isOrch = String(t.id) === ORCHESTRATOR_THREAD_ID || t.orchestrator;
+      const cls = [
+        'ppl-planning-chat-item',
+        on ? 'ppl-planning-chat-item--on' : '',
+        t.pinned || isOrch ? 'ppl-planning-chat-item--pin' : '',
+        isOrch ? 'ppl-planning-chat-item--orchestrator' : '',
+        t.live ? 'ppl-planning-chat-item--live' : '',
+      ]
+        .filter(Boolean)
+        .join(' ');
+      return `<li role="none"${isOrch ? ' data-orchestrator-rail' : ''}><button type="button" class="${cls}" data-planning-chat-id="${id}" data-hero-id="${heroId}" title="${nick}" aria-current="${on ? 'true' : 'false'}"><span class="ppl-session-avatar" data-hero-id="${heroId}"></span><span class="ppl-planning-chat-nick">${nick}</span></button></li>`;
+    })
+    .join('');
+  return `<aside class="ppl-planning-chats" data-planning-chats aria-label="${cap}">
+    <p class="ppl-planning-chats-cap">${cap}</p>
+    <ul class="ppl-planning-chat-list" role="list">${items || `<li class="ppl-planning-chats-empty mut" role="none">${empty}</li>`}</ul>
+  </aside>`;
+}
+
+/** @param {(s: string) => string} esc @param {'ru' | 'en'} language */
+function renderPlanningChatContextMenuHTML(esc, language) {
+  const L = (ru, en) => esc(tr(language, ru, en));
+  return `<div class="ppl-planning-chat-menu" data-planning-chat-menu hidden role="menu" aria-label="${L('Действия с чатом', 'Chat actions')}">
+    <button type="button" class="ppl-planning-chat-menu-item" role="menuitem" data-chat-menu-act="pin">${L('Закрепить', 'Pin')}</button>
+    <button type="button" class="ppl-planning-chat-menu-item" role="menuitem" data-chat-menu-act="rename">${L('Переименовать', 'Rename')}</button>
+    <button type="button" class="ppl-planning-chat-menu-item" role="menuitem" data-chat-menu-act="archive">${L('Архивировать', 'Archive')}</button>
+    <button type="button" class="ppl-planning-chat-menu-item ppl-planning-chat-menu-item--danger" role="menuitem" data-chat-menu-act="delete">${L('Удалить', 'Delete')}</button>
+  </div>`;
+}
+
 /** Global chats hub (W171/W156): CLI agent sphere + chat; terminal dock shell (backend elsewhere). */
 /** @type {ReadonlyArray<{ id: string, labelRu: string, labelEn: string, glyph: string }>} */
 const CHATS_CLI_AGENTS = Object.freeze(
@@ -9921,13 +10560,17 @@ function renderChatsVscProjectAgentsHTML(
   selectedProjectKey,
 ) {
   const agents = projectAgentChatThreads(agentThreads);
-  if (!agents.length) return '';
   const highlight = String(projectKey) === String(selectedProjectKey);
   const items = agents
     .map((t) => {
       const id = esc(String(t.id || ''));
       const on = highlight && String(t.id) === String(activeThreadId || '');
       const nick = esc(String(t.nickname || t.id || ''));
+      const nets = Array.isArray(t.channels) ? t.channels.length : t.channel ? 1 : 0;
+      const netBadge =
+        nets > 1
+          ? ` · ${esc(tr(language, `${nets} сети`, `${nets} nets`))}`
+          : '';
       const heroId = esc(String(t.heroId || PLANNING_DEFAULT_HERO_ID));
       const isOrch = String(t.id) === ORCHESTRATOR_THREAD_ID || t.orchestrator;
       const cls = [
@@ -9939,11 +10582,12 @@ function renderChatsVscProjectAgentsHTML(
       ]
         .filter(Boolean)
         .join(' ');
-      return `<li role="none"><button type="button" class="${cls}" data-planning-chat-id="${id}" data-chats-project-key="${esc(String(projectKey))}" data-hero-id="${heroId}" title="${nick}" aria-current="${on ? 'true' : 'false'}"><span class="ppl-session-avatar" data-hero-id="${heroId}"></span><span class="chats-vsc-agent-label">${nick}</span></button></li>`;
+      return `<li role="none"><button type="button" class="${cls}" data-planning-chat-id="${id}" data-chats-project-key="${esc(String(projectKey))}" data-hero-id="${heroId}" title="${nick}${netBadge}" aria-current="${on ? 'true' : 'false'}"><span class="ppl-session-avatar" data-hero-id="${heroId}"></span><span class="chats-vsc-agent-label">${nick}${netBadge}</span></button></li>`;
     })
     .join('');
+  const add = renderPlanningAddAgentButtonHTML(esc, language, projectKey);
   return `<div class="chats-vsc-project-agents" data-chats-project-agents data-chats-project-key="${esc(String(projectKey))}">
-    <ul class="chats-vsc-agent-list" role="group" aria-label="${esc(String(projectKey))}">${items}</ul>
+    <ul class="chats-vsc-agent-list" role="group" aria-label="${esc(String(projectKey))}">${items}<li role="none">${add}</li></ul>
   </div>`;
 }
 
