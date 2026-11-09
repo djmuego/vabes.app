@@ -18,6 +18,11 @@ test('index embeds project plan launch bundle and project page', () => {
   assert.match(html, /\[data-project-select\]/);
 });
 
+test('index includes tablet breakpoint styles for project workspace', () => {
+  assert.match(html, /@media\(max-width:1024px\)\{[\s\S]*\.ppl-workspace-layout,body\.project-drilldown \.ppl-workspace-layout/);
+  assert.match(html, /\.ppl-planning:not\(\.ppl-planning--chats-vsc\) \.ppl-planning-layout\{grid-template-columns:minmax\(0,1fr\)/);
+});
+
 test('project hub plan loader does not recurse into renderProjectPage unconditionally', () => {
   assert.match(html, /function projectListPlansPending/);
   assert.doesNotMatch(
