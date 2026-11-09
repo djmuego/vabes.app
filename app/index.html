@@ -50,9 +50,11 @@ code{font:11.5px/1.4 var(--mono);background:var(--card3);padding:2px 6px;border-
 .pw.st.pw--active{border-color:color-mix(in srgb,var(--bad) 50%,var(--line));background:color-mix(in srgb,var(--bad) 14%,var(--card));color:var(--ink)}
 .header-sys-sensors{display:flex;align-items:center;gap:6px;padding:0 6px 0 0;border-right:1px solid color-mix(in srgb,var(--line) 55%,transparent);margin-right:4px;font-variant-numeric:tabular-nums}
 .header-sys-sensor{display:flex;flex-direction:row;align-items:center;gap:4px;height:32px;line-height:1;min-width:0}
-.header-sys-sensor .ring{--sys-ring-stroke:2px;position:relative;display:grid;place-items:center;width:26px;height:26px;flex:none;border-radius:50%;background:color-mix(in srgb,var(--line) 35%,transparent)}
-.header-sys-sensor .ring::before{content:'';grid-area:1/1;width:100%;height:100%;border-radius:50%;background-image:conic-gradient(var(--c) calc(var(--p)*1%),color-mix(in srgb,var(--line) 70%,transparent) 0);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - var(--sys-ring-stroke)),#000 100%);mask:radial-gradient(farthest-side,transparent calc(100% - var(--sys-ring-stroke)),#000 100%)}
-.header-sys-sensor .ring::after{content:attr(data-v);grid-area:1/1;z-index:1;display:grid;place-items:center;min-width:18px;font-size:8px;font-weight:600;letter-spacing:-.04em;line-height:1;color:var(--mut)!important;background:transparent;text-shadow:0 0 1px color-mix(in srgb,var(--bg) 85%,transparent)}
+.header-sys-sensor .header-sys-ring{--sys-ring-stroke:2px;--sys-ring-track:color-mix(in srgb,var(--line) 32%,var(--card2));position:relative;display:grid;place-items:center;width:26px;height:26px;flex:none;border-radius:50%;isolation:isolate;background:color-mix(in srgb,var(--card2) 72%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--line) 28%,transparent)}
+.header-sys-sensor .header-sys-ring::before{content:'';grid-area:1/1;z-index:0;width:100%;height:100%;border-radius:50%;background-image:conic-gradient(var(--c) calc(var(--p)*1%),var(--sys-ring-track) 0);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - var(--sys-ring-stroke)),#000 100%);mask:radial-gradient(farthest-side,transparent calc(100% - var(--sys-ring-stroke)),#000 100%);opacity:.92}
+.header-sys-sensor[data-level="warn"] .header-sys-ring::before{opacity:.98}
+.header-sys-sensor[data-level="crit"] .header-sys-ring::before{opacity:1}
+.header-sys-sensor .header-sys-ring__pct{grid-area:1/1;z-index:1;position:relative;display:grid;place-items:center;min-width:18px;padding:0 1px;font:600 8px/1 var(--mono);letter-spacing:-.04em;font-variant-numeric:tabular-nums;color:var(--dim);background:transparent;pointer-events:none;text-shadow:0 0 1px color-mix(in srgb,var(--bg) 92%,transparent),0 1px 0 color-mix(in srgb,var(--bg) 65%,transparent)}
 .header-sys-sensor-label{font:600 9px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--dim);white-space:nowrap}
 body.nav-top .topnav-aside .side-system{display:none}
 .lamp{width:9px;height:9px;border-radius:50%;flex:none;background:var(--dim)}
@@ -95,8 +97,8 @@ body.nav-top .topnav-aside .side-system{display:none}
 body.nav-top{--side-w:0px}
 body.nav-top .shell{flex-direction:column;min-height:calc(100dvh - var(--top-h) - 44px)}
 body.nav-top main{flex:1;min-height:0;max-width:none!important;width:100%}
-body.dashboard-sec-chats main{padding:6px 10px 52px!important;display:flex;flex-direction:column}
-body.dashboard-sec-chats .shell{min-height:calc(100dvh - var(--top-h))}
+body.dashboard-sec-chats main{padding:0!important;margin:0!important;max-width:none!important;width:100%;display:flex;flex-direction:column;flex:1;min-height:0;overflow:hidden}
+body.dashboard-sec-chats .shell{min-height:calc(100dvh - var(--top-h) - 44px);height:calc(100dvh - var(--top-h) - 44px);flex:1;min-height:0}
 .side{width:212px;flex:none;position:sticky;top:57px;height:calc(100dvh - var(--top-h,57px));padding:0 10px 0 14px;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:3px}
 body.nav-top .side.side--top{width:100%;flex:none;position:static;height:auto;min-height:var(--nav-top-h);max-height:none;align-self:stretch;padding:0 clamp(12px,3vw,28px) 10px;border-right:0;border-bottom:1px solid var(--line);flex-direction:row;align-items:center;gap:8px 12px;overflow:visible}
 body.nav-top .side--top .side-main{flex:1 1 auto;min-width:0;flex-direction:row;flex-wrap:wrap;align-items:center;gap:4px 6px;margin:0;padding:0;overflow:visible}
@@ -340,7 +342,7 @@ main{width:0;max-width:var(--dash-main-max,1640px);margin:0 auto;padding:var(--d
 /* Vabes brand: quiet graphite, warm typography, and a restrained metal accent. */
 :root{--bg:#181818;--card:#202020;--card2:#292929;--card3:#333333;--line:#353535;--line2:#4a4a4a;--ink:#f1efea;--mut:#a7a59f;--dim:#a09e98;--acc:#f1efea;--brand:#d6c4a5;--bar:#888681}
 .top{background:rgba(24,24,24,.96)}.side{background:var(--bg)}
-.brand{gap:12px}.brand-identity{display:inline-flex;align-items:center;gap:10px;flex:none}.brand-home{border:0;padding:0;background:transparent;color:inherit;cursor:pointer;font:inherit;text-align:left}.brand-home:hover .brand-wordmark{color:var(--ink)}.brand-home:focus-visible{outline:2px solid var(--brand);outline-offset:4px;border-radius:8px}.brand-mark{display:block;width:28px;height:28px;fill:var(--brand)}.brand .brand-wordmark{font-size:24px;line-height:1;letter-spacing:-.055em;font-weight:600}.brand .clock{font-size:12px;letter-spacing:0}.brand-identity b{color:var(--ink)}
+.brand{gap:12px}.brand-identity{display:inline-flex;align-items:center;gap:10px;flex:none}.brand-home{border:0;padding:0;background:transparent;color:inherit;cursor:pointer;font:inherit;text-align:left;text-decoration:none;display:inline-flex;align-items:center;gap:10px;flex:none}.brand-home:hover .brand-wordmark{color:var(--ink)}.brand-home:focus-visible{outline:2px solid var(--brand);outline-offset:4px;border-radius:8px}.brand-mark{display:block;width:28px;height:28px;fill:var(--brand)}.brand .brand-wordmark{font-size:24px;line-height:1;letter-spacing:-.055em;font-weight:600}.brand .clock{font-size:12px;letter-spacing:0}.brand-identity b{color:var(--ink)}
 .language-switch{display:inline-flex;align-items:center;padding:3px;border:1px solid var(--line);border-radius:10px;gap:2px;height:32px;background:var(--card)}.language-switch button{display:grid;place-items:center;height:24px;min-width:30px;padding:0 5px;border:0;border-radius:6px;background:transparent;color:var(--mut);font-size:11px;font-weight:500;cursor:pointer}.language-switch button.on{color:var(--ink);background:var(--card3)}.language-switch button:hover{color:var(--ink)}
 .card:hover{background:#242424}.card .now{background:var(--card2)}.btn.pri,.pill.on{background:var(--ink);border-color:var(--ink);color:#181818}.btn.pri:hover{background:#fff}.tog,.ibtn{background:var(--card2)}
 .sh h1{font-weight:550;letter-spacing:-.035em}.project-identity h2{font-weight:550}.sh .sub,.project-description,.goal-label,.section-label,.ph4{color:var(--mut)}.project-head{gap:16px 24px}.card .ch{row-gap:8px}.card .vd,.chip,.vd{font-size:11px;letter-spacing:0}.card .vd{padding:2px 6px}.card .role{font-size:12px}.arch th,.tkt th,.tbl th{font-size:11px;text-transform:none;letter-spacing:0}.ring::after{font-size:11px}.num,.nv .key{font-size:11px}.btn.st,.pw.st,.ans .opt.no,.al.red{color:var(--ink)}.btn.st,.pw.st,.ans .opt.no{border-color:color-mix(in srgb,var(--bad) 45%,var(--line))}.al.red::before{content:'';flex:none;width:6px;height:6px;border-radius:50%;background:var(--bad);margin-top:6px}.g-red>b{color:var(--ink)}
@@ -592,10 +594,10 @@ body.ppl-workspace-focus .ppl-workspace-bar{border-color:color-mix(in srgb,var(-
 .chats-hub-term-agent{margin:0;font:600 10px/1.2 var(--mono);letter-spacing:.05em;text-transform:uppercase;color:var(--dim)}
 .chats-hub-body .ppl-planning{gap:12px}
 .chats-vsc-host{max-width:none;width:100%;flex:1;min-height:0;display:flex;flex-direction:column}
-#s-chats.page--chats-vsc{padding:8px 12px 12px;max-width:none;flex:1;min-height:calc(100dvh - var(--top-h,104px) - 12px);display:none;flex-direction:column;box-sizing:border-box}
+#s-chats.page--chats-vsc{padding:0;margin:0;max-width:none;flex:1;min-height:0;height:100%;display:none;flex-direction:column;box-sizing:border-box;overflow:hidden}
 #s-chats.page--chats-vsc.on{display:flex}
 .chats-vsc{--vsc-bg:#1e1e1e;--vsc-sidebar:#252526;--vsc-activity:#333333;--vsc-border:#454545;--vsc-tab-active:#1e1e1e;--vsc-accent:#007acc;--vsc-ink:#cccccc;--vsc-dim:#858585;display:flex;flex-direction:column;flex:1;min-height:0;width:100%;border:1px solid var(--vsc-border);border-radius:4px;overflow:hidden;background:var(--vsc-bg);color:var(--vsc-ink);font:13px/1.4 var(--sans)}
-.chats-vsc-titlebar{display:flex;align-items:center;justify-content:center;height:30px;background:#323233;border-bottom:1px solid var(--vsc-border);font-size:12px;color:var(--vsc-dim)}
+.chats-vsc-titlebar{display:none!important}
 .chats-vsc-body{display:flex;flex:1;min-height:0;min-width:0}
 .chats-vsc-workbench{flex:1;min-width:0}
 .chats-vsc-toolbar-actions{display:none}
@@ -604,7 +606,28 @@ body.ppl-workspace-focus .ppl-workspace-bar{border-color:color-mix(in srgb,var(-
 .chats-vsc-activity-btn:hover{color:var(--vsc-ink)}
 .chats-vsc-activity-btn--on{color:var(--vsc-ink);border-left-color:var(--vsc-ink)}
 .chats-vsc-activity-glyph{font:14px/1 var(--mono)}
-.chats-vsc-sidebar{width:min(260px,34vw);align-self:stretch;background:var(--vsc-sidebar);border-right:1px solid var(--vsc-border);padding:0;overflow:auto}
+.chats-vsc-sidebar{width:min(280px,36vw);align-self:stretch;background:var(--vsc-sidebar);border-right:1px solid var(--vsc-border);padding:0;overflow:hidden;display:flex;flex-direction:column;gap:0;min-height:0}
+.chats-vsc-orchestrator{position:sticky;top:0;z-index:3;flex:none;width:100%;padding:0;border-bottom:1px solid var(--vsc-border);background:var(--vsc-sidebar);box-shadow:0 6px 14px color-mix(in srgb,#000 28%,transparent)}
+.chats-vsc-sidebar-cap--orch{margin:0 4px 6px;color:var(--vsc-ink)}
+.chats-vsc-orchestrator-card{display:flex;flex-direction:row;align-items:center;gap:10px;width:100%;box-sizing:border-box;height:76px;min-height:76px;max-height:76px;padding:0 10px 0 12px;margin:0;border:0;border-radius:0;border-bottom:1px solid color-mix(in srgb,var(--vsc-accent, #007acc) 35%,var(--vsc-border));background:color-mix(in srgb,var(--vsc-accent, #007acc) 14%,#1a1a1a);cursor:pointer;font:inherit;color:var(--vsc-ink);text-align:left;box-shadow:none}
+.chats-vsc-orchestrator-card:hover{background:color-mix(in srgb,var(--vsc-accent, #007acc) 18%,#1f1f1f)}
+.chats-vsc-orchestrator-card.ppl-planning-chat-item--on{box-shadow:0 0 0 1px color-mix(in srgb,var(--vsc-accent, #007acc) 45%,transparent),0 4px 16px #0006}
+.chats-vsc-orchestrator-avatar{width:44px;height:44px;flex:none;transform:none;transform-origin:center}
+.chats-vsc-orchestrator-copy{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}
+.chats-vsc-orchestrator-name{font:600 13px/1.25 var(--sans);letter-spacing:-.02em;color:var(--vsc-ink)}
+.chats-vsc-orchestrator-sub{font-size:10px;line-height:1.35;color:var(--vsc-dim)}
+.chats-vsc-orchestrator-pin{flex:none;font-size:11px;line-height:1;opacity:.55;margin-left:2px}
+.chats-vsc-orchestrator-card.ppl-planning-chat-item--pin{padding-right:8px}
+.chats-vsc-sidebar-section--projects{flex:1;min-height:0;overflow:auto;padding-bottom:8px}
+.chats-vsc-project-agents{margin:0 0 4px;padding:4px 4px 8px 8px;border-top:1px dashed color-mix(in srgb,var(--vsc-border) 85%,transparent)}
+.chats-vsc-agent-cap{margin:2px 4px 6px;font:600 9px/1.2 var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--vsc-dim)}
+.chats-vsc-agent-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
+.chats-vsc-agent-btn{display:flex;flex-direction:row;align-items:center;gap:8px;width:100%;padding:5px 6px;border:1px solid transparent;border-radius:8px;background:transparent;cursor:pointer;font:inherit;color:var(--vsc-ink);text-align:left}
+.chats-vsc-agent-btn .ppl-session-avatar{width:28px;height:28px;flex:none}
+.chats-vsc-agent-label{font-size:11px;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;min-width:0}
+.chats-vsc-agent-btn:hover{background:#2a2d2e}
+.chats-vsc-agent-btn.ppl-planning-chat-item--on{border-color:color-mix(in srgb,var(--vsc-accent, #007acc) 40%,var(--vsc-border));background:#37373d}
+.chats-vsc-agent-empty{margin:4px 8px 6px;font-size:10px;line-height:1.35}
 .chats-vsc-sidebar-top{padding:6px 8px 8px;border-bottom:1px solid var(--vsc-border);margin-bottom:4px}
 .chats-vsc-project-picker{display:flex;flex-direction:column;align-items:stretch;gap:4px;margin:0;font-size:11px;color:var(--vsc-dim)}
 .chats-vsc-project-picker .chats-hub-picker-label{font:600 10px/1.2 var(--sans);letter-spacing:.05em;text-transform:uppercase;color:var(--vsc-dim)}
@@ -630,16 +653,19 @@ body.ppl-workspace-focus .ppl-workspace-bar{border-color:color-mix(in srgb,var(-
 .chats-vsc-tree-item--on>.chats-vsc-tree-btn{background:#37373d}
 .chats-vsc-tree-icon{flex:none;width:16px;text-align:center;opacity:.85;font-size:11px}
 .chats-vsc-tree-label{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.chats-vsc-workbench{display:grid;grid-template-rows:auto 1fr auto;grid-column:2;min-width:0;min-height:0;background:var(--vsc-tab-active)}
-.chats-vsc-workbench--empty{grid-template-rows:1fr}
-.chats-vsc-tabstrip{display:flex;align-items:flex-end;gap:0;height:35px;padding:0 8px;background:#252526;border-bottom:1px solid var(--vsc-border)}
-.chats-vsc-tab{height:35px;padding:0 14px;border:0;border-top:1px solid transparent;border-right:1px solid var(--vsc-border);background:#2d2d2d;color:var(--vsc-dim);font:inherit;cursor:default}
-.chats-vsc-tab--on{background:var(--vsc-tab-active);color:var(--vsc-ink);border-top-color:var(--vsc-accent)}
+.chats-vsc-workbench{display:flex;flex-direction:column;flex:1;min-width:0;min-height:0;background:var(--vsc-tab-active)}
+.chats-vsc-workbench--empty{flex:1}
+.chats-vsc-tabstrip,.chats-vsc-tab{display:none!important}
+.chats-vsc-chat-head{flex:none;display:flex;align-items:baseline;flex-wrap:wrap;gap:6px;min-height:30px;padding:6px 12px 7px;border-bottom:1px solid var(--vsc-border);background:color-mix(in srgb,var(--vsc-sidebar,#252526) 82%,var(--vsc-bg,#1e1e1e));font:500 12px/1.35 var(--sans);color:var(--vsc-ink)}
+.chats-vsc-chat-head-project{color:var(--vsc-dim);font-weight:500;letter-spacing:.01em}
+.chats-vsc-chat-head-sep{color:var(--vsc-dim);opacity:.65;font-weight:400}
+.chats-vsc-chat-head-thread{color:var(--vsc-ink);font-weight:600;letter-spacing:-.01em}
 .chats-vsc-editor{min-height:0;overflow:auto;padding:0;display:flex;flex-direction:column}
 .chats-vsc-editor .ppl-planning{flex:1;min-height:0;margin:0;padding:10px 12px 12px;gap:8px;background:var(--vsc-tab-active)}
 .chats-vsc-editor .ppl-planning-head .mut{display:none}
 .chats-vsc-editor .ppl-planning-head h3{font-size:13px;font-weight:500;color:var(--vsc-ink)}
-.chats-vsc-editor .ppl-planning-layout{flex:1;min-height:min(42vh,420px);display:grid;grid-template-columns:minmax(0,1fr) 52px;gap:0;align-items:stretch;border:1px solid var(--vsc-border);border-radius:0}
+.chats-vsc-editor .ppl-planning-layout{flex:1;min-height:min(42vh,420px);display:flex;flex-direction:column;min-width:0;align-items:stretch;border:1px solid var(--vsc-border);border-radius:0}
+.chats-vsc-editor .ppl-planning--chats-vsc .ppl-planning-chats{display:none!important}
 .chats-vsc-editor .ppl-planning-chat{min-height:0;max-height:none;border:0;border-radius:0;background:#1e1e1e;padding:10px 12px}
 .chats-vsc-editor .ppl-planning-chats{border:0;border-left:1px solid var(--vsc-border);border-radius:0;background:#252526;padding:6px 2px;max-height:none}
 .chats-vsc-editor .ppl-planning-chats-cap{color:var(--vsc-dim)}
@@ -668,11 +694,11 @@ body.ppl-workspace-focus .ppl-workspace-bar{border-color:color-mix(in srgb,var(-
 .chats-vsc-ctx-label{font-size:11px;opacity:.92}
 .chats-vsc-status-glyph{margin-right:4px;opacity:.95}
 .chats-vsc-route-banner{margin:0 0 6px;padding:4px 8px;border-radius:3px;font-size:11px;color:#7ec8ff;background:#0e2a3d;border:1px solid #1a4a66}
-.chats-vsc-editor .ppl-planning--chats-vsc{flex:1;display:flex;flex-direction:column;min-height:0;padding:8px 10px 10px}
-body.dashboard-sec-chats #s-chats.page--chats-vsc{flex:1;min-height:0;padding:4px 8px 8px}
-body.dashboard-sec-chats .chats-vsc-host{display:flex;flex:1;min-height:0;width:100%}
-body.dashboard-sec-chats .chats-vsc{flex:1;min-height:calc(100dvh - var(--top-h,104px) - 48px);--vsc-bg:var(--bg);--vsc-sidebar:var(--card);--vsc-activity:color-mix(in srgb,var(--card) 90%,var(--bg));--vsc-border:var(--line);--vsc-tab-active:var(--bg);--vsc-accent:var(--brand);--vsc-ink:var(--ink);--vsc-dim:var(--mut);border-radius:12px;border-color:var(--line);box-shadow:0 16px 48px -28px #000a}
-body.dashboard-sec-chats .chats-vsc-titlebar{background:color-mix(in srgb,var(--card) 94%,var(--bg));border-color:var(--line);color:var(--mut);border-radius:12px 12px 0 0}
+.chats-vsc-editor .ppl-planning--chats-vsc{flex:1;display:flex;flex-direction:column;min-height:0;padding:4px 8px 6px}
+body.dashboard-sec-chats #s-chats.page--chats-vsc{flex:1;min-height:0;padding:0;height:100%}
+body.dashboard-sec-chats .chats-hub-host,body.dashboard-sec-chats .chats-vsc-host{display:flex;flex:1;min-height:0;width:100%;height:100%}
+body.dashboard-sec-chats .chats-vsc{flex:1;min-height:0;height:100%;--vsc-bg:var(--bg);--vsc-sidebar:var(--card);--vsc-activity:color-mix(in srgb,var(--card) 90%,var(--bg));--vsc-border:var(--line);--vsc-tab-active:var(--bg);--vsc-accent:var(--brand);--vsc-ink:var(--ink);--vsc-dim:var(--mut);border-radius:0;border:0;box-shadow:none}
+body.dashboard-sec-chats .chats-vsc-chat-head{background:color-mix(in srgb,var(--card) 92%,var(--bg));border-color:var(--line)}
 body.dashboard-sec-chats .chats-vsc-statusbar{background:color-mix(in srgb,var(--brand) 72%,var(--card2));color:var(--ink)}
 body.dashboard-sec-chats .chats-vsc-body,body.dashboard-sec-chats .chats-vsc-workbench,body.dashboard-sec-chats .chats-vsc-editor{flex:1;min-height:0}
 body.dashboard-sec-chats .chats-vsc-editor .ppl-planning-layout{min-height:0!important;flex:1}
@@ -687,8 +713,13 @@ body.dashboard-sec-chats .chats-vsc-cli-btn--on{border-color:color-mix(in srgb,v
 .chats-vsc-editor .ppl-planning--chats-vsc .ppl-planning-layout{flex:1;min-height:0;border-color:var(--vsc-border)}
 .chats-vsc-editor .ppl-planning--chats-vsc .ppl-planning-chat{background:#181818}
 .chats-vsc-editor .ppl-planning--chats-vsc .ppl-planning-msg--assistant{border-left:2px solid var(--vsc-accent);background:color-mix(in srgb,var(--vsc-accent) 8%,#252526)}
-.chats-vsc-editor .ppl-planning--chats-vsc .ppl-planning-compose{margin-top:auto;padding:10px 10px 8px;border:1px solid var(--vsc-compose-border,var(--vsc-accent));border-radius:8px;background:#2b2b2b;box-shadow:0 6px 20px #0008}
-.chats-vsc-editor .ppl-planning--chats-vsc .ppl-planning-compose textarea{min-height:72px;resize:none;border-color:transparent;background:#1f1f1f}
+.chats-vsc-editor .ppl-planning--chats-vsc .ppl-planning-compose{margin-top:auto;padding:5px 6px 4px;border:1px solid var(--vsc-compose-border,var(--vsc-accent));border-radius:6px;background:#2b2b2b;box-shadow:0 3px 12px #0006}
+.chats-vsc-editor .ppl-planning--chats-vsc .ppl-planning-compose-input-row{display:flex;align-items:flex-end;gap:5px;min-width:0}
+.chats-vsc-editor .ppl-planning--chats-vsc .ppl-planning-attach-btn{flex:none;display:grid;place-items:center;width:30px;height:30px;min-width:30px;padding:0;border-radius:6px;border:1px solid var(--vsc-border);background:#1f1f1f;color:var(--vsc-dim,#9a9a9a);cursor:pointer;font:inherit;line-height:1}
+.chats-vsc-editor .ppl-planning--chats-vsc .ppl-planning-attach-glyph{font:500 17px/1 var(--sans);transform:translateY(-.5px)}
+.chats-vsc-editor .ppl-planning--chats-vsc .ppl-planning-attach-btn:hover{color:var(--vsc-ink,#e0e0e0);border-color:color-mix(in srgb,var(--vsc-accent) 40%,var(--vsc-border));background:#252526}
+.chats-vsc-editor .ppl-planning--chats-vsc .ppl-planning-attach-btn--on,.chats-vsc-editor .ppl-planning--chats-vsc .ppl-planning-attach-btn[aria-pressed="true"]{color:var(--vsc-ink,#e0e0e0);border-color:var(--vsc-compose-border,var(--vsc-accent));background:color-mix(in srgb,var(--vsc-accent) 14%,#1f1f1f)}
+.chats-vsc-editor .ppl-planning--chats-vsc .ppl-planning-compose-field,.chats-vsc-editor .ppl-planning--chats-vsc .ppl-planning-compose textarea{flex:1;min-width:0;min-height:46px;max-height:min(24vh,144px);padding:5px 7px;font-size:12px;line-height:1.35;resize:vertical;border-color:transparent;background:#1f1f1f}
 .ppl-architect-scope{border:0;margin:0 0 8px;padding:0}
 .ppl-architect-scope-legend{font-size:10px;text-transform:uppercase;letter-spacing:.04em;padding:0}
 .ppl-architect-scope-hint{font-size:10.5px;margin:0 0 6px}
@@ -696,15 +727,21 @@ body.dashboard-sec-chats .chats-vsc-cli-btn--on{border-color:color-mix(in srgb,v
 .ppl-architect-scope-chip{display:inline-flex;align-items:center;gap:5px;font-size:11px;padding:3px 8px;border-radius:999px;border:1px solid var(--line);background:var(--card);cursor:pointer;user-select:none}
 .ppl-architect-scope-chip input{margin:0;width:14px;height:14px;accent-color:var(--brand)}
 .ppl-architect-scope-chip--on{border-color:color-mix(in srgb,var(--brand) 55%,var(--line));background:color-mix(in srgb,var(--brand) 8%,var(--card))}
-.chats-vsc-editor .ppl-architect-scope{margin-bottom:6px}
+.chats-vsc-editor .ppl-architect-scope{margin-bottom:4px}
 .chats-vsc-editor .ppl-architect-scope-chip{border-color:var(--vsc-border);background:#252526;color:var(--vsc-ink);font-size:10.5px;padding:2px 7px}
 .chats-vsc-editor .ppl-architect-scope-chip--on{border-color:var(--vsc-compose-border,var(--vsc-accent));background:color-mix(in srgb,var(--vsc-accent) 12%,#252526)}
 .chats-vsc-editor .ppl-planning--chats-vsc .ppl-planning-attach-row,.chats-vsc-editor .ppl-planning--chats-vsc .ppl-planning-route-note{display:none}
-.chats-vsc-editor .ppl-planning--chats-vsc .ppl-planning-controls{display:flex;flex-wrap:wrap;gap:10px 12px;margin-top:8px;padding-top:8px;border-top:1px solid var(--vsc-border)}
-.chats-vsc-editor .ppl-planning--chats-vsc .ppl-planning-model-row{align-items:center}
-.chats-vsc-editor .ppl-planning--chats-vsc .ppl-planning-model-row select,.chats-vsc-editor .ppl-planning--chats-vsc #pplPlanningChannel{position:relative;z-index:6;padding:4px 10px;border-radius:999px;border-color:var(--vsc-compose-border,var(--vsc-accent));background:#1a1a1a;font-size:11px;cursor:pointer}
-.chats-vsc-editor .ppl-planning--chats-vsc .ppl-planning-actions{margin:0;justify-content:flex-end}
-.chats-vsc-editor .ppl-planning--chats-vsc .ppl-planning-actions .btn{min-width:34px;width:34px;height:34px;padding:0;border-radius:50%;background:color-mix(in srgb,var(--vsc-accent) 65%,#444);border-color:transparent}
+.chats-vsc-editor .ppl-planning--chats-vsc .ppl-planning-controls{display:flex;flex-wrap:wrap;gap:5px 8px;margin-top:4px;padding-top:4px;border-top:1px solid var(--vsc-border)}
+.chats-vsc-editor .ppl-planning--chats-vsc .ppl-planning-model-row{align-items:center;margin:0;gap:5px}
+.chats-vsc-editor .ppl-planning--chats-vsc .ppl-planning-model-row label{font-size:10.5px}
+.chats-vsc-editor .ppl-planning--chats-vsc .ppl-planning-model-row select,.chats-vsc-editor .ppl-planning--chats-vsc #pplPlanningChannel{position:relative;z-index:6;padding:2px 8px;border-radius:999px;border-color:var(--vsc-compose-border,var(--vsc-accent));background:#1a1a1a;font-size:10.5px;cursor:pointer;min-height:26px}
+.chats-vsc-editor .ppl-planning--chats-vsc .ppl-planning-actions{display:flex;align-items:center;justify-content:flex-end;gap:6px;margin:0;flex-wrap:nowrap}
+.chats-vsc-editor .ppl-planning--chats-vsc .ppl-planning-actions .btn--icon.ppl-planning-voice-btn{flex:none;display:inline-grid;place-items:center;width:32px;height:32px;min-width:32px;padding:0;border-radius:50%;border:1px solid var(--vsc-border);background:color-mix(in srgb,var(--vsc-accent, var(--brand)) 10%,var(--card2,var(--card)))}
+.chats-vsc-editor .ppl-planning--chats-vsc .ppl-planning-voice-btn--on,.chats-vsc-editor .ppl-planning--chats-vsc .ppl-planning-voice-btn[aria-pressed="true"]{border-color:var(--vsc-compose-border,var(--vsc-accent));background:color-mix(in srgb,var(--vsc-accent, var(--brand)) 22%,var(--card2,var(--card)));color:var(--vsc-ink,var(--ink))}
+.chats-vsc-editor .ppl-planning--chats-vsc .ppl-planning-voice-ic{display:block;opacity:.92}
+.chats-vsc-editor .ppl-planning--chats-vsc .ppl-planning-send-btn{width:auto;min-width:92px;max-width:100%;height:32px;padding:0 14px;border-radius:8px;font-size:12px;font-weight:600;line-height:1;white-space:nowrap;background:color-mix(in srgb,var(--vsc-accent, var(--brand)) 72%,#444);border-color:transparent;color:var(--ink,#111)}
+body.dashboard-sec-chats .chats-vsc-editor .ppl-planning--chats-vsc .ppl-planning-compose{padding:5px 6px 4px;border-radius:8px;box-shadow:0 2px 10px -6px #0008}
+body.dashboard-sec-chats .chats-vsc-editor .ppl-planning--chats-vsc .ppl-planning-compose textarea{min-height:46px;padding:5px 8px;font-size:12px;line-height:1.35}
 .chats-vsc .ppl-planning-layout{grid-template-columns:minmax(0,1fr) 80px}
 .chats-vsc-editor .ppl-planning-layout{grid-template-columns:minmax(0,1fr) 80px}
 .chats-vsc .ppl-planning-chat-item--on{box-shadow:inset 0 0 0 1px var(--vsc-channel-glow)}
@@ -941,6 +978,22 @@ body.side-collapsed .side-system{padding:8px 2px 4px}body.side-collapsed .side-s
 
 .batch-dialog{position:fixed;inset:0;margin:auto;width:min(700px,calc(100vw - 24px));max-height:calc(100dvh - 32px);overflow:auto;padding:24px;border:1px solid var(--line2);border-radius:16px;background:var(--bg);color:var(--ink);box-shadow:var(--shadow);font:13px/1.5 var(--sans)}.batch-dialog::backdrop{background:#0009;backdrop-filter:blur(3px)}
 .batch-head,.batch-tools,.batch-actions,.batch-groups{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.batch-head{justify-content:space-between}.batch-head h2{font-size:18px;margin:0}.batch-filters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:16px 0}.batch-filters label,.batch-limits label{display:flex;flex-direction:column;gap:5px;color:var(--mut);font-size:11px}.batch-dialog select,.batch-dialog input[type=number]{min-width:0;max-width:100%;padding:7px;border-radius:8px;border:1px solid var(--line);color:var(--ink);background:var(--card);font:inherit}.batch-groups label{display:flex;align-items:center;gap:6px;padding:5px 10px;border:1px solid var(--line);border-radius:8px;font-size:12px}.batch-dialog input[type=checkbox]{accent-color:var(--ok);width:16px;height:16px;flex:none}.batch-tools{margin:12px 0}.batch-list{max-height:260px;overflow:auto;border-block:1px solid var(--line)}.batch-row{display:flex;gap:10px;align-items:center;padding:10px 4px;cursor:pointer}.batch-row+.batch-row{border-top:1px solid var(--line)}.batch-row span{min-width:0}.batch-row b{font-size:12px;font-weight:500}.batch-row small{display:block;color:var(--mut);overflow-wrap:anywhere}.batch-selection{margin:12px 0;font-size:12px}.batch-selection div{max-height:68px;overflow:auto;color:var(--mut);overflow-wrap:anywhere}.batch-actions{margin:16px 0}.batch-limits{border:1px solid var(--line);border-radius:10px;padding:12px;display:flex;gap:12px;align-items:end;flex-wrap:wrap}.batch-limits p{flex-basis:100%;margin:0}.batch-result{white-space:pre-wrap;overflow-wrap:anywhere;margin-top:12px;font-size:12px}.batch-dialog .settings-note{line-height:1.6}@media(max-width:540px){.batch-dialog{padding:16px}.batch-filters{grid-template-columns:1fr}.batch-list{max-height:210px}.batch-actions .btn{height:auto;min-height:32px;white-space:normal}}
+.dash-dialog{border:1px solid var(--line2);border-radius:16px;padding:0;width:min(460px,calc(100vw - 24px));max-height:calc(100dvh - 32px);overflow:hidden;background:color-mix(in srgb,var(--card) 94%,#0a0b0e);color:var(--ink);box-shadow:0 28px 80px #0008;font:13px/1.5 var(--sans)}
+.dash-dialog::backdrop{background:rgba(8,9,11,.72);backdrop-filter:blur(6px)}
+.dash-dialog__head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:16px 18px 10px;border-bottom:1px solid var(--line)}
+.dash-dialog__head h2{margin:0;font-size:15px;font-weight:550;letter-spacing:-.02em;color:var(--ink)}
+.dash-dialog__body{padding:14px 18px 8px;overflow:auto;max-height:min(52vh,380px)}
+.dash-dialog__message{margin:0;font-size:13px;line-height:1.55;color:var(--mut)}
+.dash-dialog__message--pre{color:var(--ink)}
+.dash-dialog__hint{margin:0 0 10px;font-size:11.5px;line-height:1.4}
+.dash-dialog__field{display:flex;flex-direction:column;gap:6px;margin:0}
+.dash-dialog__field-label{font-size:11px;color:var(--dim)}
+.dash-dialog__input{width:100%;box-sizing:border-box;padding:9px 11px;border-radius:10px;border:1px solid var(--line2);background:var(--card2);color:var(--ink);font:inherit}
+.dash-dialog__input:focus{border-color:color-mix(in srgb,var(--brand) 55%,var(--line2));outline:none;box-shadow:0 0 0 2px color-mix(in srgb,var(--brand) 22%,transparent)}
+.dash-dialog__foot{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;padding:12px 18px 16px;border-top:1px solid var(--line)}
+.dash-dialog__foot .btn.pri{background:color-mix(in srgb,var(--brand) 78%,#3a3428);border-color:color-mix(in srgb,var(--brand) 45%,var(--line));color:#111;font-weight:600}
+.dash-dialog__close{width:28px;height:28px;flex:none;color:var(--mut)}
+@media(max-width:480px){.dash-dialog{width:calc(100vw - 16px)}.dash-dialog__foot .btn{min-width:44%}}
 </style><style id="dashboard-site-v2">
 /* App dashboard skin — vabes.app site-v2; primary accent matches .btn.pri gold. */
 :root {
@@ -1281,7 +1334,7 @@ textarea:focus-visible,
 <div class="app-sky" aria-hidden="true"></div>
 <div class="top">
   <div class="row1">
-    <div class="brand"><button class="ibtn" id="mobileMenu" aria-label="Открыть меню" aria-controls="side" aria-expanded="false">☰</button><button type="button" class="brand-identity brand-home" id="brandHome" aria-label="Главная"><b class="brand-wordmark">vabes<span class="brand-domain">.app</span></b></button><span class="brand-perch" aria-label="Сова Vabes на жердочке"><vabes-owl id="brandOwl" event-only placement="bottom" size="72" lang="ru"></vabes-owl><span class="perch-rod" aria-hidden="true"></span></span><span class="conn" id="conn" title="связь с табло"></span></div>
+    <div class="brand"><button class="ibtn" id="mobileMenu" aria-label="Открыть меню" aria-controls="side" aria-expanded="false">☰</button><a class="brand-identity brand-home" id="brandHome" href="/" aria-label="Vabes.app — главная посадочная"><b class="brand-wordmark">vabes<span class="brand-domain">.app</span></b></a><span class="brand-perch" aria-label="Сова Vabes на жердочке"><vabes-owl id="brandOwl" event-only placement="bottom" size="72" lang="ru"></vabes-owl><span class="perch-rod" aria-hidden="true"></span></span><span class="conn" id="conn" title="связь с табло"></span></div>
     <div class="top-actions"><div class="top-power" role="group" aria-label="Нагрузка и управление циклами"><div class="header-sys-sensors" id="headerSystemSensors" aria-label="CPU, RAM и диск" hidden></div><button type="button" class="pw go" id="startAll" aria-pressed="false" title="Запустить все выключенные и упавшие циклы (по одному, с паузой 20 с — чтобы не задушить память)">▶ Запустить все</button><button type="button" class="pw st" id="stopAll" aria-pressed="false" title="Мягко выключить все циклы: каждый доработает текущую итерацию">■ Остановить все</button></div>
     <button type="button" class="pw" id="repBtn" title="Отчёт за день: итог, нейросети, проекты, блоки">Отчёт</button>
     <button type="button" class="ibtn" id="headerSoundToggle" aria-pressed="false" aria-label="Звуки событий" title="Звуки при критических событиях на табло"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18 6a8.5 8.5 0 0 1 0 12"/></svg></button>
@@ -1291,12 +1344,12 @@ textarea:focus-visible,
   <nav class="side side--top" id="side" aria-label="Разделы табло">
    <div class="side-main" id="sideMain">
     <button type="button" class="nv nv--route" data-sec="home" title="Главная" hidden><span class="lb">Главная</span><span class="key">0</span></button>
-    <button type="button" class="nv" id="navGalaxy" data-galaxy-link title="Галактика — карта проектов и супергероев (React Flow)"><span class="ic">✦</span><span class="lb">Галактика</span></button>
+    <button type="button" class="nv" id="navHub" data-hub-link title="Хаб — карта проектов и команды"><span class="ic">✦</span><span class="lb">Хаб</span></button>
     <button type="button" class="nv" data-sec="project" title="Проекты — план и запуск" id="navProject"><span class="ic">◎</span><span class="lb">Проект</span><span class="key">1</span></button>
+    <button type="button" class="nv" data-sec="alerts" title="Сервис — тревоги, защита и обслуживание"><span class="ic">≡</span><span class="lb">Сервис</span><span class="key">5</span></button>
     <button type="button" class="nv" data-sec="chats" data-nav-aliases="chats,lanes" title="Чаты архитектора и карточки работ"><span class="ic">◈</span><span class="lb">Чат и работы</span><span class="bd" id="b-lanes" hidden></span><span class="key">2</span></button>
     <button type="button" class="nv" data-sec="stack-library" title="Библиотека знаний — проверенные стеки и коннекторы"><span class="ic">⧉</span><span class="lb">Библиотека знаний</span></button>
     <button type="button" class="nv" data-sec="archive" data-nav-aliases="archive,tokens" title="Архив работ и расход токенов"><span class="ic">▤</span><span class="lb">Архив</span><span class="key">3</span></button>
-    <button type="button" class="nv" data-sec="alerts" title="Сервис — тревоги, защита и обслуживание"><span class="ic">≡</span><span class="lb">Сервис</span><span class="key">5</span></button>
     <button type="button" class="nv nv--route" data-sec="settings" title="Настройки" hidden><span class="key">6</span></button>
    </div>
    <div class="topnav-aside" aria-label="Время и нагрузка">
@@ -1359,12 +1412,13 @@ textarea:focus-visible,
   <div id="stackLibraryHost" class="stack-library-list"></div>
   <section class="settings-card settings-wide" aria-labelledby="stackLibrarySuggestTitle">
    <h2 id="stackLibrarySuggestTitle" data-stack-lib="suggestTitle">Предложить репозиторий или стек</h2>
-   <p class="settings-note" data-stack-lib="suggestHint">Кратко опиши ссылку или свой код. Заявка сохраняется локально; публикация в каталоге — после проверки.</p>
+   <p class="settings-note" data-stack-lib="suggestHint">Вставь HTTPS-ссылку — за пару секунд подставим название и, для статей, краткое описание. Заявка сохраняется локально; публикация в каталоге — после проверки.</p>
    <form id="stackLibrarySuggestForm" class="settings-grid">
     <label class="settings-row"><span data-stack-lib="kindLabel">Тип</span><select id="stackSuggestKind" name="kind"><option value="repo">Рекомендовать репозиторий</option><option value="stack">Свой стек / методика</option></select></label>
-    <label class="settings-row"><span data-stack-lib="titleLabel">Название</span><input id="stackSuggestTitle" name="title" type="text" maxlength="120" required /></label>
-    <label class="settings-row" id="stackSuggestRepoRow"><span data-stack-lib="repoLabel">Ссылка HTTPS</span><input id="stackSuggestRepo" name="repository" type="url" inputmode="url" placeholder="https://github.com/..." /></label>
-    <label class="settings-row" id="stackSuggestSummaryRow" hidden><span data-stack-lib="summaryLabel">Краткое описание</span><textarea id="stackSuggestSummary" name="summary" rows="3" maxlength="800"></textarea></label>
+    <label class="settings-row" id="stackSuggestRepoRow"><span data-stack-lib="repoLabel">Ссылка HTTPS</span><input id="stackSuggestRepo" name="repository" type="url" inputmode="url" placeholder="https://github.com/..." data-stack-link-preview="suggest" autocomplete="off" /></label>
+    <p class="settings-note stack-lib-preview-status" id="stackSuggestPreviewStatus" role="status" hidden></p>
+    <label class="settings-row"><span data-stack-lib="titleLabel">Название</span><input id="stackSuggestTitle" name="title" type="text" maxlength="120" required data-stack-user-field="title" /></label>
+    <label class="settings-row" id="stackSuggestSummaryRow" hidden><span data-stack-lib="summaryLabel">Краткое описание</span><textarea id="stackSuggestSummary" name="summary" rows="3" maxlength="800" data-stack-user-field="summary"></textarea></label>
     <label class="settings-row"><span data-stack-lib="contactLabel">Контакт · необязательно</span><input id="stackSuggestContact" name="contact" type="text" maxlength="120" autocomplete="off" /></label>
     <button type="submit" class="btn" data-stack-lib="suggestSubmit">Отправить заявку</button>
     <p class="settings-feedback" id="stackLibrarySuggestFeedback" role="status"></p>
@@ -1375,10 +1429,11 @@ textarea:focus-visible,
    <p class="settings-note" data-stack-lib="adminHint">Только при включённой локальной лицензии. Запись появится в библиотеке после сохранения.</p>
    <form id="stackLibraryAdminForm" class="settings-grid">
     <label class="settings-row"><span>id (латиница)</span><input id="stackAdminId" name="id" pattern="[a-z0-9][a-z0-9-]{1,48}" required /></label>
-    <label class="settings-row"><span data-stack-lib="adminTitleRu">Название</span><input id="stackAdminTitleRu" name="titleRu" maxlength="120" required /></label>
-    <label class="settings-row"><span data-stack-lib="summaryLabel">Описание</span><textarea id="stackAdminSummary" name="summaryRu" rows="3" maxlength="500" required></textarea></label>
+    <label class="settings-row"><span data-stack-lib="adminTitleRu">Название</span><input id="stackAdminTitleRu" name="titleRu" maxlength="120" required data-stack-user-field="title" /></label>
+    <label class="settings-row"><span data-stack-lib="summaryLabel">Описание</span><textarea id="stackAdminSummary" name="summaryRu" rows="3" maxlength="500" required data-stack-user-field="summary"></textarea></label>
     <label class="settings-row"><span data-stack-lib="pathsLabel">Пути в репозитории (через запятую)</span><input id="stackAdminPaths" name="paths" type="text" /></label>
-    <label class="settings-row"><span data-stack-lib="repoLabel">Репозиторий</span><input id="stackAdminRepo" name="repository" type="url" /></label>
+    <label class="settings-row"><span data-stack-lib="repoLabel">Репозиторий</span><input id="stackAdminRepo" name="repository" type="url" data-stack-link-preview="admin" autocomplete="off" /></label>
+    <p class="settings-note stack-lib-preview-status" id="stackAdminPreviewStatus" role="status" hidden></p>
     <button type="submit" class="btn pri" data-stack-lib="adminSubmit">Опубликовать в библиотеке</button>
     <p class="settings-feedback" id="stackLibraryAdminFeedback" role="status"></p>
    </form>
@@ -1542,7 +1597,7 @@ textarea:focus-visible,
      <p class="settings-feedback" id="settingMcpFeedback" role="status"></p>
      <h3 class="settings-card-sub" data-settings-copy="llmRoutingTitle">Маршрут LLM и персонажи</h3>
      <label class="settings-row"><span data-settings-copy="llmMode">Режим</span><select id="settingLlmMode"><option value="subscription">Подписка CLI</option><option value="gemini">Gemini API</option><option value="local">Локально</option></select></label>
-     <label class="settings-row"><span data-settings-copy="llmChannel">Канал архитектора</span><select id="settingLlmChannel"><option value="cursor">Cursor</option><option value="codex">Codex</option><option value="claude">Claude Code</option><option value="gemini">Gemini</option><option value="deepseek">DeepSeek</option></select></label>
+     <label class="settings-row"><span data-settings-copy="llmChannel">Канал архитектора</span><select id="settingLlmChannel"><option value="codex">Codex</option><option value="cursor">Cursor</option><option value="claude">Claude Code</option><option value="gemini">Gemini</option><option value="deepseek">DeepSeek</option></select></label>
      <label class="settings-row"><span data-settings-copy="llmHero">Персонаж планирования</span><select id="settingLlmHero"><option value="01-vabes">Vabes</option><option value="06-sofa">Sofa</option><option value="03-ada">Ada</option></select></label>
      <label class="settings-row"><span data-settings-copy="llmGeminiModel">Модель Gemini</span><input id="settingLlmGeminiModel" type="text" spellcheck="false" autocomplete="off" /></label>
      <p class="settings-feedback" id="settingLlmFeedback" role="status"></p>
@@ -5849,7 +5904,7 @@ const PLANNING_EXECUTOR_POWER = Object.freeze([
   { id: 'max', labelRu: 'Максимум — самые мощные', labelEn: 'Maximum — strongest models' },
 ]);
 
-const PLANNING_DEFAULT_ARCHITECT_CHANNEL = 'cursor';
+const PLANNING_DEFAULT_ARCHITECT_CHANNEL = 'codex';
 const PLANNING_DEFAULT_EXECUTOR_POWER = 'balanced';
 const PLANNING_DEFAULT_HERO_ID = '01-vabes';
 
@@ -5898,9 +5953,19 @@ function evaluatePlanningBillingRoute(input = {}) {
 /** Planning chat threads rail: heroes, nicknames, active architect highlight. */
 
 const ORCHESTRATOR_THREAD_ID = 'architect';
+/** Portfolio-wide storage for the meta-architect thread (messages + active id). */
+const META_ARCHITECT_STORAGE_KEY = 'meta-architect';
 
 function orchestratorDisplayName(language) {
   return language === 'en' ? 'Orchestrator' : 'Оркестратор';
+}
+
+function metaArchitectDisplayName(language) {
+  return language === 'en' ? 'Meta-architect' : 'Мета-архитектор';
+}
+
+function metaArchitectOrchestratorSubtitle(language) {
+  return language === 'en' ? 'Codex · orchestrator · MCP' : 'Codex · оркестратор · MCP';
 }
 
 /** Same heroId keeps one skin; duplicate threads get "Vabes 1", "Vabes 2", … */
@@ -5916,7 +5981,13 @@ function applyAgentInstanceLabels(threads, language = 'ru') {
   return (Array.isArray(threads) ? threads : []).map((t) => {
     if (!t || typeof t !== 'object') return t;
     if (String(t.id) === ORCHESTRATOR_THREAD_ID) {
-      return { ...t, nickname: orchestratorDisplayName(lang), pinned: true, orchestrator: true };
+      return {
+        ...t,
+        nickname: metaArchitectDisplayName(lang),
+        pinned: true,
+        orchestrator: true,
+        archived: false,
+      };
     }
     const heroId = String(t.heroId || PLANNING_DEFAULT_HERO_ID);
     const hero = PLANNING_SUPERHEROES.find((h) => h.id === heroId);
@@ -5989,7 +6060,7 @@ function buildPlanningChatThreads(input = {}) {
     if (row && typeof row === 'object' && row.id) byId.set(String(row.id), { ...row, id: String(row.id) });
   }
 
-  const architectNick = orchestratorDisplayName(language);
+  const architectNick = metaArchitectDisplayName(language);
   const lanes = Array.isArray(input.lanes) ? input.lanes : [];
   const architectLane = lanes.find(
     (l) =>
@@ -6001,19 +6072,22 @@ function buildPlanningChatThreads(input = {}) {
   const architect = {
     ...architectBase,
     id: 'architect',
-    heroId: String(input.companionHeroId || architectBase.heroId || PLANNING_DEFAULT_HERO_ID),
+    heroId: String(architectBase.heroId || PLANNING_DEFAULT_HERO_ID),
     nickname: String(architectBase.nickname || architectNick).slice(0, 48),
-    channel: channelId,
+    channel: String(architectBase.channel || channelId || 'codex').toLowerCase(),
     live: !!input.planningBusy || isPlanningLaneSessionActive(architectLane),
     updatedAt: Number(architectBase.updatedAt) || Date.now(),
-    pinned: !!architectBase.pinned,
-    archived: !!architectBase.archived,
+    pinned: true,
+    orchestrator: true,
+    archived: false,
   };
   byId.set('architect', architect);
 
   for (const lane of lanes) {
     if (!lane || typeof lane !== 'object') continue;
     if (!isPlanningLaneSessionActive(lane)) continue;
+    const letter = String(lane.letter || '').toUpperCase();
+    if (letter === 'O' || /architect|архитектор/i.test(String(lane.role || ''))) continue;
     const id = `lane-${lane.n}`;
     const prev = byId.get(id) || {};
     if (prev.archived) continue;
@@ -6052,6 +6126,22 @@ function buildPlanningChatThreads(input = {}) {
  * @param {Array<Record<string, unknown>>} threads
  * @param {string} activeThreadId
  */
+/** Agent/session threads for the current project (excludes meta orchestrator). */
+function projectAgentChatThreads(threads) {
+  return (Array.isArray(threads) ? threads : []).filter(
+    (t) =>
+      t &&
+      !t.archived &&
+      String(t.id) !== ORCHESTRATOR_THREAD_ID &&
+      !t.orchestrator,
+  );
+}
+
+/** All visible threads under a project in the chats sidebar tree (incl. architect). */
+function projectSidebarChatThreads(threads) {
+  return sortPlanningChatThreads((Array.isArray(threads) ? threads : []).filter((t) => t && !t.archived));
+}
+
 function renderPlanningChatRailHTML(esc, language, threads, activeThreadId) {
   const visible = sortPlanningChatThreads(
     (Array.isArray(threads) ? threads : []).filter((t) => t && !t.archived),
@@ -7538,10 +7628,23 @@ function renderProjectKnowledgeStub(subsectionId, ctx) {
     `Канон папки: ${folder} — владелец наполняет в планах; UI прочитает файлы, когда раздел подключат.`,
     `Canonical folder: ${folder} — owner fills in plans; UI will read files when wired.`,
   );
+  const linkSubsections = new Set([
+    'knowledge-repos',
+    'knowledge-methodologies',
+    'knowledge-stacks',
+    'knowledge-prompts',
+  ]);
+  const previewNote = linkSubsections.has(subsectionId)
+    ? trProject(
+        language,
+        'Ссылка HTTPS: табло подставит title за ~3 с и, для статей, краткое описание (тот же API, что в разделе «Библиотека знаний»). Карточка: url, title, description, kind.',
+        'HTTPS link: the board fills title in ~3s and, for articles, a short blurb (same API as Knowledge library). Card shape: url, title, description, kind.',
+      )
+    : '';
   return `<section class="ppl-panel-body ppl-stub ppl-knowledge-stub" data-project-part="${esc(subsectionId)}" aria-label="${esc(title)}">
     <p class="mut ppl-stub-lead">${esc(lead)}</p>
     <p class="ppl-stub-path"><code>${esc(folder)}</code></p>
-    <p class="mut">${esc(note)}</p>
+    <p class="mut">${esc(note)}</p>${previewNote ? `<p class="mut">${esc(previewNote)}</p>` : ''}
   </section>`;
 }
 
@@ -8625,6 +8728,30 @@ function renderPlanningOptionRow(esc, language, projectKey, { id, labelFor, labe
   </div>`;
 }
 
+const PLANNING_VOICE_MIC_SVG =
+  '<svg class="ppl-planning-voice-ic" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 14a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v5a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a1 1 0 0 0 0 2h1.05A7 7 0 0 0 11 17.93V20H9a1 1 0 1 0 0 2h6a1 1 0 1 0 0-2h-2v-2.07A7 7 0 0 0 17.95 13H19a1 1 0 1 0 0-2h-2Z"/></svg>';
+const PLANNING_VOICE_CALL_SVG =
+  '<svg class="ppl-planning-voice-ic" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M6.62 10.79a15.05 15.05 0 0 0 6.59 6.59l2.2-2.2a1 1 0 0 1 1-.24 11.36 11.36 0 0 0 3.56.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 5a1 1 0 0 1 1-1h3.51a1 1 0 0 1 1 1 11.36 11.36 0 0 0 .57 3.56 1 1 0 0 1-.24 1l-2.22 2.23Z"/></svg>';
+
+/** Compose action row: voice + call + send (chats shell uses full send label). */
+function renderPlanningComposeActionsHTML(esc, language, busy, chatsVsc) {
+  const send = esc(
+    trProject(language, busy ? 'Ждём…' : 'Отправить', busy ? 'Waiting…' : 'Send'),
+  );
+  if (chatsVsc) {
+    const mic = esc(trProject(language, 'Голосовой ввод', 'Voice input'));
+    const call = esc(trProject(language, 'Позвонить агенту', 'Call agent'));
+    return `<div class="ppl-planning-actions ppl-planning-actions--chats">
+      <button type="button" class="btn btn--ghost btn--icon ppl-planning-voice-btn" data-planning-voice-mic aria-label="${mic}" title="${mic}" aria-pressed="false"${busy ? ' disabled' : ''}>${PLANNING_VOICE_MIC_SVG}</button>
+      <button type="button" class="btn btn--ghost btn--icon ppl-planning-voice-btn" data-planning-voice-call aria-label="${call}" title="${call}"${busy ? ' disabled' : ''}>${PLANNING_VOICE_CALL_SVG}</button>
+      <button type="submit" class="btn btn--send ppl-planning-send-btn"${busy ? ' disabled' : ''}>${send}</button>
+    </div>`;
+  }
+  return `<div class="ppl-planning-actions">
+    <button type="submit" class="btn"${busy ? ' disabled' : ''}>${esc(trProject(language, busy ? 'Ждём ответ…' : 'Отправить', busy ? 'Waiting…' : 'Send'))}</button>
+  </div>`;
+}
+
 function renderPlanningPanel(ctx) {
   const esc = ctx.esc;
   const language = ctx.language === 'en' ? 'en' : 'ru';
@@ -8672,6 +8799,7 @@ function renderPlanningPanel(ctx) {
     ? `<p class="ppl-planning-typing mut" data-planning-typing>${esc(trProject(language, `${companion} думает…`, `${companion} is thinking…`))}</p>`
   : '';
   const activeThreadId = String(ctx.planningActiveThreadId || 'architect');
+  const isMetaOrchestrator = activeThreadId === 'architect';
   const chatThreads = Array.isArray(ctx.planningChatThreads)
     ? ctx.planningChatThreads
     : buildPlanningChatThreads({
@@ -8683,26 +8811,44 @@ function renderPlanningPanel(ctx) {
         planningBusy: busy,
         activeThreadId,
       });
-  const chatRail = renderPlanningChatRailHTML(esc, language, chatThreads, activeThreadId);
+  const chatsVsc = !!ctx.chatsVscShell;
+  const chatRail = chatsVsc ? '' : renderPlanningChatRailHTML(esc, language, chatThreads, activeThreadId);
   const chatMenu = renderPlanningChatContextMenuHTML(esc, language);
   const projectLabel = String(ctx.projectName || projectKey || '').trim();
   const projectBadge =
     projectKey && projectLabel
       ? `<span class="ppl-planning-project-badge" data-planning-project-key="${esc(projectKey)}" title="${esc(projectKey)}">${esc(projectLabel)}</span>`
       : '';
-  const chatsVsc = !!ctx.chatsVscShell;
   const routeBanner = chatsVsc
     ? `<p class="chats-vsc-route-banner" data-chats-route-banner role="status">${esc(
         trProject(language, 'Подписка подключена', 'Subscription connected'),
       )}</p>`
     : '';
+  const headTitle = isMetaOrchestrator && chatsVsc
+    ? trProject(language, 'Мета-архитектор', 'Meta-architect')
+    : trProject(language, 'Планирование', 'Planning');
+  const headIntro =
+    isMetaOrchestrator && chatsVsc
+      ? trProject(
+          language,
+          'Codex + MCP. Контекст проекта — для охвата; сами инструкции сохраняются для всего портфеля.',
+          'Codex + MCP. Project context is for scope; standing instructions persist for the whole portfolio.',
+        )
+      : intro;
+  const composePh = isMetaOrchestrator
+    ? trProject(
+        language,
+        'Роль, полномочия, инструкции для оркестратора…',
+        'Role, authority, standing instructions for the orchestrator…',
+      )
+    : trProject(language, 'Идея, гипотеза, вопрос…', 'Idea, hypothesis, question…');
   return `<section class="ppl-panel-body ppl-planning${chatsVsc ? ' ppl-planning--chats-vsc' : ''}" data-project-part="planning" data-planning-project-key="${esc(projectKey)}" data-planning-thread="${esc(activeThreadId)}" data-planning-architect-channel="${esc(channelSelected)}"${busy ? ' data-planning-busy="1"' : ''}>
     <header class="ppl-planning-head">
       <div class="ppl-planning-head-row">
-        <h3>${esc(trProject(language, 'Планирование', 'Planning'))}</h3>
+        <h3>${esc(headTitle)}</h3>
         ${projectBadge}
       </div>
-      <p class="mut">${esc(intro)}</p>
+      <p class="mut">${esc(headIntro)}</p>
     </header>
     <div class="ppl-planning-layout">
       <div class="ppl-planning-chat" data-planning-chat aria-live="polite">
@@ -8715,17 +8861,32 @@ function renderPlanningPanel(ctx) {
     <form class="ppl-planning-compose" data-planning-form data-planning-key="${esc(ctx.projectKey)}">
       <label class="sr-only" for="pplPlanningInput">${esc(trProject(language, 'Сообщение', 'Message'))}</label>
       ${
-        chatsVsc && Array.isArray(ctx.scopeProjects) && ctx.scopeProjects.length
+        !chatsVsc && Array.isArray(ctx.scopeProjects) && ctx.scopeProjects.length
           ? renderPlanningArchitectScopeHTML(esc, language, ctx.scopeProjects, ctx.architectScopeSelected || [projectKey], { busy })
           : ''
       }
-      <textarea id="pplPlanningInput" data-planning-input name="message" rows="4" placeholder="${esc(trProject(language, 'Идея, гипотеза, вопрос…', 'Idea, hypothesis, question…'))}"${busy ? ' disabled' : ''}></textarea>
+      ${
+        chatsVsc
+          ? (() => {
+              const attachLabel = esc(
+                trProject(language, 'Прикрепить файл или изображение', 'Attach file or image'),
+              );
+              const fileId = `pplPlanningFile-${esc(projectKey)}`;
+              const on = ctx.attachLabel ? ' ppl-planning-attach-btn--on' : '';
+              return `<div class="ppl-planning-compose-input-row">
+        <input type="file" id="${fileId}" data-planning-file accept=".md,.txt,text/plain,text/markdown,image/png,image/jpeg,image/webp,image/gif" hidden${busy ? ' disabled' : ''} />
+        <button type="button" class="btn btn--ghost btn--icon ppl-planning-attach-btn${on}" data-planning-file-trigger aria-label="${attachLabel}" title="${attachLabel}" aria-pressed="${ctx.attachLabel ? 'true' : 'false'}"${busy ? ' disabled' : ''}><span class="ppl-planning-attach-glyph" aria-hidden="true">+</span></button>
+        <textarea id="pplPlanningInput" class="ppl-planning-compose-field" data-planning-input name="message" rows="2" placeholder="${esc(composePh)}"${busy ? ' disabled' : ''}></textarea>
+      </div>`;
+            })()
+          : `<textarea id="pplPlanningInput" data-planning-input name="message" rows="4" placeholder="${esc(trProject(language, 'Идея, гипотеза, вопрос…', 'Idea, hypothesis, question…'))}"${busy ? ' disabled' : ''}></textarea>
       <div class="ppl-planning-attach-row">
-        <input type="file" id="pplPlanningFile" data-planning-file accept=".md,.txt,text/plain,text/markdown" hidden${busy ? ' disabled' : ''} />
+        <input type="file" id="pplPlanningFile" data-planning-file accept=".md,.txt,text/plain,text/markdown,image/png,image/jpeg,image/webp,image/gif" hidden${busy ? ' disabled' : ''} />
         <label class="btn btn--ghost" for="pplPlanningFile">${esc(trProject(language, 'Файл .md / .txt', 'Attach .md / .txt'))}</label>
         <button type="button" class="btn btn--ghost" data-planning-file-clear${ctx.attachLabel ? '' : ' hidden'}>${esc(trProject(language, 'Убрать файл', 'Remove file'))}</button>
         <span class="ppl-planning-attach-name mut" data-planning-file-label>${ctx.attachLabel ? esc(ctx.attachLabel) : esc(trProject(language, 'До 256 КБ — можно без текста в поле', 'Up to 256 KB — field text optional'))}</span>
-      </div>
+      </div>`
+      }
       <div class="ppl-planning-controls" data-planning-controls>
         ${renderPlanningOptionRow(esc, language, projectKey, {
           id: 'pplPlanningHero',
@@ -8774,9 +8935,7 @@ function renderPlanningPanel(ctx) {
         }) : ''}
       </div>
       <p class="settings-note ppl-planning-route-note" data-planning-route-hint hidden></p>
-      <div class="ppl-planning-actions">
-        <button type="submit" class="btn"${busy ? ' disabled' : ''}>${esc(trProject(language, busy ? 'Ждём ответ…' : 'Отправить', busy ? 'Waiting…' : 'Send'))}</button>
-      </div>
+      ${renderPlanningComposeActionsHTML(esc, language, busy, chatsVsc)}
     </form>
   </section>`;
 }
@@ -9258,53 +9417,128 @@ function renderChatsAgentTerminalDockHTML(esc, language, activeTerminalChannel) 
   </section>`;
 }
 
-/** VS Code–like activity bar (Chats section only; home heroes untouched). */
-function renderChatsVscActivityBar(esc, language, activeView = 'chat') {
-  const views = [
-    { id: 'explorer', glyph: '▤', ru: 'Проводник', en: 'Explorer' },
-    { id: 'chat', glyph: '◫', ru: 'Чат', en: 'Chat' },
-    { id: 'agents', glyph: '◇', ru: 'Агенты', en: 'Agents' },
-    { id: 'terminal', glyph: '▭', ru: 'Терминал', en: 'Terminal' },
-  ];
-  const items = views
-    .map((v) => {
-      const on = v.id === activeView;
-      const label = esc(language === 'en' ? v.en : v.ru);
-      return `<button type="button" class="chats-vsc-activity-btn${on ? ' chats-vsc-activity-btn--on' : ''}" data-chats-vsc-view="${esc(v.id)}" title="${label}" aria-pressed="${on ? 'true' : 'false'}"><span class="chats-vsc-activity-glyph" aria-hidden="true">${esc(v.glyph)}</span></button>`;
-    })
-    .join('');
-  return `<nav class="chats-vsc-activity" aria-label="${esc(tr(language, 'Панель действий', 'Activity bar'))}">${items}</nav>`;
+function resolveGlobalOrchestratorMeta(threadsByProject, language) {
+  const map =
+    threadsByProject && typeof threadsByProject === 'object' && !Array.isArray(threadsByProject)
+      ? threadsByProject
+      : {};
+  for (const list of Object.values(map)) {
+    const rows = Array.isArray(list) ? list : [];
+    const found =
+      rows.find((t) => String(t?.id) === ORCHESTRATOR_THREAD_ID) || rows.find((t) => t?.orchestrator);
+    if (found) return found;
+  }
+  return {
+    id: ORCHESTRATOR_THREAD_ID,
+    heroId: PLANNING_DEFAULT_HERO_ID,
+    nickname: metaArchitectDisplayName(language),
+    channel: 'codex',
+    pinned: true,
+    orchestrator: true,
+  };
 }
 
-function renderChatsVscSidebar(esc, language, projects, projectKey, channel) {
-  const rows = (Array.isArray(projects) ? projects : []).filter((p) => p && p.key && p.key !== 'all');
+function renderChatsVscOrchestratorHTML(esc, language, threadsByProject, activeThreadId) {
+  const orch = resolveGlobalOrchestratorMeta(threadsByProject, language);
+  const heroId = esc(String(orch?.heroId || PLANNING_DEFAULT_HERO_ID));
+  const name = esc(String(orch?.nickname || metaArchitectDisplayName(language)));
+  const on = String(activeThreadId || ORCHESTRATOR_THREAD_ID) === ORCHESTRATOR_THREAD_ID;
+  const cap = esc(metaArchitectDisplayName(language));
+  const sub = esc(metaArchitectOrchestratorSubtitle(language));
+  const pin = esc(tr(language, 'Закреплён', 'Pinned'));
+  return `<section class="chats-vsc-orchestrator" data-chats-orchestrator data-chats-global-pin data-chats-project-key="${esc(META_ARCHITECT_STORAGE_KEY)}" aria-label="${cap}">
+    <button type="button" class="ppl-planning-chat-item ppl-planning-chat-item--orchestrator ppl-planning-chat-item--pin chats-vsc-orchestrator-card${on ? ' ppl-planning-chat-item--on' : ''}" data-orchestrator-rail data-planning-chat-id="${esc(ORCHESTRATOR_THREAD_ID)}" data-chats-project-key="${esc(META_ARCHITECT_STORAGE_KEY)}" data-hero-id="${heroId}" aria-current="${on ? 'true' : 'false'}" title="${name} · ${pin}">
+      <span class="ppl-session-avatar chats-vsc-orchestrator-avatar" data-hero-id="${heroId}"></span>
+      <span class="chats-vsc-orchestrator-copy">
+        <span class="chats-vsc-orchestrator-name">${name}</span>
+        <span class="chats-vsc-orchestrator-sub mut">${sub}</span>
+      </span>
+      <span class="chats-vsc-orchestrator-pin" aria-hidden="true" title="${pin}">📌</span>
+    </button>
+  </section>`;
+}
+
+function renderChatsVscProjectAgentsHTML(
+  esc,
+  language,
+  agentThreads,
+  activeThreadId,
+  projectKey,
+  selectedProjectKey,
+) {
+  const agents = projectAgentChatThreads(agentThreads);
+  if (!agents.length) return '';
+  const highlight = String(projectKey) === String(selectedProjectKey);
+  const items = agents
+    .map((t) => {
+      const id = esc(String(t.id || ''));
+      const on = highlight && String(t.id) === String(activeThreadId || '');
+      const nick = esc(String(t.nickname || t.id || ''));
+      const heroId = esc(String(t.heroId || PLANNING_DEFAULT_HERO_ID));
+      const isOrch = String(t.id) === ORCHESTRATOR_THREAD_ID || t.orchestrator;
+      const cls = [
+        'ppl-planning-chat-item',
+        'chats-vsc-agent-btn',
+        isOrch ? 'ppl-planning-chat-item--orchestrator' : '',
+        on ? 'ppl-planning-chat-item--on' : '',
+        t.live ? 'ppl-planning-chat-item--live' : '',
+      ]
+        .filter(Boolean)
+        .join(' ');
+      return `<li role="none"><button type="button" class="${cls}" data-planning-chat-id="${id}" data-chats-project-key="${esc(String(projectKey))}" data-hero-id="${heroId}" title="${nick}" aria-current="${on ? 'true' : 'false'}"><span class="ppl-session-avatar" data-hero-id="${heroId}"></span><span class="chats-vsc-agent-label">${nick}</span></button></li>`;
+    })
+    .join('');
+  return `<div class="chats-vsc-project-agents" data-chats-project-agents data-chats-project-key="${esc(String(projectKey))}">
+    <ul class="chats-vsc-agent-list" role="group" aria-label="${esc(String(projectKey))}">${items}</ul>
+  </div>`;
+}
+
+function renderChatsVscSidebar(esc, language, projects, projectKey, threadsByProject, activeThreadId) {
+  const seen = new Set();
+  const rows = (Array.isArray(projects) ? projects : []).filter((p) => {
+    if (!p || !p.key || p.key === 'all') return false;
+    if (seen.has(p.key)) return false;
+    seen.add(p.key);
+    return true;
+  });
   const selected = String(projectKey || '').trim();
-  const workspace = esc(tr(language, 'РАБОЧАЯ ОБЛАСТЬ', 'WORKSPACE'));
-  const cliStrip = renderChatsCliRouteStripHTML(esc, language, channel);
+  const projectsCap = esc(tr(language, 'Проекты', 'Projects'));
+  const map =
+    threadsByProject && typeof threadsByProject === 'object' && !Array.isArray(threadsByProject)
+      ? threadsByProject
+      : {};
   const tree = rows.length
     ? rows
         .map((p) => {
-          const on = String(p.key) === selected;
-          return `<li class="chats-vsc-tree-item${on ? ' chats-vsc-tree-item--on' : ''}"><button type="button" class="chats-vsc-tree-btn" data-chats-project-pick="${esc(String(p.key))}" aria-current="${on ? 'true' : 'false'}"><span class="chats-vsc-tree-icon" aria-hidden="true">📁</span><span class="chats-vsc-tree-label">${esc(String(p.name || p.key))}</span></button></li>`;
+          const pk = String(p.key);
+          const on = pk === selected;
+          const projectThreads = Array.isArray(map[pk]) ? map[pk] : [];
+          const nested = renderChatsVscProjectAgentsHTML(
+            esc,
+            language,
+            projectThreads,
+            activeThreadId,
+            pk,
+            selected,
+          );
+          const branch = !!nested;
+          return `<li class="chats-vsc-tree-item${on ? ' chats-vsc-tree-item--on' : ''}${branch ? ' chats-vsc-tree-item--branch' : ''}" role="treeitem"${branch ? ' aria-expanded="true"' : ''}>
+            <button type="button" class="chats-vsc-tree-btn" data-chats-project-pick="${esc(pk)}" aria-current="${on ? 'true' : 'false'}">
+              <span class="chats-vsc-tree-icon" aria-hidden="true">📁</span>
+              <span class="chats-vsc-tree-label">${esc(String(p.name || p.key))}</span>
+            </button>
+            ${nested}
+          </li>`;
         })
         .join('')
     : `<li class="chats-vsc-tree-empty mut">${esc(tr(language, 'Нет проектов', 'No projects'))}</li>`;
-  const projectPicker = renderChatsProjectPickerHTML(esc, language, projects, projectKey).replace(
-    'class="chats-hub-picker"',
-    'class="chats-hub-picker chats-vsc-project-picker"',
-  );
   return `<aside class="chats-vsc-sidebar" data-chats-vsc-sidebar>
-    <div class="chats-vsc-sidebar-top">${projectPicker}</div>
-    <div class="chats-vsc-sidebar-section chats-vsc-sidebar-section--cli">${cliStrip}</div>
-    <div class="chats-vsc-sidebar-section"><p class="chats-vsc-sidebar-cap">${workspace}</p><ul class="chats-vsc-tree" role="tree">${tree}</ul></div>
+    ${renderChatsVscOrchestratorHTML(esc, language, map, activeThreadId)}
+    <div class="chats-vsc-sidebar-section chats-vsc-sidebar-section--projects">
+      <p class="chats-vsc-sidebar-cap">${projectsCap}</p>
+      <ul class="chats-vsc-tree" role="tree">${tree}</ul>
+    </div>
   </aside>`;
-}
-
-function renderChatsVscTitlebar(esc, language, projectName, projectKey) {
-  const title = projectKey
-    ? esc(`${projectName || projectKey} — ${tr(language, 'Чаты', 'Chats')}`)
-    : esc(tr(language, 'Чаты — Vabes', 'Chats — Vabes'));
-  return `<header class="chats-vsc-titlebar"><span class="chats-vsc-titlebar-text">${title}</span></header>`;
 }
 
 function renderChatsContextRingHTML(esc, language, percent, channelId) {
@@ -9329,10 +9563,18 @@ function renderChatsVscStatusBar(esc, language, { projectKey, channel, pct }) {
   </footer>`;
 }
 
-function renderChatsVscEditorTab(esc, language, projectKey, projectName) {
+/** Slim chat title row (replaces removed titlebar + VS Code tab). */
+function renderChatsVscChatHead(esc, language, projectKey, projectName, threads, activeThreadId) {
   if (!projectKey) return '';
-  const tab = esc(`${projectName || projectKey}.chat`);
-  return `<div class="chats-vsc-tabstrip" role="tablist"><button type="button" class="chats-vsc-tab chats-vsc-tab--on" role="tab" aria-selected="true">${tab}</button></div>`;
+  const list = Array.isArray(threads) ? threads : [];
+  const thread = list.find((t) => String(t?.id) === String(activeThreadId || ORCHESTRATOR_THREAD_ID));
+  const threadLabel = esc(String(thread?.nickname || orchestratorDisplayName(language)));
+  const proj = esc(String(projectName || projectKey));
+  return `<header class="chats-vsc-chat-head" data-chats-chat-head aria-label="${proj}">
+    <span class="chats-vsc-chat-head-project">${proj}</span>
+    <span class="chats-vsc-chat-head-sep" aria-hidden="true">·</span>
+    <span class="chats-vsc-chat-head-thread">${threadLabel}</span>
+  </header>`;
 }
 
 function renderChatsVscPanelTerminal(esc, language, activeTerminalChannel) {
@@ -9353,6 +9595,9 @@ function renderChatsVscPanelTerminal(esc, language, activeTerminalChannel) {
  *   contextPercent?: number,
  *   activeChannel?: string,
  *   activeTerminalChannel?: string,
+ *   planningChatThreads?: unknown[],
+ *   projectChatThreadsByKey?: Record<string, unknown[]>,
+ *   planningActiveThreadId?: string,
  * }} ctx
  */
 function renderChatsHubPage(ctx) {
@@ -9381,20 +9626,33 @@ function renderChatsHubPage(ctx) {
           'Connect a project on the board — VS Code workspace opens here: chat, agents, and terminal.',
         ),
       )}</p>`;
+  const threads = Array.isArray(ctx.planningChatThreads) ? ctx.planningChatThreads : [];
+  const threadsByProject =
+    ctx.projectChatThreadsByKey && typeof ctx.projectChatThreadsByKey === 'object'
+      ? ctx.projectChatThreadsByKey
+      : projectKey
+        ? { [projectKey]: threads }
+        : {};
+  const activeThreadId = String(ctx.planningActiveThreadId || ORCHESTRATOR_THREAD_ID);
+  const sidebar = renderChatsVscSidebar(
+    esc,
+    language,
+    ctx.projects,
+    projectKey,
+    threadsByProject,
+    activeThreadId,
+  );
   const workbench = projectKey
-    ? `${renderChatsVscActivityBar(esc, language, 'chat')}
-    ${renderChatsVscSidebar(esc, language, ctx.projects, projectKey, channel)}
+    ? `${sidebar}
     <div class="chats-vsc-workbench">
-      ${renderChatsVscEditorTab(esc, language, projectKey, projectName)}
+      ${renderChatsVscChatHead(esc, language, projectKey, projectName, threads, activeThreadId)}
       <div class="chats-vsc-editor" data-chats-hub-body>${editorBody}${meterHidden}</div>
       ${renderChatsVscPanelTerminal(esc, language, terminalCh)}
     </div>`
-    : `${renderChatsVscActivityBar(esc, language, 'explorer')}
-    ${renderChatsVscSidebar(esc, language, ctx.projects, projectKey, channel)}
-    <div class="chats-vsc-workbench chats-vsc-workbench--empty"><div class="chats-vsc-editor" data-chats-hub-body">${editorBody}</div></div>`;
+    : `${sidebar}
+    <div class="chats-vsc-workbench chats-vsc-workbench--empty"><div class="chats-vsc-editor" data-chats-hub-body>${editorBody}</div></div>`;
   const skin = CHATS_CHANNEL_SKINS[channel];
   return `<div class="chats-vsc chats-hub" data-chats-hub data-chats-vsc data-chats-project-key="${esc(projectKey)}" data-chats-cli-channel="${esc(channel)}" data-chats-terminal-channel="${esc(terminalCh)}" style="--vsc-accent:${skin.accent};--vsc-compose-border:${skin.composeBorder};--vsc-channel-glow:${skin.railGlow}">
-    ${renderChatsVscTitlebar(esc, language, projectName, projectKey)}
     <div class="chats-vsc-body">
       ${workbench}
       <div class="chats-vsc-toolbar-actions">${openBtn}</div>
@@ -9441,7 +9699,80 @@ const VN={cursor:'Cursor',codex:'Codex',claude:'Claude'};
 const CPU=[];
 let D=null, SEC='home', FILTER=ls('f','all'), FMODE=ls('fm','imp'), DOCK=ls('dock','0')==='1', BELL=ls('bell','0')==='1', POP=null, POPEL=null, MODAL=null, MD=null, RAWOPEN=false, seenRed=null, HEADER_NOTIFY_OPEN=false;
 
-async function api(body,ask){if(ask&&!confirm(ui(ask)))return null;try{const r=await fetch('/api/control',{method:'POST',headers:{'content-type':'application/json','x-loops-token':TOKEN},body:JSON.stringify(body)});const t=r.ok?(await r.json()).join('\n'):('Ошибка: '+await r.text());toast(t);setTimeout(()=>{tick();if(MODAL)loadModal();if(SEC==='archive')loadHistory()},1500);return t}catch(e){toast('Табло не отвечает');return null}}
+const DASH_DIALOG=(()=>{
+ let dialog,titleEl,bodyEl,footEl,resolveFn,returnFocus;
+ const tr=(ru,en)=>LANG==='en'?en:ru;
+ function messageHtml(text){
+  const t=ui(String(text??''));
+  const safe=esc(t);
+  return t.includes('\n')?`<div class="dash-dialog__message dash-dialog__message--pre">${safe.replace(/\n/g,'<br>')}</div>`:`<p class="dash-dialog__message">${safe}</p>`;
+ }
+ function finish(value){
+  if(!dialog?.open)return;
+  dialog.close();
+  const r=resolveFn;
+  resolveFn=null;
+  r?.(value);
+  returnFocus?.focus?.();
+  returnFocus=null;
+ }
+ function ensure(){
+  if(dialog)return;
+  dialog=document.createElement('dialog');
+  dialog.className='dash-dialog';
+  dialog.id='dashDialog';
+  dialog.setAttribute('aria-labelledby','dashDialogTitle');
+  dialog.innerHTML=`<header class="dash-dialog__head"><h2 id="dashDialogTitle"></h2><button type="button" class="ibtn dash-dialog__close" data-dash-dialog-cancel aria-label="${tr('Закрыть','Close')}">×</button></header><div class="dash-dialog__body"></div><footer class="dash-dialog__foot"></footer>`;
+  document.body.append(dialog);
+  titleEl=dialog.querySelector('#dashDialogTitle');
+  bodyEl=dialog.querySelector('.dash-dialog__body');
+  footEl=dialog.querySelector('.dash-dialog__foot');
+  dialog.addEventListener('click',e=>{
+   const btn=e.target.closest('[data-dash-dialog-ok],[data-dash-dialog-cancel]');
+   if(btn){e.preventDefault();if(btn.dataset.dashDialogCancel!=null){finish(null);return;}const role=btn.dataset.dashDialogOk;if(role==='confirm')finish(true);else if(role==='prompt'){const inp=bodyEl.querySelector('.dash-dialog__input');const v=inp?String(inp.value||'').trim():'';finish(v||null);}return;}
+   if(e.target===dialog)finish(null);
+  });
+  dialog.addEventListener('cancel',e=>{e.preventDefault();finish(null);});
+  bodyEl.addEventListener('keydown',e=>{
+   if(e.key!=='Enter'||e.isComposing)return;
+   const inp=e.target.closest?.('.dash-dialog__input');
+   if(!inp)return;
+   e.preventDefault();
+   footEl.querySelector('[data-dash-dialog-ok="prompt"]')?.click();
+  });
+ }
+ function openShell({title,bodyHtml,footHtml}){
+  ensure();
+  returnFocus=document.activeElement;
+  titleEl.textContent=title;
+  bodyEl.innerHTML=bodyHtml;
+  footEl.innerHTML=footHtml;
+  return new Promise(res=>{resolveFn=res;dialog.showModal();const inp=bodyEl.querySelector('.dash-dialog__input');if(inp){inp.focus();inp.select();}else footEl.querySelector('[data-dash-dialog-ok]')?.focus();});
+ }
+ return {
+  isOpen:()=>!!dialog?.open,
+  cancel:()=>finish(null),
+  confirm(message,opts={}){
+   const title=opts.title||tr('Подтверждение','Confirm');
+   const ok=opts.okLabel||tr('Да','Yes');
+   const cancel=opts.cancelLabel||tr('Отмена','Cancel');
+   return openShell({title,bodyHtml:messageHtml(message),footHtml:`<button type="button" class="btn" data-dash-dialog-cancel>${esc(cancel)}</button><button type="button" class="btn pri" data-dash-dialog-ok="confirm">${esc(ok)}</button>`}).then(v=>v===true);
+  },
+  prompt(label,defaultValue='',opts={}){
+   const title=opts.title||tr('Ввод','Input');
+   const ok=opts.okLabel||tr('Сохранить','Save');
+   const cancel=opts.cancelLabel||tr('Отмена','Cancel');
+   const max=opts.maxlength||200;
+   const hint=opts.hint?`<p class="dash-dialog__hint">${esc(ui(opts.hint))}</p>`:'';
+   const field=opts.fieldLabel===false?'':`<span class="dash-dialog__field-label">${esc(ui(opts.fieldLabel||label))}</span>`;
+   const body=hint+`<label class="dash-dialog__field">${field}<input class="dash-dialog__input" type="text" maxlength="${max}" value="${esc(String(defaultValue??''))}" autocomplete="off" spellcheck="false"></label>`;
+   return openShell({title,bodyHtml:body,footHtml:`<button type="button" class="btn" data-dash-dialog-cancel>${esc(cancel)}</button><button type="button" class="btn pri" data-dash-dialog-ok="prompt">${esc(ok)}</button>`});
+  },
+ };
+})();
+function dashConfirm(message,opts){return DASH_DIALOG.confirm(message,opts);}
+function dashPrompt(label,defaultValue,opts){return DASH_DIALOG.prompt(label,defaultValue,opts||{});}
+async function api(body,ask){if(ask&&!await dashConfirm(ui(ask)))return null;try{const r=await fetch('/api/control',{method:'POST',headers:{'content-type':'application/json','x-loops-token':TOKEN},body:JSON.stringify(body)});const t=r.ok?(await r.json()).join('\n'):('Ошибка: '+await r.text());toast(t);setTimeout(()=>{tick();if(MODAL)loadModal();if(SEC==='archive')loadHistory()},1500);return t}catch(e){toast('Табло не отвечает');return null}}
 function toast(t){const el=$('toast');el.textContent=ui(t);el.hidden=false;clearTimeout(window._tt);window._tt=setTimeout(()=>el.hidden=true,7000)}
 const laneOf=n=>D&&D.lanes.find(l=>l.n===+n);
 function miniCls(l){if(l.power==='limited'||l.state==='provider-limit')return'm-limited';if(l.state==='stuck'||l.power==='down')return'm-down';if(l.power==='off')return'm-off';if(l.power==='stopping'||l.power==='hold')return'm-amber';return l.state==='working'?'m-work':'m-on'}
@@ -9533,12 +9864,43 @@ async function runProjectIntegr(action,extra={}){
  }catch(e){PROJECT_INTEGR_OUTPUT=String(e?.message||e);renderProjectPage();toast(LANG==='en'?'Integr action failed.':'Действие не выполнилось.');}
 }
 if(PROJECT_SUB!==ls('project.sub',''))lsSet('project.sub',PROJECT_SUB);
+const META_ARCHITECT_STORAGE_KEY='meta-architect';
 function projectPlanningStorageKey(key){return 'project.planning.'+String(key||'').trim();}
-function planningThreadMessagesKey(key,threadId){return 'project.planning.msgs.'+String(key||'').trim()+'.'+String(threadId||'architect');}
+function planningMessagesStoreKey(key,threadId){const tid=String(threadId||getPlanningActiveThread(key)||'architect');return tid==='architect'?META_ARCHITECT_STORAGE_KEY:String(key||'').trim();}
+function planningThreadMessagesKey(key,threadId){const tid=String(threadId||'architect');return 'project.planning.msgs.'+planningMessagesStoreKey(key,tid)+'.'+tid;}
 function planningThreadsMetaKey(key){return 'project.planning.threads.'+String(key||'').trim();}
 function planningActiveThreadKey(key){return 'project.planning.thread.active.'+String(key||'').trim();}
+function migrateMetaArchitectMessages(key){
+ const globalKey=planningThreadMessagesKey(META_ARCHITECT_STORAGE_KEY,'architect');
+ if(ls(globalKey,'')&&ls(globalKey,'')!=='[]')return;
+ if(!key)return;
+ const fromProject=ls(planningThreadMessagesKey(key,'architect'),'');
+ if(!fromProject||fromProject==='[]')return;
+ try{lsSet(globalKey,fromProject);}catch{}
+}
 function getPlanningActiveThread(key){return ls(planningActiveThreadKey(key),'architect')||'architect';}
-function setPlanningActiveThread(key,threadId){if(!key||!threadId)return;lsSet(planningActiveThreadKey(key),String(threadId));}
+function setPlanningActiveThread(key,threadId){if(!key||!threadId)return;lsSet(planningActiveThreadKey(key),String(threadId));if(String(threadId)==='architect')lsSet('chats.keep-architect-thread','1');else lsSet('chats.keep-architect-thread','0');}
+function ensureMetaArchitectChannel(key){
+ if(!key)return;
+ if(!String(ls('project.planning.channel.'+key,'')||'').trim())lsSet('project.planning.channel.'+key,'codex');
+}
+function ensureMetaArchitectWelcome(key){
+ if(!key)return;
+ migrateMetaArchitectMessages(key);
+ const list=loadProjectPlanningMessages(key,'architect');
+ if(list.length)return;
+ const text=LANG==='en'
+  ?'I am the meta-architect (Codex + MCP). Write your role, authority, and standing instructions — I will keep them for the whole portfolio and orchestrate through MCP.'
+  :'Я мета-архитектор (Codex + MCP). Напиши роль, полномочия и постоянные инструкции — сохраню для всего портфеля и буду ими руководствоваться.';
+ saveProjectPlanningMessages(key,[{id:'meta-architect-seed',role:'assistant',at:Date.now(),text}],'architect');
+}
+function openChatsWithMetaArchitect(){
+ const projects=typeof projectPowerList==='function'?projectPowerList().filter(p=>p.key&&p.key!=='all'):[];
+ let key=String(chatsHubProjectKey()||'').trim();
+ if(!key||!projects.some(p=>p.key===key))key=projects[0]?.key||'vabes';
+ if(key){setChatsHubProjectKey(key);setPlanningActiveThread(key,'architect');ensureMetaArchitectChannel(key);ensureMetaArchitectWelcome(key);}
+ return key;
+}
 function loadPlanningThreadsMeta(key){if(!key)return[];try{const data=JSON.parse(ls(planningThreadsMetaKey(key),'[]'));return Array.isArray(data)?data:[];}catch{return [];}}
 function savePlanningThreadsMeta(key,threads){if(!key)return;try{lsSet(planningThreadsMetaKey(key),JSON.stringify((Array.isArray(threads)?threads:[]).slice(0,40)));}catch{}}
 function migrateLegacyPlanningMessages(key){
@@ -9625,26 +9987,34 @@ function renderChatsPage(force){
  const projects=typeof projectPowerList==='function'?projectPowerList().filter(p=>p.key&&p.key!=='all').map(p=>({key:p.key,name:p.name})):[];
  let key=chatsHubProjectKey();
  if(key&&!projects.some(p=>p.key===key))key=projects[0]?.key||'';
+ if(!key)key=projects[0]?.key||'vabes';
  if(key)setChatsHubProjectKey(key);
- if(!key){
-  host.innerHTML=VabesChatsHub.renderChatsHubPage({esc,language:LANG,projects,projectKey:'',messages:[]});
-  return;
- }
+ if(ls('chats.keep-architect-thread','1')!=='0')setPlanningActiveThread(key,'architect');
+ ensureMetaArchitectChannel(key);
+ ensureMetaArchitectWelcome(key);
  const name=projects.find(p=>p.key===key)?.name||key;
  const lanes=lanesForProjectKey(key);
- const planningActiveThread=getPlanningActiveThread(key);
- const planningChatThreads=globalThis.VabesProjectPlanLaunch?.buildPlanningChatThreads?.({language:LANG==='en'?'en':'ru',lanes,channelId:loadPlanningChannel(key),companionHeroId:loadPlanningHero(key),saved:loadPlanningThreadsMeta(key),planningBusy:PLANNING_BUSY,activeThreadId:planningActiveThread})||[];
- if(planningChatThreads.length)savePlanningThreadsMeta(key,planningChatThreads.map(({active,live,...t})=>t));
+ let planningActiveThread=getPlanningActiveThread(key);
+ if(ls('chats.keep-architect-thread','1')!=='0')planningActiveThread='architect';
+ const projectChatThreadsByKey={};
+ for(const p of projects){
+  const pk=p.key;
+  const pLanes=lanesForProjectKey(pk);
+  projectChatThreadsByKey[pk]=globalThis.VabesProjectPlanLaunch?.buildPlanningChatThreads?.({language:LANG==='en'?'en':'ru',lanes:pLanes,channelId:loadPlanningChannel(pk),companionHeroId:loadPlanningHero(pk),saved:loadPlanningThreadsMeta(pk),planningBusy:PLANNING_BUSY&&pk===key,activeThreadId:pk===key?planningActiveThread:getPlanningActiveThread(pk)})||[];
+  if(projectChatThreadsByKey[pk].length)savePlanningThreadsMeta(pk,projectChatThreadsByKey[pk].map(({active,live,...t})=>t));
+ }
+ const planningChatThreads=projectChatThreadsByKey[key]||[];
  const messages=loadProjectPlanningMessages(key,planningActiveThread);
  const renderPlanning=globalThis.VabesProjectPlanLaunch?.renderPlanningPanel;
  const scopeKeys=loadArchitectProjectScope(key,projects.map(p=>p.key));
  const planningPanel=typeof renderPlanning==='function'?renderPlanning({esc,language:LANG,projectKey:key,projectName:name,messages,companionName:planningCompanionLabel(),busy:PLANNING_BUSY,attachLabel:PLANNING_PENDING_FILE?planningAttachLabel():null,focusPane:false,chatsVscShell:true,scopeProjects:projects,architectScopeSelected:scopeKeys,planningModels:PLANNING_MODEL_CACHE?.list||[],planningModelSelected:loadPlanningModel(key),planningModelDefault:PLANNING_MODEL_CACHE?.default||'',planningHeroSelected:loadPlanningHero(key),planningChannelSelected:loadPlanningChannel(key),planningExecutorPowerSelected:loadPlanningExecutorPower(key),lanes,planningActiveThreadId:planningActiveThread,planningChatThreads,planningChatThreadsSaved:loadPlanningThreadsMeta(key)}):`<p class="mut">${esc(text('Панель чата недоступна — пересобери табло.','Chat panel unavailable — rebuild dashboard.'))}</p>`;
  const activeChannel=loadPlanningChannel(key);
  const activeTerminal=loadChatsTerminalChannel(key);
- host.innerHTML=VabesChatsHub.renderChatsHubPage({esc,language:LANG,projects,projectKey:key,projectName:name,messages,planningPanelHtml:planningPanel,contextPercent:VabesChatsHub.chatsContextWindowPercent(messages),activeChannel,activeTerminalChannel:activeTerminal});
+ host.innerHTML=VabesChatsHub.renderChatsHubPage({esc,language:LANG,projects,projectKey:key,projectName:name,messages,planningPanelHtml:planningPanel,contextPercent:VabesChatsHub.chatsContextWindowPercent(messages),activeChannel,activeTerminalChannel:activeTerminal,planningChatThreads,projectChatThreadsByKey,planningActiveThreadId:planningActiveThread});
  CHATS_STATUS_POLL_SIG=chatsHubLanePollSig(key);
  hydratePlanningSessionAvatars();
  scrollChatsHubToEnd();
+ requestAnimationFrame(()=>{document.querySelector('[data-orchestrator-rail]')?.focus?.();const ta=document.querySelector('[data-chats-hub] [data-planning-input]');if(planningActiveThread==='architect'&&ta)ta.focus();});
 }
 function planningMessagesThreadId(key,threadId){return threadId||getPlanningActiveThread(key)||'architect';}
 function normalizePlanningAssistantReply(raw){
@@ -9725,7 +10095,12 @@ function cancelPlanningMessageEdit(card,key,msgId){
 function closePlanningChatMenu(){const m=document.querySelector('[data-planning-chat-menu]');if(m)m.hidden=true;PLANNING_CHAT_MENU_TARGET=null;}
 function openPlanningChatMenu(x,y,threadId){const m=document.querySelector('[data-planning-chat-menu]');if(!m)return;PLANNING_CHAT_MENU_TARGET=threadId;m.hidden=false;m.style.left=Math.max(8,x)+'px';m.style.top=Math.max(8,y)+'px';}
 function loadPlanningHero(key){return ls('project.planning.hero.'+String(key||'').trim(),'01-vabes')||'01-vabes';}
-function loadPlanningChannel(key){return ls('project.planning.channel.'+String(key||'').trim(),'cursor')||'cursor';}
+function loadPlanningChannel(key){
+ const k=String(key||'').trim();
+ const stored=ls('project.planning.channel.'+k,'');
+ if(stored)return stored;
+ return k? 'codex':'codex';
+}
 function architectScopeStorageKey(hostKey){return 'project.planning.architectScope.'+String(hostKey||'').trim();}
 function loadArchitectProjectScope(hostKey,allKeys){
  const keys=(Array.isArray(allKeys)?allKeys:[]).map(k=>String(k||'').trim()).filter(Boolean);
@@ -9759,6 +10134,7 @@ function loadProjectPlanningMessages(key,threadId){
  if(!key)return[];
  migrateLegacyPlanningMessages(key);
  const tid=threadId||getPlanningActiveThread(key);
+ migrateMetaArchitectMessages(key);
  try{const data=JSON.parse(ls(planningThreadMessagesKey(key,tid),'[]'));return Array.isArray(data)?data.filter(m=>m&&typeof m.text==='string'&&m.text.trim()).slice(-200):[];}catch{return [];}
 }
 function saveProjectPlanningMessages(key,messages,threadId){
@@ -9825,11 +10201,16 @@ function composePlanningOutbound(caption,file){
 }
 async function readPlanningAttachFile(file){
  if(!file){PLANNING_PENDING_FILE=null;if(SEC==='chats')renderChatsPage();else renderProjectPage();return;}
- if(!/\.(md|txt)$/i.test(file.name)&&!/^text\//.test(file.type||'')&&file.type){toast(LANG==='en'?'Only .md and .txt files.':'Только файлы .md и .txt.');return;}
+ const isImage=/^image\//.test(file.type||'')||/\.(png|jpe?g|webp|gif)$/i.test(file.name);
+ if(!isImage&&!/\.(md|txt)$/i.test(file.name)&&!/^text\//.test(file.type||'')&&file.type){toast(LANG==='en'?'Only text or image files.':'Только текстовые файлы или изображения.');return;}
  if(file.size>PLANNING_FILE_MAX_BYTES){toast(LANG==='en'?'File too large (max 256 KB).':'Файл слишком большой (макс. 256 КБ).');return;}
  try{
-  const text=await file.text();
-  PLANNING_PENDING_FILE={name:file.name,text,chars:text.length};
+  let text;
+  if(isImage){
+   text=await new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(String(r.result||''));r.onerror=()=>reject(r.error);r.readAsDataURL(file);});
+   text=`![${file.name}](${text})`;
+  }else text=await file.text();
+  PLANNING_PENDING_FILE={name:file.name,text,chars:text.length,image:isImage};
   if(SEC==='chats')renderChatsPage();else renderProjectPage();
  }catch{toast(LANG==='en'?'Could not read the file.':'Не удалось прочитать файл.');}
 }
@@ -9914,7 +10295,9 @@ async function submitProjectPlanningMessage(key,bundle){
  const scopeEl=SEC==='chats'?document.querySelector('[data-planning-form][data-planning-key="'+key+'"]'):null;
  const allScopeKeys=(D?.projects||[]).map(p=>p.key).filter(k=>k&&k!=='all');
  const architectProjectKeys=scopeEl?readArchitectScopeFromForm(scopeEl,key,allScopeKeys):[key];
- const r=await requestPlanningOwlChat({op:'chat',text:outbound,history,project:key,geminiModel,architectProvider,executorPower,planningHero,architectProjectKeys,context:'planning'});
+ const planContext=threadId==='architect'?'meta-architect':'planning';
+ const orchProvider=threadId==='architect'?(architectProvider||'codex'):architectProvider;
+ const r=await requestPlanningOwlChat({op:'chat',text:outbound,history,project:key,geminiModel,architectProvider:orchProvider,executorPower,planningHero,architectProjectKeys,context:planContext,fromPlanning:planContext==='planning',orchestrator:threadId==='architect'});
  PLANNING_BUSY=false;
  if(!r||r.ok===false){
   pushProjectPlanningMessage(key,{role:'system',text:r?.message||(LANG==='en'?'The board did not answer.':'Табло не ответило.'),warning:r?.error||null},threadId);
@@ -10104,7 +10487,7 @@ function projectWorkspaceSubLabel(sub){
 }
 function setSec(v){if(v==='meta-architect'){openSettingsPage('meta-architect');return;}if(!PAGE_SECS.includes(v))v='home';
  if(v!=='project')clearProjectDrilldownState();
- SEC=v;document.body.classList.toggle('home-view',v==='home');document.body.classList.toggle('dashboard-sec-project',v==='project');document.body.classList.toggle('dashboard-sec-chats',v==='chats');if(v!=='settings')document.body.classList.remove('settings-nav-top');globalThis.VabesDashboard?.setSection(v);setMenuOpen(false);lsSet('sec',v);ROUTE_HASH_SUPPRESS++;try{history.replaceState(null,'','#'+routeHashForSec(v))}catch(e){}queueMicrotask(()=>{ROUTE_HASH_SUPPRESS=Math.max(0,ROUTE_HASH_SUPPRESS-1)});syncPrimaryNavActive(v);document.querySelectorAll('[data-sec]:not(#sideMain [data-sec])').forEach(b=>{b.classList.toggle('on',b.dataset.sec===v);if(b.dataset.sec===v)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});syncSideRecordsGroup(v);PAGE_SECS.forEach(k=>{const el=$('s-'+k);if(!el)return;if(k==='meta-architect'){el.classList.remove('on');return;}el.classList.toggle('on',k===v);});window.scrollTo(0,0);setMenuOpen(false);if(v==='settings')renderSettings();if(v==='archive')loadHistory();if(v==='tokens')loadTokens();if(v==='project'){if(PROJECT_FOCUS_KEY)void loadProjectPlan(PROJECT_FOCUS_KEY);else PROJECT_PLAN=null;renderProjectPage();}if(v==='chats')renderChatsPage();if(v==='decisions'||v==='overview'){if(D)renderOwn();}if(v==='alerts'){if(D)renderAlerts();}if(D){if(v==='logs')renderLogsBox();if(v==='lanes')renderProjects();renderDock()}renderHome();}
+ SEC=v;document.body.classList.toggle('home-view',v==='home');document.body.classList.toggle('dashboard-sec-project',v==='project');document.body.classList.toggle('dashboard-sec-chats',v==='chats');if(v!=='settings')document.body.classList.remove('settings-nav-top');globalThis.VabesDashboard?.setSection(v);setMenuOpen(false);lsSet('sec',v);ROUTE_HASH_SUPPRESS++;try{history.replaceState(null,'','#'+routeHashForSec(v))}catch(e){}queueMicrotask(()=>{ROUTE_HASH_SUPPRESS=Math.max(0,ROUTE_HASH_SUPPRESS-1)});syncPrimaryNavActive(v);document.querySelectorAll('[data-sec]:not(#sideMain [data-sec])').forEach(b=>{b.classList.toggle('on',b.dataset.sec===v);if(b.dataset.sec===v)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});syncSideRecordsGroup(v);PAGE_SECS.forEach(k=>{const el=$('s-'+k);if(!el)return;if(k==='meta-architect'){el.classList.remove('on');return;}el.classList.toggle('on',k===v);});window.scrollTo(0,0);setMenuOpen(false);if(v==='settings')renderSettings();if(v==='archive')loadHistory();if(v==='tokens')loadTokens();if(v==='project'){if(PROJECT_FOCUS_KEY)void loadProjectPlan(PROJECT_FOCUS_KEY);else PROJECT_PLAN=null;renderProjectPage();}if(v==='chats'){openChatsWithMetaArchitect();renderChatsPage(true);}if(v==='decisions'||v==='overview'){if(D)renderOwn();}if(v==='alerts'){if(D)renderAlerts();}if(D){if(v==='logs')renderLogsBox();if(v==='lanes')renderProjects();renderDock()}renderHome();}
 const fmtTok=n=>n==null?'—':n>=1e6?(n/1e6).toLocaleString(uiLocale(),{maximumFractionDigits:2})+' млн':n>=1e3?Math.round(n/1e3).toLocaleString(uiLocale())+' тыс.':String(n);
 
 // Project hub cards are canonical; lamp totals derive from lanes when /api/power omits a row.
@@ -10129,7 +10512,7 @@ document.addEventListener('change',event=>{
 });
 document.addEventListener('contextmenu',event=>{
  const item=event.target.closest?.('.ppl-planning-chat-item');
- const inChatsRail=!!event.target.closest?.('[data-chats-hub] .ppl-planning-chats');
+ const inChatsRail=!!event.target.closest?.('[data-chats-hub] .ppl-planning-chats,[data-chats-vsc-sidebar] .chats-vsc-agent-list,[data-chats-orchestrator]');
  const inProjectRail=!!event.target.closest?.('.ppl-planning .ppl-planning-chats');
  if(!item||(!inChatsRail&&!inProjectRail))return;
  event.preventDefault();
@@ -10146,7 +10529,9 @@ document.addEventListener('click',event=>{
  const chatBtn=event.target.closest?.('.ppl-planning-chat-item[data-planning-chat-id]');
  if(chatBtn){
   const hub=event.target.closest?.('[data-chats-hub]');
-  const key=hub?chatsHubProjectKey():PROJECT_FOCUS_KEY;
+  let key=hub?chatsHubProjectKey():PROJECT_FOCUS_KEY;
+  const pickPk=chatBtn.dataset.chatsProjectKey;
+  if(hub&&pickPk&&pickPk!==META_ARCHITECT_STORAGE_KEY){const projs=typeof projectPowerList==='function'?projectPowerList().filter(p=>p.key&&p.key!=='all'):[];if(projs.some(p=>p.key===pickPk)){setChatsHubProjectKey(pickPk);key=pickPk;}}
   const tid=chatBtn.dataset.planningChatId;
   if(key&&tid){setPlanningActiveThread(key,tid);if(hub)renderChatsPage();else renderProjectPage();}
   return;
@@ -10160,13 +10545,15 @@ document.addEventListener('click',event=>{
   let meta=loadPlanningThreadsMeta(key);
   const idx=meta.findIndex(t=>t.id===tid);
   const act=menuAct.dataset.chatMenuAct;
-  if(act==='pin'){const row=idx>=0?{...meta[idx]}:{id:tid,nickname:tid};row.pinned=!row.pinned;if(idx>=0)meta[idx]=row;else meta.push(row);}
-  else if(act==='rename'){const cur=idx>=0?meta[idx]:{id:tid,nickname:tid};const next=prompt(LANG==='en'?'Chat name':'Название чата',cur.nickname||'');if(next==null||!String(next).trim()){closePlanningChatMenu();return;}const row={...cur,id:tid,nickname:String(next).trim().slice(0,48)};if(idx>=0)meta[idx]=row;else meta.push(row);}
+  if(act==='pin'){if(tid==='architect'){toast(LANG==='en'?'Meta-architect chat is always pinned.':'Чат мета-архитектора всегда закреплён.');closePlanningChatMenu();return;}const row=idx>=0?{...meta[idx]}:{id:tid,nickname:tid};row.pinned=!row.pinned;if(idx>=0)meta[idx]=row;else meta.push(row);}
+  void (async()=>{
+  if(act==='rename'){const cur=idx>=0?meta[idx]:{id:tid,nickname:tid};const next=await dashPrompt(LANG==='en'?'Chat name':'Название чата',cur.nickname||'',{title:LANG==='en'?'Rename chat':'Переименовать чат',maxlength:48,fieldLabel:LANG==='en'?'Name':'Название'});if(next==null||!String(next).trim()){closePlanningChatMenu();return;}const row={...cur,id:tid,nickname:String(next).trim().slice(0,48)};if(idx>=0)meta[idx]=row;else meta.push(row);}
   else if(act==='archive'){if(tid==='architect'){toast(LANG==='en'?'Cannot archive the architect chat.':'Чат архитектора нельзя архивировать.');closePlanningChatMenu();return;}const row=idx>=0?{...meta[idx]}:{id:tid};row.archived=true;if(idx>=0)meta[idx]=row;else meta.push(row);if(getPlanningActiveThread(key)===tid)setPlanningActiveThread(key,'architect');}
-  else if(act==='delete'){if(tid==='architect'){toast(LANG==='en'?'Cannot delete the architect chat.':'Чат архитектора нельзя удалить.');closePlanningChatMenu();return;}if(!confirm(LANG==='en'?'Delete this chat and its messages?':'Удалить чат и все сообщения?')){closePlanningChatMenu();return;}meta=meta.filter(t=>t.id!==tid);try{lsSet(planningThreadMessagesKey(key,tid),'[]');}catch{}if(getPlanningActiveThread(key)===tid)setPlanningActiveThread(key,'architect');}
+  else if(act==='delete'){if(tid==='architect'){toast(LANG==='en'?'Cannot delete the architect chat.':'Чат архитектора нельзя удалить.');closePlanningChatMenu();return;}if(!await dashConfirm(LANG==='en'?'Delete this chat and its messages?':'Удалить чат и все сообщения?',{title:LANG==='en'?'Delete chat':'Удалить чат',okLabel:LANG==='en'?'Delete':'Удалить'})){closePlanningChatMenu();return;}meta=meta.filter(t=>t.id!==tid);try{lsSet(planningThreadMessagesKey(key,tid),'[]');}catch{}if(getPlanningActiveThread(key)===tid)setPlanningActiveThread(key,'architect');}
   savePlanningThreadsMeta(key,meta);
   closePlanningChatMenu();
   if(SEC==='chats')renderChatsPage();else renderProjectPage();
+  })();
   return;
  }
  if(!event.target.closest?.('[data-planning-chat-menu]'))closePlanningChatMenu();
@@ -10185,7 +10572,7 @@ document.addEventListener('click',async event=>{const btn=event.target.closest?.
  else if(act==='save-edit'){const area=card?.querySelector('[data-planning-edit-input]');const next=area?.value||'';if(branchProjectPlanningAssistantMessage(key,msgId,next))redraw();else toast(LANG==='en'?'Could not save.':'Не удалось сохранить.');}
  else if(act==='cancel-edit')cancelPlanningMessageEdit(card,key,msgId);
  else if(act==='up'||act==='down'){const next=msg?.feedback===(act==='up'?'up':'down')?null:(act==='up'?'up':'down');const messages=loadProjectPlanningMessages(key,threadId).map(m=>m.id===msgId?{...m,feedback:next}:m);saveProjectPlanningMessages(key,messages,threadId);redraw();}});
-document.addEventListener('click',event=>{if(event.target.closest?.('[data-planning-file-clear]')){event.preventDefault();clearPlanningAttach();}});
+document.addEventListener('click',event=>{if(event.target.closest?.('[data-planning-file-clear]')){event.preventDefault();clearPlanningAttach();return;}const attachTrig=event.target.closest?.('[data-planning-file-trigger]');if(attachTrig){event.preventDefault();if(PLANNING_PENDING_FILE){clearPlanningAttach();return;}const form=attachTrig.closest('[data-planning-form]');const input=form?.querySelector('[data-planning-file]');if(input&&!input.disabled)input.click();}});
 function toggleProjectSectionNav(){
  if(document.body.classList.contains('ppl-workspace-focus')){
   PROJECT_PLANNING_MENU_PIN=true;syncProjectPaneFocus();renderProjectPage();return;
@@ -10235,6 +10622,7 @@ document.addEventListener('focusout',event=>{
 function renderNeck(){const n=D.bottlenecks||[];$('neck').innerHTML=n.length?`<span class="nk lbl">Что тормозит сейчас</span>`+n.map(b=>`<span class="nk ${b.level} ${b.pop?'click':''}" ${b.pop?`data-pop="${b.pop}"`:''}>${b.icon} ${esc(b.text)}</span>`).join(''):`<span class="nk ok">✓ Ничего не тормозит — все циклы в работе, решений от тебя не ждут</span>`}
 function logsLamp(L){if(!L)return['red','—'];if(L.running)return['run','идёт сбор'];const s=L.sync;if(!s||!s.at)return['red','не собирались'];if(s.state==='error')return['red','ошибка'];const m=(Date.now()-new Date(s.at).getTime())/60000;return[m<=25?'green':m<=90?'amber':'red',ago(s.at)+' назад']}
 function ring(p,v,c){return `<div class="ring" style="--p:${Math.max(0,Math.min(100,p))};--c:${c}" data-v="${v}"></div>`}
+function headerSysRing(p,v,c){const pct=Math.max(0,Math.min(100,p));return `<div class="header-sys-ring" style="--p:${pct};--c:${c}"><span class="header-sys-ring__pct">${esc(v)}</span></div>`}
 function machineUsagePercent(m={}){
   const numeric=value=>typeof value==='number'&&Number.isFinite(value);
   const percent=value=>numeric(value)?Math.max(0,Math.min(100,value)):null;
@@ -10254,7 +10642,7 @@ function renderHeaderSystemSensors(){
   if(sig===HEADER_SENSORS_SIG)return;
   HEADER_SENSORS_SIG=sig;
   const defs=[['cpu',cpu,en?'Processor':'Процессор','CPU'],['ram',ram,en?'Memory':'Память','RAM'],['disk',disk,en?'Disk D: used space, not activity':'Диск D: занято места, не активность',en?'D:':'D:']];
-  const chips=defs.filter(([key],i)=>vis[i]).map(([key,value,title,label])=>{const pct=value===null?null:Math.round(value);const reading=pct===null?'—':pct+'%';const level=headerSensorLevel(value);return '<div class="header-sys-sensor" data-sensor="'+key+'" data-level="'+level+'" title="'+esc(label)+' · '+esc(title)+': '+(value===null?(en?'unavailable':'нет данных'):reading)+'">'+ring(value??0,reading,headerSensorRingColor(value))+'<span class="header-sys-sensor-label">'+esc(label)+'</span></div>';}).join('');
+  const chips=defs.filter(([key],i)=>vis[i]).map(([key,value,title,label])=>{const pct=value===null?null:Math.round(value);const reading=pct===null?'—':pct+'%';const level=headerSensorLevel(value);return '<div class="header-sys-sensor" data-sensor="'+key+'" data-level="'+level+'" title="'+esc(label)+' · '+esc(title)+': '+(value===null?(en?'unavailable':'нет данных'):reading)+'">'+headerSysRing(value??0,reading,headerSensorRingColor(value,key))+'<span class="header-sys-sensor-label">'+esc(label)+'</span></div>';}).join('');
   host.hidden=!chips;
   host.innerHTML=chips;
   host.setAttribute('aria-label',en?'CPU, RAM and disk D:':'CPU, RAM и диск D:');
@@ -10685,8 +11073,7 @@ document.addEventListener('click',e=>{
   if(t.closest('#resetCardSizes')){CARD_PREFS={};saveCards();renderProjects();toast('Размеры карточек сброшены');return}
   const compact=t.closest('.card.is-collapsed');if(compact&&!t.closest('button')){if(Date.now()<SUPPRESS_CARD_CLICK)return;toggleCard(compact.dataset.card);return}
   const x=t.closest('[data-x]'); if(x){x.dataset.x==='pop'?closePop():closeModal();return}
-  if(t.closest('#brandHome')){closePop();setSec('home');return}
-  if(t.closest('[data-galaxy-link]')){closePop();location.assign('/galaxy/');return}
+  if(t.closest('[data-hub-link]')){closePop();location.assign('/galaxy/');return}
   if(t.closest('#metaArchitectGoProject')){closePop();setSec('project');return}
   const nb=t.closest('[data-sec]'); if(nb){closePop();setSec(nb.dataset.sec);return}
   const pexit=t.closest('[data-project-exit-home]');if(pexit){exitProjectToHome();return;}
@@ -10712,9 +11099,9 @@ document.addEventListener('click',e=>{
   const pfilt=t.closest('[data-plan-filter]'); if(pfilt){PROJECT_PLAN_FILTER=pfilt.dataset.planFilter;lsSet('project.pfilter',PROJECT_PLAN_FILTER);renderProjectPage();return}
   const pmod=t.closest('[data-plan-module]'); if(pmod){PROJECT_MODULE_ID=pmod.dataset.planModule;PROJECT_SUB='module-card';lsSet('project.sub',PROJECT_SUB);renderProjectPage();return}
   const pint=t.closest('[data-project-integr]'); if(pint){const act=pint.dataset.projectIntegr;if(!act)return;
-    if(act==='cleanup'){const ok=confirm(LANG==='en'?'Delete agent worktrees, _to_delete, .tmp and worktree node_modules in this project folder?':'Удалить .worktrees, worktrees, _to_delete, .tmp и node_modules в worktrees в папке проекта?');if(!ok)return;void runProjectIntegr('cleanup-run',{confirm:true,includeNodeModules:true});return;}
-    if(act==='branch'){const branch=prompt(LANG==='en'?'New branch name:':'Имя новой ветки:');if(!branch)return;void runProjectIntegr('branch',{branch:branch.trim()});return;}
-    if(act==='commit'){const message=prompt(LANG==='en'?'Commit message:':'Сообщение коммита:');if(!message)return;void runProjectIntegr('commit',{message:message.trim()});return;}
+    if(act==='cleanup'){void (async()=>{if(!await dashConfirm(LANG==='en'?'Delete agent worktrees, _to_delete, .tmp and worktree node_modules in this project folder?':'Удалить .worktrees, worktrees, _to_delete, .tmp и node_modules в worktrees в папке проекта?',{title:LANG==='en'?'Clean worktrees':'Очистка worktrees',okLabel:LANG==='en'?'Delete':'Удалить'}))return;void runProjectIntegr('cleanup-run',{confirm:true,includeNodeModules:true});})();return;}
+    if(act==='branch'){void (async()=>{const branch=await dashPrompt(LANG==='en'?'New branch name:':'Имя новой ветки:','',{title:LANG==='en'?'New branch':'Новая ветка',fieldLabel:LANG==='en'?'Branch name':'Имя ветки',maxlength:120});if(!branch)return;void runProjectIntegr('branch',{branch:branch.trim()});})();return;}
+    if(act==='commit'){void (async()=>{const message=await dashPrompt(LANG==='en'?'Commit message:':'Сообщение коммита:','',{title:LANG==='en'?'Commit':'Коммит',fieldLabel:LANG==='en'?'Message':'Сообщение',maxlength:500});if(!message)return;void runProjectIntegr('commit',{message:message.trim()});})();return;}
     if(act==='status'){void runProjectIntegr('status');return;}
     if(act==='rollback'){void runProjectIntegr('rollback');return;}
     void runProjectIntegr(act);return;}
@@ -10728,7 +11115,7 @@ document.addEventListener('click',e=>{
   const sd=t.closest('[data-send]'); if(sd){const b=sd.closest('[data-ans]');sendAnswer(b,b.querySelector('input').value);return}
   const cp=t.closest('[data-cap]'); if(cp){capAction(cp);return}
   const ma=t.closest('[data-mact]'); if(ma&&MD){const a=ma.dataset.mact;const ask=a==='stop'?`Выключить цикл №${MD.n}? Текущая итерация доработает.`:a==='restart'?`Перезапустить цикл №${MD.n}?${MD.inIteration&&MD.state!=='stuck'?' Идёт итерация — перезапущу сразу после неё.':''}`:null;api({action:a,lane:MD.n},ask);return}
-  const la=t.closest('[data-lact]'); if(la){const a=la.dataset.lact;if(a==='sync')api({action:'logs-sync'});else if(a==='open')api({action:'logs-open'});else if(a==='openexp')api({action:'logs-open-export'});else if(a==='export'){const d=prompt(ui('За сколько дней выгрузить логи всех нейросетей в архив?'),'7');if(d)api({action:'logs-export',days:d})}return}
+  const la=t.closest('[data-lact]'); if(la){const a=la.dataset.lact;if(a==='sync')api({action:'logs-sync'});else if(a==='open')api({action:'logs-open'});else if(a==='openexp')api({action:'logs-open-export'});else if(a==='export'){void (async()=>{const d=await dashPrompt(ui('За сколько дней выгрузить логи всех нейросетей в архив?'),'7',{title:LANG==='en'?'Export logs':'Выгрузка логов',fieldLabel:LANG==='en'?'Days':'Дней',maxlength:4});if(d)void api({action:'logs-export',days:d});})();}return}
   const fl=t.closest('[data-flt]'); if(fl){FILTER=FILTER===fl.dataset.flt?'all':fl.dataset.flt;lsSet('f',FILTER);render();return}
   const fm=t.closest('[data-fm]'); if(fm){e.stopPropagation();FMODE=fm.dataset.fm;lsSet('fm',FMODE);renderDock();return}
   if(t.closest('#dockH')){DOCK=!DOCK;lsSet('dock',DOCK?'1':'0');renderDock();return}
@@ -10747,7 +11134,7 @@ document.addEventListener('click',e=>{
 });
 async function addJournal(){const el=$('jtext');const txt=el.value.trim();if(!txt)return toast('Напиши, что сделал — и нажми «Записать»');const r=await api({action:'journal',text:txt});if(r&&!/Ошибка/.test(r)){el.value='';H=null;loadHistory()}}
 document.addEventListener('input',e=>{const answer=e.target.closest('[data-ans]');if(answer&&e.target.matches('input'))ANSWER_DRAFTS[answer.dataset.k+'|'+answer.dataset.ans]=e.target.value;if(e.target.id==='aq'){A.q=e.target.value;clearTimeout(window._aq);window._aq=setTimeout(()=>{const el=$('aq');const pos=el.selectionStart;renderArchive();const n=$('aq');n.focus();n.setSelectionRange(pos,pos)},250)}});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){setMenuOpen(false);if(MODAL){closeModal();return}if(POP){closePop();return}if(document.body.classList.contains('ppl-workspace-focus')){PROJECT_PLANNING_MENU_PIN=true;syncProjectPaneFocus();renderProjectPage();return}if(SEC==='project'&&PROJECT_FOCUS_KEY){backToProjectList();return}if(SEC==='project'){exitProjectToHome();return}}if(/^[0-7]$/.test(e.key)&&!e.ctrlKey&&!e.altKey&&!e.metaKey&&!(e.target&&e.target.matches&&e.target.matches('input,textarea,select,[contenteditable=true]'))&&!MODAL){const target=NAV_DIGIT_SECS[+e.key];if(target)setSec(target);return}if(e.key==='Enter'&&e.target.id==='jtext')addJournal();if(e.key==='Enter'&&e.target.closest&&e.target.closest('[data-ans]')){const b=e.target.closest('[data-ans]');sendAnswer(b,e.target.value)}if(e.key==='Enter'&&e.target.closest&&e.target.closest('.capx')){const c=e.target.closest('.capx').querySelector('[data-cap="set"]');if(c)capAction(c)}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){setMenuOpen(false);if(DASH_DIALOG.isOpen()){DASH_DIALOG.cancel();return}if(MODAL){closeModal();return}if(POP){closePop();return}if(document.body.classList.contains('ppl-workspace-focus')){PROJECT_PLANNING_MENU_PIN=true;syncProjectPaneFocus();renderProjectPage();return}if(SEC==='project'&&PROJECT_FOCUS_KEY){backToProjectList();return}if(SEC==='project'){exitProjectToHome();return}}if(/^[0-7]$/.test(e.key)&&!e.ctrlKey&&!e.altKey&&!e.metaKey&&!(e.target&&e.target.matches&&e.target.matches('input,textarea,select,[contenteditable=true]'))&&!MODAL){const target=NAV_DIGIT_SECS[+e.key];if(target)setSec(target);return}if(e.key==='Enter'&&e.target.id==='jtext')addJournal();if(e.key==='Enter'&&e.target.closest&&e.target.closest('[data-ans]')){const b=e.target.closest('[data-ans]');sendAnswer(b,e.target.value)}if(e.key==='Enter'&&e.target.closest&&e.target.closest('.capx')){const c=e.target.closest('.capx').querySelector('[data-cap="set"]');if(c)capAction(c)}});
 /* Exact-lane controls over the existing authenticated API; no project-wide dispatch. */
 /* Embedded by tools/embed-batch-controls-index.mjs — do not edit by hand. */
 /* Generated by tools/build-batch-controls-runtime.mjs — do not edit by hand. */
@@ -10944,7 +11331,7 @@ const BATCH_UI=(()=>{
   if(action==='cap'&&(!Number.isInteger(value)||value<1||value>(D.guard?.capMax||200))){dialog.querySelector('.batch-result').textContent=tr('Проверьте лимит.','Check the limit.');return}
   const targets=chosen.filter(action==='start'?safeStart:action==='stop'?safeStop:()=>true);if(!targets.length)return;
   const verb=action==='start'?tr('Запустить','Start'):action==='stop'?tr('Мягко остановить','Soft stop'):tr('Установить '+value+' итераций каждому','Set '+value+' iterations per run');
-  if(!confirm(verb+' ('+targets.length+')?\n'+targets.map(l=>l.project+' · '+l.lane+' · '+(l.model||l.vendor)).join('\n')))return;
+  if(!await dashConfirm(verb+' ('+targets.length+')?\n'+targets.map(l=>l.project+' · '+l.lane+' · '+(l.model||l.vendor)).join('\n'),{title:tr('Подтвердите действие','Confirm action'),okLabel:verb}))return;
   busy=true;cancelled=false;dialog.querySelectorAll('button,input,select').forEach(el=>el.disabled=true);const result=dialog.querySelector('.batch-result');result.textContent=tr('Проверяем актуальный состав…','Checking current selection…');
   const cancel=document.createElement('button');cancel.className='btn';cancel.dataset.bcAction='cancel';cancel.textContent=tr('Отменить оставшиеся','Cancel remaining');dialog.append(cancel);
   const report=[];let successCount=0;
@@ -11288,7 +11675,17 @@ const SETTINGS_TEXT={
 const HEADER_SENSOR_LS={cpu:'header.sensor.cpu',ram:'header.sensor.ram',disk:'header.sensor.disk'};
 function readHeaderSensorVisible(key){return ls(HEADER_SENSOR_LS[key],'1')!=='0';}
 function headerSensorLevel(value){if(value===null)return 'none';if(value>=98)return 'crit';if(value>=95)return 'warn';return 'ok';}
-function headerSensorRingColor(value){if(value===null)return 'color-mix(in srgb,var(--dim) 50%,transparent)';if(value>=98)return 'color-mix(in srgb,var(--bad) 32%,var(--mut))';if(value>=95)return 'color-mix(in srgb,var(--warn) 36%,var(--mut))';return 'color-mix(in srgb,var(--mut) 82%,var(--dim))';}
+function headerSensorRingColor(value,sensor){
+ const arcOk={
+  cpu:'color-mix(in srgb,#6a7884 22%,var(--bar))',
+  ram:'color-mix(in srgb,#848178 20%,var(--bar))',
+  disk:'color-mix(in srgb,#878073 18%,var(--bar))',
+ }[sensor||'']||'var(--bar)';
+ if(value===null)return 'color-mix(in srgb,var(--dim) 40%,transparent)';
+ if(value>=98)return 'color-mix(in srgb,var(--bad) 18%,var(--bar))';
+ if(value>=95)return 'color-mix(in srgb,var(--warn) 14%,var(--bar))';
+ return arcOk;
+}
 const SETTINGS_PAGES=['general','owl','voice','appearance','sounds','telegram','meta-architect','architect','connections','logs'];
 const SETTINGS_NAV_LAYOUT_KEY='settings.navLayout';
 const DASH_RESOLUTION_LS_KEY='dash.resolution';
@@ -11452,7 +11849,7 @@ async function pickWizardFolder(id){const editor=PROJECT_EDITOR;if(!['projectWiz
  catch(error){if(editor.picker===picker)editor.feedback={errorCode:error.code||'picker-error'};}
  finally{if(editor.picker===picker){clearTimeout(picker.timer);editor.picker=null;editor.picking=false;renderProjectWizard();if($('projectWizard').open)$(id)?.focus();}}
 }
-async function removeProjectRecord(action,key){const editor=PROJECT_EDITOR;if(editor.busy)return;const message=action==='remove'?projectText('Убрать проект и его агентов из табло? Файлы проекта останутся на месте. Работающих агентов сначала нужно остановить.','Remove this project and its agents from the dashboard? Project files stay in place. Stop running agents first.'):projectText('Отключить этого агента от табло? Его файлы останутся на месте.','Disconnect this agent from the dashboard? Its files stay in place.');if(!confirm(message))return;editor.busy=true;editor.feedback=null;renderProjectRegistry();try{await projectRequest(action==='remove'?'project-delete':'project-cycle-remove',action==='remove'?{key}:{id:key});void tick();}catch(error){editor.feedback={errorCode:error.code||'network-error'};}finally{editor.busy=false;renderProjectRegistry();}}
+async function removeProjectRecord(action,key){const editor=PROJECT_EDITOR;if(editor.busy)return;const message=action==='remove'?projectText('Убрать проект и его агентов из табло? Файлы проекта останутся на месте. Работающих агентов сначала нужно остановить.','Remove this project and its agents from the dashboard? Project files stay in place. Stop running agents first.'):projectText('Отключить этого агента от табло? Его файлы останутся на месте.','Disconnect this agent from the dashboard? Its files stay in place.');if(!await dashConfirm(message,{title:action==='remove'?projectText('Убрать проект','Remove project'):projectText('Отключить агента','Disconnect agent'),okLabel:projectText('Продолжить','Continue')}))return;editor.busy=true;editor.feedback=null;renderProjectRegistry();try{await projectRequest(action==='remove'?'project-delete':'project-cycle-remove',action==='remove'?{key}:{id:key});void tick();}catch(error){editor.feedback={errorCode:error.code||'network-error'};}finally{editor.busy=false;renderProjectRegistry();}}
 document.addEventListener('vabes-home-add-agent',async event=>{await openProjectWizard('cycle',event.detail?.project);const detail=event.detail||{};for(const [id,value]of [['projectWizardPrompt',detail.mission],['projectWizardAgentName',detail.name],['projectWizardRole',detail.role]]){const input=document.getElementById(id);if(input&&value){input.value=value;input.dispatchEvent(new Event('input',{bubbles:true}));input.dispatchEvent(new Event('change',{bubbles:true}));}}});
 document.addEventListener('click',event=>{if(event.target.closest?.('#projectWizardCancelPick')){cancelProjectFolderPick();return;}if(event.target.closest?.('#projectHubAdd')||event.target.closest?.('#projectSettingsAdd')){void openProjectWizard();return;}if(event.target.closest?.('#projectRegistryRefresh')){void refreshProjectRegistry();return;}if(event.target.closest?.('#projectWizardClose')){closeProjectWizard();return;}if(event.target.closest?.('#projectWizardBack')){const steps=projectWizardSteps();PROJECT_EDITOR.step=steps[Math.max(0,steps.indexOf(PROJECT_EDITOR.step)-1)];PROJECT_EDITOR.feedback=null;renderProjectWizard();return;}const picker=event.target.closest?.('[data-project-pick]');if(picker){void pickWizardFolder(picker.dataset.projectPick);return;}const button=event.target.closest?.('[data-project-action]');if(button){const action=button.dataset.projectAction,key=button.dataset.projectKey;if(action==='edit'||action==='cycle')void openProjectWizard(action,key);else void removeProjectRecord(action,key);}});
 document.addEventListener('submit',event=>{if(event.target.id!=='projectWizardForm')return;event.preventDefault();if(PROJECT_EDITOR.busy||PROJECT_EDITOR.loading||PROJECT_EDITOR.picking||!PROJECT_EDITOR.ready)return;if(PROJECT_EDITOR.step===2){void saveProjectWizard();return;}if(!validateProjectWizard(PROJECT_EDITOR.step))return;const steps=projectWizardSteps();PROJECT_EDITOR.step=steps[steps.indexOf(PROJECT_EDITOR.step)+1];renderProjectWizard();$('projectWizardNext').focus();});
@@ -11465,7 +11862,10 @@ const STACK_LIB_TEXT={
  title:['Библиотека знаний','Knowledge library'],
  subtitle:['Отборные подборки, проверенные на вирусы и вредоносное ПО, постоянные обновления, авторские методики и другое. Удобно искать готовое: можно предложить репозиторий или загрузить свой стек.','Curated selections, virus and malware checks, regular updates, proprietary methodologies, and more. Suggest a repo or upload your own stack.'],
  suggestTitle:['Предложить репозиторий или стек','Suggest a repo or stack'],
- suggestHint:['Кратко опиши ссылку или свой код. Заявка сохраняется локально; публикация в каталоге — после проверки.','Briefly describe the link or your code. Stored locally; catalog publish follows review.'],
+ suggestHint:['Вставь HTTPS-ссылку — за пару секунд подставим название и, для статей, краткое описание. Заявка сохраняется локально; публикация — после проверки.','Paste an HTTPS link — we fill title and, for articles, a short blurb in a few seconds. Stored locally until review.'],
+ previewLoading:['Определяем, что по ссылке…','Fetching link preview…'],
+ previewDone:['Карточка заполнена автоматически.','Card fields filled from the link.'],
+ previewFail:['Не удалось прочитать ссылку — заполни вручную.','Could not read the link — fill in manually.'],
  kindLabel:['Тип','Type'],titleLabel:['Название','Title'],repoLabel:['Ссылка HTTPS','HTTPS link'],summaryLabel:['Краткое описание','Short description'],contactLabel:['Контакт · необязательно','Contact · optional'],suggestSubmit:['Отправить заявку','Send suggestion'],
  adminTitle:['Загрузить стек в каталог','Publish stack to catalog'],adminHint:['Только при включённой локальной лицензии.','Local license required.'],adminTitleRu:['Название','Title'],pathsLabel:['Пути в репозитории (через запятую)','Repo paths (comma-separated)'],adminSubmit:['Опубликовать в библиотеке','Publish to library'],
  statusLive:['в работе','live'],statusPlanned:['запланировано','planned']
@@ -11488,10 +11888,48 @@ async function renderStackLibrary(){
   }
  }catch{$('stackLibraryWorkflow').textContent=LANG==='en'?'Could not load the catalog.':'Не удалось загрузить каталог.';}
 }
+let STACK_LINK_PREVIEW_TIMER=null;
+let STACK_LINK_PREVIEW_KIND=null;
+function stackLinkPreviewMap(mode){
+ if(mode==='admin')return{url:$('stackAdminRepo'),title:$('stackAdminTitleRu'),summary:$('stackAdminSummary'),status:$('stackAdminPreviewStatus')};
+ return{url:$('stackSuggestRepo'),title:$('stackSuggestTitle'),summary:$('stackSuggestSummary'),status:$('stackSuggestPreviewStatus')};
+}
+function stackFieldUserEdited(el){if(!el)return;el.dataset.userEdited=el.value.trim()?'1':'';}
+async function runStackLinkPreview(mode){
+ const map=stackLinkPreviewMap(mode);const url=String(map.url?.value||'').trim();
+ if(!map.status)return;
+ if(!/^https:\/\//i.test(url)){map.status.hidden=true;map.status.textContent='';return;}
+ map.status.hidden=false;map.status.textContent=stackLibTx('previewLoading');
+ try{
+  const r=await fetch('/api/stack-library/preview',{method:'POST',headers:{'content-type':'application/json','x-loops-token':TOKEN},body:JSON.stringify({url})});
+  const j=await r.json();
+  if(!j.ok||!j.preview)throw 0;
+  STACK_LINK_PREVIEW_KIND=j.preview.kind||'link';
+  if(map.title&&map.title.dataset.userEdited!=='1'&&j.preview.title)map.title.value=j.preview.title;
+  if(map.summary&&j.preview.description){
+   const wants=mode==='suggest'?$('stackSuggestKind')?.value==='stack':true;
+   if(wants&&map.summary.dataset.userEdited!=='1')map.summary.value=j.preview.description;
+   if(mode==='suggest'&&j.preview.kind==='article'&&$('stackSuggestKind')?.value==='repo'){$('stackSuggestKind').value='stack';syncStackSuggestKind();if(map.summary.dataset.userEdited!=='1')map.summary.value=j.preview.description;}
+  }
+  map.status.textContent=stackLibTx('previewDone');
+ }catch{map.status.textContent=stackLibTx('previewFail');}
+}
+function queueStackLinkPreview(mode){
+ clearTimeout(STACK_LINK_PREVIEW_TIMER);
+ STACK_LINK_PREVIEW_TIMER=setTimeout(()=>void runStackLinkPreview(mode),450);
+}
 function syncStackSuggestKind(){const kind=$('stackSuggestKind')?.value||'repo';$('stackSuggestRepoRow').hidden=kind!=='repo';$('stackSuggestSummaryRow').hidden=kind!=='stack';$('stackSuggestRepo').required=kind==='repo';$('stackSuggestSummary').required=kind==='stack';}
 document.addEventListener('change',e=>{if(e.target?.id==='stackSuggestKind')syncStackSuggestKind();});
+document.addEventListener('input',e=>{
+ if(e.target?.dataset?.stackUserField)stackFieldUserEdited(e.target);
+ if(e.target?.dataset?.stackLinkPreview)queueStackLinkPreview(e.target.dataset.stackLinkPreview);
+});
+document.addEventListener('paste',e=>{
+ const t=e.target;
+ if(t?.dataset?.stackLinkPreview){queueMicrotask(()=>queueStackLinkPreview(t.dataset.stackLinkPreview));}
+});
 document.addEventListener('submit',async e=>{
- if(e.target?.id==='stackLibrarySuggestForm'){e.preventDefault();const fb=$('stackLibrarySuggestFeedback');try{const kind=$('stackSuggestKind').value;const body={kind,title:$('stackSuggestTitle').value.trim(),repository:$('stackSuggestRepo').value.trim(),summary:$('stackSuggestSummary').value.trim(),contact:$('stackSuggestContact').value.trim()};const r=await fetch('/api/stack-library/suggest',{method:'POST',headers:{'content-type':'application/json','x-loops-token':TOKEN},body:JSON.stringify(body)});const j=await r.json();if(!j.ok)throw 0;fb.textContent=LANG==='en'?'Saved locally. Thanks!':'Сохранено локально. Спасибо!';e.target.reset();syncStackSuggestKind();}catch{fb.textContent=LANG==='en'?'Check the fields and try again.':'Проверь поля и повтори.';}}
+ if(e.target?.id==='stackLibrarySuggestForm'){e.preventDefault();const fb=$('stackLibrarySuggestFeedback');try{const kind=$('stackSuggestKind').value;const body={kind,title:$('stackSuggestTitle').value.trim(),repository:$('stackSuggestRepo').value.trim(),summary:$('stackSuggestSummary').value.trim(),contact:$('stackSuggestContact').value.trim(),linkKind:STACK_LINK_PREVIEW_KIND||undefined,previewedAt:STACK_LINK_PREVIEW_KIND?new Date().toISOString():undefined};const r=await fetch('/api/stack-library/suggest',{method:'POST',headers:{'content-type':'application/json','x-loops-token':TOKEN},body:JSON.stringify(body)});const j=await r.json();if(!j.ok)throw 0;fb.textContent=LANG==='en'?'Saved locally. Thanks!':'Сохранено локально. Спасибо!';e.target.reset();STACK_LINK_PREVIEW_KIND=null;document.querySelectorAll('[data-stack-user-field]').forEach(el=>delete el.dataset.userEdited);syncStackSuggestKind();}catch{fb.textContent=LANG==='en'?'Check the fields and try again.':'Проверь поля и повтори.';}}
  if(e.target?.id==='stackLibraryAdminForm'){e.preventDefault();const fb=$('stackLibraryAdminFeedback');try{const paths=String($('stackAdminPaths').value||'').split(',').map(s=>s.trim()).filter(Boolean);const body={id:$('stackAdminId').value.trim(),titleRu:$('stackAdminTitleRu').value.trim(),summaryRu:$('stackAdminSummary').value.trim(),paths,repository:$('stackAdminRepo').value.trim()};const r=await fetch('/api/stack-library/publish',{method:'POST',headers:{'content-type':'application/json','x-loops-token':TOKEN},body:JSON.stringify(body)});const j=await r.json();if(!j.ok)throw 0;fb.textContent=LANG==='en'?'Published.':'Опубликовано в библиотеке.';e.target.reset();void renderStackLibrary();}catch{fb.textContent=LANG==='en'?'License or fields invalid.':'Нужна лицензия или проверь поля.';}}
 });
 syncStackSuggestKind();

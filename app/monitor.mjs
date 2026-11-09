@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 import crypto from 'node:crypto';
 import { createAudioGallery } from './audio-gallery-server.mjs';
 import { attachMascotThemes, serveMascotRequest } from './mascot-delivery.mjs';
-import { handleGalaxyRoute } from './lib/galaxy-route.mjs';
+import { handleHubRoute } from './lib/hub-route.mjs';
 import { createTelegramSettings } from './telegram-settings.mjs';
 import { createPdfReport, normalizeReportPeriod } from './pdf-report.mjs';
 import { createAttentionSettings, createAttentionIncidents, attentionDecisionEligible, appendAttentionHandoff } from './attention-settings.mjs';
@@ -1121,7 +1121,7 @@ const server = http.createServer((req, res) => {
   try {
     if (serveMascotRequest(req,res)) return;
     if (audioGallery.handle(req,res)) return;
-    if (handleGalaxyRoute(req, res, { appDir: here })) return;
+    if (handleHubRoute(req, res, { appDir: here })) return;
     if (req.url && (req.url.split('?')[0] === '/api/chat' || req.url.split('?')[0] === '/api/chat/events')) {
       return void handleChatApi(req, res, {
         token: TOKEN,
