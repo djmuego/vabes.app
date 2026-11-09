@@ -13,6 +13,7 @@ import {
   renderProjectCyclesPanel,
   renderProjectWorkspace,
   renderProjectMergePanel,
+  renderProjectAlertsPanel,
   renderProjectList,
   projectConnectionState,
   hubCardRepoDisplay,
@@ -180,7 +181,7 @@ test('renderPlanningPanel includes chat rail and context menu', () => {
   assert.match(html, /data-planning-project-key="pulsatoria"/);
 });
 
-test('renderPlanningPanel includes superhero channel and power selects', () => {
+test('renderPlanningPanel includes channel and power selects without duplicate superhero picker', () => {
   const html = renderPlanningPanel({
     esc,
     language: 'ru',
@@ -189,11 +190,13 @@ test('renderPlanningPanel includes superhero channel and power selects', () => {
     messages: [],
     companionName: 'Vabes',
   });
-  assert.match(html, /data-planning-hero/);
-  assert.match(html, /01-vabes/);
+  assert.doesNotMatch(html, /data-planning-hero/);
+  assert.doesNotMatch(html, /Супергерой/);
   assert.match(html, /data-planning-channel/);
   assert.match(html, /data-planning-executor/);
   assert.match(html, /data-planning-form/);
+  assert.match(html, /ppl-planning-compose-bar/);
+  assert.match(html, /data-planning-file-trigger/);
 });
 
 test('workspace panels wrap with status badge', () => {
@@ -275,6 +278,13 @@ test('side rail blocks: nav then context then readiness', () => {
   assert.ok(nav >= 0 && menu > nav && ctx > nav && ready > ctx);
   assert.doesNotMatch(html, /ppl-side-block--instructions/);
   assert.doesNotMatch(html, />Папка</);
+});
+
+test('alerts panel uses two-column alerts and guard layout', () => {
+  const html = renderProjectAlertsPanel({ esc, language: 'ru', attention: [], guardEvents: [] });
+  assert.match(html, /service-alerts-grid/);
+  assert.match(html, /service-alerts-col--alerts/);
+  assert.match(html, /service-alerts-col--guard/);
 });
 
 test('merge panel includes local build and rollback buttons', () => {

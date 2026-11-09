@@ -42,10 +42,34 @@ const PLANNING_HERO_ID_SET = new Set(PLANNING_SUPERHEROES.map((h) => h.id));
 /** Default mascot per project key when modules.json has no planningHero. */
 export const PROJECT_PLANNING_HERO_BY_KEY = Object.freeze({
   vabes: '01-vabes',
-  luna: '03-ada',
-  'ai-assistant-luna': '03-ada',
-  pulsatoria: '04-ori',
+  luna: '06-sofa',
+  'ai-assistant-luna': '06-sofa',
+  pulsatoria: '05-evi',
+  webmoon: '03-ada',
+  redhub: '02-bid',
 });
+
+/** Optional display nicknames for project-local architect (overrides roster name). */
+export const PROJECT_ARCHITECT_NICKNAME_BY_KEY = Object.freeze({
+  pulsatoria: { en: 'Eva', ru: 'Ева' },
+  redhub: { en: 'Big', ru: 'Big' },
+});
+
+/**
+ * Label for the project-architect chat thread (not portfolio meta).
+ * @param {string} projectKey
+ * @param {string} heroId
+ * @param {'ru' | 'en'} language
+ */
+export function projectPlanningArchitectNickname(projectKey, heroId, language = 'ru') {
+  const key = String(projectKey || '').trim().toLowerCase();
+  const lang = language === 'en' ? 'en' : 'ru';
+  const custom = PROJECT_ARCHITECT_NICKNAME_BY_KEY[key];
+  if (custom) return lang === 'en' ? custom.en : custom.ru;
+  const hero = PLANNING_SUPERHEROES.find((h) => h.id === String(heroId || '').trim());
+  if (!hero) return lang === 'en' ? 'Architect' : 'Архитектор';
+  return lang === 'en' ? hero.nameEn : hero.nameRu;
+}
 
 export function isKnownPlanningHeroId(id) {
   return PLANNING_HERO_ID_SET.has(String(id || '').trim());
@@ -82,17 +106,7 @@ export function loadPlanningHeroes(input = {}) {
     projectKey,
     preferredHeroId: input.projectHeroId || input.preferredHeroId,
   });
-  const ids = new Set([projectHeroId]);
-  for (const row of Array.isArray(input.saved) ? input.saved : []) {
-    if (!row || typeof row !== 'object' || row.archived) continue;
-    const tid = String(row.id || '');
-    if (tid === 'architect' || row.orchestrator) continue;
-    if (isKnownPlanningHeroId(tid)) continue;
-    if (/^lane-\d+$/.test(tid) && !row.userCreated && !row.pinned) continue;
-    const hid = String(row.heroId || '').trim();
-    if (hid && isKnownPlanningHeroId(hid)) ids.add(hid);
-  }
-  return PLANNING_SUPERHEROES.filter((h) => ids.has(h.id));
+  return PLANNING_SUPERHEROES.filter((h) => h.id === projectHeroId);
 }
 
 export const CLI_ARCHITECT_CHANNELS = Object.freeze(['cursor', 'codex', 'claude']);

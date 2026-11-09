@@ -17,7 +17,8 @@ test('resolveProjectPlanningHeroId prefers modules.json planningHero', () => {
 });
 
 test('resolveProjectPlanningHeroId falls back to project key alias', () => {
-  assert.equal(resolveProjectPlanningHeroId({ projectKey: 'luna' }), '03-ada');
+  assert.equal(resolveProjectPlanningHeroId({ projectKey: 'luna' }), '06-sofa');
+  assert.equal(resolveProjectPlanningHeroId({ projectKey: 'webmoon' }), '03-ada');
 });
 
 test('loadPlanningHeroes returns project hero only without extra saved threads', () => {
@@ -35,16 +36,13 @@ test('loadPlanningHeroes returns project hero only without extra saved threads',
   );
 });
 
-test('loadPlanningHeroes includes heroes from user-created saved threads', () => {
+test('loadPlanningHeroes ignores legacy extra saved threads', () => {
   const heroes = loadPlanningHeroes({
-    projectKey: 'vabes',
+    projectKey: 'webmoon',
     saved: [
-      { id: 'custom-task', heroId: '06-sofa', userCreated: true },
-      { id: PROJECT_ARCHITECT_THREAD_ID, heroId: '01-vabes' },
+      { id: 'custom-task', heroId: '01-vabes', userCreated: true },
+      { id: PROJECT_ARCHITECT_THREAD_ID, heroId: '03-ada' },
     ],
   });
-  assert.deepEqual(
-    heroes.map((h) => h.id).sort(),
-    ['01-vabes', '06-sofa'],
-  );
+  assert.deepEqual(heroes.map((h) => h.id), ['03-ada']);
 });

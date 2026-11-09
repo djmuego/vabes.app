@@ -7,6 +7,7 @@ import {
   PLANNING_SUPERHEROES,
   PROJECT_ARCHITECT_THREAD_ID,
   resolveProjectPlanningHeroId,
+  projectPlanningArchitectNickname,
   isKnownPlanningHeroId,
 } from './planning-compose-options.mjs';
 
@@ -19,7 +20,7 @@ export function orchestratorDisplayName(language) {
 }
 
 export function metaArchitectDisplayName(language) {
-  return language === 'en' ? 'Meta-architect' : 'Мета-архитектор';
+  return language === 'en' ? 'Vaybis' : 'Вайбис';
 }
 
 export function metaArchitectOrchestratorSubtitle(language) {
@@ -37,15 +38,15 @@ export function filterPlanningSavedThreads(saved) {
     if (!id || row.archived) return false;
     if (id === ORCHESTRATOR_THREAD_ID || row.orchestrator) return false;
     if (isKnownPlanningHeroId(id)) return false;
-    if (/^lane-\d+$/.test(id) && !row.userCreated && !row.pinned) return false;
-    return true;
+    if (/^lane-\d+$/.test(id)) return false;
+    return id === PROJECT_ARCHITECT_THREAD_ID;
   });
 }
 
 /** Threads safe to persist under project.planning.threads.* (excludes portfolio meta-architect). */
 export function planningThreadsMetaForStorage(threads) {
   return (Array.isArray(threads) ? threads : [])
-    .filter((t) => t && String(t.id) !== ORCHESTRATOR_THREAD_ID && !t.orchestrator)
+    .filter((t) => t && String(t.id) === PROJECT_ARCHITECT_THREAD_ID)
     .map(({ active, live, ...t }) => t);
 }
 
@@ -69,6 +70,11 @@ export function applyAgentInstanceLabels(threads, language = 'ru') {
         orchestrator: true,
         archived: false,
       };
+    }
+    if (String(t.id) === PROJECT_ARCHITECT_THREAD_ID) {
+      const heroId = String(t.heroId || PLANNING_DEFAULT_HERO_ID);
+      const base = projectPlanningArchitectNickname(t.projectKey, heroId, lang);
+      return { ...t, nickname: base };
     }
     const heroId = String(t.heroId || PLANNING_DEFAULT_HERO_ID);
     const hero = PLANNING_SUPERHEROES.find((h) => h.id === heroId);
@@ -151,7 +157,9 @@ export function buildPlanningChatThreads(input = {}) {
   const saved = filterPlanningSavedThreads(input.saved);
   const byId = new Map();
   for (const row of saved) {
-    if (row && typeof row === 'object' && row.id) byId.set(String(row.id), { ...row, id: String(row.id) });
+    if (row && typeof row === 'object' && row.id && String(row.id) === PROJECT_ARCHITECT_THREAD_ID) {
+      byId.set(PROJECT_ARCHITECT_THREAD_ID, { ...row, id: PROJECT_ARCHITECT_THREAD_ID, projectKey });
+    }
   }
 
   const architectNick = metaArchitectDisplayName(language);
@@ -184,13 +192,13 @@ export function buildPlanningChatThreads(input = {}) {
 
   const paBase = byId.get(PROJECT_ARCHITECT_THREAD_ID) || {};
   if (!paBase.archived) {
-    const hero = PLANNING_SUPERHEROES.find((h) => h.id === projectHeroId);
-    const defaultNick = hero ? (language === 'en' ? hero.nameEn : hero.nameRu) : 'Architect';
+    const defaultNick = projectPlanningArchitectNickname(projectKey, projectHeroId, language);
     byId.set(PROJECT_ARCHITECT_THREAD_ID, {
       ...paBase,
       id: PROJECT_ARCHITECT_THREAD_ID,
+      projectKey,
       heroId: projectHeroId,
-      nickname: String(paBase.nickname || defaultNick).slice(0, 48),
+      nickname: defaultNick.slice(0, 48),
       channel: String(paBase.channel || channelId).toLowerCase(),
       live: false,
       pinned: !!paBase.pinned,
@@ -227,6 +235,10 @@ export function buildPlanningChatThreads(input = {}) {
     }
   }
 
+  for (const key of [...byId.keys()]) {
+    if (key !== ORCHESTRATOR_THREAD_ID && key !== PROJECT_ARCHITECT_THREAD_ID) byId.delete(key);
+  }
+
   let list = [...byId.values()].filter((t) => !t.archived);
   const active = String(input.activeThreadId || 'architect');
   if (!list.some((t) => t.id === active) && byId.has(active) && !byId.get(active)?.archived) {
@@ -248,11 +260,7 @@ export function buildPlanningChatThreads(input = {}) {
 /** Agent/session threads for the current project (excludes meta orchestrator). */
 export function projectAgentChatThreads(threads) {
   return (Array.isArray(threads) ? threads : []).filter(
-    (t) =>
-      t &&
-      !t.archived &&
-      String(t.id) !== ORCHESTRATOR_THREAD_ID &&
-      !t.orchestrator,
+    (t) => t && !t.archived && String(t.id) === PROJECT_ARCHITECT_THREAD_ID,
   );
 }
 

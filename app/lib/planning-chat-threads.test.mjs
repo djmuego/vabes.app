@@ -23,7 +23,7 @@ test('planning chat rail shows architect as active with avatar nick', () => {
   assert.match(html, /data-planning-chats/);
   assert.match(html, /ppl-planning-chat-item--on/);
   assert.match(html, /data-hero-id="01-vabes"/);
-  assert.match(html, /Мета-архитектор/);
+  assert.match(html, /Вайбис/);
   assert.match(html, /ppl-planning-chat-item--orchestrator/);
 });
 
@@ -47,18 +47,36 @@ test('context menu lists pin rename archive delete', () => {
   assert.match(menu, /data-chat-menu-act="delete"/);
 });
 
-test('filterPlanningSavedThreads drops legacy hero-id preseeds and auto lane ghosts', () => {
+test('filterPlanningSavedThreads keeps only project-architect row', () => {
   const kept = filterPlanningSavedThreads([
     { id: 'architect', orchestrator: true },
     { id: '05-evi', heroId: '05-evi' },
     { id: 'lane-16', heroId: '03-ada' },
     { id: 'lane-17', heroId: '05-evi', userCreated: true },
     { id: 'notes', heroId: '06-sofa', userCreated: true },
+    { id: 'agent-abc123', heroId: '06-sofa', userCreated: true },
+    { id: PROJECT_ARCHITECT_THREAD_ID, heroId: '03-ada' },
   ]);
-  assert.deepEqual(
-    kept.map((t) => t.id).sort(),
-    ['lane-17', 'notes'],
-  );
+  assert.deepEqual(kept.map((t) => t.id), [PROJECT_ARCHITECT_THREAD_ID]);
+});
+
+test('webmoon shows Vaybis meta and Ada project architect without Vabes 1', () => {
+  const threads = buildPlanningChatThreads({
+    language: 'en',
+    projectKey: 'webmoon',
+    includeOrchestrator: true,
+    saved: [
+      { id: '01-vabes', heroId: '01-vabes' },
+      { id: PROJECT_ARCHITECT_THREAD_ID, heroId: '01-vabes', nickname: 'Vabes 1' },
+    ],
+    activeThreadId: 'architect',
+  });
+  const meta = threads.find((t) => t.id === 'architect');
+  const local = threads.find((t) => t.id === PROJECT_ARCHITECT_THREAD_ID);
+  assert.equal(meta?.nickname, 'Vaybis');
+  assert.equal(local?.heroId, '03-ada');
+  assert.equal(local?.nickname, 'Ada');
+  assert.equal(threads.filter((t) => !t.orchestrator).length, 1);
 });
 
 test('buildPlanningChatThreads seeds meta + project architect only', () => {
