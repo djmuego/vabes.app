@@ -10,7 +10,7 @@
 :root{color-scheme:dark;
  --bg:#15171b;--card:#1c1f24;--card2:#23272d;--card3:#2a2f36;--line:#2b3038;--line2:#39404a;
  --ink:#e8eaed;--mut:#8f969f;--dim:#5e666f;
- --ok:#49b588;--okf:#2f8f68;--warn:#dcae45;--bad:#e3645e;--cap:#a893dc;--acc:#e8eaed;--bar:#6a727c;
+ --ok:#49b588;--okf:#2f8f68;--warn:#dcae45;--bad:#e3645e;--cap:#a893dc;--acc:#e8eaed;--bar:#6a727c;--header-sensor-accent:#6ec9a0;--header-sensor-ring:#5db892;
  --cursor:#e8eaed;--codex:#2eb48f;--claude:#dc8d62;
  --r:12px;--r2:16px;--shadow:0 16px 48px rgba(0,0,0,.5),0 2px 8px rgba(0,0,0,.35);
  --sans:'Inter Variable',"Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;--mono:'JetBrains Mono',Consolas,monospace;
@@ -48,20 +48,25 @@ code{font:11.5px/1.4 var(--mono);background:var(--card3);padding:2px 6px;border-
 .top-power .pw{height:32px;min-height:32px;max-height:32px;box-sizing:border-box;align-self:center;line-height:1;display:inline-flex;align-items:center;justify-content:center;vertical-align:middle}
 .pw.go.pw--active{border-color:color-mix(in srgb,var(--ok) 58%,var(--line));background:color-mix(in srgb,var(--ok) 20%,var(--card));color:var(--ink);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ok) 24%,transparent)}
 .pw.st.pw--active{border-color:color-mix(in srgb,var(--bad) 50%,var(--line));background:color-mix(in srgb,var(--bad) 14%,var(--card));color:var(--ink)}
-.header-sys-sensors{display:flex;align-items:center;gap:6px;padding:0;font-variant-numeric:tabular-nums}
-.header-sys-sensors.topnav-sys-sensors{justify-content:flex-end;gap:5px;min-height:26px}
-.header-sys-sensor{display:flex;flex-direction:row;align-items:center;gap:4px;height:32px;line-height:1;min-width:0}
-.header-sys-sensor .header-sys-ring{--sys-ring-stroke:2px;--sys-ring-track:color-mix(in srgb,var(--line) 32%,var(--card2));position:relative;display:grid;place-items:center;width:26px;height:26px;flex:none;border-radius:50%;isolation:isolate;background:color-mix(in srgb,var(--card2) 72%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--line) 28%,transparent)}
-.header-sys-sensor .header-sys-ring::before{content:'';grid-area:1/1;z-index:0;width:100%;height:100%;border-radius:50%;background-image:conic-gradient(var(--c) calc(var(--p)*1%),var(--sys-ring-track) 0);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - var(--sys-ring-stroke)),#000 100%);mask:radial-gradient(farthest-side,transparent calc(100% - var(--sys-ring-stroke)),#000 100%);opacity:.92}
-.header-sys-sensor[data-level="warn"] .header-sys-ring::before{opacity:.98}
-.header-sys-sensor[data-level="crit"] .header-sys-ring::before{opacity:1}
-.header-sys-sensor .header-sys-ring__pct{grid-area:1/1;z-index:1;position:relative;display:grid;place-items:center;min-width:18px;padding:0 1px;font:600 8px/1 var(--mono);letter-spacing:-.04em;font-variant-numeric:tabular-nums;color:var(--dim);background:transparent;pointer-events:none;text-shadow:0 0 1px color-mix(in srgb,var(--bg) 92%,transparent),0 1px 0 color-mix(in srgb,var(--bg) 65%,transparent)}
-.header-sys-sensor-label{font:600 9px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--dim);white-space:nowrap}
+.header-sys-sensors{display:flex;align-items:flex-end;gap:8px;padding:0;font-variant-numeric:tabular-nums}
+.header-sys-sensors.topnav-sys-sensors{justify-content:flex-end;gap:7px;min-height:40px}
+.header-sys-sensor{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:3px;min-width:34px;line-height:1;min-height:0}
+.header-sys-sensor .header-sys-ring{--sys-ring-stroke:2.5px;--sys-ring-track:color-mix(in srgb,var(--line) 38%,transparent);position:relative;display:grid;place-items:center;width:28px;height:28px;flex:none;border-radius:50%;isolation:isolate;background:transparent;box-shadow:none}
+.header-sys-sensor .header-sys-ring::before{content:'';grid-area:1/1;z-index:0;width:100%;height:100%;border-radius:50%;background-image:conic-gradient(from -90deg,var(--c) calc(var(--p)*1%),var(--sys-ring-track) 0);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - var(--sys-ring-stroke) - .5px),#000 calc(100% - var(--sys-ring-stroke)));mask:radial-gradient(farthest-side,transparent calc(100% - var(--sys-ring-stroke) - .5px),#000 calc(100% - var(--sys-ring-stroke)));opacity:1}
+.header-sys-sensor .header-sys-ring::after{content:'';grid-area:1/1;z-index:0;width:calc(100% - var(--sys-ring-stroke)*2);height:calc(100% - var(--sys-ring-stroke)*2);border-radius:50%;border:1px solid color-mix(in srgb,var(--line) 42%,transparent);pointer-events:none}
+.header-sys-sensor .header-sys-ring__pct{grid-area:1/1;z-index:1;position:relative;display:grid;place-items:center;min-width:20px;padding:0;font:600 9px/1 var(--mono);letter-spacing:-.03em;font-variant-numeric:tabular-nums;color:color-mix(in srgb,var(--ink) 82%,var(--mut));background:transparent;pointer-events:none}
+.header-sys-sensor[data-level="low"] .header-sys-ring__pct,.header-sys-sensor[data-level="mid"] .header-sys-ring__pct,.header-sys-sensor[data-level="high"] .header-sys-ring__pct,.header-sys-sensor[data-level="peak"] .header-sys-ring__pct{color:var(--header-sensor-accent)}
+.header-sys-sensor[data-level="mid"] .header-sys-ring__pct{opacity:.92}
+.header-sys-sensor[data-level="high"] .header-sys-ring__pct{opacity:.84}
+.header-sys-sensor[data-level="peak"] .header-sys-ring__pct{opacity:.76}
+.header-sys-sensor[data-sensor="cpu"] .header-sys-ring__pct,.header-sys-sensor[data-sensor="ram"] .header-sys-ring__pct,.header-sys-sensor[data-sensor="disk"] .header-sys-ring__pct{display:none}
+.header-sys-sensor-label{font:500 8px/1.1 var(--sans);letter-spacing:.04em;text-transform:uppercase;color:color-mix(in srgb,var(--header-sensor-accent) 62%,var(--mut));white-space:nowrap;text-align:center}
+.header-sys-sensor[data-sensor="network"] .header-sys-sensor-label{color:color-mix(in srgb,var(--header-sensor-accent) 78%,var(--mut))}
 body.nav-top .topnav-aside .side-system{display:none}
-body.nav-top .side--top .topnav-aside{flex-direction:column;align-items:flex-end;justify-content:center;gap:3px;padding-top:2px;padding-bottom:2px}
-body.nav-top .side--top .topnav-sys-sensors{width:100%;max-width:min(220px,32vw)}
-body.nav-top .side--top .topnav-clock{order:2;line-height:1.15}
-body.nav-top .side--top .topnav-sys-sensors{order:1}
+body.nav-top .brand-home .brand-clock{display:block;margin:1px 0 0;font:600 10.5px/1.2 var(--mono);letter-spacing:.02em;font-variant-numeric:tabular-nums;color:color-mix(in srgb,var(--ink) 72%,var(--mut));white-space:nowrap}
+body.nav-top .brand-home .brand-tagline{display:none}
+.header-sys-sensor .header-sys-ring{--sys-ring-track:color-mix(in srgb,var(--header-sensor-ring) 16%,var(--line) 22%,transparent)}
+.header-sys-sensor .header-sys-ring::after{border-color:color-mix(in srgb,var(--header-sensor-ring) 22%,var(--line))}
 .lamp{width:9px;height:9px;border-radius:50%;flex:none;background:var(--dim)}
 .g-green .lamp{background:var(--ok);box-shadow:0 0 0 3px color-mix(in srgb,var(--ok) 14%,transparent)}
 .g-red{border-color:color-mix(in srgb,var(--bad) 45%,var(--line))}.g-red .lamp{background:var(--bad);animation:pulse 1s infinite;color:var(--bad)}.g-red>b{color:var(--bad)}
@@ -71,6 +76,7 @@ body.nav-top .side--top .topnav-sys-sensors{order:1}
 .mini{display:inline-flex;gap:4px}
 .ml{width:22px;height:22px;border-radius:50%;border:0;font-size:10.5px;font-weight:600;cursor:pointer;display:grid;place-items:center;color:#0f1114;background:var(--dim);padding:0;transition:transform .12s}
 .ml.m-on{background:var(--okf);color:#e4f3ea}.ml.m-work{background:var(--okf);color:#e4f3ea;animation:pulse 1.8s infinite;box-shadow:0 0 0 0 color-mix(in srgb,var(--ok) 35%,transparent)}.ml.m-down{background:var(--bad);color:#fff;animation:pulse .9s infinite}.ml.m-off{background:transparent;border:2px solid var(--dim);color:var(--mut)}.ml.m-amber{background:var(--warn)}
+.vow-set{display:grid;gap:14px}.vow-set .vow-state{font-size:12.5px}.vow-set .vow-ok{color:var(--status-ok,#49b588)}.vow-set .vow-bad{color:var(--bad,#e3645e)}.vow-set .vow-mut{color:var(--mut,#8f969f)}
 .ml:hover{transform:scale(1.15)}
 .ibtn{height:32px;width:32px;border-radius:9px;border:1px solid var(--line);background:var(--card);cursor:pointer;opacity:.55;display:grid;place-items:center}.ibtn.on{opacity:1;border-color:var(--warn)}
 .header-notify-wrap{position:relative;display:inline-flex;vertical-align:middle}
@@ -172,10 +178,9 @@ body.nav-top .side--top .nv .key{display:none}
 .records-panel[hidden]{display:none!important}
 body.nav-top .side--top .nv--route{display:none!important}
 body.nav-top .side--top .topnav-aside{flex:none;display:flex;align-items:center;gap:12px;margin-left:auto;padding-left:12px;border-left:1px solid color-mix(in srgb,var(--line) 70%,transparent)}
-body.nav-top .side--top .topnav-clock{font-size:12px;color:var(--mut);font-variant-numeric:tabular-nums;white-space:nowrap;line-height:1.2}
 body.nav-top .side--top .side-system{margin:0;padding:0;border:0;max-width:min(220px,28vw)}
 body.nav-top .side--top .side-system-heading{display:none}
-body.nav-top .row1 .clock{display:none}
+body.nav-top .row1 > .clock{display:none}
 body.nav-top .side-foot{display:none}
 @media(min-width:900px){body.nav-top #dock{left:0!important}}
 @media(max-width:899px){body.nav-top .side--top{flex-wrap:wrap;padding-bottom:8px}body.nav-top .side--top .topnav-aside{width:100%;margin:4px 0 0;padding:6px 0 0;border-left:0;border-top:1px solid color-mix(in srgb,var(--line) 55%,transparent);justify-content:space-between}}
@@ -414,7 +419,7 @@ main{width:0;max-width:var(--dash-main-max,1640px);margin:0 auto;padding:var(--d
 @media(max-width:1799px){.card .vd{order:11}.card .role{flex-basis:calc(100% - 64px)}.card.is-collapsed .role,.card.is-collapsed .vd{display:none}}
 @media(max-width:1500px){.row1{grid-template-columns:minmax(0,1fr) auto;gap:12px 16px}.brand{grid-column:1;grid-row:1}.top-actions{grid-column:2;grid-row:1}#power{grid-column:1/-1;grid-row:2;justify-content:flex-start}.clock{font-size:12px}}
 @media(max-width:1199px){main{padding:24px 24px 80px}.project-head{gap:16px}.project-controls{max-width:180px}.project-brief{grid-template-columns:1fr}.stats,.tkgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.proj,.ovp,.box,.dc,.dchart,.pult-card{padding:20px}.own{padding:0}.side{width:var(--side-w)}.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.tile{height:72px}}
-@media(max-width:899px){#mobileMenu{display:grid}.row1{padding:12px 16px;gap:12px}.brand{flex-wrap:nowrap;gap:8px}.brand b{font-size:13.5px}.clock{display:none}.top-actions{gap:4px}.top-actions .pw{padding:0 8px;font-size:11px}.top-actions .ibtn{width:28px;height:32px}#power{gap:6px!important}.pg{flex-wrap:wrap}.pg .pw{padding:0 4px}.mini{gap:3px}.ml{width:20px;height:20px;font-size:9px}.side,body.side-collapsed .side{visibility:hidden;position:fixed;left:0;top:var(--top-h);width:240px;height:calc(100dvh - var(--top-h));padding:20px 12px 12px;transform:translateX(-100%);transition:transform .18s;z-index:22;border-right:1px solid var(--line2)}body.menu-open .side{transform:translateX(0);visibility:visible}body.menu-open .menu-shade{display:block;position:fixed;inset:var(--top-h) 0 44px;background:#08090bb3;z-index:21}body.side-collapsed .nv{justify-content:flex-start;padding:0 12px}body.side-collapsed .nv .lb,body.side-collapsed .nv .key,body.side-collapsed .side .hint,body.side-collapsed .side-label{display:block}body.side-collapsed .nv .bd{position:static;margin:0;font-size:11px;height:20px;min-width:20px}#sideToggle{display:none}main{padding:24px 16px 80px;max-width:100%}.sh h1{font-size:26px}.project-head{grid-template-columns:1fr}.project-controls{flex-direction:row;align-items:center;justify-content:space-between;max-width:none;flex-wrap:wrap}.project-brief{gap:16px}#pultBox{grid-template-columns:1fr}.pult-card.wide{grid-column:auto}.pult-card .capx{justify-content:flex-start}.card .vd{order:0}.card .role{flex-basis:100%}.dh{padding:0 16px;gap:8px}.dh .lastev{font-size:11px}#dockT{font-size:0}#dockT::first-letter{font-size:12px}.sh{grid-template-columns:1fr}#tkbar{grid-column:1;grid-row:auto;margin-top:12px}body.nav-top .side.side--top{visibility:visible;position:static;width:100%;height:auto;transform:none;padding:0 12px 10px;border-right:0;flex-direction:column;align-items:stretch}body.nav-top .side--top .side-main{flex-direction:column;align-items:stretch}body.nav-top .side--top .nv{width:100%;justify-content:flex-start}body.nav-top .side--top .topnav-clock{display:inline}body.nav-top.menu-open .side.side--top{position:fixed;left:0;right:0;top:var(--top-h);max-height:calc(100dvh - var(--top-h) - 44px);overflow:auto;z-index:22;background:var(--bg);border-bottom:1px solid var(--line2);padding:12px}}
+@media(max-width:899px){#mobileMenu{display:grid}.row1{padding:12px 16px;gap:12px}.brand{flex-wrap:nowrap;gap:8px}.brand b{font-size:13.5px}.clock:not(.brand-clock){display:none}body.nav-top .brand-home .brand-clock{display:block}.top-actions{gap:4px}.top-actions .pw{padding:0 8px;font-size:11px}.top-actions .ibtn{width:28px;height:32px}#power{gap:6px!important}.pg{flex-wrap:wrap}.pg .pw{padding:0 4px}.mini{gap:3px}.ml{width:20px;height:20px;font-size:9px}.side,body.side-collapsed .side{visibility:hidden;position:fixed;left:0;top:var(--top-h);width:240px;height:calc(100dvh - var(--top-h));padding:20px 12px 12px;transform:translateX(-100%);transition:transform .18s;z-index:22;border-right:1px solid var(--line2)}body.menu-open .side{transform:translateX(0);visibility:visible}body.menu-open .menu-shade{display:block;position:fixed;inset:var(--top-h) 0 44px;background:#08090bb3;z-index:21}body.side-collapsed .nv{justify-content:flex-start;padding:0 12px}body.side-collapsed .nv .lb,body.side-collapsed .nv .key,body.side-collapsed .side .hint,body.side-collapsed .side-label{display:block}body.side-collapsed .nv .bd{position:static;margin:0;font-size:11px;height:20px;min-width:20px}#sideToggle{display:none}main{padding:24px 16px 80px;max-width:100%}.sh h1{font-size:26px}.project-head{grid-template-columns:1fr}.project-controls{flex-direction:row;align-items:center;justify-content:space-between;max-width:none;flex-wrap:wrap}.project-brief{gap:16px}#pultBox{grid-template-columns:1fr}.pult-card.wide{grid-column:auto}.pult-card .capx{justify-content:flex-start}.card .vd{order:0}.card .role{flex-basis:100%}.dh{padding:0 16px;gap:8px}.dh .lastev{font-size:11px}#dockT{font-size:0}#dockT::first-letter{font-size:12px}.sh{grid-template-columns:1fr}#tkbar{grid-column:1;grid-row:auto;margin-top:12px}body.nav-top .side.side--top{visibility:visible;position:static;width:100%;height:auto;transform:none;padding:0 12px 10px;border-right:0;flex-direction:column;align-items:stretch}body.nav-top .side--top .side-main{flex-direction:column;align-items:stretch}body.nav-top .side--top .nv{width:100%;justify-content:flex-start}body.nav-top .brand-home .brand-clock{display:block}body.nav-top.menu-open .side.side--top{position:fixed;left:0;right:0;top:var(--top-h);max-height:calc(100dvh - var(--top-h) - 44px);overflow:auto;z-index:22;background:var(--bg);border-bottom:1px solid var(--line2);padding:12px}}
 @media(max-width:479px){.top-actions{grid-column:1/-1;grid-row:3;justify-content:flex-start}.top-actions .pw{font-size:12px;padding:0 12px}.stats,.tkgrid{grid-template-columns:1fr}.proj,.ovp,.dc,.pult-card{padding:16px}.tile{padding:12px}.tile .tt span{font-size:13.5px}.project-pipeline{gap:8px 16px}.arow .txt{flex-basis:100%}.jrn{flex-wrap:wrap}.jrn input{flex-basis:100%}.dh .seg button{padding:4px 6px;font-size:10px}.dh b{font-size:11px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 @media print{.side,.menu-shade,.resize-handle,.card-collapse{display:none!important}main{width:100%;max-width:none;padding:0;margin:0}.table-scroll{overflow:visible;border:0}.arch,.tkt{min-width:0}.page:not(.on){display:none!important}.proj,.ovp,.dc,.pult-card{break-inside:avoid;background:#fff;color:#000}}
@@ -566,7 +571,7 @@ body.project-drilldown .ppl-workspace-layout{grid-template-columns:minmax(248px,
 .ppl-planning{display:flex;flex-direction:column;gap:14px}
 .ppl-planning-head h3{margin:0;font-size:16px;font-weight:550}
 .ppl-planning-head-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
-.ppl-workspace-bar{position:sticky;top:calc(var(--top-h,104px) + 6px);z-index:25;display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;padding:8px 10px;margin:0 0 12px;border:1px solid var(--line);border-radius:12px;background:color-mix(in srgb,var(--card) 96%,var(--bg));box-shadow:0 6px 20px -12px #0009}
+.ppl-workspace-bar{position:relative;z-index:2;display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;padding:8px 10px;margin:0 0 12px;border:1px solid var(--line);border-radius:12px;background:color-mix(in srgb,var(--card) 96%,var(--bg));box-shadow:0 6px 20px -12px #0009}
 body.ppl-workspace-focus .ppl-workspace-bar{border-color:color-mix(in srgb,var(--brand) 22%,var(--line))}
 .ppl-workspace-bar__btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:36px;padding:6px 12px;border:1px solid var(--line);border-radius:9px;background:var(--card2);color:var(--ink);font:600 12px/1.2 var(--sans);cursor:pointer;font:inherit}
 .ppl-workspace-bar__btn:hover{border-color:var(--line2);background:var(--card)}
@@ -915,6 +920,12 @@ body.ppl-workspace-focus .ppl-shell{max-width:min(1520px,100%)}
  body.ppl-workspace-focus .ppl-panel-body.ppl-planning{flex:1;min-height:0;max-height:none}
  body.ppl-workspace-focus .ppl-planning-chat{flex:1 1 auto;min-height:min(280px,38vh);max-height:none;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 }
+.ppl-planning:not(.ppl-planning--chats-vsc) .ppl-planning-thread{width:100%;max-width:820px;margin-inline:auto;gap:8px}
+.ppl-planning:not(.ppl-planning--chats-vsc) .ppl-planning-msg{width:fit-content;max-width:min(100%,72ch);min-width:0;padding:9px 12px;border-radius:12px;line-height:1.5;box-shadow:none}
+.ppl-planning:not(.ppl-planning--chats-vsc) .ppl-planning-msg--user{align-self:flex-end;max-width:min(88%,68ch);background:var(--card2)}
+.ppl-planning:not(.ppl-planning--chats-vsc) .ppl-planning-msg--assistant,.ppl-planning:not(.ppl-planning--chats-vsc) .ppl-planning-msg--system{align-self:flex-start}
+.ppl-planning:not(.ppl-planning--chats-vsc) .vabes-chat-msg-body{min-width:0;white-space:pre-wrap;overflow-wrap:anywhere;word-break:normal;font:13px/1.52 var(--sans)}
+@media(min-width:961px){body.ppl-workspace-focus .ppl-planning:not(.ppl-planning--chats-vsc) .ppl-planning-chat{height:min(62dvh,700px);max-height:min(62dvh,700px);overflow-y:auto;overscroll-behavior:auto}}
 .ppl-side-mod-track{height:4px;border-radius:999px;background:color-mix(in srgb,var(--line) 75%,transparent);overflow:hidden}
 .ppl-side-mod-fill{display:block;height:100%;border-radius:inherit;background:var(--brand);min-width:2px}
 .ppl-side-mod-row[data-tone=gold] .ppl-side-mod-fill{background:var(--warn)}
@@ -962,7 +973,27 @@ body.ppl-workspace-focus .ppl-shell{max-width:min(1520px,100%)}
 .ppl-standards-row--met{color:var(--ink)}
 .ppl-standards-mark{flex:none;width:14px;text-align:center;font-weight:600}
 .ppl-standards-summary{margin:8px 0 0;font-size:13px}
-@media(max-width:960px){.ppl-workspace-layout{grid-template-columns:1fr}}
+@media(max-width:1024px){
+ .ppl-workspace-layout,body.project-drilldown .ppl-workspace-layout{grid-template-columns:minmax(0,1fr);gap:16px}
+ .ppl-workspace-main,.ppl-side-rail,.ppl-panel,.ppl-header-main,.ppl-control-panel-body,.ppl-shell{min-width:0;width:100%}
+ .ppl-header{grid-template-columns:minmax(0,1fr);gap:12px 16px;padding:16px 18px}
+ .ppl-header-stats{flex-wrap:wrap;gap:8px 16px}
+ .ppl-project-name,.ppl-goal,.ppl-project-instructions,.ppl-side-copy,.ppl-workspace-crumb,.ppl-panel-body{overflow-wrap:anywhere;word-break:normal;min-width:0}
+ .ppl-planning:not(.ppl-planning--chats-vsc) .ppl-planning-layout{grid-template-columns:minmax(0,1fr);gap:12px}
+ .ppl-planning:not(.ppl-planning--chats-vsc) .ppl-planning-chats{flex-direction:row;flex-wrap:wrap;align-items:center;max-height:none;padding:8px 10px;gap:8px}
+ .ppl-planning:not(.ppl-planning--chats-vsc) .ppl-planning-chats-cap{flex:0 0 100%;width:100%;text-align:left;margin:0 0 2px}
+ .ppl-planning:not(.ppl-planning--chats-vsc) .ppl-planning-chat-list{flex-direction:row;flex-wrap:wrap;gap:6px}
+ .ppl-planning:not(.ppl-planning--chats-vsc) .ppl-planning-chat-item{flex-direction:row;align-items:center;width:auto;min-width:0;padding:6px 8px;gap:6px}
+ .ppl-planning:not(.ppl-planning--chats-vsc) .ppl-planning-chat-nick{-webkit-line-clamp:1;max-width:9rem;text-align:left}
+ .ppl-planning:not(.ppl-planning--chats-vsc) .ppl-planning-thread{align-items:stretch;width:100%;max-width:min(820px,100%)}
+ .ppl-planning:not(.ppl-planning--chats-vsc) .ppl-planning-msg{width:auto;max-width:min(100%,72ch)}
+ .ppl-planning-head-row{align-items:flex-start}
+ .ppl-planning-project-badge{margin-left:0;max-width:100%}
+ .ppl-workspace-bar{align-items:flex-start}
+ .ppl-workspace-bar__title{flex:1 1 100%;order:10;text-align:left;margin-left:0;white-space:normal;overflow-wrap:anywhere}
+ .ppl-workspace-panel-head{align-items:flex-start}
+ .ppl-group-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr))}
+}
 .ppl-header{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px 24px;padding:18px 20px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
 .ppl-project-name{margin:0 0 6px;font:600 20px/1.25 var(--sans)}
 .ppl-header-stats{display:flex;gap:18px;margin:0;font-size:12px}
@@ -1121,7 +1152,7 @@ body.project-drilldown #s-project .project-workspace{padding-top:0}
 .ppl-cycle-cap{font-size:12px;color:var(--mut);font-variant-numeric:tabular-nums}
 .ppl-cycles-foot{margin-top:4px}
 @media(max-width:720px){.ppl-cycle{grid-template-columns:auto 1fr auto;grid-template-rows:auto auto}.ppl-cycle-now{grid-column:1/-1}.ppl-cycle-cap{justify-self:end}}
-@media(max-width:720px){.ppl-header{grid-template-columns:1fr}.ppl-group-grid{grid-template-columns:1fr}}
+@media(max-width:720px){.ppl-group-grid{grid-template-columns:1fr}}
 
 /* The activity dock belongs to the content column, never the navigation column. */
 @media(min-width:900px){#dock{left:var(--side-w)}}
@@ -1164,9 +1195,13 @@ body.side-collapsed .side-system{padding:8px 2px 4px}body.side-collapsed .side-s
   --ink: #f3f0ea;
   --mut: #a9a59d;
   --dim: #77746e;
-  /* Success / go — green; UI accent — gold from project add (.btn.pri). */
-  --ok: #49b588;
-  --okf: #2f8f68;
+  /* Success / go — green; product accent — burgundy (codex chip, links). */
+  --status-ok: #49b588;
+  --status-okf: #2f8f68;
+  --ok: var(--status-ok);
+  --okf: var(--status-okf);
+  --platform-accent: #c56b72;
+  --platform-accent-d: #9a3d48;
   --warn: #f2c460;
   --bad: #f2786c;
   --cap: #b9a8f5;
@@ -1414,9 +1449,12 @@ body.nav-top .side.side--top {
 .pw.go,
 .btn.go,
 .nk.ok,
-.box.okline,
+.box.okline {
+  color: var(--status-ok);
+}
+
 .vd.codex {
-  color: var(--ok);
+  color: var(--platform-accent);
 }
 
 .pw.go:hover {
@@ -1678,19 +1716,37 @@ body.dashboard-sec-chats .chats-vsc-workspace-tabs button{white-space:nowrap}
 .page .sh h1{letter-spacing:-.025em;line-height:1.18}
 .page .sh .sub{max-width:72ch;line-height:1.5;text-wrap:pretty}
 .top-power .pw{width:122px;min-width:122px;padding-inline:8px;font-variant-numeric:tabular-nums}
-.brand-home{flex-direction:column;align-items:flex-start;justify-content:center;gap:3px}
+.brand-home{flex-direction:column;align-items:center;justify-content:center;gap:3px}
 .brand-home .brand-tagline{max-width:220px;color:var(--mut);font:500 9.5px/1.2 var(--sans);letter-spacing:.01em;white-space:nowrap}
+#settings-panel-connections .settings-grid{grid-template-columns:minmax(0,1fr);max-width:760px}
+#settings-panel-connections [aria-labelledby="settingsConnectorsTitle"]{order:-3}
+#settings-panel-connections [aria-labelledby="settingsProjectsTitle"]{order:-2}
+#settings-panel-connections #settingsConnectionsMcp .settings-toggle{margin-block:10px}
+#settings-panel-connections #settingsConnectionsMcp .settings-advanced{margin-top:16px}
+.settings-buttons{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;align-items:center}
+#settings-panel-connections .settings-buttons{margin-top:14px}
+.connections-status-schema{margin:14px 0 16px;padding:14px 16px;border:1px solid var(--line);border-radius:10px;background:var(--card2)}
+.connections-status-schema[hidden]{display:none!important}
+.connections-status-schema__title{margin:0 0 10px;font-size:11px;font-weight:550;letter-spacing:.04em;text-transform:uppercase;color:var(--mut)}
+.connections-status-schema__list{margin:0;padding:0;list-style:none;display:grid;gap:8px}
+.connections-status-schema__row{display:grid;grid-template-columns:10px minmax(0,1fr) auto;gap:10px;align-items:baseline;font-size:12px;line-height:1.45}
+.connections-status-schema__dot{width:8px;height:8px;border-radius:50%;margin-top:5px;background:var(--mut)}
+.connections-status-schema__row[data-status=ok] .connections-status-schema__dot{background:var(--ok)}
+.connections-status-schema__row[data-status=warn] .connections-status-schema__dot{background:var(--warn)}
+.connections-status-schema__row[data-status=bad] .connections-status-schema__dot{background:var(--bad)}
+.connections-status-schema__row[data-status=idle] .connections-status-schema__dot{background:color-mix(in srgb,var(--mut) 55%,transparent)}
+.connections-status-schema__label{color:var(--ink);font-weight:500}
+.connections-status-schema__detail{color:var(--mut);font-size:11px;text-align:right;overflow-wrap:anywhere;max-width:42ch}
 @media(max-width:479px){.brand-home .brand-tagline{max-width:156px;overflow:hidden;text-overflow:ellipsis;font-size:8.5px}}
-body.nav-top .side--top .topnav-aside{flex-direction:row;align-items:center;justify-content:flex-end;gap:10px;padding-top:0;padding-bottom:0;white-space:nowrap}
-body.nav-top .side--top .topnav-sys-sensors{width:auto;max-width:none;min-height:0;gap:7px}
+body.nav-top .side--top .topnav-aside{flex-direction:row;align-items:flex-end;justify-content:flex-end;gap:12px;padding:0 2px 1px 0;margin-right:0;transform:translateX(-8px);white-space:nowrap}
+body.nav-top .side--top .topnav-sys-sensors{width:auto;max-width:none;min-height:0;gap:8px}
 body.nav-top .side--top .topnav-sys-sensors[hidden]{display:none}
-body.nav-top .side--top .topnav-sys-sensors .header-sys-sensor{height:26px;gap:3px;opacity:.93;transition:opacity .18s ease,transform .18s ease}
-body.nav-top .side--top .topnav-sys-sensors .header-sys-sensor:hover{opacity:1;transform:translateY(-1px)}
-body.nav-top .side--top .topnav-sys-sensors .header-sys-ring{width:24px;height:24px;background:color-mix(in srgb,var(--card2) 45%,transparent);box-shadow:none}
-body.nav-top .side--top .topnav-sys-sensors .header-sys-ring::before{transition:background-image .25s ease,opacity .25s ease}
-body.nav-top .side--top .topnav-sys-sensors .header-sys-ring__pct{color:color-mix(in srgb,var(--ink) 70%,var(--mut));font-size:8.5px}
-body.nav-top .side--top .topnav-sys-sensors .header-sys-sensor-label{color:color-mix(in srgb,var(--ink) 62%,var(--mut));font-size:9px;letter-spacing:.03em}
-body.nav-top .side--top .topnav-clock{border-left:1px solid color-mix(in srgb,var(--line) 75%,transparent);padding-left:11px}
+body.nav-top .side--top .topnav-sys-sensors .header-sys-sensor{gap:3px;opacity:.96;transition:opacity .16s ease}
+body.nav-top .side--top .topnav-sys-sensors .header-sys-sensor:hover{opacity:1}
+body.nav-top .side--top .topnav-sys-sensors .header-sys-ring{width:28px;height:28px}
+body.nav-top .side--top .topnav-sys-sensors .header-sys-ring::before{transition:background-image .22s ease}
+body.nav-top .side--top .topnav-sys-sensors .header-sys-sensor-label{font-size:7.5px;letter-spacing:.05em;color:color-mix(in srgb,var(--header-sensor-accent) 58%,var(--mut))}
+body.nav-top .side--top .topnav-sys-sensors{align-self:flex-end;border-left:1px solid color-mix(in srgb,var(--line) 72%,transparent);padding:0 0 1px 10px;margin-bottom:1px}
 @media(min-width:900px){body.nav-top .side--top .side-main{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}body.nav-top .side--top .side-main::-webkit-scrollbar{display:none}}
 @media(max-width:899px){body.nav-top .side--top .topnav-aside{width:100%;justify-content:space-between}}
 @media(prefers-reduced-motion:reduce){body.nav-top .side--top .topnav-sys-sensors .header-sys-sensor{transition:none}}
@@ -1716,7 +1772,7 @@ body.dashboard-sec-chats .vabes-chat-msg-ic{width:16px;height:16px}
 <div class="app-sky" aria-hidden="true"></div>
 <div class="top">
   <div class="row1">
-    <div class="brand"><button class="ibtn" id="mobileMenu" aria-label="Открыть меню" aria-controls="side" aria-expanded="false">☰</button><a class="brand-identity brand-home" id="brandHome" href="#project" aria-label="Vabes.app — главная табло, проекты"><b class="brand-wordmark">vabes<span class="brand-domain">.app</span></b><span class="brand-tagline">Идеи и знания оживают здесь</span></a><span class="brand-perch" aria-label="Агент Vabes"><vabes-owl id="brandOwl" event-only placement="bottom" size="72" lang="ru"></vabes-owl><span class="perch-rod" aria-hidden="true"></span></span><span class="conn" id="conn" title="связь с табло"></span></div>
+    <div class="brand"><button class="ibtn" id="mobileMenu" aria-label="Открыть меню" aria-controls="side" aria-expanded="false">☰</button><a class="brand-identity brand-home" id="brandHome" href="#project" aria-label="Vabes.app — главная табло, проекты"><b class="brand-wordmark">vabes<span class="brand-domain">.app</span></b><span class="clock brand-clock" id="clock" aria-live="off"></span><span class="brand-tagline">Идеи и знания оживают здесь</span></a><span class="brand-perch" aria-label="Агент Vabes"><vabes-owl id="brandOwl" event-only placement="bottom" size="72" lang="ru"></vabes-owl><span class="perch-rod" aria-hidden="true"></span></span><span class="conn" id="conn" title="связь с табло"></span></div>
     <div class="top-actions"><div class="top-power" role="group" aria-label="Нагрузка и управление циклами"><button type="button" class="pw go" id="startAll" aria-pressed="false" title="Запустить все выключенные и упавшие циклы (по одному, с паузой 20 с — чтобы не задушить память)">▶ Запустить все</button><button type="button" class="pw st" id="stopAll" aria-pressed="false" title="Мягко выключить все циклы: каждый доработает текущую итерацию">■ Остановить все</button></div>
     <button type="button" class="pw" id="repBtn" title="Отчёт за день: итог, нейросети, проекты, блоки">Отчёт</button>
     <button type="button" class="ibtn" id="headerSoundToggle" aria-pressed="false" aria-label="Звуки событий" title="Звуки при критических событиях на табло"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18 6a8.5 8.5 0 0 1 0 12"/></svg></button>
@@ -1737,9 +1793,8 @@ body.dashboard-sec-chats .vabes-chat-msg-ic{width:16px;height:16px}
     <button type="button" class="nv" data-sec="archive" data-nav-aliases="archive,tokens" title="Архив работ и расход токенов"><span class="ic">▤</span><span class="lb">Архив</span><span class="key">3</span></button>
     <button type="button" class="nv nv--route" data-sec="settings" title="Настройки" hidden><span class="key">6</span></button>
    </div>
-   <div class="topnav-aside" aria-label="Нагрузка системы и время">
+   <div class="topnav-aside" aria-label="Нагрузка системы">
     <div class="header-sys-sensors topnav-sys-sensors" id="headerSystemSensors" aria-label="CPU, RAM, диск и соединение" hidden></div>
-    <span class="clock topnav-clock" id="clock" aria-live="off"></span>
     <section class="side-system" id="sidebarSystemMetrics" aria-label="Нагрузка системы"></section>
    </div>
   </nav>
@@ -1901,7 +1956,7 @@ body.dashboard-sec-chats .vabes-chat-msg-ic{width:16px;height:16px}
     <p class="settings-note" id="settingDashboardResolutionHint" data-settings-copy="dashResolutionHint">Эталон ширины и плотности сетки карточек. Не меняет размер окна браузера.</p>
     <p class="settings-note settings-feedback" id="settingDashboardResolutionMeta" role="status"></p>
     <h3 class="settings-subtitle" data-settings-copy="headerSensorsTitle">Датчики в шапке</h3>
-    <p class="settings-note" data-settings-copy="headerSensorsHint">Три кольца над датой справа (под иконками отчёта, звука и настроек): CPU, RAM и диск D:.</p>
+    <p class="settings-note" data-settings-copy="headerSensorsHint">Кольца CPU, RAM, диск D: и сеть справа в строке навигации — на месте прежней даты. Дата и время — под логотипом vabes.app.</p>
     <label class="settings-toggle settings-toggle-block" for="settingHeaderSensorCpu"><input type="checkbox" id="settingHeaderSensorCpu" checked /><span>CPU</span></label>
     <label class="settings-toggle settings-toggle-block" for="settingHeaderSensorRam"><input type="checkbox" id="settingHeaderSensorRam" checked /><span>RAM</span></label>
     <label class="settings-toggle settings-toggle-block" for="settingHeaderSensorDisk"><input type="checkbox" id="settingHeaderSensorDisk" checked /><span data-settings-copy="headerSensorDisk">Диск D:</span></label>
@@ -1944,7 +1999,6 @@ body.dashboard-sec-chats .vabes-chat-msg-ic{width:16px;height:16px}
 <label class="settings-row" for="settingOwlOpacity"><span data-settings-copy="opacity">Непрозрачность агента</span><output id="settingOwlOpacityValue" for="settingOwlOpacity">100%</output></label>
     <input class="settings-range" id="settingOwlOpacity" type="range" min="45" max="100" step="5" value="100" aria-describedby="settingOwlAppearanceHint">
     <p class="settings-note" id="settingOwlAppearanceHint" data-settings-copy="appearanceHint">Только агент становится прозрачнее. Облачко и настройки остаются читаемыми. Настольный агент всегда поверх обычных окон.</p>
-    <div class="owl-avatar-plan"><div class="settings-card-head"><h4 data-settings-copy="avatarTitle">Образ агента</h4><span class="settings-badge planned" data-settings-copy="planned">Запланировано</span></div><p class="owl-avatar-current" data-settings-copy="avatarCurrent">✓ Светлый образ — текущий</p><p data-settings-copy="avatarDark">Тёмный образ — следующий вариант с выразительными бровями.</p><p class="settings-note" data-settings-copy="avatarPlan">Выбор образа — в ближайшем плане. Эмоции, звуки, слежение и оповещения сохранятся.</p></div>
 </section></section>
 <section class="settings-subpage" id="settings-panel-sounds" role="tabpanel" data-settings-panel="sounds" aria-labelledby="settings-tab-sounds" tabindex="0" hidden><section class="settings-card settings-wide" aria-labelledby="settingsSoundsTitle">
     <div class="settings-card-head"><h2 id="settingsSoundsTitle" data-settings-copy="soundsPage">Звуки событий</h2><span class="settings-badge" data-settings-copy="available">Доступно</span></div>
@@ -1960,12 +2014,12 @@ body.dashboard-sec-chats .vabes-chat-msg-ic{width:16px;height:16px}
     <div class="settings-sound-row"><div class="sound-role-caption"><label for="soundAssignment-flight" data-settings-copy="soundFlight">Во время полёта</label><span data-custom-sound-status="flight"></span></div><div class="settings-sound-actions"><select id="soundAssignment-flight" data-sound-assignment="flight"></select><button class="btn" type="button" data-settings-sound="preview" data-sound-kind="flight" data-settings-copy="soundPreview">Слушать</button><button class="btn" type="button" data-settings-sound="import" data-sound-kind="flight" data-settings-copy="soundImport">Свой WAV</button><button class="btn" type="button" data-settings-sound="reset" data-sound-kind="flight" data-settings-copy="soundReset">Сбросить</button></div></div>
 <p class="settings-note settings-feedback" id="settingCustomSoundFeedback" role="status"></p>
    </section></section>
-<section class="settings-subpage" id="settings-panel-telegram" role="tabpanel" data-settings-panel="telegram" aria-labelledby="settings-tab-telegram" tabindex="0" hidden><section class="settings-card settings-wide" aria-labelledby="settingsReportsTitle">
+<section class="settings-subpage" id="settings-panel-telegram" role="tabpanel" data-settings-panel="telegram" aria-labelledby="settings-tab-telegram" tabindex="0" hidden><form id="telegramSettingsForm" class="telegram-settings-form" novalidate><section class="settings-card settings-wide" aria-labelledby="settingsReportsTitle">
     <div class="settings-card-head"><h2 id="settingsReportsTitle" data-settings-copy="reports">Отчёты и Telegram</h2><span class="settings-badge" data-settings-copy="available">Доступно</span></div>
     <p class="settings-state" id="settingTelegramStatus" role="status"></p>
-    <dl class="settings-facts"><div><dt data-settings-copy="destination">Получатель</dt><dd id="settingTelegramChat">—</dd></div><div><dt data-settings-copy="schedule">Текущее расписание</dt><dd id="settingTelegramSchedule">—</dd></div><div><dt data-settings-copy="lastSent">Последняя отправка</dt><dd id="settingTelegramLast">—</dd></div></dl>
+    <dl class="settings-facts"><div><dt data-settings-copy="destination">Получатель</dt><dd id="settingTelegramChat">—</dd></div><div><dt data-settings-copy="schedule">Текущее расписание</dt><dd id="settingTelegramSchedule">—</dd></div><div><dt data-settings-copy="tgReportFormat">Формат</dt><dd id="settingTelegramFormat">PDF</dd></div><div><dt data-settings-copy="lastSent">Последняя отправка</dt><dd id="settingTelegramLast">—</dd></div><div><dt data-settings-copy="tgNextAttempt">Следующая попытка автоотчёта</dt><dd id="settingTelegramNext">—</dd></div></dl>
+    <p class="settings-note" data-settings-copy="tgReportsHint">Ежедневный PDF уходит в канал после проверки прав. Ручная отправка — из окна отчётов, плитки Telegram или кнопок ниже. Архив на диск: «Сохранить .md» в разделе «Отчёты».</p>
     <p class="settings-note" data-settings-copy="telegramPrivacy">Токен хранится в локальном файле. Здесь показаны только состояние и скрытый адрес получателя. Открытие настроек ничего не отправляет.</p>
-    <form id="telegramSettingsForm" class="telegram-settings-form" novalidate>
      <div class="telegram-form-grid">
       <label for="tgBotToken"><span data-settings-copy="tgToken">Токен бота</span><input id="tgBotToken" type="password" autocomplete="new-password" spellcheck="false" maxlength="256" aria-describedby="tgTokenHint"></label>
       <label for="tgChatId"><span data-settings-copy="tgChannel">Канал</span><input id="tgChatId" type="text" placeholder="@channel" autocomplete="off" spellcheck="false" maxlength="128" aria-describedby="tgChannelHint"></label>
@@ -1978,12 +2032,21 @@ body.dashboard-sec-chats .vabes-chat-msg-ic{width:16px;height:16px}
      <fieldset class="telegram-projects"><legend data-settings-copy="tgProjects">Проекты в отчёте</legend><label class="telegram-project-all"><input id="tgAllProjects" type="checkbox" checked><span data-settings-copy="tgAllProjects">Все проекты</span></label><div class="telegram-project-list" id="tgProjectChoices"></div></fieldset>
      <div class="telegram-form-options"><label class="settings-row" for="tgDailyEnabled"><span data-settings-copy="tgEnable">Ежедневный автоотчёт</span><input id="tgDailyEnabled" type="checkbox" aria-describedby="tgEnableHint"></label><label class="settings-row" for="tgReportLanguage"><span data-settings-copy="tgReportLanguage">Язык отчёта</span><select id="tgReportLanguage"><option value="ru">Русский</option><option value="en">English</option></select></label></div>
      <p class="settings-note" id="tgEnableHint" data-settings-copy="tgEnableHint">Сначала сохрани бота и канал без автоотчёта, затем проверь доступ. После успешной проверки можно включить расписание и снова сохранить.</p>
-     <div class="telegram-form-actions"><button class="btn pri" id="tgSaveSettings" type="submit" data-settings-copy="tgSave">Сохранить настройки</button><button class="btn" id="tgVerifySettings" type="button" data-settings-copy="tgVerify">Проверить доступ</button><button class="btn" type="button" id="settingsDayReport" data-settings-copy="dayReport">Отчёт за день</button><button class="btn" type="button" data-settings-action="telegram" data-settings-copy="telegramSettings" disabled>Ручной отчёт и дополнительные настройки</button></div>
-     <p class="settings-note" data-settings-copy="tgVerifyHint">Проверка читает сведения о боте, канале и правах администратора. Тестовые сообщения не отправляются. Проверяются только сохранённые настройки.</p>
+     <div class="telegram-form-actions"><button class="btn pri" id="tgSaveSettings" type="submit" data-settings-copy="tgSave">Сохранить настройки</button><button class="btn" id="tgVerifySettings" type="button" data-settings-copy="tgVerify">Проверить доступ</button><button class="btn" id="tgSendTest" type="button" data-settings-copy="tgSendTest">Тестовое сообщение в канал</button></div>
+     <div class="telegram-form-actions"><button class="btn" type="button" id="settingsDayReport" data-settings-copy="dayReport">Окно отчётов</button><button class="btn" type="button" id="tgSendToday" data-settings-copy="tgSendToday">PDF за сегодня</button><button class="btn" type="button" data-settings-action="telegram" data-settings-copy="telegramSettings">Ручной PDF и срок</button></div>
+     <p class="settings-note" data-settings-copy="tgVerifyHint">«Проверить доступ» читает бота, канал и права без публикации. «Тестовое сообщение» отправляет одну короткую строку в канал — только после успешной проверки.</p>
      <p class="settings-state settings-feedback" id="tgSettingsFeedback" role="status" aria-live="polite"></p>
-    </form>
     <details class="telegram-guide"><summary data-settings-copy="tgSetupGuide">Как подключить Telegram</summary><ol><li data-settings-copy="tgGuide1">Если бот уже создан, возьми его токен в @BotFather. Для нового бота используй /newbot. Вставляй токен только в поле выше.</li><li data-settings-copy="tgGuide2">Добавь бота администратором своего канала и включи право публикации сообщений.</li><li data-settings-copy="tgGuide3">Укажи канал, время, часовой пояс и проекты. Сохрани, проверь доступ, затем включи автоотчёт и сохрани ещё раз.</li></ol></details>
-   </section></section>
+   </section><section class="settings-card settings-wide" aria-labelledby="settingsTelegramBotTitle">
+    <div class="settings-card-head"><h2 id="settingsTelegramBotTitle" data-settings-copy="tgBotTitle">Управление с телефона</h2><span class="settings-badge" data-settings-copy="tgBotBadge">Частично</span></div>
+    <p class="settings-state" id="settingTelegramBotStatus" role="status"></p>
+    <p class="settings-note" data-settings-copy="tgBotIntro">Тот же бот принимает текстовые команды в личном чате, пока Vabes запущен на этом компьютере. Голос, подтверждения HOLD и облачный пульт — следующие этапы.</p>
+    <label for="tgOwnerUserId"><span data-settings-copy="tgOwnerUserId">Твой Telegram user ID</span><input id="tgOwnerUserId" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" maxlength="16" placeholder="123456789" aria-describedby="tgOwnerUserHint"></label>
+    <p class="settings-note" id="tgOwnerUserHint" data-settings-copy="tgOwnerUserHint">Узнай ID через @userinfobot или @getmyid_bot. Это не канал и не токен — только число, кто может управлять табло через бота.</p>
+    <label class="settings-row" for="tgBotControlEnabled"><span data-settings-copy="tgBotEnable">Принимать команды в личном чате</span><input id="tgBotControlEnabled" type="checkbox" aria-describedby="tgBotEnableHint"></label>
+    <p class="settings-note" id="tgBotEnableHint" data-settings-copy="tgBotEnableHint">Нужны сохранённый токен, проверка канала и твой user ID. Команды: /help, /status, /answer, /stop, /start.</p>
+    <p class="settings-note" id="tgBotVoiceHint" data-settings-copy="tgBotVoiceHint">Голосовые сообщения боту пока не поддерживаются.</p>
+   </section></form></section>
 <section class="settings-subpage" id="settings-panel-meta-architect" role="tabpanel" data-settings-panel="meta-architect" aria-labelledby="settings-tab-meta-architect" tabindex="0" hidden><section class="settings-card settings-wide" aria-labelledby="settingsMetaArchitectTitle">
     <div class="settings-card-head"><h2 id="settingsMetaArchitectTitle">Мета-архитектор</h2><span class="settings-badge" data-settings-copy="available">Доступно</span></div>
     <p class="settings-note">Один запрос — параллель Cursor, Codex и Claude Code — мета-сборка и решения по иерархии проектов.</p>
@@ -2003,34 +2066,27 @@ body.dashboard-sec-chats .vabes-chat-msg-ic{width:16px;height:16px}
      <p class="settings-note settings-feedback" id="attentionPolicyFeedback" role="status" aria-live="polite"></p>
     </form>
    </section></section>
-<section class="settings-subpage" id="settings-panel-connections" role="tabpanel" data-settings-panel="connections" aria-labelledby="settings-tab-connections" tabindex="0" hidden><div class="settings-panel-intro"><h2 data-settings-copy="settingsConnections">Подключения</h2><p class="settings-note" data-settings-copy="connectionsIntro">Проекты, AI-инструменты, лицензия и удалённый доступ — следующие этапы. Текущие источники логов уже доступны.</p></div><div class="settings-grid"><section class="settings-card" aria-labelledby="settingsProjectsTitle">
+<section class="settings-subpage" id="settings-panel-connections" role="tabpanel" data-settings-panel="connections" aria-labelledby="settings-tab-connections" tabindex="0" hidden><div class="settings-panel-intro"><h2 data-settings-copy="settingsConnections">Подключения</h2><p class="settings-note" data-settings-copy="connectionsIntro">Здесь включается MCP для всего табло. Модели и агенты выбираются внутри каждого проекта.</p></div><div class="settings-grid"><section class="settings-card" aria-labelledby="settingsProjectsTitle">
     <div class="settings-card-head"><h2 id="settingsProjectsTitle" data-settings-copy="projects">Проекты</h2><span class="settings-badge" data-settings-copy="available">Доступно</span></div>
     <p class="settings-state" id="settingProjectsCount"></p>
     <p class="settings-note" data-settings-copy="projectsPlan">Добавляй проекты и агентов. Сначала сохрани настройки, затем запускай агентов из табло.</p><div class="settings-buttons"><button class="btn" id="projectSettingsAdd" type="button" data-project-copy="title">Добавить проект</button><button class="btn" id="projectRegistryRefresh" type="button" data-settings-copy="projectList">Открыть список</button></div><p class="settings-feedback" id="projectRegistryFeedback" role="status"></p><div id="projectRegistryList" class="project-registry-list"></div>
    </section><section class="settings-card" aria-labelledby="settingsConnectorsTitle">
     <div class="settings-card-head"><h2 id="settingsConnectorsTitle" data-settings-copy="connectors">Подключения и коннекторы</h2><span class="settings-badge" data-settings-copy="available">Доступно</span></div>
     <p class="settings-note"><button type="button" class="btn" data-go="stack-library">Библиотека знаний</button> <span data-settings-copy="libraryStacksHint">— отборные стеки: проверка на вирусы и вредоносное ПО, постоянные обновления.</span></p>
-    <p class="settings-note" data-settings-copy="connectorsServiceHint">Коннекторы MCP, маршрут LLM и интегратор (сборка, merge) настраиваются здесь — не на странице «Тревоги и защита».</p>
+    <p class="settings-note" data-settings-copy="connectorsServiceHint">MCP подключает инструменты к табло. Выбор модели для проекта находится в его чате и настройках агентов.</p>
     <div id="settingsConnectionsMcp">
-     <h3 class="settings-card-sub" data-settings-copy="mcpHostTitle">MCP vibes.app (основной коннектор)</h3>
+     <h3 class="settings-card-sub" data-settings-copy="mcpHostTitle">MCP в Vabes</h3>
+     <label class="settings-toggle settings-toggle-block"><input type="checkbox" id="settingLicenseActive" /><span data-settings-copy="licenseActiveLabel">Локальная лицензия (разработка)</span></label>
+     <p class="settings-note" id="settingLicenseActiveHint" data-settings-copy="licenseActiveHint">Разрешает локальный MCP-хост и маршрут через подписку CLI.</p>
      <label class="settings-toggle settings-toggle-block"><input type="checkbox" id="settingMcpEnabled" /><span data-settings-copy="mcpEnabledLabel">Включить MCP vibes.app</span></label>
-     <label class="settings-toggle settings-toggle-block"><input type="checkbox" id="settingMcpPrimary" /><span data-settings-copy="mcpPrimaryLabel">MCP — основной коннектор (CLI запасной)</span></label>
+     <label class="settings-toggle settings-toggle-block" hidden><input type="checkbox" id="settingMcpPrimary" /><span data-settings-copy="mcpPrimaryLabel">Экспериментальный маршрут MCP</span></label>
      <label class="settings-toggle settings-toggle-block"><input type="checkbox" id="settingMcpPrivacy" /><span data-settings-copy="mcpPrivacyLabel">Приватность: без внешних MCP</span></label>
-     <p class="settings-note" data-settings-copy="mcpSaveHint">Галочки пишутся в owl.json при каждом переключении; «Сохранить» — одним запросом (лицензия + MCP), чтобы настройки пережили сбой.</p>
-     <div class="settings-buttons"><button type="button" class="btn btn-primary" id="settingMcpSave" data-settings-copy="mcpSave">Сохранить</button></div>
+     <p class="settings-note" data-settings-copy="mcpSaveHint">Сохранённые настройки восстанавливаются после перезапуска. Чтобы инструменты подключились сейчас, нажми «Сохранить».</p>
+     <div class="settings-buttons"><button type="button" class="btn btn-primary" id="settingMcpSave" data-settings-copy="mcpSave">Сохранить</button><button type="button" class="btn" id="settingMcpRefresh" data-settings-copy="mcpRefresh">Обновить сессии</button><button type="button" class="btn" id="settingMcpCheck" data-settings-copy="mcpCheck">Проверить соединение</button></div>
      <p class="settings-state" id="settingMcpStatus"></p>
-     <p class="settings-state" id="settingConnectorRoute"></p>
-     <p class="settings-note" data-settings-copy="mcpConnectorCatalogTitle">Коннекторы MCP vibes.app</p>
-     <div id="settingMcpConnectorCatalog" class="settings-note"></div>
-     <div id="settingMcpServers"></div>
-     <button type="button" class="btn" id="settingMcpRefresh" data-settings-copy="mcpRefresh">Обновить stdio-сессии</button>
+     <div id="settingMcpConnSchema" class="connections-status-schema" role="region" aria-labelledby="settingMcpConnSchemaTitle" hidden><h4 class="connections-status-schema__title" id="settingMcpConnSchemaTitle">Схема соединения</h4><ol id="settingMcpConnSchemaList" class="connections-status-schema__list"></ol></div>
+     <details class="settings-advanced"><summary data-settings-copy="mcpConnectorCatalogTitle">Серверы и инструменты</summary><div id="settingMcpConnectorCatalog" class="settings-note"></div><div id="settingMcpServers"></div></details>
      <p class="settings-feedback" id="settingMcpFeedback" role="status"></p>
-     <h3 class="settings-card-sub" data-settings-copy="llmRoutingTitle">Маршрут LLM и персонажи</h3>
-     <label class="settings-row"><span data-settings-copy="llmRoute">Архитектор (маршрут)</span><select id="settingLlmRoute"></select></label>
-     <p class="settings-note" id="settingLlmAutoHint"></p>
-     <label class="settings-row"><span data-settings-copy="llmHero">Персонаж планирования</span><select id="settingLlmHero"><option value="01-vabes">Vabes</option><option value="06-sofa">Sofa</option><option value="03-ada">Ada</option></select></label>
-     <label class="settings-row"><span data-settings-copy="llmGeminiModel">Модель Gemini</span><input id="settingLlmGeminiModel" type="text" spellcheck="false" autocomplete="off" /></label>
-     <p class="settings-feedback" id="settingLlmFeedback" role="status"></p>
     </div>
     <button class="btn" data-go="logs" data-settings-copy="viewSources">Посмотреть источники логов</button>
    </section><section class="settings-card" aria-labelledby="settingsLogsMaintTitle">
@@ -2040,8 +2096,6 @@ body.dashboard-sec-chats .vabes-chat-msg-ic{width:16px;height:16px}
    </section><section class="settings-card" aria-labelledby="settingsLicenseTitle">
     <div class="settings-card-head"><h2 id="settingsLicenseTitle" data-settings-copy="license">Лицензия и устройство</h2><span class="settings-badge" data-settings-copy="available">Доступно</span></div>
     <p class="settings-note" data-settings-copy="licensePlan">Активация ключом WebMoon, пробный период, Базовый и Pro, перенос на другое устройство. Проверка лицензий и ограничения тарифов ещё не подключены.</p>
-    <label class="settings-toggle settings-toggle-block"><input type="checkbox" id="settingLicenseActive" /><span data-settings-copy="licenseActiveLabel">Локальная лицензия (разработка)</span></label>
-    <p class="settings-note" id="settingLicenseActiveHint" data-settings-copy="licenseActiveHint">Выключено по умолчанию. Включение разрешает маршрут мета-архитектора через подписку CLI и MCP-хост (без биллинга WebMoon).</p>
     <p class="settings-note" id="settingLicenseActiveFeedback" role="status" aria-live="polite"></p>
    </section><section class="settings-card" aria-labelledby="settingsRemoteTitle">
     <div class="settings-card-head"><h2 id="settingsRemoteTitle" data-settings-copy="remote">Удалённый доступ и веб</h2><span class="settings-badge planned" data-settings-copy="planned">Запланировано</span></div>
@@ -2066,7 +2120,7 @@ body.dashboard-sec-chats .vabes-chat-msg-ic{width:16px;height:16px}
 <form id="projectWizardForm" novalidate>
  <header class="project-wizard-head"><div><span class="project-wizard-eyebrow">VABES · WORKSPACE</span><h2 id="projectWizardTitle"></h2></div><button type="button" class="ibtn" id="projectWizardClose" aria-label="Закрыть">×</button></header>
  <ol class="project-wizard-progress" id="projectWizardProgress"><li data-project-step="0"></li><li data-project-step="1"></li><li data-project-step="2"></li></ol>
- <section data-project-panel="0"><label for="projectWizardName" data-project-copy="name"></label><input id="projectWizardName" type="text" maxlength="80" autocomplete="off" required><fieldset class="project-icon-fieldset" id="projectWizardIconFieldset"><legend id="projectWizardIconLegend">Иконка проекта</legend><input id="projectWizardIcon" type="hidden" value="app"><div class="project-icon-grid" id="projectWizardIcons" role="radiogroup" aria-labelledby="projectWizardIconLegend"></div><p class="project-icon-hint" id="projectWizardIconHint">Выберите близкую к проекту иконку. Её можно изменить позже.</p></fieldset><label for="projectWizardFolder" data-project-copy="folder"></label><div class="project-path"><input id="projectWizardFolder" type="text" maxlength="1000" autocomplete="off" spellcheck="false" required><button class="btn" type="button" data-project-pick="projectWizardFolder" data-project-copy="choose"></button></div><p class="settings-note" data-project-copy="folderHint"></p><label for="projectWizardRepository" data-project-copy="repository"></label><input id="projectWizardRepository" type="url" maxlength="300" autocomplete="off" spellcheck="false" placeholder="https://github.com/team/project"><p class="settings-note" data-project-copy="repositoryHint"></p></section>
+ <section data-project-panel="0"><label for="projectWizardName" data-project-copy="name"></label><input id="projectWizardName" type="text" maxlength="80" autocomplete="off" required><fieldset class="project-icon-fieldset" id="projectWizardIconFieldset"><legend id="projectWizardIconLegend">Иконка проекта</legend><input id="projectWizardIcon" type="hidden" value="app"><div class="project-icon-grid" id="projectWizardIcons" role="radiogroup" aria-labelledby="projectWizardIconLegend"></div><p class="project-icon-hint" id="projectWizardIconHint">Выберите близкую к проекту иконку. Её можно изменить позже.</p></fieldset><label for="projectWizardFolder" data-project-copy="folder"></label><div class="project-path"><input id="projectWizardFolder" type="text" maxlength="1000" autocomplete="off" spellcheck="false" required><button class="btn" type="button" data-project-pick="projectWizardFolder" data-project-copy="choose"></button></div><p class="settings-note" data-project-copy="folderHint"></p><label for="projectWizardRepository" data-project-copy="repository"></label><input id="projectWizardRepository" type="url" maxlength="300" autocomplete="off" spellcheck="false" placeholder="https://github.com/team/project"><p class="settings-note" data-project-copy="repositoryHint"></p><label for="projectWizardPlanningHero" data-project-copy="planningHero"></label><select id="projectWizardPlanningHero"></select><p class="settings-note" data-project-copy="planningHeroHint"></p><label for="projectWizardSystemPrompt" data-project-copy="systemPrompt"></label><textarea id="projectWizardSystemPrompt" rows="6" maxlength="12000" spellcheck="false" autocomplete="off"></textarea><p class="settings-note" data-project-copy="systemPromptHint"></p></section>
  <section data-project-panel="1" hidden><label for="projectWizardAgentMode" data-project-copy="agentMode"></label><select id="projectWizardAgentMode"><option value="managed" data-project-copy="agentManaged"></option><option value="import" data-project-copy="agentImport"></option><option value="none" data-project-copy="agentNone"></option></select><p class="settings-note" id="projectWizardAgentHint"></p><div id="projectWizardAgentFields"><div class="project-form-pair"><div><label for="projectWizardProvider" data-project-copy="provider"></label><select id="projectWizardProvider"></select></div><div><label for="projectWizardRole" data-project-copy="role"></label><select id="projectWizardRole"><option value="architect" data-project-copy="roleArchitect"></option><option value="coder" data-project-copy="roleCoder"></option><option value="reviewer" data-project-copy="roleReviewer"></option></select></div></div><label for="projectWizardAgentName" data-project-copy="agentName"></label><input id="projectWizardAgentName" type="text" maxlength="80" autocomplete="off"><div id="projectWizardManaged"><label for="projectWizardModel" data-project-copy="model"></label><input id="projectWizardModel" type="text" maxlength="100" autocomplete="off" placeholder="Default CLI model"><label for="projectWizardPrompt" data-project-copy="prompt"></label><textarea id="projectWizardPrompt" rows="4" maxlength="2000"></textarea><p class="settings-note" data-project-copy="managedHint"></p></div><div id="projectWizardImport" hidden><label for="projectWizardCycleFolder" data-project-copy="cycleFolder"></label><div class="project-path"><input id="projectWizardCycleFolder" type="text" maxlength="1000" autocomplete="off" spellcheck="false"><button class="btn" type="button" data-project-pick="projectWizardCycleFolder" data-project-copy="choose"></button></div><label for="projectWizardLauncher" data-project-copy="launcher"></label><input id="projectWizardLauncher" type="text" maxlength="1000" autocomplete="off" spellcheck="false"><p class="settings-note" data-project-copy="importHint"></p></div></div></section>
  <section data-project-panel="2" hidden><div id="projectWizardReview" class="project-wizard-review"></div><p class="settings-note" data-project-copy="saveHint"></p></section>
  <p class="settings-feedback" id="projectWizardFeedback" role="status" aria-live="polite"></p><button class="btn" id="projectWizardCancelPick" type="button" hidden>Отменить выбор папки</button><footer class="project-wizard-foot"><button class="btn" id="projectWizardBack" type="button"></button><span class="spacer"></span><button class="btn pri" id="projectWizardNext" type="submit"></button></footer>
@@ -2419,7 +2473,7 @@ globalThis.VabesCyberStatusFeed = Object.freeze({
     const owner=computePresentationOwner();
     const target=owner==='home'?homeSlot:headerSlot;
     const size=owner==='home'?'320':'72';
-    const owlHidden=['native','hidden','unknown'].includes(owner);
+  const owlHidden=['native','hidden','unknown'].includes(owner);
     const domKey=owner+'|'+(target?.id||'')+'|'+size+'|'+owlHidden+'|'+(owner==='header');
     if(!force&&!transit&&domKey===presentationDomKey&&owl.parentElement===target&&(comic.parentElement===target)&&headerSlot.hidden===(owner!=='header')){presentation={owner,nativeConnected:!!state,nativeConfirmed:!!state&&(typeof state.visible==='boolean'||mode==='hidden'||state.flightFlying===true||['auto','desktop'].includes(mode)&&typeof state.docked==='boolean'),nativeMode:state?mode||null:null};if(document.body.getAttribute('data-vabes-owl-owner')!==owner)document.body.setAttribute('data-vabes-owl-owner',owner);applyHeaderMotion();return;}
     presentationDomKey=domKey;
@@ -2432,7 +2486,7 @@ globalThis.VabesCyberStatusFeed = Object.freeze({
     if(comic.parentElement!==target)target.appendChild(comic);
     owl.classList.toggle('vfh-owl',owner==='home');if(owl.getAttribute('size')!==size)owl.setAttribute('size',size);
     if(owner==='header'){owl.style.removeProperty('transform');owl.style.removeProperty('--vfh-hop');owl.style.removeProperty('width');owl.style.removeProperty('height');}
-    owl.hidden=owlHidden;owl.style.visibility=transit?'hidden':'';if(owl.hidden&&transit)endTransit();owl.button.tabIndex=owl.hidden?-1:0;
+    owl.hidden=['native','hidden','unknown'].includes(owner);owl.style.visibility=transit?'hidden':'';if(owl.hidden&&transit)endTransit();owl.button.tabIndex=owl.hidden?-1:0;
     if(owl.hidden){owl.setAttribute('aria-hidden','true');comic.hidden=true;}else owl.removeAttribute('aria-hidden');
     headerSlot.hidden=owner!=='header';
     document.body.setAttribute('data-vabes-owl-owner',owner);applyHeaderMotion();
@@ -2467,7 +2521,7 @@ globalThis.VabesCyberStatusFeed = Object.freeze({
   function labels(){
     owl.setAttribute('lang',lang);
     comic.querySelector('[data-owl-action="wave"]').textContent=t('Помахать','Wave');
-    comic.querySelector('[data-owl-action="wave"]').title=t('Попросить агента помахать','Ask the agent to wave');
+    comic.querySelector('[data-owl-action="wave"]').title=t('Попросить агента коротко помахать','Ask the agent for a short wave');
     const flightBtn=comic.querySelector('[data-owl-action="flight"]');if(flightBtn){flightBtn.hidden=true;flightBtn.style.display='none';}
     el('owlSettingsTitle').textContent=t('Vabes · звуки и агент','Vabes · sounds and agent');
     el('owlSettingsClose').setAttribute('aria-label',t('Закрыть настройки','Close settings'));
@@ -2477,15 +2531,15 @@ globalThis.VabesCyberStatusFeed = Object.freeze({
     el('owlBehavior').value=behavior;el('owlBehavior').disabled=pendingBehavior;
     const shownOpacity=opacityDraft??opacity,shownVolume=volumeDraft??volume;
     el('owlOpacityLabel').textContent=t('Непрозрачность агента','Agent opacity');el('owlOpacity').value=Math.round(shownOpacity*100);el('owlOpacity').disabled=pendingOpacity;el('owlOpacityValue').textContent=Math.round(shownOpacity*100)+'%';
-    el('owlAppearanceHint').textContent=t('Прозрачнее становится только агент. Сообщения и настройки остаются читаемыми.','Only the agent becomes more transparent. Messages and settings remain readable.');
-    el('owlBehaviorHint').textContent=behavior==='calm'?t('Без движений на события. Сообщения и включённые звуки сохраняются.','No event movement. Messages and enabled sounds remain.'):behavior==='active'?t('При важном вопросе агент плавно движется в табло. Настольный виджет зовёт при бездействии. Задачи не запускаются.','The agent moves gently for an important question. The desktop widget calls after inactivity. No tasks start.'):t('Мягкое движение при новом важном вопросе. Без звуков в покое.','Gentle movement for a new important question. No idle sounds.');
+    el('owlAppearanceHint').textContent=t('Только агент становится прозрачнее. Облачко и настройки остаются читаемыми. Настольный агент всегда поверх обычных окон.','Only the agent becomes more transparent. Messages and settings stay readable. The desktop agent stays above ordinary windows.');
+    el('owlBehaviorHint').textContent=behavior==='calm'?t('Без движений на события. Облачка и включённые звуки сохраняются.','No event movement. Comic messages and enabled sounds remain.'):behavior==='active'?t('Важный вопрос — плавный круг внутри табло. На рабочем столе агент зовёт при бездействии. Он не запускает задачи.','An important question gets a smooth circle inside the dashboard. Desktop calls wait for inactivity. No tasks are started.'):t('Мягкие движения и плавный круг внутри табло при новом важном вопросе. Без звуков в покое.','Gentle movement and a smooth dashboard circle for a new important question. No idle sounds.');
     el('owlSoundLabel').textContent=t('Звуки событий','Event sounds');el('owlVolumeLabel').textContent=t('Громкость','Volume');
     el('owlPreviewLabel').textContent=t('Прослушать образцы','Preview sounds');
     const names={event:t('Событие','Event'),attention:t('Нужен человек','Needs you'),alert:t('Проблема','Problem')};
     panel.querySelectorAll('[data-owl-sound]').forEach(b=>{b.textContent=names[b.dataset.owlSound];b.disabled=pendingSound||!enabled||volume===0;});
     el('owlSoundEnabled').checked=enabled;el('owlSoundEnabled').disabled=pendingSettings;el('owlSoundVolume').value=Math.round(shownVolume*100);el('owlSoundVolume').disabled=pendingSettings;el('owlVolumeValue').textContent=Math.round(shownVolume*100)+'%';
     el('owlSoundHint').textContent=t('Без фоновых звуков. Повторы зова ограничены настройками внимания. Свои WAV и интервалы — в разделе «Настройки».','No idle sounds. Attention settings limit repeated calls. Custom WAV files and intervals are in Settings.');
-    el('owlBridgeStatus').textContent=nativeAvailable()?(bridgeState.mode==='hidden'?t('Агент скрыт вручную. Автовозврат и звуки виджета отключены.','Agent manually hidden. Automatic return and widget sounds are disabled.'):bridgeState.mode==='desktop'?t('Виджет закреплён на рабочем столе. Автопосадка включается в его меню.','The widget is pinned to the desktop. Enable automatic docking from its menu.'):t('Windows-виджет подключён. Сверни табло, чтобы увидеть агента внизу справа.','Windows widget connected. Minimize the dashboard to see the agent at the bottom right.')):t('Windows-виджет не подключён. Агент в шапке работает; звук браузера доступен после нажатия.','Windows widget is not connected. The header agent works; browser audio unlocks after a click.');
+    el('owlBridgeStatus').textContent=nativeAvailable()?(bridgeState.mode==='hidden'?t('Агент скрыт вручную. Автовозврат и звуки отключены в виджете.','Agent manually hidden. Automatic return and widget sounds are disabled.'):bridgeState.mode==='desktop'?t('Windows-виджет закреплён на рабочем столе. Автопосадка включается в его меню.','Windows agent is pinned to the desktop. Enable automatic docking from its menu.'):t('Связь с Windows-агентом есть. Сворачивай табло — он появится внизу справа.','Windows agent connected. Minimize the dashboard to see it at the bottom right.')):t('Windows-виджет не подключён. Агент в шапке работает; звуки браузера доступны после нажатия.','Windows widget is not connected. The header agent works; browser audio unlocks after a click.');
     const bell=el('bell');if(bell){bell.classList.remove('on');bell.setAttribute('aria-label',t('Уведомления','Notifications'));bell.title=t('Уведомления и события','Notifications and events');}
     const soundBtn=el('headerSoundToggle');if(soundBtn){soundBtn.classList.toggle('on',enabled);}
   }
@@ -2573,7 +2627,7 @@ globalThis.VabesCyberStatusFeed = Object.freeze({
   el('owlSoundVolume').onchange=()=>void setSettings();
   panel.querySelectorAll('[data-owl-sound]').forEach(button=>button.onclick=async()=>{
     const played=await soundAction('preview',button.dataset.owlSound);
-    el('owlPreviewFeedback').textContent=played?(nativeAvailable()?t('Запрос на прослушивание передан Windows-сове.','Preview requested from the Windows owl.'):t('Образец воспроизведён.','Preview played.')):!enabled?t('Включи звуки, чтобы прослушать образец.','Enable sounds to hear a preview.'):volume===0?t('Увеличь громкость выше нуля.','Raise the volume above zero.'):t('Нажми ещё раз после окончания текущего образца.','Try again after the current preview ends.');
+    el('owlPreviewFeedback').textContent=played?(nativeAvailable()?t('Запрос на прослушивание передан Windows-агенту.','Preview requested from the Windows agent.'):t('Образец воспроизведён.','Preview played.')):!enabled?t('Включи звуки, чтобы прослушать образец.','Enable sounds to hear a preview.'):volume===0?t('Увеличь громкость выше нуля.','Raise the volume above zero.'):t('Нажми ещё раз после окончания текущего образца.','Try again after the current preview ends.');
   });
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.hidden){closeSettings();e.stopPropagation();}});
   document.addEventListener('pointerdown',e=>{if(!panel.hidden&&!panel.contains(e.target)&&!e.target.closest('#headerSoundToggle')&&!e.target.closest('[data-settings-action="owl-sound-controls"]'))closeSettings();});
@@ -2634,7 +2688,7 @@ globalThis.VabesCyberStatusFeed = Object.freeze({
   function syncNativeFlight(){const state=nativeAvailable()?bridgeState:null,flying=state?.flightFlying===true;if(flying||state?.mode==='hidden')cancelDashboardFlight();syncPresentation();comic.querySelector('[data-owl-action="flight"]').disabled=presentation.owner==='home'||flightBusy||state?.flightBusy===true;if(!state)return;const at=state.flightAt||null;if(flightBaseline&&at&&at!==lastFlightAt&&state.flightSummary)showComic(String(state.flightSummary));lastFlightAt=at;flightBaseline=true;}
   function manualStatus(){if(!nativeAvailable()&&behavior!=='calm'&&!owl.reduced?.matches)void audio.playInteraction?.();document.dispatchEvent(new CustomEvent('vabes-owl-interact'));reassure();owl.close();owl.acknowledge();const d=lastData;if(!d)return showComic(t('Табло не отвечает. Жду связи.','Dashboard disconnected. Waiting for connection.'),true);const current=classifyNotifications(d),question=current.decisions[0],issue=current.important[0]?.item||current.passive[0]?.item;showComic(issue?String(issue.text||t('Есть проблема. Загляни в табло.','An issue needs checking.')):question?t('Нужен твой ответ. ','Your answer is needed. ')+String(question.what||''):Number(d.summary?.working)>0?t('Агенты за делом. Всё под наблюдением.','Agents are working. I’m keeping an eye out.'):t('Сейчас всё спокойно. Я рядом.','All calm for now. I’m here.'),true);}
   let flightBusy=false;
-  comic.querySelector('[data-owl-action="wave"]').onclick=event=>{event.stopPropagation();if(owl.getAttribute('motion')==='off')return showComic(t('Движение совы выключено в настройках.','Owl motion is disabled in Settings.'),true);owl.wave();clearTimeout(comicTimer);comicTimer=setTimeout(()=>comic.hidden=true,5000);};
+   comic.querySelector('[data-owl-action="wave"]').onclick=event=>{event.stopPropagation();if(owl.getAttribute('motion')==='off')return showComic(t('Движение агента выключено в настройках.','Agent motion is disabled in Settings.'),true);owl.wave();clearTimeout(comicTimer);comicTimer=setTimeout(()=>comic.hidden=true,5000);};
   const flightAction=comic.querySelector('[data-owl-action="flight"]');if(flightAction)flightAction.onclick=event=>{event.stopPropagation();};
   let clickTimer;
   owl.button.addEventListener('click',e=>{e.stopImmediatePropagation();void audio.unlock();if(e.detail>1)return;clearTimeout(clickTimer);clickTimer=setTimeout(()=>{const chat=globalThis.VabesOwlChat;if(!chat)return manualStatus();document.dispatchEvent(new CustomEvent('vabes-owl-interact'));reassure();owl.acknowledge();chat.toggle();},280);},{capture:true});
@@ -5927,6 +5981,26 @@ globalThis.VabesOwlEventAnnounce = Object.freeze({
     return globalThis.VabesOwlWakeNames?.buildOwlChatWakeNames?.() || [];
   }
 
+  let drawerSync = null;
+  function ensureDrawerSync() {
+    if (drawerSync) return drawerSync;
+    const D = globalThis.VabesOwlChatDrawer;
+    if (!D?.createOwlChatDrawerSync) return null;
+    drawerSync = D.createOwlChatDrawerSync({
+      doc,
+      getPanel: () => null,
+      getOpen: () => false,
+      resolveShell: () => ({ style: doc.documentElement.style, classList: doc.documentElement.classList }),
+    });
+    drawerSync.attach?.();
+    return drawerSync;
+  }
+  function syncDrawerLayout() {
+    try {
+      ensureDrawerSync()?.sync?.();
+    } catch {}
+  }
+
   wireLiveVolumeListener();
 
   globalThis.VabesOwlChat = Object.freeze({
@@ -6331,8 +6405,6 @@ const PLANNING_DEFAULT_HERO_ID = '01-vabes';
 /** MVP planning: subscription CLI only; MCP/API channels behind advanced toggle. */
 const PLANNING_MVP_ARCHITECT_CHANNEL_IDS = Object.freeze(['codex', 'cursor', 'claude']);
 const PLANNING_ADVANCED_ARCHITECT_CHANNEL_IDS = Object.freeze([
-  'mcp-vibes-app',
-  'github',
   'gemini',
   'deepseek',
 ]);
@@ -6436,7 +6508,7 @@ const PLANNING_HERO_ID_SET = new Set(PLANNING_SUPERHEROES.map((h) => h.id));
 
 /** Default mascot per project key when modules.json has no planningHero. */
 const PROJECT_PLANNING_HERO_BY_KEY = Object.freeze({
-  vabes: '01-vabes',
+  vabes: '09-adam',
   luna: '06-sofa',
   'ai-assistant-luna': '06-sofa',
   pulsatoria: '05-evi',
@@ -6446,6 +6518,7 @@ const PROJECT_PLANNING_HERO_BY_KEY = Object.freeze({
 
 /** Optional display nicknames for project-local architect (overrides roster name). */
 const PROJECT_ARCHITECT_NICKNAME_BY_KEY = Object.freeze({
+  vabes: { en: 'Adam', ru: 'Адам' },
   pulsatoria: { en: 'Eva', ru: 'Ева' },
   redhub: { en: 'Big', ru: 'Big' },
 });
@@ -6478,13 +6551,15 @@ function resolveProjectPlanningHeroId(input = {}) {
   const key = String(input.projectKey || '').trim().toLowerCase();
   const modules = input.modules && typeof input.modules === 'object' ? input.modules : null;
   const status = input.status && typeof input.status === 'object' ? input.status : null;
+  const project = input.project && typeof input.project === 'object' ? input.project : null;
   const mascot =
     modules?.mascot && typeof modules.mascot === 'object' ? /** @type {Record<string, unknown>} */ (modules.mascot) : null;
+  const fromProject = String(project?.planningHero || project?.architectHero || '').trim();
   const fromModules = String(modules?.planningHero || modules?.architectHero || mascot?.heroId || '').trim();
   const fromStatus = String(status?.planningHero || status?.architectHero || '').trim();
   const preferred = String(input.preferredHeroId || '').trim();
   const byKey = PROJECT_PLANNING_HERO_BY_KEY[key];
-  for (const c of [preferred, fromModules, fromStatus, byKey, PLANNING_DEFAULT_HERO_ID]) {
+  for (const c of [preferred, fromProject, fromModules, fromStatus, byKey, PLANNING_DEFAULT_HERO_ID]) {
     if (c && isKnownPlanningHeroId(c)) return c;
   }
   return PLANNING_DEFAULT_HERO_ID;
@@ -10265,6 +10340,7 @@ function renderPlanLaunchPage(input) {
 }
 
 globalThis.VabesProjectPlanLaunch = Object.freeze({
+  PLANNING_SUPERHEROES,
   PROJECT_PRIORITY_TIERS,
   PROJECT_PRIORITY_DEFAULT_RANK,
   normalizeProjectPriority,
@@ -10536,7 +10612,7 @@ const PLANNING_HERO_ID_SET = new Set(PLANNING_SUPERHEROES.map((h) => h.id));
 
 /** Default mascot per project key when modules.json has no planningHero. */
 const PROJECT_PLANNING_HERO_BY_KEY = Object.freeze({
-  vabes: '01-vabes',
+  vabes: '09-adam',
   luna: '06-sofa',
   'ai-assistant-luna': '06-sofa',
   pulsatoria: '05-evi',
@@ -10546,6 +10622,7 @@ const PROJECT_PLANNING_HERO_BY_KEY = Object.freeze({
 
 /** Optional display nicknames for project-local architect (overrides roster name). */
 const PROJECT_ARCHITECT_NICKNAME_BY_KEY = Object.freeze({
+  vabes: { en: 'Adam', ru: 'Адам' },
   pulsatoria: { en: 'Eva', ru: 'Ева' },
   redhub: { en: 'Big', ru: 'Big' },
 });
@@ -12501,8 +12578,8 @@ function ensureMetaArchitectWelcome(key){
  const list=loadProjectPlanningMessages(key,'architect');
  if(list.length)return;
  const text=LANG==='en'
-  ?'I am the meta-architect (Codex + MCP). Write your role, authority, and standing instructions — I will keep them for the whole portfolio and orchestrate through MCP.'
-  :'Я мета-архитектор Vabes (Codex + MCP). Вижу весь портфель: читаю, пишу и запускаю рутину без лишних вопросов. Удаление, prod, деньги, доступы и данные — только с твоего «да». Напиши роль и постоянные инструкции — сохраню для портфеля.';
+  ?'I am the Vabes meta-architect. Replies use Codex CLI; MCP adds tools when connected. Write your role and standing instructions — I will keep them for the portfolio.'
+  :'Я мета-архитектор Vabes. Отвечаю через Codex CLI; MCP добавляет инструменты, когда подключён. Напиши роль и постоянные инструкции — сохраню для портфеля.';
  saveProjectPlanningMessages(key,[{id:'meta-architect-seed',role:'assistant',at:Date.now(),text}],'architect');
 }
 function openChatsWithMetaArchitect(){
@@ -12688,7 +12765,8 @@ function planningHistoryScope(key,threadId){
  return 'thread-'+hex+'-'+(hash>>>0).toString(16);
 }
 const PLANNING_BACKUP_LOADED=new Set(),PLANNING_BACKUP_LOADING=new Set(),PLANNING_BACKUP_SENDING=new Set(),PLANNING_BACKUP_DIRTY=new Set(),PLANNING_BACKUP_TIMERS=new Map(),PLANNING_BACKUP_RETRY=new Map();
-function planningBackupId(key,threadId){return String(key||'')+'|'+String(threadId||'architect');}
+function planningBackupProjectKey(key,threadId){return String(threadId)==='architect'?'vabes':String(key||'');}
+function planningBackupId(key,threadId){return planningBackupProjectKey(key,threadId)+'|'+String(threadId||'architect');}
 function planningBackupStampKey(key,threadId){return 'project.planning.backup.stamp.'+planningBackupId(key,threadId);}
 function planningContextLimitKey(key,threadId){return 'project.planning.context.limit.'+planningBackupId(key,threadId);}
 function planningContextLimit(key,threadId){return ls(planningContextLimitKey(key,threadId),'12')==='6'?6:12;}
@@ -12702,6 +12780,7 @@ function planningBackupSnapshot(key,threadId,stamp){
   threadsMeta:loadPlanningThreadsMeta(key)};
 }
 async function flushPlanningChatBackup(key,threadId){
+ key=planningBackupProjectKey(key,threadId);
  const id=planningBackupId(key,threadId);
  if(!PLANNING_BACKUP_LOADED.has(id)||!PLANNING_BACKUP_DIRTY.has(id)||PLANNING_BACKUP_SENDING.has(id))return;
  PLANNING_BACKUP_SENDING.add(id);
@@ -12721,6 +12800,7 @@ async function flushPlanningChatBackup(key,threadId){
 }
 function queuePlanningChatBackup(key,threadId){
  if(!key||!threadId)return;
+ key=planningBackupProjectKey(key,threadId);
  const id=planningBackupId(key,threadId);
  PLANNING_BACKUP_DIRTY.add(id);
  if(!PLANNING_BACKUP_LOADED.has(id)||PLANNING_BACKUP_RETRY.has(id))return;
@@ -12729,6 +12809,7 @@ function queuePlanningChatBackup(key,threadId){
 }
 async function ensurePlanningChatBackup(key,threadId){
  if(!key||!threadId)return;
+ key=planningBackupProjectKey(key,threadId);
  const id=planningBackupId(key,threadId);
  if(PLANNING_BACKUP_LOADED.has(id)||PLANNING_BACKUP_LOADING.has(id)||PLANNING_BACKUP_RETRY.has(id))return;
  PLANNING_BACKUP_LOADING.add(id);
@@ -12886,6 +12967,21 @@ function renderChatsPage(force){
   compact.title=text('Меняет только объём текста для следующего ответа. Вся переписка сохраняется.','Changes only the context sent for the next reply. The transcript stays intact.');
   settingsMenu.append(compact);
   if(composeMenuWasOpen){settingsMenu.hidden=false;host.querySelector('[data-chats-compose-overflow-trigger]')?.setAttribute('aria-expanded','true');}
+  const composeTrigger=host.querySelector('[data-chats-compose-overflow-trigger]');
+  composeTrigger?.addEventListener('click',event=>{
+   event.preventDefault();event.stopPropagation();
+   const willOpen=settingsMenu.hidden;
+   closeChatsComposeOverflowMenus();
+   if(willOpen){CHATS_COMPOSE_MENU_OPEN=true;settingsMenu.hidden=false;composeTrigger.setAttribute('aria-expanded','true');}
+  });
+  compact.addEventListener('click',event=>{
+   event.preventDefault();event.stopPropagation();
+   const next=planningContextLimit(key,planningActiveThread)===6?12:6;
+   lsSet(planningContextLimitKey(key,planningActiveThread),String(next));
+   queuePlanningChatBackup(key,planningActiveThread);
+   renderChatsPage();
+   toast(next===6?'Контекст для ответа сокращён до 6 реплик. История сохранена.':'Контекст для ответа снова 12 реплик.');
+  });
  }
  syncChatsVoiceUi();
  CHATS_STATUS_POLL_SIG=chatsHubLanePollSig(key);
@@ -12971,19 +13067,23 @@ function cancelPlanningMessageEdit(card,key,msgId){
 }
 function closePlanningChatMenu(){const m=document.querySelector('[data-planning-chat-menu]');const wasOpen=!!m&&!m.hidden;if(m)m.hidden=true;PLANNING_CHAT_MENU_TARGET=null;if(wasOpen&&PLANNING_COMPOSE_DEFER_RENDER)queueMicrotask(flushDeferredPlanningChatsRender);}
 function openPlanningChatMenu(x,y,threadId){const m=document.querySelector('[data-planning-chat-menu]');if(!m)return;PLANNING_CHAT_MENU_TARGET=threadId;m.hidden=false;m.style.left=Math.max(8,x)+'px';m.style.top=Math.max(8,y)+'px';}
+function projectRegistryRecord(key){const k=String(key||'').trim();return (PROJECT_EDITOR.registry||D?.projectRegistry)?.projects?.find(p=>p.key===k)||null;}
 function resolvePlanningHeroForKey(key){
  const k=String(key||'').trim();
  const resolve=globalThis.VabesProjectPlanLaunch?.resolveProjectPlanningHeroId;
  if(!resolve)return '01-vabes';
  const plan=k===PROJECT_FOCUS_KEY?PROJECT_PLAN:PROJECT_LIST_PLANS[k];
  const modules=plan&&plan.state==='ok'?plan:null;
+ const project=projectRegistryRecord(k);
  const stored=ls('project.planning.hero.'+k,'');
- return resolve({projectKey:k,modules,preferredHeroId:stored});
+ return resolve({projectKey:k,modules,project,preferredHeroId:stored});
 }
 function loadPlanningHero(key){
  const k=String(key||'').trim();
  const stored=ls('project.planning.hero.'+k,'');
  if(stored&&globalThis.VabesProjectPlanLaunch?.isKnownPlanningHeroId?.(stored))return stored;
+ const fromReg=projectRegistryRecord(k)?.planningHero||'';
+ if(fromReg&&globalThis.VabesProjectPlanLaunch?.isKnownPlanningHeroId?.(fromReg))return fromReg;
  return resolvePlanningHeroForKey(k);
 }
 function planningThreadsToStore(threads){
@@ -13076,7 +13176,6 @@ function syncProjectPaneFocus(){
    PROJECT_PANE_FOCUS_RESTORE=null;
   }
  }
- if(want||PROJECT_SUB==='planning')scrollPlanningChatToEnd();
 }
 function scrollPlanningChatToEnd(){
  requestAnimationFrame(()=>{
@@ -13376,6 +13475,9 @@ function renderProjectPage(){
  const lanes=(D?.lanes||[]).filter(l=>l.key===PROJECT_FOCUS_KEY).map(l=>({n:l.n,lane:l.lane,letter:l.letter,role:l.role,label:l.label,description:l.description,vendor:VN[l.vendor]||l.vendor,model:l.model||'',state:l.state,stateLabel:ui(ST[l.state]||l.state),power:l.power,cap:l.cap,capUsed:l.capUsed,taskItem:l.task?.item,taskLabel:l.task?.label}));
  const planningActiveThread=getPlanningActiveThread(PROJECT_FOCUS_KEY);
  if(PROJECT_SUB==='planning')void ensurePlanningChatBackup(PROJECT_FOCUS_KEY,planningActiveThread);
+ const previousPlanningChat=PROJECT_SUB==='planning'?host.querySelector('.ppl-planning [data-planning-chat]'):null;
+ const previousPlanningThread=previousPlanningChat?.closest('[data-planning-thread]')?.getAttribute('data-planning-thread');
+ const previousScrollTop=previousPlanningChat&&previousPlanningThread===planningActiveThread&&previousPlanningChat.scrollHeight-previousPlanningChat.scrollTop-previousPlanningChat.clientHeight>48?previousPlanningChat.scrollTop:null;
  const planningModulesDoc=PROJECT_PLAN&&PROJECT_PLAN.state==='ok'?PROJECT_PLAN:null;
  const planningChatThreads=globalThis.VabesProjectPlanLaunch?.buildPlanningChatThreads?.({language:LANG==='en'?'en':'ru',projectKey:PROJECT_FOCUS_KEY,lanes,channelId:loadPlanningChannel(PROJECT_FOCUS_KEY),companionHeroId:loadPlanningHero(PROJECT_FOCUS_KEY),projectHeroId:resolvePlanningHeroForKey(PROJECT_FOCUS_KEY),modulesDoc:planningModulesDoc,saved:loadPlanningThreadsMeta(PROJECT_FOCUS_KEY),includeOrchestrator:true,includeLiveLanes:false,planningBusy:PLANNING_BUSY,activeThreadId:planningActiveThread})||[];
  if(planningChatThreads.length)savePlanningThreadsMeta(PROJECT_FOCUS_KEY,planningThreadsToStore(planningChatThreads));
@@ -13385,7 +13487,11 @@ function renderProjectPage(){
  host.innerHTML=VabesProjectPlanLaunch.renderProjectWorkspace({esc,language:LANG,projectKey:PROJECT_FOCUS_KEY,projectName:name,activeSub:PROJECT_SUB,navGroupsExpanded:loadProjectNavGroupsExpanded(PROJECT_SUB),plan:PROJECT_PLAN,power,lanes,taskFilter:PROJECT_PLAN_FILTER,projectStatus,goal:status?.goal||null,target:status?.targetDate||status?.target?.date||null,blockers:[status?.blocker,status?.nextStep].filter(Boolean),loading:PROJECT_PLAN_LOADING,moduleId:PROJECT_MODULE_ID,description:projectWorkspaceDescription(status),folderPath:reg?.folder||'',repository:reg?.repository||'',planningMessages:loadProjectPlanningMessages(PROJECT_FOCUS_KEY,planningActiveThread),planningCompanionName:planningCompanionLabel(),planningBusy:PLANNING_BUSY,planningAttachLabel:planningAttachLabel(),planningFocusPane:projectPlanningFocusActive(),planningModels:PLANNING_MODEL_CACHE?.list||[],planningModelSelected:loadPlanningModel(PROJECT_FOCUS_KEY),planningModelDefault:PLANNING_MODEL_CACHE?.default||'',planningHeroSelected:loadPlanningHero(PROJECT_FOCUS_KEY),planningChannelSelected:loadPlanningChannel(PROJECT_FOCUS_KEY),planningExecutorPowerSelected:loadPlanningExecutorPower(PROJECT_FOCUS_KEY),planningChannelsAdvanced:loadPlanningChannelsAdvanced(),planningActiveThreadId:planningActiveThread,planningChatThreads,planningChatThreadsSaved:loadPlanningThreadsMeta(PROJECT_FOCUS_KEY),integrOutput:PROJECT_INTEGR_OUTPUT});
  const subLabel=projectWorkspaceSubLabel(PROJECT_SUB);if(subLabel)$('projectPageSub').textContent=subLabel;
  syncProjectPaneFocus();
- if(PROJECT_SUB==='planning'){hydratePlanningSessionAvatars();scrollPlanningChatToEnd();syncPlanningDictationButton();}
+ if(PROJECT_SUB==='planning'){
+  hydratePlanningSessionAvatars();syncPlanningDictationButton();
+  if(previousScrollTop===null)scrollPlanningChatToEnd();
+  else{const chat=host.querySelector('.ppl-planning [data-planning-chat]');if(chat)chat.scrollTop=previousScrollTop;}
+ }
  if(PROJECT_SUB==='planning'&&!PLANNING_MODEL_CACHE)void refreshPlanningModelOptions();
  }catch(e){
   console.error('renderProjectPage',e);
@@ -13850,8 +13956,8 @@ function renderHeaderSystemSensors(){
   if(sig===HEADER_SENSORS_SIG)return;
   HEADER_SENSORS_SIG=sig;
   const defs=[['cpu',cpu,en?'Processor':'Процессор','CPU'],['ram',ram,en?'Memory':'Память','RAM'],['disk',disk,en?'Disk D: used space, not activity':'Диск D: занято места, не активность',en?'D:':'D:']];
-  const chips=defs.filter(([key],i)=>vis[i]).map(([key,value,title,label])=>{const pct=value===null?null:Math.round(value);const reading=pct===null?'—':pct+'%';const level=headerSensorLevel(value);return '<div class="header-sys-sensor" data-sensor="'+key+'" data-level="'+level+'" title="'+esc(label)+' · '+esc(title)+': '+(value===null?(en?'unavailable':'нет данных'):reading)+'">'+headerSysRing(value??0,reading,headerSensorRingColor(value,key))+'<span class="header-sys-sensor-label">'+esc(label)+'</span></div>';}).join('')+
-    '<div class="header-sys-sensor" data-sensor="network" title="'+(en?'Browser downlink estimate; ring scale 0–100 Mb/s, not a speed test':'Оценка скорости от браузера; шкала круга 0–100 Мбит/с, не тест скорости')+'">'+headerSysRing(network===null?0:Math.min(100,network),network===null?'—':String(network),headerSensorRingColor(network===null?null:Math.min(100,network),'network'))+'<span class="header-sys-sensor-label">'+(en?'NET':'СЕТЬ')+'</span></div>';
+  const chips=defs.filter(([key],i)=>vis[i]).map(([key,value,title,label])=>{const pct=value===null?null:Math.round(value);const reading=pct===null?'—':pct+'%';const level=headerSensorLevel(value);return '<div class="header-sys-sensor" data-sensor="'+key+'" data-level="'+level+'" title="'+esc(title)+': '+(value===null?(en?'unavailable':'нет данных'):reading)+'"><div class="header-sys-sensor-body">'+headerSysRing(value??0,'',headerSensorRingColor(value,key))+'</div><span class="header-sys-sensor-label">'+esc(label)+'</span></div>';}).join('')+
+    '<div class="header-sys-sensor" data-sensor="network" data-level="'+headerSensorLevel(network===null?null:Math.min(100,network))+'" title="'+(en?'Browser downlink estimate; ring scale 0–100 Mb/s, not a speed test':'Оценка скорости от браузера; шкала круга 0–100 Мбит/с, не тест скорости')+'"><div class="header-sys-sensor-body">'+headerSysRing(network===null?0:Math.min(100,network),network===null?'—':String(network),headerSensorRingColor(network===null?null:Math.min(100,network),'network'))+'</div><span class="header-sys-sensor-label">'+(en?'NET':'СЕТЬ')+'</span></div>';
   host.hidden=!chips;
   host.innerHTML=chips;
   host.setAttribute('aria-label',en?'CPU, RAM, disk D: and connection':'CPU, RAM, диск D: и соединение');
@@ -14316,7 +14422,7 @@ function tgBody(){
   const t=D.telegram||{},text=(ru,en)=>LANG==='en'?en:ru,on=t.enabled??!!t.daily;
   const state=t.configured?`<b>${text('Настроен','Configured')}</b> · <code>${esc(t.chat||'')}</code><br>${on&&t.daily?esc(t.daily)+' · '+esc(t.timeZone||text('время сервера','server time')):text('Автоотчёт выключен','Automatic report off')}`:text('Добавь токен существующего бота и канал в настройках Telegram.','Add your existing bot token and channel in Telegram settings.');
   return `<div class="prow"><span class="lamp" style="background:${t.configured?'var(--ok)':'var(--dim)'};margin-top:4px"></span><span class="grow">${state}<br><span class="mut">${t.lastSent?text('Последняя отправка: ','Last sent: ')+dstr(t.lastSent)+' '+hm(t.lastSent):text('Ещё не отправлялось','Not sent yet')}</span></span></div>
-  <div class="acts" style="margin:10px 0"><button class="btn pri" data-tg="configure">${text('Настроить Telegram','Configure Telegram')}</button><button class="btn" data-tg="send" ${t.configured?'':'disabled'}>${text('✈ Отправить PDF за сегодня','✈ Send today’s PDF')}</button><button class="btn" data-tg="send7" ${t.configured?'':'disabled'}>${text('✈ PDF за 7 дней','✈ PDF · last 7 days')}</button><button class="btn" data-tg="test" ${t.configured?'':'disabled'}>${text('Проверка доступа','Verify access')}</button><button class="btn" data-tg="open">${text('Папка настройки','Settings folder')}</button></div>
+  <div class="acts" style="margin:10px 0"><button class="btn pri" data-tg="configure">${text('Настроить Telegram','Configure Telegram')}</button><button class="btn" data-tg="send" ${t.configured?'':'disabled'}>${text('✈ Отправить PDF за сегодня','✈ Send today’s PDF')}</button><button class="btn" data-tg="send7" ${t.configured?'':'disabled'}>${text('✈ PDF за 7 дней','✈ PDF · last 7 days')}</button><button class="btn" data-tg="test" ${t.configured&&t.verification?.ok?'':'disabled'}>${text('Тест в канал','Test to channel')}</button><button class="btn" data-tg="open">${text('Папка настройки','Settings folder')}</button></div>
   <p class="mut" style="font-size:12px;line-height:1.7">${text('Выбери один, несколько или все проекты, время и часовой пояс в настройках. Проверка доступа не отправляет тестовых сообщений.','Choose one, several or all projects, a time and a time zone in Settings. Access verification sends no test messages.')}</p>`;
 }
 
@@ -15085,11 +15191,14 @@ function applyLanguage(){
 }
 let UI_PENDING=false;
 const UI_OBSERVER=new MutationObserver(()=>{if(UI_PENDING)return;UI_PENDING=true;queueMicrotask(()=>{UI_PENDING=false;applyLanguage()})});
+function connectionsVowStatusCopy(){
+ return {saved:T('Ключ сохранён','Key saved'),error:T('Ошибка: ','Error: '),missing:T('Ключа нет.')};
+}
 // Settings expose existing controls; future capabilities have no active controls.
 const SETTINGS_TEXT={
  title:['Настройки','Settings'],subtitle:['Настройки по разделам. Черновики сохраняются при переключении вкладок.','Settings by section. Form drafts stay intact when you switch tabs.'],
- settingsSections:['Разделы настроек','Settings sections'],settingsGeneral:['Общие','General'],settingsOwlBehavior:['Поведение совы','Owl behavior'],settingsSounds:['Звуки','Sounds'],settingsTelegram:['Telegram','Telegram'],settingsArchitect:['Архитектор','Architect'],settingsConnections:['Подключения','Connections'],soundsPage:['Звуки событий','Event sounds'],soundControls:['Громкость и отключение','Volume and mute'],connectionsIntro:['Подключай проекты и агентов. Лицензия, дополнительные AI-инструменты и удалённый доступ запланированы отдельно.','Connect projects and agents. Licensing, additional AI tools and remote access are planned separately.'],
- general:['Общие','General'],available:['Доступно','Available'],planned:['Запланировано','Planned'],language:['Язык интерфейса','Interface language'],navLayout:['Меню настроек','Settings menu'],navLayoutVertical:['Сбоку','Sidebar'],navLayoutHorizontal:['Сверху, 2 строки','Top, two rows'],navLayoutHint:['Верхнее меню показывает все восемь разделов в две строки без горизонтальной прокрутки.','Top menu shows all eight sections in two rows with no horizontal scrolling.'],dashResolution:['Разрешение макета','Layout resolution'],dashResolutionAuto:['Авто (как окно)','Auto (match window)'],dashResolutionHint:['Эталон ширины и плотности сетки карточек. Не меняет размер окна браузера.','Reference width and card grid density. Does not resize the browser window.'],headerSensorsTitle:['Датчики в шапке','Header sensors'],headerSensorsHint:['Три кольца над датой справа (под иконками отчёта, звука и настроек): CPU, RAM и диск D:.','Three rings above the date on the right (below report, sound, and settings icons): CPU, RAM and disk D:.'],headerSensorDisk:['Диск D:','Disk D:'],localPrefs:['Выбор сохраняется на этом компьютере.','Your preference is saved on this computer.'],ecosystemMembership:['Продукт экосистемы WebMoon Pro ↗','A WebMoon Pro product ↗'],
+ settingsSections:['Разделы настроек','Settings sections'],settingsGeneral:['Общие','General'],settingsOwlBehavior:['Поведение совы','Owl behavior'],settingsSounds:['Звуки','Sounds'],settingsTelegram:['Telegram','Telegram'],settingsArchitect:['Архитектор','Architect'],settingsConnections:['Подключения','Connections'],soundsPage:['Звуки событий','Event sounds'],soundControls:['Громкость и отключение','Volume and mute'],connectionsIntro:['Здесь включается MCP для всего табло. Модели и агенты выбираются внутри каждого проекта.','MCP is enabled here for the dashboard. Choose models and agents within each project.'],
+ general:['Общие','General'],available:['Доступно','Available'],planned:['Запланировано','Planned'],language:['Язык интерфейса','Interface language'],navLayout:['Меню настроек','Settings menu'],navLayoutVertical:['Сбоку','Sidebar'],navLayoutHorizontal:['Сверху, 2 строки','Top, two rows'],navLayoutHint:['Верхнее меню показывает все восемь разделов в две строки без горизонтальной прокрутки.','Top menu shows all eight sections in two rows with no horizontal scrolling.'],dashResolution:['Разрешение макета','Layout resolution'],dashResolutionAuto:['Авто (как окно)','Auto (match window)'],dashResolutionHint:['Эталон ширины и плотности сетки карточек. Не меняет размер окна браузера.','Reference width and card grid density. Does not resize the browser window.'],headerSensorsTitle:['Датчики в шапке','Header sensors'],headerSensorsHint:['Кольца CPU, RAM, диск D: и сеть справа в строке навигации — на месте прежней даты. Дата и время — под логотипом vabes.app.','CPU, RAM, disk D: and network rings on the right in the nav row where the clock used to be. Date and time sit under the vabes.app logo.'],headerSensorDisk:['Диск D:','Disk D:'],localPrefs:['Выбор сохраняется на этом компьютере.','Your preference is saved on this computer.'],ecosystemMembership:['Продукт экосистемы WebMoon Pro ↗','A WebMoon Pro product ↗'],
  idleWalk:['Тихие прогулки совы','Quiet owl walks'],idleWalkDistance:['Размах прогулки, пикселей','Walk distance, pixels'],idleWalkHint:['Несколько тихих шагов рядом со своим местом. Спокойный профиль и отключённое движение отменяют прогулки.','A few silent steps near the perch. Calm mode and motion off disable walks.'],
  owl:['Сова и уведомления','Owl and notifications'],behavior:['Поведение совы','Owl behavior'],behaviorCalm:['Спокойный','Calm'],behaviorBalanced:['Заметный','Balanced'],behaviorActive:['Активный','Active'],motion:['Движение совы','Owl motion'],eventsOnly:['Мягкие живые движения без фоновых звуков. Смена профиля ничего не запускает. Ручное скрытие и отключение движения важнее профиля.','Gentle lifelike movement without idle sounds. Switching profiles starts nothing. Manual hiding and motion off override the profile.'],soundSettings:['Звуки и громкость','Sounds and volume'],
  appearance:['Внешний вид','Appearance'],opacity:['Непрозрачность совы','Owl opacity'],appearanceHint:['Только сова становится прозрачнее. Облачко и настройки остаются читаемыми. Настольная сова всегда поверх обычных окон.','Only the owl becomes more transparent. Messages and settings stay readable. The desktop owl stays above ordinary windows.'],
@@ -15097,12 +15206,13 @@ const SETTINGS_TEXT={
  attention:['Зов на рабочем столе','Desktop attention calls'],attentionIdle:['Бездействие перед полётом, с','Idle time before flight, s'],attentionRepeat:['Интервал повторного зова, с','Repeat call interval, s'],attentionSave:['Сохранить оповещения','Save attention settings'],attentionHint:['Серия: три облёта с зависанием у обычного места между ними, посадка после третьего, два коротких зова и постоянное облачко с причиной. На рабочем столе автополёт — только если нужен человек и компьютер бездействует. 0 серий — до ответа; интервал 0 — без новой серии. Спокойный режим и отключённое движение сохраняют статичное облачко.','One series: three laps, hovering near the usual spot between them, then landing after the third lap, two short calls and a persistent reason. Desktop flight requires a pending human decision and an idle computer. Zero series means until answered; interval zero prevents another series. Calm mode and motion off keep the message static.'],attentionMaxCalls:['Серий зова (0 — до ответа)','Call series (0 — until answered)'],
  attentionPolicyTitle:['Если ты не отвечаешь','When you cannot answer'],attentionPolicyMode:['Режим доверия','Trust mode'],attentionModeManual:['Только я','Manual'],attentionModeDelay:['Сначала я, затем архитектор','You first, then architect'],attentionModeArchitect:['Сразу архитектору','Architect first'],attentionPolicyMinutes:['Ожидание твоего ответа, мин','Wait for your answer, min'],attentionPolicySave:['Сохранить правило','Save policy'],attentionPolicyScope:['Архитектор может разобрать вопрос и предложить решение в пределах своей роли. Оплата, доступы, публикации и операции с данными требуют твоего разрешения: передача вопроса не выдаёт новых прав.','The architect can triage questions and propose a solution within its role. Payments, access, publishing and data operations still require your permission: handoff grants no new authority.'],attentionPolicyGrace:['В режиме ожидания смена срока начинает новый полный интервал. Режим «Сразу архитектору» передаёт вопросы без ожидания, но не подтверждает действия за тебя и не перезапускает циклы.','In delayed mode, changing the timeout starts a fresh full waiting period. Architect first hands off without waiting, but never approves actions on your behalf or restarts agents.'],
  customSoundTitle:['Свои звуки событий','Your event sounds'],customSoundHint:['Выбери любой из десяти звуков для каждого события. Свой WAV импортируется в Windows-виджет: PCM 16 бит, до 10 секунд и 2 МБ. Выбор, импорт и сброс ничего не воспроизводят.','Choose any of ten sounds for each event. Import your own WAV through the Windows widget: 16-bit PCM, up to 10 seconds and 2 MB. Choosing, importing and resetting play nothing.'],soundEvent:['Обычное событие','Ordinary event'],soundAttention:['Нужен твой ответ','Needs your answer'],soundAlert:['Проблема','Problem'],soundSuccess:['Успешное завершение','Successful completion'],soundFlight:['Во время полёта','While flying'],soundMaster:['Звуки включены','Sounds enabled'],soundMasterVolume:['Общая громкость','Master volume'],soundDuringFlight:['Звук полёта','Flight sound'],flightSoundHint:['Звук полёта звучит только в воздухе. Важное оповещение временно приглушает его.','Flight sound plays only while airborne. Important alerts temporarily take priority.'],soundPalette:['Звуковая палитра','Sound palette'],soundThemeOwl:['Сова','Owl'],soundThemeSystem:['Системная','System'],soundPaletteHint:['Набор меняет все пять назначений. Свои WAV сохраняются; звук не запускается при выборе.','A palette assigns all five roles. Your WAV files are retained; choosing a sound never plays it.'],soundImport:['Свой WAV','Import WAV'],soundPreview:['Слушать','Preview'],soundReset:['Сбросить','Reset'],
- reports:['Отчёты и Telegram','Reports and Telegram'],destination:['Получатель','Recipient'],schedule:['Текущее расписание','Current schedule'],lastSent:['Последняя отправка','Last sent'],
- telegramPrivacy:['Токен хранится в локальном файле и не возвращается в интерфейс. Пустое поле сохраняет прежний токен. Изменения применяются только кнопкой «Сохранить настройки».','The token stays in a local file and is never returned to the interface. Leave the field blank to keep it. Changes apply only when you select Save settings.'],telegramSettings:['Ручной отчёт и дополнительные настройки','Manual report and advanced settings'],
+ reports:['Отчёты и Telegram','Reports and Telegram'],destination:['Получатель','Recipient'],schedule:['Текущее расписание','Current schedule'],lastSent:['Последняя отправка','Last sent'],tgReportFormat:['Формат отчёта','Report format'],tgNextAttempt:['Следующая попытка автоотчёта','Next automatic report attempt'],tgReportsHint:['Ежедневный PDF уходит в канал после проверки прав. Ручная отправка — из окна отчётов, плитки Telegram или кнопок ниже.','Daily PDF goes to the channel after access verification. Manual sends use Reports, the Telegram tile or the buttons below.'],dayReport:['Окно отчётов','Reports window'],tgSendTest:['Тестовое сообщение в канал','Test message to channel'],tgSendToday:['PDF за сегодня','PDF for today'],
+ tgBotTitle:['Управление с телефона','Phone control'],tgBotBadge:['Частично','Partial'],tgBotIntro:['Тот же бот принимает текстовые команды в личном чате, пока Vabes запущен на этом компьютере.','The same bot accepts text commands in a private chat while Vabes runs on this computer.'],tgOwnerUserId:['Твой Telegram user ID','Your Telegram user ID'],tgOwnerUserHint:['Узнай ID через @userinfobot. Только число владельца, не канал и не токен.','Get your ID via @userinfobot. Owner numeric ID only — not the channel or token.'],tgBotEnable:['Принимать команды в личном чате','Accept private chat commands'],tgBotEnableHint:['Нужны токен, проверка канала и user ID. Команды: /help, /status, /answer, /stop, /start.','Requires token, channel verification and user ID. Commands: /help, /status, /answer, /stop, /start.'],tgBotVoiceHint:['Голосовые сообщения боту пока не поддерживаются.','Voice messages to the bot are not supported yet.'],
+ telegramPrivacy:['Токен хранится в локальном файле и не возвращается в интерфейс. Пустое поле сохраняет прежний токен. Изменения применяются только кнопкой «Сохранить настройки».','The token stays in a local file and is never returned to the interface. Leave the field blank to keep it. Changes apply only when you select Save settings.'],telegramSettings:['Ручной PDF и срок','Manual PDF and date range'],
  tgToken:['Токен бота','Bot token'],tgChannel:['Канал','Channel'],tgDaily:['Время ежедневного PDF-отчёта','Daily PDF report time'],tgTimeZone:['Часовой пояс','Time zone'],tgProjects:['Проекты в отчёте','Projects to include'],tgAllProjects:['Все проекты','All projects'],tgEnable:['Ежедневный PDF-отчёт','Daily PDF report'],tgReportLanguage:['Язык отчёта','Report language'],tgSave:['Сохранить настройки','Save settings'],tgVerify:['Проверить доступ','Verify access'],tgChannelHint:['Укажи @username канала или его числовой ID. Бот должен быть администратором с правом публиковать сообщения.','Enter the channel @username or numeric ID. The bot must be an administrator with permission to post messages.'],tgEnableHint:['Сначала сохрани бота и канал без автоотчёта, затем проверь доступ. После успешной проверки можно включить расписание и снова сохранить.','First save the bot and channel with automatic reports off, then verify access. After a successful check, enable the schedule and save again.'],tgVerifyHint:['Проверка читает сведения о боте, канале и правах администратора. Тестовые сообщения не отправляются. Проверяются только сохранённые настройки.','Verification reads bot, channel and administrator details. It sends no test messages and checks saved settings only.'],tgSetupGuide:['Как подключить Telegram','Connect Telegram'],tgGuide1:['Если бот уже создан, возьми его токен в @BotFather. Для нового бота используй /newbot. Вставляй токен только в поле выше.','For an existing bot, get its token from @BotFather. Use /newbot to create a new bot. Paste the token only into the field above.'],tgGuide2:['Добавь бота администратором своего канала и включи право публикации сообщений.','Add the bot as a channel administrator and allow it to post messages.'],tgGuide3:['Укажи канал, время, часовой пояс и проекты. Сохрани, проверь доступ, затем включи автоотчёт и сохрани ещё раз.','Choose the channel, time, time zone and projects. Save, verify access, then enable automatic reports and save again.'],
  projectList:['Открыть список','Load project list'],projects:['Проекты','Projects'],projectsPlan:['Добавляй проекты и агентов. Сначала сохрани настройки, затем запускай агентов из табло.','Add projects and agents. Save their settings first, then start agents from the dashboard.'],
- connectors:['Подключения и коннекторы','Connections and connectors'],libraryStacksHint:['Отборные подборки, проверка на вирусы и вредоносное ПО, постоянные обновления, авторские методики.','Curated picks, malware checks, regular updates, proprietary methodologies.'],mcpHostTitle:['MCP vibes.app','MCP vibes.app'],mcpEnabledLabel:['Включить MCP vibes.app','Enable MCP vibes.app'],mcpPrimaryLabel:['MCP — основной коннектор','MCP as primary connector'],mcpPrivacyLabel:['Приватность: без внешних MCP','Privacy: no external MCP'],mcpSave:['Сохранить','Save'],mcpSaveHint:['Галочки пишутся в owl.json при каждом переключении; «Сохранить» — одним запросом (лицензия + MCP), чтобы настройки пережили сбой.','Each toggle writes to owl.json on change; Save persists license + MCP in one request if the tab closes before the last toggle finishes.'],mcpRefresh:['Обновить stdio-сессии','Refresh stdio sessions'],mcpConnectorCatalogTitle:['Коннекторы MCP vibes.app','MCP vibes.app connectors'],llmRoutingTitle:['Маршрут LLM и персонажи','LLM routing and characters'],llmMode:['Режим','Mode'],llmChannel:['Канал архитектора','Architect channel'],llmHero:['Персонаж планирования','Planning character'],llmGeminiModel:['Модель Gemini','Gemini model'],connectorsPlan:['Коннекторы из библиотеки знаний; MCP — первый стек. CLI дополняет.','Connectors from the knowledge library; MCP is stack #1. CLI supplements.'],connectorsServiceHint:['Коннекторы MCP, маршрут LLM и интегратор (сборка, merge) настраиваются здесь — не на странице «Тревоги и защита».','MCP connectors, LLM routing and the integrator (build, merge) live here — not on the Alerts & safeguards page.'],viewSources:['Посмотреть источники логов','View log sources'],
- license:['Лицензия и устройство','License and device'],licensePlan:['Активация ключом WebMoon, пробный период, Базовый и Pro, перенос на другое устройство. Проверка лицензий и ограничения тарифов ещё не подключены.','WebMoon key activation, a trial, Basic and Pro, and device transfers. License validation and plan limits are not connected yet.'],licenseActiveLabel:['Локальная лицензия (разработка)','Local license (development)'],licenseActiveHint:['Выключено по умолчанию. Включение разрешает маршрут мета-архитектора через подписку CLI и MCP-хост (без биллинга WebMoon).','Off by default. When on, the meta-architect subscription CLI route and MCP host are allowed (no WebMoon billing).'],
+ connectors:['Подключения и коннекторы','Connections and connectors'],libraryStacksHint:['Отборные подборки, проверка на вирусы и вредоносное ПО, постоянные обновления, авторские методики.','Curated picks, malware checks, regular updates, proprietary methodologies.'],mcpHostTitle:['MCP в Vabes','MCP in Vabes'],mcpEnabledLabel:['Включить MCP в Vabes','Enable MCP in Vabes'],mcpPrimaryLabel:['MCP — основной коннектор','MCP as primary connector'],mcpPrivacyLabel:['Приватность: без внешних MCP','Privacy: no external MCP'],mcpSave:['Сохранить','Save'],mcpSaveHint:['Сохранённые настройки восстанавливаются после перезапуска. Чтобы инструменты подключились сейчас, нажми «Сохранить».','Saved settings restore after a restart. Press Save to connect tools now.'],mcpRefresh:['Обновить сессии','Refresh sessions'],mcpCheck:['Проверить соединение','Check connection'],mcpConnectorCatalogTitle:['Серверы и инструменты','Servers and tools'],llmRoutingTitle:['Маршрут LLM и персонажи','LLM routing and characters'],llmMode:['Режим','Mode'],llmChannel:['Канал архитектора','Architect channel'],llmHero:['Персонаж планирования','Planning character'],llmGeminiModel:['Модель Gemini','Gemini model'],connectorsPlan:['Коннекторы из библиотеки знаний; MCP — первый стек. CLI дополняет.','Connectors from the knowledge library; MCP is stack #1. CLI supplements.'],connectorsServiceHint:['MCP подключает инструменты к табло. Выбор модели для проекта находится в его чате и настройках агентов.','MCP connects tools to the dashboard. Choose project models in its chat and agent settings.'],viewSources:['Посмотреть источники логов','View log sources'],
+ license:['Лицензия и устройство','License and device'],licensePlan:['Активация ключом WebMoon, пробный период, Базовый и Pro, перенос на другое устройство. Проверка лицензий и ограничения тарифов ещё не подключены.','WebMoon key activation, a trial, Basic and Pro, and device transfers. License validation and plan limits are not connected yet.'],licenseActiveLabel:['Локальная лицензия (разработка)','Local license (development)'],licenseActiveHint:['Разрешает локальный MCP-хост и маршрут через подписку CLI.','Allows the local MCP host and subscription CLI route.'],
  remote:['Удалённый доступ и веб','Remote access and web'],remotePlan:['Безопасный доступ к табло с телефона, личный кабинет, ответы агентам через Telegram и защищённая связь с локальным приложением. Сейчас табло работает локально.','Secure phone access, an account portal, Telegram replies to agents, and a protected link to the local app. The dashboard currently runs locally.']
 };
 Object.assign(SETTINGS_TEXT,{
@@ -15125,13 +15235,13 @@ Object.assign(SETTINGS_TEXT,{
 // Settings tabs keep forms mounted. Navigation changes no product settings.
 const HEADER_SENSOR_LS={cpu:'header.sensor.cpu',ram:'header.sensor.ram',disk:'header.sensor.disk'};
 function readHeaderSensorVisible(key){return ls(HEADER_SENSOR_LS[key],'1')!=='0';}
-function headerSensorLevel(value){if(value===null)return 'none';if(value>=98)return 'crit';if(value>=95)return 'warn';return 'ok';}
+function headerSensorLevel(value){if(value===null)return 'none';if(value>=96)return 'peak';if(value>=82)return 'high';if(value>=48)return 'mid';return 'low';}
 function headerSensorRingColor(value,sensor){
- if(value===null)return 'color-mix(in srgb,var(--dim) 40%,transparent)';
+ if(value===null)return 'color-mix(in srgb,var(--mut) 50%,transparent)';
  const n=Math.max(0,Math.min(100,value));
- if(n>=90)return `color-mix(in srgb,#d88f4f ${Math.round(46+(n-90)*3)}%,var(--bar))`;
- if(n>=65)return `color-mix(in srgb,#d3b667 ${Math.round(38+(n-65)*1.2)}%,var(--bar))`;
- return `color-mix(in srgb,#779588 ${Math.round(16+n*.32)}%,var(--bar))`;
+ if(n>=82)return 'color-mix(in srgb,var(--header-sensor-accent) 42%,var(--mut))';
+ if(n>=48)return 'color-mix(in srgb,var(--header-sensor-ring) 72%,var(--header-sensor-accent))';
+ return 'var(--header-sensor-accent)';
 }
 const SETTINGS_PAGES=['general','hub','owl','voice','appearance','sounds','telegram','meta-architect','architect','connections','logs'];
 const HUB_PRESENTATION_KEY='vabes.hub.presentation.v1';
@@ -15211,7 +15321,7 @@ document.addEventListener('click',event=>{const theme=event.target.closest?.('[d
 // The editor keeps only non-secret draft state. Tokens remain write-only inputs.
 const TG_EDITOR={dirty:false,credentialsDirty:false,busy:false,projectSignature:'',feedback:null};
 const TG_ERROR_TEXT={
- 'invalid-settings':['Проверь настройки отчёта.','Check the report settings.'],'invalid-token':['Проверь токен бота из BotFather. После запроса поле очищается — вставь токен заново.','Check the BotFather token. The field is cleared after each request; paste the token again.'],'invalid-chat':['Укажи @username канала или числовой ID.','Enter a channel @username or numeric ID.'],'invalid-time':['Укажи время в формате ЧЧ:ММ.','Enter a time in HH:MM format.'],'invalid-timezone':['Проверь часовой пояс, например Asia/Bangkok.','Check the time zone, for example Asia/Bangkok.'],'invalid-projects':['Выбери хотя бы один доступный проект или «Все проекты».','Select at least one available project or All projects.'],'invalid-language':['Выбери русский или английский язык отчёта.','Choose Russian or English for the report.'],
+ 'invalid-settings':['Проверь настройки отчёта.','Check the report settings.'],'invalid-token':['Проверь токен бота из BotFather. После запроса поле очищается — вставь токен заново.','Check the BotFather token. The field is cleared after each request; paste the token again.'],'invalid-chat':['Укажи @username канала или числовой ID.','Enter a channel @username or numeric ID.'],'invalid-time':['Укажи время в формате ЧЧ:ММ.','Enter a time in HH:MM format.'],'invalid-timezone':['Проверь часовой пояс, например Asia/Bangkok.','Check the time zone, for example Asia/Bangkok.'],'invalid-projects':['Выбери хотя бы один доступный проект или «Все проекты».','Select at least one available project or All projects.'], 'invalid-language':['Выбери русский или английский язык отчёта.','Choose Russian or English for the report.'],'invalid-owner-user':['Укажи числовой Telegram user ID (5–15 цифр).','Enter a numeric Telegram user ID (5–15 digits).'],
  'verification-required':['Сохрани настройки с выключенным автоотчётом, проверь доступ, затем включи расписание.','Save with automatic reports off, verify access, then enable the schedule.'],'not-configured':['Сначала сохрани токен бота и канал.','Save the bot token and channel first.'],'auth-failed':['Telegram не принял токен. Проверь его в BotFather и сохрани заново.','Telegram rejected the token. Check it in BotFather and save it again.'],'chat-not-found':['Канал не найден. Проверь адрес и добавь в него бота.','Channel not found. Check the address and add the bot.'],'not-channel':['Выбери Telegram-канал для публикации отчётов.','Choose a Telegram channel for reports.'],'bot-not-admin':['Добавь бота администратором канала.','Add the bot as a channel administrator.'],'posting-forbidden':['Разреши боту публиковать сообщения в канале.','Allow the bot to post messages in the channel.'],
  'telegram-rate-limit':['Telegram просит подождать. Повтори проверку позже.','Telegram requested a pause. Try verifying later.'],'telegram-unavailable':['Telegram временно недоступен. Повтори позже.','Telegram is temporarily unavailable. Try later.'],'network-error':['Нет связи с сервером или Telegram. Проверь подключение.','Cannot reach the server or Telegram. Check the connection.'],'timeout':['Проверка заняла слишком много времени. Повтори позже.','Verification timed out. Try again later.'],'settings-read-error':['Не удалось прочитать локальные настройки Telegram.','Could not read the local Telegram settings.'],'settings-write-error':['Не удалось сохранить локальные настройки Telegram.','Could not save the local Telegram settings.'],'report-error':['Не удалось подготовить отчёт. Проверь состояние проектов.','Could not prepare the report. Check the project status.']
 };
@@ -15227,8 +15337,10 @@ function renderTelegramFeedback(){
  if(feedback?.errorCode)text=telegramError(feedback.errorCode);
  else if(feedback?.kind==='saving')text=tgText('Сохраняю настройки…','Saving settings…');
  else if(feedback?.kind==='verifying')text=tgText('Проверяю бота, канал и права. Сообщения не отправляются…','Checking the bot, channel and permissions. No messages are being sent…');
+ else if(feedback?.kind==='testing')text=tgText('Отправляю тестовое сообщение в канал…','Sending a test message to the channel…');
  else if(feedback?.kind==='saved')text=tgText('Настройки сохранены. Сообщения не отправлялись.','Settings saved. No messages were sent.');
  else if(feedback?.kind==='verified')text=tgText('Бот может публиковать отчёты в канале. Проверка не отправляла сообщений.','The bot can post reports to the channel. Verification sent no messages.');
+ else if(feedback?.kind==='tested')text=tgText('Тестовое сообщение отправлено в канал.','Test message sent to the channel.');
  else if(feedback?.kind==='save-first')text=tgText('Сначала сохрани изменения. Проверяются только сохранённые настройки.','Save your changes first. Verification checks saved settings only.');
  $('tgSettingsFeedback').textContent=text;
 }
@@ -15238,41 +15350,55 @@ function renderTelegramSettings(){
  const chat=String(tg.chatId||tg.chat||'');$('settingTelegramChat').textContent=chat?(chat.length>4?chat.slice(0,2)+'…'+chat.slice(-2):'••••'):'—';
  const scheduled=tg.enabled??!!tg.daily;$('settingTelegramSchedule').textContent=!D?'—':scheduled&&tg.daily?String(tg.daily)+' · '+String(tg.timeZone||tgText('время компьютера сервера','server computer time')):tgText('Автоотчёт выключен','Automatic report off');
  const sent=tg.lastSent?new Date(tg.lastSent):null;$('settingTelegramLast').textContent=!D?'—':sent&&Number.isFinite(sent.getTime())?sent.toLocaleString(uiLocale(),{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}):tgText('Ещё не отправлялось','Not sent yet');
+ const next=tg.nextAttemptAt?new Date(tg.nextAttemptAt):null;$('settingTelegramNext').textContent=!D?'—':next&&Number.isFinite(next.getTime())?next.toLocaleString(uiLocale(),{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}):'—';
+ if($('settingTelegramFormat'))$('settingTelegramFormat').textContent=tg.reportFormat?String(tg.reportFormat).toUpperCase():'PDF';
+ const bot=tg.bot||{};
+ $('settingTelegramBotStatus').textContent=!D?tgText('Жду данные от табло.','Waiting for dashboard data.'):bot.enabled?tgText('Команды в личном чате включены. Последний опрос: ','Private chat commands on. Last poll: ')+(bot.lastPollAt?hm(bot.lastPollAt):'—'):bot.ownerUserConfigured?tgText('Укажи user ID и включи приём команд, затем сохрани.','Enter user ID, enable commands, then save.'):tgText('Для управления с телефона добавь свой Telegram user ID.','Add your Telegram user ID for phone control.');
  $('tgTokenHint').textContent=tokenConfigured?tgText('Токен уже сохранён. Оставь поле пустым, чтобы сохранить его; новый токен заменит прежний.','A token is saved. Leave the field blank to keep it; a new token replaces it.'):tgText('Токен вводится только здесь. После запроса поле очищается; токен не показывается повторно.','Enter the token only here. The field is cleared after a request and the token is never shown again.');
  $('tgBotToken').placeholder=tokenConfigured?tgText('Пусто — сохранить прежний токен','Blank keeps the existing token'):tgText('Токен от BotFather','BotFather token');
- if(!TG_EDITOR.dirty&&!TG_EDITOR.busy){$('tgChatId').value=String(tg.chatId||'');$('tgDailyTime').value=String(tg.daily||'06:00');$('tgTimeZone').value=String(tg.timeZone||'Asia/Bangkok');$('tgDailyEnabled').checked=tg.enabled===true;$('tgReportLanguage').value=tg.language==='en'?'en':tg.language==='ru'?'ru':LANG;$('tgAllProjects').checked=tg.projectMode!=='selected';TG_EDITOR.credentialsDirty=false;}
+ if(!TG_EDITOR.dirty&&!TG_EDITOR.busy){$('tgChatId').value=String(tg.chatId||'');$('tgDailyTime').value=String(tg.daily||'06:00');$('tgTimeZone').value=String(tg.timeZone||'Asia/Bangkok');$('tgDailyEnabled').checked=tg.enabled===true;$('tgReportLanguage').value=tg.language==='en'?'en':tg.language==='ru'?'ru':LANG;$('tgAllProjects').checked=tg.projectMode!=='selected';$('tgOwnerUserId').value=String(tg.ownerUserId||'');$('tgBotControlEnabled').checked=tg.botControlEnabled===true;TG_EDITOR.credentialsDirty=false;}
  const projects=telegramProjects(),signature=JSON.stringify(projects),choices=$('tgProjectChoices'),all=$('tgAllProjects').checked;
  if(signature!==TG_EDITOR.projectSignature){const checked=TG_EDITOR.dirty?new Set([...choices.querySelectorAll('input[data-tg-report-project]')].filter(input=>input.checked).map(input=>input.value)):new Set(tg.projects||[]);choices.replaceChildren();for(const [index,project] of projects.entries()){const label=document.createElement('label'),input=document.createElement('input'),name=document.createElement('span');input.type='checkbox';input.id='tgReportProject'+index;input.value=project.key;input.setAttribute('data-tg-report-project',project.key);input.checked=all||checked.has(project.key);name.textContent=project.name;label.append(input,name);choices.append(label)}TG_EDITOR.projectSignature=signature;}
  choices.querySelectorAll('input[data-tg-report-project]').forEach(input=>{if(all)input.checked=true;else if(!TG_EDITOR.dirty)input.checked=(tg.projects||[]).includes(input.value);input.disabled=TG_EDITOR.busy||all;});
  form.querySelectorAll('input:not([data-tg-report-project]),select').forEach(input=>input.disabled=TG_EDITOR.busy);
  $('tgDailyEnabled').disabled=TG_EDITOR.busy||!verified||TG_EDITOR.credentialsDirty;
  $('tgSaveSettings').disabled=TG_EDITOR.busy||!D;$('tgVerifySettings').disabled=TG_EDITOR.busy||TG_EDITOR.dirty||!tokenConfigured||!chat;
- form.querySelector('[data-settings-action="telegram"]').disabled=TG_EDITOR.busy||!D;
+ $('tgSendTest').disabled=TG_EDITOR.busy||TG_EDITOR.dirty||!verified;$('tgSendToday').disabled=TG_EDITOR.busy||TG_EDITOR.dirty||!verified;
+ const manual=form.querySelector('[data-settings-action="telegram"]');if(manual)manual.disabled=TG_EDITOR.busy||!verified;
+ $('tgBotControlEnabled').disabled=TG_EDITOR.busy||!verified||TG_EDITOR.credentialsDirty;
  renderTelegramFeedback();
 }
 function markTelegramDirty(event){if(!event.target.closest?.('#telegramSettingsForm'))return;TG_EDITOR.dirty=true;if(event.target.id==='tgBotToken'||event.target.id==='tgChatId'){TG_EDITOR.credentialsDirty=true;$('tgDailyEnabled').checked=false;}renderTelegramSettings();}
 async function telegramControl(action,settings={}){
- if(TG_EDITOR.busy)return false;TG_EDITOR.busy=true;TG_EDITOR.feedback={kind:action==='tg-verify'?'verifying':'saving'};renderTelegramSettings();
+ if(TG_EDITOR.busy)return false;TG_EDITOR.busy=true;TG_EDITOR.feedback={kind:action==='tg-verify'?'verifying':action==='tg-test'?'testing':'saving'};renderTelegramSettings();
  const body={action,...settings};
  try{const response=await fetch('/api/control',{method:'POST',headers:{'content-type':'application/json','x-loops-token':TOKEN},body:JSON.stringify(body)});const result=await response.json();const reply=Array.isArray(result)?result[0]:result;
   if(reply?.telegram&&D)D.telegram=reply.telegram;
   if(!response.ok||reply?.ok!==true){TG_EDITOR.feedback={errorCode:reply?.errorCode||'network-error'};return false;}
-  TG_EDITOR.dirty=false;TG_EDITOR.credentialsDirty=false;TG_EDITOR.feedback={kind:action==='tg-verify'?'verified':'saved'};return true;
+  TG_EDITOR.dirty=false;TG_EDITOR.credentialsDirty=false;TG_EDITOR.feedback={kind:action==='tg-verify'?'verified':action==='tg-test'?'tested':'saved'};
+  if(action==='tg-configure'&&settings.botControlEnabled&&reply?.telegram?.botControlEnabled)void fetch('/api/control',{method:'POST',headers:{'content-type':'application/json','x-loops-token':TOKEN},body:JSON.stringify({action:'tg-bot-enable'})});
+  return true;
  }catch{TG_EDITOR.feedback={errorCode:'network-error'};return false;}
  finally{delete body.token;delete settings.token;$('tgBotToken').value='';TG_EDITOR.busy=false;renderTelegramSettings();}
 }
 async function saveTelegramSettings(){
- const settings={chatId:$('tgChatId').value.trim(),daily:$('tgDailyTime').value,timeZone:$('tgTimeZone').value.trim(),enabled:$('tgDailyEnabled').checked,projectMode:$('tgAllProjects').checked?'all':'selected',projects:[...$('tgProjectChoices').querySelectorAll('input[data-tg-report-project]')].filter(input=>input.checked).map(input=>input.value),language:$('tgReportLanguage').value};
+ const settings={chatId:$('tgChatId').value.trim(),daily:$('tgDailyTime').value,timeZone:$('tgTimeZone').value.trim(),enabled:$('tgDailyEnabled').checked,projectMode:$('tgAllProjects').checked?'all':'selected',projects:[...$('tgProjectChoices').querySelectorAll('input[data-tg-report-project]')].filter(input=>input.checked).map(input=>input.value),language:$('tgReportLanguage').value,ownerUserId:$('tgOwnerUserId').value.trim(),botControlEnabled:$('tgBotControlEnabled').checked};
+ if(settings.ownerUserId&&!/^\d{5,15}$/.test(settings.ownerUserId)){TG_EDITOR.feedback={errorCode:'invalid-owner-user'};renderTelegramFeedback();$('tgOwnerUserId').focus();return false;}
  let errorCode=null,field=null;if(!settings.chatId){errorCode='invalid-chat';field='tgChatId';}else if(!/^([01]\d|2[0-3]):[0-5]\d$/.test(settings.daily)){errorCode='invalid-time';field='tgDailyTime';}else{try{new Intl.DateTimeFormat('en',{timeZone:settings.timeZone}).format();}catch{errorCode='invalid-timezone';field='tgTimeZone';}}
  if(!errorCode&&settings.projectMode==='selected'&&!settings.projects.length){errorCode='invalid-projects';field='tgAllProjects';}
  if(!errorCode&&settings.enabled&&(TG_EDITOR.credentialsDirty||!D?.telegram?.verification?.ok)){errorCode='verification-required';field='tgDailyEnabled';}
+ if(!errorCode&&settings.botControlEnabled&&(TG_EDITOR.credentialsDirty||!D?.telegram?.verification?.ok)){errorCode='verification-required';field='tgBotControlEnabled';}
  if(errorCode){TG_EDITOR.feedback={errorCode};renderTelegramFeedback();$(field)?.focus();return false;}
  const token=$('tgBotToken').value.trim();if(token)settings.token=token;
  return telegramControl('tg-configure',settings);
 }
 document.addEventListener('input',markTelegramDirty);document.addEventListener('change',markTelegramDirty);
 document.addEventListener('submit',event=>{if(event.target.id==='telegramSettingsForm'){event.preventDefault();void saveTelegramSettings();}});
-document.addEventListener('click',event=>{if(event.target.closest?.('#tgVerifySettings')){if(TG_EDITOR.dirty){TG_EDITOR.feedback={kind:'save-first'};renderTelegramFeedback();return;}void telegramControl('tg-verify');}});
+document.addEventListener('click',event=>{
+ if(event.target.closest?.('#tgVerifySettings')){if(TG_EDITOR.dirty){TG_EDITOR.feedback={kind:'save-first'};renderTelegramFeedback();return;}void telegramControl('tg-verify');return;}
+ if(event.target.closest?.('#tgSendTest')){if(TG_EDITOR.dirty){TG_EDITOR.feedback={kind:'save-first'};renderTelegramFeedback();return;}void telegramControl('tg-test');return;}
+ if(event.target.closest?.('#tgSendToday')){if(TG_EDITOR.dirty){TG_EDITOR.feedback={kind:'save-first'};renderTelegramFeedback();return;}void api({action:'tg-send',days:1,language:$('tgReportLanguage').value},tgText('Отправить PDF за сегодня в Telegram?','Send today’s PDF to Telegram?'));}
+});
 // Policy edits stay local until an explicit authenticated save.
 const ATTENTION_POLICY_EDITOR={dirty:false,busy:false,feedback:null};
 const OWL_ATTENTION_EDITOR={dirty:false};
@@ -15284,7 +15410,7 @@ document.addEventListener('input',markAttentionPolicyDirty);document.addEventLis
 // Project setup uses explicit authenticated writes; drafts remain only in the mounted form.
 const PROJECT_EDITOR={registry:null,loading:false,busy:false,picking:false,picker:null,pickerGeneration:0,pickerCancellation:null,mode:'create',step:0,ready:false,savedKey:null,feedback:null,returnFocus:null,iconChosen:false};
 const PROJECT_TEXT={
- title:['Добавить проект','Add a project'],editTitle:['Настройки проекта','Project settings'],cycleTitle:['Добавить агента','Add an agent'],name:['Название проекта','Project name'],folder:['Папка проекта','Project folder'],choose:['Выбрать…','Choose…'],folderHint:['Выбери существующую папку. Vabes подключит её к табло.','Choose an existing folder. Vabes will connect it to the dashboard.'],repository:['Репозиторий · необязательно','Repository · optional'],repositoryHint:['Адрес HTTPS или Git SSH без паролей и токенов. Репозиторий не клонируется автоматически.','HTTPS or Git SSH address without passwords or tokens. The repository is not cloned automatically.'],agentMode:['Первый агент','First agent'],agentManaged:['Создать нового агента','Create a new agent'],agentImport:['Импортировать существующий цикл','Import an existing cycle'],agentNone:['Пока только проект','Project only for now'],provider:['AI-инструмент','AI tool'],role:['Роль','Role'],roleArchitect:['Архитектор','Architect'],roleCoder:['Разработчик','Coder'],roleReviewer:['Ревьюер','Reviewer'],agentName:['Имя агента · необязательно','Agent name · optional'],model:['Модель · необязательно','Model · optional'],prompt:['Задание агенту · необязательно','Agent instructions · optional'],managedHint:['Используется установленный CLI и его текущий вход. Пароли и API-ключи здесь не нужны. Сохранение не запускает агента.','Uses the installed CLI and its existing login. No passwords or API keys are needed here. Saving does not start the agent.'],cycleFolder:['Папка существующего цикла','Existing cycle folder'],launcher:['Полный путь к лаунчеру CMD, BAT или PS1','Full path to a CMD, BAT or PS1 launcher'],importHint:['В папке должны быть config.json и cursor-loop.ps1. Выбранный лаунчер должен уже существовать. Импорт не запускает цикл.','The folder must contain config.json and cursor-loop.ps1. The launcher must already exist. Importing does not start the cycle.'],saveHint:['Перед сохранением проверь папки и роль. Проект появится в табло; агент останется выключенным до твоего запуска.','Review the folders and role before saving. The project will appear on the dashboard; the agent stays off until you start it.']
+ title:['Добавить проект','Add a project'],editTitle:['Настройки проекта','Project settings'],cycleTitle:['Добавить агента','Add an agent'],name:['Название проекта','Project name'],folder:['Папка проекта','Project folder'],choose:['Выбрать…','Choose…'],folderHint:['Выбери существующую папку. Vabes подключит её к табло.','Choose an existing folder. Vabes will connect it to the dashboard.'],repository:['Репозиторий · необязательно','Repository · optional'],repositoryHint:['Адрес HTTPS или Git SSH без паролей и токенов. Репозиторий не клонируется автоматически.','HTTPS or Git SSH address without passwords or tokens. The repository is not cloned automatically.'],planningHero:['Главный архитектор проекта','Project chief architect'],planningHeroHint:['Персонаж планирования и чата архитектора. Пусто — подставится по умолчанию для ключа проекта (например Adam для vabes).','Planning persona and architect chat hero. Leave default to use the key alias (e.g. Adam for vabes).'],planningHeroAuto:['По умолчанию для ключа','Default for project key'],systemPrompt:['Системный промпт','System prompt'],systemPromptHint:['Методология, правила и ограничения проекта для архитектора и планирования. Передаётся в CLI и сова-планирование.','Methodology, rules and constraints for architect and planning. Sent to CLI and planning owl.'],agentMode:['Первый агент','First agent'],agentManaged:['Создать нового агента','Create a new agent'],agentImport:['Импортировать существующий цикл','Import an existing cycle'],agentNone:['Пока только проект','Project only for now'],provider:['AI-инструмент','AI tool'],role:['Роль','Role'],roleArchitect:['Архитектор','Architect'],roleCoder:['Разработчик','Coder'],roleReviewer:['Ревьюер','Reviewer'],agentName:['Имя агента · необязательно','Agent name · optional'],model:['Модель · необязательно','Model · optional'],prompt:['Задание агенту · необязательно','Agent instructions · optional'],managedHint:['Используется установленный CLI и его текущий вход. Пароли и API-ключи здесь не нужны. Сохранение не запускает агента.','Uses the installed CLI and its existing login. No passwords or API keys are needed here. Saving does not start the agent.'],cycleFolder:['Папка существующего цикла','Existing cycle folder'],launcher:['Полный путь к лаунчеру CMD, BAT или PS1','Full path to a CMD, BAT or PS1 launcher'],importHint:['В папке должны быть config.json и cursor-loop.ps1. Выбранный лаунчер должен уже существовать. Импорт не запускает цикл.','The folder must contain config.json and cursor-loop.ps1. The launcher must already exist. Importing does not start the cycle.'],saveHint:['Перед сохранением проверь папки и роль. Проект появится в табло; агент останется выключенным до твоего запуска.','Review the folders and role before saving. The project will appear on the dashboard; the agent stays off until you start it.']
 };
 function projectText(ru,en){return LANG==='en'?en:ru}
 function projectError(code){const errors={
@@ -15296,22 +15422,26 @@ function renderProjectRegistry(){const container=$('projectRegistryList');if(!co
  if(!(registry.projects||[]).length){const empty=document.createElement('p');empty.className='settings-note';empty.textContent=projectText('Добавь первый проект — он появится в табло.','Add your first project to see it on the dashboard.');container.append(empty);}}
 function projectWizardSteps(){return PROJECT_EDITOR.mode==='edit'?[0,2]:PROJECT_EDITOR.mode==='cycle'||PROJECT_EDITOR.savedKey?[1,2]:[0,1,2]}
 function projectWizardValue(id){return $(id).value.trim()}
-function projectWizardData(){return{name:projectWizardValue('projectWizardName'),icon:$('projectWizardIcon').value||'app',folder:projectWizardValue('projectWizardFolder'),repository:projectWizardValue('projectWizardRepository'),agentMode:PROJECT_EDITOR.mode==='edit'?'none':$('projectWizardAgentMode').value,provider:$('projectWizardProvider').value,role:$('projectWizardRole').value,agentName:projectWizardValue('projectWizardAgentName'),model:projectWizardValue('projectWizardModel'),prompt:projectWizardValue('projectWizardPrompt'),cycleFolder:projectWizardValue('projectWizardCycleFolder'),launcher:projectWizardValue('projectWizardLauncher')}}
+function projectWizardHeroLabel(heroId){const heroes=globalThis.VabesProjectPlanLaunch?.PLANNING_SUPERHEROES||[];const hero=heroes.find(h=>h.id===heroId);if(!hero)return heroId||'';return LANG==='en'?hero.nameEn:hero.nameRu;}
+function ensureProjectWizardHeroSelect(){const select=$('projectWizardPlanningHero');if(!select)return;const sig='v2-'+LANG;if(select.dataset.signature===sig)return;const heroes=globalThis.VabesProjectPlanLaunch?.PLANNING_SUPERHEROES||[];select.replaceChildren();const auto=document.createElement('option');auto.value='';auto.textContent=PROJECT_TEXT.planningHeroAuto[LANG==='en'?1:0];select.append(auto);for(const hero of heroes){const opt=document.createElement('option');opt.value=hero.id;opt.textContent=(LANG==='en'?hero.nameEn:hero.nameRu)+' · '+hero.id;select.append(opt);}select.dataset.signature=sig;}
+function projectWizardData(){return{name:projectWizardValue('projectWizardName'),icon:$('projectWizardIcon').value||'app',folder:projectWizardValue('projectWizardFolder'),repository:projectWizardValue('projectWizardRepository'),planningHero:projectWizardPlanningHeroValue(),systemPrompt:projectWizardValue('projectWizardSystemPrompt'),agentMode:PROJECT_EDITOR.mode==='edit'?'none':$('projectWizardAgentMode').value,provider:$('projectWizardProvider').value,role:$('projectWizardRole').value,agentName:projectWizardValue('projectWizardAgentName'),model:projectWizardValue('projectWizardModel'),prompt:projectWizardValue('projectWizardPrompt'),cycleFolder:projectWizardValue('projectWizardCycleFolder'),launcher:projectWizardValue('projectWizardLauncher')}}
+function projectWizardPlanningHeroValue(){return $('projectWizardPlanningHero')?.value||'';}
 function renderProjectWizard(){const dialog=$('projectWizard');if(!dialog?.open)return;const editor=PROJECT_EDITOR,registry=editor.registry||{},data=projectWizardData(),steps=projectWizardSteps();dialog.querySelectorAll('[data-project-copy]').forEach(el=>{const pair=PROJECT_TEXT[el.dataset.projectCopy];if(pair)el.textContent=pair[LANG==='en'?1:0]});$('projectWizardTitle').textContent=PROJECT_TEXT[editor.mode==='edit'?'editTitle':editor.mode==='cycle'?'cycleTitle':'title'][LANG==='en'?1:0];$('projectWizardClose').setAttribute('aria-label',projectText('Закрыть мастер','Close setup'));dialog.querySelectorAll('[data-project-step]').forEach(el=>{const step=Number(el.dataset.projectStep);el.hidden=!steps.includes(step);el.textContent=[projectText('Проект','Project'),projectText('Агент','Agent'),projectText('Проверка','Review')][step];if(step===editor.step)el.setAttribute('aria-current','step');else el.removeAttribute('aria-current');});dialog.querySelectorAll('[data-project-panel]').forEach(el=>el.hidden=Number(el.dataset.projectPanel)!==editor.step);
  $('projectWizardAgentFields').hidden=data.agentMode==='none';$('projectWizardManaged').hidden=data.agentMode!=='managed';$('projectWizardImport').hidden=data.agentMode!=='import';$('projectWizardAgentHint').textContent=data.agentMode==='managed'?projectText('Создание доступно только для инструментов с готовым адаптером.','Creation is available only for tools with a supported adapter.'):data.agentMode==='import'?projectText('Подключает готовый цикл вместе с его мониторингом и лаунчером.','Connects an existing cycle, monitoring and launcher.'):projectText('Агента можно добавить позже в настройках проекта.','You can add an agent later in project settings.');
  const providers=registry.providers||[],providerSelect=$('projectWizardProvider'),signature=JSON.stringify([LANG,data.agentMode,providers]);if(providerSelect.dataset.signature!==signature){providerSelect.replaceChildren();for(const provider of providers){const option=document.createElement('option');option.value=provider.id;option.textContent=provider.name+(data.agentMode==='managed'&&(!provider.managed||provider.available===false)?projectText(' · только импорт',' · import only'):'');option.disabled=data.agentMode==='managed'&&(!provider.managed||provider.available===false);providerSelect.append(option);}providerSelect.value=providers.some(p=>p.id===data.provider&&(data.agentMode!=='managed'||p.managed&&p.available!==false))?data.provider:(providers.find(p=>data.agentMode!=='managed'||p.managed&&p.available!==false)?.id||'');providerSelect.dataset.signature=signature;}
  $('projectWizardAgentMode').querySelector('option[value="managed"]').disabled=!registry.capabilities?.managedCycleCreation||!providers.some(p=>p.managed&&p.available!==false);$('projectWizardAgentMode').querySelector('option[value="import"]').disabled=!registry.capabilities?.importExistingCycle;$('projectWizardAgentMode').querySelector('option[value="none"]').disabled=editor.mode==='cycle';
  for(const id of ['projectWizardName','projectWizardFolder','projectWizardRepository'])$(id).readOnly=!!editor.savedKey||editor.mode==='cycle';dialog.querySelectorAll('input,select,textarea,button').forEach(el=>el.disabled=editor.busy||editor.loading||editor.picking||!!el.dataset.projectPick&&(!!editor.pickerCancellation||!registry.capabilities?.folderPicker||el.dataset.projectPick==='projectWizardFolder'&&(!!editor.savedKey||editor.mode==='cycle')));$('projectWizardBack').hidden=editor.step===steps[0];$('projectWizardBack').textContent=projectText('Назад','Back');$('projectWizardNext').disabled=editor.busy||editor.loading||editor.picking||!editor.ready;$('projectWizardNext').textContent=editor.picking?projectText('Выбираю папку…','Choosing folder…'):editor.busy?projectText('Сохраняю…','Saving…'):editor.step===2?projectText('Сохранить','Save'):projectText('Далее','Continue');$('projectWizardCancelPick').hidden=!editor.picking;$('projectWizardCancelPick').disabled=false;$('projectWizardCancelPick').textContent=projectText('Отменить выбор — ввести путь вручную','Cancel chooser — enter the path manually');$('projectWizardClose').disabled=editor.busy||editor.loading;$('projectWizardFeedback').textContent=editor.picking?projectText('Выбери папку в окне Windows. Если оно не появилось, отмени выбор и введи путь вручную. Ожидание — до 60 секунд.','Choose a folder in the Windows dialog. If it does not appear, cancel and enter the path manually. Waiting is limited to 60 seconds.'):editor.feedback?.kind==='picker-cancelled'?projectText('Выбор отменён. Можно ввести или вставить полный путь вручную.','Folder selection cancelled. You can type or paste the full path manually.'):editor.feedback?.errorCode?(editor.savedKey?projectText('Проект сохранён. Агент ещё не добавлен. ','Project saved. The agent has not been added yet. '):'')+projectError(editor.feedback.errorCode):editor.loading?projectText('Загружаю возможности сервера…','Loading server capabilities…'):'';
  $('projectWizardIconLegend').textContent=projectText('Иконка проекта','Project icon');$('projectWizardIconHint').textContent=projectText('Выберите близкую к проекту иконку. Её можно изменить позже.','Choose an icon that fits the project. You can change it later.');$('projectWizardIconFieldset').hidden=editor.mode==='cycle';globalThis.VabesProjectIcons?.renderPicker($('projectWizardIcons'),data.icon,LANG,editor.busy||editor.loading||editor.picking||!!editor.savedKey||editor.mode==='cycle');
- const provider=providers.find(p=>p.id===$('projectWizardProvider').value);$('projectWizardReview').textContent=data.name+'\n'+projectText('Иконка: ','Icon: ')+(globalThis.VabesProjectIcons?.entries.find(entry=>entry.id===data.icon)?.[LANG==='en'?'en':'ru']||data.icon)+'\n'+data.folder+(data.repository?'\n'+data.repository:'')+'\n\n'+(data.agentMode==='none'?projectText('Без нового агента.','No new agent.'):((provider?.name||data.provider)+' · '+(PROJECT_TEXT[{architect:'roleArchitect',coder:'roleCoder',reviewer:'roleReviewer'}[data.role]]?.[LANG==='en'?1:0]||data.role)+(data.agentName?' · '+data.agentName:'')+(data.agentMode==='import'?'\n'+data.cycleFolder+'\n'+data.launcher:data.model?'\n'+data.model:'')));
+ ensureProjectWizardHeroSelect();const heroBlockHidden=editor.mode==='cycle';for(const id of['projectWizardPlanningHero','projectWizardSystemPrompt']){const el=$(id);if(!el)continue;const label=dialog.querySelector('label[for="'+id+'"]');if(label)label.hidden=heroBlockHidden;if(el.tagName==='TEXTAREA'||el.tagName==='SELECT'){el.hidden=heroBlockHidden;const hint=el.nextElementSibling;if(hint?.classList?.contains('settings-note'))hint.hidden=heroBlockHidden;}}const heroPick=data.planningHero||'';const heroResolved=globalThis.VabesProjectPlanLaunch?.resolveProjectPlanningHeroId?.({projectKey:editor.projectKey||editor.savedKey||'',preferredHeroId:heroPick})||heroPick;$('projectWizardPlanningHero').value=heroPick||'';const heroLine='\n'+projectText('Архитектор: ','Architect: ')+(heroPick?projectWizardHeroLabel(heroPick):projectText('по умолчанию · ','default · ')+projectWizardHeroLabel(heroResolved));
+ const provider=providers.find(p=>p.id===$('projectWizardProvider').value);$('projectWizardReview').textContent=data.name+'\n'+projectText('Иконка: ','Icon: ')+(globalThis.VabesProjectIcons?.entries.find(entry=>entry.id===data.icon)?.[LANG==='en'?'en':'ru']||data.icon)+'\n'+heroLine+(data.systemPrompt?'\n'+projectText('Системный промпт: ','System prompt: ')+data.systemPrompt.slice(0,400)+(data.systemPrompt.length>400?'…':''):'')+'\n'+data.folder+(data.repository?'\n'+data.repository:'')+'\n\n'+(data.agentMode==='none'?projectText('Без нового агента.','No new agent.'):((provider?.name||data.provider)+' · '+(PROJECT_TEXT[{architect:'roleArchitect',coder:'roleCoder',reviewer:'roleReviewer'}[data.role]]?.[LANG==='en'?1:0]||data.role)+(data.agentName?' · '+data.agentName:'')+(data.agentMode==='import'?'\n'+data.cycleFolder+'\n'+data.launcher:data.model?'\n'+data.model:'')));
 }
-async function openProjectWizard(mode='create',key=null){const editor=PROJECT_EDITOR;if(editor.busy||editor.loading||editor.picking)return;editor.returnFocus=document.activeElement;editor.ready=false;editor.projectKey=null;editor.mode=mode;editor.iconChosen=false;editor.step=mode==='cycle'?1:0;editor.savedKey=mode==='cycle'?key:null;editor.feedback=null;$('projectWizardForm').reset();$('projectWizardProvider').dataset.signature='';$('projectWizardAgentMode').value='none';$('projectWizardRole').value='architect';$('projectWizard').showModal();renderProjectWizard();editor.loading=true;renderProjectWizard();try{await projectRequest('project-status');const registry=editor.registry;if(mode!=='create'){const project=registry.projects?.find(p=>p.key===key);if(!project)throw{code:'project-not-found'};if(mode==='edit'&&!project.editable)throw{code:'legacy-read-only'};$('projectWizardName').value=project.name;$('projectWizardFolder').value=project.folder;$('projectWizardRepository').value=project.repository||'';$('projectWizardIcon').value=globalThis.VabesProjectIcons?.valid(project.icon)?project.icon:globalThis.VabesProjectIcons?.suggest(project.name)||'app';editor.iconChosen=true;if(mode==='edit')editor.savedKey=null;editor.projectKey=key;}
+async function openProjectWizard(mode='create',key=null){const editor=PROJECT_EDITOR;if(editor.busy||editor.loading||editor.picking)return;editor.returnFocus=document.activeElement;editor.ready=false;editor.projectKey=null;editor.mode=mode;editor.iconChosen=false;editor.step=mode==='cycle'?1:0;editor.savedKey=mode==='cycle'?key:null;editor.feedback=null;$('projectWizardForm').reset();$('projectWizardProvider').dataset.signature='';$('projectWizardAgentMode').value='none';$('projectWizardRole').value='architect';$('projectWizard').showModal();renderProjectWizard();editor.loading=true;renderProjectWizard();try{await projectRequest('project-status');const registry=editor.registry;if(mode!=='create'){const project=registry.projects?.find(p=>p.key===key);if(!project)throw{code:'project-not-found'};if(mode==='edit'&&!project.editable)throw{code:'legacy-read-only'};$('projectWizardName').value=project.name;$('projectWizardFolder').value=project.folder;$('projectWizardRepository').value=project.repository||'';$('projectWizardIcon').value=globalThis.VabesProjectIcons?.valid(project.icon)?project.icon:globalThis.VabesProjectIcons?.suggest(project.name)||'app';$('projectWizardPlanningHero').value=project.planningHero||'';$('projectWizardSystemPrompt').value=project.systemPrompt||'';editor.iconChosen=true;if(mode==='edit')editor.savedKey=null;editor.projectKey=key;}
  if(mode!=='edit')$('projectWizardAgentMode').value=registry.capabilities?.managedCycleCreation&&registry.providers?.some(p=>p.managed&&p.available!==false)?'managed':mode==='cycle'?'import':'none';editor.ready=true;
  }catch(error){editor.feedback={errorCode:error.code||'network-error'};}finally{editor.loading=false;renderProjectWizard();if(!editor.feedback)(mode==='cycle'?$('projectWizardAgentMode'):$('projectWizardName')).focus();}}
 function closeProjectWizard(){if(PROJECT_EDITOR.busy||PROJECT_EDITOR.loading)return;if(PROJECT_EDITOR.picking)cancelProjectFolderPick();$('projectWizard').close();PROJECT_EDITOR.returnFocus?.focus?.({preventScroll:true});}
-function validateProjectWizard(step){const data=projectWizardData(),invalid=(code,id)=>{PROJECT_EDITOR.feedback={errorCode:code};renderProjectWizard();$(id)?.focus();return false;};if(step===0){if(!data.name||data.name.length>80)return invalid('invalid-project','projectWizardName');if(!/^(?:[a-z]:[\\/]|\\\\|\/)/i.test(data.folder))return invalid('invalid-folder','projectWizardFolder');if(data.repository){let valid=/^git@[A-Za-z0-9.-]+:[\w./-]+(?:\.git)?$/.test(data.repository);try{const url=new URL(data.repository);valid=valid||url.protocol==='https:'&&!url.username&&!url.password&&!url.search&&!url.hash;}catch{}if(!valid)return invalid('invalid-repository','projectWizardRepository');}}
+function validateProjectWizard(step){const data=projectWizardData(),invalid=(code,id)=>{PROJECT_EDITOR.feedback={errorCode:code};renderProjectWizard();$(id)?.focus();return false;};if(step===0){if(!data.name||data.name.length>80)return invalid('invalid-project','projectWizardName');if(!/^(?:[a-z]:[\\/]|\\\\|\/)/i.test(data.folder))return invalid('invalid-folder','projectWizardFolder');if(data.repository){let valid=/^git@[A-Za-z0-9.-]+:[\w./-]+(?:\.git)?$/.test(data.repository);try{const url=new URL(data.repository);valid=valid||url.protocol==='https:'&&!url.username&&!url.password&&!url.search&&!url.hash;}catch{}if(!valid)return invalid('invalid-repository','projectWizardRepository');}if(data.planningHero&&globalThis.VabesProjectPlanLaunch?.isKnownPlanningHeroId&&!globalThis.VabesProjectPlanLaunch.isKnownPlanningHeroId(data.planningHero))return invalid('invalid-project','projectWizardPlanningHero');if(data.systemPrompt.length>12000)return invalid('invalid-project','projectWizardSystemPrompt');}
  if(step===1&&data.agentMode!=='none'){const registry=PROJECT_EDITOR.registry,provider=registry?.providers?.find(p=>p.id===data.provider);if(!provider||!['architect','coder','reviewer'].includes(data.role)||data.agentMode==='managed'&&(!registry.capabilities?.managedCycleCreation||!provider.managed||provider.available===false))return invalid('managed-unavailable','projectWizardProvider');if(data.agentMode==='import'&&(!data.cycleFolder||!data.launcher||!/\.(cmd|bat|ps1)$/i.test(data.launcher)))return invalid('invalid-cycle','projectWizardCycleFolder');}PROJECT_EDITOR.feedback=null;return true;}
-async function saveProjectWizard(){const editor=PROJECT_EDITOR;if(editor.busy||editor.loading||editor.picking||!editor.ready)return false;const data=projectWizardData();if(editor.mode!=='cycle'&&!validateProjectWizard(0)||editor.mode!=='edit'&&!validateProjectWizard(1))return false;editor.busy=true;editor.feedback=null;renderProjectWizard();try{let key=editor.savedKey;if(editor.mode==='edit'){await projectRequest('project-update',{key:editor.projectKey,name:data.name,folder:data.folder,repository:data.repository,icon:data.icon});}else{if(!key){const reply=await projectRequest('project-create',{name:data.name,folder:data.folder,repository:data.repository,icon:data.icon});key=reply.key;editor.savedKey=key;if(!key)throw{code:'network-error'};}if(data.agentMode!=='none'){const common={project:key,provider:data.provider,role:data.role,name:data.agentName,start:false};await projectRequest(data.agentMode==='managed'?'project-cycle-create':'project-cycle-import',data.agentMode==='managed'?{...common,model:data.model||undefined,prompt:data.prompt||undefined}:{...common,folder:data.cycleFolder,launcher:data.launcher});}}
+async function saveProjectWizard(){const editor=PROJECT_EDITOR;if(editor.busy||editor.loading||editor.picking||!editor.ready)return false;const data=projectWizardData();if(editor.mode!=='cycle'&&!validateProjectWizard(0)||editor.mode!=='edit'&&!validateProjectWizard(1))return false;editor.busy=true;editor.feedback=null;renderProjectWizard();try{let key=editor.savedKey;if(editor.mode==='edit'){await projectRequest('project-update',{key:editor.projectKey,name:data.name,folder:data.folder,repository:data.repository,icon:data.icon,planningHero:data.planningHero||'',systemPrompt:data.systemPrompt||''});}else{if(!key){const reply=await projectRequest('project-create',{name:data.name,folder:data.folder,repository:data.repository,icon:data.icon,planningHero:data.planningHero||'',systemPrompt:data.systemPrompt||''});key=reply.key;editor.savedKey=key;if(!key)throw{code:'network-error'};}if(data.agentMode!=='none'){const common={project:key,provider:data.provider,role:data.role,name:data.agentName,start:false};await projectRequest(data.agentMode==='managed'?'project-cycle-create':'project-cycle-import',data.agentMode==='managed'?{...common,model:data.model||undefined,prompt:data.prompt||undefined}:{...common,folder:data.cycleFolder,launcher:data.launcher});}}
  editor.busy=false;closeProjectWizard();renderProjectRegistry();toast(projectText('Проект сохранён. Агенты не запускались.','Project saved. No agents were started.'));void tick();return true;}catch(error){editor.feedback={errorCode:error.code||'network-error'};return false;}finally{editor.busy=false;renderProjectWizard();renderProjectRegistry();}}
 function cancelProjectFolderPick(reason='cancelled'){const editor=PROJECT_EDITOR,picker=editor.picker;if(!picker)return false;editor.picker=null;editor.picking=false;editor.pickerGeneration++;clearTimeout(picker.timer);const cancelController=new AbortController(),cancelTimer=setTimeout(()=>cancelController.abort(),2000),cancelPromise=projectRequest('project-pick-cancel',{},cancelController.signal).catch(()=>{}).finally(()=>{clearTimeout(cancelTimer);if(editor.pickerCancellation===cancelPromise)editor.pickerCancellation=null;renderProjectWizard();});editor.pickerCancellation=cancelPromise;picker.controller.abort();editor.feedback=reason==='timeout'?{errorCode:'picker-timeout'}:{kind:'picker-cancelled'};renderProjectWizard();if($('projectWizard').open)$(picker.target)?.focus();return true;}
 async function pickWizardFolder(id){const editor=PROJECT_EDITOR;if(!['projectWizardFolder','projectWizardCycleFolder'].includes(id)||editor.busy||editor.loading||editor.picking||editor.pickerCancellation)return;const picker={target:id,generation:++editor.pickerGeneration,controller:new AbortController(),timer:null};editor.picker=picker;editor.picking=true;editor.feedback=null;renderProjectWizard();picker.timer=setTimeout(()=>{if(editor.picker===picker)cancelProjectFolderPick('timeout');},60000);
@@ -15494,15 +15624,15 @@ function renderSettings(){
  renderTelegramSettings();renderAttentionPolicySettings();renderSettingsNavigation();renderProjectRegistry();renderProjectWizard();
  const projects=new Set([...(D?.projects||[]).map(p=>p.key),...(D?.lanes||[]).map(l=>l.key||l.project)].filter(Boolean)).size;$('settingProjectsCount').textContent=!D?tx('Жду список подключённых проектов.','Waiting for connected projects.'):tx('Подключено проектов: ','Connected projects: ')+projects;
  const lic=$('settingLicenseActive');if(lic&&!lic.dataset.busy){lic.checked=D?.owl?.licenseActive===true;lic.disabled=false;}
- const mcpNote=D?.mcp?.feature?tx('MCP: '+((D.mcp.enabled&&D?.owl?.licenseActive)?tx('stdio готов','stdio ready'):tx('включи MCP и лицензию в «Подключения»','enable MCP and license under Connections'))+'.'):'';
+ const mcpStdioReady=(D?.mcp?.servers||[]).some(s=>s.state==='running'&&s.id!=='cursor'&&s.id!=='codex');
+ const mcpNote=D?.mcp?.feature?tx('MCP: '+(mcpStdioReady?tx('stdio подключён','stdio connected'):tx('проверь состояние в «Подключения»','check status under Connections'))+'.'):'';
  const hint=$('settingLicenseActiveHint');if(hint&&mcpNote)hint.textContent=(SETTINGS_TEXT.licenseActiveHint[LANG==='en'?1:0])+' '+mcpNote;
  if(!window.__vabesConnUi){
-  import('./settings-connections-runtime.mjs').then(m=>{window.__vabesConnUi=m;window.VabesSettingsConnections=m; m.renderConnectionsSettings(D,LANG);}).catch(()=>{});
+  import('./settings-connections-runtime.mjs').then(m=>{window.__vabesConnUi=m;window.VabesSettingsConnections=m; m.renderConnectionsSettings(D,LANG);}).catch(()=>{const status=$('settingMcpStatus');if(status)status.textContent=tx('Модуль настроек не загрузился. Перезапусти табло и проверь соединение.','Settings module did not load. Restart the dashboard and check the connection.');});
  }else window.VabesSettingsConnections?.renderConnectionsSettings?.(D,LANG);
 }
 document.addEventListener('vabes-owl-settings-saved',event=>{if(D&&event.detail?.owl){D.owl=event.detail.owl;renderSettings();}});
 document.addEventListener('vabes-owl-settings-save-failed',()=>{if(D)renderSettings();});
-document.addEventListener('change',async event=>{if(event.target.id!=='settingLicenseActive')return;const tx=(ru,en)=>LANG==='en'?en:ru;const box=event.target;const prev=!box.checked;box.dataset.busy='1';box.disabled=true;try{const r=await fetch('/api/owl',{method:'POST',headers:{'content-type':'application/json','x-loops-token':typeof TOKEN!=='undefined'?TOKEN:''},body:JSON.stringify({op:'save',licenseActive:box.checked,lang:LANG})});const j=await r.json();if(!j?.ok){box.checked=prev;$('settingLicenseActiveFeedback').textContent=tx('Не удалось сохранить.','Could not save.');}else{$('settingLicenseActiveFeedback').textContent=tx('Сохранено.','Saved.');void tick();}}catch{box.checked=prev;$('settingLicenseActiveFeedback').textContent=tx('Нет связи с табло.','No connection to the dashboard.');}finally{delete box.dataset.busy;box.disabled=false;renderSettings();}});
 document.addEventListener('input',event=>{if(event.target.id==='settingIdleWalkDistance')$('settingIdleWalkValue').textContent=event.target.value;});
 document.addEventListener('change',async event=>{if(!['settingIdleWalk','settingIdleWalkDistance'].includes(event.target.id))return;try{const values=event.target.id==='settingIdleWalk'?{idleWalk:event.target.checked}:{idleWalkDistance:Number(event.target.value)},ok=await window.VabesDashboard?.setIdleWalk(values);$('settingIdleWalkFeedback').textContent=ok?(LANG==='en'?'Walk settings saved.':'Настройки прогулок сохранены.'):(LANG==='en'?'Update or connect the Windows owl to save walks.':'Для сохранения подключи обновлённую Windows-сову.');}catch{$('settingIdleWalkFeedback').textContent=LANG==='en'?'Choose 5–24 pixels.':'Выбери от 5 до 24 пикселей.';}renderSettings();});
 document.addEventListener('change',event=>{if(event.target.id==='settingDashboardResolution'){const next=event.target.value;lsSet(DASH_RESOLUTION_LS_KEY,DASH_RESOLUTION_VALUES.includes(next)?next:'auto');applyDashboardResolution(next);return;}const headerSensorMap={settingHeaderSensorCpu:'cpu',settingHeaderSensorRam:'ram',settingHeaderSensorDisk:'disk'};const sensorKey=headerSensorMap[event.target.id];if(sensorKey){lsSet(HEADER_SENSOR_LS[sensorKey],event.target.checked?'1':'0');renderHeaderSystemSensors();return;}if(event.target.id==='settingOwlMotion'){if(window.VabesDashboard?.setMotion)void window.VabesDashboard.setMotion(event.target.checked);else{lsSet('owlMotion',event.target.checked?'1':'0');renderSettings()}}if(event.target.id==='settingOwlBehavior')void window.VabesDashboard?.setBehavior(event.target.value);if(event.target.id==='settingOwlOpacity')void window.VabesDashboard?.setOpacity(Number(event.target.value)/100)});
