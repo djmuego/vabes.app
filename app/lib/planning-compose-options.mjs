@@ -34,6 +34,44 @@ export const PLANNING_DEFAULT_ARCHITECT_CHANNEL = 'codex';
 export const PLANNING_DEFAULT_EXECUTOR_POWER = 'balanced';
 export const PLANNING_DEFAULT_HERO_ID = '01-vabes';
 
+/** MVP planning: subscription CLI only; MCP/API channels behind advanced toggle. */
+export const PLANNING_MVP_ARCHITECT_CHANNEL_IDS = Object.freeze(['codex', 'cursor', 'claude']);
+export const PLANNING_ADVANCED_ARCHITECT_CHANNEL_IDS = Object.freeze([
+  'mcp-vibes-app',
+  'github',
+  'gemini',
+  'deepseek',
+]);
+
+/**
+ * @param {{ advanced?: boolean }} [opts]
+ */
+export function planningArchitectChannelsForUi(opts = {}) {
+  const advanced = opts.advanced === true;
+  const ids = advanced
+    ? [...PLANNING_MVP_ARCHITECT_CHANNEL_IDS, ...PLANNING_ADVANCED_ARCHITECT_CHANNEL_IDS]
+    : PLANNING_MVP_ARCHITECT_CHANNEL_IDS;
+  return PLANNING_ARCHITECT_CHANNELS.filter((c) => ids.includes(c.id));
+}
+
+/**
+ * @param {{ advanced?: boolean, language?: 'ru' | 'en' }} [opts]
+ */
+export function planningExecutorPowerForUi(opts = {}) {
+  const advanced = opts.advanced === true;
+  const lang = opts.language === 'en' ? 'en' : 'ru';
+  if (advanced) return [...PLANNING_EXECUTOR_POWER];
+  const balanced = PLANNING_EXECUTOR_POWER.find((p) => p.id === PLANNING_DEFAULT_EXECUTOR_POWER);
+  if (!balanced) return [...PLANNING_EXECUTOR_POWER];
+  return [
+    {
+      ...balanced,
+      labelRu: 'Авто (MVP)',
+      labelEn: 'Auto (MVP)',
+    },
+  ];
+}
+
 /** Project-local architect chat (not portfolio meta-architect). */
 export const PROJECT_ARCHITECT_THREAD_ID = 'project-architect';
 

@@ -14,12 +14,12 @@ import {
 } from './project-priority.mjs';
 import { renderChatMessageToolbarHTML } from './chat-message-chrome.mjs';
 import {
-  PLANNING_ARCHITECT_CHANNELS,
-  PLANNING_EXECUTOR_POWER,
   PLANNING_DEFAULT_ARCHITECT_CHANNEL,
   PLANNING_DEFAULT_EXECUTOR_POWER,
   PLANNING_DEFAULT_HERO_ID,
   loadPlanningHeroes,
+  planningArchitectChannelsForUi,
+  planningExecutorPowerForUi,
   resolveProjectPlanningHeroId,
 } from './planning-compose-options.mjs';
 import { renderPlanningArchitectScopeHTML } from './planning-architect-scope.mjs';
@@ -2494,10 +2494,62 @@ function renderPlanningOptionRow(esc, language, projectKey, { id, labelFor, labe
   </div>`;
 }
 
-const PLANNING_VOICE_MIC_SVG =
-  '<svg class="ppl-planning-voice-ic" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 14a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v5a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a1 1 0 0 0 0 2h1.05A7 7 0 0 0 11 17.93V20H9a1 1 0 1 0 0 2h6a1 1 0 1 0 0-2h-2v-2.07A7 7 0 0 0 17.95 13H19a1 1 0 1 0 0-2h-2Z"/></svg>';
-const PLANNING_VOICE_CALL_SVG =
-  '<svg class="ppl-planning-voice-ic" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M6.62 10.79a15.05 15.05 0 0 0 6.59 6.59l2.2-2.2a1 1 0 0 1 1-.24 11.36 11.36 0 0 0 3.56.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 5a1 1 0 0 1 1-1h3.51a1 1 0 0 1 1 1 11.36 11.36 0 0 0 .57 3.56 1 1 0 0 1-.24 1l-2.22 2.23Z"/></svg>';
+function renderPlanningMessageBlockHTML(esc, language, m, index, opts) {
+  const role = m.role === 'assistant' ? 'assistant' : m.role === 'system' ? 'system' : 'user';
+  const label =
+    role === 'assistant'
+      ? opts.companion
+      : role === 'system'
+        ? trProject(language, 'Табло', 'Board')
+        : trProject(language, 'Вы', 'You');
+  const msgId = String(m.id || `p-${index}-${m.at || index}`);
+  const warn = m.warning ? `<p class="ppl-planning-warn mut">${esc(String(m.warning))}</p>` : '';
+  const fwd = m.forwardedId
+    ? `<p class="ppl-planning-fwd mut">${esc(trProject(language, 'Поручение архитектору:', 'To the architect:'))} <code>${esc(String(m.forwardedId))}</code></p>`
+    : '';
+  const via =
+    role === 'assistant' && (m.viaChannel || m.source)
+      ? renderViaNetworkBadgeHTML(esc, language, String(m.viaChannel || m.source))
+      : '';
+  const multi =
+    opts.activeChannels.length > 1 && role === 'assistant' ? ' ppl-planning-msg--multi-net' : '';
+  const toolbar = renderChatMessageToolbarHTML(esc, language, {
+    msgId,
+    at: m.at,
+    feedback: m.feedback === 'up' || m.feedback === 'down' ? m.feedback : null,
+    editable: role === 'assistant',
+    forwardable: role !== 'system',
+  });
+  const bubble = `<div class="ppl-planning-msg ppl-planning-msg--${role}${multi}" data-chat-msg-id="${esc(msgId)}" data-chat-project-key="${esc(opts.projectKey)}"><span class="ppl-planning-msg-label">${esc(label)}${via ? ` ${via}` : ''}</span><p class="vabes-chat-msg-body" data-user-content>${esc(String(m.text || ''))}</p>${warn}${fwd}${toolbar}</div>`;
+  if (!opts.chatsVsc) return bubble;
+  const rowRole = role === 'user' ? 'user' : role === 'assistant' ? 'assistant' : 'system';
+  const userInitial = esc(trProject(language, 'Вы', 'You').charAt(0));
+  const assistantHero = esc(String(opts.threadHeroId || PLANNING_DEFAULT_HERO_ID));
+  const avatar =
+    role === 'user'
+      ? `<span class="ppl-planning-msg-avatar" aria-hidden="true"><span class="ppl-session-avatar ppl-session-avatar--user">${userInitial}</span></span>`
+      : `<span class="ppl-planning-msg-avatar" aria-hidden="true"><span class="ppl-session-avatar" data-hero-id="${assistantHero}"></span></span>`;
+  return `<div class="ppl-planning-msg-row ppl-planning-msg-row--${rowRole}" data-chat-msg-row="${rowRole}">${avatar}${bubble}</div>`;
+}
+
+/** Secondary settings for the compact chat composer. */
+function renderPlanningChatsComposeOverflowHTML(esc, language, busy, projectKey) {
+  const orchSettings = esc(
+    trProject(language, 'Настройки оркестратора', 'Orchestrator settings'),
+  );
+  const architectSettings = esc(
+    trProject(language, 'Модели и мощность (архитектор)', 'Models and power (architect)'),
+  );
+  return `<div class="chats-vsc-compose-overflow" data-chats-compose-overflow>
+    <button type="button" class="btn btn--ghost btn--icon chats-vsc-compose-overflow-btn" data-chats-compose-overflow-trigger aria-haspopup="dialog" aria-expanded="false" aria-label="${esc(trProject(language, 'Настройки чата', 'Chat settings'))}" title="${esc(trProject(language, 'Настройки чата', 'Chat settings'))}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/><circle cx="9" cy="7" r="2" fill="currentColor" stroke="none"/><circle cx="16" cy="12" r="2" fill="currentColor" stroke="none"/><circle cx="11" cy="17" r="2" fill="currentColor" stroke="none"/></svg></button>
+    <div class="chats-vsc-compose-menu ppl-planning-compose-menu" data-chats-compose-menu role="dialog" aria-label="${esc(trProject(language, 'Настройки чата', 'Chat settings'))}" hidden>
+      <p class="chats-vsc-compose-menu-title">${esc(trProject(language, 'Настройки чата', 'Chat settings'))}</p>
+      <div class="chats-vsc-compose-context" data-chats-compose-context></div>
+      <button type="button" class="chats-vsc-compose-menu-item ppl-planning-compose-menu-item" data-chats-orchestrator-settings data-settings-page="meta-architect">${orchSettings}</button>
+      <button type="button" class="chats-vsc-compose-menu-item ppl-planning-compose-menu-item" data-chats-orchestrator-settings data-settings-page="architect">${architectSettings}</button>
+    </div>
+  </div>`;
+}
 
 /** Compose actions: inline compact bar (default) or legacy block below controls. */
 export function renderPlanningComposeActionsHTML(esc, language, busy, chatsVsc, inline = true) {
@@ -2509,26 +2561,13 @@ export function renderPlanningComposeActionsHTML(esc, language, busy, chatsVsc, 
     const cls = chatsVsc
       ? 'ppl-planning-actions ppl-planning-actions--chats ppl-planning-actions--inline'
       : 'ppl-planning-actions ppl-planning-actions--inline';
-    const voice =
-      chatsVsc
-        ? (() => {
-            const mic = esc(trProject(language, 'Голосовой ввод', 'Voice input'));
-            const call = esc(trProject(language, 'Позвонить агенту', 'Call agent'));
-            return `<button type="button" class="btn btn--ghost btn--icon ppl-planning-voice-btn" data-planning-voice-mic aria-label="${mic}" title="${mic}" aria-pressed="false"${busy ? ' disabled' : ''}>${PLANNING_VOICE_MIC_SVG}</button>
-      <button type="button" class="btn btn--ghost btn--icon ppl-planning-voice-btn" data-planning-voice-call aria-label="${call}" title="${call}"${busy ? ' disabled' : ''}>${PLANNING_VOICE_CALL_SVG}</button>`;
-          })()
-        : '';
     return `<div class="${cls}">
-      ${voice}
-      <button type="submit" class="btn btn--send ppl-planning-send-btn ppl-planning-send-btn--inline" aria-label="${sendTitle}" title="${sendTitle}"${busy ? ' disabled' : ''}>${chatsVsc ? send : '↑'}</button>
+      ${chatsVsc ? '' : `<button type="button" class="btn btn--ghost ppl-planning-dictate-btn" data-planning-dictate aria-label="${esc(trProject(language, 'Надиктовать сообщение', 'Dictate a message'))}" title="${esc(trProject(language, 'Надиктовать сообщение', 'Dictate a message'))}" aria-pressed="false"${busy ? ' disabled' : ''}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v5m-4 0h8"/></svg></button>`}
+      <button type="submit" class="btn btn--send ppl-planning-send-btn ppl-planning-send-btn--inline" aria-label="${sendTitle}" title="${sendTitle}"${busy ? ' disabled' : ''}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 14-7-5 14-3-6-6-1Z"/><path d="m11 13 8-8"/></svg></button>
     </div>`;
   }
   if (chatsVsc) {
-    const mic = esc(trProject(language, 'Голосовой ввод', 'Voice input'));
-    const call = esc(trProject(language, 'Позвонить агенту', 'Call agent'));
     return `<div class="ppl-planning-actions ppl-planning-actions--chats">
-      <button type="button" class="btn btn--ghost btn--icon ppl-planning-voice-btn" data-planning-voice-mic aria-label="${mic}" title="${mic}" aria-pressed="false"${busy ? ' disabled' : ''}>${PLANNING_VOICE_MIC_SVG}</button>
-      <button type="button" class="btn btn--ghost btn--icon ppl-planning-voice-btn" data-planning-voice-call aria-label="${call}" title="${call}"${busy ? ' disabled' : ''}>${PLANNING_VOICE_CALL_SVG}</button>
       <button type="submit" class="btn btn--send ppl-planning-send-btn"${busy ? ' disabled' : ''}>${send}</button>
     </div>`;
   }
@@ -2545,16 +2584,112 @@ function renderPlanningComposeBarHTML(esc, language, projectKey, { busy, compose
   const on = attachLabel ? ' ppl-planning-attach-btn--on' : '';
   const hint = attachLabel
     ? `<p class="ppl-planning-attach-hint mut" data-planning-file-label>${esc(attachLabel)} · <button type="button" class="btn btn--ghost ppl-planning-attach-clear" data-planning-file-clear>${esc(trProject(language, 'Убрать', 'Remove'))}</button></p>`
-    : '';
-  return `<div class="ppl-planning-compose-bar">
-    <div class="ppl-planning-compose-input-row">
+  : '';
+  const overflow = chatsVsc ? renderPlanningChatsComposeOverflowHTML(esc, language, busy, projectKey) : '';
+  const barCls = chatsVsc
+    ? 'chats-vsc-input-compartment ppl-planning-compose-bar'
+    : 'ppl-planning-compose-bar';
+  const rowCls = chatsVsc
+    ? 'ppl-planning-compose-input-row chats-vsc-input-row'
+    : 'ppl-planning-compose-input-row';
+  return `<div class="${barCls}">
+    <div class="${rowCls}">
       <input type="file" id="${fileId}" data-planning-file accept=".md,.txt,text/plain,text/markdown,image/png,image/jpeg,image/webp,image/gif" hidden${busy ? ' disabled' : ''} />
       <button type="button" class="btn btn--ghost btn--icon ppl-planning-attach-btn${on}" data-planning-file-trigger aria-label="${attachCap}" title="${attachCap}" aria-pressed="${attachLabel ? 'true' : 'false'}"${busy ? ' disabled' : ''}><span class="ppl-planning-attach-glyph" aria-hidden="true">+</span></button>
       <textarea id="pplPlanningInput" class="ppl-planning-compose-field" data-planning-input name="message" rows="1" placeholder="${esc(composePh)}"${busy ? ' disabled' : ''}></textarea>
-      ${renderPlanningComposeActionsHTML(esc, language, busy, chatsVsc, true)}
+      ${overflow}${renderPlanningComposeActionsHTML(esc, language, busy, chatsVsc, true)}
     </div>
     ${hint}
   </div>`;
+}
+
+function renderPlanningComposeFormInnerHTML(ctx) {
+  const esc = ctx.esc;
+  const language = ctx.language === 'en' ? 'en' : 'ru';
+  const projectKey = String(ctx.projectKey || '');
+  const busy = !!ctx.busy;
+  const chatsVsc = !!ctx.chatsVscShell;
+  const channelSelected = ctx.planningChannelSelected || PLANNING_DEFAULT_ARCHITECT_CHANNEL;
+  const powerSelected = ctx.planningExecutorPowerSelected || PLANNING_DEFAULT_EXECUTOR_POWER;
+  const channelsAdvanced = ctx.planningChannelsAdvanced === true;
+  const architectChannels = planningArchitectChannelsForUi({ advanced: channelsAdvanced });
+  const executorOptions = planningExecutorPowerForUi({ advanced: channelsAdvanced, language });
+  const showGeminiModels = channelSelected === 'gemini';
+  const showDeepseekModels = channelSelected === 'deepseek';
+  const activeThreadId = String(ctx.planningActiveThreadId || 'architect');
+  const isMetaOrchestrator = activeThreadId === 'architect';
+  const composePh = isMetaOrchestrator
+    ? trProject(
+        language,
+        'Роль, полномочия, инструкции для оркестратора…',
+        'Role, authority, standing instructions for the orchestrator…',
+      )
+    : trProject(language, 'Идея, гипотеза, вопрос…', 'Idea, hypothesis, question…');
+  return `${renderPlanningComposeBarHTML(esc, language, projectKey, {
+    busy,
+    composePh,
+    attachLabel: ctx.attachLabel,
+    chatsVsc,
+  })}
+      <div class="ppl-planning-controls" data-planning-controls${chatsVsc ? ' data-planning-controls--dock' : ''}>
+        <label class="ppl-planning-model-row ppl-planning-advanced-toggle">
+          <input type="checkbox" data-planning-channels-advanced data-planning-key="${esc(projectKey)}"${channelsAdvanced ? ' checked' : ''}${busy ? ' disabled' : ''} />
+          <span>${esc(trProject(language, 'Расширенные каналы (MCP, API)', 'Advanced channels (MCP, API)'))}</span>
+        </label>
+        ${renderPlanningOptionRow(esc, language, projectKey, {
+          id: 'pplPlanningChannel',
+          labelFor: 'planningChannel',
+          label: trProject(language, 'Архитектор (канал)', 'Architect (channel)'),
+          options: architectChannels,
+          selected: channelSelected,
+          dataAttr: 'data-planning-channel',
+          busy,
+        })}
+        ${renderPlanningOptionRow(esc, language, projectKey, {
+          id: 'pplPlanningExecutor',
+          labelFor: 'planningExecutorPower',
+          label: trProject(
+            language,
+            channelsAdvanced ? 'Мощность исполнителя' : 'Модель исполнителя',
+            channelsAdvanced ? 'Executor power' : 'Executor model',
+          ),
+          options: executorOptions,
+          selected: powerSelected,
+          dataAttr: 'data-planning-executor',
+          busy,
+        })}
+        ${showGeminiModels ? `<div class="ppl-planning-model-row" data-planning-gemini-row>
+        <label for="pplPlanningModel">${esc(trProject(language, 'Модель Gemini API', 'Gemini API model'))}</label>
+        <select id="pplPlanningModel" name="architectModel" data-planning-model data-planning-key="${esc(projectKey)}"${busy ? ' disabled' : ''}>
+          <option value="">${esc(trProject(language, ctx.planningModelDefault ? `По умолчанию (${ctx.planningModelDefault})` : 'По умолчанию из настроек совы', ctx.planningModelDefault ? `Default (${ctx.planningModelDefault})` : 'Default from owl settings'))}</option>
+          ${(Array.isArray(ctx.planningModels) ? ctx.planningModels : [])
+            .map((m) => `<option value="${esc(String(m))}"${String(m) === String(ctx.planningModelSelected || '') ? ' selected' : ''}>${esc(String(m))}</option>`)
+            .join('')}
+        </select>
+      </div>` : ''}
+        ${showDeepseekModels ? renderPlanningOptionRow(esc, language, projectKey, {
+          id: 'pplPlanningDeepseekModel',
+          labelFor: 'planningDeepseekModel',
+          label: trProject(language, 'Модель DeepSeek API', 'DeepSeek API model'),
+          options: ['deepseek-chat', 'deepseek-reasoner'],
+          selected: ctx.planningModelSelected || 'deepseek-chat',
+          dataAttr: 'data-planning-model',
+          busy,
+        }) : ''}
+      </div>
+      <p class="settings-note ppl-planning-route-note" data-planning-route-hint hidden></p>`;
+}
+
+/** Chats hub: compose dock sits in the bottom stack with CLI strip and thread row. */
+export function renderPlanningChatsComposeDock(ctx) {
+  const esc = ctx.esc;
+  const language = ctx.language === 'en' ? 'en' : 'ru';
+  const projectKey = String(ctx.projectKey || '');
+  const busy = !!ctx.busy;
+  return `<form class="ppl-planning-compose chats-vsc-compose-dock" data-planning-form data-planning-key="${esc(projectKey)}"${busy ? ' data-planning-busy="1"' : ''}>
+      <label class="sr-only" for="pplPlanningInput">${esc(trProject(language, 'Сообщение', 'Message'))}</label>
+      ${renderPlanningComposeFormInnerHTML({ ...ctx, chatsVscShell: true })}
+    </form>`;
 }
 
 export function renderPlanningPanel(ctx) {
@@ -2580,50 +2715,33 @@ export function renderPlanningPanel(ctx) {
   );
   const messages = Array.isArray(ctx.messages) ? ctx.messages : [];
   const busy = !!ctx.busy;
+  const chatsVsc = !!ctx.chatsVscShell;
   const activeThreadId = String(ctx.planningActiveThreadId || 'architect');
   const activeThreadRow = (Array.isArray(ctx.planningChatThreads) ? ctx.planningChatThreads : []).find(
     (t) => String(t?.id) === activeThreadId,
   );
   const activeChannels = threadChannelsFromMeta(activeThreadRow, channelSelected);
+  const threadHeroId = String(
+    activeThreadRow?.heroId || heroSelected || PLANNING_DEFAULT_HERO_ID,
+  );
   const thread =
     messages.length === 0
       ? `<p class="ppl-planning-empty mut">${esc(trProject(language, 'Пока пусто — напиши первую мысль.', 'Nothing yet — write your first thought.'))}</p>`
       : messages
-          .map((m, index) => {
-            const role = m.role === 'assistant' ? 'assistant' : m.role === 'system' ? 'system' : 'user';
-            const label =
-              role === 'assistant'
-                ? companion
-                : role === 'system'
-                  ? trProject(language, 'Табло', 'Board')
-                  : trProject(language, 'Вы', 'You');
-            const msgId = String(m.id || `p-${index}-${m.at || index}`);
-            const warn = m.warning ? `<p class="ppl-planning-warn mut">${esc(String(m.warning))}</p>` : '';
-            const fwd = m.forwardedId
-              ? `<p class="ppl-planning-fwd mut">${esc(trProject(language, 'Поручение архитектору:', 'To the architect:'))} <code>${esc(String(m.forwardedId))}</code></p>`
-              : '';
-            const via =
-              role === 'assistant' && (m.viaChannel || m.source)
-                ? renderViaNetworkBadgeHTML(esc, language, String(m.viaChannel || m.source))
-                : '';
-            const multi =
-              activeChannels.length > 1 && role === 'assistant'
-                ? ' ppl-planning-msg--multi-net'
-                : '';
-            const toolbar = renderChatMessageToolbarHTML(esc, language, {
-              msgId,
-              at: m.at,
-              feedback: m.feedback === 'up' || m.feedback === 'down' ? m.feedback : null,
-              editable: role === 'assistant',
-            });
-            return `<div class="ppl-planning-msg ppl-planning-msg--${role}${multi}" data-chat-msg-id="${esc(msgId)}" data-chat-project-key="${esc(ctx.projectKey)}"><span class="ppl-planning-msg-label">${esc(label)}${via ? ` ${via}` : ''}</span><p class="vabes-chat-msg-body" data-user-content>${esc(String(m.text || ''))}</p>${warn}${fwd}${toolbar}</div>`;
-          })
+          .map((m, index) =>
+            renderPlanningMessageBlockHTML(esc, language, m, index, {
+              companion,
+              projectKey,
+              chatsVsc,
+              threadHeroId,
+              activeChannels,
+            }),
+          )
           .join('');
   const busyLine = busy
     ? `<p class="ppl-planning-typing mut" data-planning-typing>${esc(trProject(language, `${companion} думает…`, `${companion} is thinking…`))}</p>`
     : '';
   const isMetaOrchestrator = activeThreadId === 'architect';
-  const chatsVsc = !!ctx.chatsVscShell;
   const chatThreads = Array.isArray(ctx.planningChatThreads)
     ? ctx.planningChatThreads
     : buildPlanningChatThreads({
@@ -2635,13 +2753,13 @@ export function renderPlanningPanel(ctx) {
         projectHeroId: projectPlanningHeroId,
         modulesDoc: ctx.planningModulesDoc,
         statusDoc: ctx.planningStatusDoc,
-        includeOrchestrator: !chatsVsc,
+        includeOrchestrator: chatsVsc ? true : !chatsVsc,
         includeLiveLanes: false,
         saved: ctx.planningChatThreadsSaved,
         planningBusy: busy,
         activeThreadId,
       });
-  const chatRail = chatsVsc ? '' : renderPlanningChatRailHTML(esc, language, chatThreads, activeThreadId);
+  const chatRail = renderPlanningChatRailHTML(esc, language, chatThreads, activeThreadId);
   const chatMenu = renderPlanningChatContextMenuHTML(esc, language);
   const projectLabel = String(ctx.projectName || projectKey || '').trim();
   const projectBadge =
@@ -2664,13 +2782,6 @@ export function renderPlanningPanel(ctx) {
           'Codex + MCP. Read/write across the portfolio without asking on routine work; delete, prod, and secrets need your explicit yes.',
         )
       : intro;
-  const composePh = isMetaOrchestrator
-    ? trProject(
-        language,
-        'Роль, полномочия, инструкции для оркестратора…',
-        'Role, authority, standing instructions for the orchestrator…',
-      )
-    : trProject(language, 'Идея, гипотеза, вопрос…', 'Idea, hypothesis, question…');
   return `<section class="ppl-panel-body ppl-planning${chatsVsc ? ' ppl-planning--chats-vsc' : ''}" data-project-part="planning" data-planning-project-key="${esc(projectKey)}" data-planning-thread="${esc(activeThreadId)}" data-planning-architect-channel="${esc(channelSelected)}"${busy ? ' data-planning-busy="1"' : ''}>
     <header class="ppl-planning-head">
       <div class="ppl-planning-head-row">
@@ -2679,7 +2790,7 @@ export function renderPlanningPanel(ctx) {
       </div>
       <p class="mut">${esc(headIntro)}</p>
     </header>
-    <div class="ppl-planning-layout">
+    <div class="ppl-planning-layout${chatsVsc ? ' ppl-planning-layout--chats-vsc' : ''}">
       <div class="ppl-planning-chat" data-planning-chat aria-live="polite">
         <div class="ppl-planning-chat-toolbar" role="toolbar" aria-label="${esc(trProject(language, 'Диалог', 'Conversation'))}">
           <button type="button" class="btn btn--ghost ppl-planning-chat-tool" data-planning-chat-history${busy ? ' disabled' : ''}>${esc(trProject(language, 'История с архитектором', 'Architect history'))}</button>
@@ -2687,7 +2798,7 @@ export function renderPlanningPanel(ctx) {
         </div>
         <div class="ppl-planning-thread" data-planning-thread>${thread}${busyLine}</div>
       </div>
-      ${chatRail}
+      ${chatsVsc ? '' : chatRail}
     </div>
     ${chatMenu}
     ${routeBanner}
@@ -2696,59 +2807,19 @@ export function renderPlanningPanel(ctx) {
         ? renderAgentNetworkStripHTML(esc, language, activeChannels, { busy, formName: 'threadNetworks' })
         : ''
     }
-    <form class="ppl-planning-compose" data-planning-form data-planning-key="${esc(ctx.projectKey)}">
+    ${
+      chatsVsc
+        ? ''
+        : `<form class="ppl-planning-compose" data-planning-form data-planning-key="${esc(ctx.projectKey)}">
       <label class="sr-only" for="pplPlanningInput">${esc(trProject(language, 'Сообщение', 'Message'))}</label>
       ${
-        !chatsVsc && Array.isArray(ctx.scopeProjects) && ctx.scopeProjects.length
+        Array.isArray(ctx.scopeProjects) && ctx.scopeProjects.length
           ? renderPlanningArchitectScopeHTML(esc, language, ctx.scopeProjects, ctx.architectScopeSelected || [projectKey], { busy })
           : ''
       }
-      ${renderPlanningComposeBarHTML(esc, language, projectKey, {
-        busy,
-        composePh,
-        attachLabel: ctx.attachLabel,
-        chatsVsc,
-      })}
-      <div class="ppl-planning-controls" data-planning-controls>
-        ${renderPlanningOptionRow(esc, language, projectKey, {
-          id: 'pplPlanningChannel',
-          labelFor: 'planningChannel',
-          label: trProject(language, 'Архитектор (канал)', 'Architect (channel)'),
-          options: PLANNING_ARCHITECT_CHANNELS,
-          selected: channelSelected,
-          dataAttr: 'data-planning-channel',
-          busy,
-        })}
-        ${renderPlanningOptionRow(esc, language, projectKey, {
-          id: 'pplPlanningExecutor',
-          labelFor: 'planningExecutorPower',
-          label: trProject(language, 'Мощность исполнителя', 'Executor power'),
-          options: PLANNING_EXECUTOR_POWER,
-          selected: powerSelected,
-          dataAttr: 'data-planning-executor',
-          busy,
-        })}
-        ${showGeminiModels ? `<div class="ppl-planning-model-row" data-planning-gemini-row>
-        <label for="pplPlanningModel">${esc(trProject(language, 'Модель Gemini API', 'Gemini API model'))}</label>
-        <select id="pplPlanningModel" name="architectModel" data-planning-model data-planning-key="${esc(projectKey)}"${busy ? ' disabled' : ''}>
-          <option value="">${esc(trProject(language, ctx.planningModelDefault ? `По умолчанию (${ctx.planningModelDefault})` : 'По умолчанию из настроек совы', ctx.planningModelDefault ? `Default (${ctx.planningModelDefault})` : 'Default from owl settings'))}</option>
-          ${(Array.isArray(ctx.planningModels) ? ctx.planningModels : [])
-            .map((m) => `<option value="${esc(String(m))}"${String(m) === String(ctx.planningModelSelected || '') ? ' selected' : ''}>${esc(String(m))}</option>`)
-            .join('')}
-        </select>
-      </div>` : ''}
-        ${showDeepseekModels ? renderPlanningOptionRow(esc, language, projectKey, {
-          id: 'pplPlanningDeepseekModel',
-          labelFor: 'planningDeepseekModel',
-          label: trProject(language, 'Модель DeepSeek API', 'DeepSeek API model'),
-          options: ['deepseek-chat', 'deepseek-reasoner'],
-          selected: ctx.planningModelSelected || 'deepseek-chat',
-          dataAttr: 'data-planning-model',
-          busy,
-        }) : ''}
-      </div>
-      <p class="settings-note ppl-planning-route-note" data-planning-route-hint hidden></p>
-    </form>
+      ${renderPlanningComposeFormInnerHTML({ ...ctx, chatsVscShell: false })}
+    </form>`
+    }
     ${renderPlanningAddAgentDialogHTML(esc, language, projectKey)}
   </section>`;
 }

@@ -16,6 +16,7 @@ import {
 } from './lib/planning-compose-options.mjs';
 import { isMcpPlanningConnector, resolveCliChannelForPlanningConnector, resolveMcpServerId } from './lib/vabes-mcp-connector-id.mjs';
 import { runMcpPrimaryWithFailover } from './lib/vabes-connector-executor.mjs';
+import { planningArchitectVariant } from './lib/meta-architect-authority.mjs';
 import { gateArchitectSubscriptionRoute } from './lib/architect-subscription-gate.mjs';
 import { architectScopePromptLines, resolveArchitectProjectScope } from './lib/planning-architect-scope.mjs';
 import {
@@ -59,7 +60,7 @@ const DEFAULTS = Object.freeze({
   },
   forwardDefault: 'vabes',
   licenseActive: false,
-  mcp: { enabled: true, privacy: false, primaryConnector: true },
+  mcp: { enabled: true, privacy: false, primaryConnector: false },
   planning: { architectChannel: PLANNING_DEFAULT_ARCHITECT_CHANNEL, defaultHero: '01-vabes' },
   reasoning: { ...DEFAULT_REASONING, enabled: { ...DEFAULT_REASONING.enabled } },
 });
@@ -624,7 +625,8 @@ export function createOwlBrain(options) {
 
   async function chat(body) {
     const lang = body.lang === 'en' ? 'en' : 'ru';
-    const planning = body.context === 'planning' || body.fromPlanning === true;
+    const planning =
+      body.context === 'planning' || body.context === 'meta-architect' || body.fromPlanning === true;
     const text = String(body.text || '').slice(0, planning ? 28000 : 4000);
     if (!text.trim()) throw new OwlError('empty', lang === 'en' ? 'Say something to the owl.' : 'Скажи сове что-нибудь.');
     let S = null; try { S = getStatus(); } catch (e) { log('owl: status failed ' + e.message); }
@@ -635,7 +637,10 @@ export function createOwlBrain(options) {
       planning && Array.isArray(body.architectProjectKeys)
         ? resolveArchitectProjectScope(body.architectProjectKeys, projs)
         : planning
-          ? resolveArchitectProjectScope([uiProject], projs)
+          ? resolveArchitectProjectScope(
+              body.context === 'meta-architect' ? projs.map((p) => p.key) : [uiProject],
+              projs,
+            )
           : null;
     const scopeLines =
       architectScope && planning ? architectScopePromptLines(lang, architectScope) : [];
@@ -698,6 +703,7 @@ export function createOwlBrain(options) {
           : architectScope?.keys?.[0] || uiProject;
       const cliChannel = resolveCliChannelForPlanningConnector(requestedChannel);
       const mcpHost = typeof options.getMcpHost === 'function' ? options.getMcpHost() : options.mcpHost;
+      const cliVariant = planningArchitectVariant(body.context, body.fromPlanning === true);
       const execOut = planning && mcpHost
         ? await runMcpPrimaryWithFailover(
             {
@@ -708,7 +714,7 @@ export function createOwlBrain(options) {
               mcpServerId: resolveMcpServerId(requestedChannel),
               projectLabel,
               workdir: planningWorkdirs[scopeWorkKey] || planningWorkdirs.vabes,
-              variant: planning ? 'planning' : 'owl',
+              variant: cliVariant,
               boardDigest: digest,
               architectScope: architectScope || undefined,
               licenseActive: s.licenseActive === true,
@@ -727,7 +733,7 @@ export function createOwlBrain(options) {
           lang,
           projectLabel,
           workdir: planningWorkdirs[scopeWorkKey] || planningWorkdirs.vabes,
-          variant: planning ? 'planning' : 'owl',
+          variant: cliVariant,
           boardDigest: digest,
           architectScope: architectScope || undefined,
         });

@@ -103,20 +103,82 @@ function renderMcpList(host, mcp, lang) {
   }
 }
 
+const MVP_ARCHITECT_CHANNEL_IDS = ['codex', 'cursor', 'claude'];
+const ADVANCED_ARCHITECT_CHANNEL_IDS = ['gemini', 'deepseek'];
+
 function ensureLlmAutoModeUi(root, lang) {
   const mode = root.querySelector('#settingLlmMode');
-  if (mode && !mode.querySelector('option[value="auto"]')) {
-    const opt = document.createElement('option');
-    opt.value = 'auto';
-    opt.textContent = tx(lang, 'Авто (CLI, затем MCP)', 'Auto (CLI, then MCP)');
-    mode.insertBefore(opt, mode.firstChild);
+  if (mode) {
+    const want = [
+      { value: 'auto', ru: 'Авто (CLI, затем MCP)', en: 'Auto (CLI, then MCP)' },
+      { value: 'subscription', ru: 'Подписка CLI', en: 'Subscription CLI' },
+      { value: 'gemini', ru: 'Gemini API', en: 'Gemini API' },
+      { value: 'local', ru: 'Локально', en: 'Local' },
+    ];
+    if (!mode.dataset.mvpOptions) {
+      mode.replaceChildren();
+      for (const o of want) {
+        const opt = document.createElement('option');
+        opt.value = o.value;
+        opt.textContent = tx(lang, o.ru, o.en);
+        mode.append(opt);
+      }
+      mode.dataset.mvpOptions = '1';
+    }
+    let details = root.querySelector('#settingLlmAdvanced');
+    if (!details) {
+      details = document.createElement('details');
+      details.id = 'settingLlmAdvanced';
+      details.className = 'settings-advanced';
+      details.innerHTML = `<summary>${tx(lang, 'Расширенные режимы', 'Advanced modes')}</summary>`;
+      const advMode = document.createElement('label');
+      advMode.className = 'settings-row';
+      advMode.innerHTML = `<span>${tx(lang, 'Режим MCP-first', 'MCP-first mode')}</span><select id="settingLlmModeAdvanced"><option value="mcp-connector">${tx(lang, 'MCP основной (stdio)', 'MCP primary (stdio)')}</option></select>`;
+      details.append(advMode);
+      mode.closest('.settings-card')?.append(details) || root.append(details);
+    }
   }
   if (!root.querySelector('#settingLlmAutoHint') && mode?.parentElement) {
     const hint = document.createElement('p');
     hint.className = 'settings-note';
     hint.id = 'settingLlmAutoHint';
-    mode.parentElement.insertAdjacentElement('beforebegin', hint);
+    mode.parentElement.insertAdjacentElement('afterend', hint);
   }
+}
+
+function syncMvpArchitectChannelSelect(root, lang, owl, advanced) {
+  const ch = root.querySelector('#settingLlmChannel');
+  if (!ch) return;
+  const selected = owl.planning?.architectChannel || PLANNING_DEFAULT_ARCHITECT_CHANNEL;
+  const ids = advanced
+    ? [...MVP_ARCHITECT_CHANNEL_IDS, ...ADVANCED_ARCHITECT_CHANNEL_IDS]
+    : MVP_ARCHITECT_CHANNEL_IDS;
+  if (ch.dataset.mvpAdvanced !== (advanced ? '1' : '0')) {
+    ch.replaceChildren();
+    for (const id of ids) {
+      const meta = CHANNELS.find((c) => c.id === id);
+      if (!meta) continue;
+      const opt = document.createElement('option');
+      opt.value = id;
+      opt.textContent = tx(lang, meta.ru, meta.en);
+      ch.append(opt);
+    }
+    ch.dataset.mvpAdvanced = advanced ? '1' : '0';
+  }
+  if (document.activeElement !== ch) {
+    ch.value = ids.includes(selected) ? selected : PLANNING_DEFAULT_ARCHITECT_CHANNEL;
+  }
+}
+
+function syncMvpSettingsVisibility(root, reasoningMode) {
+  const gemRow = root.querySelector('#settingLlmGeminiModel')?.closest('.settings-row');
+  if (gemRow) gemRow.hidden = reasoningMode !== 'gemini';
+  const primaryRow = root.querySelector('#settingMcpPrimary')?.closest('label, .settings-toggle');
+  if (primaryRow) {
+    primaryRow.hidden = reasoningMode === 'auto' || reasoningMode === 'subscription';
+  }
+  const adv = root.querySelector('#settingLlmAdvanced');
+  if (adv) adv.open = reasoningMode === 'mcp-connector';
 }
 
 export function renderConnectionsSettings(dashboard, lang = 'ru') {
@@ -124,6 +186,7 @@ export function renderConnectionsSettings(dashboard, lang = 'ru') {
   if (!root) return;
   ensureLlmAutoModeUi(root, lang);
   const owl = dashboard?.owl || {};
+  const reasoningMode = owl.reasoning?.mode || 'auto';
   const mcp = dashboard?.mcp || {};
   const mcpCfg = owl.mcp || {};
 
@@ -138,21 +201,29 @@ export function renderConnectionsSettings(dashboard, lang = 'ru') {
   if (primary && !primary.dataset.busy) primary.checked = mcpCfg.primaryConnector !== false;
 
   const mode = root.querySelector('#settingLlmMode');
+  const advMode = root.querySelector('#settingLlmModeAdvanced');
   if (mode && document.activeElement !== mode) {
     const r = owl.reasoning || {};
-    mode.value =
+    const pick =
       r.mode === 'gemini'
         ? 'gemini'
         : r.mode === 'local'
           ? 'local'
           : r.mode === 'subscription'
             ? 'subscription'
-            : 'auto';
+            : r.mode === 'mcp-connector'
+              ? 'auto'
+              : 'auto';
+    mode.value = pick;
+    if (advMode && document.activeElement !== advMode) {
+      advMode.value = r.mode === 'mcp-connector' ? 'mcp-connector' : 'mcp-connector';
+    }
   }
-  const ch = root.querySelector('#settingLlmChannel');
-  if (ch && document.activeElement !== ch) {
-    ch.value = owl.planning?.architectChannel || PLANNING_DEFAULT_ARCHITECT_CHANNEL;
-  }
+  const channelsAdvanced =
+    reasoningMode === 'gemini' ||
+    reasoningMode === 'mcp-connector' ||
+    ADVANCED_ARCHITECT_CHANNEL_IDS.includes(String(owl.planning?.architectChannel || ''));
+  syncMvpArchitectChannelSelect(root, lang, owl, channelsAdvanced);
   const hero = root.querySelector('#settingLlmHero');
   if (hero && document.activeElement !== hero) {
     hero.value = owl.planning?.defaultHero || '01-vabes';
@@ -167,9 +238,9 @@ export function renderConnectionsSettings(dashboard, lang = 'ru') {
   renderMcpConnectorCatalog(root, mcp, lang);
   renderMcpList(root, mcp, lang);
 
+  syncMvpSettingsVisibility(root, reasoningMode);
   const route = root.querySelector('#settingConnectorRoute');
   if (route) {
-    const reasoningMode = owl.reasoning?.mode || 'auto';
     const primaryOn = mcpCfg.primaryConnector !== false && mcpCfg.enabled !== false;
     const ready = mcp?.enabled && (mcp.servers || []).some((s) => s.state === 'running' && (s.toolCount || 0) > 0);
     if (reasoningMode === 'auto' || reasoningMode === 'subscription') {
@@ -244,6 +315,9 @@ export function bindConnectionsSettings(opts = {}) {
       } else if (id === 'settingLlmMode') {
         await owlSave({ reasoning: { mode: box.value } }, lang());
         feedback('settingLlmFeedback', 'Режим маршрута сохранён.', 'Routing mode saved.');
+      } else if (id === 'settingLlmModeAdvanced') {
+        await owlSave({ reasoning: { mode: box.value } }, lang());
+        feedback('settingLlmFeedback', 'Расширенный режим сохранён.', 'Advanced mode saved.');
       } else if (id === 'settingLlmChannel') {
         await owlSave({ planning: { architectChannel: box.value } }, lang());
         feedback('settingLlmFeedback', 'Канал архитектора сохранён.', 'Architect channel saved.');

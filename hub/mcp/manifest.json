@@ -1,0 +1,28 @@
+{
+  "name": "vabes-mcp",
+  "title": "MCP vibes.app",
+  "description": "Vabes loopback MCP host: Cursor/Codex stdio, GitHub read-only, builtin project tools.",
+  "version": "1.0.0",
+  "publisher": "WebMoon Pro",
+  "homepage": "https://vabes.app",
+  "repository": "https://github.com/webmoon/vabes.app",
+  "icon": "./assets/icon.svg",
+  "tags": ["vabes", "stdio", "cursor", "codex", "github"],
+  "marketplace": {
+    "cursor": { "status": "unofficial", "hook": "future" },
+    "vabesTablo": { "path": "/api/mcp", "settingsPage": "connections" }
+  },
+  "install": {
+    "vabesTablo": {
+      "steps": [
+        "Copy app/lib/mcp.local.example.json to %LOCALAPPDATA%\\Vabes\\config\\mcp.local.json",
+        "Settings → Подключения → enable MCP vibes.app + local license",
+        "Press «Обновить stdio-сессии»"
+      ]
+    },
+    "cursorIde": {
+      "note": "Primary path is Vabes tablo stdio host; optional Cursor IDE entries use subscription CLI wrappers from the same preset file.",
+      "snippetFile": "mcp.local.example.json"
+    }
+  }
+}

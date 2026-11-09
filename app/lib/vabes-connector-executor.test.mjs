@@ -6,7 +6,7 @@ import { VABES_CONNECTOR_ROUTE } from './vabes-connector-route.mjs';
 
 after(() => setPlanningArchitectCliSpawnForTests(null));
 
-test('MCP ready → route MCP with CLI reply body', async () => {
+test('MCP ready → route MCP with CLI reply body (mcp-connector mode)', async () => {
   setPlanningArchitectCliSpawnForTests((cmd, args) => {
     if (args?.includes('-p')) return { status: 0, stdout: 'mcp-path-ok', stderr: '' };
     return { status: 0, stdout: 'C:\\bin\\agent.exe', stderr: '' };
@@ -22,7 +22,7 @@ test('MCP ready → route MCP with CLI reply body', async () => {
       lang: 'ru',
       licenseActive: true,
       mcp: { enabled: true, primaryConnector: true },
-      reasoning: { enabled: { cursor: true } },
+      reasoning: { mode: 'mcp-connector', enabled: { cursor: true } },
     },
     { mcpHost: host },
   );

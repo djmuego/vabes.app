@@ -82,11 +82,19 @@ body.nav-top .topnav-aside .side-system{display:none}
 .notify-row:hover{background:var(--card2)}
 .notify-row .grow{flex:1;min-width:0}
 .notify-row .lv{flex:none;width:8px;height:8px;border-radius:50%;margin-top:5px}
+.notify-item{display:flex;align-items:flex-start;gap:2px;min-width:0}
+.notify-item .notify-row{flex:1;min-width:0;width:auto}
+.notify-dismiss{flex:none;display:grid;place-items:center;width:26px;height:28px;margin-top:2px;padding:0;border:0;border-radius:7px;background:transparent;color:var(--mut);font-size:16px;line-height:1;cursor:pointer}
+.notify-dismiss:hover,.notify-dismiss:focus-visible{background:var(--card2);color:var(--ink)}
+.notify-clear{border:0;background:transparent;color:var(--mut);font:500 11px/1.2 var(--sans);cursor:pointer;padding:5px 7px;border-radius:7px}
+.notify-clear:hover,.notify-clear:focus-visible{background:var(--card2);color:var(--ink)}
+.notify-clear:disabled{opacity:.45;cursor:default}
 .notify-empty{margin:0;padding:4px 6px;font-size:12px;color:var(--mut)}
 .notify-badge{position:absolute;top:-2px;right:-2px;min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:var(--bad);color:#fff;font-size:9px;font-weight:600;line-height:16px;text-align:center;pointer-events:none}
 .header-profile-wrap{position:relative;display:inline-flex;vertical-align:middle}
 .header-profile-pop{position:absolute;right:0;top:calc(100% + 8px);z-index:45;width:min(280px,calc(100vw - 24px));background:var(--card);border:1px solid var(--line2);border-radius:14px;box-shadow:var(--shadow);padding:10px 12px 12px}
 .header-profile-pop[hidden]{display:none!important}
+.brand-perch:has(>.owl-event-comic:not([hidden])){z-index:60}
 .profile-pop-user{display:flex;align-items:center;gap:10px;padding:6px 4px 12px;margin:0 0 8px;border-bottom:1px solid var(--line)}
 .profile-pop-avatar{width:38px;height:38px;border-radius:10px;border:1px solid var(--line);background:var(--card2);display:grid;place-items:center;font:600 13px/1 var(--sans);color:var(--ink);flex:none}
 .profile-pop-copy{min-width:0}
@@ -94,6 +102,18 @@ body.nav-top .topnav-aside .side-system{display:none}
 .profile-pop-meta{margin:4px 0 0;font:11px/1.45 var(--mut);color:var(--mut)}
 .profile-menu-row{display:flex;align-items:center;gap:8px;width:100%;padding:8px 6px;border:0;border-radius:8px;background:transparent;color:inherit;font-size:12px;line-height:1.45;text-align:left;cursor:pointer}
 .profile-menu-row:hover{background:var(--card2)}
+.owner-profile{max-width:880px;margin:0 auto;padding:8px 0 40px}
+.owner-profile-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:20px}
+.owner-profile-card{padding:22px;border:1px solid var(--line);border-radius:16px;background:var(--card);box-shadow:0 10px 30px #0001}
+.owner-profile-card--identity{grid-column:1/-1;display:flex;align-items:center;gap:18px}
+.owner-profile-mark{width:58px;height:58px;display:grid;place-items:center;flex:none;border:1px solid color-mix(in srgb,var(--brand) 40%,var(--line));border-radius:16px;background:color-mix(in srgb,var(--brand) 10%,var(--card2));color:var(--brand);font:600 22px/1 var(--sans)}
+.owner-profile-card h2{margin:0 0 7px;font:600 16px/1.35 var(--sans);color:var(--ink)}
+.owner-profile-card p{margin:0;color:var(--mut);font:12.5px/1.55 var(--sans)}
+.owner-profile-status{display:inline-flex;align-items:center;gap:6px;margin-top:9px;padding:4px 8px;border:1px solid var(--line);border-radius:999px;color:var(--mut);font-size:10px}
+.owner-profile-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.owner-profile-actions button{min-height:32px;padding:0 11px;border:1px solid var(--line);border-radius:8px;background:var(--card2);color:var(--ink);font:500 11px var(--sans)}
+.owner-profile-actions button:disabled{opacity:.55;cursor:not-allowed}
+@media(max-width:620px){.owner-profile-grid{grid-template-columns:minmax(0,1fr)}.owner-profile-card{padding:17px}.owner-profile-card--identity{align-items:flex-start}}
 #headerProfileBtn.on{background:var(--card2);color:var(--ink)}
 #headerSoundToggle svg{display:block}
 .header-settings-wrap{position:relative;display:inline-flex}
@@ -182,7 +202,7 @@ main{flex:1;min-width:0;padding:18px 24px 72px}
 .service-alerts-col .box{margin-bottom:0;flex:1}
 #s-alerts .service-alerts-col .box{background:var(--card);border:1px solid var(--line);border-radius:var(--r2)}
 #s-alerts .service-alerts-col--alerts .box.alr{border-left:2px solid var(--bad)}
-#s-alerts .service-alerts-col--guard .box{border-left:2px solid color-mix(in srgb,var(--warn) 55%,var(--line))}
+#s-alerts .service-alerts-col--alerts .box.safety-guard{border-left:2px solid color-mix(in srgb,var(--warn) 55%,var(--line))}
 @media(max-width:899px){.service-alerts-grid{grid-template-columns:1fr;gap:16px}}
 .arow{display:flex;align-items:center;gap:12px;padding:6px 0;border-top:1px solid var(--line);font-size:13px}.arow:first-of-type{border-top:0}
 .arow .who{font-weight:500;white-space:nowrap;color:var(--mut)}.arow .txt{flex:1;min-width:0}
@@ -581,6 +601,11 @@ body.ppl-workspace-focus .ppl-workspace-bar{border-color:color-mix(in srgb,var(-
 .ppl-planning-actions{margin:0;display:flex;justify-content:flex-end;align-items:center;gap:4px}
 .ppl-planning-actions--inline{flex:none}
 .ppl-planning-send-btn--inline{flex:none;display:grid;place-items:center;min-width:34px;width:34px;height:34px;padding:0;border-radius:10px;font-size:15px;font-weight:600;line-height:1}
+.ppl-planning-actions--inline:not(.ppl-planning-actions--chats){flex-wrap:nowrap;gap:4px}
+.ppl-planning-dictate-btn{flex:none;display:grid;place-items:center;width:34px;height:34px;min-width:34px;padding:0;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--mut);cursor:pointer}
+.ppl-planning-dictate-btn:hover,.ppl-planning-dictate-btn[aria-pressed="true"]{border-color:var(--brand);color:var(--brand);background:color-mix(in srgb,var(--brand) 9%,var(--card))}
+.ppl-planning-dictate-btn:focus-visible,.ppl-planning-send-btn--inline:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+@media(max-width:520px){.ppl-planning-compose-input-row{gap:4px}.ppl-planning-actions--inline:not(.ppl-planning-actions--chats){gap:3px}.ppl-planning-dictate-btn,.ppl-planning-actions--inline:not(.ppl-planning-actions--chats) .ppl-planning-send-btn--inline{width:32px;height:32px;min-width:32px}}
 .ppl-planning-actions--chats .ppl-planning-send-btn--inline{width:auto;min-width:72px;padding:0 12px;font-size:12px}
 .ppl-planning-msg--system{opacity:.85;border-style:dashed}
 .ppl-planning-warn,.ppl-planning-fwd{margin:.35em 0 0;font-size:11.5px}
@@ -590,6 +615,8 @@ body.ppl-workspace-focus .ppl-workspace-bar{border-color:color-mix(in srgb,var(-
 .ppl-planning-msg>.vabes-chat-msg-tools{grid-column:2;grid-row:2;align-self:start}
 .vow-msg>.vabes-chat-msg-tools{grid-column:2;grid-row:1;align-self:start}
 .vabes-chat-msg-tools{display:flex;flex-direction:column;gap:1px;flex-wrap:nowrap;align-items:center;justify-content:flex-start}
+.ppl-planning-msg>.vabes-chat-msg-foot{display:flex;grid-column:1/-1;grid-row:auto;align-items:center;justify-content:space-between;gap:8px;min-width:0;margin-top:4px}
+.ppl-planning-msg .vabes-chat-msg-tools{flex-direction:row;gap:2px}
 .vabes-chat-msg-btn{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;padding:0;border:0;background:transparent;color:var(--dim);border-radius:5px;cursor:pointer;line-height:1;font:inherit;opacity:.55;transition:opacity .12s,color .12s,background .12s}
 .vabes-chat-msg-btn:hover{opacity:1;color:var(--mut);background:color-mix(in srgb,var(--line) 35%,transparent)}
 .vabes-chat-msg-btn:focus-visible{opacity:1;outline:1px solid color-mix(in srgb,var(--line) 80%,transparent);outline-offset:1px}
@@ -654,10 +681,10 @@ body.ppl-workspace-focus .ppl-workspace-bar{border-color:color-mix(in srgb,var(-
 .chats-vsc-sidebar{width:min(280px,36vw);align-self:stretch;background:var(--vsc-sidebar);border-right:1px solid var(--vsc-border);padding:0;overflow:hidden;display:flex;flex-direction:column;gap:0;min-height:0}
 .chats-vsc-orchestrator{position:sticky;top:0;z-index:3;flex:none;width:100%;padding:0;border-bottom:1px solid var(--vsc-border);background:var(--vsc-sidebar);box-shadow:0 6px 14px color-mix(in srgb,#000 28%,transparent)}
 .chats-vsc-sidebar-cap--orch{margin:0 4px 6px;color:var(--vsc-ink)}
-.chats-vsc-orchestrator-card{display:flex;flex-direction:row;align-items:center;gap:10px;width:100%;box-sizing:border-box;height:76px;min-height:76px;max-height:76px;padding:0 10px 0 12px;margin:0;border:0;border-radius:0;border-bottom:1px solid color-mix(in srgb,var(--vsc-accent, #007acc) 35%,var(--vsc-border));background:color-mix(in srgb,var(--vsc-accent, #007acc) 14%,#1a1a1a);cursor:pointer;font:inherit;color:var(--vsc-ink);text-align:left;box-shadow:none}
+.chats-vsc-orchestrator-card{flex:1;min-width:0;display:flex;flex-direction:row;align-items:center;gap:6px;width:100%;box-sizing:border-box;height:58px;min-height:58px;max-height:58px;padding:0 6px 0 8px;margin:0;border:0;border-radius:0;border-bottom:1px solid color-mix(in srgb,var(--vsc-accent, #007acc) 35%,var(--vsc-border));background:color-mix(in srgb,var(--vsc-accent, #007acc) 14%,#1a1a1a);cursor:pointer;font:inherit;color:var(--vsc-ink);text-align:left;box-shadow:none}
 .chats-vsc-orchestrator-card:hover{background:color-mix(in srgb,var(--vsc-accent, #007acc) 18%,#1f1f1f)}
 .chats-vsc-orchestrator-card.ppl-planning-chat-item--on{box-shadow:0 0 0 1px color-mix(in srgb,var(--vsc-accent, #007acc) 45%,transparent),0 4px 16px #0006}
-.chats-vsc-orchestrator-avatar{width:44px;height:44px;flex:none;transform:none;transform-origin:center}
+.chats-vsc-orchestrator-avatar{width:36px;height:36px;flex:none;transform:none;transform-origin:center}
 .chats-vsc-orchestrator-copy{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}
 .chats-vsc-orchestrator-name{font:600 13px/1.25 var(--sans);letter-spacing:-.02em;color:var(--vsc-ink)}
 .chats-vsc-orchestrator-sub{font-size:10px;line-height:1.35;color:var(--vsc-dim)}
@@ -701,22 +728,63 @@ body.ppl-workspace-focus .ppl-workspace-bar{border-color:color-mix(in srgb,var(-
 .chats-vsc-workbench{display:flex;flex-direction:column;flex:1;min-width:0;min-height:0;background:var(--vsc-tab-active)}
 .chats-vsc-workbench--empty{flex:1}
 .chats-vsc-tabstrip,.chats-vsc-tab{display:none!important}
-.chats-vsc-chat-head{flex:none;display:flex;align-items:baseline;flex-wrap:wrap;gap:6px;min-height:30px;padding:6px 12px 7px;border-bottom:1px solid var(--vsc-border);background:color-mix(in srgb,var(--vsc-sidebar,#252526) 82%,var(--vsc-bg,#1e1e1e));font:500 12px/1.35 var(--sans);color:var(--vsc-ink)}
+.chats-vsc-chat-head{flex:none;display:flex;align-items:baseline;flex-wrap:wrap;gap:4px;min-height:26px;padding:4px 8px 5px;border-bottom:1px solid var(--vsc-border);background:color-mix(in srgb,var(--vsc-sidebar,#252526) 82%,var(--vsc-bg,#1e1e1e));font:500 11.5px/1.3 var(--sans);color:var(--vsc-ink)}
 .chats-vsc-chat-head-project{color:var(--vsc-dim);font-weight:500;letter-spacing:.01em}
 .chats-vsc-chat-head-sep{color:var(--vsc-dim);opacity:.65;font-weight:400}
 .chats-vsc-chat-head-thread{color:var(--vsc-ink);font-weight:600;letter-spacing:-.01em}
 .chats-vsc-editor{min-height:0;overflow:auto;padding:0;display:flex;flex-direction:column}
-.chats-vsc-editor .ppl-planning{flex:1;min-height:0;margin:0;padding:10px 12px 12px;gap:8px;background:var(--vsc-tab-active)}
+.chats-vsc-editor .ppl-planning{flex:1;min-height:0;margin:0;padding:4px 6px 6px;gap:4px;background:var(--vsc-tab-active)}
 .chats-vsc-editor .ppl-planning-head .mut{display:none}
 .chats-vsc-editor .ppl-planning-head h3{font-size:13px;font-weight:500;color:var(--vsc-ink)}
 .chats-vsc-editor .ppl-planning-layout{flex:1;min-height:min(42vh,420px);display:flex;flex-direction:column;min-width:0;align-items:stretch;border:1px solid var(--vsc-border);border-radius:0}
-.chats-vsc-editor .ppl-planning--chats-vsc .ppl-planning-chats{display:none!important}
-.chats-vsc-editor .ppl-planning-chat{min-height:0;max-height:none;border:0;border-radius:0;background:#1e1e1e;padding:10px 12px}
+.chats-vsc-editor .ppl-planning--chats-vsc .ppl-planning-chats{flex:none;width:52px;max-height:none;padding:4px 2px;gap:4px;border:0;border-right:1px solid var(--vsc-border);background:color-mix(in srgb,var(--vsc-sidebar,#252526) 90%,#000);order:-1}
+.chats-vsc-editor .ppl-planning--chats-vsc .ppl-planning-chats-cap{display:none}
+.chats-vsc-editor .ppl-planning--chats-vsc .ppl-planning-chat-list{gap:3px;padding:0}
+.chats-vsc-editor .ppl-planning--chats-vsc .ppl-planning-chat-item{width:40px;height:40px;min-height:40px;padding:0;margin:0 auto;border-radius:8px;display:grid;place-items:center}
+.chats-vsc-editor .ppl-planning--chats-vsc .ppl-planning-chat-nick{display:none}
+.chats-vsc-editor .ppl-planning--chats-vsc .ppl-planning-chat-item .ppl-session-avatar{width:32px;height:32px}
+.chats-vsc-editor .ppl-planning-chat{min-height:0;max-height:none;border:0;border-radius:0;background:#1e1e1e;padding:6px 8px}
 .chats-vsc-editor .ppl-planning-chats{border:0;border-left:1px solid var(--vsc-border);border-radius:0;background:#252526;padding:6px 2px;max-height:none}
 .chats-vsc-editor .ppl-planning-chats-cap{color:var(--vsc-dim)}
 .chats-vsc-editor .ppl-planning-compose textarea{background:#3c3c3c;border-color:var(--vsc-border);color:var(--vsc-ink);border-radius:2px;font-size:13px}
 .chats-vsc-editor .ppl-planning-msg{background:#252526;border-color:var(--vsc-border);color:var(--vsc-ink)}
-.chats-vsc-panel{border-top:1px solid var(--vsc-border);background:#1e1e1e;max-height:min(34vh,280px);min-height:140px;overflow:auto}
+.chats-vsc-panel{display:none!important}
+.chats-vsc-bottom-stack{flex:none;border-top:1px solid var(--vsc-border);background:color-mix(in srgb,var(--vsc-bg,#1e1e1e) 92%,var(--vsc-sidebar,#252526))}
+.chats-vsc-terminal-stub-line{margin:0;padding:3px 8px;font-size:10px;line-height:1.25;border-bottom:1px solid color-mix(in srgb,var(--vsc-border) 70%,transparent)}
+.chats-vsc-bottom-dock{display:flex;flex-direction:column;gap:3px;padding:4px 6px 5px}
+.chats-vsc-bottom-dock__cli,.chats-vsc-bottom-dock__threads{min-width:0}
+.chats-vsc-cli-strip{display:flex;align-items:center;gap:4px;padding:2px 4px;border:1px solid var(--vsc-border);border-radius:6px;background:color-mix(in srgb,var(--vsc-sidebar,#252526) 55%,#1a1a1a)}
+.chats-vsc-cli-label{font:600 9px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--vsc-dim);padding:0 2px}
+.chats-vsc-cli-btns{display:flex;flex-wrap:wrap;gap:3px;flex:1;min-width:0}
+.chats-vsc-cli-btn{display:inline-flex;align-items:center;gap:3px;padding:2px 6px;min-height:24px;border:1px solid transparent;border-radius:5px;background:transparent;color:var(--vsc-ink);cursor:pointer;font:500 10.5px/1.2 var(--sans)}
+.chats-vsc-thread-dock{display:flex;flex-wrap:wrap;gap:3px;padding:2px 0}
+.chats-vsc-thread-chip{display:inline-flex;align-items:center;gap:4px;padding:2px 6px 2px 3px;min-height:26px;border:1px solid var(--vsc-border);border-radius:999px;background:transparent;color:var(--vsc-ink);cursor:pointer;font:500 10.5px/1.2 var(--sans)}
+.chats-vsc-thread-chip-avatar{width:20px;height:20px}
+.chats-vsc-thread-chip-label{max-width:9rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chats-vsc-compose-dock{margin:0;padding:0;border:0;background:transparent}
+.chats-vsc-orchestrator-row{display:flex;align-items:stretch;gap:2px}
+.chats-vsc-orchestrator-menu{flex:none;width:32px;min-width:32px;height:auto;align-self:stretch;border-radius:0;color:var(--vsc-dim)}
+.chats-vsc-compose-overflow{position:relative;flex:none}
+.chats-vsc-compose-overflow-btn{width:28px;height:28px;min-width:28px;padding:0;border-radius:6px}
+.chats-vsc-compose-menu{position:absolute;right:0;bottom:calc(100% + 4px);z-index:12;min-width:11rem;padding:3px;border:1px solid var(--vsc-border);border-radius:8px;background:var(--vsc-sidebar,#252526);box-shadow:0 6px 18px #0009}
+.chats-vsc-compose-menu-item{display:block;width:100%;margin:0;padding:5px 8px;border:0;border-radius:5px;background:transparent;color:var(--vsc-ink);text-align:left;font:500 11px/1.3 var(--sans);cursor:pointer}
+.chats-vsc-compose-menu-item:hover{background:#37373d}
+.ppl-planning-layout--chats-vsc{display:flex;flex-direction:row;align-items:stretch;flex:1;min-height:0;gap:0;border:0}
+.ppl-planning-layout--chats-vsc .ppl-planning-chat{flex:1;min-width:0;display:flex;flex-direction:column;padding:4px 6px}
+.ppl-planning-layout--chats-vsc .ppl-planning-chat-toolbar{gap:3px;margin:0 0 3px;padding:0}
+.ppl-planning-layout--chats-vsc .ppl-planning-chat-tool{padding:2px 6px;font-size:10px;min-height:24px}
+.ppl-planning-layout--chats-vsc .ppl-planning-thread{display:flex;flex-direction:column;gap:5px;padding:2px 0}
+.ppl-planning-msg-row{display:flex;align-items:flex-end;gap:6px;max-width:100%}
+.ppl-planning-msg-row--user{flex-direction:row-reverse;margin-left:auto;max-width:min(92%,36rem)}
+.ppl-planning-msg-row--assistant,.ppl-planning-msg-row--system{margin-right:auto;max-width:min(92%,38rem)}
+.ppl-planning-msg-avatar{flex:none;width:28px}
+.ppl-planning-msg-avatar .ppl-session-avatar{width:26px;height:26px}
+.ppl-planning-msg-row .ppl-planning-msg{padding:5px 8px;margin:0;border-radius:10px;border:1px solid var(--vsc-border);gap:3px}
+.ppl-planning-msg-row--user .ppl-planning-msg{border-color:color-mix(in srgb,var(--vsc-compose-border,var(--vsc-accent)) 45%,var(--vsc-border));background:color-mix(in srgb,var(--vsc-compose-border,var(--vsc-accent)) 10%,#252526)}
+.ppl-planning-msg-row--assistant .ppl-planning-msg{border-left:2px solid var(--vsc-accent);background:color-mix(in srgb,var(--vsc-accent) 7%,#252526)}
+.ppl-planning-msg-row .ppl-planning-msg-label{font-size:9.5px;margin:0 0 2px;opacity:.85}
+.ppl-planning-msg-row .vabes-chat-msg-body{margin:0;font-size:12px;line-height:1.38;color:color-mix(in srgb,var(--gold-light,#f3e3c4) 88%,var(--vsc-ink,#ccc))}
+body.dashboard-sec-chats .ppl-planning-msg-row .vabes-chat-msg-body{color:color-mix(in srgb,var(--gold-light) 90%,var(--ink))}
 .chats-vsc-panel .chats-hub-terminal-dock{border:0;border-radius:0;background:transparent;padding:6px 8px 8px}
 .chats-vsc-panel .chats-hub-terminal-head{display:none}
 .chats-vsc-panel .chats-hub-terminal-tabs{border-bottom-color:var(--vsc-border)}
@@ -759,13 +827,13 @@ body.dashboard-sec-chats .chats-vsc-cli-btn--on{border-color:color-mix(in srgb,v
 .chats-vsc-editor .ppl-planning--chats-vsc .ppl-planning-chat{background:#181818}
 .chats-vsc-editor .ppl-planning--chats-vsc .ppl-planning-msg--assistant{border-left:2px solid var(--vsc-accent);background:color-mix(in srgb,var(--vsc-accent) 8%,#252526)}
 .chats-vsc-editor .ppl-planning--chats-vsc .ppl-planning-compose{margin-top:auto;padding:0;border:0;background:transparent;box-shadow:none;gap:6px}
-.chats-vsc-editor .ppl-planning--chats-vsc .ppl-planning-compose-bar{padding:5px 6px 4px;border:1px solid var(--vsc-compose-border,var(--vsc-accent));border-radius:8px;background:#2b2b2b;box-shadow:0 3px 12px #0006}
-.chats-vsc-editor .ppl-planning--chats-vsc .ppl-planning-compose-input-row{display:flex;align-items:flex-end;gap:5px;min-width:0}
-.chats-vsc-editor .ppl-planning--chats-vsc .ppl-planning-attach-btn{flex:none;display:grid;place-items:center;width:30px;height:30px;min-width:30px;padding:0;border-radius:6px;border:1px solid var(--vsc-border);background:#1f1f1f;color:var(--vsc-dim,#9a9a9a);cursor:pointer;font:inherit;line-height:1}
+.chats-vsc-editor .ppl-planning--chats-vsc .ppl-planning-compose-bar,.chats-vsc-bottom-dock__compose .ppl-planning-compose-bar{padding:3px 4px 3px;border:1px solid var(--vsc-compose-border,var(--vsc-accent));border-radius:7px;background:#2b2b2b;box-shadow:0 2px 8px #0005}
+.chats-vsc-editor .ppl-planning--chats-vsc .ppl-planning-compose-input-row,.chats-vsc-bottom-dock__compose .ppl-planning-compose-input-row{display:flex;align-items:flex-end;gap:3px;min-width:0}
+.chats-vsc-editor .ppl-planning--chats-vsc .ppl-planning-attach-btn,.chats-vsc-bottom-dock__compose .ppl-planning-attach-btn{flex:none;display:grid;place-items:center;width:26px;height:26px;min-width:26px;padding:0;border-radius:5px;border:1px solid var(--vsc-border);background:#1f1f1f;color:var(--vsc-dim,#9a9a9a);cursor:pointer;font:inherit;line-height:1}
 .chats-vsc-editor .ppl-planning--chats-vsc .ppl-planning-attach-glyph{font:500 17px/1 var(--sans);transform:translateY(-.5px)}
 .chats-vsc-editor .ppl-planning--chats-vsc .ppl-planning-attach-btn:hover{color:var(--vsc-ink,#e0e0e0);border-color:color-mix(in srgb,var(--vsc-accent) 40%,var(--vsc-border));background:#252526}
 .chats-vsc-editor .ppl-planning--chats-vsc .ppl-planning-attach-btn--on,.chats-vsc-editor .ppl-planning--chats-vsc .ppl-planning-attach-btn[aria-pressed="true"]{color:var(--vsc-ink,#e0e0e0);border-color:var(--vsc-compose-border,var(--vsc-accent));background:color-mix(in srgb,var(--vsc-accent) 14%,#1f1f1f)}
-.chats-vsc-editor .ppl-planning--chats-vsc .ppl-planning-compose-field,.chats-vsc-editor .ppl-planning--chats-vsc .ppl-planning-compose textarea{flex:1;min-width:0;min-height:46px;max-height:min(24vh,144px);padding:5px 7px;font-size:12px;line-height:1.35;resize:vertical;border-color:transparent;background:#1f1f1f}
+.chats-vsc-editor .ppl-planning--chats-vsc .ppl-planning-compose-field,.chats-vsc-editor .ppl-planning--chats-vsc .ppl-planning-compose textarea,.chats-vsc-bottom-dock__compose .ppl-planning-compose-field,.chats-vsc-bottom-dock__compose .ppl-planning-compose textarea{flex:1;min-width:0;min-height:34px;max-height:min(22vh,120px);padding:3px 6px;font-size:11.5px;line-height:1.32;resize:vertical;border-color:transparent;background:#1f1f1f}
 .ppl-architect-scope{border:0;margin:0 0 8px;padding:0}
 .ppl-architect-scope-legend{font-size:10px;text-transform:uppercase;letter-spacing:.04em;padding:0}
 .ppl-architect-scope-hint{font-size:10.5px;margin:0 0 6px}
@@ -789,7 +857,7 @@ body.dashboard-sec-chats .chats-vsc-cli-btn--on{border-color:color-mix(in srgb,v
 .ppl-add-agent-form{padding:20px 22px}
 .ppl-add-agent-title{margin:0 0 14px;font-size:16px;font-weight:550}
 .chats-vsc-editor .ppl-planning--chats-vsc .ppl-planning-attach-row,.chats-vsc-editor .ppl-planning--chats-vsc .ppl-planning-route-note{display:none}
-.chats-vsc-editor .ppl-planning--chats-vsc .ppl-planning-controls{display:flex;flex-wrap:wrap;gap:5px 8px;margin-top:4px;padding-top:4px;border-top:1px solid var(--vsc-border)}
+.chats-vsc-editor .ppl-planning--chats-vsc .ppl-planning-controls,.chats-vsc-bottom-dock__compose .ppl-planning-controls{display:flex;flex-wrap:wrap;gap:3px 6px;margin-top:2px;padding-top:3px;border-top:1px solid var(--vsc-border)}
 .chats-vsc-editor .ppl-planning--chats-vsc .ppl-planning-model-row{align-items:center;margin:0;gap:5px}
 .chats-vsc-editor .ppl-planning--chats-vsc .ppl-planning-model-row label{font-size:10.5px}
 .chats-vsc-editor .ppl-planning--chats-vsc .ppl-planning-model-row select,.chats-vsc-editor .ppl-planning--chats-vsc #pplPlanningChannel{position:relative;z-index:6;padding:2px 8px;border-radius:999px;border-color:var(--vsc-compose-border,var(--vsc-accent));background:#1a1a1a;font-size:10.5px;cursor:pointer;min-height:26px}
@@ -798,10 +866,10 @@ body.dashboard-sec-chats .chats-vsc-cli-btn--on{border-color:color-mix(in srgb,v
 .chats-vsc-editor .ppl-planning--chats-vsc .ppl-planning-voice-btn--on,.chats-vsc-editor .ppl-planning--chats-vsc .ppl-planning-voice-btn[aria-pressed="true"]{border-color:var(--vsc-compose-border,var(--vsc-accent));background:color-mix(in srgb,var(--vsc-accent, var(--brand)) 22%,var(--card2,var(--card)));color:var(--vsc-ink,var(--ink))}
 .chats-vsc-editor .ppl-planning--chats-vsc .ppl-planning-voice-ic{display:block;opacity:.92}
 .chats-vsc-editor .ppl-planning--chats-vsc .ppl-planning-send-btn{width:auto;min-width:92px;max-width:100%;height:32px;padding:0 14px;border-radius:8px;font-size:12px;font-weight:600;line-height:1;white-space:nowrap;background:color-mix(in srgb,var(--vsc-accent, var(--brand)) 72%,#444);border-color:transparent;color:var(--ink,#111)}
-body.dashboard-sec-chats .chats-vsc-editor .ppl-planning--chats-vsc .ppl-planning-compose-bar{padding:5px 6px 4px;border-radius:8px;box-shadow:0 2px 10px -6px #0008}
-body.dashboard-sec-chats .chats-vsc-editor .ppl-planning--chats-vsc .ppl-planning-compose textarea{min-height:40px;padding:5px 8px;font-size:12px;line-height:1.35}
-.chats-vsc .ppl-planning-layout{grid-template-columns:minmax(0,1fr) 80px}
-.chats-vsc-editor .ppl-planning-layout{grid-template-columns:minmax(0,1fr) 80px}
+body.dashboard-sec-chats .chats-vsc-bottom-dock{padding:3px 5px 4px}
+body.dashboard-sec-chats .chats-vsc-editor .ppl-planning--chats-vsc .ppl-planning-compose-bar,body.dashboard-sec-chats .chats-vsc-bottom-dock__compose .ppl-planning-compose-bar{border-color:color-mix(in srgb,var(--gold) 45%,var(--line));box-shadow:0 2px 8px -6px #0008}
+body.dashboard-sec-chats .chats-vsc[data-chats-cli-channel]{--vsc-compose-border:color-mix(in srgb,var(--gold) 70%,var(--line));--vsc-accent:var(--brand)}
+body.dashboard-sec-chats .chats-vsc-cli-btn--on{border-color:color-mix(in srgb,var(--gold) 55%,var(--line));background:color-mix(in srgb,var(--gold) 12%,var(--card2))}
 .chats-vsc .ppl-planning-chat-item--on{box-shadow:inset 0 0 0 1px var(--vsc-channel-glow)}
 .chats-vsc-panel .chats-hub-term-tab--on{border-top:2px solid var(--vsc-accent)}
 @media(max-width:560px){.chats-hub-sphere-orbit{grid-template-columns:1fr}.chats-vsc-sidebar{width:min(200px,42vw)}}
@@ -1388,6 +1456,110 @@ textarea:focus-visible,
   outline-offset: 3px;
 }
 
+</style>
+<style id="vabes-chats-owner-ux-1109">
+body.dashboard-sec-chats #s-chats .chats-vsc{--vsc-bg:var(--bg);--vsc-sidebar:var(--card);--vsc-border:var(--line);--vsc-ink:var(--ink);--vsc-dim:var(--mut);--vsc-accent:var(--brand);--vsc-compose-border:color-mix(in srgb,var(--brand) 60%,var(--line));background:var(--bg);font:13px/1.45 var(--sans)}
+body.dashboard-sec-chats .chats-vsc-sidebar{width:256px;max-width:32vw;background:var(--card);border-right:1px solid var(--line)}
+body.dashboard-sec-chats .chats-vsc-orchestrator{background:var(--card);border-bottom:1px solid var(--line);box-shadow:none;padding:8px}
+body.dashboard-sec-chats .chats-vsc-orchestrator-row{gap:6px;align-items:center}
+body.dashboard-sec-chats .chats-vsc-orchestrator-card{height:40px;min-height:40px;max-height:none;padding:4px 8px;border:1px solid transparent;border-radius:10px;background:transparent;box-shadow:none}
+body.dashboard-sec-chats .chats-vsc-orchestrator-card:hover,body.dashboard-sec-chats .chats-vsc-orchestrator-card.ppl-planning-chat-item--on{background:var(--card2);border-color:color-mix(in srgb,var(--brand) 32%,var(--line));box-shadow:none}
+body.dashboard-sec-chats .chats-vsc-orchestrator-avatar{width:30px;height:30px}
+body.dashboard-sec-chats .chats-vsc-orchestrator-name{font:650 13px/1.2 var(--sans);color:var(--ink)}
+body.dashboard-sec-chats .chats-vsc-orchestrator-sub{margin:2px 0 0;padding:0 9px;color:var(--mut);font:11px/1.3 var(--sans)}
+body.dashboard-sec-chats .chats-vsc-orchestrator-copy{gap:2px;overflow:hidden}
+body.dashboard-sec-chats .chats-vsc-orchestrator-name,body.dashboard-sec-chats .chats-vsc-orchestrator-sub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.dashboard-sec-chats .chats-vsc-orchestrator-pin{color:var(--brand);opacity:.75;display:grid;place-items:center}
+body.dashboard-sec-chats .chats-vsc-orchestrator-menu{width:36px;min-width:36px;height:36px;align-self:center;border:1px solid var(--line);border-radius:9px;background:var(--card2);font-size:18px;color:var(--mut)}
+body.dashboard-sec-chats .chats-vsc-orchestrator-menu:hover{color:var(--brand);border-color:color-mix(in srgb,var(--brand) 45%,var(--line))}
+body.dashboard-sec-chats .chats-vsc-orchestrator-call{display:grid;place-items:center;flex:none;width:36px;height:36px;min-width:36px;padding:0;border:1px solid color-mix(in srgb,var(--bad) 38%,var(--line));border-radius:9px;background:color-mix(in srgb,var(--bad) 9%,var(--card2));color:var(--bad)}
+body.dashboard-sec-chats .chats-vsc-orchestrator-call:hover,body.dashboard-sec-chats .chats-vsc-orchestrator-call[aria-pressed="true"]{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 18%,var(--card2));color:var(--ink)}
+body.dashboard-sec-chats .chats-vsc-sidebar-cap{margin:14px 14px 7px;color:var(--mut);font:600 11px/1.3 var(--sans);letter-spacing:.02em}
+body.dashboard-sec-chats .chats-vsc-tree{padding:0 8px}
+body.dashboard-sec-chats .chats-vsc-tree-row{display:flex;align-items:center;min-width:0}
+body.dashboard-sec-chats .chats-vsc-tree-toggle{width:28px;min-width:28px;height:32px;display:grid;place-items:center;border:0;border-radius:8px;background:transparent;color:var(--mut);cursor:pointer}
+body.dashboard-sec-chats .chats-vsc-tree-toggle[aria-expanded="true"] svg{transform:rotate(90deg)}
+body.dashboard-sec-chats .chats-vsc-tree-toggle:hover{background:var(--card2);color:var(--ink)}
+body.dashboard-sec-chats .chats-vsc-tree-btn{flex:1;min-width:0;min-height:36px;padding:6px;border-radius:8px;color:var(--ink)}
+body.dashboard-sec-chats .chats-vsc-tree-item--on .chats-vsc-tree-btn{background:color-mix(in srgb,var(--brand) 10%,var(--card2))}
+body.dashboard-sec-chats .chats-vsc-tree-icon{color:var(--mut);display:grid;place-items:center}
+body.dashboard-sec-chats .chats-vsc-project-agents{margin:0 0 8px 20px;padding:2px 0 2px 8px;border:0;border-left:1px solid var(--line)}
+body.dashboard-sec-chats .chats-vsc-agent-btn{min-height:36px;border-radius:8px}
+body.dashboard-sec-chats .chats-vsc-agent-btn:hover,body.dashboard-sec-chats .chats-vsc-agent-btn.ppl-planning-chat-item--on{background:var(--card2);border-color:color-mix(in srgb,var(--brand) 25%,var(--line))}
+body.dashboard-sec-chats .chats-vsc-agent-label{font:12px/1.35 var(--sans)}
+body.dashboard-sec-chats .chats-vsc-agent-add-btn{width:26px;min-width:26px;height:26px;min-height:26px;margin:3px 0 2px 7px;padding:0;border:1px dashed var(--line);border-radius:8px;background:transparent;font:500 15px/1 var(--sans);color:var(--mut)}
+body.dashboard-sec-chats .chats-vsc-agent-add-btn:hover{color:var(--brand);border-color:var(--brand);background:var(--card2)}
+body.dashboard-sec-chats .chats-vsc-workbench,body.dashboard-sec-chats .chats-vsc-editor,body.dashboard-sec-chats .chats-vsc-editor .ppl-planning{background:color-mix(in srgb,var(--bg) 91%,var(--card))}
+body.dashboard-sec-chats .chats-vsc-chat-head{position:relative;min-height:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:5px 22px;border-bottom:1px solid var(--line);background:transparent;font:600 13px/1.3 var(--sans)}
+body.dashboard-sec-chats .chats-vsc-chat-head-title{display:flex;align-items:center;gap:5px}
+body.dashboard-sec-chats .chats-vsc-chat-head-name{max-width:min(60vw,320px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--mut);font:11px/1.2 var(--sans)}
+body.dashboard-sec-chats .chats-vsc-voice-status{position:absolute;right:16px;top:50%;transform:translateY(-50%);color:var(--brand);font:11px/1.2 var(--sans)}
+body.dashboard-sec-chats .chats-vsc-editor .ppl-planning--chats-vsc{padding:4px 14px 12px}
+body.dashboard-sec-chats .chats-vsc-editor .ppl-planning-layout--chats-vsc{border:0;min-height:0}
+body.dashboard-sec-chats .ppl-planning-layout--chats-vsc .ppl-planning-chat{width:min(820px,100%);margin:0 auto;padding:16px 0 12px;background:transparent}
+body.dashboard-sec-chats .ppl-planning-layout--chats-vsc .ppl-planning-thread{gap:12px;padding:0 4px}
+body.dashboard-sec-chats .ppl-planning-msg-row--assistant,body.dashboard-sec-chats .ppl-planning-msg-row--system{max-width:min(100%,72ch)}
+body.dashboard-sec-chats .ppl-planning-msg-row--user{max-width:min(92%,70ch)}
+body.dashboard-sec-chats .ppl-planning-msg-row .ppl-planning-msg{display:grid;grid-template-columns:minmax(0,1fr);gap:5px;min-width:0;width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);box-shadow:none}
+body.dashboard-sec-chats .ppl-planning-msg-row--assistant .ppl-planning-msg{border-left:1px solid var(--line);background:var(--card)}
+body.dashboard-sec-chats .ppl-planning-msg-row--user .ppl-planning-msg{background:var(--card2);border-color:color-mix(in srgb,var(--brand) 26%,var(--line))}
+body.dashboard-sec-chats .ppl-planning-msg-row .ppl-planning-msg-label{grid-column:1;font:600 11px/1.3 var(--sans);letter-spacing:0;text-transform:none;color:var(--mut);margin:0}
+body.dashboard-sec-chats .ppl-planning-msg-row .vabes-chat-msg-body{grid-column:1;min-width:0;max-width:100%;color:var(--ink);font:13px/1.55 var(--sans);white-space:pre-wrap;overflow-wrap:anywhere;word-break:normal}
+body.dashboard-sec-chats .ppl-planning-msg>.vabes-chat-msg-foot{display:flex;grid-column:1;grid-row:auto;align-items:center;justify-content:space-between;gap:8px;margin-top:2px}
+body.dashboard-sec-chats .vabes-chat-msg-time{font:11px/1.3 var(--sans);color:var(--mut);margin:0}
+body.dashboard-sec-chats .vabes-chat-msg-tools{display:flex;flex-direction:row;flex-wrap:nowrap;gap:2px}
+body.dashboard-sec-chats .vabes-chat-msg-btn{width:28px;height:28px;opacity:.8;color:var(--mut);border-radius:7px}
+body.dashboard-sec-chats .vabes-chat-msg-btn:hover,body.dashboard-sec-chats .vabes-chat-msg-btn[aria-pressed="true"]{opacity:1;color:var(--brand);background:color-mix(in srgb,var(--brand) 10%,var(--card2))}
+body.dashboard-sec-chats .vabes-chat-msg-ic{width:15px;height:15px}
+body.dashboard-sec-chats .chats-vsc-bottom-stack{border-top:1px solid var(--line);background:var(--bg)}
+body.dashboard-sec-chats .chats-vsc-bottom-dock{width:min(820px,calc(100% - 32px));box-sizing:border-box;margin:0 auto;padding:12px 0 16px}
+body.dashboard-sec-chats .chats-vsc-bottom-dock__compose{width:100%}
+body.dashboard-sec-chats .chats-vsc-compose-dock{width:100%}
+body.dashboard-sec-chats .chats-vsc-bottom-dock__compose .ppl-planning-compose-bar{padding:6px;border:1px solid color-mix(in srgb,var(--brand) 42%,var(--line));border-radius:14px;background:var(--card2);box-shadow:0 8px 24px #0002}
+body.dashboard-sec-chats .chats-vsc-bottom-dock__compose .ppl-planning-compose-input-row{align-items:center;gap:5px}
+body.dashboard-sec-chats .chats-vsc-bottom-dock__compose .ppl-planning-compose-field{min-height:42px;max-height:150px;padding:10px 8px;background:transparent;border:0;font:13.5px/1.45 var(--sans);color:var(--ink)}
+body.dashboard-sec-chats .chats-vsc-bottom-dock__compose .ppl-planning-attach-btn,body.dashboard-sec-chats .chats-vsc-compose-overflow-btn,body.dashboard-sec-chats .chats-vsc-bottom-dock__compose .ppl-planning-voice-btn{display:grid;place-items:center;flex:none;width:38px;height:38px;min-width:38px;padding:0;border:1px solid transparent;border-radius:10px;background:transparent;color:var(--mut)}
+body.dashboard-sec-chats .chats-vsc-bottom-dock__compose .ppl-planning-attach-btn:hover,body.dashboard-sec-chats .chats-vsc-compose-overflow-btn:hover,body.dashboard-sec-chats .chats-vsc-bottom-dock__compose .ppl-planning-voice-btn:hover{border-color:var(--line);background:var(--card);color:var(--brand)}
+body.dashboard-sec-chats .chats-vsc-bottom-dock__compose .ppl-planning-voice-btn[aria-pressed="true"]{background:color-mix(in srgb,var(--brand) 18%,var(--card2));border-color:var(--brand);color:var(--brand)}
+body.dashboard-sec-chats .chats-vsc-bottom-dock__compose .ppl-planning-voice-ic{width:18px;height:18px;opacity:1}
+body.dashboard-sec-chats .chats-vsc-bottom-dock__compose .ppl-planning-actions{display:flex;align-items:center;gap:3px;margin:0}
+body.dashboard-sec-chats .chats-vsc-bottom-dock__compose .ppl-planning-send-btn{display:grid;place-items:center;flex:none;width:40px;height:40px;min-width:40px;max-width:40px;padding:0;border:1px solid var(--brand);border-radius:10px;background:var(--brand);color:var(--bg);box-shadow:none}
+body.dashboard-sec-chats .chats-vsc-bottom-dock__compose .ppl-planning-send-btn:hover{filter:brightness(1.12)}
+body.dashboard-sec-chats .chats-vsc-compose-menu{right:-100px;bottom:calc(100% + 12px);width:min(320px,calc(100vw - 36px));min-width:0;max-height:min(70vh,520px);overflow:auto;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--card);box-shadow:0 18px 50px #0008;color:var(--ink)}
+body.dashboard-sec-chats .chats-vsc-compose-menu-title{margin:0 0 12px;font:650 14px/1.3 var(--sans)}
+body.dashboard-sec-chats .chats-vsc-compose-context{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:0 0 12px;color:var(--mut);font:12px/1.35 var(--sans)}
+body.dashboard-sec-chats .chats-vsc-compose-context strong{color:var(--ink)}
+body.dashboard-sec-chats .chats-vsc-compose-context-track{display:block;flex:1 0 100%;height:4px;border-radius:4px;background:var(--line);overflow:hidden}
+body.dashboard-sec-chats .chats-vsc-compose-context-track span{display:block;height:100%;border-radius:inherit;background:var(--brand)}
+body.dashboard-sec-chats .chats-vsc-compose-menu .ppl-planning-controls{display:flex;flex-direction:column;align-items:stretch;gap:10px;margin:0 0 12px;padding:0 0 12px;border:0;border-bottom:1px solid var(--line)}
+body.dashboard-sec-chats .chats-vsc-compose-menu .ppl-planning-model-row{display:flex;flex-direction:column;align-items:stretch;gap:5px;margin:0}
+body.dashboard-sec-chats .chats-vsc-compose-menu .ppl-planning-model-row label{font:500 12px/1.3 var(--sans);color:var(--mut)}
+body.dashboard-sec-chats .chats-vsc-compose-menu .ppl-planning-model-row select{z-index:auto;flex:none;width:100%;max-width:none;min-height:36px;border:1px solid var(--line);border-radius:8px;background:var(--card2);color:var(--ink);font:12px/1.3 var(--sans)}
+body.dashboard-sec-chats .chats-vsc-compose-menu .ppl-planning-chat-toolbar{display:flex;gap:6px;margin:10px 0 0;padding:10px 0 0;border-top:1px solid var(--line)}
+body.dashboard-sec-chats .chats-vsc-compose-menu .ppl-planning-chat-tool{flex:1;min-height:34px;padding:6px;font:12px/1.2 var(--sans)}
+body.dashboard-sec-chats .chats-vsc-compose-menu-item{min-height:34px;padding:7px 8px;border-radius:8px;color:var(--ink);font:12px/1.3 var(--sans)}
+body.dashboard-sec-chats .chats-vsc-compose-menu-item:hover{background:var(--card2);color:var(--brand)}
+body.dashboard-sec-chats .chats-vsc-compose-menu-item--unavailable{color:var(--mut);opacity:.7;cursor:not-allowed}
+body.dashboard-sec-chats .chats-history-dialog{width:min(480px,calc(100vw - 32px));max-height:min(72vh,650px);padding:18px;border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);box-shadow:0 25px 70px #0009}
+body.dashboard-sec-chats .chats-history-dialog::backdrop{background:#07080ad0}
+body.dashboard-sec-chats .chats-history-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+body.dashboard-sec-chats .chats-history-head h2{margin:0;font:650 17px/1.3 var(--sans)}
+body.dashboard-sec-chats .chats-history-close{width:32px;height:32px;border:1px solid var(--line);border-radius:8px;background:var(--card2);color:var(--mut);cursor:pointer;font:20px/1 var(--sans)}
+body.dashboard-sec-chats .chats-history-sort-label{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;color:var(--mut);font:12px/1.3 var(--sans)}
+body.dashboard-sec-chats .chats-history-sort{min-height:34px;padding:4px 8px;border:1px solid var(--line);border-radius:8px;background:var(--card2);color:var(--ink);font:12px/1.3 var(--sans)}
+body.dashboard-sec-chats .chats-history-list{display:flex;flex-direction:column;gap:6px;overflow:auto;max-height:45vh;color:var(--mut);font:12px/1.4 var(--sans)}
+body.dashboard-sec-chats .chats-history-entry{display:flex;flex-direction:column;align-items:flex-start;gap:4px;width:100%;padding:10px 11px;border:1px solid var(--line);border-radius:10px;background:var(--card2);color:var(--ink);text-align:left;cursor:pointer}
+body.dashboard-sec-chats .chats-history-entry:hover{border-color:var(--brand)}
+body.dashboard-sec-chats .chats-history-entry strong{font:600 13px/1.3 var(--sans)}
+body.dashboard-sec-chats .chats-history-entry span{color:var(--mut);font:11px/1.3 var(--sans)}
+body.dashboard-sec-chats .chats-vsc-statusbar{display:none}
+body.dashboard-sec-chats #s-chats.page--chats-vsc{height:auto!important;padding-bottom:38px!important;min-height:0}
+body.dashboard-sec-chats #dock .dh{height:34px;padding:0 14px!important;gap:8px}
+body.dashboard-sec-chats #dock .dh b,body.dashboard-sec-chats #dock .dh .lastev{font-size:11px}
+body.dashboard-sec-chats #dock #feed{height:126px;padding:0 14px 6px}
+body.dashboard-sec-chats .chats-vsc :is(button,select,textarea):focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+@media(max-width:700px){body.dashboard-sec-chats .chats-vsc-body{flex-direction:column}body.dashboard-sec-chats .chats-vsc-sidebar{width:100%;max-width:none;max-height:148px;border-right:0;border-bottom:1px solid var(--line)}body.dashboard-sec-chats .chats-vsc-orchestrator{padding:4px 8px}body.dashboard-sec-chats .chats-vsc-orchestrator-card{height:40px;min-height:40px}body.dashboard-sec-chats .chats-vsc-sidebar-section--projects{max-height:94px}body.dashboard-sec-chats .chats-vsc-chat-head{min-height:38px;padding:0 12px}body.dashboard-sec-chats .chats-vsc-editor .ppl-planning--chats-vsc{padding:4px 8px}body.dashboard-sec-chats .chats-vsc-bottom-dock{width:calc(100% - 20px);padding:8px 0 10px}body.dashboard-sec-chats .chats-vsc-bottom-dock__compose .ppl-planning-compose-input-row{gap:1px}body.dashboard-sec-chats .chats-vsc-bottom-dock__compose .ppl-planning-attach-btn,body.dashboard-sec-chats .chats-vsc-compose-overflow-btn,body.dashboard-sec-chats .chats-vsc-bottom-dock__compose .ppl-planning-voice-btn{width:34px;height:34px;min-width:34px}body.dashboard-sec-chats .chats-vsc-bottom-dock__compose .ppl-planning-send-btn{width:36px;height:36px;min-width:36px;max-width:36px}body.dashboard-sec-chats .chats-vsc-compose-menu{right:-75px}}
+@media(prefers-reduced-motion:reduce){body.dashboard-sec-chats .chats-vsc-tree-toggle svg{transition:none}}
 </style></head><body class="nav-top">
 <div class="app-sky" aria-hidden="true"></div>
 <div class="top">
@@ -1398,6 +1570,7 @@ textarea:focus-visible,
     <button type="button" class="ibtn" id="headerSoundToggle" aria-pressed="false" aria-label="Звуки событий" title="Звуки при критических событиях на табло"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18 6a8.5 8.5 0 0 1 0 12"/></svg></button>
     <span class="header-settings-wrap"><button type="button" class="ibtn" id="headerSettingsToggle" data-sec="settings" aria-label="Настройки" title="Настройки, мета-архитектор и логи"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z"/><path d="M19.4 15a1.7 1.7 0 0 0 .4 1.9l.1.1a2.1 2.1 0 0 1-1.5 3.6 2.1 2.1 0 0 1-1.5-.6l-.1-.1a1.7 1.7 0 0 0-1.9-.4 1.7 1.7 0 0 0-1 1.6V22a2.1 2.1 0 0 1-4.2 0v-.2a1.7 1.7 0 0 0-1-1.6 1.7 1.7 0 0 0-1.9.4l-.1.1a2.1 2.1 0 0 1-3.6-1.5 2.1 2.1 0 0 1 .6-1.5l.1-.1a1.7 1.7 0 0 0 .4-1.9 1.7 1.7 0 0 0-1.6-1H2.1a2.1 2.1 0 0 1 0-4.2h.2a1.7 1.7 0 0 0 1.6-1 1.7 1.7 0 0 0-.4-1.9l-.1-.1a2.1 2.1 0 0 1 1.5-3.6 2.1 2.1 0 0 1 1.5.6l.1.1a1.7 1.7 0 0 0 1.9.4 1.7 1.7 0 0 0 1-1.6V2a2.1 2.1 0 0 1 4.2 0v.2a1.7 1.7 0 0 0 1 1.6 1.7 1.7 0 0 0 1.9-.4l.1-.1a2.1 2.1 0 0 1 3.6 1.5 2.1 2.1 0 0 1-.6 1.5l-.1.1a1.7 1.7 0 0 0-.4 1.9 1.7 1.7 0 0 0 1.6 1H22a2.1 2.1 0 0 1 0 4.2h-.2a1.7 1.7 0 0 0-1.6 1Z"/></svg><span class="notify-badge" id="b-logs" hidden></span></button></span>
     <div class="header-notify-wrap"><button type="button" class="ibtn" id="bell" aria-controls="headerNotifyPop" aria-haspopup="dialog" aria-expanded="false" aria-label="Уведомления" title="Уведомления и события"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9Z"/><path d="M10 21h4"/></svg><span class="notify-badge" id="notifyBadge" hidden></span></button><div id="headerNotifyPop" class="header-notify-pop" role="dialog" aria-labelledby="notifyPopTitle" hidden></div></div>
+    <div class="header-power-wrap"><button type="button" class="ibtn" id="headerPowerBtn" aria-controls="headerPowerPop" aria-haspopup="dialog" aria-expanded="false" aria-label="Электропитание" title="Режим питания Vabes"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m13.8 2-8 10.2h5.2L10.2 22l8-10.2H13L13.8 2Z" stroke-linejoin="round"/></svg></button><div id="headerPowerPop" class="header-power-pop" role="dialog" aria-labelledby="powerPopTitle" hidden></div></div>
     <div class="header-profile-wrap"><button type="button" class="ibtn" id="headerProfileBtn" aria-controls="headerProfilePop" aria-haspopup="menu" aria-expanded="false" aria-label="Профиль" title="Профиль владельца"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M20 21a8 8 0 0 0-16 0"/><circle cx="12" cy="8" r="4"/></svg></button><div id="headerProfilePop" class="header-profile-pop" role="menu" aria-labelledby="profilePopTitle" hidden></div></div></div>
   </div>
   <nav class="side side--top" id="side" aria-label="Разделы табло">
@@ -1436,6 +1609,25 @@ textarea:focus-visible,
  </section>
  <section class="page page--chats-vsc" id="s-chats">
   <div id="chatsHubHost" class="chats-hub-host chats-vsc-host" data-chats-host></div>
+ </section>
+ <section class="page" id="s-profile">
+  <div class="owner-profile">
+   <div class="sh"><h1>Профиль владельца</h1><span class="sub">Учётная запись, безопасность и доступ к Vabes</span></div>
+   <div class="owner-profile-grid">
+    <section class="owner-profile-card owner-profile-card--identity" aria-label="Учётная запись">
+     <div class="owner-profile-mark" aria-hidden="true">V</div>
+     <div><h2>Владелец этого устройства</h2><p>Сейчас Vabes работает с локальным профилем. Имя, почта и подтверждённая учётная запись появятся после подключения входа через WebMoon.</p><span class="owner-profile-status">Локальный профиль · без входа в WebMoon</span></div>
+    </section>
+    <section class="owner-profile-card" aria-label="Пароль и доступ">
+     <h2>Пароль и доступ</h2><p>Смена и сброс пароля будут доступны после подключения учётной записи WebMoon. Vabes не хранит пароль в этом интерфейсе.</p>
+     <div class="owner-profile-actions"><button type="button" disabled title="Требуется подключение входа через WebMoon">Сменить пароль</button><button type="button" disabled title="Требуется подключение входа через WebMoon">Восстановить доступ</button></div>
+    </section>
+    <section class="owner-profile-card" aria-label="Лицензия">
+     <h2>Лицензия</h2><p>Пробный доступ и полная версия будут подтверждаться сервером WebMoon после активации ключа. Сейчас проверка ключа не подключена; локальный переключатель разработчика не подтверждает покупку или тариф.</p>
+     <span class="owner-profile-status">Активация ключом · в разработке</span>
+    </section>
+   </div>
+  </div>
  </section>
  <section class="page" id="s-decisions">
   <div class="sh"><h1>Решения</h1><span class="sub">Ответь вариантом или своими словами — Opus заберёт ответ в ближайшей итерации</span></div>
@@ -1500,14 +1692,14 @@ textarea:focus-visible,
   </section>
  </section>
  <section class="page" id="s-alerts">
-  <div class="sh"><h1>Тревоги и защита</h1><span class="sub">Слева — тревоги по циклам. Справа — защита от дурака и срабатывания. Коннекторы и интегратор — в настройках → Подключения.</span></div>
+  <div class="sh"><h1>Тревоги и защита</h1><span class="sub">Слева — тревоги и защита циклов. Справа — выключенные вручную циклы. Коннекторы и интегратор — в настройках → Подключения.</span></div>
   <div class="service-alerts-grid" role="region" aria-label="Тревоги и защита">
    <div class="service-alerts-col service-alerts-col--alerts">
-    <h2 class="service-col-title">Тревоги</h2>
+    <h2 class="service-col-title">Тревоги и защита</h2>
     <div id="alBody"></div>
    </div>
-   <div class="service-alerts-col service-alerts-col--guard">
-    <h2 class="service-col-title">Защита</h2>
+   <div class="service-alerts-col service-alerts-col--manual">
+    <h2 class="service-col-title">Выключено вручную</h2>
     <div id="guardBox"></div>
    </div>
   </div>
@@ -1666,8 +1858,9 @@ textarea:focus-visible,
      <button type="button" class="btn" id="settingMcpRefresh" data-settings-copy="mcpRefresh">Обновить stdio-сессии</button>
      <p class="settings-feedback" id="settingMcpFeedback" role="status"></p>
      <h3 class="settings-card-sub" data-settings-copy="llmRoutingTitle">Маршрут LLM и персонажи</h3>
-     <label class="settings-row"><span data-settings-copy="llmMode">Режим</span><select id="settingLlmMode"><option value="subscription">Подписка CLI</option><option value="gemini">Gemini API</option><option value="local">Локально</option></select></label>
-     <label class="settings-row"><span data-settings-copy="llmChannel">Канал архитектора</span><select id="settingLlmChannel"><option value="codex">Codex</option><option value="cursor">Cursor</option><option value="claude">Claude Code</option><option value="gemini">Gemini</option><option value="deepseek">DeepSeek</option></select></label>
+     <label class="settings-row"><span data-settings-copy="llmMode">Режим</span><select id="settingLlmMode"><option value="auto">Авто (CLI, затем MCP)</option><option value="subscription">Подписка CLI</option><option value="gemini">Gemini API</option><option value="local">Локально</option></select></label>
+     <p class="settings-note" id="settingLlmAutoHint"></p>
+     <label class="settings-row"><span data-settings-copy="llmChannel">Канал архитектора</span><select id="settingLlmChannel"><option value="codex">Codex (CLI)</option><option value="cursor">Cursor (подписка, CLI)</option><option value="claude">Claude Code (CLI)</option></select></label>
      <label class="settings-row"><span data-settings-copy="llmHero">Персонаж планирования</span><select id="settingLlmHero"><option value="01-vabes">Vabes</option><option value="06-sofa">Sofa</option><option value="03-ada">Ada</option></select></label>
      <label class="settings-row"><span data-settings-copy="llmGeminiModel">Модель Gemini</span><input id="settingLlmGeminiModel" type="text" spellcheck="false" autocomplete="off" /></label>
      <p class="settings-feedback" id="settingLlmFeedback" role="status"></p>
@@ -5873,17 +6066,18 @@ function listStallHints(plan, language = 'ru') {
   return out.slice(0, 5);
 }
 
-/** Shared chat message footer: time, copy, like, dislike, listen (planning + owl chat). */
+/** Shared chat message footer: time and message actions (planning + owl chat). */
 
 const CHAT_MSG_ICONS = Object.freeze({
   copy: '<svg class="vabes-chat-msg-ic" width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" stroke="currentColor" stroke-width="1.5" fill="none"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg>',
   up: '<svg class="vabes-chat-msg-ic" width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11v8a1 1 0 0 0 1 1h2a1 1 0 0 0 1-1v-5h2v5a1 1 0 0 0 1 1h2a1 1 0 0 0 1-1v-8l-4-4-4 4Z" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linejoin="round"/></svg>',
   down: '<svg class="vabes-chat-msg-ic" width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 13v-8a1 1 0 0 0-1-1h-2a1 1 0 0 0-1 1v5h-2V5a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v8l4 4 4-4Z" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linejoin="round"/></svg>',
   listen: '<svg class="vabes-chat-msg-ic" width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 8v8l8-4-8-4Z" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linejoin="round"/><rect x="4" y="5" width="2" height="14" rx="1" fill="currentColor"/></svg>',
+  forward: '<svg class="vabes-chat-msg-ic" width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18v-3a7 7 0 0 1 7-7h4V4l5 6-5 6v-4h-4a4 4 0 0 0-4 4v2" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   edit: '<svg class="vabes-chat-msg-ic" width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4l10.5-10.5a2.1 2.1 0 0 0-3-3L5 17v3Z" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linejoin="round"/><path d="M13.5 6.5l3 3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>',
 });
 
-/** @param {'copy' | 'up' | 'down' | 'listen'} act */
+/** @param {'copy' | 'up' | 'down' | 'listen' | 'forward' | 'edit'} act */
 function chatMessageIconHTML(act) {
   return CHAT_MSG_ICONS[act] || '';
 }
@@ -5901,14 +6095,14 @@ function formatChatMessageTime(language, at) {
 /** @param {'ru' | 'en'} language */
 function chatMessageToolbarLabels(language) {
   return language === 'en'
-    ? { copy: 'Copy', like: 'Like', dislike: 'Dislike', listen: 'Listen', edit: 'Edit reply', group: 'Message actions' }
-    : { copy: 'Копировать', like: 'Нравится', dislike: 'Не нравится', listen: 'Слушать', edit: 'Редактировать ответ', group: 'Действия с сообщением' };
+    ? { copy: 'Copy', like: 'Like', dislike: 'Dislike', listen: 'Listen', forward: 'Forward to project architect queue', edit: 'Edit reply', group: 'Message actions' }
+    : { copy: 'Копировать', like: 'Нравится', dislike: 'Не нравится', listen: 'Слушать', forward: 'Переслать в очередь архитектора проекта', edit: 'Редактировать ответ', group: 'Действия с сообщением' };
 }
 
 /**
  * @param {(s: string) => string} esc
  * @param {'ru' | 'en'} language
- * @param {{ msgId: string, at?: number, feedback?: 'up' | 'down' | null }} ctx
+ * @param {{ msgId: string, at?: number, feedback?: 'up' | 'down' | null, forwardable?: boolean, editable?: boolean }} ctx
  */
 function renderChatMessageToolbarHTML(esc, language, ctx) {
   const labels = chatMessageToolbarLabels(language);
@@ -5925,6 +6119,7 @@ function renderChatMessageToolbarHTML(esc, language, ctx) {
       <button type="button" class="vabes-chat-msg-btn" data-chat-act="up" data-chat-msg-id="${msgId}" aria-pressed="${upOn ? 'true' : 'false'}" title="${esc(labels.like)}" aria-label="${esc(labels.like)}">${CHAT_MSG_ICONS.up}</button>
       <button type="button" class="vabes-chat-msg-btn" data-chat-act="down" data-chat-msg-id="${msgId}" aria-pressed="${downOn ? 'true' : 'false'}" title="${esc(labels.dislike)}" aria-label="${esc(labels.dislike)}">${CHAT_MSG_ICONS.down}</button>
       <button type="button" class="vabes-chat-msg-btn" data-chat-act="listen" data-chat-msg-id="${msgId}" title="${esc(labels.listen)}" aria-label="${esc(labels.listen)}">${CHAT_MSG_ICONS.listen}</button>
+      ${ctx.forwardable ? `<button type="button" class="vabes-chat-msg-btn" data-chat-act="forward" data-chat-msg-id="${msgId}" title="${esc(labels.forward)}" aria-label="${esc(labels.forward)}">${CHAT_MSG_ICONS.forward}</button>` : ''}
       ${ctx.editable ? `<button type="button" class="vabes-chat-msg-btn" data-chat-act="edit" data-chat-msg-id="${msgId}" title="${esc(labels.edit)}" aria-label="${esc(labels.edit)}">${CHAT_MSG_ICONS.edit}</button>` : ''}
     </div>
   </footer>`;
@@ -5965,6 +6160,44 @@ const PLANNING_EXECUTOR_POWER = Object.freeze([
 const PLANNING_DEFAULT_ARCHITECT_CHANNEL = 'codex';
 const PLANNING_DEFAULT_EXECUTOR_POWER = 'balanced';
 const PLANNING_DEFAULT_HERO_ID = '01-vabes';
+
+/** MVP planning: subscription CLI only; MCP/API channels behind advanced toggle. */
+const PLANNING_MVP_ARCHITECT_CHANNEL_IDS = Object.freeze(['codex', 'cursor', 'claude']);
+const PLANNING_ADVANCED_ARCHITECT_CHANNEL_IDS = Object.freeze([
+  'mcp-vibes-app',
+  'github',
+  'gemini',
+  'deepseek',
+]);
+
+/**
+ * @param {{ advanced?: boolean }} [opts]
+ */
+function planningArchitectChannelsForUi(opts = {}) {
+  const advanced = opts.advanced === true;
+  const ids = advanced
+    ? [...PLANNING_MVP_ARCHITECT_CHANNEL_IDS, ...PLANNING_ADVANCED_ARCHITECT_CHANNEL_IDS]
+    : PLANNING_MVP_ARCHITECT_CHANNEL_IDS;
+  return PLANNING_ARCHITECT_CHANNELS.filter((c) => ids.includes(c.id));
+}
+
+/**
+ * @param {{ advanced?: boolean, language?: 'ru' | 'en' }} [opts]
+ */
+function planningExecutorPowerForUi(opts = {}) {
+  const advanced = opts.advanced === true;
+  const lang = opts.language === 'en' ? 'en' : 'ru';
+  if (advanced) return [...PLANNING_EXECUTOR_POWER];
+  const balanced = PLANNING_EXECUTOR_POWER.find((p) => p.id === PLANNING_DEFAULT_EXECUTOR_POWER);
+  if (!balanced) return [...PLANNING_EXECUTOR_POWER];
+  return [
+    {
+      ...balanced,
+      labelRu: 'Авто (MVP)',
+      labelEn: 'Auto (MVP)',
+    },
+  ];
+}
 
 /** Project-local architect chat (not portfolio meta-architect). */
 const PROJECT_ARCHITECT_THREAD_ID = 'project-architect';
@@ -6278,11 +6511,11 @@ function orchestratorDisplayName(language) {
 }
 
 function metaArchitectDisplayName(language) {
-  return language === 'en' ? 'Vaybis' : 'Вайбис';
+  return 'Vabes';
 }
 
 function metaArchitectOrchestratorSubtitle(language) {
-  return language === 'en' ? 'Codex · orchestrator · MCP' : 'Codex · оркестратор · MCP';
+  return language === 'en' ? 'Multi-orchestrator' : 'Мультиорхестратор';
 }
 
 /**
@@ -6563,6 +6796,8 @@ function renderPlanningChatContextMenuHTML(esc, language) {
   const L = (ru, en) => esc(tr(language, ru, en));
   return `<div class="ppl-planning-chat-menu" data-planning-chat-menu hidden role="menu" aria-label="${L('Действия с чатом', 'Chat actions')}">
     <button type="button" class="ppl-planning-chat-menu-item" role="menuitem" data-chat-menu-act="pin">${L('Закрепить', 'Pin')}</button>
+    <button type="button" class="ppl-planning-chat-menu-item" role="menuitem" data-chat-menu-act="new">${L('Новый чат', 'New chat')}</button>
+    <button type="button" class="ppl-planning-chat-menu-item" role="menuitem" data-chat-menu-act="history">${L('История диалогов', 'Chat history')}</button>
     <button type="button" class="ppl-planning-chat-menu-item" role="menuitem" data-chat-menu-act="rename">${L('Переименовать', 'Rename')}</button>
     <button type="button" class="ppl-planning-chat-menu-item" role="menuitem" data-chat-menu-act="archive">${L('Архивировать', 'Archive')}</button>
     <button type="button" class="ppl-planning-chat-menu-item ppl-planning-chat-menu-item--danger" role="menuitem" data-chat-menu-act="delete">${L('Удалить', 'Delete')}</button>
@@ -9122,10 +9357,62 @@ function renderPlanningOptionRow(esc, language, projectKey, { id, labelFor, labe
   </div>`;
 }
 
-const PLANNING_VOICE_MIC_SVG =
-  '<svg class="ppl-planning-voice-ic" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 14a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v5a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a1 1 0 0 0 0 2h1.05A7 7 0 0 0 11 17.93V20H9a1 1 0 1 0 0 2h6a1 1 0 1 0 0-2h-2v-2.07A7 7 0 0 0 17.95 13H19a1 1 0 1 0 0-2h-2Z"/></svg>';
-const PLANNING_VOICE_CALL_SVG =
-  '<svg class="ppl-planning-voice-ic" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M6.62 10.79a15.05 15.05 0 0 0 6.59 6.59l2.2-2.2a1 1 0 0 1 1-.24 11.36 11.36 0 0 0 3.56.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 5a1 1 0 0 1 1-1h3.51a1 1 0 0 1 1 1 11.36 11.36 0 0 0 .57 3.56 1 1 0 0 1-.24 1l-2.22 2.23Z"/></svg>';
+function renderPlanningMessageBlockHTML(esc, language, m, index, opts) {
+  const role = m.role === 'assistant' ? 'assistant' : m.role === 'system' ? 'system' : 'user';
+  const label =
+    role === 'assistant'
+      ? opts.companion
+      : role === 'system'
+        ? trProject(language, 'Табло', 'Board')
+        : trProject(language, 'Вы', 'You');
+  const msgId = String(m.id || `p-${index}-${m.at || index}`);
+  const warn = m.warning ? `<p class="ppl-planning-warn mut">${esc(String(m.warning))}</p>` : '';
+  const fwd = m.forwardedId
+    ? `<p class="ppl-planning-fwd mut">${esc(trProject(language, 'Поручение архитектору:', 'To the architect:'))} <code>${esc(String(m.forwardedId))}</code></p>`
+    : '';
+  const via =
+    role === 'assistant' && (m.viaChannel || m.source)
+      ? renderViaNetworkBadgeHTML(esc, language, String(m.viaChannel || m.source))
+      : '';
+  const multi =
+    opts.activeChannels.length > 1 && role === 'assistant' ? ' ppl-planning-msg--multi-net' : '';
+  const toolbar = renderChatMessageToolbarHTML(esc, language, {
+    msgId,
+    at: m.at,
+    feedback: m.feedback === 'up' || m.feedback === 'down' ? m.feedback : null,
+    editable: role === 'assistant',
+    forwardable: role !== 'system',
+  });
+  const bubble = `<div class="ppl-planning-msg ppl-planning-msg--${role}${multi}" data-chat-msg-id="${esc(msgId)}" data-chat-project-key="${esc(opts.projectKey)}"><span class="ppl-planning-msg-label">${esc(label)}${via ? ` ${via}` : ''}</span><p class="vabes-chat-msg-body" data-user-content>${esc(String(m.text || ''))}</p>${warn}${fwd}${toolbar}</div>`;
+  if (!opts.chatsVsc) return bubble;
+  const rowRole = role === 'user' ? 'user' : role === 'assistant' ? 'assistant' : 'system';
+  const userInitial = esc(trProject(language, 'Вы', 'You').charAt(0));
+  const assistantHero = esc(String(opts.threadHeroId || PLANNING_DEFAULT_HERO_ID));
+  const avatar =
+    role === 'user'
+      ? `<span class="ppl-planning-msg-avatar" aria-hidden="true"><span class="ppl-session-avatar ppl-session-avatar--user">${userInitial}</span></span>`
+      : `<span class="ppl-planning-msg-avatar" aria-hidden="true"><span class="ppl-session-avatar" data-hero-id="${assistantHero}"></span></span>`;
+  return `<div class="ppl-planning-msg-row ppl-planning-msg-row--${rowRole}" data-chat-msg-row="${rowRole}">${avatar}${bubble}</div>`;
+}
+
+/** Secondary settings for the compact chat composer. */
+function renderPlanningChatsComposeOverflowHTML(esc, language, busy, projectKey) {
+  const orchSettings = esc(
+    trProject(language, 'Настройки оркестратора', 'Orchestrator settings'),
+  );
+  const architectSettings = esc(
+    trProject(language, 'Модели и мощность (архитектор)', 'Models and power (architect)'),
+  );
+  return `<div class="chats-vsc-compose-overflow" data-chats-compose-overflow>
+    <button type="button" class="btn btn--ghost btn--icon chats-vsc-compose-overflow-btn" data-chats-compose-overflow-trigger aria-haspopup="dialog" aria-expanded="false" aria-label="${esc(trProject(language, 'Настройки чата', 'Chat settings'))}" title="${esc(trProject(language, 'Настройки чата', 'Chat settings'))}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/><circle cx="9" cy="7" r="2" fill="currentColor" stroke="none"/><circle cx="16" cy="12" r="2" fill="currentColor" stroke="none"/><circle cx="11" cy="17" r="2" fill="currentColor" stroke="none"/></svg></button>
+    <div class="chats-vsc-compose-menu ppl-planning-compose-menu" data-chats-compose-menu role="dialog" aria-label="${esc(trProject(language, 'Настройки чата', 'Chat settings'))}" hidden>
+      <p class="chats-vsc-compose-menu-title">${esc(trProject(language, 'Настройки чата', 'Chat settings'))}</p>
+      <div class="chats-vsc-compose-context" data-chats-compose-context></div>
+      <button type="button" class="chats-vsc-compose-menu-item ppl-planning-compose-menu-item" data-chats-orchestrator-settings data-settings-page="meta-architect">${orchSettings}</button>
+      <button type="button" class="chats-vsc-compose-menu-item ppl-planning-compose-menu-item" data-chats-orchestrator-settings data-settings-page="architect">${architectSettings}</button>
+    </div>
+  </div>`;
+}
 
 /** Compose actions: inline compact bar (default) or legacy block below controls. */
 function renderPlanningComposeActionsHTML(esc, language, busy, chatsVsc, inline = true) {
@@ -9137,26 +9424,13 @@ function renderPlanningComposeActionsHTML(esc, language, busy, chatsVsc, inline 
     const cls = chatsVsc
       ? 'ppl-planning-actions ppl-planning-actions--chats ppl-planning-actions--inline'
       : 'ppl-planning-actions ppl-planning-actions--inline';
-    const voice =
-      chatsVsc
-        ? (() => {
-            const mic = esc(trProject(language, 'Голосовой ввод', 'Voice input'));
-            const call = esc(trProject(language, 'Позвонить агенту', 'Call agent'));
-            return `<button type="button" class="btn btn--ghost btn--icon ppl-planning-voice-btn" data-planning-voice-mic aria-label="${mic}" title="${mic}" aria-pressed="false"${busy ? ' disabled' : ''}>${PLANNING_VOICE_MIC_SVG}</button>
-      <button type="button" class="btn btn--ghost btn--icon ppl-planning-voice-btn" data-planning-voice-call aria-label="${call}" title="${call}"${busy ? ' disabled' : ''}>${PLANNING_VOICE_CALL_SVG}</button>`;
-          })()
-        : '';
     return `<div class="${cls}">
-      ${voice}
-      <button type="submit" class="btn btn--send ppl-planning-send-btn ppl-planning-send-btn--inline" aria-label="${sendTitle}" title="${sendTitle}"${busy ? ' disabled' : ''}>${chatsVsc ? send : '↑'}</button>
+      ${chatsVsc ? '' : `<button type="button" class="btn btn--ghost ppl-planning-dictate-btn" data-planning-dictate aria-label="${esc(trProject(language, 'Надиктовать сообщение', 'Dictate a message'))}" title="${esc(trProject(language, 'Надиктовать сообщение', 'Dictate a message'))}" aria-pressed="false"${busy ? ' disabled' : ''}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v5m-4 0h8"/></svg></button>`}
+      <button type="submit" class="btn btn--send ppl-planning-send-btn ppl-planning-send-btn--inline" aria-label="${sendTitle}" title="${sendTitle}"${busy ? ' disabled' : ''}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 14-7-5 14-3-6-6-1Z"/><path d="m11 13 8-8"/></svg></button>
     </div>`;
   }
   if (chatsVsc) {
-    const mic = esc(trProject(language, 'Голосовой ввод', 'Voice input'));
-    const call = esc(trProject(language, 'Позвонить агенту', 'Call agent'));
     return `<div class="ppl-planning-actions ppl-planning-actions--chats">
-      <button type="button" class="btn btn--ghost btn--icon ppl-planning-voice-btn" data-planning-voice-mic aria-label="${mic}" title="${mic}" aria-pressed="false"${busy ? ' disabled' : ''}>${PLANNING_VOICE_MIC_SVG}</button>
-      <button type="button" class="btn btn--ghost btn--icon ppl-planning-voice-btn" data-planning-voice-call aria-label="${call}" title="${call}"${busy ? ' disabled' : ''}>${PLANNING_VOICE_CALL_SVG}</button>
       <button type="submit" class="btn btn--send ppl-planning-send-btn"${busy ? ' disabled' : ''}>${send}</button>
     </div>`;
   }
@@ -9173,16 +9447,112 @@ function renderPlanningComposeBarHTML(esc, language, projectKey, { busy, compose
   const on = attachLabel ? ' ppl-planning-attach-btn--on' : '';
   const hint = attachLabel
     ? `<p class="ppl-planning-attach-hint mut" data-planning-file-label>${esc(attachLabel)} · <button type="button" class="btn btn--ghost ppl-planning-attach-clear" data-planning-file-clear>${esc(trProject(language, 'Убрать', 'Remove'))}</button></p>`
-    : '';
-  return `<div class="ppl-planning-compose-bar">
-    <div class="ppl-planning-compose-input-row">
+  : '';
+  const overflow = chatsVsc ? renderPlanningChatsComposeOverflowHTML(esc, language, busy, projectKey) : '';
+  const barCls = chatsVsc
+    ? 'chats-vsc-input-compartment ppl-planning-compose-bar'
+    : 'ppl-planning-compose-bar';
+  const rowCls = chatsVsc
+    ? 'ppl-planning-compose-input-row chats-vsc-input-row'
+    : 'ppl-planning-compose-input-row';
+  return `<div class="${barCls}">
+    <div class="${rowCls}">
       <input type="file" id="${fileId}" data-planning-file accept=".md,.txt,text/plain,text/markdown,image/png,image/jpeg,image/webp,image/gif" hidden${busy ? ' disabled' : ''} />
       <button type="button" class="btn btn--ghost btn--icon ppl-planning-attach-btn${on}" data-planning-file-trigger aria-label="${attachCap}" title="${attachCap}" aria-pressed="${attachLabel ? 'true' : 'false'}"${busy ? ' disabled' : ''}><span class="ppl-planning-attach-glyph" aria-hidden="true">+</span></button>
       <textarea id="pplPlanningInput" class="ppl-planning-compose-field" data-planning-input name="message" rows="1" placeholder="${esc(composePh)}"${busy ? ' disabled' : ''}></textarea>
-      ${renderPlanningComposeActionsHTML(esc, language, busy, chatsVsc, true)}
+      ${overflow}${renderPlanningComposeActionsHTML(esc, language, busy, chatsVsc, true)}
     </div>
     ${hint}
   </div>`;
+}
+
+function renderPlanningComposeFormInnerHTML(ctx) {
+  const esc = ctx.esc;
+  const language = ctx.language === 'en' ? 'en' : 'ru';
+  const projectKey = String(ctx.projectKey || '');
+  const busy = !!ctx.busy;
+  const chatsVsc = !!ctx.chatsVscShell;
+  const channelSelected = ctx.planningChannelSelected || PLANNING_DEFAULT_ARCHITECT_CHANNEL;
+  const powerSelected = ctx.planningExecutorPowerSelected || PLANNING_DEFAULT_EXECUTOR_POWER;
+  const channelsAdvanced = ctx.planningChannelsAdvanced === true;
+  const architectChannels = planningArchitectChannelsForUi({ advanced: channelsAdvanced });
+  const executorOptions = planningExecutorPowerForUi({ advanced: channelsAdvanced, language });
+  const showGeminiModels = channelSelected === 'gemini';
+  const showDeepseekModels = channelSelected === 'deepseek';
+  const activeThreadId = String(ctx.planningActiveThreadId || 'architect');
+  const isMetaOrchestrator = activeThreadId === 'architect';
+  const composePh = isMetaOrchestrator
+    ? trProject(
+        language,
+        'Роль, полномочия, инструкции для оркестратора…',
+        'Role, authority, standing instructions for the orchestrator…',
+      )
+    : trProject(language, 'Идея, гипотеза, вопрос…', 'Idea, hypothesis, question…');
+  return `${renderPlanningComposeBarHTML(esc, language, projectKey, {
+    busy,
+    composePh,
+    attachLabel: ctx.attachLabel,
+    chatsVsc,
+  })}
+      <div class="ppl-planning-controls" data-planning-controls${chatsVsc ? ' data-planning-controls--dock' : ''}>
+        <label class="ppl-planning-model-row ppl-planning-advanced-toggle">
+          <input type="checkbox" data-planning-channels-advanced data-planning-key="${esc(projectKey)}"${channelsAdvanced ? ' checked' : ''}${busy ? ' disabled' : ''} />
+          <span>${esc(trProject(language, 'Расширенные каналы (MCP, API)', 'Advanced channels (MCP, API)'))}</span>
+        </label>
+        ${renderPlanningOptionRow(esc, language, projectKey, {
+          id: 'pplPlanningChannel',
+          labelFor: 'planningChannel',
+          label: trProject(language, 'Архитектор (канал)', 'Architect (channel)'),
+          options: architectChannels,
+          selected: channelSelected,
+          dataAttr: 'data-planning-channel',
+          busy,
+        })}
+        ${renderPlanningOptionRow(esc, language, projectKey, {
+          id: 'pplPlanningExecutor',
+          labelFor: 'planningExecutorPower',
+          label: trProject(
+            language,
+            channelsAdvanced ? 'Мощность исполнителя' : 'Модель исполнителя',
+            channelsAdvanced ? 'Executor power' : 'Executor model',
+          ),
+          options: executorOptions,
+          selected: powerSelected,
+          dataAttr: 'data-planning-executor',
+          busy,
+        })}
+        ${showGeminiModels ? `<div class="ppl-planning-model-row" data-planning-gemini-row>
+        <label for="pplPlanningModel">${esc(trProject(language, 'Модель Gemini API', 'Gemini API model'))}</label>
+        <select id="pplPlanningModel" name="architectModel" data-planning-model data-planning-key="${esc(projectKey)}"${busy ? ' disabled' : ''}>
+          <option value="">${esc(trProject(language, ctx.planningModelDefault ? `По умолчанию (${ctx.planningModelDefault})` : 'По умолчанию из настроек совы', ctx.planningModelDefault ? `Default (${ctx.planningModelDefault})` : 'Default from owl settings'))}</option>
+          ${(Array.isArray(ctx.planningModels) ? ctx.planningModels : [])
+            .map((m) => `<option value="${esc(String(m))}"${String(m) === String(ctx.planningModelSelected || '') ? ' selected' : ''}>${esc(String(m))}</option>`)
+            .join('')}
+        </select>
+      </div>` : ''}
+        ${showDeepseekModels ? renderPlanningOptionRow(esc, language, projectKey, {
+          id: 'pplPlanningDeepseekModel',
+          labelFor: 'planningDeepseekModel',
+          label: trProject(language, 'Модель DeepSeek API', 'DeepSeek API model'),
+          options: ['deepseek-chat', 'deepseek-reasoner'],
+          selected: ctx.planningModelSelected || 'deepseek-chat',
+          dataAttr: 'data-planning-model',
+          busy,
+        }) : ''}
+      </div>
+      <p class="settings-note ppl-planning-route-note" data-planning-route-hint hidden></p>`;
+}
+
+/** Chats hub: compose dock sits in the bottom stack with CLI strip and thread row. */
+function renderPlanningChatsComposeDock(ctx) {
+  const esc = ctx.esc;
+  const language = ctx.language === 'en' ? 'en' : 'ru';
+  const projectKey = String(ctx.projectKey || '');
+  const busy = !!ctx.busy;
+  return `<form class="ppl-planning-compose chats-vsc-compose-dock" data-planning-form data-planning-key="${esc(projectKey)}"${busy ? ' data-planning-busy="1"' : ''}>
+      <label class="sr-only" for="pplPlanningInput">${esc(trProject(language, 'Сообщение', 'Message'))}</label>
+      ${renderPlanningComposeFormInnerHTML({ ...ctx, chatsVscShell: true })}
+    </form>`;
 }
 
 function renderPlanningPanel(ctx) {
@@ -9208,50 +9578,33 @@ function renderPlanningPanel(ctx) {
   );
   const messages = Array.isArray(ctx.messages) ? ctx.messages : [];
   const busy = !!ctx.busy;
+  const chatsVsc = !!ctx.chatsVscShell;
   const activeThreadId = String(ctx.planningActiveThreadId || 'architect');
   const activeThreadRow = (Array.isArray(ctx.planningChatThreads) ? ctx.planningChatThreads : []).find(
     (t) => String(t?.id) === activeThreadId,
   );
   const activeChannels = threadChannelsFromMeta(activeThreadRow, channelSelected);
+  const threadHeroId = String(
+    activeThreadRow?.heroId || heroSelected || PLANNING_DEFAULT_HERO_ID,
+  );
   const thread =
     messages.length === 0
       ? `<p class="ppl-planning-empty mut">${esc(trProject(language, 'Пока пусто — напиши первую мысль.', 'Nothing yet — write your first thought.'))}</p>`
       : messages
-          .map((m, index) => {
-            const role = m.role === 'assistant' ? 'assistant' : m.role === 'system' ? 'system' : 'user';
-            const label =
-              role === 'assistant'
-                ? companion
-                : role === 'system'
-                  ? trProject(language, 'Табло', 'Board')
-                  : trProject(language, 'Вы', 'You');
-            const msgId = String(m.id || `p-${index}-${m.at || index}`);
-            const warn = m.warning ? `<p class="ppl-planning-warn mut">${esc(String(m.warning))}</p>` : '';
-            const fwd = m.forwardedId
-              ? `<p class="ppl-planning-fwd mut">${esc(trProject(language, 'Поручение архитектору:', 'To the architect:'))} <code>${esc(String(m.forwardedId))}</code></p>`
-              : '';
-            const via =
-              role === 'assistant' && (m.viaChannel || m.source)
-                ? renderViaNetworkBadgeHTML(esc, language, String(m.viaChannel || m.source))
-                : '';
-            const multi =
-              activeChannels.length > 1 && role === 'assistant'
-                ? ' ppl-planning-msg--multi-net'
-                : '';
-            const toolbar = renderChatMessageToolbarHTML(esc, language, {
-              msgId,
-              at: m.at,
-              feedback: m.feedback === 'up' || m.feedback === 'down' ? m.feedback : null,
-              editable: role === 'assistant',
-            });
-            return `<div class="ppl-planning-msg ppl-planning-msg--${role}${multi}" data-chat-msg-id="${esc(msgId)}" data-chat-project-key="${esc(ctx.projectKey)}"><span class="ppl-planning-msg-label">${esc(label)}${via ? ` ${via}` : ''}</span><p class="vabes-chat-msg-body" data-user-content>${esc(String(m.text || ''))}</p>${warn}${fwd}${toolbar}</div>`;
-          })
+          .map((m, index) =>
+            renderPlanningMessageBlockHTML(esc, language, m, index, {
+              companion,
+              projectKey,
+              chatsVsc,
+              threadHeroId,
+              activeChannels,
+            }),
+          )
           .join('');
   const busyLine = busy
     ? `<p class="ppl-planning-typing mut" data-planning-typing>${esc(trProject(language, `${companion} думает…`, `${companion} is thinking…`))}</p>`
     : '';
   const isMetaOrchestrator = activeThreadId === 'architect';
-  const chatsVsc = !!ctx.chatsVscShell;
   const chatThreads = Array.isArray(ctx.planningChatThreads)
     ? ctx.planningChatThreads
     : buildPlanningChatThreads({
@@ -9263,13 +9616,13 @@ function renderPlanningPanel(ctx) {
         projectHeroId: projectPlanningHeroId,
         modulesDoc: ctx.planningModulesDoc,
         statusDoc: ctx.planningStatusDoc,
-        includeOrchestrator: !chatsVsc,
+        includeOrchestrator: chatsVsc ? true : !chatsVsc,
         includeLiveLanes: false,
         saved: ctx.planningChatThreadsSaved,
         planningBusy: busy,
         activeThreadId,
       });
-  const chatRail = chatsVsc ? '' : renderPlanningChatRailHTML(esc, language, chatThreads, activeThreadId);
+  const chatRail = renderPlanningChatRailHTML(esc, language, chatThreads, activeThreadId);
   const chatMenu = renderPlanningChatContextMenuHTML(esc, language);
   const projectLabel = String(ctx.projectName || projectKey || '').trim();
   const projectBadge =
@@ -9292,13 +9645,6 @@ function renderPlanningPanel(ctx) {
           'Codex + MCP. Read/write across the portfolio without asking on routine work; delete, prod, and secrets need your explicit yes.',
         )
       : intro;
-  const composePh = isMetaOrchestrator
-    ? trProject(
-        language,
-        'Роль, полномочия, инструкции для оркестратора…',
-        'Role, authority, standing instructions for the orchestrator…',
-      )
-    : trProject(language, 'Идея, гипотеза, вопрос…', 'Idea, hypothesis, question…');
   return `<section class="ppl-panel-body ppl-planning${chatsVsc ? ' ppl-planning--chats-vsc' : ''}" data-project-part="planning" data-planning-project-key="${esc(projectKey)}" data-planning-thread="${esc(activeThreadId)}" data-planning-architect-channel="${esc(channelSelected)}"${busy ? ' data-planning-busy="1"' : ''}>
     <header class="ppl-planning-head">
       <div class="ppl-planning-head-row">
@@ -9307,7 +9653,7 @@ function renderPlanningPanel(ctx) {
       </div>
       <p class="mut">${esc(headIntro)}</p>
     </header>
-    <div class="ppl-planning-layout">
+    <div class="ppl-planning-layout${chatsVsc ? ' ppl-planning-layout--chats-vsc' : ''}">
       <div class="ppl-planning-chat" data-planning-chat aria-live="polite">
         <div class="ppl-planning-chat-toolbar" role="toolbar" aria-label="${esc(trProject(language, 'Диалог', 'Conversation'))}">
           <button type="button" class="btn btn--ghost ppl-planning-chat-tool" data-planning-chat-history${busy ? ' disabled' : ''}>${esc(trProject(language, 'История с архитектором', 'Architect history'))}</button>
@@ -9315,7 +9661,7 @@ function renderPlanningPanel(ctx) {
         </div>
         <div class="ppl-planning-thread" data-planning-thread>${thread}${busyLine}</div>
       </div>
-      ${chatRail}
+      ${chatsVsc ? '' : chatRail}
     </div>
     ${chatMenu}
     ${routeBanner}
@@ -9324,59 +9670,19 @@ function renderPlanningPanel(ctx) {
         ? renderAgentNetworkStripHTML(esc, language, activeChannels, { busy, formName: 'threadNetworks' })
         : ''
     }
-    <form class="ppl-planning-compose" data-planning-form data-planning-key="${esc(ctx.projectKey)}">
+    ${
+      chatsVsc
+        ? ''
+        : `<form class="ppl-planning-compose" data-planning-form data-planning-key="${esc(ctx.projectKey)}">
       <label class="sr-only" for="pplPlanningInput">${esc(trProject(language, 'Сообщение', 'Message'))}</label>
       ${
-        !chatsVsc && Array.isArray(ctx.scopeProjects) && ctx.scopeProjects.length
+        Array.isArray(ctx.scopeProjects) && ctx.scopeProjects.length
           ? renderPlanningArchitectScopeHTML(esc, language, ctx.scopeProjects, ctx.architectScopeSelected || [projectKey], { busy })
           : ''
       }
-      ${renderPlanningComposeBarHTML(esc, language, projectKey, {
-        busy,
-        composePh,
-        attachLabel: ctx.attachLabel,
-        chatsVsc,
-      })}
-      <div class="ppl-planning-controls" data-planning-controls>
-        ${renderPlanningOptionRow(esc, language, projectKey, {
-          id: 'pplPlanningChannel',
-          labelFor: 'planningChannel',
-          label: trProject(language, 'Архитектор (канал)', 'Architect (channel)'),
-          options: PLANNING_ARCHITECT_CHANNELS,
-          selected: channelSelected,
-          dataAttr: 'data-planning-channel',
-          busy,
-        })}
-        ${renderPlanningOptionRow(esc, language, projectKey, {
-          id: 'pplPlanningExecutor',
-          labelFor: 'planningExecutorPower',
-          label: trProject(language, 'Мощность исполнителя', 'Executor power'),
-          options: PLANNING_EXECUTOR_POWER,
-          selected: powerSelected,
-          dataAttr: 'data-planning-executor',
-          busy,
-        })}
-        ${showGeminiModels ? `<div class="ppl-planning-model-row" data-planning-gemini-row>
-        <label for="pplPlanningModel">${esc(trProject(language, 'Модель Gemini API', 'Gemini API model'))}</label>
-        <select id="pplPlanningModel" name="architectModel" data-planning-model data-planning-key="${esc(projectKey)}"${busy ? ' disabled' : ''}>
-          <option value="">${esc(trProject(language, ctx.planningModelDefault ? `По умолчанию (${ctx.planningModelDefault})` : 'По умолчанию из настроек совы', ctx.planningModelDefault ? `Default (${ctx.planningModelDefault})` : 'Default from owl settings'))}</option>
-          ${(Array.isArray(ctx.planningModels) ? ctx.planningModels : [])
-            .map((m) => `<option value="${esc(String(m))}"${String(m) === String(ctx.planningModelSelected || '') ? ' selected' : ''}>${esc(String(m))}</option>`)
-            .join('')}
-        </select>
-      </div>` : ''}
-        ${showDeepseekModels ? renderPlanningOptionRow(esc, language, projectKey, {
-          id: 'pplPlanningDeepseekModel',
-          labelFor: 'planningDeepseekModel',
-          label: trProject(language, 'Модель DeepSeek API', 'DeepSeek API model'),
-          options: ['deepseek-chat', 'deepseek-reasoner'],
-          selected: ctx.planningModelSelected || 'deepseek-chat',
-          dataAttr: 'data-planning-model',
-          busy,
-        }) : ''}
-      </div>
-      <p class="settings-note ppl-planning-route-note" data-planning-route-hint hidden></p>
-    </form>
+      ${renderPlanningComposeFormInnerHTML({ ...ctx, chatsVscShell: false })}
+    </form>`
+    }
     ${renderPlanningAddAgentDialogHTML(esc, language, projectKey)}
   </section>`;
 }
@@ -9655,6 +9961,7 @@ globalThis.VabesProjectPlanLaunch = Object.freeze({
   isKnownPlanningHeroId,
   PROJECT_ARCHITECT_THREAD_ID,
   renderPlanningPanel,
+  renderPlanningChatsComposeDock,
   normalizeThreadChannels,
   threadChannelsFromMeta,
   newCustomAgentThreadId,
@@ -10059,11 +10366,11 @@ function orchestratorDisplayName(language) {
 }
 
 function metaArchitectDisplayName(language) {
-  return language === 'en' ? 'Vaybis' : 'Вайбис';
+  return 'Vabes';
 }
 
 function metaArchitectOrchestratorSubtitle(language) {
-  return language === 'en' ? 'Codex · orchestrator · MCP' : 'Codex · оркестратор · MCP';
+  return language === 'en' ? 'Multi-orchestrator' : 'Мультиорхестратор';
 }
 
 /**
@@ -10344,6 +10651,8 @@ function renderPlanningChatContextMenuHTML(esc, language) {
   const L = (ru, en) => esc(tr(language, ru, en));
   return `<div class="ppl-planning-chat-menu" data-planning-chat-menu hidden role="menu" aria-label="${L('Действия с чатом', 'Chat actions')}">
     <button type="button" class="ppl-planning-chat-menu-item" role="menuitem" data-chat-menu-act="pin">${L('Закрепить', 'Pin')}</button>
+    <button type="button" class="ppl-planning-chat-menu-item" role="menuitem" data-chat-menu-act="new">${L('Новый чат', 'New chat')}</button>
+    <button type="button" class="ppl-planning-chat-menu-item" role="menuitem" data-chat-menu-act="history">${L('История диалогов', 'Chat history')}</button>
     <button type="button" class="ppl-planning-chat-menu-item" role="menuitem" data-chat-menu-act="rename">${L('Переименовать', 'Rename')}</button>
     <button type="button" class="ppl-planning-chat-menu-item" role="menuitem" data-chat-menu-act="archive">${L('Архивировать', 'Archive')}</button>
     <button type="button" class="ppl-planning-chat-menu-item ppl-planning-chat-menu-item--danger" role="menuitem" data-chat-menu-act="delete">${L('Удалить', 'Delete')}</button>
@@ -10534,20 +10843,25 @@ function resolveGlobalOrchestratorMeta(threadsByProject, language) {
 function renderChatsVscOrchestratorHTML(esc, language, threadsByProject, activeThreadId) {
   const orch = resolveGlobalOrchestratorMeta(threadsByProject, language);
   const heroId = esc(String(orch?.heroId || PLANNING_DEFAULT_HERO_ID));
-  const name = esc(String(orch?.nickname || metaArchitectDisplayName(language)));
+  const name = 'Vabes';
   const on = String(activeThreadId || ORCHESTRATOR_THREAD_ID) === ORCHESTRATOR_THREAD_ID;
   const cap = esc(metaArchitectDisplayName(language));
-  const sub = esc(metaArchitectOrchestratorSubtitle(language));
+  const sub = esc(tr(language, 'Мультиорхестратор', 'Multi-orchestrator'));
   const pin = esc(tr(language, 'Закреплён', 'Pinned'));
+  const settingsLabel = esc(tr(language, 'Настройки оркестратора', 'Orchestrator settings'));
   return `<section class="chats-vsc-orchestrator" data-chats-orchestrator data-chats-global-pin data-chats-project-key="${esc(META_ARCHITECT_STORAGE_KEY)}" aria-label="${cap}">
+    <div class="chats-vsc-orchestrator-row">
     <button type="button" class="ppl-planning-chat-item ppl-planning-chat-item--orchestrator ppl-planning-chat-item--pin chats-vsc-orchestrator-card${on ? ' ppl-planning-chat-item--on' : ''}" data-orchestrator-rail data-planning-chat-id="${esc(ORCHESTRATOR_THREAD_ID)}" data-chats-project-key="${esc(META_ARCHITECT_STORAGE_KEY)}" data-hero-id="${heroId}" aria-current="${on ? 'true' : 'false'}" title="${name} · ${pin}">
       <span class="ppl-session-avatar chats-vsc-orchestrator-avatar" data-hero-id="${heroId}"></span>
       <span class="chats-vsc-orchestrator-copy">
         <span class="chats-vsc-orchestrator-name">${name}</span>
-        <span class="chats-vsc-orchestrator-sub mut">${sub}</span>
       </span>
-      <span class="chats-vsc-orchestrator-pin" aria-hidden="true" title="${pin}">📌</span>
+      <span class="chats-vsc-orchestrator-pin" aria-hidden="true" title="${pin}"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m9 3 6 6m-8 2 6 6m1-12 5 5-3 1-3 3-3 3-1 3-5-5 3-1 3-3 3-3 1-3ZM9 17l-5 5"/></svg></span>
     </button>
+    <button type="button" class="btn btn--ghost btn--icon chats-vsc-orchestrator-call" data-planning-voice-call aria-label="${esc(tr(language, 'Позвонить Vabes', 'Call Vabes'))}" title="${esc(tr(language, 'Позвонить Vabes', 'Call Vabes'))}"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h3l1.4 4-1.8 1.8a15 15 0 0 0 6.6 6.6L17 13.6l4 1.4v3a3 3 0 0 1-3.3 3A18 18 0 0 1 3 6.3 3 3 0 0 1 6 3Z"/></svg></button>
+    <button type="button" class="btn btn--ghost btn--icon chats-vsc-orchestrator-menu" data-chats-orchestrator-settings data-settings-page="meta-architect" aria-label="${settingsLabel}" title="${settingsLabel}"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/><circle cx="9" cy="7" r="2" fill="currentColor" stroke="none"/><circle cx="16" cy="12" r="2" fill="currentColor" stroke="none"/><circle cx="11" cy="17" r="2" fill="currentColor" stroke="none"/></svg></button>
+    </div>
+    <p class="chats-vsc-orchestrator-sub mut">${sub}</p>
   </section>`;
 }
 
@@ -10620,12 +10934,19 @@ function renderChatsVscSidebar(esc, language, projects, projectKey, threadsByPro
             selected,
           );
           const branch = !!nested;
-          return `<li class="chats-vsc-tree-item${on ? ' chats-vsc-tree-item--on' : ''}${branch ? ' chats-vsc-tree-item--branch' : ''}" role="treeitem"${branch ? ' aria-expanded="true"' : ''}>
+          const expanded = (() => {
+            try { return globalThis.localStorage?.getItem(`tb6.chats.project.collapsed.${pk}`) !== '1'; }
+            catch { return true; }
+          })();
+          return `<li class="chats-vsc-tree-item${on ? ' chats-vsc-tree-item--on' : ''}${branch ? ' chats-vsc-tree-item--branch' : ''}">
+            <div class="chats-vsc-tree-row">
+            <button type="button" class="chats-vsc-tree-toggle" data-chats-project-toggle="${esc(pk)}" aria-expanded="${expanded ? 'true' : 'false'}" aria-label="${esc(tr(language, `Свернуть или раскрыть ${String(p.name || pk)}`, `Collapse or expand ${String(p.name || pk)}`))}"><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 3 5 5-5 5"/></svg></button>
             <button type="button" class="chats-vsc-tree-btn" data-chats-project-pick="${esc(pk)}" aria-current="${on ? 'true' : 'false'}">
-              <span class="chats-vsc-tree-icon" aria-hidden="true">📁</span>
+              <span class="chats-vsc-tree-icon" aria-hidden="true"><svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M2.5 5.5h5l1.7 2h8.3v8.8H2.5z"/></svg></span>
               <span class="chats-vsc-tree-label">${esc(String(p.name || p.key))}</span>
             </button>
-            ${nested}
+            </div>
+            ${expanded ? nested : ''}
           </li>`;
         })
         .join('')
@@ -10634,7 +10955,7 @@ function renderChatsVscSidebar(esc, language, projects, projectKey, threadsByPro
     ${renderChatsVscOrchestratorHTML(esc, language, map, activeThreadId)}
     <div class="chats-vsc-sidebar-section chats-vsc-sidebar-section--projects">
       <p class="chats-vsc-sidebar-cap">${projectsCap}</p>
-      <ul class="chats-vsc-tree" role="tree">${tree}</ul>
+      <ul class="chats-vsc-tree">${tree}</ul>
     </div>
   </aside>`;
 }
@@ -10662,22 +10983,56 @@ function renderChatsVscStatusBar(esc, language, { projectKey, channel, pct }) {
 }
 
 /** Slim chat title row (replaces removed titlebar + VS Code tab). */
-function renderChatsVscChatHead(esc, language, projectKey, projectName, threads, activeThreadId) {
+function renderChatsVscChatHead(esc, language, projectKey, projectName, threads, activeThreadId, activeChatName) {
   if (!projectKey) return '';
   const list = Array.isArray(threads) ? threads : [];
   const thread = list.find((t) => String(t?.id) === String(activeThreadId || ORCHESTRATOR_THREAD_ID));
-  const threadLabel = esc(String(thread?.nickname || orchestratorDisplayName(language)));
-  const proj = esc(String(projectName || projectKey));
+  const threadLabel = activeThreadId === ORCHESTRATOR_THREAD_ID
+    ? esc(tr(language, 'Метаархитектор', 'Meta-architect'))
+    : esc(String(thread?.nickname || orchestratorDisplayName(language)));
+  const proj = projectKey === 'vabes' ? 'Vabes' : esc(String(projectName || projectKey));
+  const chatName = esc(String(activeChatName || tr(language, 'Основной диалог', 'Main chat')));
   return `<header class="chats-vsc-chat-head" data-chats-chat-head aria-label="${proj}">
+    <span class="chats-vsc-chat-head-title">
     <span class="chats-vsc-chat-head-project">${proj}</span>
     <span class="chats-vsc-chat-head-sep" aria-hidden="true">·</span>
     <span class="chats-vsc-chat-head-thread">${threadLabel}</span>
+    </span>
+    <span class="chats-vsc-chat-head-name" title="${chatName}">${chatName}</span>
+    <span class="chats-vsc-voice-status" data-chats-voice-status role="status" aria-live="polite" hidden></span>
   </header>`;
 }
 
-function renderChatsVscPanelTerminal(esc, language, activeTerminalChannel) {
-  const inner = renderChatsAgentTerminalDockHTML(esc, language, activeTerminalChannel);
-  return `<div class="chats-vsc-panel" data-chats-vsc-panel aria-label="${esc(tr(language, 'Панель', 'Panel'))}">${inner}</div>`;
+function renderChatsVscThreadDockRowHTML(esc, language, threads, activeThreadId, projectKey) {
+  const cap = esc(tr(language, 'Диалоги проекта', 'Project chats'));
+  const list = sortPlanningChatThreads((Array.isArray(threads) ? threads : []).filter((t) => t && !t.archived));
+  const meta = {
+    id: ORCHESTRATOR_THREAD_ID,
+    nickname: metaArchitectDisplayName(language),
+    heroId: PLANNING_DEFAULT_HERO_ID,
+  };
+  const rows = list.some((t) => String(t.id) === ORCHESTRATOR_THREAD_ID)
+    ? list
+    : [meta, ...list];
+  const chips = rows
+    .map((t) => {
+      const id = String(t.id || '');
+      const on = String(activeThreadId || ORCHESTRATOR_THREAD_ID) === id;
+      const nick = esc(String(t.nickname || id));
+      const heroId = esc(String(t.heroId || PLANNING_DEFAULT_HERO_ID));
+      return `<button type="button" class="chats-vsc-thread-chip ppl-planning-chat-item${on ? ' ppl-planning-chat-item--on' : ''}" data-planning-chat-id="${esc(id)}" data-chats-project-key="${esc(String(projectKey || ''))}" data-hero-id="${heroId}" aria-current="${on ? 'true' : 'false'}" title="${nick}"><span class="ppl-session-avatar chats-vsc-thread-chip-avatar" data-hero-id="${heroId}"></span><span class="chats-vsc-thread-chip-label">${nick}</span></button>`;
+    })
+    .join('');
+  return `<nav class="chats-vsc-thread-dock" data-chats-thread-dock aria-label="${cap}">${chips}</nav>`;
+}
+
+function renderChatsVscBottomDock(esc, language, ctx) {
+  const compose = String(ctx.planningComposeHtml || '').trim();
+  return `<div class="chats-vsc-bottom-stack" data-chats-bottom-stack>
+    <div class="chats-vsc-bottom-dock" data-chats-bottom-dock>
+      ${compose ? `<div class="chats-vsc-bottom-dock__compose">${compose}</div>` : ''}
+    </div>
+  </div>`;
 }
 
 /**
@@ -10696,6 +11051,7 @@ function renderChatsVscPanelTerminal(esc, language, activeTerminalChannel) {
  *   planningChatThreads?: unknown[],
  *   projectChatThreadsByKey?: Record<string, unknown[]>,
  *   planningActiveThreadId?: string,
+ *   planningComposeHtml?: string,
  * }} ctx
  */
 function renderChatsHubPage(ctx) {
@@ -10743,9 +11099,15 @@ function renderChatsHubPage(ctx) {
   const workbench = projectKey
     ? `${sidebar}
     <div class="chats-vsc-workbench">
-      ${renderChatsVscChatHead(esc, language, projectKey, projectName, threads, activeThreadId)}
+      ${renderChatsVscChatHead(esc, language, projectKey, projectName, threads, activeThreadId, ctx.activeChatName)}
       <div class="chats-vsc-editor" data-chats-hub-body>${editorBody}${meterHidden}</div>
-      ${renderChatsVscPanelTerminal(esc, language, terminalCh)}
+      ${renderChatsVscBottomDock(esc, language, {
+        activeChannel: channel,
+        planningChatThreads: threads,
+        planningActiveThreadId: activeThreadId,
+        projectKey,
+        planningComposeHtml: ctx.planningComposeHtml,
+      })}
     </div>`
     : `${sidebar}
     <div class="chats-vsc-workbench chats-vsc-workbench--empty"><div class="chats-vsc-editor" data-chats-hub-body>${editorBody}</div></div>`;
@@ -10757,6 +11119,420 @@ function renderChatsHubPage(ctx) {
     </div>
     ${renderChatsVscStatusBar(esc, language, { projectKey, channel, pct })}
   </div>`;
+}
+
+/** Browser voice conversation for Chats. Network requests remain with the caller. */
+
+let activeMicrophoneOwner = null;
+
+/**
+ * @param {{
+ *   Recognition?: new () => any,
+ *   synthesis?: { speak: (utterance: any) => void, cancel: () => void },
+ *   Utterance?: new (text: string) => any,
+ *   document?: { hidden?: boolean, addEventListener?: Function, removeEventListener?: Function },
+ *   language?: () => string,
+ *   onTranscript: (text: string) => string | void | Promise<string | void>,
+ *   onState?: (state: string, detail?: string) => void,
+ *   setTimer?: (callback: () => void, delay: number) => any,
+ *   clearTimer?: (timer: any) => void,
+ * }} options
+ */
+function createChatsVoiceController(options) {
+  if (typeof options?.onTranscript !== 'function') {
+    throw new TypeError('onTranscript is required');
+  }
+  const Recognition = options.Recognition;
+  const synthesis = options.synthesis;
+  const Utterance = options.Utterance;
+  const document = options.document;
+  const setTimer = options.setTimer || setTimeout;
+  const clearTimer = options.clearTimer || clearTimeout;
+  const supported = !!(Recognition && synthesis?.speak && synthesis?.cancel && Utterance);
+  let state = supported ? 'idle' : 'unsupported';
+  let active = false;
+  let disposed = false;
+  let recognition = null;
+  let utterance = null;
+  let retryTimer = null;
+  let generation = 0;
+  let speechGeneration = 0;
+
+  const api = {
+    get state() { return state; },
+    get active() { return active; },
+    get supported() { return supported; },
+    start,
+    stop,
+    speak,
+    interrupt,
+    dispose,
+  };
+
+  function notify(next, detail) {
+    state = next;
+    try { options.onState?.(next, detail); } catch {}
+  }
+
+  function language() {
+    return options.language?.() === 'en' ? 'en-US' : 'ru-RU';
+  }
+
+  function releaseMicrophone() {
+    if (activeMicrophoneOwner === api) activeMicrophoneOwner = null;
+  }
+
+  function clearRetry() {
+    if (retryTimer == null) return;
+    clearTimer(retryTimer);
+    retryTimer = null;
+  }
+
+  function endRecognition() {
+    const current = recognition;
+    recognition = null;
+    if (!current) return;
+    current.onresult = null;
+    current.onerror = null;
+    current.onend = null;
+    try { current.abort?.(); } catch {}
+  }
+
+  function fail(code) {
+    generation += 1;
+    speechGeneration += 1;
+    active = false;
+    clearRetry();
+    endRecognition();
+    try { synthesis?.cancel(); } catch {}
+    utterance = null;
+    releaseMicrophone();
+    notify('error', String(code || 'voice-error'));
+  }
+
+  function armRecognition(epoch) {
+    if (!active || disposed || epoch !== generation || document?.hidden || recognition) return;
+    let rec;
+    try { rec = new Recognition(); } catch { fail('recognition-unavailable'); return; }
+    recognition = rec;
+    rec.lang = language();
+    rec.continuous = false;
+    rec.interimResults = false;
+    rec.maxAlternatives = 1;
+    let captured = false;
+    rec.onresult = (event) => {
+      if (captured || !active || epoch !== generation || recognition !== rec) return;
+      let transcript = '';
+      const results = event?.results || [];
+      for (let i = Number(event?.resultIndex) || 0; i < results.length; i += 1) {
+        if (results[i]?.isFinal) transcript += ` ${results[i][0]?.transcript || ''}`;
+      }
+      transcript = transcript.replace(/\s+/g, ' ').trim();
+      if (!transcript) return;
+      captured = true;
+      endRecognition();
+      notify('thinking');
+      Promise.resolve()
+        .then(() => options.onTranscript(transcript))
+        .then((reply) => {
+          if (!active || epoch !== generation) return;
+          if (typeof reply === 'string') speak(reply);
+        })
+        .catch(() => {
+          if (active && epoch === generation) fail('reply-failed');
+        });
+    };
+    rec.onerror = (event) => {
+      if (!active || epoch !== generation || recognition !== rec) return;
+      const code = String(event?.error || 'recognition-error');
+      if (code === 'no-speech' || code === 'aborted') return;
+      fail(code);
+    };
+    rec.onend = () => {
+      if (recognition === rec) recognition = null;
+      if (!active || captured || epoch !== generation || state !== 'listening') return;
+      clearRetry();
+      retryTimer = setTimer(() => {
+        retryTimer = null;
+        armRecognition(epoch);
+      }, 300);
+    };
+    try {
+      rec.start();
+      notify('listening');
+    } catch {
+      fail('recognition-start-failed');
+    }
+  }
+
+  /** Call only from a direct user gesture. */
+  function start() {
+    if (disposed) return { ok: false, error: 'disposed' };
+    if (!supported) return { ok: false, error: 'unsupported' };
+    if (active) return { ok: false, error: 'already-active' };
+    if (activeMicrophoneOwner && activeMicrophoneOwner !== api) {
+      return { ok: false, error: 'microphone-in-use' };
+    }
+    if (document?.hidden) return { ok: false, error: 'page-hidden' };
+    activeMicrophoneOwner = api;
+    active = true;
+    generation += 1;
+    armRecognition(generation);
+    return active ? { ok: true } : { ok: false, error: 'recognition-start-failed' };
+  }
+
+  function stop() {
+    if (!active && state !== 'error') return { ok: true };
+    active = false;
+    generation += 1;
+    speechGeneration += 1;
+    clearRetry();
+    endRecognition();
+    try { synthesis?.cancel(); } catch {}
+    utterance = null;
+    releaseMicrophone();
+    notify(supported ? 'idle' : 'unsupported');
+    return { ok: true };
+  }
+
+  /** Speak an assistant reply and resume listening after it ends. */
+  function speak(text) {
+    if (!active || disposed) return { ok: false, error: 'session-off' };
+    const message = String(text || '').trim();
+    if (!message) {
+      armRecognition(generation);
+      return { ok: true, spoken: false };
+    }
+    clearRetry();
+    endRecognition();
+    speechGeneration += 1;
+    const currentSpeech = speechGeneration;
+    try { synthesis.cancel(); } catch {}
+    let next;
+    try { next = new Utterance(message); } catch { fail('speech-unavailable'); return { ok: false, error: 'speech-unavailable' }; }
+    next.lang = language();
+    utterance = next;
+    next.onend = () => {
+      if (!active || utterance !== next || currentSpeech !== speechGeneration) return;
+      utterance = null;
+      armRecognition(generation);
+    };
+    next.onerror = () => {
+      if (active && utterance === next && currentSpeech === speechGeneration) fail('speech-failed');
+    };
+    try {
+      synthesis.speak(next);
+      notify('speaking');
+      return { ok: true, spoken: true };
+    } catch {
+      fail('speech-failed');
+      return { ok: false, error: 'speech-failed' };
+    }
+  }
+
+  /** Explicit barge-in: cancel speech, then listen for the owner. */
+  function interrupt() {
+    if (!active || state !== 'speaking') return { ok: false, error: 'not-speaking' };
+    speechGeneration += 1;
+    utterance = null;
+    try { synthesis.cancel(); } catch {}
+    armRecognition(generation);
+    return { ok: true };
+  }
+
+  function onHidden() {
+    if (document?.hidden) stop();
+  }
+
+  function dispose() {
+    if (disposed) return;
+    stop();
+    disposed = true;
+    document?.removeEventListener?.('visibilitychange', onHidden);
+    document?.removeEventListener?.('pagehide', stop);
+  }
+
+  document?.addEventListener?.('visibilitychange', onHidden);
+  document?.addEventListener?.('pagehide', stop);
+  return api;
+}
+
+/** Local conversation snapshots for the Vabes chat. The active thread remains the existing store. */
+
+const CHATS_HISTORY_PREFIX = 'vabes.chats.history.v1.';
+const CHATS_ACTIVE_META_PREFIX = 'vabes.chats.active.v1.';
+const CHATS_HISTORY_LIMIT = 100;
+
+function historyKey(scope) {
+  const id = String(scope || '').trim();
+  if (!id || id.length > 120 || !/^[\w.-]+$/.test(id)) throw new TypeError('Invalid chat history scope');
+  return CHATS_HISTORY_PREFIX + id;
+}
+
+function activeMetaKey(scope) {
+  return CHATS_ACTIVE_META_PREFIX + historyKey(scope).slice(CHATS_HISTORY_PREFIX.length);
+}
+
+function normalizeName(value) {
+  if (typeof value !== 'string' || /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/.test(value)) return '';
+  const name = value.replace(/\s+/g, ' ').trim();
+  return name && name.length <= 80 ? name : '';
+}
+
+function readActiveMeta(storage, scope) {
+  const key = activeMetaKey(scope);
+  const raw = storage.getItem(key);
+  if (raw == null || raw === '') return { meta: null, raw, key };
+  const meta = JSON.parse(raw);
+  if (!meta || typeof meta !== 'object' || Array.isArray(meta)) throw new TypeError('Invalid active chat metadata');
+  return { meta, raw, key };
+}
+
+function readArray(storage, key) {
+  const raw = storage.getItem(key);
+  if (raw == null || raw === '') return { rows: [], raw };
+  const rows = JSON.parse(raw);
+  if (!Array.isArray(rows)) throw new TypeError('Chat history is not an array');
+  return { rows, raw };
+}
+
+function meaningful(messages) {
+  return messages.some((row) =>
+    row && typeof row.text === 'string' && row.text.trim() &&
+    row.id !== 'meta-architect-seed' && (row.role === 'user' || row.role === 'assistant'));
+}
+
+function titleFrom(messages) {
+  const first = messages.find((row) => row?.role === 'user' && typeof row.text === 'string' && row.text.trim()) ||
+    messages.find((row) => row?.id !== 'meta-architect-seed' && typeof row?.text === 'string' && row.text.trim());
+  const text = String(first?.text || '').replace(/\s+/g, ' ').trim();
+  return text ? (text.length > 84 ? text.slice(0, 81) + '…' : text) : 'Диалог';
+}
+
+function snapshot(messages, existing, now, activeMeta) {
+  const stamp = Math.max(0, Math.trunc(Number(now()) || Date.now()));
+  let suffix = 0;
+  let id = `chat-${stamp}`;
+  while (existing.some((row) => row?.id === id)) id = `chat-${stamp}-${++suffix}`;
+  return {
+    id,
+    createdAt: Number(activeMeta?.createdAt) || Number(messages[0]?.at) || stamp,
+    updatedAt: Number(messages.at(-1)?.at) || stamp,
+    name: normalizeName(activeMeta?.name) || titleFrom(messages),
+    title: normalizeName(activeMeta?.name) || titleFrom(messages),
+    messages,
+  };
+}
+
+function writeAll(storage, updates) {
+  const applied = [];
+  try {
+    for (const item of updates) {
+      storage.setItem(item.key, item.value);
+      applied.push(item);
+    }
+  } catch (error) {
+    for (const item of applied.reverse()) {
+      try {
+        if (item.previous == null) storage.removeItem(item.key);
+        else storage.setItem(item.key, item.previous);
+      } catch {}
+    }
+    throw error;
+  }
+}
+
+/**
+ * Save the active dialog before clearing it. A full or corrupt archive stops the operation.
+ * @param {{storage: Storage, scope: string, activeKey: string, name: string, now?: () => number, limit?: number}} input
+ */
+function startNewChat(input) {
+  try {
+    const { storage, activeKey } = input;
+    const name = normalizeName(input.name);
+    if (!name) return { ok: false, error: 'invalid-name' };
+    const archiveKey = historyKey(input.scope);
+    const activeMeta = readActiveMeta(storage, input.scope);
+    if (!activeKey || activeKey === archiveKey || activeKey === activeMeta.key) return { ok: false, error: 'invalid-active-key' };
+    const current = readArray(storage, activeKey);
+    const archive = readArray(storage, archiveKey);
+    const limit = Number.isInteger(input.limit) && input.limit > 0 ? input.limit : CHATS_HISTORY_LIMIT;
+    if (meaningful(current.rows) && archive.rows.length >= limit) return { ok: false, error: 'history-full' };
+    const now = input.now || Date.now;
+    const saved = meaningful(current.rows) ? snapshot(current.rows, archive.rows, now, activeMeta.meta) : null;
+    const stamp = Math.max(0, Math.trunc(Number(now()) || Date.now()));
+    writeAll(storage, [
+      { key: archiveKey, previous: archive.raw, value: JSON.stringify(saved ? [...archive.rows, saved] : archive.rows) },
+      { key: activeMeta.key, previous: activeMeta.raw, value: JSON.stringify({ name, createdAt: stamp, updatedAt: stamp }) },
+      { key: activeKey, previous: current.raw, value: '[]' },
+    ]);
+    return { ok: true, savedId: saved?.id || null, name };
+  } catch {
+    return { ok: false, error: 'storage-unavailable' };
+  }
+}
+
+/** Return summaries only; messages are loaded when a dialog is selected. */
+function listChatHistory(input) {
+  try {
+    const rows = readArray(input.storage, historyKey(input.scope)).rows;
+    const summaries = rows.map((row) => ({
+      id: String(row.id || ''),
+      name: String(row.name || row.title || 'Диалог'),
+      title: String(row.name || row.title || 'Диалог'),
+      createdAt: Number(row.createdAt) || 0,
+      updatedAt: Number(row.updatedAt) || Number(row.createdAt) || 0,
+      count: Array.isArray(row.messages) ? row.messages.length : 0,
+    }));
+    const sort = input.sort === 'name' || input.sort === 'date' ? input.sort : 'updated';
+    summaries.sort(sort === 'name'
+      ? (a, b) => a.name.localeCompare(b.name, 'ru', { sensitivity: 'base' }) || b.updatedAt - a.updatedAt
+      : sort === 'date'
+        ? (a, b) => b.createdAt - a.createdAt || b.updatedAt - a.updatedAt
+        : (a, b) => b.updatedAt - a.updatedAt || b.createdAt - a.createdAt);
+    return { ok: true, rows: summaries };
+  } catch {
+    return { ok: false, error: 'storage-unavailable', rows: [] };
+  }
+}
+
+/**
+ * Open an archived dialog while preserving the currently active one first.
+ * The archived original remains available as a snapshot.
+ * @param {{storage: Storage, scope: string, activeKey: string, id: string, now?: () => number, limit?: number}} input
+ */
+function openChatHistory(input) {
+  try {
+    const { storage, activeKey } = input;
+    const archiveKey = historyKey(input.scope);
+    const activeMeta = readActiveMeta(storage, input.scope);
+    if (!activeKey || activeKey === archiveKey || activeKey === activeMeta.key) return { ok: false, error: 'invalid-active-key' };
+    const current = readArray(storage, activeKey);
+    const archive = readArray(storage, archiveKey);
+    const target = archive.rows.find((row) => row?.id === input.id);
+    if (!target || !Array.isArray(target.messages)) return { ok: false, error: 'not-found' };
+    const limit = Number.isInteger(input.limit) && input.limit > 0 ? input.limit : CHATS_HISTORY_LIMIT;
+    if (meaningful(current.rows) && archive.rows.length >= limit) return { ok: false, error: 'history-full' };
+    const saved = meaningful(current.rows) ? snapshot(current.rows, archive.rows, input.now || Date.now, activeMeta.meta) : null;
+    const name = normalizeName(target.name || target.title) || titleFrom(target.messages);
+    writeAll(storage, [
+      { key: archiveKey, previous: archive.raw, value: JSON.stringify(saved ? [...archive.rows, saved] : archive.rows) },
+      { key: activeMeta.key, previous: activeMeta.raw, value: JSON.stringify({ name, createdAt: Number(target.createdAt) || 0, updatedAt: Number(target.updatedAt) || 0 }) },
+      { key: activeKey, previous: current.raw, value: JSON.stringify(target.messages) },
+    ]);
+    return { ok: true, openedId: target.id, savedId: saved?.id || null, name };
+  } catch {
+    return { ok: false, error: 'storage-unavailable' };
+  }
+}
+
+function getActiveChatMetadata(input) {
+  try {
+    const result = readActiveMeta(input.storage, input.scope);
+    return { ok: true, name: normalizeName(result.meta?.name) || '', createdAt: Number(result.meta?.createdAt) || 0 };
+  } catch {
+    return { ok: false, error: 'storage-unavailable', name: '', createdAt: 0 };
+  }
 }
 
 globalThis.VabesChatsHub = Object.freeze({
@@ -10772,6 +11548,11 @@ globalThis.VabesChatsHub = Object.freeze({
   renderChatsCliRouteStripHTML,
   renderChatsAgentTerminalDockHTML,
   renderChatsHubPage,
+  createChatsVoiceController,
+  startNewChat,
+  listChatHistory,
+  openChatHistory,
+  getActiveChatMetadata,
 });
 })();
 </script>
@@ -10797,6 +11578,8 @@ const VN={cursor:'Cursor',codex:'Codex',claude:'Claude'};
 const CPU=[];
 if(ls('sec','')==='home')lsSet('sec','overview');
 let D=null, SEC=ls('sec','overview')||'overview', FILTER=ls('f','all'), FMODE=ls('fm','imp'), DOCK=ls('dock','0')==='1', BELL=ls('bell','0')==='1', POP=null, POPEL=null, MODAL=null, MD=null, RAWOPEN=false, seenRed=null, HEADER_NOTIFY_OPEN=false, HEADER_PROFILE_OPEN=false;
+let HEADER_POWER_OPEN=false;
+const POWER_UI={available:null,busy:false,mode:'normal',error:''};
 
 const DASH_DIALOG=(()=>{
  let dialog,titleEl,bodyEl,footEl,resolveFn,returnFocus;
@@ -10905,7 +11688,7 @@ function projectHubAgents(key,action){
   return api({action:'stop',project:key},text(`Выключить все циклы: ${p.name}? Каждый доработает текущую итерацию.${extra}`,`Stop all agents: ${p.name}? Each finishes the current iteration.${extra}`));
  }
 }
-const PAGE_SECS=['meta-architect','project','chats','decisions','alerts','overview','lanes','stack-library','archive','tokens','logs','settings'];
+const PAGE_SECS=['meta-architect','project','chats','profile','decisions','alerts','overview','lanes','stack-library','archive','tokens','logs','settings'];
 const NAV_DIGIT_SECS=['overview','project','chats','archive','tokens','logs','settings'];
 function openHubGalaxy(){location.assign('/galaxy/');}
 function topNavSecAliases(button){return String(button?.dataset?.navAliases||button?.dataset?.sec||'').split(',').map(s=>s.trim()).filter(Boolean);}
@@ -11066,6 +11849,8 @@ function maybeRefreshChatsHubFromStatus(){
  renderChatsPage();
 }
 function planningComposeUiLock(){
+ if(document.querySelector('[data-chats-compose-menu]:not([hidden])'))return true;
+ if(document.querySelector('[data-planning-chat-menu]:not([hidden])'))return true;
  const el=document.activeElement;
  if(!el||!el.matches)return false;
  if(el.matches('select[data-planning-channel],select[data-planning-hero],select[data-planning-executor],select[data-planning-model]'))return true;
@@ -11076,6 +11861,102 @@ function flushDeferredPlanningChatsRender(){
  if(!PLANNING_COMPOSE_DEFER_RENDER||planningComposeUiLock())return;
  PLANNING_COMPOSE_DEFER_RENDER=false;
  if(SEC==='chats'&&!MODAL)renderChatsPage();
+}
+let CHATS_VOICE=null;
+let CHATS_VOICE_MODE=null;
+function syncChatsVoiceUi(){
+ const active=!!CHATS_VOICE?.active;
+ document.querySelectorAll('[data-chats-hub] [data-planning-voice-mic]').forEach(btn=>btn.setAttribute('aria-pressed',String(active&&CHATS_VOICE_MODE==='dictate')));
+ document.querySelectorAll('[data-chats-hub] [data-planning-voice-call]').forEach(btn=>btn.setAttribute('aria-pressed',String(active&&CHATS_VOICE_MODE==='call')));
+ const status=document.querySelector('[data-chats-voice-status]');
+ if(status){const state=active?CHATS_VOICE.state:'';status.textContent=state==='listening'?(LANG==='en'?'Listening':'Слушаю'):state==='thinking'?(LANG==='en'?'Thinking':'Думаю'):state==='speaking'?(LANG==='en'?'Speaking':'Отвечаю'):'';status.hidden=!status.textContent;}
+}
+function getChatsVoiceController(){
+ if(CHATS_VOICE)return CHATS_VOICE;
+ const factory=globalThis.VabesChatsHub?.createChatsVoiceController;
+ if(typeof factory!=='function')return null;
+ CHATS_VOICE=factory({
+  Recognition:globalThis.SpeechRecognition||globalThis.webkitSpeechRecognition,
+  synthesis:globalThis.speechSynthesis,
+  Utterance:globalThis.SpeechSynthesisUtterance,
+  document,
+  language:()=>LANG,
+  onTranscript:async spoken=>{
+   const key=chatsHubProjectKey();
+   const mode=CHATS_VOICE_MODE;
+   if(!key)return LANG==='en'?'Choose a project.':'Выбери проект.';
+   const ok=await submitProjectPlanningMessage(key,spoken);
+   if(mode==='dictate'){CHATS_VOICE?.stop();CHATS_VOICE_MODE=null;syncChatsVoiceUi();}
+   else if(!ok)return LANG==='en'?'Message was not sent.':'Сообщение не отправлено.';
+  },
+  onState:(state,detail)=>{
+   if(state==='error')toast(LANG==='en'?`Voice error: ${detail||'unknown'}`:`Ошибка голоса: ${detail||'неизвестно'}`);
+   if(state==='idle'||state==='error')CHATS_VOICE_MODE=null;
+   syncChatsVoiceUi();
+  },
+ });
+ return CHATS_VOICE;
+}
+function toggleChatsVoice(mode){
+ const ctrl=getChatsVoiceController();
+ if(!ctrl){toast(LANG==='en'?'Voice module is unavailable.':'Голосовой модуль недоступен.');return;}
+ if(ctrl.active&&CHATS_VOICE_MODE===mode){ctrl.stop();CHATS_VOICE_MODE=null;syncChatsVoiceUi();return;}
+ if(ctrl.active)ctrl.stop();
+ CHATS_VOICE_MODE=mode;
+ const result=ctrl.start();
+ if(!result.ok){CHATS_VOICE_MODE=null;toast(result.error==='unsupported'?(LANG==='en'?'This browser does not support voice conversation.':'Этот браузер не поддерживает голосовой разговор.'):(LANG==='en'?'Could not start microphone.':'Не удалось включить микрофон.'));}
+ syncChatsVoiceUi();
+}
+function planningHistoryScope(key,threadId){
+ if(String(threadId)==='architect')return 'meta-architect';
+ const bytes=new TextEncoder().encode(String(key||'')+'|'+String(threadId||''));
+ let hash=2166136261,hex='';
+ for(const byte of bytes){hash=Math.imul(hash^byte,16777619);if(hex.length<96)hex+=byte.toString(16).padStart(2,'0');}
+ return 'thread-'+hex+'-'+(hash>>>0).toString(16);
+}
+async function startNamedPlanningChat(key,threadId){
+ const name=await dashPrompt(LANG==='en'?'Name this chat':'Название нового чата','',{title:LANG==='en'?'New chat':'Новый чат',maxlength:80,fieldLabel:LANG==='en'?'Chat name':'Название чата'});
+ if(name==null)return;
+ const trimmed=String(name).trim();
+ if(!trimmed){toast(LANG==='en'?'Enter a chat name.':'Введи название чата.');return;}
+ const api=globalThis.VabesChatsHub;
+ const result=api?.startNewChat?.({storage:localStorage,scope:planningHistoryScope(key,threadId),activeKey:planningThreadMessagesKey(key,threadId),name:trimmed});
+ if(!result?.ok){toast(LANG==='en'?'Could not save the previous chat.':'Не удалось сохранить прежний диалог.');return;}
+ setPlanningActiveThread(key,threadId);
+ PLANNING_PENDING_FILE=null;
+ if(SEC==='chats')renderChatsPage();else renderProjectPage();
+}
+function openPlanningHistory(key,threadId){
+ const api=globalThis.VabesChatsHub;
+ if(!api?.listChatHistory){toast(LANG==='en'?'History is unavailable.':'История недоступна.');return;}
+ document.querySelector('.chats-history-dialog')?.close?.();
+ const dialog=document.createElement('dialog');dialog.className='chats-history-dialog';
+ const label=LANG==='en'?'Chat history':'История диалогов';
+ dialog.innerHTML=`<div class="chats-history-head"><h2>${label}</h2><button type="button" class="chats-history-close" aria-label="${LANG==='en'?'Close':'Закрыть'}">×</button></div><label class="chats-history-sort-label">${LANG==='en'?'Sort by':'Сортировать по'} <select class="chats-history-sort"><option value="updated">${LANG==='en'?'Last change':'Последнему изменению'}</option><option value="date">${LANG==='en'?'Creation date':'Дате создания'}</option><option value="name">${LANG==='en'?'Name':'Названию'}</option></select></label><div class="chats-history-list"></div>`;
+ const scope=planningHistoryScope(key,threadId);
+ const list=dialog.querySelector('.chats-history-list');
+ const draw=()=>{
+  const result=api.listChatHistory({storage:localStorage,scope,sort:dialog.querySelector('.chats-history-sort').value});
+  list.replaceChildren();
+  if(!result.ok){list.textContent=LANG==='en'?'Could not load history.':'Не удалось открыть историю.';return;}
+  if(!result.rows.length){list.textContent=LANG==='en'?'No saved chats yet.':'Сохранённых диалогов пока нет.';return;}
+  for(const row of result.rows){
+   const btn=document.createElement('button');btn.type='button';btn.className='chats-history-entry';
+   const title=document.createElement('strong');title.textContent=row.name;
+   const meta=document.createElement('span');meta.textContent=new Date(row.updatedAt||row.createdAt).toLocaleString(LANG==='en'?'en-US':'ru-RU')+' · '+row.count+' '+(LANG==='en'?'messages':'сообщений');
+   btn.append(title,meta);
+   btn.addEventListener('click',()=>{
+    const opened=api.openChatHistory({storage:localStorage,scope,activeKey:planningThreadMessagesKey(key,threadId),id:row.id});
+    if(!opened.ok){toast(LANG==='en'?'Could not open this chat.':'Не удалось открыть диалог.');return;}
+    setPlanningActiveThread(key,threadId);dialog.close();if(SEC==='chats')renderChatsPage();else renderProjectPage();
+   });
+   list.append(btn);
+  }
+ };
+ dialog.querySelector('.chats-history-sort').addEventListener('change',draw);
+ dialog.querySelector('.chats-history-close').addEventListener('click',()=>dialog.close());
+ dialog.addEventListener('close',()=>dialog.remove(),{once:true});
+ document.body.append(dialog);draw();dialog.showModal();
 }
 function renderChatsPage(force){
  if(!force&&planningComposeUiLock()){PLANNING_COMPOSE_DEFER_RENDER=true;return;}
@@ -11111,10 +11992,37 @@ function renderChatsPage(force){
  const scopeKeys=loadArchitectProjectScope(key,projects.map(p=>p.key));
  const planBodyForPanel=key===PROJECT_FOCUS_KEY?PROJECT_PLAN:PROJECT_LIST_PLANS[key];
  const panelModulesDoc=planBodyForPanel&&planBodyForPanel.state==='ok'?planBodyForPanel:null;
- const planningPanel=typeof renderPlanning==='function'?renderPlanning({esc,language:LANG,projectKey:key,projectName:name,messages,companionName:planningCompanionLabel(),busy:PLANNING_BUSY,attachLabel:PLANNING_PENDING_FILE?planningAttachLabel():null,focusPane:false,chatsVscShell:true,scopeProjects:projects,architectScopeSelected:scopeKeys,planningModels:PLANNING_MODEL_CACHE?.list||[],planningModelSelected:loadPlanningModel(key),planningModelDefault:PLANNING_MODEL_CACHE?.default||'',planningHeroSelected:loadPlanningHero(key),planningChannelSelected:loadPlanningChannel(key),planningExecutorPowerSelected:loadPlanningExecutorPower(key),planningModulesDoc:panelModulesDoc,lanes,planningActiveThreadId:planningActiveThread,planningChatThreads,planningChatThreadsSaved:loadPlanningThreadsMeta(key)}):`<p class="mut">${esc(text('Панель чата недоступна — пересобери табло.','Chat panel unavailable — rebuild dashboard.'))}</p>`;
+ const planningCtx={esc,language:LANG,projectKey:key,projectName:name,messages,companionName:planningCompanionLabel(),busy:PLANNING_BUSY,attachLabel:PLANNING_PENDING_FILE?planningAttachLabel():null,focusPane:false,chatsVscShell:true,scopeProjects:projects,architectScopeSelected:scopeKeys,planningModels:PLANNING_MODEL_CACHE?.list||[],planningModelSelected:loadPlanningModel(key),planningModelDefault:PLANNING_MODEL_CACHE?.default||'',planningHeroSelected:loadPlanningHero(key),planningChannelSelected:loadPlanningChannel(key),planningExecutorPowerSelected:loadPlanningExecutorPower(key),planningChannelsAdvanced:loadPlanningChannelsAdvanced(),planningModulesDoc:panelModulesDoc,lanes,planningActiveThreadId:planningActiveThread,planningChatThreads,planningChatThreadsSaved:loadPlanningThreadsMeta(key)};
+ const planningPanel=typeof renderPlanning==='function'?renderPlanning(planningCtx):`<p class="mut">${esc(text('Панель чата недоступна — пересобери табло.','Chat panel unavailable — rebuild dashboard.'))}</p>`;
+ const renderComposeDock=globalThis.VabesProjectPlanLaunch?.renderPlanningChatsComposeDock;
+ const planningComposeHtml=typeof renderComposeDock==='function'?renderComposeDock(planningCtx):'';
  const activeChannel=loadPlanningChannel(key);
  const activeTerminal=loadChatsTerminalChannel(key);
- host.innerHTML=VabesChatsHub.renderChatsHubPage({esc,language:LANG,projects,projectKey:key,projectName:name,messages,planningPanelHtml:planningPanel,contextPercent:VabesChatsHub.chatsContextWindowPercent(messages),activeChannel,activeTerminalChannel:activeTerminal,planningChatThreads,projectChatThreadsByKey,planningActiveThreadId:planningActiveThread});
+ const activeChatName=VabesChatsHub.getActiveChatMetadata?.({storage:localStorage,scope:planningHistoryScope(key,planningActiveThread)})?.name||'';
+ const contextPercent=VabesChatsHub.chatsContextWindowPercent(messages);
+ host.innerHTML=VabesChatsHub.renderChatsHubPage({esc,language:LANG,projects,projectKey:key,projectName:name,messages,planningPanelHtml:planningPanel,planningComposeHtml,contextPercent,activeChannel,activeTerminalChannel:activeTerminal,planningChatThreads,projectChatThreadsByKey,planningActiveThreadId:planningActiveThread,activeChatName});
+ const settingsMenu=host.querySelector('[data-chats-compose-menu]');
+ if(settingsMenu){
+  const controls=host.querySelector('[data-planning-controls--dock]');
+  const networks=host.querySelector('.ppl-agent-network-strip--multi');
+  const banner=host.querySelector('[data-chats-route-banner]');
+  const chatTools=host.querySelector('.ppl-planning-chat-toolbar');
+  if(controls)settingsMenu.append(controls);
+  if(networks)settingsMenu.append(networks);
+  if(banner)settingsMenu.append(banner);
+  if(chatTools)settingsMenu.append(chatTools);
+  const context=host.querySelector('[data-chats-compose-context]');
+  if(context){
+   const cap=text('Контекст (оценка)','Context (estimate)');
+   context.innerHTML=`<span>${cap}: <strong>${contextPercent}%</strong></span><span class="chats-vsc-compose-context-track"><span style="width:${contextPercent}%"></span></span>`;
+  }
+  const compact=document.createElement('button');
+  compact.type='button';compact.className='chats-vsc-compose-menu-item chats-vsc-compose-menu-item--unavailable';compact.disabled=true;
+  compact.textContent=text('Сжатие контекста — после подключения','Context compaction — after connection');
+  compact.title=text('Сейчас сервер не поддерживает сжатие истории чата.','Chat history compaction is not yet supported by the server.');
+  settingsMenu.append(compact);
+ }
+ syncChatsVoiceUi();
  CHATS_STATUS_POLL_SIG=chatsHubLanePollSig(key);
  hydratePlanningSessionAvatars();
  scrollChatsHubToEnd();
@@ -11196,7 +12104,7 @@ function cancelPlanningMessageEdit(card,key,msgId){
  card.querySelector('.ppl-planning-msg-edit-actions')?.remove();
  delete card.dataset.chatEditing;
 }
-function closePlanningChatMenu(){const m=document.querySelector('[data-planning-chat-menu]');if(m)m.hidden=true;PLANNING_CHAT_MENU_TARGET=null;}
+function closePlanningChatMenu(){const m=document.querySelector('[data-planning-chat-menu]');const wasOpen=!!m&&!m.hidden;if(m)m.hidden=true;PLANNING_CHAT_MENU_TARGET=null;if(wasOpen&&PLANNING_COMPOSE_DEFER_RENDER)queueMicrotask(flushDeferredPlanningChatsRender);}
 function openPlanningChatMenu(x,y,threadId){const m=document.querySelector('[data-planning-chat-menu]');if(!m)return;PLANNING_CHAT_MENU_TARGET=threadId;m.hidden=false;m.style.left=Math.max(8,x)+'px';m.style.top=Math.max(8,y)+'px';}
 function resolvePlanningHeroForKey(key){
  const k=String(key||'').trim();
@@ -11252,6 +12160,8 @@ function syncArchitectScopeUi(form){
  if(all?.closest('.ppl-architect-scope-chip'))all.closest('.ppl-architect-scope-chip').classList.toggle('ppl-architect-scope-chip--on',!!all.checked);
 }
 function loadPlanningExecutorPower(key){return ls('project.planning.executor.'+String(key||'').trim(),'balanced')||'balanced';}
+function loadPlanningChannelsAdvanced(){return ls('project.planning.channelsAdvanced','')==='1';}
+function savePlanningChannelsAdvanced(on){lsSet('project.planning.channelsAdvanced',on?'1':'0');}
 function planningTrimMessages(messages,compact){
  const fn=globalThis.VabesProjectPlanLaunch?.trimPlanningMessagesForStore;
  if(typeof fn==='function')return fn(messages,{compact:!!compact});
@@ -11429,7 +12339,9 @@ async function submitProjectPlanningMessage(key,bundle){
  const r=await requestPlanningOwlChat({op:'chat',text:outbound,history,project:key,geminiModel,architectProvider:orchProvider,executorPower,planningHero,architectProjectKeys,context:planContext,fromPlanning:planContext==='planning',orchestrator:threadId==='architect'});
  PLANNING_BUSY=false;
  if(!r||r.ok===false){
-  pushProjectPlanningMessage(key,{role:'system',text:r?.message||(LANG==='en'?'The board did not answer.':'Табло не ответило.'),warning:r?.error||null},threadId);
+  const errorText=r?.message||(LANG==='en'?'The board did not answer.':'Табло не ответило.');
+  pushProjectPlanningMessage(key,{role:'system',text:errorText,warning:r?.error||null},threadId);
+  if(SEC==='chats'&&CHATS_VOICE?.active&&CHATS_VOICE_MODE==='call')CHATS_VOICE.speak(errorText);
  }else{
   const planCh=(architectProvider||loadPlanningChannel(key)||'cursor').toLowerCase();
   let replyText=normalizePlanningAssistantReply(String(r.reply||'').trim());
@@ -11446,6 +12358,7 @@ async function submitProjectPlanningMessage(key,bundle){
   const prior=loadProjectPlanningMessages(key,threadId);
   const via=String(r.source||r.connectorRoute||architectProvider||'').toLowerCase().replace(/\s+/g,'');
   if(!planningDuplicateAssistant(prior,replyText))pushProjectPlanningMessage(key,{role:'assistant',text:replyText,warning:warn||null,forwardedId:r.forwarded?.id||null,viaChannel:via||null,source:via||null},threadId);
+  if(SEC==='chats'&&CHATS_VOICE?.active&&CHATS_VOICE_MODE==='call')CHATS_VOICE.speak(replyText);
   try{if(r.mood==='happy')globalThis.document?.querySelector?.('vabes-owl')?.pulse?.(2);}catch{}
   if(r.forwarded)void globalThis.VabesOwlChat?.refresh?.();
  }
@@ -11598,10 +12511,10 @@ function renderProjectPage(){
  const decisions=(D?.decisions||[]).filter(d=>d.key===PROJECT_FOCUS_KEY);
  const projectStatus={tasks:status?.tasks||{},decisions,queue:status?.queue,waiting:status?.waiting};
  const reg=projectRegistryMeta(PROJECT_FOCUS_KEY);
- host.innerHTML=VabesProjectPlanLaunch.renderProjectWorkspace({esc,language:LANG,projectKey:PROJECT_FOCUS_KEY,projectName:name,activeSub:PROJECT_SUB,navGroupsExpanded:loadProjectNavGroupsExpanded(PROJECT_SUB),plan:PROJECT_PLAN,power,lanes,taskFilter:PROJECT_PLAN_FILTER,projectStatus,goal:status?.goal||null,target:status?.targetDate||status?.target?.date||null,blockers:[status?.blocker,status?.nextStep].filter(Boolean),loading:PROJECT_PLAN_LOADING,moduleId:PROJECT_MODULE_ID,description:projectWorkspaceDescription(status),folderPath:reg?.folder||'',repository:reg?.repository||'',planningMessages:loadProjectPlanningMessages(PROJECT_FOCUS_KEY,planningActiveThread),planningCompanionName:planningCompanionLabel(),planningBusy:PLANNING_BUSY,planningAttachLabel:planningAttachLabel(),planningFocusPane:projectPlanningFocusActive(),planningModels:PLANNING_MODEL_CACHE?.list||[],planningModelSelected:loadPlanningModel(PROJECT_FOCUS_KEY),planningModelDefault:PLANNING_MODEL_CACHE?.default||'',planningHeroSelected:loadPlanningHero(PROJECT_FOCUS_KEY),planningChannelSelected:loadPlanningChannel(PROJECT_FOCUS_KEY),planningExecutorPowerSelected:loadPlanningExecutorPower(PROJECT_FOCUS_KEY),planningActiveThreadId:planningActiveThread,planningChatThreads,planningChatThreadsSaved:loadPlanningThreadsMeta(PROJECT_FOCUS_KEY),integrOutput:PROJECT_INTEGR_OUTPUT});
+ host.innerHTML=VabesProjectPlanLaunch.renderProjectWorkspace({esc,language:LANG,projectKey:PROJECT_FOCUS_KEY,projectName:name,activeSub:PROJECT_SUB,navGroupsExpanded:loadProjectNavGroupsExpanded(PROJECT_SUB),plan:PROJECT_PLAN,power,lanes,taskFilter:PROJECT_PLAN_FILTER,projectStatus,goal:status?.goal||null,target:status?.targetDate||status?.target?.date||null,blockers:[status?.blocker,status?.nextStep].filter(Boolean),loading:PROJECT_PLAN_LOADING,moduleId:PROJECT_MODULE_ID,description:projectWorkspaceDescription(status),folderPath:reg?.folder||'',repository:reg?.repository||'',planningMessages:loadProjectPlanningMessages(PROJECT_FOCUS_KEY,planningActiveThread),planningCompanionName:planningCompanionLabel(),planningBusy:PLANNING_BUSY,planningAttachLabel:planningAttachLabel(),planningFocusPane:projectPlanningFocusActive(),planningModels:PLANNING_MODEL_CACHE?.list||[],planningModelSelected:loadPlanningModel(PROJECT_FOCUS_KEY),planningModelDefault:PLANNING_MODEL_CACHE?.default||'',planningHeroSelected:loadPlanningHero(PROJECT_FOCUS_KEY),planningChannelSelected:loadPlanningChannel(PROJECT_FOCUS_KEY),planningExecutorPowerSelected:loadPlanningExecutorPower(PROJECT_FOCUS_KEY),planningChannelsAdvanced:loadPlanningChannelsAdvanced(),planningActiveThreadId:planningActiveThread,planningChatThreads,planningChatThreadsSaved:loadPlanningThreadsMeta(PROJECT_FOCUS_KEY),integrOutput:PROJECT_INTEGR_OUTPUT});
  const subLabel=projectWorkspaceSubLabel(PROJECT_SUB);if(subLabel)$('projectPageSub').textContent=subLabel;
  syncProjectPaneFocus();
- if(PROJECT_SUB==='planning'){hydratePlanningSessionAvatars();scrollPlanningChatToEnd();}
+ if(PROJECT_SUB==='planning'){hydratePlanningSessionAvatars();scrollPlanningChatToEnd();syncPlanningDictationButton();}
  if(PROJECT_SUB==='planning'&&!PLANNING_MODEL_CACHE)void refreshPlanningModelOptions();
  }catch(e){
   console.error('renderProjectPage',e);
@@ -11617,7 +12530,7 @@ function projectWorkspaceSubLabel(sub){
  if(!meta||!meta.label)return '';
  return LANG==='en'?meta.label.en:meta.label.ru;
 }
-function setSec(v){if(v==='meta-architect'){openSettingsPage('meta-architect');return;}if(v==='home'){openHubGalaxy();return;}if(!PAGE_SECS.includes(v))v='overview';
+function setSec(v){if(v!=='chats'&&CHATS_VOICE?.active)CHATS_VOICE.stop();if(v==='meta-architect'){openSettingsPage('meta-architect');return;}if(v==='home'){openHubGalaxy();return;}if(!PAGE_SECS.includes(v))v='overview';
  if(v!=='project')clearProjectDrilldownState();
  SEC=v;document.body.classList.toggle('home-view',v==='home');document.body.classList.toggle('dashboard-sec-project',v==='project');document.body.classList.toggle('dashboard-sec-chats',v==='chats');if(v!=='settings')document.body.classList.remove('settings-nav-top');globalThis.VabesDashboard?.setSection(v);setMenuOpen(false);lsSet('sec',v);ROUTE_HASH_SUPPRESS++;try{history.replaceState(null,'','#'+routeHashForSec(v))}catch(e){}queueMicrotask(()=>{ROUTE_HASH_SUPPRESS=Math.max(0,ROUTE_HASH_SUPPRESS-1)});syncPrimaryNavActive(v);document.querySelectorAll('[data-sec]:not(#sideMain [data-sec])').forEach(b=>{b.classList.toggle('on',b.dataset.sec===v);if(b.dataset.sec===v)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});syncSideRecordsGroup(v);PAGE_SECS.forEach(k=>{const el=$('s-'+k);if(!el)return;if(k==='meta-architect'){el.classList.remove('on');return;}el.classList.toggle('on',k===v);});window.scrollTo(0,0);setMenuOpen(false);if(v==='settings')renderSettings();if(v==='archive')loadHistory();if(v==='tokens')loadTokens();if(v==='project'){if(PROJECT_FOCUS_KEY)void loadProjectPlan(PROJECT_FOCUS_KEY);else PROJECT_PLAN=null;renderProjectPage();}if(v==='chats'){openChatsWithMetaArchitect();renderChatsPage(true);}if(v==='decisions'||v==='overview'){if(D)renderOwn();}if(v==='alerts'){if(D)renderAlerts();}if(D){if(v==='logs')renderLogsBox();if(v==='lanes')renderProjects();renderDock()}renderHome();}
 const fmtTok=n=>n==null?'—':n>=1e6?(n/1e6).toLocaleString(uiLocale(),{maximumFractionDigits:2})+' млн':n>=1e3?Math.round(n/1e3).toLocaleString(uiLocale())+' тыс.':String(n);
@@ -11641,6 +12554,8 @@ document.addEventListener('change',event=>{
  if(ch){const pk=ch.dataset.planningKey||resolvePlanningProjectKey(PROJECT_FOCUS_KEY);lsSet('project.planning.channel.'+pk,ch.value);if(SEC==='chats')renderChatsPage(true);else renderProjectPage();return;}
  const ex=event.target.closest?.('[data-planning-executor]');
  if(ex)lsSet('project.planning.executor.'+(ex.dataset.planningKey||PROJECT_FOCUS_KEY),ex.value);
+ const advCh=event.target.closest?.('[data-planning-channels-advanced]');
+ if(advCh){savePlanningChannelsAdvanced(advCh.checked);if(SEC==='chats')renderChatsPage(true);else renderProjectPage();return;}
 });
 document.addEventListener('contextmenu',event=>{
  const item=event.target.closest?.('.ppl-planning-chat-item');
@@ -11652,6 +12567,8 @@ document.addEventListener('contextmenu',event=>{
 });
 document.addEventListener('click',event=>{
  if(event.target.closest?.('[data-chats-open-project]')){const btn=event.target.closest('[data-chats-open-project]');const key=btn.dataset.projectKey||chatsHubProjectKey();if(key)openProjectWorkspace(key,'planning');return;}
+ const treeToggle=event.target.closest?.('[data-chats-project-toggle]');
+ if(treeToggle&&event.target.closest?.('[data-chats-hub]')){event.preventDefault();const key=treeToggle.dataset.chatsProjectToggle;if(key){const collapsed=treeToggle.getAttribute('aria-expanded')==='true';lsSet('chats.project.collapsed.'+key,collapsed?'1':'0');renderChatsPage();}return;}
  const treePick=event.target.closest?.('[data-chats-project-pick]');
  if(treePick&&event.target.closest?.('[data-chats-hub]')){const key=treePick.dataset.chatsProjectPick;if(key){setChatsHubProjectKey(key);const sel=document.getElementById('chatsHubProject');if(sel&&sel.value!==key)sel.value=key;void loadPlanningModelOptions();renderChatsPage();}return;}
  const cliSphere=event.target.closest?.('[data-chats-cli-channel]');
@@ -11677,6 +12594,7 @@ document.addEventListener('click',event=>{
   let meta=loadPlanningThreadsMeta(key);
   const idx=meta.findIndex(t=>t.id===tid);
   const act=menuAct.dataset.chatMenuAct;
+  if(act==='new'||act==='history'){closePlanningChatMenu();if(act==='new')void startNamedPlanningChat(key,tid);else openPlanningHistory(key,tid);return;}
   if(act==='pin'){if(tid==='architect'){toast(LANG==='en'?'Meta-architect chat is always pinned.':'Чат мета-архитектора всегда закреплён.');closePlanningChatMenu();return;}const row=idx>=0?{...meta[idx]}:{id:tid,nickname:tid};row.pinned=!row.pinned;if(idx>=0)meta[idx]=row;else meta.push(row);}
   void (async()=>{
   if(act==='rename'){const cur=idx>=0?meta[idx]:{id:tid,nickname:tid};const next=await dashPrompt(LANG==='en'?'Chat name':'Название чата',cur.nickname||'',{title:LANG==='en'?'Rename chat':'Переименовать чат',maxlength:48,fieldLabel:LANG==='en'?'Name':'Название'});if(next==null||!String(next).trim()){closePlanningChatMenu();return;}const row={...cur,id:tid,nickname:String(next).trim().slice(0,48)};if(idx>=0)meta[idx]=row;else meta.push(row);}
@@ -11690,21 +12608,137 @@ document.addEventListener('click',event=>{
  }
  if(!event.target.closest?.('[data-planning-chat-menu]'))closePlanningChatMenu();
 });
+let PLANNING_DICTATION=null;
+let PLANNING_DICTATION_KEY='';
+function syncPlanningDictationButton(){
+ document.querySelectorAll('[data-planning-dictate]').forEach(btn=>{
+  const active=!!PLANNING_DICTATION&&btn.closest('[data-planning-form]')?.dataset.planningKey===PLANNING_DICTATION_KEY;
+  btn.setAttribute('aria-pressed',String(active));
+  btn.setAttribute('aria-label',LANG==='en'?(active?'Stop dictation':'Dictate a message'):(active?'Остановить диктовку':'Надиктовать сообщение'));
+ });
+}
+function stopPlanningDictation(){
+ const recognition=PLANNING_DICTATION;
+ PLANNING_DICTATION=null;
+ PLANNING_DICTATION_KEY='';
+ if(recognition){recognition.onresult=null;recognition.onerror=null;recognition.onend=null;try{recognition.abort();}catch{}}
+ syncPlanningDictationButton();
+}
+document.addEventListener('click',event=>{
+ const button=event.target.closest?.('[data-planning-dictate]');
+ if(!button||button.closest('[data-chats-hub]'))return;
+ event.preventDefault();
+ if(PLANNING_DICTATION){stopPlanningDictation();return;}
+ const Recognition=globalThis.SpeechRecognition||globalThis.webkitSpeechRecognition;
+ if(!Recognition){toast(LANG==='en'?'Voice dictation is unavailable in this browser.':'Диктовка недоступна в этом браузере.');return;}
+ const form=button.closest('[data-planning-form]');
+ const key=form?.dataset.planningKey||'';
+ if(!form||!key||button.disabled)return;
+ let recognition;
+ try{recognition=new Recognition();}catch{toast(LANG==='en'?'Could not start the microphone.':'Не удалось запустить микрофон.');return;}
+ recognition.lang=LANG==='en'?'en-US':'ru-RU';
+ recognition.continuous=true;
+ recognition.interimResults=false;
+ recognition.onresult=result=>{
+  if(recognition!==PLANNING_DICTATION||SEC!=='project'||PROJECT_SUB!=='planning'||PROJECT_FOCUS_KEY!==key)return;
+  const words=[];
+  for(let i=Number(result?.resultIndex)||0;i<(result?.results?.length||0);i++)if(result.results[i]?.isFinal)words.push(result.results[i]?.[0]?.transcript||'');
+  const transcript=words.join(' ').trim();
+  const field=document.querySelector('#projectWorkspace [data-planning-form] [data-planning-input]');
+  if(!transcript||!field||field.closest('[data-planning-form]')?.dataset.planningKey!==key)return;
+  field.value=[field.value.trimEnd(),transcript].filter(Boolean).join(' ');
+  field.dispatchEvent(new Event('input',{bubbles:true}));
+  field.focus();
+ };
+ recognition.onerror=error=>{
+  if(recognition!==PLANNING_DICTATION)return;
+  const code=String(error?.error||'');
+  if(code==='not-allowed'||code==='service-not-allowed')toast(LANG==='en'?'Microphone access was denied.':'Доступ к микрофону запрещён.');
+  else if(code&&code!=='no-speech'&&code!=='aborted')toast(LANG==='en'?'Dictation stopped.':'Диктовка остановлена.');
+  stopPlanningDictation();
+ };
+ recognition.onend=()=>{if(recognition===PLANNING_DICTATION)stopPlanningDictation();};
+ PLANNING_DICTATION=recognition;
+ PLANNING_DICTATION_KEY=key;
+ try{recognition.start();syncPlanningDictationButton();}catch{stopPlanningDictation();toast(LANG==='en'?'Could not start the microphone.':'Не удалось запустить микрофон.');}
+});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&PLANNING_DICTATION)stopPlanningDictation();});
 document.addEventListener('keydown',event=>{
  if(event.target.closest?.('[data-planning-input]')&&!event.isComposing&&event.key==='Enter'&&!event.shiftKey){event.preventDefault();event.target.closest('[data-planning-form]')?.requestSubmit();return;}
  const edit=event.target.closest?.('[data-planning-edit-input]');
  if(edit&&event.key==='Enter'&&!event.shiftKey&&!event.isComposing){event.preventDefault();edit.closest('[data-chat-msg-id]')?.querySelector('[data-chat-act=save-edit]')?.click();return;}
  if(edit&&event.key==='Escape'){event.preventDefault();const card=edit.closest('[data-chat-msg-id]');cancelPlanningMessageEdit(card,PROJECT_FOCUS_KEY,card?.dataset.chatMsgId);}
 });
+function openPlanningForwardDialog(messageText,sourceKey){
+ const projects=[...new Map((D?.projects||[]).filter(p=>p?.key&&p.key!=='all').map(p=>[String(p.key),p])).values()];
+ if(!projects.length){toast(LANG==='en'?'No project architect queues are available.':'Нет доступных очередей архитекторов проектов.');return;}
+ const en=LANG==='en';
+ const dialog=document.createElement('dialog');dialog.className='ppl-forward-dialog';dialog.setAttribute('aria-labelledby','pplForwardTitle');
+ const rows=projects.map(p=>`<label data-forward-project-row><input type="checkbox" name="forwardProject" value="${esc(p.key)}"${p.key===sourceKey?' checked':''}><span>${esc(p.name||p.key)}</span><span data-forward-status></span></label>`).join('');
+ dialog.innerHTML=`<form data-forward-form><h3 id="pplForwardTitle">${en?'Forward message':'Переслать сообщение'}</h3><p>${en?'Choose project architect queues. This records a command; reading or execution is not confirmed.':'Выбери очереди архитекторов проектов. Запись команды не подтверждает прочтение или выполнение.'}</p><label for="pplForwardText">${en?'Message (800 characters max, stored as one line)':'Сообщение (до 800 символов, сохраняется одной строкой)'}</label><textarea id="pplForwardText" name="forwardText" required></textarea><div data-forward-length class="mut"></div><fieldset><legend>${en?'Project architects':'Архитекторы проектов'}</legend>${rows}</fieldset><p data-forward-feedback role="status"></p><div class="ppl-forward-dialog__actions"><button type="button" class="btn" data-forward-close>${en?'Close':'Закрыть'}</button><button type="submit" class="btn pri" data-forward-submit>${en?'Add to queues':'Записать в очереди'}</button></div></form>`;
+ document.body.append(dialog);
+ const returnFocus=document.activeElement;
+ const form=dialog.querySelector('[data-forward-form]');
+ const area=form.querySelector('[name=forwardText]');area.value=String(messageText||'').trim();
+ const lengthEl=form.querySelector('[data-forward-length]');
+ const feedback=form.querySelector('[data-forward-feedback]');
+ const send=form.querySelector('[data-forward-submit]');
+ const prefix=en?`[Forwarded from ${sourceKey}] `:`[Переслано из чата ${sourceKey}] `;
+ const payload=()=>prefix+area.value.trim().replace(/\s+/g,' ');
+ const updateLength=()=>{const n=payload().length;lengthEl.textContent=(en?`${n}/800 characters including the source label`:`${n}/800 символов с пометкой источника`);lengthEl.style.color=n>800?'var(--red,#e68181)':'';};
+ const setFeedback=(message,error=false)=>{feedback.textContent=message;feedback.dataset.error=error?'1':'0';};
+ area.addEventListener('input',updateLength);updateLength();
+ form.querySelector('[data-forward-close]').addEventListener('click',()=>dialog.close());
+ dialog.addEventListener('close',()=>{dialog.remove();returnFocus?.focus?.({preventScroll:true});},{once:true});
+ let busy=false;
+ form.addEventListener('submit',async event=>{
+  event.preventDefault();if(busy)return;
+  const bodyText=area.value.trim().replace(/\s+/g,' ');
+  const text=payload();
+  if(bodyText.length<2||text.length>800){setFeedback(en?'Use 2–800 characters. Shorten the message before sending.':'Нужно 2–800 символов. Сократи сообщение перед отправкой.',true);return;}
+  const selected=[...form.querySelectorAll('input[name=forwardProject]:checked:not(:disabled)')];
+  if(!selected.length){setFeedback(en?'Choose at least one project architect.':'Выбери хотя бы одного архитектора проекта.',true);return;}
+  busy=true;send.disabled=true;setFeedback(en?'Writing to queues…':'Записываю в очереди…');
+  let saved=0,failed=0;
+  for(const box of selected){
+   const status=box.closest('[data-forward-project-row]')?.querySelector('[data-forward-status]');
+   try{
+    const result=await requestPlanningOwlChat({op:'command',source:'board',project:box.value,text});
+    if(result?.ok!==true||!result?.forwarded?.id||String(result.forwarded.key)!==box.value)throw new Error(result?.message||'queue-not-confirmed');
+    box.disabled=true;saved++;if(status)status.textContent=String(result.forwarded.id);
+   }catch(error){failed++;if(status)status.textContent=en?'Failed':'Ошибка';}
+  }
+  setFeedback(en?`${saved} added to architect queue; ${failed} failed. Reading and execution are not confirmed.`:`Записано в очередь: ${saved}; ошибок: ${failed}. Прочтение и выполнение не подтверждены.`,failed>0);
+  busy=false;send.disabled=false;
+ });
+ try{dialog.showModal();area.focus();}catch{dialog.remove();toast(en?'Could not open the forward dialog.':'Не удалось открыть окно пересылки.');}
+}
 document.addEventListener('click',async event=>{const btn=event.target.closest?.('[data-chat-act]');const card=btn?.closest?.('.ppl-planning-msg,[data-chat-msg-id]');if(!btn||!card?.closest?.('.ppl-planning,[data-chats-hub]'))return;const inChats=!!card.closest('[data-chats-hub]');let key=resolvePlanningProjectKey(card?.dataset.chatProjectKey||(inChats?chatsHubProjectKey():PROJECT_FOCUS_KEY));const threadId=planningMessagesThreadId(key);const msgId=btn.dataset.chatMsgId||card?.dataset.chatMsgId;const msg=loadProjectPlanningMessages(key,threadId).find(m=>m.id===msgId);const text=(msg?.text||msg?.payload||'').trim();const act=btn.dataset.chatAct;if(!text&&act!=='up'&&act!=='down'&&!['edit','save-edit','cancel-edit'].includes(act))return;
  const redraw=()=>{if(inChats||SEC==='chats')renderChatsPage();else renderProjectPage();};
  if(act==='copy'){try{await navigator.clipboard.writeText(text);toast(LANG==='en'?'Copied.':'Скопировано.');}catch{toast(LANG==='en'?'Copy failed.':'Не удалось скопировать.');}}
+ else if(act==='forward')openPlanningForwardDialog(text,key);
  else if(act==='listen')void globalThis.VabesOwlChat?.speak?.(text,{kind:'reply'});
  else if(act==='edit')beginPlanningMessageEdit(card);
  else if(act==='save-edit'){const area=card?.querySelector('[data-planning-edit-input]');const next=area?.value||'';if(branchProjectPlanningAssistantMessage(key,msgId,next))redraw();else toast(LANG==='en'?'Could not save.':'Не удалось сохранить.');}
  else if(act==='cancel-edit')cancelPlanningMessageEdit(card,key,msgId);
  else if(act==='up'||act==='down'){const next=msg?.feedback===(act==='up'?'up':'down')?null:(act==='up'?'up':'down');const messages=loadProjectPlanningMessages(key,threadId).map(m=>m.id===msgId?{...m,feedback:next}:m);saveProjectPlanningMessages(key,messages,threadId);redraw();}});
-document.addEventListener('click',event=>{const histBtn=event.target.closest?.('[data-planning-chat-history]');if(histBtn&&!histBtn.disabled){const inChats=!!histBtn.closest('[data-chats-hub]');const key=resolvePlanningProjectKey(inChats?chatsHubProjectKey():PROJECT_FOCUS_KEY);if(!key)return;setPlanningActiveThread(key,'architect');ensureMetaArchitectWelcome(key);if(inChats||SEC==='chats')renderChatsPage();else renderProjectPage();queueMicrotask(()=>{const chat=document.querySelector('[data-planning-chat]');if(chat)chat.scrollTop=0;});return;}const newBtn=event.target.closest?.('[data-planning-chat-new]');if(newBtn&&!newBtn.disabled){const inChats=!!newBtn.closest('[data-chats-hub]');const key=resolvePlanningProjectKey(inChats?chatsHubProjectKey():PROJECT_FOCUS_KEY);if(!key)return;void (async()=>{const threadId=planningMessagesThreadId(key);const ok=await dashConfirm(LANG==='en'?'Clear messages in this chat and start fresh? Saved threads stay in storage until you delete them.':'Очистить сообщения в этом чате и начать заново?',{title:LANG==='en'?'New chat':'Новый чат',okLabel:LANG==='en'?'Clear':'Очистить'});if(!ok)return;saveProjectPlanningMessages(key,[],threadId);PLANNING_PENDING_FILE=null;if(inChats||SEC==='chats')renderChatsPage();else renderProjectPage();})();return;}if(event.target.closest?.('[data-planning-file-clear]')){event.preventDefault();clearPlanningAttach();return;}const attachTrig=event.target.closest?.('[data-planning-file-trigger]');if(attachTrig){event.preventDefault();if(PLANNING_PENDING_FILE){clearPlanningAttach();return;}const form=attachTrig.closest('[data-planning-form]');const input=form?.querySelector('[data-planning-file]');if(input&&!input.disabled)input.click();}});
+function closeChatsComposeOverflowMenus(){
+ const openMenus=[...document.querySelectorAll('[data-chats-compose-menu]:not([hidden])')];
+ openMenus.forEach(m=>m.setAttribute('hidden',''));
+ document.querySelectorAll('[data-chats-compose-overflow-trigger][aria-expanded="true"]').forEach(b=>b.setAttribute('aria-expanded','false'));
+ if(openMenus.length&&PLANNING_COMPOSE_DEFER_RENDER)queueMicrotask(flushDeferredPlanningChatsRender);
+}
+document.addEventListener('click',event=>{
+ const voiceCall=event.target.closest?.('[data-chats-hub] [data-planning-voice-call]');
+ const voiceMic=event.target.closest?.('[data-chats-hub] [data-planning-voice-mic]');
+ if(voiceCall||voiceMic){event.preventDefault();toggleChatsVoice(voiceCall?'call':'dictate');return;}
+ const settingsBtn=event.target.closest?.('[data-chats-orchestrator-settings]');
+ if(settingsBtn){event.preventDefault();const page=settingsBtn.dataset.settingsPage||'meta-architect';openSettingsPage(page);closeChatsComposeOverflowMenus();return;}
+ const trig=event.target.closest?.('[data-chats-compose-overflow-trigger]');
+ if(trig){event.preventDefault();const wrap=trig.closest('[data-chats-compose-overflow]');const menu=wrap?.querySelector('[data-chats-compose-menu]');if(!menu)return;const willOpen=menu.hasAttribute('hidden');closeChatsComposeOverflowMenus();if(willOpen){menu.removeAttribute('hidden');trig.setAttribute('aria-expanded','true');}return;}
+ if(!event.target.closest?.('[data-chats-compose-overflow]'))closeChatsComposeOverflowMenus();
+});
+document.addEventListener('click',event=>{const histBtn=event.target.closest?.('[data-planning-chat-history]');if(histBtn&&!histBtn.disabled){const inChats=!!histBtn.closest('[data-chats-hub]');const key=resolvePlanningProjectKey(inChats?chatsHubProjectKey():PROJECT_FOCUS_KEY);if(!key)return;openPlanningHistory(key,planningMessagesThreadId(key));return;}const newBtn=event.target.closest?.('[data-planning-chat-new]');if(newBtn&&!newBtn.disabled){const inChats=!!newBtn.closest('[data-chats-hub]');const key=resolvePlanningProjectKey(inChats?chatsHubProjectKey():PROJECT_FOCUS_KEY);if(!key)return;void startNamedPlanningChat(key,planningMessagesThreadId(key));return;}if(event.target.closest?.('[data-planning-file-clear]')){event.preventDefault();clearPlanningAttach();return;}const attachTrig=event.target.closest?.('[data-planning-file-trigger]');if(attachTrig){event.preventDefault();if(PLANNING_PENDING_FILE){clearPlanningAttach();return;}const form=attachTrig.closest('[data-planning-form]');const input=form?.querySelector('[data-planning-file]');if(input&&!input.disabled)input.click();}});
 function toggleProjectSectionNav(){
  if(document.body.classList.contains('ppl-workspace-focus')){
   PROJECT_PLANNING_MENU_PIN=true;syncProjectPaneFocus();renderProjectPage();return;
@@ -11737,6 +12771,7 @@ function render(){
   const offN=D.lanes.filter(l=>l.power==='down'||l.power==='off'||l.state==='stuck').length, onN=D.lanes.filter(l=>l.power==='on').length;
   $('startAll').disabled=false; $('startAll').textContent=LANG==='en'?'▶ Start…':'▶ Запустить…'; $('stopAll').disabled=false; $('stopAll').textContent=LANG==='en'?'■ Stop…':'■ Остановить…'; $('startAll').title=LANG==='en'?'Choose agent runs':'Выбрать циклы для запуска'; $('stopAll').title=LANG==='en'?'Choose agent runs':'Выбрать циклы для мягкой остановки';
   syncHeaderSoundToggle(); syncNotifyBadge();
+  if(HEADER_NOTIFY_OPEN&&!document.activeElement?.closest?.('#headerNotifyPop'))renderHeaderNotifyPop();
   const cnt=k=>D.lanes.filter(FILT[k]).length;
   $('filters').innerHTML=[['all','все'],['working','работают'],['idle','ждут'],['cap','лимит'],['stopped','остановлены'],['stuck','зависли'],['attention','внимание']].map(([k,t])=>{const v=cnt(k);const bad=(k==='stuck'||k==='attention')&&v;return `<button class="pill ${FILTER===k?'on':''} ${bad?'bad':''}" data-flt="${k}">${t} <b>${v}</b></button>`}).join('');
   $('metrics').innerHTML=[['work','сейчас в работе',s.working],['iter','итераций сегодня',s.unitsToday],['rel','выпусков сегодня',s.releasesToday],['blk','блоков сегодня',s.blockedToday]].map(([k,t,v])=>`<button class="pill met ${POP===k?'open':''}" data-pop="${k}">${t} <b>${v}</b><span class="car">▼</span></button>`).join('');
@@ -11883,17 +12918,64 @@ function actBtn(a,n){if(!a||!n||!ACTL[a])return'';const[t,c]=ACTL[a];return `<bu
 function renderAlerts(){
   const all=D.attention||[]; const at=all.filter(a=>a.level!=='gray'); const off=all.filter(a=>a.level==='gray');
   const row=a=>`<div class="arow"><span class="lv ${a.level}"></span><span class="who">${esc(a.who)}</span><span class="txt">${esc(a.text)}</span>${actBtn(a.action,a.n)}</div>`;
-  $('alBody').innerHTML=(at.length?`<div class="box alr"><h3>Тревоги: ${at.length}</h3>`+at.map(row).join('')+`</div>`:`<div class="box okline">✓ Тревог нет — все циклы в норме</div>`)+(off.length?`<div class="box"><h3>Выключено вручную: ${off.length}</h3>`+off.map(row).join('')+`</div>`:'');
+  const alertsHtml=at.length?`<div class="box alr"><h3>Тревоги: ${at.length}</h3>`+at.map(row).join('')+`</div>`:`<div class="box okline">✓ Тревог нет — все циклы в норме</div>`;
+  $('guardBox').innerHTML=`<div class="box"><h3>Выключено вручную: ${off.length}</h3>${off.length?off.map(row).join(''):'<p class="mut" style="font-size:12px">Вручную выключенных циклов нет.</p>'}</div>`;
   const g=D.guard||{}; const ev=g.events||[];
-  $('guardBox').innerHTML=`<div class="box"><h3>Защита от дурака</h3><div class="mut" style="font-size:12.5px;line-height:1.55;margin-bottom:6px">Второй запуск одного цикла запрещён${g.dups&&g.dups.length?` — сейчас дубли: ${g.dups.map(n=>'№'+n).join(', ')}`:''}; ${g.burstIters||6} итераций за ${g.burstMin||30} мин без результата или ${g.repeatSame||4} одинаковых подряд → цикл останавливается сам (повтор за 2 ч → HOLD до твоего решения); лимит с табло не выше ${g.capMax||200}, выше ${g.capConfirm||100} — переспрос; запуск пачкой — по одному с паузой 20 с.</div>${ev.length?ev.map(e=>`<div class="arow"><span class="lv orange"></span><span class="who">${hm(e.t)} · №${e.n} ${esc(e.project)} · ${esc(e.lane)}</span><span class="txt">${esc(e.text)}</span>${actBtn('start',e.n)}</div>`).join(''):'<div class="mut" style="font-size:12px">Срабатываний с момента запуска табло не было.</div>'}</div>`;
+  $('alBody').innerHTML=alertsHtml+`<div class="box safety-guard"><h3>Защита от дурака</h3><div class="mut" style="font-size:12.5px;line-height:1.55;margin-bottom:6px">Второй запуск одного цикла запрещён${g.dups&&g.dups.length?` — сейчас дубли: ${g.dups.map(n=>'№'+n).join(', ')}`:''}; ${g.burstIters||6} итераций за ${g.burstMin||30} мин без результата или ${g.repeatSame||4} одинаковых подряд → цикл останавливается сам (повтор за 2 ч → HOLD до твоего решения); лимит с табло не выше ${g.capMax||200}, выше ${g.capConfirm||100} — переспрос; запуск пачкой — по одному с паузой 20 с.</div>${ev.length?ev.map(e=>`<div class="arow"><span class="lv orange"></span><span class="who">${hm(e.t)} · №${e.n} ${esc(e.project)} · ${esc(e.lane)}</span><span class="txt">${esc(e.text)}</span>${actBtn('start',e.n)}</div>`).join(''):'<div class="mut" style="font-size:12px">Срабатываний с момента запуска табло не было.</div>'}</div>`;
 }
 function txNotify(ru,en){return LANG==='en'?en:ru;}
+const HEADER_NOTIFY_DISMISS_STORAGE='notify.dismissed.v1';
+let HEADER_NOTIFY_DISMISSED=null;
+function headerNotifyDismissedState(){
+  if(HEADER_NOTIFY_DISMISSED)return HEADER_NOTIFY_DISMISSED;
+  let saved={};try{saved=JSON.parse(ls(HEADER_NOTIFY_DISMISS_STORAGE,'{}'))||{};}catch{}
+  const now=Date.now(),state=Object.create(null);
+  for(const [key,at] of Object.entries(saved)){
+    const age=now-Number(at);
+    if(age>=0&&age<7*86400000)state[key]=Number(at);
+  }
+  HEADER_NOTIFY_DISMISSED=state;
+  return state;
+}
+function headerNotifyKey(kind,parts){
+  const value=JSON.stringify([kind,...parts]);
+  let first=2166136261,second=2246822519;
+  for(let i=0;i<value.length;i++){
+    const code=value.charCodeAt(i);
+    first=Math.imul(first^code,16777619);
+    second=Math.imul(second^code,3266489917);
+  }
+  return kind+':'+(first>>>0).toString(36)+'-'+(second>>>0).toString(36);
+}
+function headerNotifyIsDismissed(key){
+  const at=headerNotifyDismissedState()[key];
+  if(!at)return false;
+  const ttl=/^(bottleneck|alert|decision):/.test(key)?86400000:7*86400000;
+  return Date.now()-at<ttl;
+}
+function headerNotifySaveDismissed(keys){
+  const state=headerNotifyDismissedState(),now=Date.now();
+  for(const key of keys)if(key)state[key]=now;
+  const kept=Object.entries(state).filter(([,at])=>now-at<7*86400000).sort((a,b)=>b[1]-a[1]).slice(0,500);
+  HEADER_NOTIFY_DISMISSED=Object.fromEntries(kept);
+  lsSet(HEADER_NOTIFY_DISMISS_STORAGE,JSON.stringify(HEADER_NOTIFY_DISMISSED));
+}
+function headerNotifyRows(){
+  const group=(kind,items,identity)=>items.map(item=>({item,key:headerNotifyKey(kind,identity(item))})).filter(row=>!headerNotifyIsDismissed(row.key));
+  const stableText=text=>String(text||'').replace(/\d+(?:[.,]\d+)?/g,'#');
+  const incidentIds=text=>[...String(text||'').matchAll(/№\d+/g)].map(match=>match[0]).join(',');
+  return {
+    bottlenecks:group('bottleneck',D?.bottlenecks||[],b=>[b.pop||'',b.level,b.icon,stableText(b.text),incidentIds(b.text)]),
+    attention:group('alert',(D?.attention||[]).filter(a=>a.level!=='gray'),a=>[a.n,a.level,a.action,stableText(a.text),a.since||a.at||a.ts]),
+    decisions:group('decision',(D?.decisions||[]).filter(d=>!d.answered),d=>[d.id,d.what,d.recommendation]),
+    guard:group('guard',D?.guard?.events||[],e=>[e.n,e.t,e.text]),
+    events:group('event',D?.feed||[],e=>[e.n,e.t,e.type,e.raw||e.text]),
+  };
+}
 function notifyBadgeCount(){
   if(!D)return 0;
-  const red=(D.attention||[]).filter(a=>a.level==='red').length;
-  const open=(D.decisions||[]).filter(d=>!d.answered).length;
-  const block=(D.bottlenecks||[]).filter(b=>b.level&&b.level!=='ok').length;
-  return red+open+block;
+  const rows=headerNotifyRows();
+  return Object.values(rows).reduce((total,items)=>total+items.length,0);
 }
 function syncHeaderSoundToggle(){
   const btn=$('headerSoundToggle');
@@ -11926,14 +13008,77 @@ function closeHeaderNotify(){
   bell?.setAttribute('aria-expanded','false');
 }
 function toggleHeaderNotify(){
+  if(HEADER_NOTIFY_OPEN){closeHeaderNotify();return;}
+  if(HEADER_POWER_OPEN)closeHeaderPower();
   if(HEADER_PROFILE_OPEN)closeHeaderProfile();
-  HEADER_NOTIFY_OPEN=!HEADER_NOTIFY_OPEN;
+  HEADER_NOTIFY_OPEN=true;
   const pop=$('headerNotifyPop'), bell=$('bell');
-  if(HEADER_NOTIFY_OPEN){
-    renderHeaderNotifyPop();
-    if(pop)pop.hidden=false;
-    bell?.setAttribute('aria-expanded','true');
-  }else closeHeaderNotify();
+  renderHeaderNotifyPop();
+  if(pop)pop.hidden=false;
+  bell?.setAttribute('aria-expanded','true');
+}
+const HEADER_POWER_CHOICES=[
+  ['normal','Обычный режим','Vabes не удерживает систему или дисплей активными.'],
+  ['system-awake','Система работает','Экран может погаснуть по таймеру Windows.'],
+  ['system-and-display-awake','Система и экран работают','Vabes просит не усыплять систему и экран.'],
+  ['system-awake-display-off-now','Выключить экран сейчас','Система продолжит работу; экран выключится сразу.']
+];
+function renderHeaderPowerPop(){
+  const pop=$('headerPowerPop');if(!pop)return;
+  const state=POWER_UI;
+  const status=state.available===null?'Проверяю подключение…':state.available===false?(state.error||'Управление появится после разрешённого перезапуска табло.'):state.busy?'Применяю режим…':state.error?state.error:'Показан запрос Vabes, а не общий режим Windows.';
+  pop.innerHTML=`<div class="notify-pop-head"><b id="powerPopTitle">Электропитание</b><button type="button" class="x" data-power-close aria-label="Закрыть">✕</button></div>
+    <p>Режим питания Vabes. Активные циклы и другие программы могут отдельно удерживать компьютер.</p>
+    <div role="radiogroup" aria-label="Режим питания">${HEADER_POWER_CHOICES.map(([mode,label,hint])=>`<button type="button" role="radio" class="header-power-option" data-power-mode="${mode}" aria-checked="${state.mode===mode}" ${state.available!==true||state.busy?'disabled':''}><span class="power-check" aria-hidden="true">${state.mode===mode?'✓':''}</span><span><b>${label}</b><small>${hint}</small></span></button>`).join('')}</div>
+    <p class="header-power-status" role="status" ${state.error?'data-error':''}>${esc(status)}${state.available===false?' <button type="button" class="btn" data-power-retry>Повторить</button>':''}</p>`;
+}
+function closeHeaderPower(){
+  if(!HEADER_POWER_OPEN)return;
+  HEADER_POWER_OPEN=false;
+  const pop=$('headerPowerPop'),btn=$('headerPowerBtn');
+  if(pop)pop.hidden=true;
+  btn?.classList.remove('on');btn?.setAttribute('aria-expanded','false');
+}
+async function fetchHeaderPower(options){
+  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),5000);
+  try{return await fetch('/api/power-policy',{...options,signal:controller.signal});}
+  finally{clearTimeout(timer);}
+}
+async function loadHeaderPower(){
+  POWER_UI.available=null;POWER_UI.error='';renderHeaderPowerPop();
+  try{
+    const response=await fetchHeaderPower({headers:{'x-loops-token':TOKEN},cache:'no-store'});
+    if(response.status===404)throw new Error('not-live');
+    if(!response.ok)throw new Error('request-failed');
+    const data=await response.json();
+    if(!data.ok)throw new Error('request-failed');
+    POWER_UI.available=true;
+    POWER_UI.mode=HEADER_POWER_CHOICES.some(([mode])=>mode===data.confirmedMode)?data.confirmedMode:'normal';
+    POWER_UI.error=data.lastError||'';
+  }catch(error){POWER_UI.available=false;POWER_UI.error=error?.message==='not-live'?'Управление появится после разрешённого перезапуска табло.':'Табло не ответило. Попробуй ещё раз.';}
+  if(HEADER_POWER_OPEN)renderHeaderPowerPop();
+}
+function toggleHeaderPower(){
+  if(HEADER_POWER_OPEN){closeHeaderPower();return;}
+  if(HEADER_NOTIFY_OPEN)closeHeaderNotify();
+  if(HEADER_PROFILE_OPEN)closeHeaderProfile();
+  HEADER_POWER_OPEN=true;
+  const pop=$('headerPowerPop'),btn=$('headerPowerBtn');
+  pop.hidden=false;btn?.classList.add('on');btn?.setAttribute('aria-expanded','true');
+  void loadHeaderPower();
+}
+async function requestHeaderPowerMode(mode){
+  if(!HEADER_POWER_CHOICES.some(([value])=>value===mode)||POWER_UI.available!==true||POWER_UI.busy)return;
+  POWER_UI.busy=true;POWER_UI.error='';renderHeaderPowerPop();
+  try{
+    const response=await fetchHeaderPower({method:'POST',headers:{'content-type':'application/json','x-loops-token':TOKEN},body:JSON.stringify({mode})});
+    const data=await response.json();
+    if(HEADER_POWER_CHOICES.some(([value])=>value===data.confirmedMode))POWER_UI.mode=data.confirmedMode;
+    if(!response.ok||!data.ok)throw new Error(data.error||'unavailable');
+    POWER_UI.mode=mode;
+  }catch(error){POWER_UI.error=error?.message==='monitor-off-failed'?'Компьютер продолжает работать, но экран не выключился.':'Не удалось применить режим. Проверь связь с табло.';}
+  POWER_UI.busy=false;
+  if(HEADER_POWER_OPEN)renderHeaderPowerPop();
 }
 function headerProfileCompanionLabel(){
   const id=globalThis.VabesMascotPreferences?.read?.().profile?.heroId||'01-vabes';
@@ -11956,6 +13101,7 @@ function renderHeaderProfilePop(){
         <p class="profile-pop-meta">${esc(txNotify(`Герой: ${companion} · локальный профиль`,`Hero: ${companion} · local profile`))}</p>
       </div>
     </div>
+    <button type="button" class="profile-menu-row" role="menuitem" data-profile-action="profile">${esc(txNotify('Профиль владельца','Owner profile'))}</button>
     <button type="button" class="profile-menu-row" role="menuitem" data-profile-action="galaxy">${esc(txNotify('Хаб галактики','Galaxy hub'))}</button>
     <button type="button" class="profile-menu-row" role="menuitem" data-profile-action="settings">${esc(txNotify('Настройки','Settings'))}</button>
     <button type="button" class="profile-menu-row" role="menuitem" data-profile-action="appearance">${esc(txNotify('Внешний вид','Appearance'))}</button>
@@ -11974,45 +13120,45 @@ function closeHeaderProfile(){
   btn?.setAttribute('aria-expanded','false');
 }
 function toggleHeaderProfile(){
+  if(HEADER_PROFILE_OPEN){closeHeaderProfile();return;}
   if(HEADER_NOTIFY_OPEN)closeHeaderNotify();
-  HEADER_PROFILE_OPEN=!HEADER_PROFILE_OPEN;
+  if(HEADER_POWER_OPEN)closeHeaderPower();
+  HEADER_PROFILE_OPEN=true;
   const pop=$('headerProfilePop'), btn=$('headerProfileBtn');
-  if(HEADER_PROFILE_OPEN){
-    renderHeaderProfilePop();
-    if(pop)pop.hidden=false;
-    btn?.classList.add('on');
-    btn?.setAttribute('aria-expanded','true');
-  }else closeHeaderProfile();
+  renderHeaderProfilePop();
+  if(pop)pop.hidden=false;
+  btn?.classList.add('on');
+  btn?.setAttribute('aria-expanded','true');
 }
 function renderHeaderNotifyPop(){
   const pop=$('headerNotifyPop');
   if(!pop)return;
+  const previousScroll=pop.scrollTop;
   if(!D){pop.innerHTML=`<p class="notify-empty">${esc(txNotify('Загрузка…','Loading…'))}</p>`;return;}
-  const bottlenecks=D.bottlenecks||[];
-  const contour=bottlenecks.length
-    ? bottlenecks.map(b=>`<button type="button" class="notify-row ${b.pop?'click':''}" ${b.pop?`data-pop="${esc(b.pop)}"`:''}><span class="grow">${esc(b.icon||'•')} ${esc(b.text)}</span></button>`).join('')
-    : `<p class="notify-empty">${esc(txNotify('✓ Ничего не тормозит','✓ Nothing blocking'))}</p>`;
-  const attention=(D.attention||[]).filter(a=>a.level!=='gray');
-  const alertRows=attention.length
-    ? attention.map(a=>`<button type="button" class="notify-row click" data-card="${a.n??''}"><span class="lv ${esc(a.level)}"></span><span class="grow"><span class="who">${esc(a.who)}</span> — ${esc(a.text)}</span></button>`).join('')
-    : `<p class="notify-empty">${esc(txNotify('Активных тревог нет','No active alerts'))}</p>`;
-  const decisions=(D.decisions||[]).filter(d=>!d.answered).slice(0,8);
-  const decisionRows=decisions.length
-    ? decisions.map(d=>`<button type="button" class="notify-row click" data-sec="decisions"><span class="lv amber"></span><span class="grow" data-user-content>${esc(String(d.what||d.recommendation||d.id||''))}</span></button>`).join('')
-    : `<p class="notify-empty">${esc(txNotify('Открытых решений нет','No open decisions'))}</p>`;
-  const guardEv=(D.guard?.events||[]).slice(0,5);
-  const guardRows=guardEv.length
-    ? guardEv.map(e=>`<button type="button" class="notify-row click" data-card="${e.n}"><span class="lv orange"></span><span class="grow">${esc(hm(e.t))} · №${e.n} — ${esc(e.text)}</span></button>`).join('')
+  const rows=headerNotifyRows();
+  const wrap=(key,content)=>`<div class="notify-item">${content}<button type="button" class="notify-dismiss" data-notify-dismiss="${esc(key)}" aria-label="${esc(txNotify('Убрать уведомление','Dismiss notification'))}" title="${esc(txNotify('Убрать уведомление','Dismiss notification'))}">×</button></div>`;
+  const contour=rows.bottlenecks.length
+    ? rows.bottlenecks.map(({item:b,key})=>wrap(key,`<button type="button" class="notify-row ${b.pop?'click':''}" ${b.pop?`data-pop="${esc(b.pop)}"`:''}><span class="grow">${esc(b.icon||'•')} ${esc(b.text)}</span></button>`)).join('')
+    : `<p class="notify-empty">${esc((D.bottlenecks||[]).length?txNotify('Скрыто из уведомлений. Статус доступен на табло.','Dismissed here. Status remains on the dashboard.'):txNotify('✓ Ничего не тормозит','✓ Nothing blocking'))}</p>`;
+  const alertRows=rows.attention.length
+    ? rows.attention.map(({item:a,key})=>wrap(key,`<button type="button" class="notify-row click" data-card="${esc(String(a.n??''))}"><span class="lv ${esc(a.level)}"></span><span class="grow"><span class="who">${esc(a.who)}</span> — ${esc(a.text)}</span></button>`)).join('')
+    : `<p class="notify-empty">${esc((D.attention||[]).some(a=>a.level!=='gray')?txNotify('Скрыто из уведомлений. Тревоги остаются открытыми.','Dismissed here. Alerts remain open.'):txNotify('Активных тревог нет','No active alerts'))}</p>`;
+  const decisionRows=rows.decisions.length
+    ? rows.decisions.slice(0,8).map(({item:d,key})=>wrap(key,`<button type="button" class="notify-row click" data-sec="decisions"><span class="lv amber"></span><span class="grow" data-user-content>${esc(String(d.what||d.recommendation||d.id||''))}</span></button>`)).join('')
+    : `<p class="notify-empty">${esc((D.decisions||[]).some(d=>!d.answered)?txNotify('Скрыто из уведомлений. Решения ещё ждут ответа.','Dismissed here. Decisions still await an answer.'):txNotify('Открытых решений нет','No open decisions'))}</p>`;
+  const guardRows=rows.guard.length
+    ? rows.guard.slice(0,5).map(({item:e,key})=>wrap(key,`<button type="button" class="notify-row click" data-card="${esc(String(e.n))}"><span class="lv orange"></span><span class="grow">${esc(hm(e.t))} · №${esc(String(e.n))} — ${esc(e.text)}</span></button>`)).join('')
     : '';
-  const events=feedRows().slice(0,10);
-  const eventRows=events.length
-    ? events.map(e=>`<button type="button" class="notify-row click" data-card="${e.n}"><span class="k ${esc(e.type)}">${esc(e.label)}</span><span class="grow">${esc(hm(e.t))} · <span data-user-content>${esc(e.project)} · ${esc(e.lane)}</span> — ${esc(e.text)}</span></button>`).join('')
+  const eventRows=rows.events.length
+    ? rows.events.slice(0,10).map(({item:e,key})=>wrap(key,`<button type="button" class="notify-row click" data-card="${esc(String(e.n))}"><span class="k ${esc(e.type)}">${esc(e.label)}</span><span class="grow">${esc(hm(e.t))} · <span data-user-content>${esc(e.project)} · ${esc(e.lane)}</span> — ${esc(e.text)}</span></button>`)).join('')
     : `<p class="notify-empty">${esc(txNotify('Событий в ленте пока нет','No feed events yet'))}</p>`;
-  pop.innerHTML=`<div class="notify-pop-head"><b id="notifyPopTitle">${esc(txNotify('Уведомления','Notifications'))}</b><button type="button" class="x" data-notify-close title="${esc(txNotify('Закрыть','Close'))}">✕</button></div>
+  const visibleCount=rows.bottlenecks.length+rows.attention.length+Math.min(rows.decisions.length,8)+Math.min(rows.guard.length,5)+Math.min(rows.events.length,10);
+  pop.innerHTML=`<div class="notify-pop-head"><b id="notifyPopTitle">${esc(txNotify('Уведомления','Notifications'))} · ${notifyBadgeCount()}</b><button type="button" class="notify-clear" data-notify-clear ${visibleCount?'':'disabled'}>${esc(txNotify('Очистить всё','Clear all'))}</button><button type="button" class="x" data-notify-close title="${esc(txNotify('Закрыть','Close'))}">✕</button></div>
     <section class="notify-group" data-notify-group="contour"><h4 class="notify-group-label">${esc(txNotify('Контур','Status'))}</h4>${contour}</section>
     <section class="notify-group" data-notify-group="alerts"><h4 class="notify-group-label">${esc(txNotify('Оповещения','Alerts'))}</h4>${alertRows}${guardRows?guardRows:''}${decisionRows}</section>
-    <section class="notify-group" data-notify-group="events"><h4 class="notify-group-label">${esc(txNotify('События','Events'))}</h4>${eventRows}</section>
+    <section class="notify-group" data-notify-group="events"><h4 class="notify-group-label">${esc(txNotify('События','Events'))}${rows.events.length>10?` · ${esc(txNotify(`последние 10 из ${rows.events.length}`,`latest 10 of ${rows.events.length}`))}`:''}</h4>${eventRows}</section>
     <div class="notify-pop-foot"><button type="button" class="btn" data-go="alerts">${esc(txNotify('Все тревоги →','All alerts →'))}</button> <button type="button" class="btn" data-notify-open-feed>${esc(txNotify('Лента внизу','Event feed'))}</button></div>`;
+  pop.scrollTop=previousScroll;
 }
 function laneNow(l){
   if(l.state==='provider-limit'||l.providerLimit?.active)return providerLimitBlock(l);
@@ -12259,7 +13405,7 @@ document.addEventListener('click',e=>{
   if(t.closest('#metaArchitectGoProject')){closePop();setSec('project');return}
   const nb=t.closest('[data-sec]'); if(nb){closePop();setSec(nb.dataset.sec);return}
   const pexit=t.closest('[data-project-exit-home]');if(pexit){exitProjectToHome();return;}
-  const gv=t.closest('[data-go]'); if(gv){closePop();setSec(gv.dataset.go);return}
+  const gv=t.closest('[data-go]'); if(gv){if(gv.closest('#headerNotifyPop'))closeHeaderNotify();closePop();setSec(gv.dataset.go);return}
   if(t.closest('#startAll')||t.closest('#stopAll')){BATCH_UI.open();return}
   const ml=t.closest('[data-ml]'); if(ml){const l=laneOf(ml.dataset.ml);if(!l)return;if(l.state==='stuck')api({action:'restart',lane:l.n},`Цикл №${l.n} завис. Перезапустить?`);else if(l.power==='down'||l.power==='off')api({action:'start',lane:l.n});else{closePop();openModal(l.n)}return}
   if(t.closest('#repBtn')||t.closest('#repBtn2')||t.closest('#settingsDayReport')){window.open('/report','_blank','width=1100,height=900');return}
@@ -12301,17 +13447,36 @@ document.addEventListener('click',e=>{
   const fl=t.closest('[data-flt]'); if(fl){FILTER=FILTER===fl.dataset.flt?'all':fl.dataset.flt;lsSet('f',FILTER);render();return}
   const fm=t.closest('[data-fm]'); if(fm){e.stopPropagation();FMODE=fm.dataset.fm;lsSet('fm',FMODE);renderDock();return}
   if(t.closest('#dockH')){DOCK=!DOCK;lsSet('dock',DOCK?'1':'0');renderDock();return}
+  const notifyDismiss=t.closest('[data-notify-dismiss]');
+  if(notifyDismiss){
+    headerNotifySaveDismissed([notifyDismiss.dataset.notifyDismiss]);
+    renderHeaderNotifyPop();syncNotifyBadge();
+    $('headerNotifyPop')?.querySelector('[data-notify-dismiss], [data-notify-clear]')?.focus();
+    return;
+  }
+  if(t.closest('[data-notify-clear]')){
+    const groups=headerNotifyRows();
+    headerNotifySaveDismissed(Object.values(groups).flatMap(items=>items.map(row=>row.key)));
+    renderHeaderNotifyPop();syncNotifyBadge();
+    $('headerNotifyPop')?.querySelector('[data-notify-close]')?.focus();
+    return;
+  }
   if(t.closest('[data-notify-close]')){closeHeaderNotify();return}
   if(t.closest('[data-notify-open-feed]')){DOCK=true;lsSet('dock','1');renderDock();closeHeaderNotify();return}
   if(t.closest('#headerSoundToggle')){void toggleHeaderEventSounds();return}
   if(t.closest('#bell')){toggleHeaderNotify();return}
+  if(t.closest('#headerPowerBtn')){toggleHeaderPower();return}
+  if(t.closest('[data-power-close]')){closeHeaderPower();return}
+  if(t.closest('[data-power-retry]')){void loadHeaderPower();return}
+  const powerMode=t.closest('[data-power-mode]');if(powerMode){void requestHeaderPowerMode(powerMode.dataset.powerMode);return}
   if(t.closest('#headerProfileBtn')){toggleHeaderProfile();return}
   if(t.closest('[data-profile-close]')){closeHeaderProfile();return}
   const profileAct=t.closest('[data-profile-action]');
   if(profileAct){
     const act=profileAct.dataset.profileAction;
     closeHeaderProfile();
-    if(act==='galaxy')openHubGalaxy();
+    if(act==='profile')setSec('profile');
+    else if(act==='galaxy')openHubGalaxy();
     else if(act==='settings')openSettingsPage('general');
     else if(act==='appearance')openSettingsPage('appearance');
     else if(act==='owl')openSettingsPage('owl');
@@ -12329,7 +13494,8 @@ document.addEventListener('click',e=>{
 });
 async function addJournal(){const el=$('jtext');const txt=el.value.trim();if(!txt)return toast('Напиши, что сделал — и нажми «Записать»');const r=await api({action:'journal',text:txt});if(r&&!/Ошибка/.test(r)){el.value='';H=null;loadHistory()}}
 document.addEventListener('input',e=>{const answer=e.target.closest('[data-ans]');if(answer&&e.target.matches('input'))ANSWER_DRAFTS[answer.dataset.k+'|'+answer.dataset.ans]=e.target.value;if(e.target.id==='aq'){A.q=e.target.value;clearTimeout(window._aq);window._aq=setTimeout(()=>{const el=$('aq');const pos=el.selectionStart;renderArchive();const n=$('aq');n.focus();n.setSelectionRange(pos,pos)},250)}});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){setMenuOpen(false);if(HEADER_PROFILE_OPEN){closeHeaderProfile();return}if(HEADER_NOTIFY_OPEN){closeHeaderNotify();return}if(DASH_DIALOG.isOpen()){DASH_DIALOG.cancel();return}if(MODAL){closeModal();return}if(POP){closePop();return}if(document.body.classList.contains('ppl-workspace-focus')){PROJECT_PLANNING_MENU_PIN=true;syncProjectPaneFocus();renderProjectPage();return}if(SEC==='project'&&PROJECT_FOCUS_KEY){backToProjectList();return}if(SEC==='project'){exitProjectToHome();return}}if(/^[0-7]$/.test(e.key)&&!e.ctrlKey&&!e.altKey&&!e.metaKey&&!(e.target&&e.target.matches&&e.target.matches('input,textarea,select,[contenteditable=true]'))&&!MODAL){const target=NAV_DIGIT_SECS[+e.key];if(target)setSec(target);return}if(e.key==='Enter'&&e.target.id==='jtext')addJournal();if(e.key==='Enter'&&e.target.closest&&e.target.closest('[data-ans]')){const b=e.target.closest('[data-ans]');sendAnswer(b,e.target.value)}if(e.key==='Enter'&&e.target.closest&&e.target.closest('.capx')){const c=e.target.closest('.capx').querySelector('[data-cap="set"]');if(c)capAction(c)}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&HEADER_POWER_OPEN){closeHeaderPower();e.stopImmediatePropagation();}},true);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){setMenuOpen(false);if(HEADER_PROFILE_OPEN){closeHeaderProfile();return}if(HEADER_NOTIFY_OPEN){closeHeaderNotify();return}if(DASH_DIALOG.isOpen()){DASH_DIALOG.cancel();return}if(MODAL){closeModal();return}if(POP){closePop();return}if(document.body.classList.contains('ppl-workspace-focus')){PROJECT_PLANNING_MENU_PIN=true;syncProjectPaneFocus();renderProjectPage();return}if(SEC==='project'&&PROJECT_FOCUS_KEY){backToProjectList();return}if(SEC==='project'){exitProjectToHome();return}}if(/^[0-7]$/.test(e.key)&&!e.ctrlKey&&!e.altKey&&!e.metaKey&&!(e.target&&e.target.matches&&e.target.matches('input,textarea,select,[contenteditable=true]'))&&!MODAL){const target=NAV_DIGIT_SECS[+e.key];if(target)setSec(target);return}if(e.key==='Enter'&&e.target.id==='jtext')addJournal();if(e.key==='Enter'&&e.target.closest&&e.target.closest('[data-ans]')){const b=e.target.closest('[data-ans]');sendAnswer(b,e.target.value)}if(e.key==='Enter'&&e.target.closest('.capx')){const c=e.target.closest('.capx').querySelector('[data-cap="set"]');if(c)capAction(c)}});
 /* Exact-lane controls over the existing authenticated API; no project-wide dispatch. */
 /* Embedded by tools/embed-batch-controls-index.mjs — do not edit by hand. */
 /* Generated by tools/build-batch-controls-runtime.mjs — do not edit by hand. */
@@ -13241,7 +14407,7 @@ document.addEventListener('click',event=>{const button=event.target.closest('[da
 applyLanguage();
 
 document.addEventListener('vabes-audio-setting',event=>{BELL=!!event.detail.enabled;lsSet('bell',BELL?'1':'0');syncHeaderSoundToggle();renderSettings()});
-document.addEventListener('pointerdown',e=>{if(HEADER_NOTIFY_OPEN&&!e.target.closest('#headerNotifyPop')&&!e.target.closest('#bell'))closeHeaderNotify();if(HEADER_PROFILE_OPEN&&!e.target.closest('#headerProfilePop')&&!e.target.closest('#headerProfileBtn'))closeHeaderProfile();});
+document.addEventListener('pointerdown',e=>{if(HEADER_NOTIFY_OPEN&&!e.target.closest('#headerNotifyPop')&&!e.target.closest('#bell'))closeHeaderNotify();if(HEADER_POWER_OPEN&&!e.target.closest('#headerPowerPop')&&!e.target.closest('#headerPowerBtn'))closeHeaderPower();if(HEADER_PROFILE_OPEN&&!e.target.closest('#headerProfilePop')&&!e.target.closest('#headerProfileBtn'))closeHeaderProfile();});
 
 applySidebar();
 (()=>{const topBar=document.querySelector('.top .row1')||document.querySelector('.top');if(!topBar)return;let topH=-1;new ResizeObserver(()=>{const h=Math.round(topBar.getBoundingClientRect().height);if(h>0&&Math.abs(h-topH)>=2){topH=h;document.documentElement.style.setProperty('--top-h',h+'px');}}).observe(topBar);topH=Math.round(topBar.getBoundingClientRect().height);if(topH>0)document.documentElement.style.setProperty('--top-h',topH+'px');})();
