@@ -125,7 +125,17 @@ body.nav-top .side-foot{display:none}
 .side .sp{flex:1}.side .hint{font-size:11.5px;color:var(--dim);padding:0 12px 44px;line-height:1.5}
 main{flex:1;min-width:0;padding:18px 24px 72px}
 .page{display:none}.page.on{display:block}
-.sh{display:flex;align-items:center;gap:12px;margin:0 0 14px}.sh h1{margin:0;font-size:18px;letter-spacing:-.02em}.sh .sub{color:var(--mut);font-size:12.5px}.sh .spacer{flex:1}
+ .sh{display:flex;align-items:center;gap:12px;margin:0 0 14px;flex-wrap:wrap}.sh h1{margin:0;font-size:18px;letter-spacing:-.02em}.sh .sub{color:var(--mut);font-size:12.5px;flex:1 1 220px;min-width:0}.sh .spacer{flex:1}
+.stack-library-list{display:grid;gap:12px;margin:0 0 18px}
+.stack-library-companion{margin:0 0 18px}
+.stack-library-companion__head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 10px}
+.stack-library-companion__avatar{width:48px;height:48px;border-radius:12px;background:var(--card3);flex:none}
+.stack-library-companion__meta{flex:1;min-width:120px}
+.stack-library-companion__name{margin:0;font-size:15px}
+.stack-library-companion__role{display:block;font-size:12px;color:var(--mut);margin-top:2px}
+.stack-library-companion__badge{margin-left:auto}
+.stack-library-companion__greeting{margin-top:0}
+.stack-library-companion__actions{margin-top:12px;display:flex;flex-wrap:wrap;gap:8px}
 .ovp{background:var(--card);border:1px solid var(--line);border-radius:var(--r2);padding:14px 18px;margin-bottom:12px}
 .ovp .ph{margin-bottom:8px}.ovp .brief{background:var(--card2);margin-bottom:10px}.ovp .wn{background:var(--card2);margin-bottom:10px}
 .lrow{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:6px}
@@ -155,6 +165,14 @@ main{flex:1;min-width:0;padding:18px 24px 72px}
 .box.okline{padding:9px 16px;color:var(--ok);font-weight:500;font-size:13px}
 .box.own{border-color:color-mix(in srgb,var(--warn) 45%,var(--line))}.box.alr{border-color:color-mix(in srgb,var(--bad) 45%,var(--line))}
 .box h3{margin:0 0 4px;font-size:13.5px}
+.service-alerts-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;align-items:stretch;margin-top:4px}
+.service-alerts-col{display:flex;flex-direction:column;gap:12px;min-width:0}
+.service-col-title{margin:0;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
+.service-alerts-col .box{margin-bottom:0;flex:1}
+#s-alerts .service-alerts-col .box{background:var(--card);border:1px solid var(--line);border-radius:var(--r2)}
+#s-alerts .service-alerts-col--alerts .box.alr{border-left:2px solid var(--bad)}
+#s-alerts .service-alerts-col--guard .box{border-left:2px solid color-mix(in srgb,var(--warn) 55%,var(--line))}
+@media(max-width:899px){.service-alerts-grid{grid-template-columns:1fr;gap:16px}}
 .arow{display:flex;align-items:center;gap:12px;padding:6px 0;border-top:1px solid var(--line);font-size:13px}.arow:first-of-type{border-top:0}
 .arow .who{font-weight:500;white-space:nowrap;color:var(--mut)}.arow .txt{flex:1;min-width:0}
 .lv{width:8px;height:8px;border-radius:50%;flex:none}.lv.red{background:var(--bad);animation:pulse .9s infinite;color:var(--bad)}.lv.orange{background:var(--warn)}.lv.gray{background:var(--dim)}
@@ -521,6 +539,8 @@ body.ppl-workspace-focus .ppl-workspace-bar{border-color:color-mix(in srgb,var(-
 .ppl-planning-head-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .ppl-planning-head-row h3{margin:0}
 .ppl-planning-project-badge{margin-left:auto;font:600 10px/1.2 var(--mono);letter-spacing:.04em;padding:4px 9px;border-radius:999px;border:1px solid color-mix(in srgb,var(--brand) 30%,var(--line));background:var(--card2);color:var(--mut);max-width:min(220px,48vw);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ppl-planning-chat-toolbar{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;padding-bottom:8px;border-bottom:1px solid color-mix(in srgb,var(--line) 85%,transparent)}
+.ppl-planning-chat-tool{font-size:11.5px;padding:5px 10px;line-height:1.35}
 .ppl-planning-thread{display:flex;flex-direction:column;gap:10px}
 .ppl-planning-msg{padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-size:12.5px;line-height:1.45;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:start}
 .ppl-planning-msg--user{border-color:color-mix(in srgb,var(--brand) 25%,var(--line))}
@@ -528,15 +548,29 @@ body.ppl-workspace-focus .ppl-workspace-bar{border-color:color-mix(in srgb,var(-
 .ppl-planning-msg-label{grid-column:1/-1;display:block;font:600 10px/1.2 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--mut);margin-bottom:4px}
 .ppl-planning-msg .vabes-chat-msg-body{grid-column:1;margin:0;text-align:left}
 .ppl-planning-msg .ppl-planning-warn,.ppl-planning-msg .ppl-planning-fwd{grid-column:1;margin:.35em 0 0}
-.ppl-planning-compose textarea{width:100%;box-sizing:border-box;padding:10px 11px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:12.5px/1.45 var(--sans);resize:vertical;min-height:88px}
-.ppl-planning-attach-row{margin-top:8px;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
-.ppl-planning-attach-row .btn--ghost{font-size:12px;padding:6px 10px}
+.ppl-planning-compose{margin-top:10px;display:flex;flex-direction:column;gap:8px}
+.ppl-planning-compose-bar{padding:6px 8px;border:1px solid var(--line);border-radius:18px;background:var(--card2);box-shadow:0 1px 6px color-mix(in srgb,#000 5%,transparent);transition:border-color .15s ease,box-shadow .15s ease}
+.ppl-planning-compose-bar:focus-within{border-color:color-mix(in srgb,var(--brand) 42%,var(--line));box-shadow:0 2px 10px color-mix(in srgb,var(--brand) 12%,transparent)}
+.ppl-planning-compose-input-row{display:flex;align-items:flex-end;gap:6px;min-width:0}
+.ppl-planning-attach-btn{flex:none;display:grid;place-items:center;width:34px;height:34px;min-width:34px;padding:0;border-radius:10px;border:1px solid color-mix(in srgb,var(--line) 85%,transparent);background:var(--card);color:var(--mut);cursor:pointer;font:inherit;line-height:1}
+.ppl-planning-attach-glyph{font:500 17px/1 var(--sans);transform:translateY(-.5px)}
+.ppl-planning-attach-btn:hover{color:var(--ink);border-color:color-mix(in srgb,var(--brand) 35%,var(--line));background:color-mix(in srgb,var(--brand) 6%,var(--card))}
+.ppl-planning-attach-btn--on,.ppl-planning-attach-btn[aria-pressed="true"]{color:var(--ink);border-color:color-mix(in srgb,var(--brand) 50%,var(--line));background:color-mix(in srgb,var(--brand) 10%,var(--card))}
+.ppl-planning-compose-field,.ppl-planning-compose textarea{flex:1;min-width:0;width:auto;box-sizing:border-box;min-height:38px;max-height:120px;padding:8px 4px;font:13px/1.4 var(--sans);resize:none;border:0;border-radius:8px;background:transparent;color:var(--ink);box-shadow:none}
+.ppl-planning-compose-field:focus,.ppl-planning-compose textarea:focus{outline:none}
+.ppl-planning-attach-hint{margin:4px 0 0;padding:0 6px;font-size:10.5px;line-height:1.35}
+.ppl-planning-attach-hint .btn--ghost{font-size:10.5px;padding:0 4px;min-height:0;line-height:1.2;vertical-align:baseline}
+.ppl-planning-attach-row{display:none}
 .ppl-planning-attach-name{flex:1 1 160px;font-size:11.5px;line-height:1.35}
-.ppl-planning-model-row{margin-top:8px;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
-.ppl-planning-model-row label{font-size:11.5px;color:var(--mut);cursor:pointer}
-.ppl-planning-model-row select{position:relative;z-index:5;min-width:min(100%,220px);flex:1 1 180px;padding:6px 9px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:12px/1.35 var(--sans)}
+.ppl-planning-controls{margin:0;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+.ppl-planning-model-row{margin:0;display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.ppl-planning-model-row label{font-size:10.5px;color:var(--mut);cursor:pointer;white-space:nowrap}
+.ppl-planning-model-row select{position:relative;z-index:5;min-width:0;flex:1 1 140px;max-width:min(100%,280px);padding:4px 10px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);font:11.5px/1.35 var(--sans)}
 .ppl-planning-controls select{cursor:pointer}
-.ppl-planning-actions{margin-top:8px;display:flex;justify-content:flex-end}
+.ppl-planning-actions{margin:0;display:flex;justify-content:flex-end;align-items:center;gap:4px}
+.ppl-planning-actions--inline{flex:none}
+.ppl-planning-send-btn--inline{flex:none;display:grid;place-items:center;min-width:34px;width:34px;height:34px;padding:0;border-radius:10px;font-size:15px;font-weight:600;line-height:1}
+.ppl-planning-actions--chats .ppl-planning-send-btn--inline{width:auto;min-width:72px;padding:0 12px;font-size:12px}
 .ppl-planning-msg--system{opacity:.85;border-style:dashed}
 .ppl-planning-warn,.ppl-planning-fwd{margin:.35em 0 0;font-size:11.5px}
 .ppl-planning-typing{margin:4px 0 0;font-size:12px}
@@ -713,7 +747,8 @@ body.dashboard-sec-chats .chats-vsc-cli-btn--on{border-color:color-mix(in srgb,v
 .chats-vsc-editor .ppl-planning--chats-vsc .ppl-planning-layout{flex:1;min-height:0;border-color:var(--vsc-border)}
 .chats-vsc-editor .ppl-planning--chats-vsc .ppl-planning-chat{background:#181818}
 .chats-vsc-editor .ppl-planning--chats-vsc .ppl-planning-msg--assistant{border-left:2px solid var(--vsc-accent);background:color-mix(in srgb,var(--vsc-accent) 8%,#252526)}
-.chats-vsc-editor .ppl-planning--chats-vsc .ppl-planning-compose{margin-top:auto;padding:5px 6px 4px;border:1px solid var(--vsc-compose-border,var(--vsc-accent));border-radius:6px;background:#2b2b2b;box-shadow:0 3px 12px #0006}
+.chats-vsc-editor .ppl-planning--chats-vsc .ppl-planning-compose{margin-top:auto;padding:0;border:0;background:transparent;box-shadow:none;gap:6px}
+.chats-vsc-editor .ppl-planning--chats-vsc .ppl-planning-compose-bar{padding:5px 6px 4px;border:1px solid var(--vsc-compose-border,var(--vsc-accent));border-radius:8px;background:#2b2b2b;box-shadow:0 3px 12px #0006}
 .chats-vsc-editor .ppl-planning--chats-vsc .ppl-planning-compose-input-row{display:flex;align-items:flex-end;gap:5px;min-width:0}
 .chats-vsc-editor .ppl-planning--chats-vsc .ppl-planning-attach-btn{flex:none;display:grid;place-items:center;width:30px;height:30px;min-width:30px;padding:0;border-radius:6px;border:1px solid var(--vsc-border);background:#1f1f1f;color:var(--vsc-dim,#9a9a9a);cursor:pointer;font:inherit;line-height:1}
 .chats-vsc-editor .ppl-planning--chats-vsc .ppl-planning-attach-glyph{font:500 17px/1 var(--sans);transform:translateY(-.5px)}
@@ -740,8 +775,8 @@ body.dashboard-sec-chats .chats-vsc-cli-btn--on{border-color:color-mix(in srgb,v
 .chats-vsc-editor .ppl-planning--chats-vsc .ppl-planning-voice-btn--on,.chats-vsc-editor .ppl-planning--chats-vsc .ppl-planning-voice-btn[aria-pressed="true"]{border-color:var(--vsc-compose-border,var(--vsc-accent));background:color-mix(in srgb,var(--vsc-accent, var(--brand)) 22%,var(--card2,var(--card)));color:var(--vsc-ink,var(--ink))}
 .chats-vsc-editor .ppl-planning--chats-vsc .ppl-planning-voice-ic{display:block;opacity:.92}
 .chats-vsc-editor .ppl-planning--chats-vsc .ppl-planning-send-btn{width:auto;min-width:92px;max-width:100%;height:32px;padding:0 14px;border-radius:8px;font-size:12px;font-weight:600;line-height:1;white-space:nowrap;background:color-mix(in srgb,var(--vsc-accent, var(--brand)) 72%,#444);border-color:transparent;color:var(--ink,#111)}
-body.dashboard-sec-chats .chats-vsc-editor .ppl-planning--chats-vsc .ppl-planning-compose{padding:5px 6px 4px;border-radius:8px;box-shadow:0 2px 10px -6px #0008}
-body.dashboard-sec-chats .chats-vsc-editor .ppl-planning--chats-vsc .ppl-planning-compose textarea{min-height:46px;padding:5px 8px;font-size:12px;line-height:1.35}
+body.dashboard-sec-chats .chats-vsc-editor .ppl-planning--chats-vsc .ppl-planning-compose-bar{padding:5px 6px 4px;border-radius:8px;box-shadow:0 2px 10px -6px #0008}
+body.dashboard-sec-chats .chats-vsc-editor .ppl-planning--chats-vsc .ppl-planning-compose textarea{min-height:40px;padding:5px 8px;font-size:12px;line-height:1.35}
 .chats-vsc .ppl-planning-layout{grid-template-columns:minmax(0,1fr) 80px}
 .chats-vsc-editor .ppl-planning-layout{grid-template-columns:minmax(0,1fr) 80px}
 .chats-vsc .ppl-planning-chat-item--on{box-shadow:inset 0 0 0 1px var(--vsc-channel-glow)}
@@ -1334,7 +1369,7 @@ textarea:focus-visible,
 <div class="app-sky" aria-hidden="true"></div>
 <div class="top">
   <div class="row1">
-    <div class="brand"><button class="ibtn" id="mobileMenu" aria-label="Открыть меню" aria-controls="side" aria-expanded="false">☰</button><a class="brand-identity brand-home" id="brandHome" href="/" aria-label="Vabes.app — главная посадочная"><b class="brand-wordmark">vabes<span class="brand-domain">.app</span></b></a><span class="brand-perch" aria-label="Сова Vabes на жердочке"><vabes-owl id="brandOwl" event-only placement="bottom" size="72" lang="ru"></vabes-owl><span class="perch-rod" aria-hidden="true"></span></span><span class="conn" id="conn" title="связь с табло"></span></div>
+    <div class="brand"><button class="ibtn" id="mobileMenu" aria-label="Открыть меню" aria-controls="side" aria-expanded="false">☰</button><a class="brand-identity brand-home" id="brandHome" href="/galaxy/" aria-label="Vabes.app — хаб галактики"><b class="brand-wordmark">vabes<span class="brand-domain">.app</span></b></a><span class="brand-perch" aria-label="Сова Vabes на жердочке"><vabes-owl id="brandOwl" event-only placement="bottom" size="72" lang="ru"></vabes-owl><span class="perch-rod" aria-hidden="true"></span></span><span class="conn" id="conn" title="связь с табло"></span></div>
     <div class="top-actions"><div class="top-power" role="group" aria-label="Нагрузка и управление циклами"><div class="header-sys-sensors" id="headerSystemSensors" aria-label="CPU, RAM и диск" hidden></div><button type="button" class="pw go" id="startAll" aria-pressed="false" title="Запустить все выключенные и упавшие циклы (по одному, с паузой 20 с — чтобы не задушить память)">▶ Запустить все</button><button type="button" class="pw st" id="stopAll" aria-pressed="false" title="Мягко выключить все циклы: каждый доработает текущую итерацию">■ Остановить все</button></div>
     <button type="button" class="pw" id="repBtn" title="Отчёт за день: итог, нейросети, проекты, блоки">Отчёт</button>
     <button type="button" class="ibtn" id="headerSoundToggle" aria-pressed="false" aria-label="Звуки событий" title="Звуки при критических событиях на табло"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18 6a8.5 8.5 0 0 1 0 12"/></svg></button>
@@ -1346,7 +1381,7 @@ textarea:focus-visible,
     <button type="button" class="nv nv--route" data-sec="home" title="Главная" hidden><span class="lb">Главная</span><span class="key">0</span></button>
     <button type="button" class="nv" id="navHub" data-hub-link title="Хаб — карта проектов и команды"><span class="ic">✦</span><span class="lb">Хаб</span></button>
     <button type="button" class="nv" data-sec="project" title="Проекты — план и запуск" id="navProject"><span class="ic">◎</span><span class="lb">Проект</span><span class="key">1</span></button>
-    <button type="button" class="nv" data-sec="alerts" title="Сервис — тревоги, защита и обслуживание"><span class="ic">≡</span><span class="lb">Сервис</span><span class="key">5</span></button>
+    <button type="button" class="nv" data-sec="alerts" title="Тревоги слева, защита справа — только статус и действия по циклам"><span class="ic">≡</span><span class="lb">Тревоги</span><span class="key">5</span></button>
     <button type="button" class="nv" data-sec="chats" data-nav-aliases="chats,lanes" title="Чаты архитектора и карточки работ"><span class="ic">◈</span><span class="lb">Чат и работы</span><span class="bd" id="b-lanes" hidden></span><span class="key">2</span></button>
     <button type="button" class="nv" data-sec="stack-library" title="Библиотека знаний — проверенные стеки и коннекторы"><span class="ic">⧉</span><span class="lb">Библиотека знаний</span></button>
     <button type="button" class="nv" data-sec="archive" data-nav-aliases="archive,tokens" title="Архив работ и расход токенов"><span class="ic">▤</span><span class="lb">Архив</span><span class="key">3</span></button>
@@ -1363,7 +1398,7 @@ textarea:focus-visible,
 <div class="shell">
 <div class="menu-shade" id="menuShade"></div>
 <main>
- <section class="page" id="s-home"><div id="homeCanvas" data-user-content></div></section>
+ <section class="page" id="s-home" hidden aria-hidden="true"><div id="homeCanvas" data-user-content></div></section>
  <section class="page" id="s-meta-architect" hidden aria-hidden="true"></section>
  <section class="page" id="s-overview">
   <div class="sh"><h1>Обзор</h1><span class="sub">Состояние проектов, ближайшие шаги и результаты работы</span></div>
@@ -1407,10 +1442,11 @@ textarea:focus-visible,
   </div></details>
  </section>
  <section class="page" id="s-stack-library">
-  <div class="sh"><h1 data-stack-lib="title">Библиотека знаний</h1><span class="sub" id="stackLibrarySubtitle" data-stack-lib="subtitle">Отборные подборки, проверенные на вирусы и вредоносное ПО, постоянные обновления, авторские методики и другое. Удобно искать готовое: можно предложить репозиторий или загрузить свой стек.</span></div>
+  <div class="sh"><h1 data-stack-lib="title">Библиотека знаний</h1><span class="sub" id="stackLibrarySubtitle" data-stack-lib="subtitle">Отборные подборки, проверенные на вирусы и вредоносное ПО, постоянные обновления, авторские методики и другое. Удобно искать готовое: можно предложить репозиторий или загрузить свой стек.</span><button type="button" class="btn pri" data-stack-lib="proposeCta" data-library-propose-link>Предложить ссылку</button></div>
   <p class="settings-note" id="stackLibraryWorkflow" role="status"></p>
+  <div id="stackLibraryCompanion" class="stack-library-companion-host"></div>
   <div id="stackLibraryHost" class="stack-library-list"></div>
-  <section class="settings-card settings-wide" aria-labelledby="stackLibrarySuggestTitle">
+  <section class="settings-card settings-wide" id="stackLibrarySuggestSection" aria-labelledby="stackLibrarySuggestTitle">
    <h2 id="stackLibrarySuggestTitle" data-stack-lib="suggestTitle">Предложить репозиторий или стек</h2>
    <p class="settings-note" data-stack-lib="suggestHint">Вставь HTTPS-ссылку — за пару секунд подставим название и, для статей, краткое описание. Заявка сохраняется локально; публикация в каталоге — после проверки.</p>
    <form id="stackLibrarySuggestForm" class="settings-grid">
@@ -1440,9 +1476,17 @@ textarea:focus-visible,
   </section>
  </section>
  <section class="page" id="s-alerts">
-  <div class="sh"><h1>Тревоги и защита</h1><span class="sub">Красное — требует действия, жёлтое — присмотреться, серое — выключено вручную</span></div>
-  <div id="alBody"></div>
-  <div id="guardBox"></div>
+  <div class="sh"><h1>Тревоги и защита</h1><span class="sub">Слева — тревоги по циклам. Справа — защита от дурака и срабатывания. Коннекторы и интегратор — в настройках → Подключения.</span></div>
+  <div class="service-alerts-grid" role="region" aria-label="Тревоги и защита">
+   <div class="service-alerts-col service-alerts-col--alerts">
+    <h2 class="service-col-title">Тревоги</h2>
+    <div id="alBody"></div>
+   </div>
+   <div class="service-alerts-col service-alerts-col--guard">
+    <h2 class="service-col-title">Защита</h2>
+    <div id="guardBox"></div>
+   </div>
+  </div>
  </section>
  <section class="page" id="s-archive">
   <div class="sh"><h1 id="recordsPageTitle">Архив</h1><span class="sub" id="recordsPageSub">Архив работ и расход токенов — отчёты, журнал и честная статистика нейросетей</span></div>
@@ -1561,7 +1605,8 @@ textarea:focus-visible,
 <section class="settings-subpage" id="settings-panel-meta-architect" role="tabpanel" data-settings-panel="meta-architect" aria-labelledby="settings-tab-meta-architect" tabindex="0" hidden><section class="settings-card settings-wide" aria-labelledby="settingsMetaArchitectTitle">
     <div class="settings-card-head"><h2 id="settingsMetaArchitectTitle">Мета-архитектор</h2><span class="settings-badge" data-settings-copy="available">Доступно</span></div>
     <p class="settings-note">Один запрос — параллель Cursor, Codex и Claude Code — мета-сборка и решения по иерархии проектов.</p>
-    <p class="mut" id="metaArchitectIntro">Раздел в разработке (W171). Ансамбль и история подключатся к серверу после META-ARCH-1b. Пока — координация через план проекта и чат архитектора.</p>
+    <p class="settings-note">Мета-архитектор видит весь портфель и выполняет обычную работу (читать, писать, запускать) без лишних вопросов. Удаление файлов и проектов, prod, деньги, доступы и персональные данные — только после твоего явного согласия.</p>
+    <p class="mut" id="metaArchitectIntro">Раздел W171: оркестратор в «Чат и работы», поток «Оркестратор». Полномочия заданы в системном промпте на сервере.</p>
     <div class="settings-buttons"><button type="button" class="btn" id="metaArchitectGoProject">Открыть проекты</button><button type="button" class="btn" data-go="chats">Чат и работы</button></div>
    </section></section>
 <section class="settings-subpage" id="settings-panel-architect" role="tabpanel" data-settings-panel="architect" aria-labelledby="settings-tab-architect" tabindex="0" hidden><section class="settings-card settings-wide" aria-labelledby="settingsAttentionPolicyTitle">
@@ -1583,6 +1628,7 @@ textarea:focus-visible,
    </section><section class="settings-card" aria-labelledby="settingsConnectorsTitle">
     <div class="settings-card-head"><h2 id="settingsConnectorsTitle" data-settings-copy="connectors">Подключения и коннекторы</h2><span class="settings-badge" data-settings-copy="available">Доступно</span></div>
     <p class="settings-note"><button type="button" class="btn" data-go="stack-library">Библиотека знаний</button> <span data-settings-copy="libraryStacksHint">— отборные стеки: проверка на вирусы и вредоносное ПО, постоянные обновления.</span></p>
+    <p class="settings-note" data-settings-copy="connectorsServiceHint">Коннекторы MCP, маршрут LLM и интегратор (сборка, merge) настраиваются здесь — не на странице «Тревоги и защита».</p>
     <div id="settingsConnectionsMcp">
      <h3 class="settings-card-sub" data-settings-copy="mcpHostTitle">MCP vibes.app (основной коннектор)</h3>
      <label class="settings-toggle settings-toggle-block"><input type="checkbox" id="settingMcpEnabled" /><span data-settings-copy="mcpEnabledLabel">Включить MCP vibes.app</span></label>
@@ -2038,8 +2084,7 @@ globalThis.VabesCyberStatusFeed = Object.freeze({
     owl.setAttribute('lang',lang);
     comic.querySelector('[data-owl-action="wave"]').textContent=t('Помахать','Wave');
     comic.querySelector('[data-owl-action="wave"]').title=t('Попросить сову коротко помахать крылом','Ask the owl for a short wave');
-    comic.querySelector('[data-owl-action="flight"]').textContent=t('Облёт','Flight');
-    comic.querySelector('[data-owl-action="flight"]').title=t('Проверить циклы и предложить восстановление упавших или зависших. Выключенные вручную и HOLD сохраняются.','Check cycles and offer recovery for crashed or stuck ones. Manually stopped and HOLD cycles stay unchanged.');
+    const flightBtn=comic.querySelector('[data-owl-action="flight"]');if(flightBtn){flightBtn.hidden=true;flightBtn.style.display='none';}
     el('owlSettingsTitle').textContent=t('Vabes · звуки и сова','Vabes · sounds and owl');
     el('owlSettingsClose').setAttribute('aria-label',t('Закрыть настройки','Close settings'));
     el('owlBehaviorLabel').textContent=t('Поведение совы','Owl behavior');
@@ -2200,24 +2245,13 @@ globalThis.VabesCyberStatusFeed = Object.freeze({
   }
   function cancelDashboardFlight(){const flight=inAppFlight;if(!flight)return;inAppFlight=null;flightAudioController()?.endFlight();flightWingPlayedThisFlight=false;stopFlightSound();if(typeof cancelAnimationFrame==='function')cancelAnimationFrame(flight.frame);flight.portal.remove();owl.style.opacity=flight.perchOpacity;owl.style.pointerEvents=flight.perchPointerEvents;}
   function showImportantNotice(kind,message,eventId,speechPlan=null){if(document.visibilityState!=='visible')return;owl.pulse();if(presentation.owner==='home'&&behavior!=='calm')owl.lift?.(1.5,7);else owl.wave();showComic(message);const chat=globalThis.VabesOwlChat,pres=owlPresenceInputs(),importance=kind==='alert'?1:2;if(chat?.announcePolicy)chat.announcePolicy(kind,message,{eventId,decision:speechPlan,importance});else if(chat?.announce)chat.announce(kind,message);const api=owlAudioApi();const notify=api?api.composeNotificationSound({...pres,eventImportance:importance,importance,muted:!enabled,tabVisible:true,recording:false,automatedValidation:false}):{play:!nativeAvailable()&&enabled};if(notify.play&&!nativeAvailable())void audio.play(kind,{eventId});}
-  function startDashboardFlight(kind,message,eventId,incidentKey){
-    if(inAppFlight){if(kind==='alert'||inAppFlight.kind!=='alert'){inAppFlight.kind=kind;inAppFlight.message=message;inAppFlight.eventId=eventId;inAppFlight.incidentKey=incidentKey;inAppFlight.avatar.setEmotion(kind==='alert'?'alert':'attention');}return true;}
-    if(!dashboardMotionAllowed()||typeof requestAnimationFrame!=='function'||!owl.getBoundingClientRect)return false;
-    const rect=owl.getBoundingClientRect(),viewport=globalThis.visualViewport,width=viewport?.width||globalThis.innerWidth||document.documentElement?.clientWidth,height=viewport?.height||globalThis.innerHeight||document.documentElement?.clientHeight;if(!(rect.width>0&&rect.height>0&&width>rect.width+16&&height>rect.height+16))return false;
-    const avatar=document.createElement('vabes-owl');if(typeof avatar.setStatus!=='function'||!avatar.button)return false;
-    const portal=document.createElement('div');portal.setAttribute('aria-hidden','true');portal.className='owl-dashboard-flight';Object.assign(portal.style,{position:'fixed',inset:'0',pointerEvents:'none',zIndex:'100',background:'transparent'});avatar.setAttribute('lang',lang);avatar.setAttribute('size',String(rect.width));avatar.setAttribute('motion','on');avatar.setAttribute('aria-hidden','true');avatar.button.tabIndex=-1;avatar.button.addEventListener('click',event=>{event.preventDefault();event.stopImmediatePropagation();reassure();},{capture:true});Object.assign(avatar.style,{position:'absolute',left:rect.left+'px',top:rect.top+'px',margin:'0',width:rect.width+'px',height:rect.height+'px',pointerEvents:'auto',willChange:'transform',transformOrigin:'50% 55%',opacity:String(opacityDraft??opacity)});const speech=document.createElement('div');speech.className='owl-flight-comic';speech.style.visibility='hidden';speech.setAttribute('data-user-content','');speech.textContent=String(message).slice(0,140);portal.append(avatar,speech);document.body.append(portal);avatar.setStatus(owl.state||{});avatar.setEmotion(kind==='alert'?'alert':'attention');avatar.setFlight(.82);avatar.pulse(8);
-    const offsetLeft=viewport?.offsetLeft||0,offsetTop=viewport?.offsetTop||0,margin=8,left=offsetLeft+margin,top=offsetTop+margin,right=left+width-rect.width-2*margin,bottom=top+height-rect.height-2*margin,clamp=(value,min,max)=>Math.max(min,Math.min(max,value)),home={x:clamp(rect.left,left,right),y:clamp(rect.top,top,bottom)},center={x:(left+right)/2,y:(top+bottom)/2},rx=Math.min(220,(right-left)*.34),ry=Math.min(140,(bottom-top)*.3),orbitStart={x:center.x,y:center.y-ry},angularSpeed=2*Math.PI/9,orbitVelocity={x:rx*angularSpeed,y:0};
-    const hermite=(u,from,to,v0,v1)=>{const h00=2*u*u*u-3*u*u+1,h10=u*u*u-2*u*u+u,h01=-2*u*u*u+3*u*u,h11=u*u*u-u*u,d00=6*u*u-6*u,d10=3*u*u-4*u+1,d01=-d00,d11=3*u*u-2*u;return{x:h00*from.x+h10*3*v0.x+h01*to.x+h11*3*v1.x,y:h00*from.y+h10*3*v0.y+h01*to.y+h11*3*v1.y,vx:(d00*from.x+d10*3*v0.x+d01*to.x+d11*3*v1.x)/3,vy:(d00*from.y+d10*3*v0.y+d01*to.y+d11*3*v1.y)/3};};
-    const positionAt=seconds=>{if(seconds<3)return hermite(seconds/3,home,orbitStart,{x:0,y:0},orbitVelocity);if(seconds<12){const angle=-Math.PI/2+(seconds-3)*angularSpeed;return{x:center.x+rx*Math.cos(angle),y:center.y+ry*Math.sin(angle),vx:-rx*angularSpeed*Math.sin(angle),vy:ry*angularSpeed*Math.cos(angle)};}return hermite(Math.min(1,(seconds-12)/3),orbitStart,home,orbitVelocity,{x:0,y:0});};
-    avatar.style.left=home.x+'px';avatar.style.top=home.y+'px';flightAudioController()?.beginFlight(performance.now());flightWingPlayedThisFlight=false;const flight={portal,avatar,speech,kind,message,eventId,incidentKey,perchOpacity:owl.style.opacity,perchPointerEvents:owl.style.pointerEvents,frame:0,bank:0,previous:performance.now(),started:performance.now()};inAppFlight=flight;owl.style.opacity='0';owl.style.pointerEvents='none';comic.hidden=true;clearTimeout(comicTimer);comicSticky=false;owl.setWaiting?.(false);syncFlightSound();
-    const frame=now=>{if(inAppFlight!==flight)return;const current=classifyNotifications(lastData),incident=flight.kind==='alert'?current.important.find(item=>'alert:'+item.key===flight.incidentKey)?.item:current.decisions.find((item,index)=>'decision:'+decisionKey(item,index)===flight.incidentKey),anchor=owl.getBoundingClientRect(),currentWidth=globalThis.visualViewport?.width||globalThis.innerWidth||document.documentElement?.clientWidth,currentHeight=globalThis.visualViewport?.height||globalThis.innerHeight||document.documentElement?.clientHeight,layoutChanged=currentWidth!==width||currentHeight!==height||(globalThis.visualViewport?.offsetLeft||0)!==offsetLeft||(globalThis.visualViewport?.offsetTop||0)!==offsetTop||['left','top','width','height'].some(key=>Math.abs(anchor[key]-rect[key])>.5);if(layoutChanged||!dashboardMotionAllowed()||!incident){cancelDashboardFlight();return;}flight.message=(flight.kind==='alert'?t('Нужна твоя помощь. ','Your help is needed. '):t('Есть вопрос к тебе. ','A quick question for you. '))+String(incident.text||incident.what||'');const seconds=Math.max(0,(now-flight.started)/1000),progress=Math.min(1,seconds/15),point=positionAt(Math.min(15,seconds)),x=clamp(point.x,left,right),y=clamp(point.y,top,bottom),entry=Math.min(1,seconds/3),returning=Math.max(0,Math.min(1,(seconds-12)/3)),envelope=seconds<3?entry*entry*(3-2*entry):1-returning*returning*(3-2*returning),targetBank=Math.max(-3,Math.min(3,3*point.vx/Math.max(1,Math.hypot(point.vx,point.vy))))*envelope,dt=Math.min(.1,(now-flight.previous)/1000);flight.previous=now;flight.bank+=(targetBank-flight.bank)*(1-Math.exp(-dt*4));const landing=Math.max(0,Math.min(1,(seconds-13.8)/1.2)),landingEase=landing*landing*(3-2*landing);avatar.setFlight(seconds<13.8?.82+.04*Math.sin(Math.PI*progress):.84*(1-landingEase));avatar.style.transform='translate3d('+(x-home.x).toFixed(3)+'px,'+(y-home.y).toFixed(3)+'px,0) rotate('+(flight.bank*(1-landingEase)).toFixed(3)+'deg)';const speechText=String(flight.message).slice(0,140);if(speech.textContent!==speechText)speech.textContent=speechText;const speechWidth=Math.min(180,width-16),speechHeight=speech.getBoundingClientRect?.().height||86,preferRight=x+rect.width+10+speechWidth<=offsetLeft+width-8,speechX=preferRight?x+rect.width+10:x-speechWidth-10;speech.style.visibility='visible';speech.style.width=speechWidth+'px';speech.style.left=clamp(speechX,offsetLeft+8,offsetLeft+width-speechWidth-8)+'px';speech.style.top=clamp(y-24,offsetTop+8,offsetTop+height-speechHeight-8)+'px';speech.setAttribute('data-side',preferRight?'right':'left');if(progress>=1){const notice={kind:flight.kind,message:flight.message,eventId:flight.eventId};const ctrl=flightAudioController(),pres=owlPresenceInputs();let speechPlan=null;if(ctrl){speechPlan=ctrl.requestEventSpeech({...pres,importance:flight.kind==='alert'?1:2,kind:flight.kind,message:flight.message,eventId:flight.eventId,lang,notificationsEnabled:enabled,speakEventsEnabled:true,tabVisible:document.visibilityState==='visible',recording:false,muted:!enabled,userVolume:volumeDraft??volume,nowMs:now});ctrl.endFlight();}cancelDashboardFlight();showImportantNotice(notice.kind,notice.message,notice.eventId,speechPlan);syncAttentionWaiting();}else flight.frame=requestAnimationFrame(frame);};flight.frame=requestAnimationFrame(frame);return true;
-  }
+  function startDashboardFlight(){cancelDashboardFlight();return false;}
   function showComic(message,manual=false,sticky=false){if(comicSticky&&!sticky&&!manual)return;comicSticky=sticky;comic.querySelector('p').textContent=String(message).slice(0,140);comic.querySelector('.owl-comic-close').setAttribute('aria-label',t('Закрыть уведомление','Close notification'));comic.querySelector('.owl-comic-actions').hidden=!manual;comic.hidden=false;clearTimeout(comicTimer);if(!sticky)comicTimer=setTimeout(()=>comic.hidden=true,5000);}
   function syncNativeFlight(){const state=nativeAvailable()?bridgeState:null,flying=state?.flightFlying===true;if(flying||state?.mode==='hidden')cancelDashboardFlight();syncPresentation();comic.querySelector('[data-owl-action="flight"]').disabled=presentation.owner==='home'||flightBusy||state?.flightBusy===true;if(!state)return;const at=state.flightAt||null;if(flightBaseline&&at&&at!==lastFlightAt&&state.flightSummary)showComic(String(state.flightSummary));lastFlightAt=at;flightBaseline=true;}
   function manualStatus(){if(!nativeAvailable()&&behavior!=='calm'&&!owl.reduced?.matches)void audio.playInteraction?.();document.dispatchEvent(new CustomEvent('vabes-owl-interact'));reassure();owl.close();owl.acknowledge();const d=lastData;if(!d)return showComic(t('Табло не отвечает. Жду связи.','Dashboard disconnected. Waiting for connection.'),true);const current=classifyNotifications(d),question=current.decisions[0],issue=current.important[0]?.item||current.passive[0]?.item;showComic(issue?String(issue.text||t('Есть проблема. Загляни в табло.','An issue needs checking.')):question?t('Нужен твой ответ. ','Your answer is needed. ')+String(question.what||''):Number(d.summary?.working)>0?t('Агенты за делом. Всё под наблюдением.','Agents are working. I’m keeping an eye out.'):t('Сейчас всё спокойно. Я рядом.','All calm for now. I’m here.'),true);}
   let flightBusy=false;
   comic.querySelector('[data-owl-action="wave"]').onclick=event=>{event.stopPropagation();if(owl.getAttribute('motion')==='off')return showComic(t('Движение совы выключено в настройках.','Owl motion is disabled in Settings.'),true);owl.wave();clearTimeout(comicTimer);comicTimer=setTimeout(()=>comic.hidden=true,5000);};
-  comic.querySelector('[data-owl-action="flight"]').onclick=async event=>{event.stopPropagation();if(presentation.owner==='home'){manualStatus();return;}if(flightBusy||bridgeState?.flightBusy)return;if(!nativeAvailable())return showComic(t('Для облёта запусти Windows-виджет Vabes.','Start the Vabes Windows widget to request a flight.'),true);flightBusy=true;const button=event.currentTarget;button.disabled=true;try{await request('/flight',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});showComic(t('Запрос на облёт передан Windows-сове.','Flight request sent to the Windows owl.'),true);}catch{showComic(t('Облёт недоступен. Проверь Windows-виджет.','Flight is unavailable. Check the Windows widget.'),true);}finally{flightBusy=false;button.disabled=bridgeState?.flightBusy===true;}};
+  const flightAction=comic.querySelector('[data-owl-action="flight"]');if(flightAction)flightAction.onclick=event=>{event.stopPropagation();};
   let clickTimer;
   owl.button.addEventListener('click',e=>{e.stopImmediatePropagation();void audio.unlock();if(e.detail>1)return;clearTimeout(clickTimer);clickTimer=setTimeout(()=>{const chat=globalThis.VabesOwlChat;if(!chat)return manualStatus();document.dispatchEvent(new CustomEvent('vabes-owl-interact'));reassure();owl.acknowledge();chat.toggle();},280);},{capture:true});
   owl.button.addEventListener('dblclick',async e=>{e.preventDefault();e.stopImmediatePropagation();clearTimeout(clickTimer);if(presentation.owner==='home'){manualStatus();return;}reassure();comic.hidden=true;owl.close();if(nativeAvailable()){try{await request('/dashboard',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});}catch{showComic(t('Не удалось открыть окно. Проверь Windows-виджет.','Could not open the window. Check the Windows widget.'));}}else showComic(t('Для сворачивания окна запусти Windows-виджет.','Start the Windows widget to toggle the window.'));},{capture:true});
@@ -2233,7 +2267,7 @@ globalThis.VabesCyberStatusFeed = Object.freeze({
     if(kind&&kind!=='event'){lastNotice=eventId;state.notificationId=lastNotice;}if(kind==='event'){state.event='success';state.eventId=eventId;}
     lastData=data;if(presentation.owner!=='home'){owl.setStatus(state);if(!baseline)owl.acknowledge();}if(!needsHuman)cancelDashboardFlight();
     if(presentation.owner==='home'&&(kind==='alert'||kind==='event'||passive.length)){const item=kind==='alert'?freshAlerts[0].item:passive[0]?.item||{};document.dispatchEvent(new CustomEvent('vabes-home-notice',{detail:{id:eventId||'passive:'+passive[0]?.key,what:String(item.text||item.what||(kind==='event'?t('Есть новый выпуск.','A new release is out.') : t('Агенты ожидают ресурсы.','Agents are waiting for resources.'))),n:item.n,key:item.key,kind}}));}
-    if(presentation.owner!=='home'&&(kind==='alert'||kind==='attention')){const item=kind==='alert'?freshAlerts[0].item:freshDecisions[0],heading=kind==='alert'?t('Нужна твоя помощь. ','Your help is needed. '):t('Есть вопрос к тебе. ','A quick question for you. '),message=heading+String(item.text||item.what||'');const incidentKey=kind==='alert'?'alert:'+freshAlerts[0].key:'decision:'+decisionKey(item,decisions.indexOf(item));if(!startDashboardFlight(kind,message,eventId,incidentKey))showImportantNotice(kind,message,eventId);}
+    if(presentation.owner!=='home'&&(kind==='alert'||kind==='attention')){const item=kind==='alert'?freshAlerts[0].item:freshDecisions[0],heading=kind==='alert'?t('Нужна твоя помощь. ','Your help is needed. '):t('Есть вопрос к тебе. ','A quick question for you. '),message=heading+String(item.text||item.what||'');showImportantNotice(kind,message,eventId);}
     else if(presentation.owner!=='home'&&kind==='event'){owl.pulse();showComic(t('Есть новый выпуск. Хорошая работа!','A new release is out. Nice work!'));if(!nativeAvailable())void audio.play('success',{eventId});}
     else if(presentation.owner!=='home'&&passive.length&&!inAppFlight&&!comicSticky&&document.visibilityState==='visible')showComic(String(passive[0].item.text||t('Агенты ожидают ресурсы.','Agents are waiting for resources.')));
     globalThis.VabesCyberStatusFeed?.emitNewCyberStatusFeedRows?.(data.feed,{quietMode:behavior==='calm'});
@@ -5916,10 +5950,34 @@ const PLANNING_HERO_ID_SET = new Set(PLANNING_SUPERHEROES.map((h) => h.id));
 /** Default mascot per project key when modules.json has no planningHero. */
 const PROJECT_PLANNING_HERO_BY_KEY = Object.freeze({
   vabes: '01-vabes',
-  luna: '03-ada',
-  'ai-assistant-luna': '03-ada',
-  pulsatoria: '04-ori',
+  luna: '06-sofa',
+  'ai-assistant-luna': '06-sofa',
+  pulsatoria: '05-evi',
+  webmoon: '03-ada',
+  redhub: '02-bid',
 });
+
+/** Optional display nicknames for project-local architect (overrides roster name). */
+const PROJECT_ARCHITECT_NICKNAME_BY_KEY = Object.freeze({
+  pulsatoria: { en: 'Eva', ru: 'Ева' },
+  redhub: { en: 'Big', ru: 'Big' },
+});
+
+/**
+ * Label for the project-architect chat thread (not portfolio meta).
+ * @param {string} projectKey
+ * @param {string} heroId
+ * @param {'ru' | 'en'} language
+ */
+function projectPlanningArchitectNickname(projectKey, heroId, language = 'ru') {
+  const key = String(projectKey || '').trim().toLowerCase();
+  const lang = language === 'en' ? 'en' : 'ru';
+  const custom = PROJECT_ARCHITECT_NICKNAME_BY_KEY[key];
+  if (custom) return lang === 'en' ? custom.en : custom.ru;
+  const hero = PLANNING_SUPERHEROES.find((h) => h.id === String(heroId || '').trim());
+  if (!hero) return lang === 'en' ? 'Architect' : 'Архитектор';
+  return lang === 'en' ? hero.nameEn : hero.nameRu;
+}
 
 function isKnownPlanningHeroId(id) {
   return PLANNING_HERO_ID_SET.has(String(id || '').trim());
@@ -5956,17 +6014,7 @@ function loadPlanningHeroes(input = {}) {
     projectKey,
     preferredHeroId: input.projectHeroId || input.preferredHeroId,
   });
-  const ids = new Set([projectHeroId]);
-  for (const row of Array.isArray(input.saved) ? input.saved : []) {
-    if (!row || typeof row !== 'object' || row.archived) continue;
-    const tid = String(row.id || '');
-    if (tid === 'architect' || row.orchestrator) continue;
-    if (isKnownPlanningHeroId(tid)) continue;
-    if (/^lane-\d+$/.test(tid) && !row.userCreated && !row.pinned) continue;
-    const hid = String(row.heroId || '').trim();
-    if (hid && isKnownPlanningHeroId(hid)) ids.add(hid);
-  }
-  return PLANNING_SUPERHEROES.filter((h) => ids.has(h.id));
+  return PLANNING_SUPERHEROES.filter((h) => h.id === projectHeroId);
 }
 
 const CLI_ARCHITECT_CHANNELS = Object.freeze(['cursor', 'codex', 'claude']);
@@ -6022,7 +6070,7 @@ function orchestratorDisplayName(language) {
 }
 
 function metaArchitectDisplayName(language) {
-  return language === 'en' ? 'Meta-architect' : 'Мета-архитектор';
+  return language === 'en' ? 'Vaybis' : 'Вайбис';
 }
 
 function metaArchitectOrchestratorSubtitle(language) {
@@ -6040,15 +6088,15 @@ function filterPlanningSavedThreads(saved) {
     if (!id || row.archived) return false;
     if (id === ORCHESTRATOR_THREAD_ID || row.orchestrator) return false;
     if (isKnownPlanningHeroId(id)) return false;
-    if (/^lane-\d+$/.test(id) && !row.userCreated && !row.pinned) return false;
-    return true;
+    if (/^lane-\d+$/.test(id)) return false;
+    return id === PROJECT_ARCHITECT_THREAD_ID;
   });
 }
 
 /** Threads safe to persist under project.planning.threads.* (excludes portfolio meta-architect). */
 function planningThreadsMetaForStorage(threads) {
   return (Array.isArray(threads) ? threads : [])
-    .filter((t) => t && String(t.id) !== ORCHESTRATOR_THREAD_ID && !t.orchestrator)
+    .filter((t) => t && String(t.id) === PROJECT_ARCHITECT_THREAD_ID)
     .map(({ active, live, ...t }) => t);
 }
 
@@ -6072,6 +6120,11 @@ function applyAgentInstanceLabels(threads, language = 'ru') {
         orchestrator: true,
         archived: false,
       };
+    }
+    if (String(t.id) === PROJECT_ARCHITECT_THREAD_ID) {
+      const heroId = String(t.heroId || PLANNING_DEFAULT_HERO_ID);
+      const base = projectPlanningArchitectNickname(t.projectKey, heroId, lang);
+      return { ...t, nickname: base };
     }
     const heroId = String(t.heroId || PLANNING_DEFAULT_HERO_ID);
     const hero = PLANNING_SUPERHEROES.find((h) => h.id === heroId);
@@ -6154,7 +6207,9 @@ function buildPlanningChatThreads(input = {}) {
   const saved = filterPlanningSavedThreads(input.saved);
   const byId = new Map();
   for (const row of saved) {
-    if (row && typeof row === 'object' && row.id) byId.set(String(row.id), { ...row, id: String(row.id) });
+    if (row && typeof row === 'object' && row.id && String(row.id) === PROJECT_ARCHITECT_THREAD_ID) {
+      byId.set(PROJECT_ARCHITECT_THREAD_ID, { ...row, id: PROJECT_ARCHITECT_THREAD_ID, projectKey });
+    }
   }
 
   const architectNick = metaArchitectDisplayName(language);
@@ -6187,13 +6242,13 @@ function buildPlanningChatThreads(input = {}) {
 
   const paBase = byId.get(PROJECT_ARCHITECT_THREAD_ID) || {};
   if (!paBase.archived) {
-    const hero = PLANNING_SUPERHEROES.find((h) => h.id === projectHeroId);
-    const defaultNick = hero ? (language === 'en' ? hero.nameEn : hero.nameRu) : 'Architect';
+    const defaultNick = projectPlanningArchitectNickname(projectKey, projectHeroId, language);
     byId.set(PROJECT_ARCHITECT_THREAD_ID, {
       ...paBase,
       id: PROJECT_ARCHITECT_THREAD_ID,
+      projectKey,
       heroId: projectHeroId,
-      nickname: String(paBase.nickname || defaultNick).slice(0, 48),
+      nickname: defaultNick.slice(0, 48),
       channel: String(paBase.channel || channelId).toLowerCase(),
       live: false,
       pinned: !!paBase.pinned,
@@ -6230,6 +6285,10 @@ function buildPlanningChatThreads(input = {}) {
     }
   }
 
+  for (const key of [...byId.keys()]) {
+    if (key !== ORCHESTRATOR_THREAD_ID && key !== PROJECT_ARCHITECT_THREAD_ID) byId.delete(key);
+  }
+
   let list = [...byId.values()].filter((t) => !t.archived);
   const active = String(input.activeThreadId || 'architect');
   if (!list.some((t) => t.id === active) && byId.has(active) && !byId.get(active)?.archived) {
@@ -6251,11 +6310,7 @@ function buildPlanningChatThreads(input = {}) {
 /** Agent/session threads for the current project (excludes meta orchestrator). */
 function projectAgentChatThreads(threads) {
   return (Array.isArray(threads) ? threads : []).filter(
-    (t) =>
-      t &&
-      !t.archived &&
-      String(t.id) !== ORCHESTRATOR_THREAD_ID &&
-      !t.orchestrator,
+    (t) => t && !t.archived && String(t.id) === PROJECT_ARCHITECT_THREAD_ID,
   );
 }
 
@@ -6348,8 +6403,8 @@ function architectScopePromptLines(language, scope) {
   if (scope.mode === 'all') {
     return [
       lang === 'en'
-        ? `Scope: ALL connected projects (${listed}). Treat this as a portfolio-wide / cross-project issue.`
-        : `Контекст: ВСЕ подключённые проекты (${listed}). Считай вопрос общим на уровне всего портфеля.`,
+        ? `Scope: ALL connected projects (${listed}). Portfolio-wide visibility: you may read status, plans, and agent threads across these projects; coordinate agents without asking for routine cross-project checks.`
+        : `Контекст: ВСЕ подключённые проекты (${listed}). Видимость портфеля: статусы, планы и потоки агентов по этим проектам; координируй агентов без лишних запросов на обычную сверку между проектами.`,
     ];
   }
   return [
@@ -7247,10 +7302,19 @@ function renderProjectAlertsPanel(ctx) {
   const guardBody = ev.length
     ? ev.map((e) => renderAlertRow({ level: 'orange', who: `${e.t ? String(e.t) : ''} · №${e.n} ${e.project || ''} · ${e.lane || ''}`, text: e.text, action: 'start', n: e.n }, ctx)).join('')
     : `<div class="mut" style="font-size:12px">${esc(trProject(language, 'Срабатываний защиты по этому проекту не было.', 'No guard trips for this project.'))}</div>`;
-  return `<section class="ppl-panel-body" data-project-part="alerts">
+  const guardBox = `<div class="box"><h3>${esc(trProject(language, 'Защита от дурака', 'Safety guard'))}</h3><p class="mut" style="font-size:12.5px;line-height:1.55;margin-bottom:6px">${esc(guardHint)}</p>${guardBody}</div>`;
+  return `<section class="ppl-panel-body ppl-alerts-defense" data-project-part="alerts">
     <p class="mut">${esc(trProject(language, 'Только тревоги и HOLD этого проекта. Общие тревоги «Компьютер» — в настройках и на главной.', 'Alerts for this project only. Machine-wide items stay on Home and in settings.'))}</p>
-    ${body}
-    <div class="box"><h3>${esc(trProject(language, 'Защита от дурака', 'Safety guard'))}</h3><p class="mut" style="font-size:12.5px;line-height:1.55;margin-bottom:6px">${esc(guardHint)}</p>${guardBody}</div>
+    <div class="service-alerts-grid ppl-alerts-defense-grid" role="region" aria-label="${esc(trProject(language, 'Тревоги и защита', 'Alerts and safeguards'))}">
+      <div class="service-alerts-col service-alerts-col--alerts">
+        <h2 class="service-col-title">${esc(trProject(language, 'Тревоги', 'Alerts'))}</h2>
+        ${body}
+      </div>
+      <div class="service-alerts-col service-alerts-col--guard">
+        <h2 class="service-col-title">${esc(trProject(language, 'Защита', 'Safeguards'))}</h2>
+        ${guardBox}
+      </div>
+    </div>
   </section>`;
 }
 
@@ -8855,11 +8919,30 @@ const PLANNING_VOICE_MIC_SVG =
 const PLANNING_VOICE_CALL_SVG =
   '<svg class="ppl-planning-voice-ic" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M6.62 10.79a15.05 15.05 0 0 0 6.59 6.59l2.2-2.2a1 1 0 0 1 1-.24 11.36 11.36 0 0 0 3.56.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 5a1 1 0 0 1 1-1h3.51a1 1 0 0 1 1 1 11.36 11.36 0 0 0 .57 3.56 1 1 0 0 1-.24 1l-2.22 2.23Z"/></svg>';
 
-/** Compose action row: voice + call + send (chats shell uses full send label). */
-function renderPlanningComposeActionsHTML(esc, language, busy, chatsVsc) {
+/** Compose actions: inline compact bar (default) or legacy block below controls. */
+function renderPlanningComposeActionsHTML(esc, language, busy, chatsVsc, inline = true) {
   const send = esc(
     trProject(language, busy ? 'Ждём…' : 'Отправить', busy ? 'Waiting…' : 'Send'),
   );
+  const sendTitle = esc(trProject(language, 'Отправить', 'Send'));
+  if (inline) {
+    const cls = chatsVsc
+      ? 'ppl-planning-actions ppl-planning-actions--chats ppl-planning-actions--inline'
+      : 'ppl-planning-actions ppl-planning-actions--inline';
+    const voice =
+      chatsVsc
+        ? (() => {
+            const mic = esc(trProject(language, 'Голосовой ввод', 'Voice input'));
+            const call = esc(trProject(language, 'Позвонить агенту', 'Call agent'));
+            return `<button type="button" class="btn btn--ghost btn--icon ppl-planning-voice-btn" data-planning-voice-mic aria-label="${mic}" title="${mic}" aria-pressed="false"${busy ? ' disabled' : ''}>${PLANNING_VOICE_MIC_SVG}</button>
+      <button type="button" class="btn btn--ghost btn--icon ppl-planning-voice-btn" data-planning-voice-call aria-label="${call}" title="${call}"${busy ? ' disabled' : ''}>${PLANNING_VOICE_CALL_SVG}</button>`;
+          })()
+        : '';
+    return `<div class="${cls}">
+      ${voice}
+      <button type="submit" class="btn btn--send ppl-planning-send-btn ppl-planning-send-btn--inline" aria-label="${sendTitle}" title="${sendTitle}"${busy ? ' disabled' : ''}>${chatsVsc ? send : '↑'}</button>
+    </div>`;
+  }
   if (chatsVsc) {
     const mic = esc(trProject(language, 'Голосовой ввод', 'Voice input'));
     const call = esc(trProject(language, 'Позвонить агенту', 'Call agent'));
@@ -8871,6 +8954,26 @@ function renderPlanningComposeActionsHTML(esc, language, busy, chatsVsc) {
   }
   return `<div class="ppl-planning-actions">
     <button type="submit" class="btn"${busy ? ' disabled' : ''}>${esc(trProject(language, busy ? 'Ждём ответ…' : 'Отправить', busy ? 'Waiting…' : 'Send'))}</button>
+  </div>`;
+}
+
+function renderPlanningComposeBarHTML(esc, language, projectKey, { busy, composePh, attachLabel, chatsVsc }) {
+  const attachCap = esc(
+    trProject(language, 'Прикрепить файл или изображение', 'Attach file or image'),
+  );
+  const fileId = chatsVsc ? `pplPlanningFile-${esc(projectKey)}` : 'pplPlanningFile';
+  const on = attachLabel ? ' ppl-planning-attach-btn--on' : '';
+  const hint = attachLabel
+    ? `<p class="ppl-planning-attach-hint mut" data-planning-file-label>${esc(attachLabel)} · <button type="button" class="btn btn--ghost ppl-planning-attach-clear" data-planning-file-clear>${esc(trProject(language, 'Убрать', 'Remove'))}</button></p>`
+    : '';
+  return `<div class="ppl-planning-compose-bar">
+    <div class="ppl-planning-compose-input-row">
+      <input type="file" id="${fileId}" data-planning-file accept=".md,.txt,text/plain,text/markdown,image/png,image/jpeg,image/webp,image/gif" hidden${busy ? ' disabled' : ''} />
+      <button type="button" class="btn btn--ghost btn--icon ppl-planning-attach-btn${on}" data-planning-file-trigger aria-label="${attachCap}" title="${attachCap}" aria-pressed="${attachLabel ? 'true' : 'false'}"${busy ? ' disabled' : ''}><span class="ppl-planning-attach-glyph" aria-hidden="true">+</span></button>
+      <textarea id="pplPlanningInput" class="ppl-planning-compose-field" data-planning-input name="message" rows="1" placeholder="${esc(composePh)}"${busy ? ' disabled' : ''}></textarea>
+      ${renderPlanningComposeActionsHTML(esc, language, busy, chatsVsc, true)}
+    </div>
+    ${hint}
   </div>`;
 }
 
@@ -8886,13 +8989,6 @@ function renderPlanningPanel(ctx) {
     preferredHeroId: ctx.planningHeroSelected,
   });
   const heroSelected = ctx.planningHeroSelected || projectPlanningHeroId || PLANNING_DEFAULT_HERO_ID;
-  const heroOptions = loadPlanningHeroes({
-    projectKey,
-    focusKey: projectKey,
-    projectHeroId: projectPlanningHeroId,
-    preferredHeroId: heroSelected,
-    saved: ctx.planningChatThreadsSaved,
-  });
   const channelSelected = ctx.planningChannelSelected || PLANNING_DEFAULT_ARCHITECT_CHANNEL;
   const powerSelected = ctx.planningExecutorPowerSelected || PLANNING_DEFAULT_EXECUTOR_POWER;
   const showGeminiModels = channelSelected === 'gemini';
@@ -8972,8 +9068,8 @@ function renderPlanningPanel(ctx) {
     isMetaOrchestrator && chatsVsc
       ? trProject(
           language,
-          'Codex + MCP. Контекст проекта — для охвата; сами инструкции сохраняются для всего портфеля.',
-          'Codex + MCP. Project context is for scope; standing instructions persist for the whole portfolio.',
+          'Codex + MCP. Читает и правит по всему портфелю без согласования на рутину; удаление, prod и секреты — только с твоего «да».',
+          'Codex + MCP. Read/write across the portfolio without asking on routine work; delete, prod, and secrets need your explicit yes.',
         )
       : intro;
   const composePh = isMetaOrchestrator
@@ -8993,6 +9089,10 @@ function renderPlanningPanel(ctx) {
     </header>
     <div class="ppl-planning-layout">
       <div class="ppl-planning-chat" data-planning-chat aria-live="polite">
+        <div class="ppl-planning-chat-toolbar" role="toolbar" aria-label="${esc(trProject(language, 'Диалог', 'Conversation'))}">
+          <button type="button" class="btn btn--ghost ppl-planning-chat-tool" data-planning-chat-history${busy ? ' disabled' : ''}>${esc(trProject(language, 'История с архитектором', 'Architect history'))}</button>
+          <button type="button" class="btn btn--ghost ppl-planning-chat-tool" data-planning-chat-new${busy ? ' disabled' : ''}>${esc(trProject(language, 'Новый чат', 'New chat'))}</button>
+        </div>
         <div class="ppl-planning-thread" data-planning-thread>${thread}${busyLine}</div>
       </div>
       ${chatRail}
@@ -9006,38 +9106,13 @@ function renderPlanningPanel(ctx) {
           ? renderPlanningArchitectScopeHTML(esc, language, ctx.scopeProjects, ctx.architectScopeSelected || [projectKey], { busy })
           : ''
       }
-      ${
-        chatsVsc
-          ? (() => {
-              const attachLabel = esc(
-                trProject(language, 'Прикрепить файл или изображение', 'Attach file or image'),
-              );
-              const fileId = `pplPlanningFile-${esc(projectKey)}`;
-              const on = ctx.attachLabel ? ' ppl-planning-attach-btn--on' : '';
-              return `<div class="ppl-planning-compose-input-row">
-        <input type="file" id="${fileId}" data-planning-file accept=".md,.txt,text/plain,text/markdown,image/png,image/jpeg,image/webp,image/gif" hidden${busy ? ' disabled' : ''} />
-        <button type="button" class="btn btn--ghost btn--icon ppl-planning-attach-btn${on}" data-planning-file-trigger aria-label="${attachLabel}" title="${attachLabel}" aria-pressed="${ctx.attachLabel ? 'true' : 'false'}"${busy ? ' disabled' : ''}><span class="ppl-planning-attach-glyph" aria-hidden="true">+</span></button>
-        <textarea id="pplPlanningInput" class="ppl-planning-compose-field" data-planning-input name="message" rows="2" placeholder="${esc(composePh)}"${busy ? ' disabled' : ''}></textarea>
-      </div>`;
-            })()
-          : `<textarea id="pplPlanningInput" data-planning-input name="message" rows="4" placeholder="${esc(trProject(language, 'Идея, гипотеза, вопрос…', 'Idea, hypothesis, question…'))}"${busy ? ' disabled' : ''}></textarea>
-      <div class="ppl-planning-attach-row">
-        <input type="file" id="pplPlanningFile" data-planning-file accept=".md,.txt,text/plain,text/markdown,image/png,image/jpeg,image/webp,image/gif" hidden${busy ? ' disabled' : ''} />
-        <label class="btn btn--ghost" for="pplPlanningFile">${esc(trProject(language, 'Файл .md / .txt', 'Attach .md / .txt'))}</label>
-        <button type="button" class="btn btn--ghost" data-planning-file-clear${ctx.attachLabel ? '' : ' hidden'}>${esc(trProject(language, 'Убрать файл', 'Remove file'))}</button>
-        <span class="ppl-planning-attach-name mut" data-planning-file-label>${ctx.attachLabel ? esc(ctx.attachLabel) : esc(trProject(language, 'До 256 КБ — можно без текста в поле', 'Up to 256 KB — field text optional'))}</span>
-      </div>`
-      }
+      ${renderPlanningComposeBarHTML(esc, language, projectKey, {
+        busy,
+        composePh,
+        attachLabel: ctx.attachLabel,
+        chatsVsc,
+      })}
       <div class="ppl-planning-controls" data-planning-controls>
-        ${renderPlanningOptionRow(esc, language, projectKey, {
-          id: 'pplPlanningHero',
-          labelFor: 'planningHero',
-          label: trProject(language, 'Супергерой', 'Superhero'),
-          options: heroOptions.map((h) => ({ id: h.id, nameRu: h.nameRu, nameEn: h.nameEn })),
-          selected: heroSelected,
-          dataAttr: 'data-planning-hero',
-          busy,
-        })}
         ${renderPlanningOptionRow(esc, language, projectKey, {
           id: 'pplPlanningChannel',
           labelFor: 'planningChannel',
@@ -9076,7 +9151,6 @@ function renderPlanningPanel(ctx) {
         }) : ''}
       </div>
       <p class="settings-note ppl-planning-route-note" data-planning-route-hint hidden></p>
-      ${renderPlanningComposeActionsHTML(esc, language, busy, chatsVsc)}
     </form>
   </section>`;
 }
@@ -9846,7 +9920,8 @@ const KIND={MONEY:'Деньги',ACCESS:'Доступ / ключи',PROD:'Вык
 const FILT={all:l=>true,working:l=>l.state==='working',idle:l=>l.state==='idle'||l.state==='pause',cap:l=>l.state==='cap'||l.state==='provider-limit',stopped:l=>l.state==='stopped'||l.state==='hold',stuck:l=>l.state==='stuck',attention:l=>(l.alerts||[]).some(a=>a.level!=='gray')};
 const VN={cursor:'Cursor',codex:'Codex',claude:'Claude'};
 const CPU=[];
-let D=null, SEC='home', FILTER=ls('f','all'), FMODE=ls('fm','imp'), DOCK=ls('dock','0')==='1', BELL=ls('bell','0')==='1', POP=null, POPEL=null, MODAL=null, MD=null, RAWOPEN=false, seenRed=null, HEADER_NOTIFY_OPEN=false;
+if(ls('sec','')==='home')lsSet('sec','overview');
+let D=null, SEC=ls('sec','overview')||'overview', FILTER=ls('f','all'), FMODE=ls('fm','imp'), DOCK=ls('dock','0')==='1', BELL=ls('bell','0')==='1', POP=null, POPEL=null, MODAL=null, MD=null, RAWOPEN=false, seenRed=null, HEADER_NOTIFY_OPEN=false;
 
 const DASH_DIALOG=(()=>{
  let dialog,titleEl,bodyEl,footEl,resolveFn,returnFocus;
@@ -9955,8 +10030,9 @@ function projectHubAgents(key,action){
   return api({action:'stop',project:key},text(`Выключить все циклы: ${p.name}? Каждый доработает текущую итерацию.${extra}`,`Stop all agents: ${p.name}? Each finishes the current iteration.${extra}`));
  }
 }
-const PAGE_SECS=['home','meta-architect','project','chats','decisions','alerts','overview','lanes','stack-library','archive','tokens','logs','settings'];
-const NAV_DIGIT_SECS=['home','project','chats','archive','tokens','logs','settings'];
+const PAGE_SECS=['meta-architect','project','chats','decisions','alerts','overview','lanes','stack-library','archive','tokens','logs','settings'];
+const NAV_DIGIT_SECS=['overview','project','chats','archive','tokens','logs','settings'];
+function openHubGalaxy(){location.assign('/galaxy/');}
 function topNavSecAliases(button){return String(button?.dataset?.navAliases||button?.dataset?.sec||'').split(',').map(s=>s.trim()).filter(Boolean);}
 function syncPrimaryNavActive(activeSec){
  document.querySelectorAll('#sideMain [data-sec]').forEach(button=>{
@@ -10040,7 +10116,7 @@ function ensureMetaArchitectWelcome(key){
  if(list.length)return;
  const text=LANG==='en'
   ?'I am the meta-architect (Codex + MCP). Write your role, authority, and standing instructions — I will keep them for the whole portfolio and orchestrate through MCP.'
-  :'Я мета-архитектор (Codex + MCP). Напиши роль, полномочия и постоянные инструкции — сохраню для всего портфеля и буду ими руководствоваться.';
+  :'Я мета-архитектор Vabes (Codex + MCP). Вижу весь портфель: читаю, пишу и запускаю рутину без лишних вопросов. Удаление, prod, деньги, доступы и данные — только с твоего «да». Напиши роль и постоянные инструкции — сохраню для портфеля.';
  saveProjectPlanningMessages(key,[{id:'meta-architect-seed',role:'assistant',at:Date.now(),text}],'architect');
 }
 function openChatsWithMetaArchitect(){
@@ -10158,7 +10234,8 @@ function renderChatsPage(force){
  const messages=loadProjectPlanningMessages(key,planningActiveThread);
  const renderPlanning=globalThis.VabesProjectPlanLaunch?.renderPlanningPanel;
  const scopeKeys=loadArchitectProjectScope(key,projects.map(p=>p.key));
- const panelModulesDoc=modulesDoc;
+ const planBodyForPanel=key===PROJECT_FOCUS_KEY?PROJECT_PLAN:PROJECT_LIST_PLANS[key];
+ const panelModulesDoc=planBodyForPanel&&planBodyForPanel.state==='ok'?planBodyForPanel:null;
  const planningPanel=typeof renderPlanning==='function'?renderPlanning({esc,language:LANG,projectKey:key,projectName:name,messages,companionName:planningCompanionLabel(),busy:PLANNING_BUSY,attachLabel:PLANNING_PENDING_FILE?planningAttachLabel():null,focusPane:false,chatsVscShell:true,scopeProjects:projects,architectScopeSelected:scopeKeys,planningModels:PLANNING_MODEL_CACHE?.list||[],planningModelSelected:loadPlanningModel(key),planningModelDefault:PLANNING_MODEL_CACHE?.default||'',planningHeroSelected:loadPlanningHero(key),planningChannelSelected:loadPlanningChannel(key),planningExecutorPowerSelected:loadPlanningExecutorPower(key),planningModulesDoc:panelModulesDoc,lanes,planningActiveThreadId:planningActiveThread,planningChatThreads,planningChatThreadsSaved:loadPlanningThreadsMeta(key)}):`<p class="mut">${esc(text('Панель чата недоступна — пересобери табло.','Chat panel unavailable — rebuild dashboard.'))}</p>`;
  const activeChannel=loadPlanningChannel(key);
  const activeTerminal=loadChatsTerminalChannel(key);
@@ -10465,7 +10542,7 @@ async function submitProjectPlanningMessage(key,bundle){
  const planningHero=loadPlanningHero(key)||undefined;
  const scopeEl=SEC==='chats'?document.querySelector('[data-planning-form][data-planning-key="'+key+'"]'):null;
  const allScopeKeys=(D?.projects||[]).map(p=>p.key).filter(k=>k&&k!=='all');
- const architectProjectKeys=scopeEl?readArchitectScopeFromForm(scopeEl,key,allScopeKeys):[key];
+ const architectProjectKeys=scopeEl?readArchitectScopeFromForm(scopeEl,key,allScopeKeys):threadId==='architect'?allScopeKeys:[key];
  const planContext=threadId==='architect'?'meta-architect':'planning';
  const orchProvider=threadId==='architect'?(architectProvider||'codex'):architectProvider;
  const r=await requestPlanningOwlChat({op:'chat',text:outbound,history,project:key,geminiModel,architectProvider:orchProvider,executorPower,planningHero,architectProjectKeys,context:planContext,fromPlanning:planContext==='planning',orchestrator:threadId==='architect'});
@@ -10498,6 +10575,7 @@ async function submitProjectPlanningMessage(key,bundle){
 function parseRouteHash(raw){
  const h=String(raw||'').replace('#','').trim();if(!h)return;
  const i=h.indexOf(':');const sec=i>=0?h.slice(0,i):h;const tail=i>=0?decodeURIComponent(h.slice(i+1)):''; 
+ if(sec==='home'){openHubGalaxy();return;}
  if(sec==='project'){
   if(tail){PROJECT_FOCUS_KEY=tail;lsSet('project.key',tail);}
   else{clearProjectDrilldownState();}
@@ -10584,7 +10662,7 @@ async function loadProjectListPlans(){
  }finally{PROJECT_LIST_PLANS_BUSY=false;}
 }
 function backToProjectList(){clearProjectDrilldownState();ROUTE_HASH_SUPPRESS++;try{history.replaceState(null,'','#project')}catch(e){}queueMicrotask(()=>{ROUTE_HASH_SUPPRESS=Math.max(0,ROUTE_HASH_SUPPRESS-1)});renderProjectPage();}
-function exitProjectToHome(){clearProjectDrilldownState();setSec('home');}
+function exitProjectToHome(){clearProjectDrilldownState();openHubGalaxy();}
 async function loadProjectPlan(key){
  if(!key)return;PROJECT_PLAN_LOADING=true;renderProjectPage();
  const loadSeq=++PROJECT_PLAN_LOAD_SEQ;
@@ -10657,7 +10735,7 @@ function projectWorkspaceSubLabel(sub){
  if(!meta||!meta.label)return '';
  return LANG==='en'?meta.label.en:meta.label.ru;
 }
-function setSec(v){if(v==='meta-architect'){openSettingsPage('meta-architect');return;}if(!PAGE_SECS.includes(v))v='home';
+function setSec(v){if(v==='meta-architect'){openSettingsPage('meta-architect');return;}if(v==='home'){openHubGalaxy();return;}if(!PAGE_SECS.includes(v))v='overview';
  if(v!=='project')clearProjectDrilldownState();
  SEC=v;document.body.classList.toggle('home-view',v==='home');document.body.classList.toggle('dashboard-sec-project',v==='project');document.body.classList.toggle('dashboard-sec-chats',v==='chats');if(v!=='settings')document.body.classList.remove('settings-nav-top');globalThis.VabesDashboard?.setSection(v);setMenuOpen(false);lsSet('sec',v);ROUTE_HASH_SUPPRESS++;try{history.replaceState(null,'','#'+routeHashForSec(v))}catch(e){}queueMicrotask(()=>{ROUTE_HASH_SUPPRESS=Math.max(0,ROUTE_HASH_SUPPRESS-1)});syncPrimaryNavActive(v);document.querySelectorAll('[data-sec]:not(#sideMain [data-sec])').forEach(b=>{b.classList.toggle('on',b.dataset.sec===v);if(b.dataset.sec===v)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});syncSideRecordsGroup(v);PAGE_SECS.forEach(k=>{const el=$('s-'+k);if(!el)return;if(k==='meta-architect'){el.classList.remove('on');return;}el.classList.toggle('on',k===v);});window.scrollTo(0,0);setMenuOpen(false);if(v==='settings')renderSettings();if(v==='archive')loadHistory();if(v==='tokens')loadTokens();if(v==='project'){if(PROJECT_FOCUS_KEY)void loadProjectPlan(PROJECT_FOCUS_KEY);else PROJECT_PLAN=null;renderProjectPage();}if(v==='chats'){openChatsWithMetaArchitect();renderChatsPage(true);}if(v==='decisions'||v==='overview'){if(D)renderOwn();}if(v==='alerts'){if(D)renderAlerts();}if(D){if(v==='logs')renderLogsBox();if(v==='lanes')renderProjects();renderDock()}renderHome();}
 const fmtTok=n=>n==null?'—':n>=1e6?(n/1e6).toLocaleString(uiLocale(),{maximumFractionDigits:2})+' млн':n>=1e3?Math.round(n/1e3).toLocaleString(uiLocale())+' тыс.':String(n);
@@ -10744,7 +10822,7 @@ document.addEventListener('click',async event=>{const btn=event.target.closest?.
  else if(act==='save-edit'){const area=card?.querySelector('[data-planning-edit-input]');const next=area?.value||'';if(branchProjectPlanningAssistantMessage(key,msgId,next))redraw();else toast(LANG==='en'?'Could not save.':'Не удалось сохранить.');}
  else if(act==='cancel-edit')cancelPlanningMessageEdit(card,key,msgId);
  else if(act==='up'||act==='down'){const next=msg?.feedback===(act==='up'?'up':'down')?null:(act==='up'?'up':'down');const messages=loadProjectPlanningMessages(key,threadId).map(m=>m.id===msgId?{...m,feedback:next}:m);saveProjectPlanningMessages(key,messages,threadId);redraw();}});
-document.addEventListener('click',event=>{if(event.target.closest?.('[data-planning-file-clear]')){event.preventDefault();clearPlanningAttach();return;}const attachTrig=event.target.closest?.('[data-planning-file-trigger]');if(attachTrig){event.preventDefault();if(PLANNING_PENDING_FILE){clearPlanningAttach();return;}const form=attachTrig.closest('[data-planning-form]');const input=form?.querySelector('[data-planning-file]');if(input&&!input.disabled)input.click();}});
+document.addEventListener('click',event=>{const histBtn=event.target.closest?.('[data-planning-chat-history]');if(histBtn&&!histBtn.disabled){const inChats=!!histBtn.closest('[data-chats-hub]');const key=resolvePlanningProjectKey(inChats?chatsHubProjectKey():PROJECT_FOCUS_KEY);if(!key)return;setPlanningActiveThread(key,'architect');ensureMetaArchitectWelcome(key);if(inChats||SEC==='chats')renderChatsPage();else renderProjectPage();queueMicrotask(()=>{const chat=document.querySelector('[data-planning-chat]');if(chat)chat.scrollTop=0;});return;}const newBtn=event.target.closest?.('[data-planning-chat-new]');if(newBtn&&!newBtn.disabled){const inChats=!!newBtn.closest('[data-chats-hub]');const key=resolvePlanningProjectKey(inChats?chatsHubProjectKey():PROJECT_FOCUS_KEY);if(!key)return;void (async()=>{const threadId=planningMessagesThreadId(key);const ok=await dashConfirm(LANG==='en'?'Clear messages in this chat and start fresh? Saved threads stay in storage until you delete them.':'Очистить сообщения в этом чате и начать заново?',{title:LANG==='en'?'New chat':'Новый чат',okLabel:LANG==='en'?'Clear':'Очистить'});if(!ok)return;saveProjectPlanningMessages(key,[],threadId);PLANNING_PENDING_FILE=null;if(inChats||SEC==='chats')renderChatsPage();else renderProjectPage();})();return;}if(event.target.closest?.('[data-planning-file-clear]')){event.preventDefault();clearPlanningAttach();return;}const attachTrig=event.target.closest?.('[data-planning-file-trigger]');if(attachTrig){event.preventDefault();if(PLANNING_PENDING_FILE){clearPlanningAttach();return;}const form=attachTrig.closest('[data-planning-form]');const input=form?.querySelector('[data-planning-file]');if(input&&!input.disabled)input.click();}});
 function toggleProjectSectionNav(){
  if(document.body.classList.contains('ppl-workspace-focus')){
   PROJECT_PLANNING_MENU_PIN=true;syncProjectPaneFocus();renderProjectPage();return;
@@ -10762,7 +10840,7 @@ document.addEventListener('change',event=>{const allToggle=event.target.matches?
 
 /* ---------- отрисовка табло ---------- */
 let HOME_FLOW=null;
-function renderHome(){const host=$('homeCanvas');if(!host||!globalThis.VabesFlowHome)return;if(!HOME_FLOW)HOME_FLOW=VabesFlowHome.mount(host,D,{language:LANG,active:SEC==='home',onNavigate:section=>setSec(section),onSettings:page=>openSettingsPage(page),onAddProject:()=>void openProjectWizard()});else HOME_FLOW.update(D,{language:LANG,active:SEC==='home'});}
+function renderHome(){/* Legacy ship map (VabesFlowHome) retired — canonical hub: /galaxy/ */}
 window.addEventListener('pagehide',()=>{HOME_FLOW?.destroy();HOME_FLOW=null;});
 function render(){
   if(CARD_DRAG)return;
@@ -11839,7 +11917,7 @@ const SETTINGS_TEXT={
  telegramPrivacy:['Токен хранится в локальном файле и не возвращается в интерфейс. Пустое поле сохраняет прежний токен. Изменения применяются только кнопкой «Сохранить настройки».','The token stays in a local file and is never returned to the interface. Leave the field blank to keep it. Changes apply only when you select Save settings.'],telegramSettings:['Ручной отчёт и дополнительные настройки','Manual report and advanced settings'],
  tgToken:['Токен бота','Bot token'],tgChannel:['Канал','Channel'],tgDaily:['Время ежедневного PDF-отчёта','Daily PDF report time'],tgTimeZone:['Часовой пояс','Time zone'],tgProjects:['Проекты в отчёте','Projects to include'],tgAllProjects:['Все проекты','All projects'],tgEnable:['Ежедневный PDF-отчёт','Daily PDF report'],tgReportLanguage:['Язык отчёта','Report language'],tgSave:['Сохранить настройки','Save settings'],tgVerify:['Проверить доступ','Verify access'],tgChannelHint:['Укажи @username канала или его числовой ID. Бот должен быть администратором с правом публиковать сообщения.','Enter the channel @username or numeric ID. The bot must be an administrator with permission to post messages.'],tgEnableHint:['Сначала сохрани бота и канал без автоотчёта, затем проверь доступ. После успешной проверки можно включить расписание и снова сохранить.','First save the bot and channel with automatic reports off, then verify access. After a successful check, enable the schedule and save again.'],tgVerifyHint:['Проверка читает сведения о боте, канале и правах администратора. Тестовые сообщения не отправляются. Проверяются только сохранённые настройки.','Verification reads bot, channel and administrator details. It sends no test messages and checks saved settings only.'],tgSetupGuide:['Как подключить Telegram','Connect Telegram'],tgGuide1:['Если бот уже создан, возьми его токен в @BotFather. Для нового бота используй /newbot. Вставляй токен только в поле выше.','For an existing bot, get its token from @BotFather. Use /newbot to create a new bot. Paste the token only into the field above.'],tgGuide2:['Добавь бота администратором своего канала и включи право публикации сообщений.','Add the bot as a channel administrator and allow it to post messages.'],tgGuide3:['Укажи канал, время, часовой пояс и проекты. Сохрани, проверь доступ, затем включи автоотчёт и сохрани ещё раз.','Choose the channel, time, time zone and projects. Save, verify access, then enable automatic reports and save again.'],
  projectList:['Открыть список','Load project list'],projects:['Проекты','Projects'],projectsPlan:['Добавляй проекты и агентов. Сначала сохрани настройки, затем запускай агентов из табло.','Add projects and agents. Save their settings first, then start agents from the dashboard.'],
- connectors:['Подключения и коннекторы','Connections and connectors'],libraryStacksHint:['Отборные подборки, проверка на вирусы и вредоносное ПО, постоянные обновления, авторские методики.','Curated picks, malware checks, regular updates, proprietary methodologies.'],mcpHostTitle:['MCP vibes.app','MCP vibes.app'],mcpEnabledLabel:['Включить MCP vibes.app','Enable MCP vibes.app'],mcpPrimaryLabel:['MCP — основной коннектор','MCP as primary connector'],mcpPrivacyLabel:['Приватность: без внешних MCP','Privacy: no external MCP'],mcpRefresh:['Обновить stdio-сессии','Refresh stdio sessions'],mcpConnectorCatalogTitle:['Коннекторы MCP vibes.app','MCP vibes.app connectors'],llmRoutingTitle:['Маршрут LLM и персонажи','LLM routing and characters'],llmMode:['Режим','Mode'],llmChannel:['Канал архитектора','Architect channel'],llmHero:['Персонаж планирования','Planning character'],llmGeminiModel:['Модель Gemini','Gemini model'],connectorsPlan:['Коннекторы из библиотеки знаний; MCP — первый стек. CLI дополняет.','Connectors from the knowledge library; MCP is stack #1. CLI supplements.'],viewSources:['Посмотреть источники логов','View log sources'],
+ connectors:['Подключения и коннекторы','Connections and connectors'],libraryStacksHint:['Отборные подборки, проверка на вирусы и вредоносное ПО, постоянные обновления, авторские методики.','Curated picks, malware checks, regular updates, proprietary methodologies.'],mcpHostTitle:['MCP vibes.app','MCP vibes.app'],mcpEnabledLabel:['Включить MCP vibes.app','Enable MCP vibes.app'],mcpPrimaryLabel:['MCP — основной коннектор','MCP as primary connector'],mcpPrivacyLabel:['Приватность: без внешних MCP','Privacy: no external MCP'],mcpRefresh:['Обновить stdio-сессии','Refresh stdio sessions'],mcpConnectorCatalogTitle:['Коннекторы MCP vibes.app','MCP vibes.app connectors'],llmRoutingTitle:['Маршрут LLM и персонажи','LLM routing and characters'],llmMode:['Режим','Mode'],llmChannel:['Канал архитектора','Architect channel'],llmHero:['Персонаж планирования','Planning character'],llmGeminiModel:['Модель Gemini','Gemini model'],connectorsPlan:['Коннекторы из библиотеки знаний; MCP — первый стек. CLI дополняет.','Connectors from the knowledge library; MCP is stack #1. CLI supplements.'],connectorsServiceHint:['Коннекторы MCP, маршрут LLM и интегратор (сборка, merge) настраиваются здесь — не на странице «Тревоги и защита».','MCP connectors, LLM routing and the integrator (build, merge) live here — not on the Alerts & safeguards page.'],viewSources:['Посмотреть источники логов','View log sources'],
  license:['Лицензия и устройство','License and device'],licensePlan:['Активация ключом WebMoon, пробный период, Базовый и Pro, перенос на другое устройство. Проверка лицензий и ограничения тарифов ещё не подключены.','WebMoon key activation, a trial, Basic and Pro, and device transfers. License validation and plan limits are not connected yet.'],licenseActiveLabel:['Локальная лицензия (разработка)','Local license (development)'],licenseActiveHint:['Выключено по умолчанию. Включение разрешает маршрут мета-архитектора через подписку CLI и MCP-хост (без биллинга WebMoon).','Off by default. When on, the meta-architect subscription CLI route and MCP host are allowed (no WebMoon billing).'],
  remote:['Удалённый доступ и веб','Remote access and web'],remotePlan:['Безопасный доступ к табло с телефона, личный кабинет, ответы агентам через Telegram и защищённая связь с локальным приложением. Сейчас табло работает локально.','Secure phone access, an account portal, Telegram replies to agents, and a protected link to the local app. The dashboard currently runs locally.']
 };
@@ -12030,11 +12108,76 @@ document.addEventListener('change',event=>{if(event.target.name==='projectIconCh
 document.addEventListener('cancel',event=>{if(event.target.id!=='projectWizard')return;if(PROJECT_EDITOR.picking){event.preventDefault();cancelProjectFolderPick();}else if(PROJECT_EDITOR.busy||PROJECT_EDITOR.loading)event.preventDefault();},true);
 // End project setup.
 
+<!-- VABES_LIBRARY_COMPANION_START -->
+<script>
+/** Ori — library guide: encourage community link proposals (team review before publish). */
+
+const LIBRARY_GUIDE_HERO_ID = '04-ori';
+const STACK_LIBRARY_SUGGEST_SECTION_ID = 'stackLibrarySuggestSection';
+
+const LIBRARY_COMPANION_COPY = Object.freeze({
+  role: ['Гид библиотеки', 'Library guide'],
+  greeting: [
+    'Я Ори. Знаю порядок в каталоге: сначала проверка команды, потом запись в библиотеке.',
+    "I'm Ori. I keep the catalog orderly: team review first, then a library entry.",
+  ],
+  encourage: [
+    'Участники сообщества могут предложить HTTPS-ссылку на репозиторий или полезный ресурс — мы сохраним заявку и рассмотрим её до публикации.',
+    'Community members can propose an HTTPS link to a repo or resource — we store the request and review it before anything goes live.',
+  ],
+  proposeCta: ['Предложить ссылку', 'Propose a link'],
+  reviewBadge: ['На проверке команды', 'Team review'],
+});
+
+/**
+ * @param {string} lang 'ru' | 'en'
+ * @param {(s: string) => string} esc
+ */
+function renderLibraryCompanionHTML(lang = 'ru', esc = (s) => s) {
+  const en = lang === 'en';
+  const pick = (pair) => (en ? pair[1] : pair[0]);
+  const name = en ? 'Ori' : 'Ори';
+  return `<section class="stack-library-companion settings-card" aria-labelledby="stackLibraryCompanionTitle">
+  <div class="stack-library-companion__head">
+    <img class="stack-library-companion__avatar" src="/mascot/art/04-ori.svg" width="48" height="48" alt="" decoding="async" />
+    <div class="stack-library-companion__meta">
+      <h2 id="stackLibraryCompanionTitle" class="stack-library-companion__name">${esc(name)}</h2>
+      <span class="stack-library-companion__role">${esc(pick(LIBRARY_COMPANION_COPY.role))}</span>
+    </div>
+    <span class="settings-badge stack-library-companion__badge">${esc(pick(LIBRARY_COMPANION_COPY.reviewBadge))}</span>
+  </div>
+  <p class="settings-note stack-library-companion__greeting">${esc(pick(LIBRARY_COMPANION_COPY.greeting))}</p>
+  <p class="settings-note">${esc(pick(LIBRARY_COMPANION_COPY.encourage))}</p>
+  <div class="stack-library-companion__actions">
+    <button type="button" class="btn pri" data-library-propose-link>${esc(pick(LIBRARY_COMPANION_COPY.proposeCta))}</button>
+  </div>
+</section>`;
+}
+
+/** @param {typeof document | undefined} doc */
+function focusLibraryProposalForm(doc = globalThis.document) {
+  if (!doc) return false;
+  const section = doc.getElementById(STACK_LIBRARY_SUGGEST_SECTION_ID);
+  section?.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
+  const kind = doc.getElementById('stackSuggestKind');
+  if (kind) {
+    kind.value = 'repo';
+    kind.dispatchEvent(new Event('change', { bubbles: true }));
+  }
+  const urlInput = doc.getElementById('stackSuggestRepo');
+  urlInput?.focus?.();
+  return !!section;
+}
+
+</script>
+<!-- VABES_LIBRARY_COMPANION_END -->
 const STACK_LIB_TEXT={
  title:['Библиотека знаний','Knowledge library'],
  subtitle:['Отборные подборки, проверенные на вирусы и вредоносное ПО, постоянные обновления, авторские методики и другое. Удобно искать готовое: можно предложить репозиторий или загрузить свой стек.','Curated selections, virus and malware checks, regular updates, proprietary methodologies, and more. Suggest a repo or upload your own stack.'],
  suggestTitle:['Предложить репозиторий или стек','Suggest a repo or stack'],
- suggestHint:['Вставь HTTPS-ссылку — за пару секунд подставим название и, для статей, краткое описание. Заявка сохраняется локально; публикация — после проверки.','Paste an HTTPS link — we fill title and, for articles, a short blurb in a few seconds. Stored locally until review.'],
+ proposeCta:['Предложить ссылку','Propose a link'],
+ suggestHint:['HTTPS-ссылка на репозиторий или ресурс. Заявку рассмотрит команда; в каталог попадёт только после проверки.','HTTPS link to a repo or resource. The team reviews each proposal; nothing goes live until approved.'],
+ suggestThanks:['Заявка принята. Команда проверит ссылку и решит о публикации в библиотеке.','Request received. The team will review the link before publishing to the library.'],
  previewLoading:['Определяем, что по ссылке…','Fetching link preview…'],
  previewDone:['Карточка заполнена автоматически.','Card fields filled from the link.'],
  previewFail:['Не удалось прочитать ссылку — заполни вручную.','Could not read the link — fill in manually.'],
@@ -12045,6 +12188,8 @@ const STACK_LIB_TEXT={
 function stackLibTx(k){const p=STACK_LIB_TEXT[k];return p?p[LANG==='en'?1:0]:k;}
 async function renderStackLibrary(){
  const host=$('stackLibraryHost');if(!host)return;
+ const companion=$('stackLibraryCompanion');
+ if(companion&&typeof renderLibraryCompanionHTML==='function')companion.innerHTML=renderLibraryCompanionHTML(LANG==='en'?'en':'ru',esc);
  document.querySelectorAll('[data-stack-lib]').forEach(el=>{const p=STACK_LIB_TEXT[el.dataset.stackLib];if(p&&el.tagName!=='INPUT'&&el.tagName!=='TEXTAREA'&&el.tagName!=='SELECT')el.textContent=p[LANG==='en'?1:0];});
  $('stackLibraryAdminCard').hidden=!(D?.owl?.licenseActive===true);
  try{
@@ -12100,8 +12245,9 @@ document.addEventListener('paste',e=>{
  const t=e.target;
  if(t?.dataset?.stackLinkPreview){queueMicrotask(()=>queueStackLinkPreview(t.dataset.stackLinkPreview));}
 });
+document.addEventListener('click',e=>{if(e.target.closest?.('[data-library-propose-link]')&&typeof focusLibraryProposalForm==='function')focusLibraryProposalForm();});
 document.addEventListener('submit',async e=>{
- if(e.target?.id==='stackLibrarySuggestForm'){e.preventDefault();const fb=$('stackLibrarySuggestFeedback');try{const kind=$('stackSuggestKind').value;const body={kind,title:$('stackSuggestTitle').value.trim(),repository:$('stackSuggestRepo').value.trim(),summary:$('stackSuggestSummary').value.trim(),contact:$('stackSuggestContact').value.trim(),linkKind:STACK_LINK_PREVIEW_KIND||undefined,previewedAt:STACK_LINK_PREVIEW_KIND?new Date().toISOString():undefined};const r=await fetch('/api/stack-library/suggest',{method:'POST',headers:{'content-type':'application/json','x-loops-token':TOKEN},body:JSON.stringify(body)});const j=await r.json();if(!j.ok)throw 0;fb.textContent=LANG==='en'?'Saved locally. Thanks!':'Сохранено локально. Спасибо!';e.target.reset();STACK_LINK_PREVIEW_KIND=null;document.querySelectorAll('[data-stack-user-field]').forEach(el=>delete el.dataset.userEdited);syncStackSuggestKind();}catch{fb.textContent=LANG==='en'?'Check the fields and try again.':'Проверь поля и повтори.';}}
+ if(e.target?.id==='stackLibrarySuggestForm'){e.preventDefault();const fb=$('stackLibrarySuggestFeedback');try{const kind=$('stackSuggestKind').value;const body={kind,title:$('stackSuggestTitle').value.trim(),repository:$('stackSuggestRepo').value.trim(),summary:$('stackSuggestSummary').value.trim(),contact:$('stackSuggestContact').value.trim(),linkKind:STACK_LINK_PREVIEW_KIND||undefined,previewedAt:STACK_LINK_PREVIEW_KIND?new Date().toISOString():undefined};const r=await fetch('/api/stack-library/suggest',{method:'POST',headers:{'content-type':'application/json','x-loops-token':TOKEN},body:JSON.stringify(body)});const j=await r.json();if(!j.ok)throw 0;fb.textContent=stackLibTx('suggestThanks');e.target.reset();STACK_LINK_PREVIEW_KIND=null;document.querySelectorAll('[data-stack-user-field]').forEach(el=>delete el.dataset.userEdited);syncStackSuggestKind();}catch{fb.textContent=LANG==='en'?'Check the fields and try again.':'Проверь поля и повтори.';}}
  if(e.target?.id==='stackLibraryAdminForm'){e.preventDefault();const fb=$('stackLibraryAdminFeedback');try{const paths=String($('stackAdminPaths').value||'').split(',').map(s=>s.trim()).filter(Boolean);const body={id:$('stackAdminId').value.trim(),titleRu:$('stackAdminTitleRu').value.trim(),summaryRu:$('stackAdminSummary').value.trim(),paths,repository:$('stackAdminRepo').value.trim()};const r=await fetch('/api/stack-library/publish',{method:'POST',headers:{'content-type':'application/json','x-loops-token':TOKEN},body:JSON.stringify(body)});const j=await r.json();if(!j.ok)throw 0;fb.textContent=LANG==='en'?'Published.':'Опубликовано в библиотеке.';e.target.reset();void renderStackLibrary();}catch{fb.textContent=LANG==='en'?'License or fields invalid.':'Нужна лицензия или проверь поля.';}}
 });
 syncStackSuggestKind();

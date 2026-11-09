@@ -876,10 +876,19 @@ export function renderProjectAlertsPanel(ctx) {
   const guardBody = ev.length
     ? ev.map((e) => renderAlertRow({ level: 'orange', who: `${e.t ? String(e.t) : ''} · №${e.n} ${e.project || ''} · ${e.lane || ''}`, text: e.text, action: 'start', n: e.n }, ctx)).join('')
     : `<div class="mut" style="font-size:12px">${esc(trProject(language, 'Срабатываний защиты по этому проекту не было.', 'No guard trips for this project.'))}</div>`;
-  return `<section class="ppl-panel-body" data-project-part="alerts">
+  const guardBox = `<div class="box"><h3>${esc(trProject(language, 'Защита от дурака', 'Safety guard'))}</h3><p class="mut" style="font-size:12.5px;line-height:1.55;margin-bottom:6px">${esc(guardHint)}</p>${guardBody}</div>`;
+  return `<section class="ppl-panel-body ppl-alerts-defense" data-project-part="alerts">
     <p class="mut">${esc(trProject(language, 'Только тревоги и HOLD этого проекта. Общие тревоги «Компьютер» — в настройках и на главной.', 'Alerts for this project only. Machine-wide items stay on Home and in settings.'))}</p>
-    ${body}
-    <div class="box"><h3>${esc(trProject(language, 'Защита от дурака', 'Safety guard'))}</h3><p class="mut" style="font-size:12.5px;line-height:1.55;margin-bottom:6px">${esc(guardHint)}</p>${guardBody}</div>
+    <div class="service-alerts-grid ppl-alerts-defense-grid" role="region" aria-label="${esc(trProject(language, 'Тревоги и защита', 'Alerts and safeguards'))}">
+      <div class="service-alerts-col service-alerts-col--alerts">
+        <h2 class="service-col-title">${esc(trProject(language, 'Тревоги', 'Alerts'))}</h2>
+        ${body}
+      </div>
+      <div class="service-alerts-col service-alerts-col--guard">
+        <h2 class="service-col-title">${esc(trProject(language, 'Защита', 'Safeguards'))}</h2>
+        ${guardBox}
+      </div>
+    </div>
   </section>`;
 }
 
@@ -2484,11 +2493,30 @@ const PLANNING_VOICE_MIC_SVG =
 const PLANNING_VOICE_CALL_SVG =
   '<svg class="ppl-planning-voice-ic" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M6.62 10.79a15.05 15.05 0 0 0 6.59 6.59l2.2-2.2a1 1 0 0 1 1-.24 11.36 11.36 0 0 0 3.56.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 5a1 1 0 0 1 1-1h3.51a1 1 0 0 1 1 1 11.36 11.36 0 0 0 .57 3.56 1 1 0 0 1-.24 1l-2.22 2.23Z"/></svg>';
 
-/** Compose action row: voice + call + send (chats shell uses full send label). */
-export function renderPlanningComposeActionsHTML(esc, language, busy, chatsVsc) {
+/** Compose actions: inline compact bar (default) or legacy block below controls. */
+export function renderPlanningComposeActionsHTML(esc, language, busy, chatsVsc, inline = true) {
   const send = esc(
     trProject(language, busy ? 'Ждём…' : 'Отправить', busy ? 'Waiting…' : 'Send'),
   );
+  const sendTitle = esc(trProject(language, 'Отправить', 'Send'));
+  if (inline) {
+    const cls = chatsVsc
+      ? 'ppl-planning-actions ppl-planning-actions--chats ppl-planning-actions--inline'
+      : 'ppl-planning-actions ppl-planning-actions--inline';
+    const voice =
+      chatsVsc
+        ? (() => {
+            const mic = esc(trProject(language, 'Голосовой ввод', 'Voice input'));
+            const call = esc(trProject(language, 'Позвонить агенту', 'Call agent'));
+            return `<button type="button" class="btn btn--ghost btn--icon ppl-planning-voice-btn" data-planning-voice-mic aria-label="${mic}" title="${mic}" aria-pressed="false"${busy ? ' disabled' : ''}>${PLANNING_VOICE_MIC_SVG}</button>
+      <button type="button" class="btn btn--ghost btn--icon ppl-planning-voice-btn" data-planning-voice-call aria-label="${call}" title="${call}"${busy ? ' disabled' : ''}>${PLANNING_VOICE_CALL_SVG}</button>`;
+          })()
+        : '';
+    return `<div class="${cls}">
+      ${voice}
+      <button type="submit" class="btn btn--send ppl-planning-send-btn ppl-planning-send-btn--inline" aria-label="${sendTitle}" title="${sendTitle}"${busy ? ' disabled' : ''}>${chatsVsc ? send : '↑'}</button>
+    </div>`;
+  }
   if (chatsVsc) {
     const mic = esc(trProject(language, 'Голосовой ввод', 'Voice input'));
     const call = esc(trProject(language, 'Позвонить агенту', 'Call agent'));
@@ -2500,6 +2528,26 @@ export function renderPlanningComposeActionsHTML(esc, language, busy, chatsVsc) 
   }
   return `<div class="ppl-planning-actions">
     <button type="submit" class="btn"${busy ? ' disabled' : ''}>${esc(trProject(language, busy ? 'Ждём ответ…' : 'Отправить', busy ? 'Waiting…' : 'Send'))}</button>
+  </div>`;
+}
+
+function renderPlanningComposeBarHTML(esc, language, projectKey, { busy, composePh, attachLabel, chatsVsc }) {
+  const attachCap = esc(
+    trProject(language, 'Прикрепить файл или изображение', 'Attach file or image'),
+  );
+  const fileId = chatsVsc ? `pplPlanningFile-${esc(projectKey)}` : 'pplPlanningFile';
+  const on = attachLabel ? ' ppl-planning-attach-btn--on' : '';
+  const hint = attachLabel
+    ? `<p class="ppl-planning-attach-hint mut" data-planning-file-label>${esc(attachLabel)} · <button type="button" class="btn btn--ghost ppl-planning-attach-clear" data-planning-file-clear>${esc(trProject(language, 'Убрать', 'Remove'))}</button></p>`
+    : '';
+  return `<div class="ppl-planning-compose-bar">
+    <div class="ppl-planning-compose-input-row">
+      <input type="file" id="${fileId}" data-planning-file accept=".md,.txt,text/plain,text/markdown,image/png,image/jpeg,image/webp,image/gif" hidden${busy ? ' disabled' : ''} />
+      <button type="button" class="btn btn--ghost btn--icon ppl-planning-attach-btn${on}" data-planning-file-trigger aria-label="${attachCap}" title="${attachCap}" aria-pressed="${attachLabel ? 'true' : 'false'}"${busy ? ' disabled' : ''}><span class="ppl-planning-attach-glyph" aria-hidden="true">+</span></button>
+      <textarea id="pplPlanningInput" class="ppl-planning-compose-field" data-planning-input name="message" rows="1" placeholder="${esc(composePh)}"${busy ? ' disabled' : ''}></textarea>
+      ${renderPlanningComposeActionsHTML(esc, language, busy, chatsVsc, true)}
+    </div>
+    ${hint}
   </div>`;
 }
 
@@ -2515,13 +2563,6 @@ export function renderPlanningPanel(ctx) {
     preferredHeroId: ctx.planningHeroSelected,
   });
   const heroSelected = ctx.planningHeroSelected || projectPlanningHeroId || PLANNING_DEFAULT_HERO_ID;
-  const heroOptions = loadPlanningHeroes({
-    projectKey,
-    focusKey: projectKey,
-    projectHeroId: projectPlanningHeroId,
-    preferredHeroId: heroSelected,
-    saved: ctx.planningChatThreadsSaved,
-  });
   const channelSelected = ctx.planningChannelSelected || PLANNING_DEFAULT_ARCHITECT_CHANNEL;
   const powerSelected = ctx.planningExecutorPowerSelected || PLANNING_DEFAULT_EXECUTOR_POWER;
   const showGeminiModels = channelSelected === 'gemini';
@@ -2601,8 +2642,8 @@ export function renderPlanningPanel(ctx) {
     isMetaOrchestrator && chatsVsc
       ? trProject(
           language,
-          'Codex + MCP. Контекст проекта — для охвата; сами инструкции сохраняются для всего портфеля.',
-          'Codex + MCP. Project context is for scope; standing instructions persist for the whole portfolio.',
+          'Codex + MCP. Читает и правит по всему портфелю без согласования на рутину; удаление, prod и секреты — только с твоего «да».',
+          'Codex + MCP. Read/write across the portfolio without asking on routine work; delete, prod, and secrets need your explicit yes.',
         )
       : intro;
   const composePh = isMetaOrchestrator
@@ -2622,6 +2663,10 @@ export function renderPlanningPanel(ctx) {
     </header>
     <div class="ppl-planning-layout">
       <div class="ppl-planning-chat" data-planning-chat aria-live="polite">
+        <div class="ppl-planning-chat-toolbar" role="toolbar" aria-label="${esc(trProject(language, 'Диалог', 'Conversation'))}">
+          <button type="button" class="btn btn--ghost ppl-planning-chat-tool" data-planning-chat-history${busy ? ' disabled' : ''}>${esc(trProject(language, 'История с архитектором', 'Architect history'))}</button>
+          <button type="button" class="btn btn--ghost ppl-planning-chat-tool" data-planning-chat-new${busy ? ' disabled' : ''}>${esc(trProject(language, 'Новый чат', 'New chat'))}</button>
+        </div>
         <div class="ppl-planning-thread" data-planning-thread>${thread}${busyLine}</div>
       </div>
       ${chatRail}
@@ -2635,38 +2680,13 @@ export function renderPlanningPanel(ctx) {
           ? renderPlanningArchitectScopeHTML(esc, language, ctx.scopeProjects, ctx.architectScopeSelected || [projectKey], { busy })
           : ''
       }
-      ${
-        chatsVsc
-          ? (() => {
-              const attachLabel = esc(
-                trProject(language, 'Прикрепить файл или изображение', 'Attach file or image'),
-              );
-              const fileId = `pplPlanningFile-${esc(projectKey)}`;
-              const on = ctx.attachLabel ? ' ppl-planning-attach-btn--on' : '';
-              return `<div class="ppl-planning-compose-input-row">
-        <input type="file" id="${fileId}" data-planning-file accept=".md,.txt,text/plain,text/markdown,image/png,image/jpeg,image/webp,image/gif" hidden${busy ? ' disabled' : ''} />
-        <button type="button" class="btn btn--ghost btn--icon ppl-planning-attach-btn${on}" data-planning-file-trigger aria-label="${attachLabel}" title="${attachLabel}" aria-pressed="${ctx.attachLabel ? 'true' : 'false'}"${busy ? ' disabled' : ''}><span class="ppl-planning-attach-glyph" aria-hidden="true">+</span></button>
-        <textarea id="pplPlanningInput" class="ppl-planning-compose-field" data-planning-input name="message" rows="2" placeholder="${esc(composePh)}"${busy ? ' disabled' : ''}></textarea>
-      </div>`;
-            })()
-          : `<textarea id="pplPlanningInput" data-planning-input name="message" rows="4" placeholder="${esc(trProject(language, 'Идея, гипотеза, вопрос…', 'Idea, hypothesis, question…'))}"${busy ? ' disabled' : ''}></textarea>
-      <div class="ppl-planning-attach-row">
-        <input type="file" id="pplPlanningFile" data-planning-file accept=".md,.txt,text/plain,text/markdown,image/png,image/jpeg,image/webp,image/gif" hidden${busy ? ' disabled' : ''} />
-        <label class="btn btn--ghost" for="pplPlanningFile">${esc(trProject(language, 'Файл .md / .txt', 'Attach .md / .txt'))}</label>
-        <button type="button" class="btn btn--ghost" data-planning-file-clear${ctx.attachLabel ? '' : ' hidden'}>${esc(trProject(language, 'Убрать файл', 'Remove file'))}</button>
-        <span class="ppl-planning-attach-name mut" data-planning-file-label>${ctx.attachLabel ? esc(ctx.attachLabel) : esc(trProject(language, 'До 256 КБ — можно без текста в поле', 'Up to 256 KB — field text optional'))}</span>
-      </div>`
-      }
+      ${renderPlanningComposeBarHTML(esc, language, projectKey, {
+        busy,
+        composePh,
+        attachLabel: ctx.attachLabel,
+        chatsVsc,
+      })}
       <div class="ppl-planning-controls" data-planning-controls>
-        ${renderPlanningOptionRow(esc, language, projectKey, {
-          id: 'pplPlanningHero',
-          labelFor: 'planningHero',
-          label: trProject(language, 'Супергерой', 'Superhero'),
-          options: heroOptions.map((h) => ({ id: h.id, nameRu: h.nameRu, nameEn: h.nameEn })),
-          selected: heroSelected,
-          dataAttr: 'data-planning-hero',
-          busy,
-        })}
         ${renderPlanningOptionRow(esc, language, projectKey, {
           id: 'pplPlanningChannel',
           labelFor: 'planningChannel',
@@ -2705,7 +2725,6 @@ export function renderPlanningPanel(ctx) {
         }) : ''}
       </div>
       <p class="settings-note ppl-planning-route-note" data-planning-route-hint hidden></p>
-      ${renderPlanningComposeActionsHTML(esc, language, busy, chatsVsc)}
     </form>
   </section>`;
 }
