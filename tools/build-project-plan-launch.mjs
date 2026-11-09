@@ -98,9 +98,15 @@ globalThis.VabesProjectPlanLaunch = Object.freeze({
   renderHubPriorityPopoverContent,
   projectConnectionState,
   buildPlanningChatThreads,
+  filterPlanningSavedThreads,
+  planningThreadsMetaForStorage,
   renderPlanningChatRailHTML,
   renderPlanningChatContextMenuHTML,
   planningHeroForLane,
+  loadPlanningHeroes,
+  resolveProjectPlanningHeroId,
+  isKnownPlanningHeroId,
+  PROJECT_ARCHITECT_THREAD_ID,
   renderPlanningPanel,
 });
 })();

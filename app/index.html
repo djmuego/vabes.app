@@ -5908,6 +5908,67 @@ const PLANNING_DEFAULT_ARCHITECT_CHANNEL = 'codex';
 const PLANNING_DEFAULT_EXECUTOR_POWER = 'balanced';
 const PLANNING_DEFAULT_HERO_ID = '01-vabes';
 
+/** Project-local architect chat (not portfolio meta-architect). */
+const PROJECT_ARCHITECT_THREAD_ID = 'project-architect';
+
+const PLANNING_HERO_ID_SET = new Set(PLANNING_SUPERHEROES.map((h) => h.id));
+
+/** Default mascot per project key when modules.json has no planningHero. */
+const PROJECT_PLANNING_HERO_BY_KEY = Object.freeze({
+  vabes: '01-vabes',
+  luna: '03-ada',
+  'ai-assistant-luna': '03-ada',
+  pulsatoria: '04-ori',
+});
+
+function isKnownPlanningHeroId(id) {
+  return PLANNING_HERO_ID_SET.has(String(id || '').trim());
+}
+
+/**
+ * Resolve the project-local planning mascot from modules.json, status, or key alias.
+ * @param {{ projectKey?: string, modules?: Record<string, unknown> | null, status?: Record<string, unknown> | null, preferredHeroId?: string }} input
+ */
+function resolveProjectPlanningHeroId(input = {}) {
+  const key = String(input.projectKey || '').trim().toLowerCase();
+  const modules = input.modules && typeof input.modules === 'object' ? input.modules : null;
+  const status = input.status && typeof input.status === 'object' ? input.status : null;
+  const mascot =
+    modules?.mascot && typeof modules.mascot === 'object' ? /** @type {Record<string, unknown>} */ (modules.mascot) : null;
+  const fromModules = String(modules?.planningHero || modules?.architectHero || mascot?.heroId || '').trim();
+  const fromStatus = String(status?.planningHero || status?.architectHero || '').trim();
+  const preferred = String(input.preferredHeroId || '').trim();
+  const byKey = PROJECT_PLANNING_HERO_BY_KEY[key];
+  for (const c of [preferred, fromModules, fromStatus, byKey, PLANNING_DEFAULT_HERO_ID]) {
+    if (c && isKnownPlanningHeroId(c)) return c;
+  }
+  return PLANNING_DEFAULT_HERO_ID;
+}
+
+/**
+ * Heroes shown in planning compose for the focused project — not the full nine-hero roster.
+ * @param {{ projectKey?: string, focusKey?: string, projectHeroId?: string, preferredHeroId?: string, saved?: Array<Record<string, unknown>> }} input
+ */
+function loadPlanningHeroes(input = {}) {
+  const focus = String(input.focusKey || input.projectKey || '').trim();
+  const projectKey = String(input.projectKey || focus).trim();
+  const projectHeroId = resolveProjectPlanningHeroId({
+    projectKey,
+    preferredHeroId: input.projectHeroId || input.preferredHeroId,
+  });
+  const ids = new Set([projectHeroId]);
+  for (const row of Array.isArray(input.saved) ? input.saved : []) {
+    if (!row || typeof row !== 'object' || row.archived) continue;
+    const tid = String(row.id || '');
+    if (tid === 'architect' || row.orchestrator) continue;
+    if (isKnownPlanningHeroId(tid)) continue;
+    if (/^lane-\d+$/.test(tid) && !row.userCreated && !row.pinned) continue;
+    const hid = String(row.heroId || '').trim();
+    if (hid && isKnownPlanningHeroId(hid)) ids.add(hid);
+  }
+  return PLANNING_SUPERHEROES.filter((h) => ids.has(h.id));
+}
+
 const CLI_ARCHITECT_CHANNELS = Object.freeze(['cursor', 'codex', 'claude']);
 const API_ARCHITECT_CHANNELS = Object.freeze(['gemini', 'deepseek']);
 
@@ -5966,6 +6027,29 @@ function metaArchitectDisplayName(language) {
 
 function metaArchitectOrchestratorSubtitle(language) {
   return language === 'en' ? 'Codex · orchestrator · MCP' : 'Codex · оркестратор · MCP';
+}
+
+/**
+ * Drop legacy pre-seeds (hero ids as thread ids, auto lane ghosts, duplicate meta in project store).
+ * @param {Array<Record<string, unknown>>} saved
+ */
+function filterPlanningSavedThreads(saved) {
+  return (Array.isArray(saved) ? saved : []).filter((row) => {
+    if (!row || typeof row !== 'object') return false;
+    const id = String(row.id || '');
+    if (!id || row.archived) return false;
+    if (id === ORCHESTRATOR_THREAD_ID || row.orchestrator) return false;
+    if (isKnownPlanningHeroId(id)) return false;
+    if (/^lane-\d+$/.test(id) && !row.userCreated && !row.pinned) return false;
+    return true;
+  });
+}
+
+/** Threads safe to persist under project.planning.threads.* (excludes portfolio meta-architect). */
+function planningThreadsMetaForStorage(threads) {
+  return (Array.isArray(threads) ? threads : [])
+    .filter((t) => t && String(t.id) !== ORCHESTRATOR_THREAD_ID && !t.orchestrator)
+    .map(({ active, live, ...t }) => t);
 }
 
 /** Same heroId keeps one skin; duplicate threads get "Vabes 1", "Vabes 2", … */
@@ -6046,6 +6130,12 @@ function sortPlanningChatThreads(threads) {
  *   lanes?: unknown[],
  *   channelId?: string,
  *   companionHeroId?: string,
+ *   projectKey?: string,
+ *   projectHeroId?: string,
+ *   modulesDoc?: Record<string, unknown> | null,
+ *   statusDoc?: Record<string, unknown> | null,
+ *   includeOrchestrator?: boolean,
+ *   includeLiveLanes?: boolean,
  *   saved?: Array<Record<string, unknown>>,
  *   planningBusy?: boolean,
  *   activeThreadId?: string,
@@ -6054,7 +6144,14 @@ function sortPlanningChatThreads(threads) {
 function buildPlanningChatThreads(input = {}) {
   const language = input.language === 'en' ? 'en' : 'ru';
   const channelId = String(input.channelId || PLANNING_DEFAULT_ARCHITECT_CHANNEL).toLowerCase();
-  const saved = Array.isArray(input.saved) ? input.saved : [];
+  const projectKey = String(input.projectKey || '').trim();
+  const projectHeroId = resolveProjectPlanningHeroId({
+    projectKey,
+    modules: input.modulesDoc,
+    status: input.statusDoc,
+    preferredHeroId: input.projectHeroId || input.companionHeroId,
+  });
+  const saved = filterPlanningSavedThreads(input.saved);
   const byId = new Map();
   for (const row of saved) {
     if (row && typeof row === 'object' && row.id) byId.set(String(row.id), { ...row, id: String(row.id) });
@@ -6068,44 +6165,69 @@ function buildPlanningChatThreads(input = {}) {
       typeof l === 'object' &&
       (String(l.letter || '').toUpperCase() === 'O' || /architect|архитектор/i.test(String(l.role || ''))),
   );
-  const architectBase = byId.get('architect') || { id: 'architect', nickname: architectNick };
-  const architect = {
-    ...architectBase,
-    id: 'architect',
-    heroId: String(architectBase.heroId || PLANNING_DEFAULT_HERO_ID),
-    nickname: String(architectBase.nickname || architectNick).slice(0, 48),
-    channel: String(architectBase.channel || channelId || 'codex').toLowerCase(),
-    live: !!input.planningBusy || isPlanningLaneSessionActive(architectLane),
-    updatedAt: Number(architectBase.updatedAt) || Date.now(),
-    pinned: true,
-    orchestrator: true,
-    archived: false,
-  };
-  byId.set('architect', architect);
+  const includeOrchestrator = input.includeOrchestrator !== false;
+  if (includeOrchestrator) {
+    const architectBase = byId.get('architect') || { id: 'architect', nickname: architectNick };
+    const architect = {
+      ...architectBase,
+      id: 'architect',
+      heroId: String(architectBase.heroId || PLANNING_DEFAULT_HERO_ID),
+      nickname: String(architectBase.nickname || architectNick).slice(0, 48),
+      channel: String(architectBase.channel || channelId || 'codex').toLowerCase(),
+      live: !!input.planningBusy || isPlanningLaneSessionActive(architectLane),
+      updatedAt: Number(architectBase.updatedAt) || Date.now(),
+      pinned: true,
+      orchestrator: true,
+      archived: false,
+    };
+    byId.set('architect', architect);
+  } else {
+    byId.delete('architect');
+  }
 
-  for (const lane of lanes) {
-    if (!lane || typeof lane !== 'object') continue;
-    if (!isPlanningLaneSessionActive(lane)) continue;
-    const letter = String(lane.letter || '').toUpperCase();
-    if (letter === 'O' || /architect|архитектор/i.test(String(lane.role || ''))) continue;
-    const id = `lane-${lane.n}`;
-    const prev = byId.get(id) || {};
-    if (prev.archived) continue;
-    const laneName = String(lane.lane || lane.label || `Lane ${lane.n}`).trim();
-    const heroId = planningHeroForLane(lane);
-    const hero = PLANNING_SUPERHEROES.find((h) => h.id === heroId);
-    const defaultNick = hero ? (language === 'en' ? hero.nameEn : hero.nameRu) : laneName;
-    byId.set(id, {
-      ...prev,
-      id,
-      heroId,
-      nickname: String(prev.nickname || defaultNick).slice(0, 48),
-      laneN: lane.n,
-      live: String(lane.state || '') === 'working',
-      pinned: !!prev.pinned,
-      archived: !!prev.archived,
-      updatedAt: Number(prev.updatedAt) || Date.now(),
+  const paBase = byId.get(PROJECT_ARCHITECT_THREAD_ID) || {};
+  if (!paBase.archived) {
+    const hero = PLANNING_SUPERHEROES.find((h) => h.id === projectHeroId);
+    const defaultNick = hero ? (language === 'en' ? hero.nameEn : hero.nameRu) : 'Architect';
+    byId.set(PROJECT_ARCHITECT_THREAD_ID, {
+      ...paBase,
+      id: PROJECT_ARCHITECT_THREAD_ID,
+      heroId: projectHeroId,
+      nickname: String(paBase.nickname || defaultNick).slice(0, 48),
+      channel: String(paBase.channel || channelId).toLowerCase(),
+      live: false,
+      pinned: !!paBase.pinned,
+      archived: false,
+      seeded: !paBase.userCreated,
+      updatedAt: Number(paBase.updatedAt) || Date.now(),
     });
+  }
+
+  if (input.includeLiveLanes === true) {
+    for (const lane of lanes) {
+      if (!lane || typeof lane !== 'object') continue;
+      if (!isPlanningLaneSessionActive(lane)) continue;
+      const letter = String(lane.letter || '').toUpperCase();
+      if (letter === 'O' || /architect|архитектор/i.test(String(lane.role || ''))) continue;
+      const id = `lane-${lane.n}`;
+      const prev = byId.get(id) || {};
+      if (prev.archived) continue;
+      const laneName = String(lane.lane || lane.label || `Lane ${lane.n}`).trim();
+      const heroId = planningHeroForLane(lane);
+      const hero = PLANNING_SUPERHEROES.find((h) => h.id === heroId);
+      const defaultNick = hero ? (language === 'en' ? hero.nameEn : hero.nameRu) : laneName;
+      byId.set(id, {
+        ...prev,
+        id,
+        heroId,
+        nickname: String(prev.nickname || defaultNick).slice(0, 48),
+        laneN: lane.n,
+        live: String(lane.state || '') === 'working',
+        pinned: !!prev.pinned,
+        archived: !!prev.archived,
+        updatedAt: Number(prev.updatedAt) || Date.now(),
+      });
+    }
   }
 
   let list = [...byId.values()].filter((t) => !t.archived);
@@ -8757,7 +8879,20 @@ function renderPlanningPanel(ctx) {
   const language = ctx.language === 'en' ? 'en' : 'ru';
   const companion = String(ctx.companionName || '').trim() || 'Vabes';
   const projectKey = String(ctx.projectKey || '');
-  const heroSelected = ctx.planningHeroSelected || PLANNING_DEFAULT_HERO_ID;
+  const projectPlanningHeroId = resolveProjectPlanningHeroId({
+    projectKey,
+    modules: ctx.planningModulesDoc,
+    status: ctx.planningStatusDoc,
+    preferredHeroId: ctx.planningHeroSelected,
+  });
+  const heroSelected = ctx.planningHeroSelected || projectPlanningHeroId || PLANNING_DEFAULT_HERO_ID;
+  const heroOptions = loadPlanningHeroes({
+    projectKey,
+    focusKey: projectKey,
+    projectHeroId: projectPlanningHeroId,
+    preferredHeroId: heroSelected,
+    saved: ctx.planningChatThreadsSaved,
+  });
   const channelSelected = ctx.planningChannelSelected || PLANNING_DEFAULT_ARCHITECT_CHANNEL;
   const powerSelected = ctx.planningExecutorPowerSelected || PLANNING_DEFAULT_EXECUTOR_POWER;
   const showGeminiModels = channelSelected === 'gemini';
@@ -8800,18 +8935,24 @@ function renderPlanningPanel(ctx) {
   : '';
   const activeThreadId = String(ctx.planningActiveThreadId || 'architect');
   const isMetaOrchestrator = activeThreadId === 'architect';
+  const chatsVsc = !!ctx.chatsVscShell;
   const chatThreads = Array.isArray(ctx.planningChatThreads)
     ? ctx.planningChatThreads
     : buildPlanningChatThreads({
         language,
+        projectKey,
         lanes: ctx.lanes,
         channelId: channelSelected,
         companionHeroId: heroSelected,
+        projectHeroId: projectPlanningHeroId,
+        modulesDoc: ctx.planningModulesDoc,
+        statusDoc: ctx.planningStatusDoc,
+        includeOrchestrator: !chatsVsc,
+        includeLiveLanes: false,
         saved: ctx.planningChatThreadsSaved,
         planningBusy: busy,
         activeThreadId,
       });
-  const chatsVsc = !!ctx.chatsVscShell;
   const chatRail = chatsVsc ? '' : renderPlanningChatRailHTML(esc, language, chatThreads, activeThreadId);
   const chatMenu = renderPlanningChatContextMenuHTML(esc, language);
   const projectLabel = String(ctx.projectName || projectKey || '').trim();
@@ -8892,7 +9033,7 @@ function renderPlanningPanel(ctx) {
           id: 'pplPlanningHero',
           labelFor: 'planningHero',
           label: trProject(language, 'Супергерой', 'Superhero'),
-          options: PLANNING_SUPERHEROES.map((h) => ({ id: h.id, nameRu: h.nameRu, nameEn: h.nameEn })),
+          options: heroOptions.map((h) => ({ id: h.id, nameRu: h.nameRu, nameEn: h.nameEn })),
           selected: heroSelected,
           dataAttr: 'data-planning-hero',
           busy,
@@ -9029,6 +9170,8 @@ function renderProjectWorkspace(input) {
       planningHeroSelected: input.planningHeroSelected,
       planningChannelSelected: input.planningChannelSelected,
       planningExecutorPowerSelected: input.planningExecutorPowerSelected,
+      planningModulesDoc:
+        input.plan && typeof input.plan === 'object' && input.plan.state === 'ok' ? input.plan : null,
       lanes: input.lanes,
       planningActiveThreadId: input.planningActiveThreadId,
       planningChatThreads: input.planningChatThreads,
@@ -9202,9 +9345,15 @@ globalThis.VabesProjectPlanLaunch = Object.freeze({
   renderHubPriorityPopoverContent,
   projectConnectionState,
   buildPlanningChatThreads,
+  filterPlanningSavedThreads,
+  planningThreadsMetaForStorage,
   renderPlanningChatRailHTML,
   renderPlanningChatContextMenuHTML,
   planningHeroForLane,
+  loadPlanningHeroes,
+  resolveProjectPlanningHeroId,
+  isKnownPlanningHeroId,
+  PROJECT_ARCHITECT_THREAD_ID,
   renderPlanningPanel,
 });
 })();
@@ -10000,14 +10149,17 @@ function renderChatsPage(force){
  for(const p of projects){
   const pk=p.key;
   const pLanes=lanesForProjectKey(pk);
-  projectChatThreadsByKey[pk]=globalThis.VabesProjectPlanLaunch?.buildPlanningChatThreads?.({language:LANG==='en'?'en':'ru',lanes:pLanes,channelId:loadPlanningChannel(pk),companionHeroId:loadPlanningHero(pk),saved:loadPlanningThreadsMeta(pk),planningBusy:PLANNING_BUSY&&pk===key,activeThreadId:pk===key?planningActiveThread:getPlanningActiveThread(pk)})||[];
-  if(projectChatThreadsByKey[pk].length)savePlanningThreadsMeta(pk,projectChatThreadsByKey[pk].map(({active,live,...t})=>t));
+  const planBody=pk===PROJECT_FOCUS_KEY?PROJECT_PLAN:PROJECT_LIST_PLANS[pk];
+  const modulesDoc=planBody&&planBody.state==='ok'?planBody:null;
+  projectChatThreadsByKey[pk]=globalThis.VabesProjectPlanLaunch?.buildPlanningChatThreads?.({language:LANG==='en'?'en':'ru',projectKey:pk,lanes:pLanes,channelId:loadPlanningChannel(pk),companionHeroId:loadPlanningHero(pk),projectHeroId:resolvePlanningHeroForKey(pk),modulesDoc,saved:loadPlanningThreadsMeta(pk),includeOrchestrator:false,includeLiveLanes:false,planningBusy:PLANNING_BUSY&&pk===key,activeThreadId:pk===key?planningActiveThread:getPlanningActiveThread(pk)})||[];
+  if(projectChatThreadsByKey[pk].length)savePlanningThreadsMeta(pk,planningThreadsToStore(projectChatThreadsByKey[pk]));
  }
  const planningChatThreads=projectChatThreadsByKey[key]||[];
  const messages=loadProjectPlanningMessages(key,planningActiveThread);
  const renderPlanning=globalThis.VabesProjectPlanLaunch?.renderPlanningPanel;
  const scopeKeys=loadArchitectProjectScope(key,projects.map(p=>p.key));
- const planningPanel=typeof renderPlanning==='function'?renderPlanning({esc,language:LANG,projectKey:key,projectName:name,messages,companionName:planningCompanionLabel(),busy:PLANNING_BUSY,attachLabel:PLANNING_PENDING_FILE?planningAttachLabel():null,focusPane:false,chatsVscShell:true,scopeProjects:projects,architectScopeSelected:scopeKeys,planningModels:PLANNING_MODEL_CACHE?.list||[],planningModelSelected:loadPlanningModel(key),planningModelDefault:PLANNING_MODEL_CACHE?.default||'',planningHeroSelected:loadPlanningHero(key),planningChannelSelected:loadPlanningChannel(key),planningExecutorPowerSelected:loadPlanningExecutorPower(key),lanes,planningActiveThreadId:planningActiveThread,planningChatThreads,planningChatThreadsSaved:loadPlanningThreadsMeta(key)}):`<p class="mut">${esc(text('Панель чата недоступна — пересобери табло.','Chat panel unavailable — rebuild dashboard.'))}</p>`;
+ const panelModulesDoc=modulesDoc;
+ const planningPanel=typeof renderPlanning==='function'?renderPlanning({esc,language:LANG,projectKey:key,projectName:name,messages,companionName:planningCompanionLabel(),busy:PLANNING_BUSY,attachLabel:PLANNING_PENDING_FILE?planningAttachLabel():null,focusPane:false,chatsVscShell:true,scopeProjects:projects,architectScopeSelected:scopeKeys,planningModels:PLANNING_MODEL_CACHE?.list||[],planningModelSelected:loadPlanningModel(key),planningModelDefault:PLANNING_MODEL_CACHE?.default||'',planningHeroSelected:loadPlanningHero(key),planningChannelSelected:loadPlanningChannel(key),planningExecutorPowerSelected:loadPlanningExecutorPower(key),planningModulesDoc:panelModulesDoc,lanes,planningActiveThreadId:planningActiveThread,planningChatThreads,planningChatThreadsSaved:loadPlanningThreadsMeta(key)}):`<p class="mut">${esc(text('Панель чата недоступна — пересобери табло.','Chat panel unavailable — rebuild dashboard.'))}</p>`;
  const activeChannel=loadPlanningChannel(key);
  const activeTerminal=loadChatsTerminalChannel(key);
  host.innerHTML=VabesChatsHub.renderChatsHubPage({esc,language:LANG,projects,projectKey:key,projectName:name,messages,planningPanelHtml:planningPanel,contextPercent:VabesChatsHub.chatsContextWindowPercent(messages),activeChannel,activeTerminalChannel:activeTerminal,planningChatThreads,projectChatThreadsByKey,planningActiveThreadId:planningActiveThread});
@@ -10094,7 +10246,25 @@ function cancelPlanningMessageEdit(card,key,msgId){
 }
 function closePlanningChatMenu(){const m=document.querySelector('[data-planning-chat-menu]');if(m)m.hidden=true;PLANNING_CHAT_MENU_TARGET=null;}
 function openPlanningChatMenu(x,y,threadId){const m=document.querySelector('[data-planning-chat-menu]');if(!m)return;PLANNING_CHAT_MENU_TARGET=threadId;m.hidden=false;m.style.left=Math.max(8,x)+'px';m.style.top=Math.max(8,y)+'px';}
-function loadPlanningHero(key){return ls('project.planning.hero.'+String(key||'').trim(),'01-vabes')||'01-vabes';}
+function resolvePlanningHeroForKey(key){
+ const k=String(key||'').trim();
+ const resolve=globalThis.VabesProjectPlanLaunch?.resolveProjectPlanningHeroId;
+ if(!resolve)return '01-vabes';
+ const plan=k===PROJECT_FOCUS_KEY?PROJECT_PLAN:PROJECT_LIST_PLANS[k];
+ const modules=plan&&plan.state==='ok'?plan:null;
+ const stored=ls('project.planning.hero.'+k,'');
+ return resolve({projectKey:k,modules,preferredHeroId:stored});
+}
+function loadPlanningHero(key){
+ const k=String(key||'').trim();
+ const stored=ls('project.planning.hero.'+k,'');
+ if(stored&&globalThis.VabesProjectPlanLaunch?.isKnownPlanningHeroId?.(stored))return stored;
+ return resolvePlanningHeroForKey(k);
+}
+function planningThreadsToStore(threads){
+ const fn=globalThis.VabesProjectPlanLaunch?.planningThreadsMetaForStorage;
+ return typeof fn==='function'?fn(threads):(Array.isArray(threads)?threads:[]).filter(t=>t&&String(t.id)!=='architect'&&!t.orchestrator).map(({active,live,...t})=>t);
+}
 function loadPlanningChannel(key){
  const k=String(key||'').trim();
  const stored=ls('project.planning.channel.'+k,'');
@@ -10217,7 +10387,8 @@ async function readPlanningAttachFile(file){
 function clearPlanningAttach(){PLANNING_PENDING_FILE=null;const input=document.querySelector('[data-planning-file]');if(input)input.value='';if(SEC==='chats')renderChatsPage();else renderProjectPage();}
 function planningCompanionLabel(){
  const L=LANG==='en'?'en':'ru';
- const id=globalThis.VabesMascotPreferences?.read?.().profile?.heroId||'01-vabes';
+ const key=SEC==='chats'?chatsHubProjectKey():PROJECT_FOCUS_KEY;
+ const id=loadPlanningHero(key);
  const hero=globalThis.VabesTeamArt?.characters?.find(h=>h.id===id);
  if(hero)return L==='en'?hero.nameEn:hero.nameRu;
  return 'Vabes';
@@ -10461,8 +10632,9 @@ function renderProjectPage(){
  if(!globalThis.VabesProjectPlanLaunch){host.innerHTML='<p class="mut">'+text('Сборка интерфейса проекта не встроена.','Project UI bundle missing.')+'</p>';return;}
  const lanes=(D?.lanes||[]).filter(l=>l.key===PROJECT_FOCUS_KEY).map(l=>({n:l.n,lane:l.lane,letter:l.letter,role:l.role,label:l.label,description:l.description,vendor:VN[l.vendor]||l.vendor,model:l.model||'',state:l.state,stateLabel:ui(ST[l.state]||l.state),power:l.power,cap:l.cap,capUsed:l.capUsed,taskItem:l.task?.item,taskLabel:l.task?.label}));
  const planningActiveThread=getPlanningActiveThread(PROJECT_FOCUS_KEY);
- const planningChatThreads=globalThis.VabesProjectPlanLaunch?.buildPlanningChatThreads?.({language:LANG==='en'?'en':'ru',lanes,channelId:loadPlanningChannel(PROJECT_FOCUS_KEY),companionHeroId:loadPlanningHero(PROJECT_FOCUS_KEY),saved:loadPlanningThreadsMeta(PROJECT_FOCUS_KEY),planningBusy:PLANNING_BUSY,activeThreadId:planningActiveThread})||[];
- if(planningChatThreads.length)savePlanningThreadsMeta(PROJECT_FOCUS_KEY,planningChatThreads.map(({active,live,...t})=>t));
+ const planningModulesDoc=PROJECT_PLAN&&PROJECT_PLAN.state==='ok'?PROJECT_PLAN:null;
+ const planningChatThreads=globalThis.VabesProjectPlanLaunch?.buildPlanningChatThreads?.({language:LANG==='en'?'en':'ru',projectKey:PROJECT_FOCUS_KEY,lanes,channelId:loadPlanningChannel(PROJECT_FOCUS_KEY),companionHeroId:loadPlanningHero(PROJECT_FOCUS_KEY),projectHeroId:resolvePlanningHeroForKey(PROJECT_FOCUS_KEY),modulesDoc:planningModulesDoc,saved:loadPlanningThreadsMeta(PROJECT_FOCUS_KEY),includeOrchestrator:true,includeLiveLanes:false,planningBusy:PLANNING_BUSY,activeThreadId:planningActiveThread})||[];
+ if(planningChatThreads.length)savePlanningThreadsMeta(PROJECT_FOCUS_KEY,planningThreadsToStore(planningChatThreads));
  const decisions=(D?.decisions||[]).filter(d=>d.key===PROJECT_FOCUS_KEY);
  const projectStatus={tasks:status?.tasks||{},decisions,queue:status?.queue,waiting:status?.waiting};
  const reg=projectRegistryMeta(PROJECT_FOCUS_KEY);

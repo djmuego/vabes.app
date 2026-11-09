@@ -30,9 +30,70 @@ export const PLANNING_EXECUTOR_POWER = Object.freeze([
   { id: 'max', labelRu: 'Максимум — самые мощные', labelEn: 'Maximum — strongest models' },
 ]);
 
-export const PLANNING_DEFAULT_ARCHITECT_CHANNEL = 'cursor';
+export const PLANNING_DEFAULT_ARCHITECT_CHANNEL = 'codex';
 export const PLANNING_DEFAULT_EXECUTOR_POWER = 'balanced';
 export const PLANNING_DEFAULT_HERO_ID = '01-vabes';
+
+/** Project-local architect chat (not portfolio meta-architect). */
+export const PROJECT_ARCHITECT_THREAD_ID = 'project-architect';
+
+const PLANNING_HERO_ID_SET = new Set(PLANNING_SUPERHEROES.map((h) => h.id));
+
+/** Default mascot per project key when modules.json has no planningHero. */
+export const PROJECT_PLANNING_HERO_BY_KEY = Object.freeze({
+  vabes: '01-vabes',
+  luna: '03-ada',
+  'ai-assistant-luna': '03-ada',
+  pulsatoria: '04-ori',
+});
+
+export function isKnownPlanningHeroId(id) {
+  return PLANNING_HERO_ID_SET.has(String(id || '').trim());
+}
+
+/**
+ * Resolve the project-local planning mascot from modules.json, status, or key alias.
+ * @param {{ projectKey?: string, modules?: Record<string, unknown> | null, status?: Record<string, unknown> | null, preferredHeroId?: string }} input
+ */
+export function resolveProjectPlanningHeroId(input = {}) {
+  const key = String(input.projectKey || '').trim().toLowerCase();
+  const modules = input.modules && typeof input.modules === 'object' ? input.modules : null;
+  const status = input.status && typeof input.status === 'object' ? input.status : null;
+  const mascot =
+    modules?.mascot && typeof modules.mascot === 'object' ? /** @type {Record<string, unknown>} */ (modules.mascot) : null;
+  const fromModules = String(modules?.planningHero || modules?.architectHero || mascot?.heroId || '').trim();
+  const fromStatus = String(status?.planningHero || status?.architectHero || '').trim();
+  const preferred = String(input.preferredHeroId || '').trim();
+  const byKey = PROJECT_PLANNING_HERO_BY_KEY[key];
+  for (const c of [preferred, fromModules, fromStatus, byKey, PLANNING_DEFAULT_HERO_ID]) {
+    if (c && isKnownPlanningHeroId(c)) return c;
+  }
+  return PLANNING_DEFAULT_HERO_ID;
+}
+
+/**
+ * Heroes shown in planning compose for the focused project — not the full nine-hero roster.
+ * @param {{ projectKey?: string, focusKey?: string, projectHeroId?: string, preferredHeroId?: string, saved?: Array<Record<string, unknown>> }} input
+ */
+export function loadPlanningHeroes(input = {}) {
+  const focus = String(input.focusKey || input.projectKey || '').trim();
+  const projectKey = String(input.projectKey || focus).trim();
+  const projectHeroId = resolveProjectPlanningHeroId({
+    projectKey,
+    preferredHeroId: input.projectHeroId || input.preferredHeroId,
+  });
+  const ids = new Set([projectHeroId]);
+  for (const row of Array.isArray(input.saved) ? input.saved : []) {
+    if (!row || typeof row !== 'object' || row.archived) continue;
+    const tid = String(row.id || '');
+    if (tid === 'architect' || row.orchestrator) continue;
+    if (isKnownPlanningHeroId(tid)) continue;
+    if (/^lane-\d+$/.test(tid) && !row.userCreated && !row.pinned) continue;
+    const hid = String(row.heroId || '').trim();
+    if (hid && isKnownPlanningHeroId(hid)) ids.add(hid);
+  }
+  return PLANNING_SUPERHEROES.filter((h) => ids.has(h.id));
+}
 
 export const CLI_ARCHITECT_CHANNELS = Object.freeze(['cursor', 'codex', 'claude']);
 export const API_ARCHITECT_CHANNELS = Object.freeze(['gemini', 'deepseek']);
