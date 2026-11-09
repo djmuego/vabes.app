@@ -57,7 +57,14 @@ const CHANNELS = {
     commands: ['codex'],
     defaultWorkdir: REPO_ROOT,
     timeoutMs: 120000,
-    buildArgs: (prompt) => ['exec', '--full-auto', prompt],
+    buildArgs: () => [
+      'exec',
+      '--skip-git-repo-check',
+      '-c',
+      'sandbox_mode="danger-full-access"',
+      '-c',
+      'approval_policy="never"',
+    ],
   },
   claude: {
     commands: ['claude'],
@@ -111,6 +118,21 @@ function wellKnownCliPaths(commandName) {
   return out.filter((p) => fs.existsSync(p));
 }
 
+function resolveWindowsSpawnPath(entry) {
+  if (process.platform !== 'win32' || !entry) return entry;
+  if (/\.(cmd|ps1|exe)$/i.test(entry) && fs.existsSync(entry)) return entry;
+  const cmd = `${entry}.cmd`;
+  if (fs.existsSync(cmd)) return cmd;
+  const ps1 = `${entry}.ps1`;
+  if (fs.existsSync(ps1)) return ps1;
+  if (fs.existsSync(entry)) return entry;
+  return entry;
+}
+
+function spawnShellForExe(exe) {
+  return process.platform === 'win32' && /\.(cmd|ps1)$/i.test(exe);
+}
+
 function resolveExecutable(candidates) {
   const seen = new Set();
   const tryList = [];
@@ -126,9 +148,15 @@ function resolveExecutable(candidates) {
     }
   }
   for (const entry of tryList) {
-    if (path.isAbsolute(entry) && fs.existsSync(entry)) {
-      const probe = spawnImpl(entry, ['--version'], { encoding: 'utf8', windowsHide: true, timeout: 12000, shell: entry.endsWith('.cmd') });
-      if (probe.status === 0 || (probe.stdout || probe.stderr)) return entry;
+    const winPath = resolveWindowsSpawnPath(entry);
+    if (path.isAbsolute(winPath) && fs.existsSync(winPath)) {
+      const probe = spawnImpl(winPath, ['--version'], {
+        encoding: 'utf8',
+        windowsHide: true,
+        timeout: 12000,
+        shell: spawnShellForExe(winPath),
+      });
+      if (probe.status === 0 || probe.stdout || probe.stderr) return winPath;
       continue;
     }
     if (process.platform === 'win32') {
@@ -138,11 +166,16 @@ function resolveExecutable(candidates) {
           .split(/\r?\n/)
           .map((s) => s.trim())
           .find(Boolean);
-        if (line && fs.existsSync(line)) return line;
+        if (line) return resolveWindowsSpawnPath(line);
       }
     }
-    const probe = spawnImpl(entry, ['--version'], { encoding: 'utf8', windowsHide: true, timeout: 12000 });
-    if (probe.status === 0 || probe.error?.code !== 'ENOENT') return entry;
+    const probe = spawnImpl(entry, ['--version'], {
+      encoding: 'utf8',
+      windowsHide: true,
+      timeout: 12000,
+      shell: spawnShellForExe(entry),
+    });
+    if (probe.status === 0 || probe.error?.code !== 'ENOENT') return resolveWindowsSpawnPath(entry);
   }
   return null;
 }
@@ -238,7 +271,7 @@ export function runPlanningArchitectCli(input = {}) {
           .filter(Boolean)
           .join('\n');
   const cwd = input.workdir && fs.existsSync(input.workdir) ? input.workdir : spec.defaultWorkdir || REPO_ROOT;
-  const args = spec.buildArgs(prompt);
+  const args = channel === 'codex' ? spec.buildArgs() : spec.buildArgs(prompt);
   const timeout = spec.timeoutMs || 120000;
   const run = spawnImpl(exe, args, {
     cwd,
@@ -246,7 +279,8 @@ export function runPlanningArchitectCli(input = {}) {
     windowsHide: true,
     timeout,
     maxBuffer: 4 * 1024 * 1024,
-    shell: process.platform === 'win32' && /\.cmd$/i.test(exe),
+    shell: spawnShellForExe(exe),
+    ...(channel === 'codex' ? { input: prompt } : {}),
   });
   if (run.error) {
     return { ok: false, source: channel, message: tr(lang, 'routeNotConfigured'), detail: run.error.message };

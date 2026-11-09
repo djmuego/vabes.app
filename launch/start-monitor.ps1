@@ -35,6 +35,11 @@ $cursorBin = Join-Path $env:LOCALAPPDATA 'Programs\cursor\resources\app\bin'
 if (Test-Path -LiteralPath $cursorBin) {
   if ($env:PATH -notlike "*$cursorBin*") { $env:PATH = "$cursorBin;$env:PATH" }
 }
+foreach ($nodeTools in @('D:\project\tools\node\node-v24.20.0-win-x64', 'Z:\tools\node\node-v24.20.0-win-x64')) {
+  if (Test-Path -LiteralPath $nodeTools) {
+    if ($env:PATH -notlike "*$nodeTools*") { $env:PATH = "$nodeTools;$env:PATH" }
+  }
+}
 # 3) запустить новый сервер без окна (Node Луны v22 — проверенная версия; иначе node из PATH)
 $node = $null
 foreach ($c in @((Join-Path $root 'node\node.exe'), 'D:\project\AI-Assistant-Luna\tools\node-v22.14.0-win-x64\node.exe', 'D:\project\tools\node\node-v24.20.0-win-x64\node.exe')) { if (-not $node -and (Test-Path $c)) { $node = $c } }

@@ -27,9 +27,18 @@ export const VABES_MCP_BUILTIN_MARKER = 'vabes-mcp-builtin-entry';
  * @typedef {'off'|'missing'|'error'|'running'} McpServerState
  */
 
-/** @param {Pick<import('./mcp-config.mjs').McpServerConfig, 'command'|'args'>} config */
+/** @param {Pick<import('./mcp-config.mjs').McpServerConfig, 'command'|'args'|'locality'>} config */
 export function effectiveMcpLocality(config) {
-  if (config.command === process.execPath && config.args.includes(VABES_MCP_BUILTIN_MARKER)) return 'builtin';
+  if (config.locality === 'builtin') return 'builtin';
+  const args = Array.isArray(config.args) ? config.args : [];
+  const cmd = String(config.command || '');
+  const cmdBase = cmd.replace(/\\/g, '/').split('/').pop()?.replace(/\.exe$/i, '') ?? cmd;
+  if (
+    args.includes(VABES_MCP_BUILTIN_MARKER) &&
+    (cmd === process.execPath || cmdBase === 'node' || cmdBase === process.execPath)
+  ) {
+    return 'builtin';
+  }
   return 'external';
 }
 
@@ -270,6 +279,11 @@ export function createMcpHost(options) {
     if (!commandExists(row.config.command)) {
       reset(row, 'missing');
       log('mcp binary missing', { id: row.config.id });
+      return;
+    }
+    if (effectiveMcpLocality(row.config) === 'builtin') {
+      reset(row, 'error');
+      log('mcp builtin entry pending', { id: row.config.id });
       return;
     }
     const subCh = subscriptionCliChannelFromArgs(row.config.args);

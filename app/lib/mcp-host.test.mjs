@@ -31,10 +31,14 @@ test('@modelcontextprotocol/sdk 1.30.0 client entrypoints load', async () => {
   assert.equal(typeof connectStdioMcpSession, 'function');
 });
 
-test('effective locality: builtin marker only on node + marker arg', () => {
+test('effective locality: builtin marker on node/execPath or declared locality', () => {
   assert.equal(effectiveMcpLocality({ command: 'npx', args: ['x'] }), 'external');
   assert.equal(
     effectiveMcpLocality({ command: process.execPath, args: [VABES_MCP_BUILTIN_MARKER] }),
+    'builtin',
+  );
+  assert.equal(
+    effectiveMcpLocality({ command: 'node', args: [VABES_MCP_BUILTIN_MARKER], locality: 'builtin' }),
     'builtin',
   );
 });
@@ -98,7 +102,7 @@ test('privacy ON blocks external spawn', async () => {
   const listed = await host.refresh();
   assert.equal(extCalls, 0);
   assert.equal(listed.servers.find((s) => s.id === 'ext')?.state, 'off');
-  assert.equal(listed.servers.find((s) => s.id === 'fs')?.state, 'running');
+  assert.equal(listed.servers.find((s) => s.id === 'fs')?.state, 'error');
 });
 
 test('owner prompt helpers list secret names not values', () => {
