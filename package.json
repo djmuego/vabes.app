@@ -8,12 +8,16 @@
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "1.30.0",
+    "@xterm/addon-fit": "0.11.0",
+    "@xterm/xterm": "6.0.0",
+    "better-auth": "1.7.19",
     "fontkit": "2.0.4",
+    "node-pty": "1.1.0",
     "pdfkit": "0.20.2"
   },
   "scripts": {
     "test": "node --test",
-    "mcp:vibes.app": "node --test app/lib/mcp-config.test.mjs app/lib/mcp-github-preset.test.mjs app/lib/mcp-cursor-preset.test.mjs app/lib/mcp-codex-preset.test.mjs app/lib/mcp-connector-env.test.mjs app/lib/vabes-mcp-connector-id.test.mjs app/lib/mcp-host.test.mjs app/lib/vabes-mcp-runtime.test.mjs app/lib/vabes-mcp-stack.test.mjs app/lib/monitor-mcp-api.test.mjs app/lib/vabes-connector-route.test.mjs app/lib/vabes-connector-executor.test.mjs app/lib/architect-subscription-gate.test.mjs app/lib/planning-compose-options.test.mjs app/lib/owl-reasoning-route.test.mjs",
+    "mcp:vibes.app": "node --test app/lib/mcp-config.test.mjs app/lib/mcp-github-preset.test.mjs app/lib/mcp-cursor-preset.test.mjs app/lib/mcp-codex-preset.test.mjs app/lib/mcp-connector-env.test.mjs app/lib/vabes-mcp-connector-id.test.mjs app/lib/mcp-host.test.mjs app/lib/vabes-mcp-runtime.test.mjs app/lib/vabes-mcp-stack.test.mjs app/lib/vabes-mcp-board-status.test.mjs app/lib/vabes-mcp-knowledge.test.mjs app/lib/monitor-mcp-api.test.mjs app/lib/vabes-connector-route.test.mjs app/lib/vabes-connector-executor.test.mjs app/lib/architect-subscription-gate.test.mjs app/lib/planning-compose-options.test.mjs app/lib/owl-reasoning-route.test.mjs app/settings-connections-runtime.test.mjs",
     "test:mcp": "npm run mcp:vibes.app"
   }
 }

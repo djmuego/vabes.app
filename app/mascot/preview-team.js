@@ -6,9 +6,14 @@
  const characters=art.characters,find=id=>characters.find(c=>c.id===id),listeners=new Set();
  let saved={};try{saved=JSON.parse(localStorage.getItem(key)||'{}')||{};}catch{}
  const query=new URLSearchParams(globalThis.location?.search||'');
- let hero=find(query.get('hero'))||find(saved.hero)||characters[0],style=query.get('skin')==='2d'?'2d':saved.style==='3d-reference'?'3d-reference':'2d',lang='ru',instance=null,dead=false;
+ const styles=['2d','3d-reference'];
+ const retiredQuery=query.get('skin')==='cyber',retiredSaved=saved.style==='cyber';
+ let style=query.has('skin')?(styles.includes(query.get('skin'))?query.get('skin'):'2d'):styles.includes(saved.style)?saved.style:'2d';
+ let hero=find(query.get('hero'))||(retiredSaved?find(saved.hero):find(saved.regularHero))||find(saved.hero)||characters[0];
+ let lang='ru',instance=null,dead=false;
  const theme=()=>hero.sourceAppearanceId||hero.compatibilityTheme||'hologram';
- const persist=()=>{try{localStorage.setItem(key,JSON.stringify({hero:hero.id,style}));}catch{}};
+ const persist=()=>{try{localStorage.setItem(key,JSON.stringify({hero:hero.id,style,regularHero:hero.id}));}catch{}};
+ if(retiredSaved||retiredQuery)persist();
  const notify=()=>{for(const fn of listeners)fn({hero,style});document.dispatchEvent(new CustomEvent('vabes-preview-team',{detail:{heroId:hero.id,style}}));};
  // This facade exists only in the preview page. Shared artwork and default application themes are untouched.
  globalThis.VabesThemeArt=Object.freeze({...base,
@@ -33,8 +38,15 @@
   document.documentElement.dataset.previewHero=hero.id;
   document.documentElement.dataset.previewStyle=style;
  }
- function selectHero(id){const next=find(id);if(dead||!next)return false;if(next===hero)return true;adapter()?.setTheme('natural');hero=next;applyHero();persist();notify();return true;}
- function setStyle(next){if(dead||!['2d','3d-reference'].includes(next))return false;if(style===next)return true;style=next;applyHero();persist();notify();return true;}
+ function selectHero(id){
+  const next=find(id);if(dead||!next)return false;if(next===hero)return true;
+  adapter()?.setTheme('natural');hero=next;applyHero();persist();notify();return true;
+ }
+ function setStyle(next){
+  if(dead||!styles.includes(next))return false;
+  if(style===next)return true;
+  style=next;applyHero();persist();notify();return true;
+ }
  function updateActivity(snapshot){const value=globalThis.VabesActivity?.derive(snapshot)||{id:null};adapter()?.configure({activity:value.id});return value;}
  function refresh(){if(dead)return;try{updateActivity(typeof D==='undefined'?null:D);}catch{}}
  function destroy(){if(dead)return;dead=true;instance?.configure({demo:true,ambient:false});instance?.stop();instance?.destroy();instance=null;listeners.clear();globalThis.VabesThemeArt=base;}

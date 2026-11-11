@@ -2,117 +2,467 @@
   "v": 0,
   "project": "vabes",
   "title": "Vabes",
-  "updated": "2026-11-08T17:00:00+07:00",
+  "updated": "2026-11-10T05:25:15+07:00",
   "target": {
-    "date": "2026-12-11",
-    "label": "Коммерция после заморозки Луны"
+    "date": "2026-11-30",
+    "label": "Рабочий ориентир владельца: ноябрь / около 20 дней от 10.11; 30.11 для выбранного объёма, не прогноз всего реестра"
   },
-  "hotFiles": ["app/index.html", "app/monitor.mjs"],
-  "weights": { "S": 1, "M": 2, "L": 3 },
+  "hotFiles": [
+    "app/index.html",
+    "app/monitor.mjs"
+  ],
+  "weights": {
+    "S": 1,
+    "M": 2,
+    "L": 3
+  },
   "baseline": {
     "at": "2026-11-08T17:00:00+07:00",
     "by": "owner-request",
     "note": "Стартовая карта vNext для W143: план на экране, без автоматической записи процентов агентами."
   },
   "groups": [
-    { "id": "engine", "title": "Движок циклов (P0)" },
-    { "id": "cycles", "title": "Циклы во все проекты (P1)" },
-    { "id": "interface", "title": "Простота разделов (P1)" },
-    { "id": "home", "title": "Главная (FREEZE)" },
-    { "id": "plan", "title": "План проекта (W143)" },
-    { "id": "commerce", "title": "Коммерция (после 11.12)" }
+    {
+      "id": "engine",
+      "title": "Движок циклов (P0)"
+    },
+    {
+      "id": "cycles",
+      "title": "Циклы во все проекты (P1)"
+    },
+    {
+      "id": "interface",
+      "title": "Простота разделов (P1)"
+    },
+    {
+      "id": "home",
+      "title": "Главная (FREEZE)"
+    },
+    {
+      "id": "plan",
+      "title": "План проекта (W143)"
+    },
+    {
+      "id": "commerce",
+      "title": "Поставка и продажи"
+    },
+    {
+      "id": "platform",
+      "title": "Проект, знания и подключения"
+    },
+    {
+      "id": "communication",
+      "title": "Чаты и голос"
+    },
+    {
+      "id": "operations",
+      "title": "Ресурсы, качество и отчёты"
+    },
+    {
+      "id": "future",
+      "title": "Дальнейший объём — вне минимального ноябрьского выпуска"
+    }
   ],
   "modules": [
     {
       "id": "engine-integ",
-      "title": "ENGINE-INTEGRATION",
+      "title": "Движок: сохранность и подключение",
       "group": "engine",
       "weight": "L",
-      "phase": "uphill",
-      "slices": ["ENGINE-INTEG", "STATE-GUARD", "LIVENESS"],
-      "docs": ["Obsidian/00 Главное/00 Карта исполнения vNext.md"],
-      "estimate": { "pct": 35, "written": 20, "note": "окно перезапуска впереди" }
+      "slices": [
+        "ENGINE-INTEG",
+        "ENGINE-INTEGRATION",
+        "STATE-GUARD",
+        "BOARD-LIVENESS",
+        "LIVENESS",
+        "OWNER-QUEUE-HYGIENE",
+        "P0-FALSE-LIMIT",
+        "P0-LIMIT-SIGNAL",
+        "LOOP-GUARD",
+        "LOOP-PROVIDER-LIMIT-WAIT",
+        "LOOP-STRONG-BLOCK-ROUTING",
+        "BOARD-INCIDENT-SLA",
+        "G01",
+        "G02",
+        "G03",
+        "G08",
+        "G10",
+        "G11"
+      ],
+      "docs": [
+        ".business/modules/engine-integ.md",
+        "plans/engine-integration-window-for-cursor.en.md",
+        "plans/state-guard-for-cursor.en.md",
+        "app/monitor.mjs"
+      ]
     },
     {
       "id": "luna-mem",
-      "title": "LUNA-FIRST-MEMORY",
+      "title": "Память и безопасная очередь запуска",
       "group": "engine",
       "weight": "M",
-      "phase": "uphill",
-      "slices": ["LUNA-FIRST", "MEMHOLD"],
-      "docs": [],
-      "estimate": { "pct": 25, "written": 15 }
+      "slices": [
+        "LUNA-FIRST",
+        "MEMHOLD"
+      ],
+      "docs": [
+        ".business/modules/luna-mem.md",
+        "plans/luna-first-memory-for-cursor.en.md",
+        "app/monitor.mjs"
+      ]
     },
     {
       "id": "runner-dist",
-      "title": "RUNNER-DISTRIBUTION",
+      "title": "Версионный запуск циклов",
       "group": "cycles",
       "weight": "M",
-      "phase": "uphill",
-      "slices": ["RUNNER-DIST", "G32"],
-      "docs": [],
-      "estimate": { "pct": 20, "written": 10 }
+      "slices": [
+        "RUNNER-DIST",
+        "RUNNER-DISTRIBUTION",
+        "G32"
+      ],
+      "docs": [
+        ".business/modules/runner-dist.md",
+        "plans/runner-distribution-for-cursor.en.md",
+        "tools/cursor-loop/cursor-loop.ps1"
+      ]
     },
     {
       "id": "tablo-ui",
-      "title": "Табло и разделы",
+      "title": "Табло и навигация",
       "group": "interface",
       "weight": "L",
-      "phase": "downhill",
-      "slices": ["W130", "W89", "UI-PROJECT"],
-      "docs": ["Obsidian/30 Интерфейс"],
-      "estimate": { "pct": 55, "written": 45 }
+      "slices": [
+        "W130",
+        "UI-PROJECT",
+        "GLOBAL-CODEX-SHELL",
+        "GLOBAL-WORDMARK",
+        "STATUS-COLOR-TOKEN-SPLIT",
+        "P0-EMBED",
+        "EMBED-GUARD",
+        "VABES-OWNER-HEADER-RAIL"
+      ],
+      "docs": [
+        ".business/modules/tablo-ui.md",
+        "app/index.html",
+        "app/lib/dashboard-nav-home.test.mjs",
+        "plans/global-codex-shell-1110.en.md"
+      ]
     },
     {
       "id": "project-plan",
-      "title": "Страница «Проект»",
+      "title": "Выбор модуля и назначение работы",
       "group": "plan",
       "weight": "L",
-      "phase": "uphill",
-      "slices": ["PLAN-", "W143", "PROJECT-PLAN"],
-      "docs": ["plans/project-plan-page-for-cursor.en.md"],
-      "estimate": { "pct": 30, "written": 18 }
+      "slices": [
+        "PLAN-3",
+        "PLAN-4",
+        "PLAN-5",
+        "PLAN-6",
+        "PLAN-T1",
+        "PLAN-A1",
+        "PLAN-A2",
+        "PLAN-A3",
+        "PLAN-A4",
+        "PLAN-A5",
+        "PLAN-A6",
+        "M5-MODULES",
+        "W154"
+      ],
+      "docs": [
+        ".business/modules/project-plan.md",
+        "plans/project-plan-page-for-cursor.en.md",
+        "app/lib/project-plan-launch.mjs",
+        "app/lib/plan-project-tasks.mjs"
+      ]
     },
     {
       "id": "plan-api",
-      "title": "GET /api/plan и карта",
+      "title": "Доказательства и расчёт готовности",
       "group": "plan",
       "weight": "M",
-      "phase": "uphill",
-      "slices": ["PLAN-INTEG", "PLAN-1", "PLAN-2"],
-      "docs": [],
-      "estimate": { "pct": 40, "written": 22 }
+      "slices": [
+        "W143",
+        "PLAN-0",
+        "PLAN-1",
+        "PLAN-2",
+        "PLAN-2B",
+        "PLAN-INTEG",
+        "PROJECT-PLAN-INTEG",
+        "PROJECT-PLAN-PAGE",
+        "G18"
+      ],
+      "docs": [
+        ".business/modules/plan-api.md",
+        "Obsidian/40 Работа/План проекта — модули, готовность и рост плана (W143).md",
+        "app/lib/plan-evidence.mjs",
+        "app/lib/plan-model.mjs",
+        "app/lib/plan-standards.mjs",
+        "app/lib/monitor-plan-api.mjs"
+      ]
     },
     {
       "id": "home-map",
-      "title": "Главная · карта",
+      "title": "Прежняя Главная — сохранённая основа",
       "group": "home",
       "weight": "M",
-      "phase": "downhill",
-      "slices": ["W94", "HOME-"],
-      "docs": [],
-      "hidden": true,
-      "estimate": { "pct": 70, "written": 60 }
+      "slices": [
+        "W94",
+        "W103",
+        "W107",
+        "HOME"
+      ],
+      "docs": [
+        ".business/modules/home-map.md",
+        "app/home-galaxy.js",
+        "plans/galaxy-refactor/22-chat-a-resume-0411.en.md"
+      ],
+      "hidden": true
     },
     {
       "id": "galaxy",
-      "title": "Галактика (вне циклов)",
+      "title": "Галактика — представление команды",
       "group": "home",
       "weight": "S",
-      "phase": "downhill",
-      "slices": ["GALAXY"],
-      "docs": [],
-      "estimate": { "pct": 15, "written": 10 }
+      "slices": [
+        "GALAXY",
+        "BOARD-GALAXY-ROUTE",
+        "GT",
+        "GX"
+      ],
+      "docs": [
+        ".business/modules/galaxy.md",
+        "plans/galaxy-refactor/23-team-view-v1.en.md",
+        "app/home-galaxy.js"
+      ]
     },
     {
       "id": "commerce",
-      "title": "Лицензия и поставка",
+      "title": "Установка, лицензия и поставка",
       "group": "commerce",
       "weight": "L",
-      "phase": "uphill",
-      "slices": ["G29", "G30", "G31"],
-      "docs": [".business"],
-      "estimate": { "pct": 5, "written": 0 }
+      "slices": [
+        "W1-6",
+        "W1-7"
+      ],
+      "docs": [
+        ".business/modules/commerce.md",
+        ".business/Коммерческая поставка — упаковка, защита и общие библиотеки.md"
+      ]
+    },
+    {
+      "id": "project-onboarding",
+      "title": "Добавление проекта и первая работа",
+      "group": "platform",
+      "weight": "M",
+      "slices": [
+        "G19"
+      ],
+      "docs": [
+        ".business/modules/project-onboarding.md",
+        "app/project-registry.mjs",
+        "app/project-registry.test.mjs",
+        "app/managed-loop.mjs",
+        "Obsidian/10 Продукт/Первое знакомство — сова проводит настройку.md"
+      ]
+    },
+    {
+      "id": "workflow-acceptance",
+      "title": "Очередь, ревью и принятие результата",
+      "group": "platform",
+      "weight": "M",
+      "slices": [
+        "G09",
+        "G12",
+        "G13",
+        "G14",
+        "G15",
+        "M2-MERGE-TO-MAIN",
+        "BULK-GO-DOUBTFUL-QUEUE"
+      ],
+      "docs": [
+        ".business/modules/workflow-acceptance.md",
+        "app/lib/plan-project-tasks.mjs",
+        "plans/owner-queue-hygiene-for-cursor.en.md"
+      ]
+    },
+    {
+      "id": "mcp-connectors",
+      "title": "MCP и подключения исполнителей",
+      "group": "platform",
+      "weight": "M",
+      "slices": [
+        "G16",
+        "G20",
+        "W193",
+        "VABES-MCP",
+        "VABES-MCPB",
+        "MCP-LUNA-PORT"
+      ],
+      "docs": [
+        ".business/modules/mcp-connectors.md",
+        "MCP/README.md",
+        "app/lib/vabes-mcp-builtin-server.mjs",
+        ".business/Подключения Vabes — MCP, CLI и протоколы.md"
+      ]
+    },
+    {
+      "id": "knowledge-methodology",
+      "title": "База знаний и авторская методика",
+      "group": "platform",
+      "weight": "M",
+      "slices": [
+        "G17",
+        "G36",
+        "G38",
+        "W159",
+        "W172",
+        "METHODOLOGY"
+      ],
+      "docs": [
+        ".business/modules/knowledge-methodology.md",
+        "app/lib/vabes-stack-library.mjs",
+        ".business/Методика Vibe — для архитектора проекта.md",
+        "Obsidian/10 Продукт/Методика Vabes v2 — управляемая AI-разработка.md"
+      ]
+    },
+    {
+      "id": "chats-architect",
+      "title": "Чаты, архитектор и рабочая зона",
+      "group": "communication",
+      "weight": "M",
+      "slices": [
+        "CHATS",
+        "CHAT-MESSAGE-ACTIONS",
+        "CHAT-CYCLE-CHILD",
+        "CHAT-OWNER-UX",
+        "W171",
+        "W191",
+        "W192",
+        "G33",
+        "G35",
+        "META-ARCH",
+        "W156",
+        "W157",
+        "G28"
+      ],
+      "docs": [
+        ".business/modules/chats-architect.md",
+        "app/lib/chats-hub.mjs",
+        "app/lib/chats-history-store.mjs",
+        "plans/chats-owner-fixes-1110-for-codex.en.md"
+      ]
+    },
+    {
+      "id": "voice-conversation",
+      "title": "Голос и разговор с героем",
+      "group": "communication",
+      "weight": "M",
+      "slices": [
+        "W89",
+        "W113",
+        "G37",
+        "VOICE-MODULE",
+        "VOICE-LIVE",
+        "VABES-WAKE"
+      ],
+      "docs": [
+        ".business/modules/voice-conversation.md",
+        "app/lib/voice-live-controller.mjs",
+        "app/lib/chats-voice-controller.mjs",
+        "plans/w89-live-drawer-latency-for-cursor.en.md"
+      ]
+    },
+    {
+      "id": "token-quality",
+      "title": "Токены, стоимость и качество результата",
+      "group": "operations",
+      "weight": "M",
+      "slices": [
+        "G06",
+        "G07",
+        "G21",
+        "G34",
+        "TEAM-QUALITY"
+      ],
+      "docs": [
+        ".business/modules/token-quality.md",
+        "plans/tokens-g07-slices-for-cursor.en.md",
+        "plans/team-quality-feed-for-cursor.en.md",
+        "app/monitor.mjs"
+      ]
+    },
+    {
+      "id": "reports-notifications",
+      "title": "Отчёты и уведомления",
+      "group": "operations",
+      "weight": "M",
+      "slices": [
+        "G04",
+        "G05",
+        "TELEGRAM-REPORT",
+        "HEADER-REPORT",
+        "EVENT-SOUNDS"
+      ],
+      "docs": [
+        ".business/modules/reports-notifications.md",
+        "app/telegram-settings.mjs",
+        "Obsidian/00 Главное/00 Карта исполнения vNext.md"
+      ]
+    },
+    {
+      "id": "power-recovery",
+      "title": "Ресурсы, режим питания и восстановление",
+      "group": "operations",
+      "weight": "M",
+      "slices": [
+        "KEEP-AWAKE",
+        "POWER-MODES",
+        "POWER-RECOVERY",
+        "NO-POPUP",
+        "NP-2"
+      ],
+      "docs": [
+        ".business/modules/power-recovery.md",
+        "app/lib/windows-power-policy.mjs",
+        "app/lib/monitor-power-policy-api.mjs",
+        "widget/build-widget.ps1"
+      ]
+    },
+    {
+      "id": "site-marketing",
+      "title": "Сайт, статьи и путь клиента",
+      "group": "commerce",
+      "weight": "M",
+      "slices": [
+        "SITE"
+      ],
+      "docs": [
+        ".business/modules/site-marketing.md",
+        "site-v2/build.mjs",
+        "site-v2/deploy/deploy-site-v2.ps1"
+      ]
+    },
+    {
+      "id": "remote-access-future",
+      "title": "Отложенный объём: удалённость, права и откат",
+      "group": "future",
+      "weight": "M",
+      "slices": [
+        "G22",
+        "G23",
+        "G24",
+        "G25",
+        "G26",
+        "G27",
+        "G29",
+        "G30",
+        "G31"
+      ],
+      "docs": [
+        ".business/modules/remote-access-future.md",
+        "Obsidian/00 Главное/00 Карта исполнения vNext.md"
+      ]
     }
   ]
 }

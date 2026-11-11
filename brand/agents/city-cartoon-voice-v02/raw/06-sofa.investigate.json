@@ -1,0 +1,15 @@
+{
+  "text": "Разбираюсь.",
+  "prompt": "[playful] Разбираюсь.",
+  "voiceSettings": {
+    "stability": 0.45,
+    "similarity_boost": 0.8,
+    "style": 0.15,
+    "use_speaker_boost": true,
+    "speed": 1
+  },
+  "generatedAt": "2026-11-10T00:07:40.450Z",
+  "voiceId": "fDeOZu1sNd7qahm2fV4k",
+  "modelId": "eleven_v3",
+  "sourceSha256": "6d3a38104c51b5c4cc4efde32b69a6003d46b3fad67525a1518a0c4349382594"
+}

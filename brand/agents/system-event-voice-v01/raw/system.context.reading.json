@@ -1,0 +1,14 @@
+{
+  "text": "Разбираю контекст.",
+  "voiceSettings": {
+    "stability": 0.45,
+    "similarity_boost": 0.8,
+    "style": 0.15,
+    "use_speaker_boost": true,
+    "speed": 1
+  },
+  "generatedAt": "2026-11-09T23:46:32.488Z",
+  "voiceId": "vpUqfpCIn34tjFW4KHjt",
+  "modelId": "eleven_v3",
+  "sourceSha256": "e6896049fc85ed8de6423a3550ab1c2d16d0a6bd11e8182be09d7ff951f2e705"
+}

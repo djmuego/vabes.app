@@ -2581,7 +2581,42 @@ body.dashboard-sec-chats .chats-vsc-workbench .chats-files-preview{background:#1
 body.dashboard-sec-chats .chats-vsc-workbench .chats-terminal{--term-bg:#1d1e20;--term-chrome:#232427;--term-line:#383a3f}
 body.dashboard-sec-chats .chats-vsc-workbench .chats-terminal-tabs{background:#202124}
 </style>
-</head><body class="nav-top" data-source-file="app/index.html">
+<style id="vabes-shell-chrome-unify-1111">
+@import url(/brand/tokens.css);
+/* Unified dashboard shell — chat/Codex neutral greys on rail + pages; header .top chrome unchanged. Library (#s-stack-library) excluded — keeps existing palette. */
+body.nav-top{
+  --shell-bg:var(--vabes-shell-canvas,#181818);
+  --shell-surface:var(--vabes-shell-rail,#202020);
+  --shell-raised:var(--vabes-shell-panel,#292929);
+  --shell-active:var(--vabes-active,#333333);
+  --shell-border:var(--vabes-border,#353535);
+  --shell-border-strong:var(--vabes-border-strong,#4a4a4a);
+  --shell-text:var(--vabes-text,#f1efea);
+  --shell-muted:var(--vabes-secondary,#a7a59f);
+}
+body.nav-top:not(:has(#s-stack-library.on)){
+  --bg:var(--shell-bg);--card:var(--shell-surface);--card2:var(--shell-raised);--card3:var(--shell-active);
+  --line:var(--shell-border);--line2:var(--shell-border-strong);--ink:var(--shell-text);--mut:var(--shell-muted);
+  background:var(--shell-bg);color:var(--shell-text);font-family:var(--vabes-font-ui,"Inter Variable","Segoe UI",sans-serif);
+}
+body.nav-top .top{z-index:30}
+body.nav-top:not(:has(#s-stack-library.on)) .shell,body.nav-top:not(:has(#s-stack-library.on)) main{background:var(--shell-bg)}
+body.nav-top:not(:has(#s-stack-library.on)) #dock{background:var(--shell-surface)!important;border-top-color:var(--shell-border)!important}
+@media(min-width:900px){
+  html body.nav-top .side.side--top,
+  html body.nav-top.rail-expanded .side.side--top,
+  html body.nav-top.menu-open .side.side--top{
+    top:var(--top-h)!important;bottom:auto!important;
+    height:calc(100dvh - var(--top-h))!important;min-height:calc(100dvh - var(--top-h))!important;max-height:calc(100dvh - var(--top-h))!important;
+    background:var(--shell-surface)!important;border-right:1px solid var(--shell-border)!important;
+    box-shadow:8px 0 22px color-mix(in srgb,#000 32%,transparent);
+  }
+  html body.nav-top.rail-expanded .side.side--top{z-index:25!important}
+  html body.nav-top.rail-expanded .top,html body.nav-top.menu-open .top{z-index:30!important;background:rgba(21,23,27,.92);backdrop-filter:blur(14px);border-bottom:1px solid var(--shell-border)}
+  body.nav-top .side.side--top .nv.on{background:color-mix(in srgb,var(--brand,#d6c4a5) 12%,var(--shell-raised));border-color:var(--shell-border-strong);color:var(--shell-text)}
+}
+body.nav-top.rail-expanded .side.side--top,body.nav-top.menu-open .side.side--top{background:var(--shell-surface)!important}
+</style></head><body class="nav-top" data-source-file="app/index.html">
 <div class="app-sky" aria-hidden="true"></div>
 <div class="top">
   <div class="row1">
@@ -2589,11 +2624,11 @@ body.dashboard-sec-chats .chats-vsc-workbench .chats-terminal-tabs{background:#2
     <div class="top-actions">
     <button type="button" class="ibtn" id="headerSoundToggle" aria-pressed="false" aria-label="Звуки событий" title="Звуки при критических событиях Vabes"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18 6a8.5 8.5 0 0 1 0 12"/></svg></button>
     <button type="button" class="ibtn rail-icon" id="headerWakeToggle" aria-pressed="false" aria-label="Включить позывной «Вайб»" title="Включить позывной: «Вайб», «Вайбис», «Вабес»"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3m-4 0h8"/></svg></button>
-    <div class="header-power-wrap"><button type="button" class="ibtn" id="headerPowerBtn" aria-controls="headerPowerPop" aria-haspopup="dialog" aria-expanded="false" aria-label="Электропитание" title="Режим питания Vabes"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9Z"/><path d="M10 21h4"/></svg></button><div id="headerPowerPop" class="header-power-pop" role="dialog" aria-labelledby="powerPopTitle" hidden></div></div>
+    <div class="header-power-wrap"><button type="button" class="ibtn" id="headerPowerBtn" aria-controls="headerPowerPop" aria-haspopup="dialog" aria-expanded="false" aria-label="Электропитание" title="Режим питания Vabes"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m13.8 2-8 10.2h5.2L10.2 22l8-10.2H13L13.8 2Z" stroke-linejoin="round"/></svg></button><div id="headerPowerPop" class="header-power-pop" role="dialog" aria-labelledby="powerPopTitle" hidden></div></div>
     <div class="topnav-aside" id="topSystemMetrics" aria-label="Нагрузка системы">
      <div class="header-sys-sensors topnav-sys-sensors" id="headerSystemSensors" role="group" aria-label="Нагрузка системы" hidden></div>
     </div>
-    <div class="header-notify-wrap"><button type="button" class="ibtn" id="bell" aria-controls="headerNotifyPop" aria-haspopup="dialog" aria-expanded="false" aria-label="Уведомления" title="Уведомления и события"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m13.8 2-8 10.2h5.2L10.2 22l8-10.2H13L13.8 2Z" stroke-linejoin="round"/></svg><span class="notify-badge" id="notifyBadge" hidden></span></button><div id="headerNotifyPop" class="header-notify-pop" role="dialog" aria-labelledby="notifyPopTitle" hidden></div></div>
+    <div class="header-notify-wrap"><button type="button" class="ibtn" id="bell" aria-controls="headerNotifyPop" aria-haspopup="dialog" aria-expanded="false" aria-label="Уведомления" title="Уведомления и события"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9Z"/><path d="M10 21h4"/></svg><span class="notify-badge" id="notifyBadge" hidden></span></button><div id="headerNotifyPop" class="header-notify-pop" role="dialog" aria-labelledby="notifyPopTitle" hidden></div></div>
     </div>
     </div>
   </div>

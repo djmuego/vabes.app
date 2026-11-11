@@ -86,6 +86,31 @@ test('user registry overlay keeps lanes.json project metadata for monitor and pl
   assert.equal(cfg.projects.hub.repository, 'https://github.com/example/hub');
 });
 
+test('user project stores icon, planning hero and system prompt', () => {
+  const f = fixture();
+  const created = f.registry.create({
+    name: 'Plan UI',
+    key: 'plan-ui',
+    folder: f.project,
+    icon: 'code',
+    planningHero: '09-adam',
+    systemPrompt: 'Follow Karkas methodology.',
+  });
+  assert.equal(created.ok, true);
+  const row = f.registry.status().projects.find((p) => p.key === 'plan-ui');
+  assert.equal(row.icon, 'code');
+  assert.equal(row.planningHero, '09-adam');
+  assert.equal(row.systemPrompt, 'Follow Karkas methodology.');
+  assert.equal(
+    f.registry.update({ key: 'plan-ui', planningHero: '', systemPrompt: 'Updated rules.' }).ok,
+    true,
+  );
+  const updated = f.registry.status().projects.find((p) => p.key === 'plan-ui');
+  assert.equal(updated.planningHero, '');
+  assert.equal(updated.systemPrompt, 'Updated rules.');
+  assert.equal(f.registry.create({ name: 'Bad', folder: path.join(f.dir, 'bad'), planningHero: 'xx' }).ok, false);
+});
+
 test('picker has an owned topmost dialog and explicit cancellation frees the wizard without a late result', async () => {
  let child,kills=0,args;const pending=pickProjectFolder({platform:'win32',spawnImpl:(exe,argv)=>{args=argv;child=new EventEmitter();child.stdout=new EventEmitter();child.kill=()=>kills++;return child;}});
  assert.match(args.at(-1),/TopMost=\$true/);assert.match(args.at(-1),/ShowDialog\(\$owner\)/);

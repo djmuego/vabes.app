@@ -19,17 +19,17 @@ test('shouldSpeakChatReply: on when speak enabled and voice not off', () => {
 
 test('formatOwlChatModeLine: shows daily-limit during active browser playback', () => {
   const line = formatOwlChatModeLine(
-    { gemini: { configured: true }, voice: { provider: 'auto' }, eleven: { configured: true } },
+    { planning: { architectChannel: 'cursor' }, gemini: { configured: true }, voice: { provider: 'auto' }, eleven: { configured: true } },
     'ru',
     playbackFromSpeakAttempt({ usedPath: 'browser', ttsError: { code: 'daily-limit' }, lang: 'ru' }),
   );
-  assert.match(line, /Gemini/);
+  assert.match(line, /Cursor CLI/);
   assert.match(line, /дневной лимит/);
 });
 
 test('formatOwlChatModeLine: ElevenLabs when configured and no active playback yet', () => {
   const line = formatOwlChatModeLine(
-    { gemini: { configured: true }, voice: { provider: 'auto' }, eleven: { configured: true } },
+    { planning: { architectChannel: 'cursor' }, gemini: { configured: false }, voice: { provider: 'auto' }, eleven: { configured: true } },
     'ru',
     null,
   );

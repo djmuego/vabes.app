@@ -1,0 +1,15 @@
+{
+  "text": "Нужен ваш ответ.",
+  "prompt": "[gently] Нужен ваш ответ.",
+  "voiceSettings": {
+    "stability": 0.45,
+    "similarity_boost": 0.8,
+    "style": 0.15,
+    "use_speaker_boost": true,
+    "speed": 1
+  },
+  "generatedAt": "2026-11-10T00:07:36.934Z",
+  "voiceId": "cgSgspJ2msm6clMCkdW9",
+  "modelId": "eleven_v3",
+  "sourceSha256": "05338616081e60ccde317ef28eb5dddd090378057ceaa4a560d291c54845ae27"
+}

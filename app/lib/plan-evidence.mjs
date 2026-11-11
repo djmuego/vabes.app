@@ -29,6 +29,7 @@ export function normalizeTaskId(raw) {
  */
 export function extractBoardTaskId(line) {
   const s = String(line ?? '');
+  if (/^\s*[-*]?\s*DONE\s+RELEASE-rc\d+/i.test(s)) return null;
   let m = s.match(/\bREADY FOR REVIEW\s+(?:cursor|codex|sonnet)\/([^\s]+)/i);
   if (m) return normalizeTaskId(m[1]);
   m = s.match(/\bDONE(?:\s+RELEASE)?\s+(?:\w+\s+)*([A-Z][A-Z0-9-]+)/);
@@ -42,17 +43,51 @@ export function extractBoardTaskId(line) {
   return null;
 }
 
+function rcReleaseTaskIds(line) {
+  const receipt = String(line ?? '').match(/^\s*[-*]?\s*DONE\s+RELEASE-rc\d+\s+(.+)$/i);
+  if (!receipt || /\bBLOCKED\b|merge not started|main unchanged/i.test(receipt[1])) return [];
+  const header = receipt[1].split(/[«(]/, 1)[0];
+  const providerTask = header.match(/\b(?:cursor|codex|sonnet)\/([a-z][a-z0-9-]+)/i);
+  const explicit = providerTask ? [normalizeTaskId(providerTask[1])] : [];
+  const taskTokens = (text) => {
+    const tokens = text.match(/\b[A-Z][A-Z0-9]*-[A-Z0-9]+(?:\/[A-Z0-9]+)*\b/g) || [];
+    return tokens.flatMap((token) => {
+      const [first, ...suffixes] = token.split('/');
+      const prefix = first.slice(0, first.lastIndexOf('-') + 1);
+      return [first, ...suffixes.map((suffix) => prefix + suffix)];
+    });
+  };
+  explicit.push(...taskTokens(header));
+  if (!explicit.length) {
+    const batch = receipt[1].match(/\bbatch merge\s+([^;)]+)/i);
+    if (batch) explicit.push(...taskTokens(batch[1]));
+  }
+  if (!explicit.length) {
+    const report = receipt[1].match(/\bRelease\s+rc\d+\s+([^»]+)»/i);
+    if (report) explicit.push(...taskTokens(report[1]));
+  }
+  return [...new Set(explicit.map(normalizeTaskId))];
+}
+
 /**
  * @param {string} line
  * @returns {number | null}
  */
 export function boardLineLevel(line) {
-  const s = String(line ?? '');
-  const u = s.toUpperCase();
-  if (/POST-RC|POST RC|PROBE/.test(u) && /\bPASS\b/.test(u)) return SLICE_LEVEL.probePass;
-  if (/\bDONE\s+RELEASE\b/.test(u)) return SLICE_LEVEL.doneRelease;
-  if (/\bREADY FOR REVIEW\b/.test(u)) return SLICE_LEVEL.ready;
-  if (/\bCLAIM\b/.test(u) && !/\bCLAIM RELEASE\b/.test(u)) return SLICE_LEVEL.claimed;
+  const event = String(line ?? '')
+    .trim()
+    .replace(/^[-*]\s*/, '')
+    .replace(/^\d{4}-\d{2}-\d{2}T\S+\s+/, '')
+    .replace(/^\d{4}-\d{2}-\d{2}\s+\d{2}:\d{2}(?::\d{2})?\s+/, '')
+    .toUpperCase();
+  if (/^(?:POST[- ]RC\b.*\bPASS\b|PROBE\s+PASS\b)/.test(event)) return SLICE_LEVEL.probePass;
+  if (/^DONE\s+RELEASE(?:\s+|[- ]RC\d+\s+)/.test(event)) {
+    return /\bBLOCKED\b|MERGE NOT STARTED|MAIN UNCHANGED/.test(event)
+      ? null
+      : SLICE_LEVEL.doneRelease;
+  }
+  if (/^READY FOR REVIEW\b/.test(event)) return SLICE_LEVEL.ready;
+  if (/^CLAIM\b/.test(event) && !/^CLAIM RELEASE\b/.test(event)) return SLICE_LEVEL.claimed;
   return null;
 }
 
@@ -63,11 +98,17 @@ export function boardLineLevel(line) {
 export function sliceLevelsFromBoard(text) {
   const levels = new Map();
   for (const line of String(text ?? '').split(/\r?\n/)) {
-    const id = extractBoardTaskId(line);
     const level = boardLineLevel(line);
-    if (!id || level == null) continue;
-    const prev = levels.get(id) ?? SLICE_LEVEL.plan;
-    if (level > prev) levels.set(id, level);
+    if (level == null) continue;
+    const rcIds = rcReleaseTaskIds(line);
+    const ids = /^\s*[-*]?\s*DONE\s+RELEASE-rc\d+/i.test(line)
+      ? rcIds
+      : [extractBoardTaskId(line)];
+    for (const id of ids) {
+      if (!id) continue;
+      const prev = levels.get(id) ?? SLICE_LEVEL.plan;
+      if (level > prev) levels.set(id, level);
+    }
   }
   return levels;
 }
@@ -82,7 +123,11 @@ const OWNER_ACCEPTANCE_REJECT =
 export function lineQualifiesAsOwnerAccepted(line) {
   const s = String(line ?? '');
   if (OWNER_ACCEPTANCE_REJECT.test(s)) return false;
-  return /(?:принято|accepted|owner accepted)/i.test(s);
+  const fields = s.split('·').map((field) => field.trim());
+  const ownerAt = fields.findIndex((field) => /^(?:ОТВЕТ ВЛАДЕЛЬЦА|OWNER ANSWER)$/i.test(field));
+  if (ownerAt < 0 || !fields[ownerAt + 1]) return false;
+  const decision = fields.slice(ownerAt + 2).join(' · ').trim();
+  return /^(?:GO\s*:\s*)?(?:принято(?:\s+владельцем)?|owner accepted|accepted)[.!]?(?:\s*(?:Evidence|Доказательства)\s*:.*)?$/i.test(decision);
 }
 
 /**

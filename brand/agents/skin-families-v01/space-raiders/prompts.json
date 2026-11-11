@@ -1,0 +1,199 @@
+{
+  "family": "space-raiders",
+  "labelRu": "Космические разбойники",
+  "status": "generated-reference-skins",
+  "generator": "ChatGPT built-in image_gen",
+  "transparentBackground": true,
+  "rosterSize": 9,
+  "identityPolicy": "Names, specialties and locked voice IDs remain canonical; this family changes appearance only.",
+  "basePrompt": "Use case: stylized-concept. Original premium animated-feature space adventurer character skin for Vabes app, family 'Space Raiders'. One character only. Full body visible, feet hands and head within frame with breathing room, near-frontal three-quarter standing portrait. Actual transparent alpha background, no backdrop or floor, no lettering except requested single chest badge letter. Cohesive hand-crafted high-end 3D look: softly beveled manufactured details, expressive readable face, refined studio light, worn-but-elegant space workwear, dark graphite/cream panels, warm brass hardware, selected accent color. Colorful humor, adult audience appeal, strong individual silhouette, approachable charismatic colleague. Two main arms with articulated hands, two legs, suitable for later humanoid Blender rig. Not a weapon scene; no franchise copies, no exposed nudity, no infant doll, no generic uniform robot. ",
+  "characters": [
+    {
+      "id": "01-vabes",
+      "name": "Vabes",
+      "prompt": "Use case: stylized-concept. Create a premium, very original full-body 3D animation character design on a genuinely transparent background: Vabes, the adult masculine robot chief architect and mentor of an eccentric coding robot crew. One character only, feet and hands fully visible, front three-quarter at almost frontal angle, centered, neutral relaxed confident stance suitable to model in Blender. He should read as an ordinary fit adult man rendered as a charismatic machine: athletic/slim everyday proportions, broad enough shoulders, narrow waist, NOT bulky bodybuilder, not round chibi baby, not fat, not human skin. About four-and-a-half head heights tall, clearly readable sculptural forms. Unique signature angular mechanical head: brushed warm ivory angular jaw with subtle asymmetrical smirk seam, dark graphite brow visor with two slim expressive warm-cyan illuminated eyes, one eyebrow subtly lifted, compact swept-back metal crest resembling a tasteful masculine hairstyle, two small mechanical ear hubs. Short fitted navy/graphite engineer pilot jacket made from molded panels, bronze raised collar and cuffs, tan tool belt, large legible golden capital letter V centered on chest; elegant teal triangular chest core beneath V. One folded blueprint in belt, compact diagnostic wrist dial, clean four-finger robotic hands, articulated knees and practical cream/graphite boots with bronze edge. Slightly worn champagne-metal joints, tasteful ivory shoulder inserts, predominantly graphite and navy body, warm brass accents, restrained cyan light. Character should feel competent, cool, quietly funny, slightly roguish: the colleague who fixes the mess with one button and dry wit. High-end animated feature industrial design, smooth detailed bevels, believable manufactured mechanisms, refined studio lighting, no aggressive weapons, no helmet concealing expression, no desk lamp or lampshade head, no cape, no crown. No labels, logos or text except the one V. No background, no pedestal, no drop shadow, no extra characters. Original design with strong recognizable silhouette, not based on an existing franchise.",
+      "source": "../concepts/vabes-robot-pilot-v01.png"
+    },
+    {
+      "id": "03-ada",
+      "name": "Ada",
+      "p": "Ada, female anthropomorphic RACCOON hacker-engineer, nimble wiry body, expressive amber eyes in natural black raccoon mask, sly delighted grin, fluffy ringed tail visible curled beside body. Deep cobalt short utility jacket with brass zipper and coral circuit patches, cream shirt, small toolbelt, goggles pushed atop ears. One hand deftly holds a compact holographic debugging tablet, other offers a tiny screwdriver as if teaching a friend. Confident and funny, not a copy of any existing superhero raccoon. Clear capital A centered on chest badge. Adult proportions with recognizable animal head.",
+      "prompt": "Use case: stylized-concept. Original premium animated-feature space adventurer character skin for Vabes app, family 'Space Raiders'. One character only. Full body visible, feet hands and head within frame with breathing room, near-frontal three-quarter standing portrait. Actual transparent alpha background, no backdrop or floor, no lettering except requested single chest badge letter. Cohesive hand-crafted high-end 3D look: softly beveled manufactured details, expressive readable face, refined studio light, worn-but-elegant space workwear, dark graphite/cream panels, warm brass hardware, selected accent color. Colorful humor, adult audience appeal, strong individual silhouette, approachable charismatic colleague. Two main arms with articulated hands, two legs, suitable for later humanoid Blender rig. Not a weapon scene; no franchise copies, no exposed nudity, no infant doll, no generic uniform robot. Ada, female anthropomorphic RACCOON hacker-engineer, nimble wiry body, expressive amber eyes in natural black raccoon mask, sly delighted grin, fluffy ringed tail visible curled beside body. Deep cobalt short utility jacket with brass zipper and coral circuit patches, cream shirt, small toolbelt, goggles pushed atop ears. One hand deftly holds a compact holographic debugging tablet, other offers a tiny screwdriver as if teaching a friend. Confident and funny, not a copy of any existing superhero raccoon. Clear capital A centered on chest badge. Adult proportions with recognizable animal head.",
+      "source": "C:/Users/alex/.codex/generated_images/01a193ec-6bf4-7d12-be60-2c646f76fd98/exec-33424061-0d78-4d71-870d-cfac81aa9037.png"
+    },
+    {
+      "id": "02-bid",
+      "name": "Bik",
+      "p": "Bik, male anthropomorphic RHINOCEROS DevOps construction mechanic, sturdy muscular but not enormous, grey slate skin, small blunt rhino horn, warm weary amused eyes, a crooked halfsmile. Orange and charcoal space mechanic coveralls with sleeves rolled, ivory knee guards, brass buckles; broad square shoulders, compact strong legs. A giant socket spanner resting in one hand; belt with tidy cables. His expression says he can repair the ship while everyone debates. One clear capital B centered on chest. Distinct animal silhouette, no robot face.",
+      "prompt": "Use case: stylized-concept. Original premium animated-feature space adventurer character skin for Vabes app, family 'Space Raiders'. One character only. Full body visible, feet hands and head within frame with breathing room, near-frontal three-quarter standing portrait. Actual transparent alpha background, no backdrop or floor, no lettering except requested single chest badge letter. Cohesive hand-crafted high-end 3D look: softly beveled manufactured details, expressive readable face, refined studio light, worn-but-elegant space workwear, dark graphite/cream panels, warm brass hardware, selected accent color. Colorful humor, adult audience appeal, strong individual silhouette, approachable charismatic colleague. Two main arms with articulated hands, two legs, suitable for later humanoid Blender rig. Not a weapon scene; no franchise copies, no exposed nudity, no infant doll, no generic uniform robot. Bik, male anthropomorphic RHINOCEROS DevOps construction mechanic, sturdy muscular but not enormous, grey slate skin, small blunt rhino horn, warm weary amused eyes, a crooked halfsmile. Orange and charcoal space mechanic coveralls with sleeves rolled, ivory knee guards, brass buckles; broad square shoulders, compact strong legs. A giant socket spanner resting in one hand; belt with tidy cables. His expression says he can repair the ship while everyone debates. One clear capital B centered on chest. Distinct animal silhouette, no robot face.",
+      "source": "C:/Users/alex/.codex/generated_images/01a193ec-6bf4-7d12-be60-2c646f76fd98/exec-fe2aed12-180f-47c9-aa18-87165ab04d48.png"
+    },
+    {
+      "id": "05-evi",
+      "name": "Evi",
+      "p": "Evi, visibly ADULT HUMAN woman age27, beautiful brunette with a slightly tousled shoulder-length dark bob, confident intelligent hazel eyes, ironic eyebrow and playful halfsmile. Attractive curvy hourglass figure with shapely bust, natural proportions. Fully opaque fitted midnight-plum space flight suit that elegantly flatters her curves, highwaisted belt, short open ivory engineer jacket, gold piping and emerald diagnostic details, practical tall fitted boots. Clothed chest and covered pelvis, sophisticated lightly sensual heroine rather than pinup pose. She is security reviewer and investigator; holding a small scan lens, free hand on hip. One clear capital E on a centered metallic chest badge. Calm adult star charisma, no weapon, no named celebrity likeness.",
+      "prompt": "Use case: stylized-concept. Original premium animated-feature space adventurer character skin for Vabes app, family 'Space Raiders'. One character only. Full body visible, feet hands and head within frame with breathing room, near-frontal three-quarter standing portrait. Actual transparent alpha background, no backdrop or floor, no lettering except requested single chest badge letter. Cohesive hand-crafted high-end 3D look: softly beveled manufactured details, expressive readable face, refined studio light, worn-but-elegant space workwear, dark graphite/cream panels, warm brass hardware, selected accent color. Colorful humor, adult audience appeal, strong individual silhouette, approachable charismatic colleague. Two main arms with articulated hands, two legs, suitable for later humanoid Blender rig. Not a weapon scene; no franchise copies, no exposed nudity, no infant doll, no generic uniform robot. Evi, visibly ADULT HUMAN woman age27, beautiful brunette with a slightly tousled shoulder-length dark bob, confident intelligent hazel eyes, ironic eyebrow and playful halfsmile. Attractive curvy hourglass figure with shapely bust, natural proportions. Fully opaque fitted midnight-plum space flight suit that elegantly flatters her curves, highwaisted belt, short open ivory engineer jacket, gold piping and emerald diagnostic details, practical tall fitted boots. Clothed chest and covered pelvis, sophisticated lightly sensual heroine rather than pinup pose. She is security reviewer and investigator; holding a small scan lens, free hand on hip. One clear capital E on a centered metallic chest badge. Calm adult star charisma, no weapon, no named celebrity likeness.",
+      "source": "C:/Users/alex/.codex/generated_images/01a193ec-6bf4-7d12-be60-2c646f76fd98/exec-0a57c3f3-8953-4ab5-9a61-2f273bb50adb.png"
+    },
+    {
+      "id": "06-sofa",
+      "name": "Sofa",
+      "p": "Sofa, adult HUMAN woman knowledge navigator and archivist, warm olive skin, elegant silver-grey short hair and small round gold spectacles, lively dark eyes, knowing mischievous smile. Slim, comfortable mature adult body, teal long travel coat with geometric ivory lining over practical dark trousers, brass S badge centered on chest. Carries a thick old-looking star atlas that has a glowing electronic spine, pockets with neatly tabbed data cards, compact boots. A tiny bookmark strip playfully escapes book like a curl, no second creature. Bookish witty space professor, graceful, interesting and confident, clearly distinct from young brunette Evi.",
+      "prompt": "Use case: stylized-concept. Original premium animated-feature space adventurer character skin for Vabes app, family 'Space Raiders'. One character only. Full body visible, feet hands and head within frame with breathing room, near-frontal three-quarter standing portrait. Actual transparent alpha background, no backdrop or floor, no lettering except requested single chest badge letter. Cohesive hand-crafted high-end 3D look: softly beveled manufactured details, expressive readable face, refined studio light, worn-but-elegant space workwear, dark graphite/cream panels, warm brass hardware, selected accent color. Colorful humor, adult audience appeal, strong individual silhouette, approachable charismatic colleague. Two main arms with articulated hands, two legs, suitable for later humanoid Blender rig. Not a weapon scene; no franchise copies, no exposed nudity, no infant doll, no generic uniform robot. Sofa, adult HUMAN woman knowledge navigator and archivist, warm olive skin, elegant silver-grey short hair and small round gold spectacles, lively dark eyes, knowing mischievous smile. Slim, comfortable mature adult body, teal long travel coat with geometric ivory lining over practical dark trousers, brass S badge centered on chest. Carries a thick old-looking star atlas that has a glowing electronic spine, pockets with neatly tabbed data cards, compact boots. A tiny bookmark strip playfully escapes book like a curl, no second creature. Bookish witty space professor, graceful, interesting and confident, clearly distinct from young brunette Evi.",
+      "source": "C:/Users/alex/.codex/generated_images/01a193ec-6bf4-7d12-be60-2c646f76fd98/exec-9e3fa09d-19d5-4b6b-ae97-1bb07d7cc92b.png"
+    },
+    {
+      "id": "04-ori",
+      "name": "Ori",
+      "p": "Ori, a compact cheerful spherical cosmic creature, the living DOT between VABES and APP. Large smooth luminous AMBER globe head with expressive crescent eyes and a broad friendly grin, a small crooked navigator's cap, ivory hoop-like edge around head evokes a miniature planet, NO normalhumanhead and no beard. Small humanoid body in orange and cream space navigator jacket, compact articulated gloved hands and two sturdy boots, one short bent antenna with round tip. A single dark circular DOT centered on a golden chest plaque (NOT letter O, no words). One hand holds a little star compass, the other explains a route with a finger. Original funny very legible round silhouette; body should be small but adult cheekycharacter, notaninfant. Slight off-balance playful stance without floating accessories.",
+      "prompt": "Use case: stylized-concept. Original premium animated-feature space adventurer character skin for Vabes app, family 'Space Raiders'. One character only. Full body visible, feet hands and head within frame with breathing room, near-frontal three-quarter standing portrait. Actual transparent alpha background, no backdrop or floor, no lettering except requested single chest badge letter. Cohesive hand-crafted high-end 3D look: softly beveled manufactured details, expressive readable face, refined studio light, worn-but-elegant space workwear, dark graphite/cream panels, warm brass hardware, selected accent color. Colorful humor, adult audience appeal, strong individual silhouette, approachable charismatic colleague. Two main arms with articulated hands, two legs, suitable for later humanoid Blender rig. Not a weapon scene; no franchise copies, no exposed nudity, no infant doll, no generic uniform robot. Ori, a compact cheerful spherical cosmic creature, the living DOT between VABES and APP. Large smooth luminous AMBER globe head with expressive crescent eyes and a broad friendly grin, a small crooked navigator's cap, ivory hoop-like edge around head evokes a miniature planet, NO normalhumanhead and no beard. Small humanoid body in orange and cream space navigator jacket, compact articulated gloved hands and two sturdy boots, one short bent antenna with round tip. A single dark circular DOT centered on a golden chest plaque (NOT letter O, no words). One hand holds a little star compass, the other explains a route with a finger. Original funny very legible round silhouette; body should be small but adult cheekycharacter, notaninfant. Slight off-balance playful stance without floating accessories.",
+      "source": "C:/Users/alex/.codex/generated_images/01a193ec-6bf4-7d12-be60-2c646f76fd98/exec-9a190c41-873b-417a-b23e-0c69f91b2d15.png"
+    },
+    {
+      "id": "09-adam",
+      "name": "Adam",
+      "p": "Adam, male anthropomorphic young-adult AXOLOTL/REPTILE space courier and automation specialist. Mint green skin, expressive golden eyes, short fan-shaped violet external gills behind the ears, narrow cheerful lizard muzzle and clever self-satisfied grin. Tall lean body unlike the round small imp brothers. Cream-and-charcoal utility flight overalls with mint panels, segmented forearm cuffs, short orange scarf, a sling courier satchel with a brass buckle. Letter A large and clear centered on chest. Carries three compact metallic data cartridges balanced neatly in one hand while showing a thumbs-up with the other, funny proud-of-efficiency attitude. Thick small curved tail visible behind one leg, practical boots. Not a robot, no mechanical face, warm original creature.",
+      "prompt": "Use case: stylized-concept. Original premium animated-feature space adventurer character skin for Vabes app, family 'Space Raiders'. One character only. Full body visible, feet hands and head within frame with breathing room, near-frontal three-quarter standing portrait. Actual transparent alpha background, no backdrop or floor, no lettering except requested single chest badge letter. Cohesive hand-crafted high-end 3D look: softly beveled manufactured details, expressive readable face, refined studio light, worn-but-elegant space workwear, dark graphite/cream panels, warm brass hardware, selected accent color. Colorful humor, adult audience appeal, strong individual silhouette, approachable charismatic colleague. Two main arms with articulated hands, two legs, suitable for later humanoid Blender rig. Not a weapon scene; no franchise copies, no exposed nudity, no infant doll, no generic uniform robot. Adam, male anthropomorphic young-adult AXOLOTL/REPTILE space courier and automation specialist. Mint green skin, expressive golden eyes, short fan-shaped violet external gills behind the ears, narrow cheerful lizard muzzle and clever self-satisfied grin. Tall lean body unlike the round small imp brothers. Cream-and-charcoal utility flight overalls with mint panels, segmented forearm cuffs, short orange scarf, a sling courier satchel with a brass buckle. Letter A large and clear centered on chest. Carries three compact metallic data cartridges balanced neatly in one hand while showing a thumbs-up with the other, funny proud-of-efficiency attitude. Thick small curved tail visible behind one leg, practical boots. Not a robot, no mechanical face, warm original creature.",
+      "source": "C:/Users/alex/.codex/generated_images/01a193ec-6bf4-7d12-be60-2c646f76fd98/exec-ed4f963f-262f-4b1f-8247-132567c1eb19.png"
+    },
+    {
+      "id": "07-pip",
+      "name": "Pip",
+      "p": "Pip, small male furry ORANGE GREMLIN space tester, impish scrappy little adult alien creature with enormous pointed sideways ears, tuft of cream hair, charcoal nose, expressive amused eyes, mischievous toothy smile with only two small blunt fangs. Short pear-shapedcompactbody, longish dexterous arms, littleboots. Warm mustard flight vest over charcoal undersuit with cream cuffs, scratched brass goggles atophead, kneeguards, fingerlessgloves. Big clear capital P on front chest badge. He proudly holds a bright red toy-like testing pushbutton inonehand, otherhand poised topress it as if 'what couldpossiblygowrong'. Comicbutnotbaby, no diaper, strongpremiumcinematic fur andmaterials, no weapon. Small old satchel of test cards, one tailcurvesbehind.",
+      "prompt": "Use case: stylized-concept. Original premium animated-feature space adventurer character skin for Vabes app, family 'Space Raiders'. One character only. Full body visible, feet hands and head within frame with breathing room, near-frontal three-quarter standing portrait. Actual transparent alpha background, no backdrop or floor, no lettering except requested single chest badge letter. Cohesive hand-crafted high-end 3D look: softly beveled manufactured details, expressive readable face, refined studio light, worn-but-elegant space workwear, dark graphite/cream panels, warm brass hardware, selected accent color. Colorful humor, adult audience appeal, strong individual silhouette, approachable charismatic colleague. Two main arms with articulated hands, two legs, suitable for later humanoid Blender rig. Not a weapon scene; no franchise copies, no exposed nudity, no infant doll, no generic uniform robot. Pip, small male furry ORANGE GREMLIN space tester, impish scrappy little adult alien creature with enormous pointed sideways ears, tuft of cream hair, charcoal nose, expressive amused eyes, mischievous toothy smile with only two small blunt fangs. Short pear-shapedcompactbody, longish dexterous arms, littleboots. Warm mustard flight vest over charcoal undersuit with cream cuffs, scratched brass goggles atophead, kneeguards, fingerlessgloves. Big clear capital P on front chest badge. He proudly holds a bright red toy-like testing pushbutton inonehand, otherhand poised topress it as if 'what couldpossiblygowrong'. Comicbutnotbaby, no diaper, strongpremiumcinematic fur andmaterials, no weapon. Small old satchel of test cards, one tailcurvesbehind.",
+      "source": "C:/Users/alex/.codex/generated_images/01a193ec-6bf4-7d12-be60-2c646f76fd98/exec-f385c17b-6744-44b8-afbd-5712445a6034.png"
+    },
+    {
+      "id": "08-patch",
+      "name": "Patch",
+      "p": "Patch, small male BLUE-VIOLET GREMLIN space integration mechanic, Pip's equally mischievous adoptedbrother but distinct silhouette: stockier squarer body, roundshortears plus two swept hornlike tufts, plushlavenderfur, thickteal eyebrows, one amber eyemagnifyingvisor flipped up and curious slyhalfsmile with one blunt fang. Cropped ivory repair jacket with teal reinforcement, charcoaltrousers, asymmetricalgoldtoolbelt, heavylittleboots and smallgloves. OneclearcapitalP centeredon chest. Holding tangled luminous cyan patchcable like a lasso, with a singlecableplugdrapedoverhisown shoulder; looks delightfully convincedheknowswhichendgoeswhere. Noothercreature, notanotherrobot, notamatchingrecolorofPip, originalpremiumanimatedfeatureproportions. Twoarms twolegs, fullyvisiblebody.",
+      "prompt": "Use case: stylized-concept. Original premium animated-feature space adventurer character skin for Vabes app, family 'Space Raiders'. One character only. Full body visible, feet hands and head within frame with breathing room, near-frontal three-quarter standing portrait. Actual transparent alpha background, no backdrop or floor, no lettering except requested single chest badge letter. Cohesive hand-crafted high-end 3D look: softly beveled manufactured details, expressive readable face, refined studio light, worn-but-elegant space workwear, dark graphite/cream panels, warm brass hardware, selected accent color. Colorful humor, adult audience appeal, strong individual silhouette, approachable charismatic colleague. Two main arms with articulated hands, two legs, suitable for later humanoid Blender rig. Not a weapon scene; no franchise copies, no exposed nudity, no infant doll, no generic uniform robot. Patch, small male BLUE-VIOLET GREMLIN space integration mechanic, Pip's equally mischievous adoptedbrother but distinct silhouette: stockier squarer body, roundshortears plus two swept hornlike tufts, plushlavenderfur, thickteal eyebrows, one amber eyemagnifyingvisor flipped up and curious slyhalfsmile with one blunt fang. Cropped ivory repair jacket with teal reinforcement, charcoaltrousers, asymmetricalgoldtoolbelt, heavylittleboots and smallgloves. OneclearcapitalP centeredon chest. Holding tangled luminous cyan patchcable like a lasso, with a singlecableplugdrapedoverhisown shoulder; looks delightfully convincedheknowswhichendgoeswhere. Noothercreature, notanotherrobot, notamatchingrecolorofPip, originalpremiumanimatedfeatureproportions. Twoarms twolegs, fullyvisiblebody.",
+      "source": "C:/Users/alex/.codex/generated_images/01a193ec-6bf4-7d12-be60-2c646f76fd98/exec-5a020002-037a-45aa-bf9a-e376f92b4bb3.png"
+    }
+  ],
+  "validation": {
+    "decodedPngs": 9,
+    "allRGBA": true,
+    "visualReview": "All nine bodies and identity emblems inspected. Background haze in the RGB channels is transparent under alpha; original generator alpha retained.",
+    "assets": [
+      {
+        "id": "01-vabes",
+        "size": [
+          1024,
+          1536
+        ],
+        "mode": "RGBA",
+        "alphaExtrema": [
+          0,
+          254
+        ],
+        "sha256": "4eef66e9b7fdb734c801f4dba3d2016029b89cd51b2c4ea7886d9cbf4ac53909"
+      },
+      {
+        "id": "03-ada",
+        "size": [
+          1024,
+          1536
+        ],
+        "mode": "RGBA",
+        "alphaExtrema": [
+          0,
+          254
+        ],
+        "sha256": "92a713909e6080b77df5d4656561d954b9e345bb5dba64a66e2808983bcbc57f"
+      },
+      {
+        "id": "02-bid",
+        "size": [
+          1199,
+          1312
+        ],
+        "mode": "RGBA",
+        "alphaExtrema": [
+          0,
+          255
+        ],
+        "sha256": "d195e0102f33d1f480e62e594085f9759677f085bc3cf950eba29812257936c3"
+      },
+      {
+        "id": "05-evi",
+        "size": [
+          1024,
+          1536
+        ],
+        "mode": "RGBA",
+        "alphaExtrema": [
+          0,
+          254
+        ],
+        "sha256": "01135a333bddb3b8fa72a45e206c143a0169679c201f39331848a29c4a6a04f2"
+      },
+      {
+        "id": "06-sofa",
+        "size": [
+          1024,
+          1536
+        ],
+        "mode": "RGBA",
+        "alphaExtrema": [
+          0,
+          254
+        ],
+        "sha256": "6ea4c6dba9775d591fdf83d4d08b7cfc746d88bd55d37cc7e78d0c820c117734"
+      },
+      {
+        "id": "04-ori",
+        "size": [
+          1199,
+          1312
+        ],
+        "mode": "RGBA",
+        "alphaExtrema": [
+          0,
+          255
+        ],
+        "sha256": "3e18b7c011dcec6b53b7b17f6274b1f411a6f3116bcceffb61d86f545ae53255"
+      },
+      {
+        "id": "09-adam",
+        "size": [
+          1024,
+          1536
+        ],
+        "mode": "RGBA",
+        "alphaExtrema": [
+          0,
+          254
+        ],
+        "sha256": "b599bbbccd4c13d55a1b34ab8bd247310ad4633988c52281c37af74c2f2eff9b"
+      },
+      {
+        "id": "07-pip",
+        "size": [
+          1216,
+          1293
+        ],
+        "mode": "RGBA",
+        "alphaExtrema": [
+          0,
+          255
+        ],
+        "sha256": "273ba09a9b13a4790f6c288f886b59af54c1a6f4459ef597277ab871c89fe105"
+      },
+      {
+        "id": "08-patch",
+        "size": [
+          1159,
+          1358
+        ],
+        "mode": "RGBA",
+        "alphaExtrema": [
+          0,
+          255
+        ],
+        "sha256": "74e0d70483f6e56dc9c6acd2ed9a706263e13fe13abab811ee79961904b8761b"
+      }
+    ]
+  },
+  "runtimeBoundary": "Static reference art, not mesh assets. No runtime rig or voices are changed."
+}

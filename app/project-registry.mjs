@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { spawn } from 'node:child_process';
+import { isKnownPlanningHeroId } from './lib/planning-compose-options.mjs';
 
 const PROVIDERS = [{ id: 'claude', name: 'Claude Code' }, { id: 'codex', name: 'Codex' }, { id: 'cursor', name: 'Cursor' }, { id: 'gemini', name: 'Gemini CLI' }, { id: 'opencode', name: 'OpenCode' }];
 const ROLES = ['architect', 'coder', 'reviewer'];
@@ -26,6 +27,23 @@ function repository(value) {
   if (/^git@[A-Za-z0-9.-]+:[\w./-]+(?:\.git)?$/.test(value)) return value;
   try { const url = new URL(value); if (url.protocol === 'https:' && !url.username && !url.password && !url.search && !url.hash) return url.href; } catch {}
   fail('invalid-repository');
+}
+const PROJECT_ICON_RX = /^[a-z][a-z0-9-]{0,31}$/;
+function projectIcon(value) {
+  if (value == null || value === '') return '';
+  if (typeof value !== 'string' || !PROJECT_ICON_RX.test(value)) fail('invalid-project');
+  return value;
+}
+function planningHero(value) {
+  if (value == null || value === '') return '';
+  const id = String(value).trim();
+  if (!isKnownPlanningHeroId(id)) fail('invalid-project');
+  return id;
+}
+function systemPrompt(value) {
+  if (value == null || value === '') return '';
+  if (typeof value !== 'string' || value.length > 12000) fail('invalid-project');
+  return value.trim();
 }
 const slug = name => name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 48) || 'project';
 
@@ -52,6 +70,9 @@ export function createProjectRegistry({ file, legacyProjects = {}, legacyLanes =
         name: project.name || legacy.name || project.key,
         folder: project.folder,
         repository: project.repository ?? legacy.repository ?? '',
+        icon: project.icon ?? legacy.icon ?? '',
+        planningHero: project.planningHero ?? legacy.planningHero ?? legacy.architectHero ?? '',
+        systemPrompt: project.systemPrompt ?? legacy.systemPrompt ?? '',
       };
       base.statusFile = legacy.statusFile || path.join(project.folder, '.dispatch', 'status.json');
       base.questionsFile = legacy.questionsFile || path.join(project.folder, '.dispatch', 'QUESTIONS.md');
@@ -65,7 +86,7 @@ export function createProjectRegistry({ file, legacyProjects = {}, legacyLanes =
   const status = () => {
     let data, errorCode = null; try { data = read(); } catch (e) { data = { projects: [], cycles: [] }; errorCode = e.code; }
     const user = new Map(data.projects.map(p => [p.key, p])); const combined = merged(data);
-    const projects = Object.entries(combined.projects).map(([key, project]) => ({ key, name: project.name || key, folder: project.folder || '', repository: project.repository || '', source: user.has(key) ? 'user' : 'legacy', editable: user.has(key), gitDetected: !!project.folder && fs.existsSync(path.join(project.folder, '.git')),
+    const projects = Object.entries(combined.projects).map(([key, project]) => ({ key, name: project.name || key, folder: project.folder || '', repository: project.repository || '', icon: typeof project.icon === 'string' && project.icon ? project.icon : null, planningHero: typeof project.planningHero === 'string' && project.planningHero ? project.planningHero : '', systemPrompt: typeof project.systemPrompt === 'string' ? project.systemPrompt : '', source: user.has(key) ? 'user' : 'legacy', editable: user.has(key), gitDetected: !!project.folder && fs.existsSync(path.join(project.folder, '.git')),
       cycles: combined.lanes.filter(l => l.key === key).map(l => ({ id: l.registryId || 'legacy-' + l.n, n: l.n, name: l.lane, provider: l.vendor, role: l.role, folder: l.dir, launcher: l.launcher || '', source: l.registryId ? 'user' : 'legacy', managed: !!l.managed, stopped: fs.existsSync(path.join(l.dir, 'STOP')), monitoring: true, canStart: l.managed ? fs.existsSync(path.join(l.dir, 'config.json')) : !!l.launcher && fs.existsSync(l.launcher), connection: 'configured' })) }));
     const supported = managedProviders();
     const details = providerDetails();
@@ -83,13 +104,36 @@ export function createProjectRegistry({ file, legacyProjects = {}, legacyLanes =
     const slugTaken = (candidate) => Object.hasOwn(legacyProjects, candidate) || userKeyTaken(candidate);
     if (!input.key && slugTaken(key)) { const base = key.slice(0, 40); let suffix = 2; while (slugTaken(base + '-' + suffix)) suffix++; key = base + '-' + suffix; }
     if (userKeyTaken(key)) fail('project-exists');
-    data.projects.push({ key, name, folder: root, repository: repository(input.repository), createdAt: new Date(now()).toISOString() }); return { key };
+    const record = { key, name, folder: root, repository: repository(input.repository), createdAt: new Date(now()).toISOString() };
+    const icon = projectIcon(input.icon || 'app');
+    if (icon) record.icon = icon;
+    const hero = planningHero(input.planningHero);
+    if (hero) record.planningHero = hero;
+    const prompt = systemPrompt(input.systemPrompt);
+    if (prompt) record.systemPrompt = prompt;
+    data.projects.push(record); return { key };
   });
   const update = input => mutate(data => {
     const project = data.projects.find(p => p.key === input?.key); if (!project) fail(Object.hasOwn(legacyProjects, input?.key) ? 'legacy-read-only' : 'project-not-found');
     if (input.name !== undefined) { if (typeof input.name !== 'string' || !input.name.trim() || input.name.trim().length > 80) fail('invalid-project'); project.name = input.name.trim(); }
     if (input.folder !== undefined) { const root = folder(input.folder); if (samePath(root) !== samePath(project.folder) && data.cycles.some(c => c.project === project.key)) fail('project-has-cycles'); if (data.projects.some(p => p.key !== project.key && samePath(p.folder) === samePath(root))) fail('project-exists'); project.folder = root; }
-    if (input.repository !== undefined) project.repository = repository(input.repository); return { key: project.key };
+    if (input.repository !== undefined) project.repository = repository(input.repository);
+    if (input.icon !== undefined) {
+      const icon = projectIcon(input.icon || '');
+      if (icon) project.icon = icon;
+      else delete project.icon;
+    }
+    if (input.planningHero !== undefined) {
+      const hero = planningHero(input.planningHero);
+      if (hero) project.planningHero = hero;
+      else delete project.planningHero;
+    }
+    if (input.systemPrompt !== undefined) {
+      const prompt = systemPrompt(input.systemPrompt);
+      if (prompt) project.systemPrompt = prompt;
+      else delete project.systemPrompt;
+    }
+    return { key: project.key };
   });
   const remove = input => mutate(data => { const project = data.projects.find(p => p.key === input?.key); if (!project) fail(Object.hasOwn(legacyProjects, input?.key) ? 'legacy-read-only' : 'project-not-found'); if (data.cycles.some(c => c.project === project.key && isRunning(c))) fail('cycle-running'); data.projects = data.projects.filter(p => p.key !== project.key); data.cycles = data.cycles.filter(c => c.project !== project.key); return { removed: project.key, filesDeleted: false }; });
   const importCycle = input => mutate(data => {

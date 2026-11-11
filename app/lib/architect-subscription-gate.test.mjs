@@ -66,7 +66,7 @@ test('allows when licenseActive is true', () => {
   assert.equal(g.allowed, true);
 });
 
-test('MCP primary when snapshot ready (mcp-connector mode only)', () => {
+test('MCP tools never bypass a missing CLI model', () => {
   const g = gateArchitectSubscriptionRoute({
     channel: 'cursor',
     licenseActive: true,
@@ -79,8 +79,8 @@ test('MCP primary when snapshot ready (mcp-connector mode only)', () => {
       servers: [{ id: 'demo', state: 'running', toolCount: 1 }],
     },
   });
-  assert.equal(g.allowed, true);
-  assert.equal(g.route, 'mcp-connector');
+  assert.equal(g.allowed, false);
+  assert.equal(g.code, ARCHITECT_SUBSCRIPTION_GATE.CLI_MISSING);
 });
 
 test('auto mode uses CLI when MCP ready (no MCP-primary gate)', () => {

@@ -1,0 +1,296 @@
+.gx-card.gx-project {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 5px;
+}
+
+.gx-project .gx-project__head {
+  margin-bottom: 0;
+}
+
+.gx-project .gx-project__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.gx-project__copy {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 3px;
+}
+
+.gx-project__copy .gx-project__badges {
+  min-width: 0;
+  gap: 4px;
+}
+
+.gx-project__copy .gx-badge {
+  min-width: 0;
+  padding-inline: 6px;
+  font-size: 10px;
+}
+
+.gx-project__copy .gx-badge svg {
+  flex: none;
+}
+
+.gx-team-toggle {
+  display: inline-flex;
+  align-self: flex-start;
+  align-items: center;
+  gap: 6px;
+  margin-top: auto;
+  padding: 4px 7px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: var(--surface-2);
+  color: var(--text-2);
+  cursor: pointer;
+  font: 650 11px/1.2 var(--sans, system-ui);
+}
+
+.gx-hub__body .gx-team-toggle {
+  margin-top: 3px;
+}
+
+.gx-team-toggle:hover,
+.gx-team-toggle[aria-expanded='true'] {
+  border-color: var(--accent);
+  color: var(--text);
+}
+
+.gx-team-toggle:focus-visible {
+  outline: 2px solid var(--accent-ink);
+  outline-offset: 2px;
+}
+
+.gx-team-toggle b {
+  min-width: 16px;
+  text-align: center;
+  font-family: var(--mono);
+}
+
+.gx-team-toggle[aria-expanded='true'] svg:last-child {
+  transform: rotate(180deg);
+}
+
+.gx-site {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  padding: 10px 9px;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  overflow: visible;
+}
+
+/* A serviceable ground pad, roughly twice the footprint of the sprite base. */
+.gx-site::before {
+  position: absolute;
+  z-index: 0;
+  left: -60px;
+  bottom: -51px;
+  width: calc(100% + 120px);
+  height: 166px;
+  background: linear-gradient(160deg, color-mix(in srgb, var(--accent) 19%, #65766c) 0%, #3d544c 72%, #2d413c 100%);
+  clip-path: polygon(50% 0, 100% 30%, 100% 59%, 50% 100%, 0 59%, 0 30%);
+  opacity: .72;
+  content: '';
+  pointer-events: none;
+}
+
+.gx-site::after {
+  position: absolute;
+  right: 9%;
+  bottom: 26px;
+  left: 9%;
+  height: 30px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, color-mix(in srgb, var(--accent) 27%, transparent), transparent 72%);
+  content: '';
+  pointer-events: none;
+}
+
+.react-flow__node-building:focus-visible .gx-site {
+  outline: 2px solid var(--accent-ink);
+  outline-offset: 2px;
+}
+
+.gx-construction {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-width: 0;
+  color: var(--text-2);
+}
+
+.gx-construction__heading {
+  z-index: 1;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+  color: var(--text-2);
+  font-size: 11px;
+  line-height: 15px;
+  white-space: nowrap;
+}
+
+.gx-construction__heading b {
+  color: var(--text);
+  font-family: var(--mono);
+  font-weight: 600;
+}
+
+.gx-construction__meter {
+  z-index: 1;
+  width: 100%;
+  height: 3px;
+  margin: 3px 0 0;
+  border: 0;
+  border-radius: 999px;
+  background: var(--surface-3);
+  color: var(--bar-fill);
+  appearance: none;
+}
+
+.gx-construction__meter::-webkit-progress-bar {
+  background: var(--surface-3);
+  border-radius: 999px;
+}
+
+.gx-construction__meter::-webkit-progress-value {
+  background: var(--bar-fill);
+  border-radius: 999px;
+}
+
+.gx-construction__meter::-moz-progress-bar {
+  background: var(--bar-fill);
+  border-radius: 999px;
+}
+
+.gx-site .gx-construction .gx-construction__art {
+  position: absolute;
+  inset: 19px -7px 19px;
+  height: auto;
+  pointer-events: none;
+}
+
+.gx-construction__art img,
+.gx-building-art__sprite > svg,
+.gx-building-effect > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center bottom;
+}
+
+.gx-construction__art img,
+.gx-project-garden {
+  transform: scale(var(--site-growth, 1));
+  transform-origin: center bottom;
+  transition: transform .35s ease;
+}
+
+.gx-construction__art .gx-site-machine {
+  transform: scale(var(--site-machine-growth, 1));
+  transform-origin: center bottom;
+  transition: transform .65s ease-out;
+}
+
+.gx-construction__planned {
+  opacity: .54;
+  filter: saturate(.48);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-hub-animation='off']) .react-flow__node-lane .gx-lane {
+    animation: gx-team-enter .22s ease-out both;
+  }
+}
+
+@keyframes gx-team-enter {
+  from { opacity: 0; translate: 0 -6px; }
+}
+
+html[data-hub-animation='off'] :is(.gx-construction__art img, .gx-project-garden, .gx-site-machine) { transition: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .gx-construction__art img, .gx-project-garden, .gx-site-machine { transition: none; }
+}
+
+.gx-site[data-city-skin='garden']::after {
+  background: radial-gradient(ellipse, rgb(96 157 104 / .23), transparent 72%);
+}
+
+.gx-site[data-city-skin='garden']::before {
+  background: radial-gradient(ellipse, #9ba47966 0%, #8e9b7144 55%, transparent 72%);
+  clip-path: ellipse(50% 46% at 50% 54%);
+  opacity: .65;
+}
+
+.react-flow__node-building {
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.gx-site-depot {
+  position: absolute;
+  z-index: 3;
+  left: 2px;
+  bottom: -42px;
+  width: 92px;
+  height: 68px;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.gx-site-camp {
+  position: absolute;
+  z-index: 2;
+  right: 12px;
+  bottom: -14px;
+  width: 73px;
+  height: auto;
+  pointer-events: none;
+}
+
+.gx-site-camp {
+  overflow: visible;
+  color: var(--accent-ink);
+}
+
+.gx-site-camp__lamp,
+.gx-site-camp__doze {
+  opacity: 0;
+}
+
+.gx-site-camp__doze {
+  font: 700 8px var(--mono, monospace);
+}
+
+.gx-site-camp[data-camp-active='true'] .gx-site-camp__lamp {
+  opacity: .35;
+}
+
+.gx-site-camp[data-camp-active='true'] .gx-site-camp__doze {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-hub-animation='off']) .gx-site-camp[data-camp-active='true'] .gx-site-camp__lamp {
+    animation: gx-camp-lantern 2.4s ease-in-out infinite alternate;
+  }
+
+  @keyframes gx-camp-lantern {
+    from { opacity: .2; }
+    to { opacity: .62; }
+  }
+}

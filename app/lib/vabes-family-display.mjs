@@ -66,3 +66,23 @@ export function fourHomeRoster(language = 'ru') {
 export function isControllerCharacter(characterId) {
   return characterId === 'vabes';
 }
+
+export const CONTROLLER_WAKE_ALIASES = Object.freeze({
+  ru: Object.freeze(['вайбис', 'вайбс', 'вайбес', 'вабес', 'вабс', 'вибес', 'вибис', 'вайб', 'vibe']),
+  en: Object.freeze(['vabes', 'vibes', 'vibe', 'вайб']),
+});
+
+/** Legacy names that must not activate the mic for both old main and new Sofa character. */
+export const BLOCKED_AMBIGUOUS_WAKE = Object.freeze(['sofa', 'софа']);
+
+/**
+ * @param {'ru'|'en'} language
+ * @param {string} [customName] user override from settings (≤24 chars, lowercased by caller)
+ * @returns {string[]}
+ */
+export function controllerWakeAliases(language = 'ru', customName = '') {
+  const base = language === 'en' ? CONTROLLER_WAKE_ALIASES.en : CONTROLLER_WAKE_ALIASES.ru;
+  const custom = String(customName || '').trim().toLowerCase();
+  const blocked = new Set(BLOCKED_AMBIGUOUS_WAKE);
+  return [...new Set([custom, ...base].filter((n) => n && !blocked.has(n)))];
+}

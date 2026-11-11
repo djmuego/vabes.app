@@ -1,0 +1,358 @@
+{
+  "schemaVersion": 1,
+  "registryId": "vabes-voice-cast-v1",
+  "version": 1,
+  "provider": "elevenlabs",
+  "modelId": "eleven_v3",
+  "lockedAt": "2026-11-10T01:39:43.204Z",
+  "status": "identity-locked-by-owner",
+  "defaultProfile": "city",
+  "scope": "Human voice identity remains constant across2D/3Dand skins; fictional sample banks are separate.",
+  "policy": {
+    "voiceChange": "Only an explicit owner selection may revise a hero voice; keep version history.",
+    "unavailableVoice": "Stop and report; never substitute another voice, model or browser TTS.",
+    "postprocessing": "Use the named profile; samevoiceId alone does not guarantee the same timbre.",
+    "style": "Original intimate cartoon character, never an official announcer or advertisement."
+  },
+  "sourceManifests": [
+    {
+      "path": "brand/agents/city-cartoon-voice-v02/manifest.json",
+      "sha256": "14f1b149e7834ac79ced1395821e99f0eecfd15b24f3469161ed7167faadf270"
+    },
+    {
+      "path": "brand/agents/voice-greetings-v01/voice-direction.json",
+      "sha256": "f48dcd50ca69b96cf88a0728db8a43a7aea7f078860772d03bbf3f4baca288d5"
+    }
+  ],
+  "cityPostprocessing": {
+    "sampleRate": 44100,
+    "channels": 1,
+    "codec": "MP3",
+    "bitrateKbps": 96,
+    "tempo": 1,
+    "trim": "10 ms RMS windows; keep at least 120 ms before and 180 ms after speech if present",
+    "gain": "Target active RMS -22 dBFS, peak cap -5 dBFS, gain at most +9 dB",
+    "fadeMilliseconds": [
+      8,
+      15
+    ],
+    "marginCorrection": "Gain-aware quiet floor; if encoded margins are excessive, measure them and render a shorter margin from the original PCM"
+  },
+  "heroes": [
+    {
+      "heroId": "01-vabes",
+      "identityId": "vabes",
+      "name": "Vabes",
+      "voiceId": "vpUqfpCIn34tjFW4KHjt",
+      "voiceName": "Artur Denophine",
+      "characterRu": "Невозмутимый командир маленького хаоса; улыбка в голосе, внезапные паузы.",
+      "actingDirection": "Low wry smile; composed and close.",
+      "profiles": {
+        "city": {
+          "source": "city-cartoon-voice-v02",
+          "pitchSemitones": 0.6,
+          "tempo": 1,
+          "cue": "playful",
+          "voiceSettings": {
+            "stability": 0.45,
+            "similarity_boost": 0.8,
+            "style": 0.15,
+            "use_speaker_boost": true,
+            "speed": 1
+          }
+        },
+        "greeting": {
+          "source": "voice-greetings-v01",
+          "pitchSemitones": 2.3,
+          "tempo": 1.04,
+          "cue": "[playful]",
+          "reaction": "[chuckles]"
+        }
+      },
+      "referenceAudio": {
+        "city": "city-cartoon-voice-v02/ru/01-vabes/working.mp3",
+        "greeting": "voice-greetings-v01/ru/01-vabes.mp3"
+      }
+    },
+    {
+      "heroId": "02-bid",
+      "identityId": "bid",
+      "name": "Bik",
+      "voiceId": "N2lVS1w4EtoT3dr4eOWO",
+      "voiceName": "Callum — Husky Trickster",
+      "characterRu": "Хрипловатый маленький механик, добродушный ворчун с хитрой ухмылкой.",
+      "actingDirection": "Low husky mechanic, a friendly grin in the first syllable.",
+      "profiles": {
+        "city": {
+          "source": "city-cartoon-voice-v02",
+          "pitchSemitones": 0.3,
+          "tempo": 1,
+          "cue": "mischievously",
+          "voiceSettings": {
+            "stability": 0.45,
+            "similarity_boost": 0.8,
+            "style": 0.15,
+            "use_speaker_boost": true,
+            "speed": 1
+          }
+        },
+        "greeting": {
+          "source": "voice-greetings-v01",
+          "pitchSemitones": 3.2,
+          "tempo": 1.02,
+          "cue": "[mischievously]",
+          "reaction": "[chuckles]"
+        }
+      },
+      "referenceAudio": {
+        "city": "city-cartoon-voice-v02/ru/02-bid/working.mp3",
+        "greeting": "voice-greetings-v01/ru/02-bid.mp3"
+      }
+    },
+    {
+      "heroId": "03-ada",
+      "identityId": "ada",
+      "name": "Ada",
+      "voiceId": "AB9XsbSA4eLG12t2myjN",
+      "voiceName": "Larisa Actrisa",
+      "characterRu": "Шустрая изобретательница, округлые гласные, заговорщицкая усмешка.",
+      "actingDirection": "Bright nimble inventor; light lift and soft landing.",
+      "profiles": {
+        "city": {
+          "source": "city-cartoon-voice-v02",
+          "pitchSemitones": 1,
+          "tempo": 1,
+          "cue": "playful",
+          "voiceSettings": {
+            "stability": 0.45,
+            "similarity_boost": 0.8,
+            "style": 0.15,
+            "use_speaker_boost": true,
+            "speed": 1
+          }
+        },
+        "greeting": {
+          "source": "voice-greetings-v01",
+          "pitchSemitones": 1.9,
+          "tempo": 1.07,
+          "cue": "[excited]",
+          "reaction": "[giggles]"
+        }
+      },
+      "referenceAudio": {
+        "city": "city-cartoon-voice-v02/ru/03-ada/working.mp3",
+        "greeting": "voice-greetings-v01/ru/03-ada.mp3"
+      }
+    },
+    {
+      "heroId": "04-ori",
+      "identityId": "ori",
+      "name": "Ori",
+      "voiceId": "0haPZKt9OsEyLoUPKrop",
+      "voiceName": "Mell",
+      "characterRu": "Любопытный разведчик; говорит вполголоса, будто подслушал секрет.",
+      "actingDirection": "Light curious scout; sounds like a quiet aside.",
+      "profiles": {
+        "city": {
+          "source": "city-cartoon-voice-v02",
+          "pitchSemitones": 1,
+          "tempo": 1,
+          "cue": "curious",
+          "voiceSettings": {
+            "stability": 0.45,
+            "similarity_boost": 0.8,
+            "style": 0.15,
+            "use_speaker_boost": true,
+            "speed": 1
+          }
+        },
+        "greeting": {
+          "source": "voice-greetings-v01",
+          "pitchSemitones": 3.8,
+          "tempo": 1.03,
+          "cue": "[whispering]",
+          "reaction": "[chuckles]"
+        }
+      },
+      "referenceAudio": {
+        "city": "city-cartoon-voice-v02/ru/04-ori/working.mp3",
+        "greeting": "voice-greetings-v01/ru/04-ori.mp3"
+      }
+    },
+    {
+      "heroId": "05-evi",
+      "identityId": "evi",
+      "name": "Evi",
+      "voiceId": "cgSgspJ2msm6clMCkdW9",
+      "voiceName": "Jessica — Playful",
+      "characterRu": "Маленькая ехидная проверяющая; ласково ловит баги, улыбаясь поддевает.",
+      "actingDirection": "Gentle sly smile; soft consonants and a clear end.",
+      "profiles": {
+        "city": {
+          "source": "city-cartoon-voice-v02",
+          "pitchSemitones": 0.9,
+          "tempo": 1,
+          "cue": "teasing",
+          "voiceSettings": {
+            "stability": 0.45,
+            "similarity_boost": 0.8,
+            "style": 0.15,
+            "use_speaker_boost": true,
+            "speed": 1
+          }
+        },
+        "greeting": {
+          "source": "voice-greetings-v01",
+          "pitchSemitones": 2.2,
+          "tempo": 1.02,
+          "cue": "[teasing]",
+          "reaction": "[giggles]"
+        }
+      },
+      "referenceAudio": {
+        "city": "city-cartoon-voice-v02/ru/05-evi/working.mp3",
+        "greeting": "voice-greetings-v01/ru/05-evi.mp3"
+      }
+    },
+    {
+      "heroId": "06-sofa",
+      "identityId": "sofa",
+      "name": "Sofa",
+      "voiceId": "fDeOZu1sNd7qahm2fV4k",
+      "voiceName": "Luna — Bubbly",
+      "characterRu": "Тёплая смешливая хранительница заметок; разговор как с другом, чуть абсурдный.",
+      "actingDirection": "Warm and rounded; an easy unforced smile.",
+      "profiles": {
+        "city": {
+          "source": "city-cartoon-voice-v02",
+          "pitchSemitones": 0.5,
+          "tempo": 1,
+          "cue": "playful",
+          "voiceSettings": {
+            "stability": 0.45,
+            "similarity_boost": 0.8,
+            "style": 0.15,
+            "use_speaker_boost": true,
+            "speed": 1
+          }
+        },
+        "greeting": {
+          "source": "voice-greetings-v01",
+          "pitchSemitones": 1.5,
+          "tempo": 1.01,
+          "cue": "[playful]",
+          "reaction": "[chuckles]"
+        }
+      },
+      "referenceAudio": {
+        "city": "city-cartoon-voice-v02/ru/06-sofa/working.mp3",
+        "greeting": "voice-greetings-v01/ru/06-sofa.mp3"
+      }
+    },
+    {
+      "heroId": "07-pip",
+      "identityId": "pip",
+      "name": "Pip",
+      "voiceId": "IigRH4ZsY7dfxk9VRn2r",
+      "voiceName": "Thomas — Animation",
+      "characterRu": "Самый писклявый и нетерпеливый близнец; быстрые смешные всплески, без крика.",
+      "actingDirection": "The higher twin; springy little inflection at natural speed.",
+      "profiles": {
+        "city": {
+          "source": "city-cartoon-voice-v02",
+          "pitchSemitones": 2.1,
+          "tempo": 1,
+          "cue": "mischievously",
+          "voiceSettings": {
+            "stability": 0.45,
+            "similarity_boost": 0.8,
+            "style": 0.15,
+            "use_speaker_boost": true,
+            "speed": 1
+          }
+        },
+        "greeting": {
+          "source": "voice-greetings-v01",
+          "pitchSemitones": 5.2,
+          "tempo": 1.09,
+          "cue": "[mischievously]",
+          "reaction": "[giggles]"
+        }
+      },
+      "referenceAudio": {
+        "city": "city-cartoon-voice-v02/ru/07-pip/working.mp3",
+        "greeting": "voice-greetings-v01/ru/07-pip.mp3"
+      }
+    },
+    {
+      "heroId": "08-patch",
+      "identityId": "patch",
+      "name": "Patch",
+      "voiceId": "IKne3meq5aSn9XLyUdCD",
+      "voiceName": "Charlie — Energetic",
+      "characterRu": "Второй близнец, чуть ниже и шершавее; хитрит и оправдывает шалости.",
+      "actingDirection": "The lower twin; slightly rough and deliberately dry.",
+      "profiles": {
+        "city": {
+          "source": "city-cartoon-voice-v02",
+          "pitchSemitones": 1.2,
+          "tempo": 1,
+          "cue": "playful",
+          "voiceSettings": {
+            "stability": 0.45,
+            "similarity_boost": 0.8,
+            "style": 0.15,
+            "use_speaker_boost": true,
+            "speed": 1
+          }
+        },
+        "greeting": {
+          "source": "voice-greetings-v01",
+          "pitchSemitones": 4.5,
+          "tempo": 1.05,
+          "cue": "[playful]",
+          "reaction": "[chuckles]"
+        }
+      },
+      "referenceAudio": {
+        "city": "city-cartoon-voice-v02/ru/08-patch/working.mp3",
+        "greeting": "voice-greetings-v01/ru/08-patch.mp3"
+      }
+    },
+    {
+      "heroId": "09-adam",
+      "identityId": "adam",
+      "name": "Adam",
+      "voiceId": "34lPwSZ54D8fWbX1aHzk",
+      "voiceName": "Guy — Upbeat",
+      "characterRu": "Старший брат; добродушное притворное отчаяние, комическая серьёзность.",
+      "actingDirection": "Gentle older-brother deadpan; warm underneath.",
+      "profiles": {
+        "city": {
+          "source": "city-cartoon-voice-v02",
+          "pitchSemitones": 0.4,
+          "tempo": 1,
+          "cue": "dryly",
+          "voiceSettings": {
+            "stability": 0.45,
+            "similarity_boost": 0.8,
+            "style": 0.15,
+            "use_speaker_boost": true,
+            "speed": 1
+          }
+        },
+        "greeting": {
+          "source": "voice-greetings-v01",
+          "pitchSemitones": 2.8,
+          "tempo": 1.03,
+          "cue": "[dryly]",
+          "reaction": "[chuckles]"
+        }
+      },
+      "referenceAudio": {
+        "city": "city-cartoon-voice-v02/ru/09-adam/working.mp3",
+        "greeting": "voice-greetings-v01/ru/09-adam.mp3"
+      }
+    }
+  ]
+}

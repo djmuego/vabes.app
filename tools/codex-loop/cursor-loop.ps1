@@ -3,6 +3,9 @@
 # Logs: .\logs\<date>\iteration-<n>.log and .\logs\loop.log
 param([switch]$DryRun)
 $ErrorActionPreference = 'Stop'
+# Consume the launch mode here so provider children never inherit it.
+$runOnce = $env:VABES_LOOP_ONCE -eq '1'
+$env:VABES_LOOP_ONCE = $null
 $here   = Split-Path -Parent $MyInvocation.MyCommand.Path
 $cfg    = Get-Content (Join-Path $here 'config.json') -Raw | ConvertFrom-Json
 $prompt = Join-Path $here 'lane-c-prompt.md'   # architect 31.10 (was night-brief-28.md)
@@ -60,7 +63,11 @@ for ($i = 1; $i -le $cfg.maxIterations; $i++) {
     $since = (Get-Date).Date
     if ($cfg.PSObject.Properties.Name -contains 'capSince') { $cs = [datetime]$cfg.capSince; if ($cs.Date -eq $since -and $cs -gt $since) { $since = $cs } }
     $used = @(Get-ChildItem $logDir -Filter 'iteration-*.log' -ErrorAction SilentlyContinue | Where-Object { $_.CreationTime -ge $since -and $_.Length -gt 300 -and -not (Select-String -LiteralPath $_.FullName -Pattern '^RESULT: BLOCKED MODEL_STRONG' -Quiet -ErrorAction SilentlyContinue) }).Count   # chief architect 31.10: a weak->strong hop (RESULT: BLOCKED MODEL_STRONG) is routing, not work - it does not spend the daily cap
-    if ($used -ge $cap) { Log "daily cap reached ($used/$cap since $($since.ToString('s'))) - sleeping 30 min"; Start-Sleep -Seconds 1800; $i--; continue }
+    if ($used -ge $cap) {
+      $capMessage = "daily cap reached ($used/$cap since $($since.ToString('s')))"
+      if ($runOnce) { Log $capMessage; break }
+      Log "$capMessage - sleeping 30 min"; Start-Sleep -Seconds 1800; $i--; continue
+    }
   }
   $raw = @($cfg.args)
   $isStrong = $useStrongNext   # architect 31.10: the strong run is told it is strong, so it never answers MODEL_STRONG again
@@ -142,6 +149,7 @@ for ($i = 1; $i -le $cfg.maxIterations; $i++) {
   if (-not $result) { $result = 'RESULT: none' }
   $exit = $(if ($p.HasExited) { $p.ExitCode } else { -1 })
   Log "iteration $i end exit=$exit $result"
+  if ($runOnce) { break }
   if ($result -match '^RESULT: BLOCKED MODEL_STRONG') { $useStrongNext = $true; Log 'next iteration routed to strong model'; Start-Sleep -Seconds $cfg.pauseBetweenIterationsSeconds; continue }
 
   $netErr = $out -match 'Connection lost|ENOTFOUND|ECONNRESET|ETIMEDOUT|EAI_AGAIN|getaddrinfo|\[unavailable\]'

@@ -1,0 +1,43 @@
+{
+  "validation": "passed",
+  "decoder": "libsndfile 1.2.2",
+  "deliveryCount": 36,
+  "sourceCount": 36,
+  "identityCount": 9,
+  "byteIdenticalSamplesReused": 3,
+  "durationSecondsRange": [
+    0.653,
+    2.586
+  ],
+  "peakDbfsRange": [
+    -12.11,
+    -5.39
+  ],
+  "activeRmsDbfsRange": [
+    -22.63,
+    -22.31
+  ],
+  "subjectiveListening": "pending",
+  "runtime": "asset-only",
+  "allHeroAudition": {
+    "file": "samples/all-heroes-ru.mp3",
+    "durationSeconds": 16.144,
+    "sha256": "5e99b31d779f80ae5ff7da22449b95e4878720020b82282cd163c19f47a2a5c1",
+    "orderedClipIds": [
+      "01-vabes.investigate",
+      "02-bid.investigate",
+      "03-ada.investigate",
+      "04-ori.investigate",
+      "05-evi.investigate",
+      "06-sofa.investigate",
+      "07-pip.investigate",
+      "08-patch.investigate",
+      "09-adam.investigate"
+    ]
+  },
+  "workingExtension": {
+    "clipCount": 9,
+    "preservedDeliveryAndSourcePairs": 27,
+    "voiceSettingsMatch": true
+  }
+}
