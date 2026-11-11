@@ -27,8 +27,9 @@ test('large registries aggregate within the node budget without losing questions
 });
 
 class Element {
-  constructor(tag,doc){this.tagName=tag;this.ownerDocument=doc;this.children=[];this.attributes=new Map();this.style={setProperty(){}};this.events=new Map();this.className='';this.textContent='';this.parentNode=null;this.pointer={x:0,y:0};this.draws=[];this.mood='calm';}
+  constructor(tag,doc){this.tagName=tag;this.ownerDocument=doc;this.children=[];this.attributes=new Map();this.dataset={};this.style={cssText:'',setProperty(){}};this.events=new Map();this.className='';this.textContent='';this.parentNode=null;this.pointer={x:0,y:0};this.draws=[];this.mood='calm';}
   appendChild(child){this.children.push(child);child.parentNode=this;return child;}
+  append(...children){for(const child of children)this.appendChild(child);}
   replaceChildren(...children){this.children=[];for(const child of children)this.appendChild(child);}
   setAttribute(key,value){this.attributes.set(key,String(value));if(key==='class')this.className=String(value);}
   getAttribute(key){return this.attributes.get(key)??null;}
@@ -43,10 +44,11 @@ class Element {
   setWaiting(value){this.waiting=value;}
   draw(time,dt,moving){this.draws.push({time,dt,moving});}
 }
+class CustomEvent{constructor(type,init={}){this.type=type;this.detail=init.detail;}}
 function dom({width=1100,reduced=false}={}){
   const frames=new Map();let serial=0,time=0;const media={matches:reduced,events:new Map(),addEventListener(type,fn){this.events.set(type,fn);},removeEventListener(type){this.events.delete(type);}};
-  const document=new Element('document');document.ownerDocument=document;document.hidden=false;document.head=new Element('head',document);document.createElement=tag=>new Element(tag,document);document.createElementNS=(_,tag)=>new Element(tag,document);document.getElementById=id=>document.head.children.find(e=>e.id===id)||null;
-  const window={performance:{now:()=>time},matchMedia:()=>media,localStorage:{getItem:()=>null},requestAnimationFrame:fn=>{const id=++serial;frames.set(id,fn);return id;},cancelAnimationFrame:id=>frames.delete(id)};document.defaultView=window;const host=new Element('host',document);host.width=width;const context=vm.createContext({console});vm.runInContext(source,context);
+  const document=new Element('document');document.ownerDocument=document;document.hidden=false;document.head=new Element('head',document);document.createElement=tag=>new Element(tag,document);document.createElementNS=(_,tag)=>new Element(tag,document);document.getElementById=id=>document.head.children.find(e=>e.id===id)||null;document.dispatchEvent=ev=>document.dispatch(ev.type,ev);
+  const window={performance:{now:()=>time},matchMedia:()=>media,localStorage:{getItem:()=>null},requestAnimationFrame:fn=>{const id=++serial;frames.set(id,fn);return id;},cancelAnimationFrame:id=>frames.delete(id)};document.defaultView=window;const host=new Element('host',document);host.width=width;const context=vm.createContext({console,CustomEvent,globalThis:{}});context.globalThis=context;vm.runInContext(source,context);
   const walk=node=>[node,...node.children.flatMap(walk)];return{document,window,media,host,flow:context.VabesFlowHome,frames,all:()=>walk(host),flush(now){time=now;const pending=[...frames.values()];frames.clear();for(const fn of pending)fn(now);}};
 }
 test('DOM lifecycle is silent, callbacks are explicit, and all layout coordinates stay responsive',()=>{

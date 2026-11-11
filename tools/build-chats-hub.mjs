@@ -13,6 +13,13 @@ const skinPath = path.join(root, 'app', 'lib', 'chats-channel-skin.mjs');
 const composePath = path.join(root, 'app', 'lib', 'planning-compose-options.mjs');
 const networksPath = path.join(root, 'app', 'lib', 'planning-agent-networks.mjs');
 const threadsPath = path.join(root, 'app', 'lib', 'planning-chat-threads.mjs');
+const voicePath = path.join(root, 'app', 'lib', 'chats-voice-controller.mjs');
+const ttsPath = path.join(root, 'app', 'lib', 'chats-tts-client.mjs');
+const voiceIntegrationPath = path.join(root, 'app', 'lib', 'chats-voice-integration.mjs');
+const localRecognitionPath = path.join(root, 'app', 'lib', 'chats-local-recognition.mjs');
+const lobbyPath = path.join(root, 'app', 'lib', 'chats-call-lobby.mjs');
+const contextPath = path.join(root, 'app', 'lib', 'planning-context.mjs');
+const historyPath = path.join(root, 'app', 'lib', 'chats-history-store.mjs');
 const stripForEmbed = (src) =>
   src
     .replace(/^import\s[\s\S]*?from\s+['"][^'"]+['"];?\s*\n/gm, '')
@@ -20,7 +27,7 @@ const stripForEmbed = (src) =>
     .replace(/^export const /gm, 'const ')
     .replace(/^export /gm, '');
 const body = stripForEmbed(
-  `${fs.readFileSync(skinPath, 'utf8')}\n${fs.readFileSync(composePath, 'utf8')}\n${fs.readFileSync(networksPath, 'utf8')}\n${fs.readFileSync(threadsPath, 'utf8')}\n${fs.readFileSync(sourcePath, 'utf8')}`,
+  `${fs.readFileSync(skinPath, 'utf8')}\n${fs.readFileSync(composePath, 'utf8')}\n${fs.readFileSync(networksPath, 'utf8')}\n${fs.readFileSync(threadsPath, 'utf8')}\n${fs.readFileSync(lobbyPath, 'utf8')}\n${fs.readFileSync(sourcePath, 'utf8')}\n${fs.readFileSync(voicePath, 'utf8')}\n${fs.readFileSync(ttsPath, 'utf8')}\n${fs.readFileSync(voiceIntegrationPath, 'utf8')}\n${fs.readFileSync(localRecognitionPath, 'utf8')}\n${fs.readFileSync(historyPath, 'utf8')}\n${fs.readFileSync(contextPath, 'utf8')}`,
 );
 
 const snippet = `${markerStart}
@@ -34,6 +41,10 @@ globalThis.VabesChatsHub = Object.freeze({
   normalizeChatsChannelId,
   chatsChannelSkinLabel,
   chatsContextWindowPercent,
+  planningContextRows,
+  planningContextBreakdown,
+  renderPlanningContextHTML,
+  summarizePlanningContext,
   renderChatsProjectPickerHTML,
   renderChatsContextMeterHTML,
   renderChatsContextRingHTML,
@@ -41,6 +52,22 @@ globalThis.VabesChatsHub = Object.freeze({
   renderChatsCliRouteStripHTML,
   renderChatsAgentTerminalDockHTML,
   renderChatsHubPage,
+  CHATS_PROJECT_COLORS,
+  loadChatsProjectAppearance,
+  saveChatsProjectAppearance,
+  renderChatsCallLobbyHTML,
+  callLobbyStatusText,
+  formatCallLobbyTimer,
+  createChatsVoiceController,
+  createChatsVoiceIntegration,
+  chatsVoiceErrorText,
+  chatsVoicePlaybackText,
+  createLocalRecognitionClass,
+  startNewChat,
+  listChatHistory,
+  openChatHistory,
+  getActiveChatMetadata,
+  ensureActiveChatId,
 });
 })();
 </script>

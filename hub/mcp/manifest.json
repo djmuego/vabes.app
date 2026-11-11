@@ -1,28 +1,27 @@
 {
   "name": "vabes-mcp",
-  "title": "MCP vibes.app",
-  "description": "Vabes loopback MCP host: Cursor/Codex stdio, GitHub read-only, builtin project tools.",
+  "title": "Vabes MCP",
+  "description": "Local read-only MCP tools for Vabes project status and knowledge.",
   "version": "1.0.0",
   "publisher": "WebMoon Pro",
   "homepage": "https://vabes.app",
   "repository": "https://github.com/webmoon/vabes.app",
   "icon": "./assets/icon.svg",
-  "tags": ["vabes", "stdio", "cursor", "codex", "github"],
+  "tags": ["vabes", "stdio", "projects", "knowledge"],
   "marketplace": {
-    "cursor": { "status": "unofficial", "hook": "future" },
-    "vabesTablo": { "path": "/api/mcp", "settingsPage": "connections" }
+    "status": "draft-not-published",
+    "note": "This local manifest is not an official MCP Registry server.json. Publish only after a portable package and clean-machine verification."
   },
   "install": {
     "vabesTablo": {
       "steps": [
-        "Copy app/lib/mcp.local.example.json to %LOCALAPPDATA%\\Vabes\\config\\mcp.local.json",
-        "Settings → Подключения → enable MCP vibes.app + local license",
-        "Press «Обновить stdio-сессии»"
+        "Copy hub/mcp/mcp.local.example.json to %LOCALAPPDATA%\\Vabes\\config\\mcp.local.json",
+        "Settings → Подключения → enable Vabes MCP + local license",
+        "Press «Проверить соединение» and verify the control tool"
       ]
     },
     "cursorIde": {
-      "note": "Primary path is Vabes tablo stdio host; optional Cursor IDE entries use subscription CLI wrappers from the same preset file.",
-      "snippetFile": "mcp.local.example.json"
+      "note": "Cursor, Codex and Claude Code need their own MCP client registration; the Vabes dashboard setting does not write those files."
     }
   }
 }

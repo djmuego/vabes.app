@@ -25,8 +25,8 @@
     const requested = chosen.map((h) => 'hero:' + h.id);
     for (const id of requested) next = shipModel?.clearHero ? shipModel.clearHero(next, id) : next;
     const preserved = (fleet.mainSeats || []).filter((id) => id && !requested.includes(id));
-    const mainSeats = [...new Set([...requested, ...preserved])].slice(0, 7);
-    next = { ...next, main: '05-flagship', mainSeats, extras: next.extras.filter((c) => !(c.id?.startsWith('ship:formation-') && !c.pilot && !(c.seats || []).some(Boolean))) };
+    const mainSeats = [...new Set([...requested, ...preserved])].slice(0, 4);
+    next = { ...next, main: '04-honeycomb', mainSeats, extras: next.extras.filter((c) => !(c.id?.startsWith('ship:formation-') && !c.pilot && !(c.seats || []).some(Boolean))) };
     return { fleet: next, requested };
   }
   function chessFleetPoses(plan, width) {
@@ -236,7 +236,7 @@
       if (api?.fleet && shipModel && fleetApi) {
         const current = api.fleet;
         if (name === 'flagship') {
-          if (stage.dataset.arrangement !== 'flagship') flagshipPreviousMain = current.main === '05-flagship' ? null : current.main;
+          if (stage.dataset.arrangement !== 'flagship') flagshipPreviousMain = current.main === '04-honeycomb' ? null : current.main;
           const result = prepareFlagship(current, available, leadId, shipModel, requestedHeroes);
           api.changeFleet(result.fleet);
           doc.dispatchEvent(new CustomEvent('vabes-home-main-ship-show'));
@@ -244,7 +244,7 @@
           let cleared = { ...current, extras: [...current.extras] };
           for (const id of requested) cleared = shipModel.clearHero(cleared, id);
           let main = cleared.main;
-          if (stage.dataset.arrangement === 'flagship' && main === '05-flagship' && flagshipPreviousMain) {
+          if (stage.dataset.arrangement === 'flagship' && main === '04-honeycomb' && flagshipPreviousMain) {
             const capacity = shipModel.config(flagshipPreviousMain)?.cells?.length || 0;
             if (cleared.mainSeats.filter(Boolean).length <= capacity) main = flagshipPreviousMain;
           }

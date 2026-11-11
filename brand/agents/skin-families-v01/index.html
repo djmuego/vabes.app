@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ателье Vabes · Облики команды</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --page: #f4f2ee;
+      --surface: #fdfcf9;
+      --recess: #eeece7;
+      --ink: #242522;
+      --muted: #62635e;
+      --line: #d7d4cb;
+      --accent: #795b29;
+      --selected: #eae0ce;
+      --focus: #866222;
+      font: 16px/1.5 "Segoe UI", system-ui, sans-serif;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --page: #171817;
+        --surface: #212320;
+        --recess: #1b1d1b;
+        --ink: #eeeee8;
+        --muted: #b6b8b0;
+        --line: #3a3d36;
+        --accent: #e5c587;
+        --selected: #3e3425;
+        --focus: #e5c587;
+      }
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body { margin: 0; background: var(--page); color: var(--ink); }
+    h1, h2, p, figure { margin: 0; }
+    a { color: inherit; text-underline-offset: .2em; }
+    a:focus-visible, input:focus-visible + span { outline: 2px solid var(--focus); outline-offset: 3px; }
+    .wrap { width: min(100% - 32px, 1160px); margin: 0 auto; }
+    .intro { padding: clamp(26px, 5vw, 66px) 0 24px; }
+    .brand { font-size: .75rem; font-weight: 700; letter-spacing: .16em; color: var(--accent); }
+    h1 { margin: 6px 0 8px; font-size: clamp(2rem, 5vw, 3.2rem); letter-spacing: -.045em; line-height: 1.1; }
+    .lead { max-width: 48ch; color: var(--muted); }
+    .skip, .visually-hidden {
+      position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+      overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0;
+    }
+    .skip:focus { z-index: 2; top: 8px; left: 8px; width: auto; height: auto; padding: 10px; clip-path: none; background: var(--surface); }
+    fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
+    .selection { padding: 14px 0 20px; border-top: 1px solid var(--line); }
+    .selection legend { padding: 0; margin-bottom: 8px; font-size: .82rem; font-weight: 700; }
+    .choices { display: flex; flex-wrap: wrap; gap: 6px; }
+    .choice { position: relative; display: inline-flex; min-width: 0; cursor: pointer; }
+    .choice span {
+      display: grid; place-items: center; min-height: 40px; max-width: 100%; padding: 7px 12px;
+      border: 1px solid var(--line); border-radius: 6px; background: var(--surface); color: var(--muted);
+      font-size: .86rem; line-height: 1.25; overflow-wrap: anywhere;
+    }
+    .choice:hover span { color: var(--ink); }
+    .choice input:checked + span { color: var(--ink); background: var(--selected); border-color: var(--accent); }
+    .mode-status { margin-top: 10px; color: var(--muted); font-size: .84rem; }
+    .gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 12px; padding-bottom: 44px; }
+    .card { min-width: 0; padding: 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+    .card:target { border-color: var(--accent); }
+    .card-heading { display: flex; align-items: center; gap: 10px; }
+    .letter {
+      display: grid; place-items: center; flex: none; width: 38px; height: 38px;
+      border: 1px solid color-mix(in srgb, var(--hero) 45%, var(--line)); border-radius: 6px;
+      background: color-mix(in srgb, var(--hero) 18%, var(--recess)); font-size: 1.06rem; font-weight: 750;
+    }
+    h2 { font-size: 1.15rem; line-height: 1.2; }
+    h2 a { text-decoration: none; }
+    h2 a:hover { text-decoration: underline; }
+    .role { color: var(--muted); font-size: .88rem; }
+    .id { display: block; margin-top: 8px; color: var(--muted); font-size: .75rem; }
+    .images { display: grid; gap: 6px; margin: 12px 0; }
+    .images[data-compare] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    figure { min-width: 0; }
+    .photo {
+      position: relative; display: grid; place-items: center; min-width: 0; aspect-ratio: 1.27;
+      overflow: hidden; border: 1px solid var(--line); border-radius: 6px;
+      background: radial-gradient(ellipse at 50% 65%, color-mix(in srgb, var(--hero) 14%, var(--recess)), var(--recess) 75%);
+    }
+    .images[data-compare] .photo { aspect-ratio: 1; }
+    .photo img { position: absolute; inset: 0; width: 100%; height: 100%; padding: 6px; object-fit: contain; visibility: hidden; }
+    .photo[data-state="ready"] img { visibility: visible; }
+    .placeholder { padding: 6px; text-align: center; color: var(--muted); font-size: .74rem; line-height: 1.25; overflow-wrap: anywhere; }
+    .placeholder strong { display: block; margin-bottom: 3px; color: var(--accent); font-size: 1.2rem; }
+    figcaption { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 6px; padding-top: 5px; color: var(--muted); font-size: .75rem; overflow-wrap: anywhere; }
+    figcaption a { color: var(--accent); }
+    .card .choice span { min-height: 36px; padding: 5px 8px; font-size: .75rem; }
+    .noscript { padding: 14px; border: 1px solid var(--line); border-radius: 6px; }
+    @media (max-width: 370px) {
+      .wrap { width: calc(100% - 20px); }
+      .card { padding: 10px; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#gallery">Перейти к персонажам</a>
+  <main class="wrap">
+    <header class="intro">
+      <p class="brand">VABES.APP · АТЕЛЬЕ</p>
+      <h1>Облики команды</h1>
+      <p class="lead">Девять персонажей, разные семейства. Один выбор меняет облики всей команды. Имена и роли сохраняются.</p>
+      <p class="mode-status"><a href="../3d/robots/v01/index.html">Роботы в Blender</a> · модели, ракурсы и файлы для анимации</p>
+      <p class="mode-status"><a href="../3d/cast-gallery-1110/index.html">Космические разбойники и Стихийное бюро в Blender</a> · 18 моделей, сравнение с рисунками и проверка движений</p>
+    </header>
+    <section class="selection" aria-label="Режим просмотра">
+      <fieldset>
+        <legend>Семейство для всей команды</legend>
+        <div class="choices" id="family-choices"></div>
+      </fieldset>
+      <p class="mode-status" id="mode-status" role="status"></p>
+    </section>
+    <section class="gallery" id="gallery" aria-label="Персонажи Vabes" tabindex="-1"></section>
+    <noscript><p class="noscript">Включите JavaScript в браузере, чтобы открыть карточки и переключать облики.</p></noscript>
+  </main>
+  <script>
+    "use strict";
+
+    const heroes = [
+      { id: "01-vabes", name: "Vabes", letter: "V", role: "Главный архитектор · продукт", color: "#b89258" },
+      { id: "03-ada", name: "Ada", letter: "A", role: "Разработка · инструменты", color: "#80d7e4" },
+      { id: "02-bid", name: "Bik", letter: "B", role: "Инженерия · DevOps", color: "#d79161" },
+      { id: "05-evi", name: "Evi", letter: "E", role: "Ревью · безопасность", color: "#aeacf1" },
+      { id: "06-sofa", name: "Sofa", letter: "S", role: "Документация · знания", color: "#aa8d76" },
+      { id: "04-ori", name: "Ori", letter: ".", role: "Планы · оркестрация", color: "#8ea9e6" },
+      { id: "09-adam", name: "Adam", letter: "A", role: "Автоматизация проверок", color: "#164f5d" },
+      { id: "07-pip", name: "Pip", letter: "P", role: "Тестирование · дежурство", color: "#9edbc7" },
+      { id: "08-patch", name: "Patch", letter: "P", role: "Отладка · интеграции", color: "#b9a2e4" },
+    ];
+    // VABES_SKIN_FAMILIES_START
+    const families = [
+      {
+            "id": "aliens",
+            "label": "Пришельцы",
+            "short": "Пришелец"
+      },
+      {
+            "id": "robots",
+            "label": "Роботы и андроиды",
+            "short": "Робот"
+      },
+      {
+            "id": "monsters",
+            "label": "Добрые монстры",
+            "short": "Монстр"
+      },
+      {
+            "id": "space-raiders",
+            "label": "Космические разбойники",
+            "short": "Космический разбойник"
+      },
+      {
+            "id": "elements",
+            "label": "Стихийное бюро",
+            "short": "Стихия"
+      }
+];
+    // VABES_SKIN_FAMILIES_END
+    const gallery = document.querySelector("#gallery");
+    const status = document.querySelector("#mode-status");
+    const familyChoices = document.querySelector("#family-choices");
+    let compare = false;
+    let storedFamily = '';
+    try { const saved = JSON.parse(localStorage.getItem('vabes.preview.skin-families.v1') || '{}'); storedFamily = saved['01-vabes'] || Object.values(saved)[0] || ''; } catch {}
+    const requestedFamily = new URLSearchParams(location.search).get('family') || storedFamily;
+    const initialFamily = families.find(family => family.id === requestedFamily) || families[0];
+
+    function choice(group, value, text, checked, onChange) {
+      const label = document.createElement("label");
+      label.className = "choice";
+      const input = document.createElement("input");
+      input.type = "radio";
+      input.className = "visually-hidden";
+      input.name = group;
+      input.value = value;
+      input.checked = checked;
+      input.addEventListener("change", onChange);
+      const caption = document.createElement("span");
+      caption.textContent = text;
+      label.append(input, caption);
+      return label;
+    }
+
+    function appearance(hero, family) {
+      const path = `./${family.id}/${hero.id}.png`;
+      const figure = document.createElement("figure");
+      const photo = document.createElement("div");
+      photo.className = "photo";
+      photo.dataset.state = "loading";
+      const placeholder = document.createElement("div");
+      placeholder.className = "placeholder";
+      const letter = document.createElement("strong");
+      letter.textContent = hero.letter;
+      const message = document.createTextNode("Загрузка изображения…");
+      placeholder.append(letter, message);
+      const img = document.createElement("img");
+      img.loading = "lazy";
+      img.decoding = "async";
+      img.alt = `${hero.name} · ${family.short.toLocaleLowerCase("ru")}`;
+      const caption = document.createElement("figcaption");
+      const name = document.createElement("span");
+      name.textContent = family.short;
+      const open = document.createElement("a");
+      open.href = path;
+      open.target = "_blank";
+      open.rel = "noopener";
+      open.hidden = true;
+      open.textContent = "Открыть PNG";
+      open.setAttribute("aria-label", `Открыть PNG · ${hero.name} · ${family.short}`);
+      img.addEventListener("load", () => {
+        photo.dataset.state = "ready";
+        placeholder.hidden = true;
+        open.hidden = false;
+      }, { once: true });
+      img.addEventListener("error", () => {
+        photo.dataset.state = "missing";
+        img.hidden = true;
+        message.textContent = "Изображение ещё не добавлено";
+      }, { once: true });
+      img.src = path;
+      photo.append(placeholder, img);
+      caption.append(name, open);
+      figure.append(photo, caption);
+      return figure;
+    }
+
+    function renderCard(card) {
+      card.images.toggleAttribute("data-compare", compare);
+      card.images.replaceChildren(...(compare ? families : [card.family]).map(family => appearance(card.hero, family)));
+    }
+
+    const cards = heroes.map(hero => {
+      const article = document.createElement("article");
+      article.id = hero.id;
+      article.className = "card";
+      article.style.setProperty("--hero", hero.color);
+      article.innerHTML = `
+        <header class="card-heading">
+          <span class="letter" aria-label="Буква ${hero.letter}">${hero.letter}</span>
+          <div><h2><a href="#${hero.id}">${hero.name}</a></h2><p class="role">${hero.role}</p></div>
+        </header>
+        <code class="id">${hero.id}</code>
+        <div class="images"></div>
+      `;
+      const card = { hero, family: initialFamily, images: article.querySelector(".images") };
+      gallery.append(article);
+      renderCard(card);
+      return card;
+    });
+
+    function selectMode(mode) {
+      compare = mode.id === "compare";
+      status.textContent = compare ? "Все семейства рядом на каждой карточке." : `Общее семейство · ${mode.label}`;
+      for (const card of cards) {
+        if (!compare) card.family = mode;
+        renderCard(card);
+      }
+      if (!compare) {
+        try { localStorage.setItem('vabes.preview.skin-families.v1', JSON.stringify(Object.fromEntries(heroes.map(hero => [hero.id, mode.id])))); } catch {}
+      }
+    }
+
+    const modes = [...families, { id: "compare", label: "Сравнить семейства" }];
+    for (const mode of modes) {
+      familyChoices.append(choice("family", mode.id, mode.label, mode === initialFamily, () => selectMode(mode)));
+    }
+    status.textContent = `Общее семейство · ${initialFamily.label}`;
+  </script>
+</body>
+</html>

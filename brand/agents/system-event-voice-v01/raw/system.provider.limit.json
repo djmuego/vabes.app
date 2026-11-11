@@ -1,0 +1,14 @@
+{
+  "text": "Достигнут лимит провайдера.",
+  "voiceSettings": {
+    "stability": 0.45,
+    "similarity_boost": 0.8,
+    "style": 0.15,
+    "use_speaker_boost": true,
+    "speed": 1
+  },
+  "generatedAt": "2026-11-09T23:46:54.803Z",
+  "voiceId": "vpUqfpCIn34tjFW4KHjt",
+  "modelId": "eleven_v3",
+  "sourceSha256": "5f3ceb450971315cf9d1e8046f797efa29155544dae53657cdaa2bbe0ae66403"
+}

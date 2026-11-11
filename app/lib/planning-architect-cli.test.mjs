@@ -4,11 +4,29 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {
   probePlanningArchitectCli,
+  resolveCursorNative,
   runPlanningArchitectCli,
+  runPlanningArchitectCliAsync,
   setPlanningArchitectCliSpawnForTests,
 } from './planning-architect-cli.mjs';
 
 after(() => setPlanningArchitectCliSpawnForTests(null));
+
+test('Cursor launcher resolves its native entry without a shell', () => {
+  const launcher = path.join('C:', 'cursor-agent', 'agent.cmd');
+  const version = path.join(path.dirname(launcher), 'versions', '2026.11.05-stable');
+  const present = new Set([path.join(version, 'node.exe'), path.join(version, 'index.js')]);
+  const io = {
+    existsSync: file => present.has(file),
+    readdirSync: () => [{ name: '2026.11.05-stable', isDirectory: () => true }],
+  };
+  assert.deepEqual(resolveCursorNative(launcher, io), {
+    command: path.join(version, 'node.exe'), entry: path.join(version, 'index.js'),
+  });
+  assert.equal(resolveCursorNative(path.join('C:', 'cursor-agent', 'unknown.cmd'), {
+    existsSync: () => false, readdirSync: () => [],
+  }), null);
+});
 
 test('probe: Windows LOCALAPPDATA agent.cmd without PATH', (t) => {
   if (process.platform !== 'win32') {
@@ -43,6 +61,18 @@ test('probe: missing CLI → not configured', () => {
   setPlanningArchitectCliSpawnForTests(null);
 });
 
+test('probe: a failed version command is not treated as a working CLI', () => {
+  setPlanningArchitectCliSpawnForTests((cmd) => {
+    if (cmd === 'where.exe') return { status: 1, stdout: '', stderr: '' };
+    return { status: 1, stdout: 'Codex', stderr: 'Configuration error' };
+  });
+  try {
+    const p = probePlanningArchitectCli('codex', 'ru');
+    assert.equal(p.ok, false);
+    assert.equal(p.configured, false);
+  } finally { setPlanningArchitectCliSpawnForTests(null); }
+});
+
 test('cursor channel: missing CLI → route not configured', () => {
   setPlanningArchitectCliSpawnForTests((cmd, args, opts) => {
     if (cmd === 'where.exe') return { status: 1, stdout: '', stderr: '' };
@@ -57,6 +87,11 @@ test('cursor channel: missing CLI → route not configured', () => {
 test('codex channel: buildArgs avoid deprecated --full-auto', () => {
   setPlanningArchitectCliSpawnForTests((cmd, args, opts) => {
     assert.ok(!args.includes('--full-auto'), 'codex exec no longer accepts --full-auto');
+    if (args?.[0] === 'exec') {
+      assert.equal(args[args.indexOf('--sandbox') + 1], 'workspace-write');
+      assert.ok(args.includes('--approve-for-me'));
+      assert.ok(!args.some(value => /danger-full-access|approval_policy="never"/.test(value)));
+    }
     const name = String(cmd).toLowerCase();
     if (name.includes('codex')) {
       if (args?.[0] === '--version') return { status: 0, stdout: '1', stderr: '' };
@@ -73,6 +108,61 @@ test('codex channel: buildArgs avoid deprecated --full-auto', () => {
   assert.equal(r.ok, true);
   assert.equal(r.source, 'codex');
   setPlanningArchitectCliSpawnForTests(null);
+});
+
+test('codex channel returns only the final message file, not CLI logs', () => {
+  setPlanningArchitectCliSpawnForTests((cmd, args) => {
+    if (args?.[0] === '--version') return { status: 0, stdout: '1', stderr: '' };
+    if (args?.[0] === 'exec') {
+      const flag = args.indexOf('--output-last-message');
+      assert.ok(flag >= 0);
+      fs.writeFileSync(args[flag + 1], 'Короткий ответ.', 'utf8');
+      return { status: 0, stdout: 'Working...', stderr: 'reading prompt from stdin\n' };
+    }
+    return { status: 0, stdout: 'C:\\bin\\codex.cmd', stderr: '' };
+  });
+  try {
+    const r = runPlanningArchitectCli({ channel: 'codex', text: 'ping', lang: 'ru' });
+    assert.equal(r.ok, true);
+    assert.equal(r.reply, 'Короткий ответ.');
+  } finally { setPlanningArchitectCliSpawnForTests(null); }
+});
+
+test('async CLI worker handles an unsupported route', async () => {
+  const r = await runPlanningArchitectCliAsync({ channel: 'unknown', text: 'ping', lang: 'ru' });
+  assert.equal(r.ok, false);
+  assert.match(r.message, /маршрут не настроен/i);
+});
+
+test('meta-architect variant injects authority prompt', () => {
+  setPlanningArchitectCliSpawnForTests((cmd, args, opts) => {
+    const name = String(cmd).toLowerCase();
+    if (name.includes('where')) return { status: 0, stdout: 'C:\\bin\\agent.cmd', stderr: '' };
+    if (args?.[0] === '--version' || args?.[0] === '-V') return { status: 0, stdout: '1', stderr: '' };
+    const prompt = args?.includes?.('-p') ? args[args.length - 1] : opts?.input;
+    assert.match(String(prompt || ''), /МЕТА-АРХИТЕКТОРА|meta-architect/i);
+    assert.match(String(prompt || ''), /OWNER-BLOCKED/);
+    return { status: 0, stdout: 'ok', stderr: '' };
+  });
+  const r = runPlanningArchitectCli({ channel: 'cursor', text: 'ping', lang: 'ru', variant: 'meta-architect' });
+  assert.equal(r.ok, true);
+  setPlanningArchitectCliSpawnForTests(null);
+});
+
+test('planning CLI passes project MCP scope in child environment', () => {
+  setPlanningArchitectCliSpawnForTests((cmd, args, opts) => {
+    const name = String(cmd).toLowerCase();
+    if (name.includes('where')) return { status: 0, stdout: 'C:\\bin\\codex.cmd', stderr: '' };
+    if (args?.[0] === '--version') return { status: 0, stdout: '1', stderr: '' };
+    assert.equal(opts.env.VABES_MCP_ALLOWED_PROJECTS, 'vabes,luna');
+    assert.equal(opts.env.VABES_MCP_KNOWLEDGE_ROOT, opts.cwd);
+    return { status: 0, stdout: 'OK', stderr: '' };
+  });
+  try {
+    const r = runPlanningArchitectCli({ channel: 'codex', text: 'ping', lang: 'ru',
+      architectScope: { mode: 'multi', keys: ['vabes', 'luna'], labels: ['Vabes', 'Луна'] } });
+    assert.equal(r.ok, true);
+  } finally { setPlanningArchitectCliSpawnForTests(null); }
 });
 
 test('cursor channel: success stdout', () => {
@@ -93,4 +183,66 @@ test('cursor channel: success stdout', () => {
   assert.equal(r.source, 'cursor');
   assert.match(r.reply, /План на завтра/);
   setPlanningArchitectCliSpawnForTests(null);
+});
+
+test('bound Claude Code returns a session ID and resumes that exact session', () => {
+  const id = '11111111-1111-4111-8111-111111111111';
+  let turns = 0;
+  setPlanningArchitectCliSpawnForTests((cmd, args) => {
+    if (cmd === 'where.exe') return { status: 0, stdout: 'C:\\bin\\claude.exe', stderr: '' };
+    if (args?.[0] === '--version') return { status: 0, stdout: '1', stderr: '' };
+    assert.ok(args.includes('--output-format'));
+    assert.equal(args[args.indexOf('--output-format') + 1], 'json');
+    if (turns === 0) assert.ok(!args.includes('--resume'));
+    else assert.equal(args[args.indexOf('--resume') + 1], id);
+    turns += 1;
+    return { status: 0, stdout: JSON.stringify({ type: 'result', result: `turn ${turns}`, session_id: id }), stderr: '' };
+  });
+  try {
+    const first = runPlanningArchitectCli({ channel: 'claude', text: 'first', claudeBound: true });
+    const second = runPlanningArchitectCli({ channel: 'claude', text: 'second', claudeBound: true, claudeSessionId: id });
+    assert.equal(first.reply, 'turn 1');
+    assert.equal(second.reply, 'turn 2');
+    assert.equal(second.sessionId, id);
+  } finally { setPlanningArchitectCliSpawnForTests(null); }
+});
+
+test('CLI prompt includes prior messages while keeping the new request separate', () => {
+  setPlanningArchitectCliSpawnForTests((cmd, args) => {
+    const name = String(cmd).toLowerCase();
+    if (name.includes('where')) return { status: 0, stdout: 'C:\\bin\\agent.cmd', stderr: '' };
+    if (args?.[0] === '--version') return { status: 0, stdout: '1', stderr: '' };
+    const prompt = args.at(-1);
+    assert.match(prompt, /Owner: Earlier goal/);
+    assert.match(prompt, /Assistant: Earlier answer/);
+    assert.match(prompt, /Current request/);
+    return { status: 0, stdout: 'ok', stderr: '' };
+  });
+  try {
+    assert.equal(runPlanningArchitectCli({ channel: 'cursor', text: 'Current request',
+      history: [{ role: 'user', text: 'Earlier goal' }, { role: 'owl', text: 'Earlier answer' }] }).ok, true);
+  } finally { setPlanningArchitectCliSpawnForTests(null); }
+});
+
+test('Claude, Cursor, and Codex receive the same named-chat checkpoint', () => {
+  const checkpoint = 'BEGIN VABES CONVERSATION PASSPORT\n| Goal: Module-A [message:p-100]\nEND VABES CONVERSATION PASSPORT';
+  const seen = [];
+  setPlanningArchitectCliSpawnForTests((cmd, args, opts) => {
+    if (String(cmd).toLowerCase().includes('where')) return { status: 0, stdout: 'C:\\bin\\agent.cmd', stderr: '' };
+    if (args?.[0] === '--version' || args?.[0] === '-V') return { status: 0, stdout: '1', stderr: '' };
+    const prompt = args?.[0] === 'exec' ? opts?.input : args?.at(-1);
+    assert.match(String(prompt), /Goal: Module-A \[message:p-100\]/);
+    assert.match(String(prompt), /Current request/);
+    seen.push(prompt);
+    return { status: 0, stdout: 'ok', stderr: '' };
+  });
+  try {
+    for (const channel of ['claude', 'cursor', 'codex']) {
+      assert.equal(runPlanningArchitectCli({ channel, text: 'Current request', passportContext: checkpoint }).ok, true);
+    }
+    assert.equal(seen.length, 3);
+    assert.equal(seen[0].includes(checkpoint), true);
+    assert.equal(seen[1].includes(checkpoint), true);
+    assert.equal(seen[2].includes(checkpoint), true);
+  } finally { setPlanningArchitectCliSpawnForTests(null); }
 });

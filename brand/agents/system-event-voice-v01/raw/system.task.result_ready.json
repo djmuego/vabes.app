@@ -1,0 +1,14 @@
+{
+  "text": "Результат готов к приёмке.",
+  "voiceSettings": {
+    "stability": 0.45,
+    "similarity_boost": 0.8,
+    "style": 0.15,
+    "use_speaker_boost": true,
+    "speed": 1
+  },
+  "generatedAt": "2026-11-09T23:46:44.279Z",
+  "voiceId": "vpUqfpCIn34tjFW4KHjt",
+  "modelId": "eleven_v3",
+  "sourceSha256": "53d6ec83b6d309e679723a875a761141ddee24f83860b39906467c985e397d88"
+}

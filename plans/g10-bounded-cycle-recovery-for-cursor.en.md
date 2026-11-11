@@ -14,3 +14,11 @@ Offline fake-executor acceptance: crash eligible -> one recovery; running duplic
 ## Observed protected stop — heartbeat2026-11-01 12:24
 
 Verified both existing C1000/K1002 are dead with AUTO-STOP repeat guards; no recovery permitted by this heartbeat. monitor.mjs around281–282 compares RESULT type+item of the last4 records; it does not include new commit/evidence identity. K produced newer commits abc74fb and677a159 before exit, so progress identity must be reviewed rather than assuming no progress from the task name. Extend existing G10 acceptance: same item with new valid commit or concrete accepted evidence is not automatically the same stalled attempt; same commit/evidence repeated remains guarded. Never count arbitrary self-reported SHA noise as proof of useful progress. No guard removal or launch is authorized by this observation. Current READY candidates require C review after permitted recovery, not repeated review of old73eaf16.
+
+## Quota-window supersession — 2026-11-10
+
+As of 2026-11-10 2026-11-10 23:33:31 (+07:00; 2026-11-10T16:33:31Z), the owner-authorized weekend window that ended at 2026-11-03 09:00 Asia/Bangkok is historical. Its 3% threshold and its 30-minute heartbeat do not authorize current work. The current owner routing policy reserves the final 10% of provider quota for manual conversations: an authoritative remaining-quota reading of 10% or less stops automated work. Unknown quota remains unknown and must not be inferred from logs, counters, or iterations. Preserve STOP/HOLD, ownership, and all no-start protections. This addendum does not authorize a watcher, process start, provider call, restart, integration, or deploy.
+
+## Timestamp correction — 2026-11-10
+
+The preceding addendum's local timestamp printed the calendar date twice due to a formatting typo. Its intended timestamp is 2026-11-10 23:33:31+07:00 (2026-11-10T16:33:31Z). Policy text and decision scope are unchanged.

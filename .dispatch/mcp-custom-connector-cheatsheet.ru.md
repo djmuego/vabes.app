@@ -6,6 +6,8 @@ searchSummary-en: >-
 
 # MCP — шпаргалка: форма «пользовательский коннектор» (09.11.2026)
 
+<!-- Superseded for current setup by .business/Подключения Vabes — MCP, CLI и протоколы.md. The builtin marker and MCP-primary route below are historical implementation notes, not client setup instructions. -->
+
 **Канонический id документа:** `MCP-CUSTOM-CONNECTOR-CHEATSHEET`  
 **Зеркало в базе знаний:** [[MCP — шпаргалка пользовательский коннектор]] (`Obsidian/40 Работа/…`)  
 **См. также:** [planning-mcp-vs-cli-owner-note.ru.md](./planning-mcp-vs-cli-owner-note.ru.md), образец [`app/lib/mcp.local.example.json`](../app/lib/mcp.local.example.json)

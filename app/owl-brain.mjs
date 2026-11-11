@@ -13,16 +13,18 @@ import {
   evaluatePlanningBillingRoute,
   isCliArchitectChannel,
   isApiArchitectChannel,
+  resolveProjectPlanningHeroId,
 } from './lib/planning-compose-options.mjs';
 import { isMcpPlanningConnector, resolveCliChannelForPlanningConnector, resolveMcpServerId } from './lib/vabes-mcp-connector-id.mjs';
 import { runMcpPrimaryWithFailover } from './lib/vabes-connector-executor.mjs';
+import { createClaudeChatSessionBridge } from './lib/claude-chat-session.mjs';
 import { planningArchitectVariant } from './lib/meta-architect-authority.mjs';
 import { gateArchitectSubscriptionRoute } from './lib/architect-subscription-gate.mjs';
 import { architectScopePromptLines, resolveArchitectProjectScope } from './lib/planning-architect-scope.mjs';
 import {
   PLANNING_ROUTE_NOT_CONFIGURED,
   probePlanningArchitectCli,
-  runPlanningArchitectCli,
+  runPlanningArchitectCliAsync,
 } from './lib/planning-architect-cli.mjs';
 import {
   DEFAULT_REASONING,
@@ -50,7 +52,7 @@ export const ELEVEN_MODELS = Object.freeze([
   { id: 'eleven_multilingual_v2', name: 'Multilingual v2 — классика' },
 ]);
 const DEFAULTS = Object.freeze({
-  gemini: { model: 'gemini-flash-latest', temperature: 0.6 },
+  gemini: { model: 'gemini-flash-latest', temperature: 0.6, apiEnabled: false },
   deepseek: { model: 'deepseek-chat', balanceManual: '', balance: null },
   voice: {
     provider: 'auto', // auto: ElevenLabs при ключе, иначе голос браузера · elevenlabs · browser · off
@@ -239,7 +241,7 @@ const PLANNING_ARCHITECT_ADDENDUM = {
   ].join('\n'),
 };
 
-export function systemPrompt(lang, projects, digest, { planning = false, focusProject = null, architectScopeLines = [] } = {}) {
+export function systemPrompt(lang, projects, digest, { planning = false, focusProject = null, architectScopeLines = [], projectSystemPrompt = '' } = {}) {
   const list = projects.map((p) => `${p.key} (${p.name})`).join(', ');
   const focusKey = focusProject ? String(focusProject).trim() : '';
   return [
@@ -262,6 +264,13 @@ export function systemPrompt(lang, projects, digest, { planning = false, focusPr
           lang === 'en'
             ? `PLANNING UI PROJECT: ${focusKey}. JSON field "project" must be ${focusKey} unless the owner explicitly names another project in this message.`
             : `ПРОЕКТ В ИНТЕРФЕЙСЕ ПЛАНИРОВАНИЯ: ${focusKey}. Поле JSON "project" — ${focusKey}, если владелец в этом сообщении явно не назвал другой проект.`,
+        ]
+      : []),
+    ...(String(projectSystemPrompt || '').trim()
+      ? [
+          '',
+          lang === 'en' ? 'PROJECT RULES (owner-configured):' : 'ПРАВИЛА ПРОЕКТА (настроены владельцем):',
+          String(projectSystemPrompt).trim().slice(0, 12000),
         ]
       : []),
     '',
@@ -342,6 +351,7 @@ export function parseGeminiReply(json) {
 // ---------- сама «сова» ----------
 export function createOwlBrain(options) {
   const { dir, getStatus, projects, forward, readCommands, log = () => {} } = options;
+  const claudeChatSessions = createClaudeChatSessionBridge(dir);
   const fetchImpl = options.fetch || globalThis.fetch;
   const env = options.env || process.env;
   const now = options.now || (() => Date.now());
@@ -376,7 +386,7 @@ export function createOwlBrain(options) {
     });
     const mcpRaw = raw.mcp && typeof raw.mcp === 'object' ? raw.mcp : {};
     return {
-      gemini: { ...DEFAULTS.gemini, ...(raw.gemini || {}) },
+      gemini: { ...DEFAULTS.gemini, ...(raw.gemini || {}), apiEnabled: raw.gemini?.apiEnabled === true },
       deepseek: { ...DEFAULTS.deepseek, ...(raw.deepseek || {}) },
       voice,
       forwardDefault: raw.forwardDefault || DEFAULTS.forwardDefault,
@@ -384,7 +394,7 @@ export function createOwlBrain(options) {
       mcp: {
         enabled: mcpRaw.enabled !== false,
         privacy: mcpRaw.privacy === true,
-        primaryConnector: mcpRaw.primaryConnector !== false,
+        primaryConnector: mcpRaw.primaryConnector === true,
       },
       planning,
       reasoning,
@@ -406,13 +416,17 @@ export function createOwlBrain(options) {
   }
   function bump(field, n = 1) { try { const u = usage(); u[field] = (u[field] || 0) + n; writeJson(USAGEFILE, u); } catch {} }
   function projectList() { try { return (projects() || []).map((p) => ({ key: p.key, name: p.name || p.key })); } catch { return []; } }
+  function projectRecord(key) {
+    const k = String(key || '').trim();
+    return (projects() || []).find((p) => p.key === k) || null;
+  }
   function commands(limit = 8) { try { return (readCommands && readCommands(limit)) || []; } catch { return []; } }
 
   function publicStatus() {
     const s = settings(); const g = keyOf('gemini'); const e = keyOf('eleven'); const d = keyOf('deepseek'); const u = usage();
     return {
       version: OWL_VERSION,
-      gemini: { configured: !!g, source: g ? g.source : null, savedAt: g && g.at ? g.at : null, model: s.gemini.model, activeModel: resolvedModel || s.gemini.model, lastError: lastError.gemini },
+      gemini: { configured: !!g, apiEnabled: s.gemini.apiEnabled, source: g ? g.source : null, savedAt: g && g.at ? g.at : null, model: s.gemini.model, activeModel: resolvedModel || s.gemini.model, lastError: lastError.gemini },
       deepseek: {
         configured: !!d,
         source: d ? d.source : null,
@@ -449,7 +463,7 @@ export function createOwlBrain(options) {
       licenseActive: cur.licenseActive === true,
       mcp: { ...DEFAULTS.mcp, ...(cur.mcp || {}) },
       planning: { ...DEFAULTS.planning, ...(cur.planning || {}) },
-      reasoning: normalizeReasoningSettings({ ...(cur.reasoning || {}), ...(DEFAULT_REASONING) }),
+      reasoning: normalizeReasoningSettings({ ...DEFAULT_REASONING, ...(cur.reasoning || {}) }),
     };
     const lang = body.lang === 'en' ? 'en' : 'ru';
     for (const [field, kind] of [['geminiKey', 'gemini'], ['elevenKey', 'eleven'], ['deepseekKey', 'deepseek']]) {
@@ -471,6 +485,7 @@ export function createOwlBrain(options) {
       }
     }
     const g = body.gemini || {}; const ds = body.deepseek || {}; const v = body.voice || {};
+    if (g.apiEnabled != null) next.gemini.apiEnabled = g.apiEnabled === true;
     if (g.model != null) { const m = String(g.model).trim(); if (!MODEL_RX.test(m)) throw new OwlError('invalid-model', lang === 'en' ? 'Invalid Gemini model id.' : 'Неверное имя модели Gemini.'); next.gemini.model = m; resolvedModel = null; }
     if (g.temperature != null) next.gemini.temperature = clamp(g.temperature, 0, 1.5, DEFAULTS.gemini.temperature);
     if (ds.model != null) {
@@ -544,6 +559,9 @@ export function createOwlBrain(options) {
   }
 
   async function http(url, init, timeoutMs) {
+    if (String(url).startsWith(`${GEMINI_BASE}/`) && settings().gemini.apiEnabled !== true) {
+      throw new OwlError('gemini-disabled', 'Gemini API is disabled in Vabes settings.');
+    }
     const ctl = new AbortController(); const timer = setTimeout(() => ctl.abort(), timeoutMs || 20000);
     try { return await fetchImpl(url, { ...init, signal: ctl.signal }); }
     finally { clearTimeout(timer); }
@@ -580,6 +598,7 @@ export function createOwlBrain(options) {
     maxInput = 2000,
     focusProject = null,
     architectScopeLines = [],
+    projectSystemPrompt = '',
   }) {
     const k = keyOf('gemini'); if (!k) return null;
     const s = settings(); const projs = projectList();
@@ -593,7 +612,7 @@ export function createOwlBrain(options) {
     contents.push({ role: 'user', parts: [{ text: oneLine(text, maxInput) }] });
     const body = {
       systemInstruction: {
-        parts: [{ text: systemPrompt(lang, projs, digest, { planning, focusProject, architectScopeLines }) }],
+        parts: [{ text: systemPrompt(lang, projs, digest, { planning, focusProject, architectScopeLines, projectSystemPrompt }) }],
       },
       contents,
       generationConfig: { temperature: s.gemini.temperature, maxOutputTokens: planning ? 4096 : 2048, responseMimeType: 'application/json', responseSchema: RESPONSE_SCHEMA },
@@ -645,6 +664,15 @@ export function createOwlBrain(options) {
     const scopeLines =
       architectScope && planning ? architectScopePromptLines(lang, architectScope) : [];
     const focusForGemini = architectScope?.mode === 'single' ? architectScope.keys[0] : null;
+    const planningFocusKey = planning ? focusForGemini || uiProject : null;
+    const planningFocusRecord = planningFocusKey ? projectRecord(planningFocusKey) : null;
+    const resolvedPlanningHero = planning
+      ? resolveProjectPlanningHeroId({
+          projectKey: planningFocusKey,
+          project: planningFocusRecord,
+          preferredHeroId: body.planningHero,
+        })
+      : null;
     const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
     const planningWorkdirs = {
       vabes: repoRoot,
@@ -683,6 +711,8 @@ export function createOwlBrain(options) {
         architectProvider: requestedChannel,
         mcp: s.mcp,
         mcpSnapshot,
+        skipProbe: true,
+        probeResult: { ok: true },
       });
       if (!gate.allowed) {
         const off = gate.message;
@@ -701,42 +731,58 @@ export function createOwlBrain(options) {
         architectScope?.mode === 'single' && architectScope.keys[0]
           ? architectScope.keys[0]
           : architectScope?.keys?.[0] || uiProject;
+      const scopeRecord = planning ? projectRecord(scopeWorkKey) : null;
+      const projectSystemPrompt = scopeRecord?.systemPrompt || planningFocusRecord?.systemPrompt || '';
       const cliChannel = resolveCliChannelForPlanningConnector(requestedChannel);
       const mcpHost = typeof options.getMcpHost === 'function' ? options.getMcpHost() : options.mcpHost;
       const cliVariant = planningArchitectVariant(body.context, body.fromPlanning === true);
-      const execOut = planning && mcpHost
-        ? await runMcpPrimaryWithFailover(
-            {
-              text,
-              lang,
-              channel: cliChannel,
-              connectorId: requestedChannel,
-              mcpServerId: resolveMcpServerId(requestedChannel),
-              projectLabel,
-              workdir: planningWorkdirs[scopeWorkKey] || planningWorkdirs.vabes,
-              variant: cliVariant,
-              boardDigest: digest,
-              architectScope: architectScope || undefined,
-              licenseActive: s.licenseActive === true,
-              mcp: s.mcp,
-              reasoning,
-              mcpSnapshot,
-            },
-            { mcpHost },
+      let passportContext;
+      let passportWarning;
+      if (planning && body.chatId) {
+        if (body.passportReady === true && typeof options.loadPlanningPassport === 'function') {
+          try {
+            const checkpoint = await options.loadPlanningPassport(
+              { projectKey: body.thread === 'architect' ? 'vabes' : uiProject, thread: body.thread, chatId: body.chatId },
+              { maxChars: cliChannel === 'codex' ? 4000 : 1200 },
+            );
+            passportContext = checkpoint?.text;
+          } catch (error) {
+            log('owl: planning passport unavailable ' + String(error?.code || error?.message || 'unknown'));
+            passportWarning = lang === 'en' ? 'Conversation checkpoint unavailable; reply used recent chat only.' : 'Паспорт беседы недоступен; ответ основан только на недавнем чате.';
+          }
+        } else passportWarning = lang === 'en' ? 'Conversation checkpoint not synced; reply used recent chat only.' : 'Паспорт беседы не синхронизирован; ответ основан только на недавнем чате.';
+      }
+      const cliInput = {
+        channel: cliChannel,
+        text,
+        history: body.history,
+        lang,
+        projectLabel,
+        workdir: planningWorkdirs[scopeWorkKey] || planningWorkdirs.vabes,
+        variant: cliVariant,
+        boardDigest: digest,
+        projectSystemPrompt,
+        architectScope: architectScope || undefined,
+        passportContext,
+      };
+      const invokeCli = (input) => planning && mcpHost
+        ? runMcpPrimaryWithFailover({
+            ...input,
+            connectorId: requestedChannel,
+            mcpServerId: resolveMcpServerId(requestedChannel),
+            licenseActive: s.licenseActive === true,
+            mcp: s.mcp,
+            reasoning,
+            mcpSnapshot,
+          }, { mcpHost })
+        : runPlanningArchitectCliAsync(input);
+      const cli = planning && cliChannel === 'claude' && body.chatId
+        ? await claudeChatSessions.run(
+            { project: uiProject, thread: body.thread, chatId: body.chatId },
+            cliInput,
+            invokeCli,
           )
-        : null;
-      const cli =
-        execOut ||
-        runPlanningArchitectCli({
-          channel: cliChannel,
-          text,
-          lang,
-          projectLabel,
-          workdir: planningWorkdirs[scopeWorkKey] || planningWorkdirs.vabes,
-          variant: cliVariant,
-          boardDigest: digest,
-          architectScope: architectScope || undefined,
-        });
+        : await invokeCli(cliInput);
       const planningRoute = planning
         ? evaluatePlanningBillingRoute({ requestedChannel, actualSource: cli.ok ? requestedChannel : 'local' })
         : null;
@@ -751,13 +797,14 @@ export function createOwlBrain(options) {
           architectProvider: requestedChannel,
           connectorRoute: cli.route || null,
           mcpServerId: cli.mcpServerId || null,
+          warning: passportWarning || null,
         };
         if (planning) {
           return {
             ...base,
             planningRoute,
             executorPower: body.executorPower ? String(body.executorPower).trim() : null,
-            planningHero: body.planningHero ? String(body.planningHero).trim() : null,
+            planningHero: resolvedPlanningHero,
           };
         }
         return base;
@@ -771,12 +818,19 @@ export function createOwlBrain(options) {
         speak: oneLine(fail, 400),
         mood: 'thinking',
         architectProvider: requestedChannel,
+        warning: passportWarning || null,
       };
       if (planning) return { ...failOut, planningRoute };
       return failOut;
     }
 
     if (isApiArchitectChannel(requestedChannel)) {
+      if (requestedChannel === 'gemini' && s.gemini.apiEnabled !== true) {
+        const msg = lang === 'en'
+          ? 'Gemini API is disabled. Choose a subscription CLI route, or explicitly enable Gemini API in settings.'
+          : 'Gemini API отключён. Выбери маршрут через CLI-подписку или явно включи Gemini API в настройках.';
+        return { ok: true, source: 'local', reply: msg, speak: msg, mood: 'thinking', architectProvider: requestedChannel };
+      }
       const needKey = requestedChannel === 'gemini' ? 'gemini' : 'deepseek';
       if (!keyOf(needKey)) {
         const msg =
@@ -793,6 +847,8 @@ export function createOwlBrain(options) {
     const useGemini = requestedChannel === 'gemini' && keyOf('gemini');
     if (useGemini) {
       try {
+        const geminiFocus = planning ? focusForGemini || uiProject : null;
+        const geminiRecord = geminiFocus ? projectRecord(geminiFocus) : null;
         answer = await askGemini({
           text,
           lang,
@@ -802,8 +858,9 @@ export function createOwlBrain(options) {
           planning,
           modelOverride: geminiModelReq || null,
           maxInput: planning ? 12000 : 2000,
-          focusProject: planning ? focusForGemini || uiProject : null,
+          focusProject: geminiFocus,
           architectScopeLines: planning ? scopeLines : [],
+          projectSystemPrompt: geminiRecord?.systemPrompt || '',
         });
         source = 'gemini';
       } catch (e) {
@@ -863,7 +920,12 @@ export function createOwlBrain(options) {
       planningRoute,
       architectProvider: requestedChannel,
       executorPower: planning && body.executorPower ? String(body.executorPower).trim() : null,
-      planningHero: planning && body.planningHero ? String(body.planningHero).trim() : null,
+      planningHero:
+        planning && resolvedPlanningHero
+          ? resolvedPlanningHero
+          : planning && body.planningHero
+            ? String(body.planningHero).trim()
+            : null,
     };
   }
 
@@ -988,7 +1050,8 @@ export function createOwlBrain(options) {
     const want = (name) => target === 'all' || target === name;
     const out = { ok: true };
     if (want('gemini')) {
-      if (!keyOf('gemini')) out.gemini = { ok: false, message: tr(lang, 'noGeminiKey') };
+      if (settings().gemini.apiEnabled !== true) out.gemini = { ok: false, message: lang === 'en' ? 'Gemini API is disabled in Vabes settings.' : 'Gemini API отключён в настройках Vabes.' };
+      else if (!keyOf('gemini')) out.gemini = { ok: false, message: tr(lang, 'noGeminiKey') };
       else {
         try { const list = await geminiModels(true); const modelWant = settings().gemini.model; const has = list.some((m) => m.id === modelWant) || /latest$/.test(modelWant); out.gemini = { ok: true, models: list.slice(0, 40), modelOk: has, suggested: has ? modelWant : pickFlash(list), message: lang === 'en' ? `Key works. Models available: ${list.length}.` : `Ключ работает. Доступно моделей: ${list.length}.` }; }
         catch (e) { out.gemini = { ok: false, message: e.code === 'gemini-auth' ? tr(lang, 'geminiAuth') : `${tr(lang, 'geminiDown')} ${e.message || ''}`.trim() }; }
