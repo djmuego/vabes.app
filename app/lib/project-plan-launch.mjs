@@ -878,13 +878,13 @@ export function renderProjectAlertsPanel(ctx) {
       : '');
   const guardHint = trProject(
     language,
-    `Второй запуск одного цикла запрещён${g.dups?.length ? ` — дубли: ${g.dups.map((n) => '№' + n).join(', ')}` : ''}; ${g.burstIters || 6} ит. за ${g.burstMin || 30} мин без результата или ${g.repeatSame || 4} одинаковых подряд → AUTO-STOP; лимит с табло не выше ${g.capMax || 200}, выше ${g.capConfirm || 100} — переспрос.`,
-    `Duplicate agent launches are blocked${g.dups?.length ? ` — duplicates: ${g.dups.map((n) => '#' + n).join(', ')}` : ''}; ${g.burstIters || 6} iters in ${g.burstMin || 30} min without output or ${g.repeatSame || 4} identical in a row → AUTO-STOP; board cap max ${g.capMax || 200}, above ${g.capConfirm || 100} needs confirm.`,
+    `Второй запуск одного цикла запрещён${g.dups?.length ? ` — дубли: ${g.dups.map((n) => '№' + n).join(', ')}` : ''}; ${g.burstIters || 6} ит. за ${g.burstMin || 30} мин без результата или ${g.repeatSame || 4} одинаковых подряд → AUTO-STOP (повтор за 2 ч → HOLD); лимит с табло не выше ${g.capMax || 200}, выше ${g.capConfirm || 100} — переспрос; пачка — по одному с паузой 20 с.`,
+    `Duplicate agent runs are blocked${g.dups?.length ? ` — duplicates: ${g.dups.map((n) => '#' + n).join(', ')}` : ''}; ${g.burstIters || 6} iterations in ${g.burstMin || 30} min with no output, or ${g.repeatSame || 4} identical in a row → AUTO-STOP (repeat within 2 h → HOLD); dashboard cap ≤ ${g.capMax || 200}, above ${g.capConfirm || 100} asks for confirmation; batch start — one every 20 s.`,
   );
   const guardBody = ev.length
     ? ev.map((e) => renderAlertRow({ level: 'orange', who: `${e.t ? String(e.t) : ''} · №${e.n} ${e.project || ''} · ${e.lane || ''}`, text: e.text, action: 'start', n: e.n }, ctx)).join('')
     : `<div class="mut" style="font-size:12px">${esc(trProject(language, 'Срабатываний защиты по этому проекту не было.', 'No guard trips for this project.'))}</div>`;
-  const guardBox = `<div class="box"><h3>${esc(trProject(language, 'Защита от дурака', 'Safety guard'))}</h3><p class="mut" style="font-size:12.5px;line-height:1.55;margin-bottom:6px">${esc(guardHint)}</p>${guardBody}</div>`;
+  const guardBox = `<div class="box safety-guard"><h3>${esc(trProject(language, 'Защита от дурака', 'Safety guard'))}</h3><p class="mut safety-guard-hint">${esc(guardHint)}</p>${guardBody}</div>`;
   return `<section class="ppl-panel-body ppl-alerts-defense" data-project-part="alerts">
     <p class="mut">${esc(trProject(language, 'Только тревоги и HOLD этого проекта. Общие тревоги «Компьютер» — в настройках и на главной.', 'Alerts for this project only. Machine-wide items stay on Home and in settings.'))}</p>
     <div class="service-alerts-grid ppl-alerts-defense-grid" role="region" aria-label="${esc(trProject(language, 'Тревоги и защита', 'Alerts and safeguards'))}">

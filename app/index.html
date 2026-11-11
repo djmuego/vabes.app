@@ -1784,7 +1784,7 @@ body.dashboard-sec-chats .chats-vsc-ws-scope[hidden]{display:none!important}
 body.dashboard-sec-chats .chats-vsc-tree-toggle{touch-action:none}
 /* Owner 11.11: the opened main menu never overlaps the header or the page; it sits above everything below the header. */
 body.nav-top.menu-open .side.side--top,body.nav-top.rail-expanded .side.side--top{z-index:1200;background:var(--bg,#1d1e20);box-shadow:10px 0 28px #000a;border-right:1px solid var(--line)}
-@media(min-width:900px){html body.nav-top.rail-expanded .side.side--top{top:var(--top-h,57px)!important;bottom:auto!important;height:calc(100dvh - var(--top-h,57px) - 44px)!important;min-height:0!important;max-height:calc(100dvh - var(--top-h,57px) - 44px)!important;overflow-y:auto}}
+@media(min-width:900px){html body.nav-top.rail-expanded .side.side--top{top:var(--top-h,57px)!important;bottom:0!important;height:calc(100dvh - var(--top-h,57px))!important;min-height:calc(100dvh - var(--top-h,57px))!important;max-height:calc(100dvh - var(--top-h,57px))!important;overflow-y:auto}}
 body.menu-open .menu-shade{z-index:1190}
 html body.menu-open .top,html body.rail-expanded .top{z-index:1200!important}
 body.dashboard-sec-chats .chats-vsc-tree--sorting{cursor:grabbing;user-select:none}
@@ -2370,6 +2370,20 @@ body.nav-top #topSystemMetrics,body.nav-top #sidebarSystemMetrics{display:none!i
 .header-power-console-bar{display:flex;justify-content:space-between;align-items:center;padding:5px 8px;border-bottom:1px solid var(--line);color:var(--mut);font:10px var(--mono)}
 .header-power-console-bar button{border:0;background:transparent;color:var(--ink);cursor:pointer;font:10px var(--sans)}
 .header-power-console pre{max-height:180px;margin:0;padding:8px;overflow:auto;color:#c9d0d7;font:10px/1.4 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}
+</style>
+<style id="vabes-desktop-rail-solid-1111">
+@media(min-width:900px){
+ body.nav-top .side.side--top{position:fixed!important;left:0!important;top:0!important;bottom:0!important;height:auto!important;min-height:100dvh!important;max-height:none!important;z-index:24;background:var(--bg,#1d1e20)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-sizing:border-box;overflow:hidden}
+ body.nav-top .side--top .side-main{flex:1 1 auto;min-height:0;overflow-y:auto;scrollbar-width:thin}
+ body.nav-top .side--top .side-main::-webkit-scrollbar{width:4px}
+ body.nav-top.rail-expanded .side.side--top{top:var(--top-h,57px)!important;height:calc(100dvh - var(--top-h,57px))!important;min-height:calc(100dvh - var(--top-h,57px))!important;max-height:calc(100dvh - var(--top-h,57px))!important;z-index:1200}
+}
+</style>
+<style id="vabes-alerts-guard-i18n-1111">
+.ppl-alerts-defense,.ppl-alerts-defense-grid,.service-alerts-col--guard{min-width:0}
+.safety-guard-hint,#s-alerts .box.safety-guard>.mut,.ppl-alerts-defense .service-alerts-col--guard .box>.mut{font-size:clamp(11.5px,.35vw + 11px,12.5px);line-height:1.55;margin:0 0 6px;max-width:100%;min-width:0;overflow-wrap:anywhere;word-break:normal;hyphens:auto}
+#s-alerts .box.safety-guard h3,.ppl-alerts-defense .service-alerts-col--guard .box h3{overflow-wrap:anywhere;line-height:1.35}
+.ppl-alerts-defense .service-alerts-col .box{min-width:0}
 </style>
 <style id="vabes-chat-compose-refine-1110">
 body.dashboard-sec-chats .chats-vsc-bottom-dock{width:min(760px,calc(100% - 32px));padding:10px 0 12px}
@@ -25859,14 +25873,24 @@ async function bulkAnswerAll(mode){
 function sendAnswer(box,text){const t=(text||'').trim();if(!t)return toast('Напиши ответ или выбери вариант');const id=box.dataset.ans,k=box.dataset.k;if(!id||!k)return toast('У решения нет id — ответь Opus в Вопросы.md');const ask=answerSkipsConfirm(t)?null:`Отправить ответ «${t}» по решению ${id}?`;api({action:'answer',project:k,id,text:t},ask).then(result=>{if(result&&!/^Ошибка/.test(result))delete ANSWER_DRAFTS[k+'|'+id]})}
 const ACTL={start:['▶ Запустить','go'],restart:['⟳ Перезапустить','st'],log:['Журнал',''],dedupe:['Убрать лишние копии','st']};
 function actBtn(a,n){if(!a||!n||!ACTL[a])return'';const[t,c]=ACTL[a];return `<button class="btn ${c}" data-act="${a}" data-n="${n}">${t}</button>`}
+function guardDashboardHint(g){
+  const en=LANG==='en';
+  const dupPart=g.dups?.length?(en?` — duplicates: ${g.dups.map(n=>'#'+n).join(', ')}`:` — сейчас дубли: ${g.dups.map(n=>'№'+n).join(', ')}`):'';
+  if(en)return `Duplicate agent runs are blocked${dupPart}; ${g.burstIters||6} iterations in ${g.burstMin||30} min with no output, or ${g.repeatSame||4} identical in a row → AUTO-STOP (repeat within 2 h → HOLD until you decide); dashboard cap ≤ ${g.capMax||200}, above ${g.capConfirm||100} asks for confirmation; batch start — one every 20 s.`;
+  return `Второй запуск одного цикла запрещён${dupPart}; ${g.burstIters||6} итераций за ${g.burstMin||30} мин без результата или ${g.repeatSame||4} одинаковых подряд → цикл останавливается сам (повтор за 2 ч → HOLD до твоего решения); лимит с табло не выше ${g.capMax||200}, выше ${g.capConfirm||100} — переспрос; запуск пачкой — по одному с паузой 20 с.`;
+}
 function renderAlerts(){
   const all=D.attention||[]; const at=all.filter(a=>a.level!=='gray'); const off=all.filter(a=>a.level==='gray');
   const row=a=>`<div class="arow"><span class="lv ${a.level}"></span><span class="who">${esc(a.who)}</span><span class="txt">${esc(a.text)}</span>${actBtn(a.action,a.n)}</div>`;
-  const alertsHtml=at.length?`<div class="box alr"><h3>Тревоги: ${at.length}</h3>`+at.map(row).join('')+`</div>`:`<div class="box okline">✓ Тревог нет — все циклы в норме</div>`;
-  $('guardBox').innerHTML=`<div class="box"><h3>Выключено вручную: ${off.length}</h3>${off.length?off.map(row).join(''):'<p class="mut" style="font-size:12px">Вручную выключенных циклов нет.</p>'}</div>`;
+  const tr=(ru,en)=>LANG==='en'?en:ru;
+  const alertsHtml=at.length?`<div class="box alr"><h3>${tr(`Тревоги: ${at.length}`,`Alerts: ${at.length}`)}</h3>`+at.map(row).join('')+`</div>`:`<div class="box okline">✓ ${tr('Тревог нет — все циклы в норме','No alerts — all agent runs are healthy')}</div>`;
+  $('guardBox').innerHTML=`<div class="box"><h3>${tr(`Выключено вручную: ${off.length}`,`Manually stopped: ${off.length}`)}</h3>${off.length?off.map(row).join(''):`<p class="mut" style="font-size:12px">${tr('Вручную выключенных циклов нет.','No manually stopped agent runs.')}</p>`}</div>`;
   const g=D.guard||{}; const ev=g.events||[];
-  $('alBody').innerHTML=alertsHtml+`<div class="box safety-guard"><h3>Защита от дурака</h3><div class="mut" style="font-size:12.5px;line-height:1.55;margin-bottom:6px">Второй запуск одного цикла запрещён${g.dups&&g.dups.length?` — сейчас дубли: ${g.dups.map(n=>'№'+n).join(', ')}`:''}; ${g.burstIters||6} итераций за ${g.burstMin||30} мин без результата или ${g.repeatSame||4} одинаковых подряд → цикл останавливается сам (повтор за 2 ч → HOLD до твоего решения); лимит с табло не выше ${g.capMax||200}, выше ${g.capConfirm||100} — переспрос; запуск пачкой — по одному с паузой 20 с.</div>${ev.length?ev.map(e=>`<div class="arow"><span class="lv orange"></span><span class="who">${hm(e.t)} · №${e.n} ${esc(e.project)} · ${esc(e.lane)}</span><span class="txt">${esc(e.text)}</span>${actBtn('start',e.n)}</div>`).join(''):'<div class="mut" style="font-size:12px">Срабатываний с момента запуска табло не было.</div>'}</div>`;
+  const guardHint=esc(guardDashboardHint(g));
+  const guardEmpty=tr('Срабатываний с момента запуска табло не было.','No safeguards triggered since dashboard startup.');
+  $('alBody').innerHTML=alertsHtml+`<div class="box safety-guard"><h3>${tr('Защита от дурака','Safety guard')}</h3><p class="mut safety-guard-hint">${guardHint}</p>${ev.length?ev.map(e=>`<div class="arow"><span class="lv orange"></span><span class="who">${hm(e.t)} · №${e.n} ${esc(e.project)} · ${esc(e.lane)}</span><span class="txt">${esc(e.text)}</span>${actBtn('start',e.n)}</div>`).join(''):`<div class="mut" style="font-size:12px">${guardEmpty}</div>`}</div>`;
 }
+
 function txNotify(ru,en){return LANG==='en'?en:ru;}
 const OWNER_AVATAR_KEY='tb6.owner.avatar.v1';
 function syncOwnerAvatar(){
