@@ -58,6 +58,8 @@ import { createRestartGate } from './lib/monitor-restart-gate.mjs';
 import { appendBoardRestartEntry } from './lib/monitor-board-restart-ledger.mjs';
 import { probeBoardStatus } from './lib/monitor-single-instance.mjs';
 import { writeMonitorPageTokenFile } from './lib/monitor-page-token-file.mjs';
+import { createMonitorStatusCache } from './lib/monitor-status-cache.mjs';
+import { createMonitorLoopLag } from './lib/monitor-loop-lag.mjs';
 function spawn(cmd, args, opts) { const c = rawSpawn(cmd, args, opts); c.on('error', (e) => { console.error('spawn error', cmd, e.message); slog(`spawn error ${cmd}: ${e.message}`); }); return c; }
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -81,6 +83,7 @@ const SECRET_RX = /\b\d{8,10}:[A-Za-z0-9_-]{30,}\b|\bsk-[A-Za-z0-9_-]{20,}\b|\bs
 const maskSecrets = (s) => String(s).replace(SECRET_RX, '[SECRET]');
 let owlBrain = null; // W77/W78 — создаётся ниже, перед сервером
 function slog(msg) { try { fs.appendFileSync(SRVLOG, `${new Date().toISOString()} ${maskSecrets(msg)}\n`); } catch {} }
+const loopLag = createMonitorLoopLag({ log: (line) => slog(line) });
 process.on('uncaughtException', (e) => { slog('uncaught: ' + (e && e.stack || e)); });
 process.on('unhandledRejection', (e) => { slog('unhandled: ' + (e && e.stack || e)); });
 const NODE_VERSION = process.versions.node;
@@ -503,7 +506,7 @@ function readGalaxyReadiness(projects, now) {
   galaxyReadinessAt = now + 30_000;
   return galaxyReadiness;
 }
-function status() {
+function buildStatus() {
   const now = Date.now();
   RU = {}; WAIT = {};
   const projectConfig = cfg.projects || {};
@@ -569,8 +572,16 @@ function status() {
       clientBuild,
       ...gateView,
     },
+    diagnostics: {
+      loopLag: loopLag.snapshot(),
+    },
     ...gateView,
   };
+}
+
+const statusCache = createMonitorStatusCache({ compute: buildStatus, ttlMs: 1000 });
+function status() {
+  return statusCache.get().body;
 }
 
 // ---------- подробности цикла (поп-ап) ----------
@@ -1612,7 +1623,18 @@ const server = http.createServer((req, res) => {
       if (!allowed.ok) { res.writeHead(403); return res.end('forbidden'); }
       return sendJson(res, { token: TOKEN, started: STARTED, clientBuild: clientBuildTracker.clientBuild });
     }
-    if (req.method === 'GET' && req.url.startsWith('/api/status')) { cors(req, res); return sendJson(res, status()); }
+    if (req.method === 'GET' && req.url.startsWith('/api/status')) {
+      cors(req, res);
+      const inm = req.headers['if-none-match'];
+      const { body, etag } = statusCache.get();
+      if (inm && etag && inm === etag) {
+        res.writeHead(304, { etag, 'cache-control': 'no-store' });
+        return res.end();
+      }
+      const json = JSON.stringify(body);
+      res.writeHead(200, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', etag });
+      return res.end(json);
+    }
     if (req.method === 'GET' && req.url.startsWith('/api/lane')) { cors(req, res); const n = Number(new URL(req.url, 'http://x').searchParams.get('n')); const d = laneDetail(n); return d ? sendJson(res, d) : sendJson(res, { error: 'нет такого цикла' }, 404); }
     if (req.method === 'GET' && req.url.startsWith('/api/tokens')) { cors(req, res); const d = new URL(req.url, 'http://x').searchParams.get('days'); return sendJson(res, tokensReport(d)); }
     if (req.method === 'GET' && req.url.startsWith('/api/history')) { cors(req, res); const options = reportOptions(new URL(req.url, 'http://x').searchParams, 7); try { return sendJson(res, history(options.days, options)); } catch (e) { return reportRequestError(res, e, options.language); } }

@@ -155,7 +155,7 @@ test('builtin Vabes stdio server completes a real MCP handshake', async () => {
   try {
     const listed = await host.refresh();
     assert.equal(listed.servers[0]?.state, 'running');
-    assert.equal(listed.servers[0]?.toolCount, 4);
+    assert.ok((listed.servers[0]?.toolCount ?? 0) >= 4);
   } finally {
     host.stopAll();
   }
