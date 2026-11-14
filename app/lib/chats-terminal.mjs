@@ -6,6 +6,7 @@ import { spawnSync } from 'node:child_process';
 import { resolveChatDispatchDir } from './chat-sessions.mjs';
 import { ALL_PROJECTS_SCOPE, normalizeWorkspaceSettings, validateProjectsRoot } from './projects-root.mjs';
 import { safeChildEnv } from './safe-child-env.mjs';
+import { appendTerminalLedger, readRecentTerminalLedger } from './terminal-session-ledger.mjs';
 
 const require = createRequire(import.meta.url);
 const OUTPUT_LIMIT = 256 * 1024;
@@ -72,13 +73,19 @@ function sessionView(session) {
   const { id, name, running, exitCode } = session;
   return {
     id, name, running, exitCode,
+    folder: session.cwd || '',
+    startedAt: session.startedAt || null,
+    lastActivityAt: session.lastActivityAt || null,
     ...(session.cycle ? { kind: 'cycle', lane: session.lane, project: session.project } : {}),
   };
 }
 
 /** Terminal processes belong to the local monitor and survive switching chats and tabs. */
 /** `workspace` (W196): `project=all` opens a shell in the owner's projects folder from Settings. */
-export function createChatTerminal({ token, projects, spawn = defaultSpawn, cycles, workspace, now = () => performance.now() }) {
+export function createChatTerminal({
+  token, projects, spawn = defaultSpawn, cycles, workspace,
+  now = () => performance.now(), appRoot = '',
+}) {
   const sessions = new Map();
   const startingCycles = new Set();
   const reservedCycleTabs = new Set();
@@ -99,6 +106,7 @@ export function createChatTerminal({ token, projects, spawn = defaultSpawn, cycl
       session.base += extra;
       session.output = session.output.slice(extra);
     }
+    session.lastActivityAt = new Date().toISOString();
     if (data) wake(session);
   }
 
@@ -120,7 +128,24 @@ export function createChatTerminal({ token, projects, spawn = defaultSpawn, cycl
     try { await session.sample; } finally { session.sample = null; }
   }
 
-  function close(session) {
+  function writeShutdownNotice(session) {
+    if (!session.pty || !session.running || session.cycle) return;
+    try {
+      session.pty.write('\r\n\x1b[33m[tablo]\x1b[0m \u0421\u0435\u0441\u0441\u0438\u044f \u0437\u0430\u0432\u0435\u0440\u0448\u0435\u043d\u0430 \u043f\u0435\u0440\u0435\u0437\u0430\u043f\u0443\u0441\u043a\u043e\u043c \u0442\u0430\u0431\u043b\u043e.\r\n');
+    } catch {}
+  }
+
+  function close(session, reason = 'user-close') {
+    if (appRoot && session.id) {
+      appendTerminalLedger(appRoot, {
+        type: 'close',
+        id: session.id,
+        name: session.name,
+        project: session.project,
+        folder: session.cwd || '',
+        reason,
+      });
+    }
     if (session.running && session.pty) stopTerminal(session.pty);
     sessions.delete(session.id);
     wake(session);
@@ -254,7 +279,10 @@ export function createChatTerminal({ token, projects, spawn = defaultSpawn, cycl
             }
           } else lanes = await cycles.list(project);
         }
-        send(res, 200, { ok: true, sessions: active.map(sessionView), lanes });
+        const endedLedger = appRoot
+          ? readRecentTerminalLedger(appRoot, { limit: 40 }).filter((row) => row.type === 'close' && row.reason === 'board-restart')
+          : [];
+        send(res, 200, { ok: true, sessions: active.map(sessionView), lanes, endedLedger });
         return;
       }
       await updateCycle(session);
@@ -302,7 +330,12 @@ export function createChatTerminal({ token, projects, spawn = defaultSpawn, cycl
       const shells = [...sessions.values()].filter(row => row.pty);
       const replace = shells.length >= SESSIONS_PER_KIND ? finishedTab(shells, project) : null;
       if (shells.length >= SESSIONS_PER_KIND && !replace) {
-        send(res, 409, { ok: false, error: 'session-limit' }); return;
+        send(res, 409, {
+          ok: false,
+          error: 'session-limit',
+          limit: SESSIONS_PER_KIND,
+          sessions: shells.map(sessionView),
+        }); return;
       }
       const cwd = path.dirname(resolved.dispatchDir);
       if (!path.isAbsolute(cwd) || !fs.statSync(cwd, { throwIfNoEntry: false })?.isDirectory()) {
@@ -313,9 +346,18 @@ export function createChatTerminal({ token, projects, spawn = defaultSpawn, cycl
       try { pty = spawn(cwd, cols, rows); }
       catch { send(res, 503, { ok: false, error: 'shell-unavailable' }); return; }
       if (replace) close(replace);
-      const next = { id: randomUUID(), project, name: (process.platform === 'win32' ? 'PowerShell ' : 'Shell ') + ++sequence,
-        pty, running: true, exitCode: null, output: '', base: 0, listeners: [], waiters: new Set() };
+      const startedAt = new Date().toISOString();
+      const next = {
+        id: randomUUID(), project, name: (process.platform === 'win32' ? 'PowerShell ' : 'Shell ') + ++sequence,
+        pty, running: true, exitCode: null, output: '', base: 0, listeners: [], waiters: new Set(),
+        cwd, startedAt, lastActivityAt: startedAt,
+      };
       sessions.set(next.id, next);
+      if (appRoot) {
+        appendTerminalLedger(appRoot, {
+          type: 'open', id: next.id, name: next.name, project, folder: cwd, scope: project,
+        });
+      }
       next.listeners = [
         pty.onData(data => append(next, data)),
         pty.onExit(({ exitCode }) => { next.running = false; next.exitCode = exitCode; wake(next); }),
@@ -343,8 +385,11 @@ export function createChatTerminal({ token, projects, spawn = defaultSpawn, cycl
   return {
     handle,
     dispose() {
-      for (const session of sessions.values()) {
-        try { close(session); } catch {}
+      for (const session of [...sessions.values()]) {
+        try {
+          writeShutdownNotice(session);
+          close(session, 'board-restart');
+        } catch {}
       }
     },
   };
