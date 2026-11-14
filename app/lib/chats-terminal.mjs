@@ -5,6 +5,7 @@ import { createRequire } from 'node:module';
 import { spawnSync } from 'node:child_process';
 import { resolveChatDispatchDir } from './chat-sessions.mjs';
 import { ALL_PROJECTS_SCOPE, normalizeWorkspaceSettings, validateProjectsRoot } from './projects-root.mjs';
+import { safeChildEnv } from './safe-child-env.mjs';
 
 const require = createRequire(import.meta.url);
 const OUTPUT_LIMIT = 256 * 1024;
@@ -30,8 +31,7 @@ async function readInput(req) {
 }
 
 function terminalEnvironment() {
-  return Object.fromEntries(Object.entries(process.env).filter(([key, value]) =>
-    typeof value === 'string' && !/(?:TOKEN|PASSWORD|SECRET|API_KEY|PRIVATE_KEY)/i.test(key)));
+  return safeChildEnv();
 }
 
 function defaultSpawn(cwd, cols, rows) {

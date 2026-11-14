@@ -3,6 +3,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { spawn } from 'node:child_process';
 import { isKnownPlanningHeroId } from './lib/planning-compose-options.mjs';
+import { validateProjectsRoot } from './lib/projects-root.mjs';
 
 const PROVIDERS = [{ id: 'claude', name: 'Claude Code' }, { id: 'codex', name: 'Codex' }, { id: 'cursor', name: 'Cursor' }, { id: 'gemini', name: 'Gemini CLI' }, { id: 'opencode', name: 'OpenCode' }];
 const ROLES = ['architect', 'coder', 'reviewer'];
@@ -19,6 +20,8 @@ const samePath = value => path.resolve(value).toLocaleLowerCase('en-US');
 function folder(value) {
   if (typeof value !== 'string' || !path.isAbsolute(value) || /[\x00-\x1f"]/.test(value)) fail('invalid-folder');
   const absolute = path.resolve(value);
+  const policy = validateProjectsRoot(absolute);
+  if (!policy.ok) fail('invalid-folder');
   try { if (absolute === path.parse(absolute).root || !fs.statSync(absolute).isDirectory()) fail('invalid-folder'); return fs.realpathSync.native(absolute); } catch { fail('invalid-folder'); }
 }
 function repository(value) {
@@ -86,8 +89,37 @@ export function createProjectRegistry({ file, legacyProjects = {}, legacyLanes =
   const status = () => {
     let data, errorCode = null; try { data = read(); } catch (e) { data = { projects: [], cycles: [] }; errorCode = e.code; }
     const user = new Map(data.projects.map(p => [p.key, p])); const combined = merged(data);
-    const projects = Object.entries(combined.projects).map(([key, project]) => ({ key, name: project.name || key, folder: project.folder || '', repository: project.repository || '', icon: typeof project.icon === 'string' && project.icon ? project.icon : null, planningHero: typeof project.planningHero === 'string' && project.planningHero ? project.planningHero : '', systemPrompt: typeof project.systemPrompt === 'string' ? project.systemPrompt : '', source: user.has(key) ? 'user' : 'legacy', editable: user.has(key), gitDetected: !!project.folder && fs.existsSync(path.join(project.folder, '.git')),
-      cycles: combined.lanes.filter(l => l.key === key).map(l => ({ id: l.registryId || 'legacy-' + l.n, n: l.n, name: l.lane, provider: l.vendor, role: l.role, folder: l.dir, launcher: l.launcher || '', source: l.registryId ? 'user' : 'legacy', managed: !!l.managed, stopped: fs.existsSync(path.join(l.dir, 'STOP')), monitoring: true, canStart: l.managed ? fs.existsSync(path.join(l.dir, 'config.json')) : !!l.launcher && fs.existsSync(l.launcher), connection: 'configured' })) }));
+    const projects = Object.entries(combined.projects).map(([key, project]) => {
+      const folderCheck = project.folder ? validateProjectsRoot(project.folder) : { ok: true };
+      return {
+        key,
+        name: project.name || key,
+        folder: project.folder || '',
+        repository: project.repository || '',
+        icon: typeof project.icon === 'string' && project.icon ? project.icon : null,
+        planningHero: typeof project.planningHero === 'string' && project.planningHero ? project.planningHero : '',
+        systemPrompt: typeof project.systemPrompt === 'string' ? project.systemPrompt : '',
+        source: user.has(key) ? 'user' : 'legacy',
+        editable: user.has(key),
+        gitDetected: !!project.folder && fs.existsSync(path.join(project.folder, '.git')),
+        folderPolicyWarning: folderCheck.ok ? null : folderCheck.error,
+        cycles: combined.lanes.filter(l => l.key === key).map(l => ({
+          id: l.registryId || 'legacy-' + l.n,
+          n: l.n,
+          name: l.lane,
+          provider: l.vendor,
+          role: l.role,
+          folder: l.dir,
+          launcher: l.launcher || '',
+          source: l.registryId ? 'user' : 'legacy',
+          managed: !!l.managed,
+          stopped: fs.existsSync(path.join(l.dir, 'STOP')),
+          monitoring: true,
+          canStart: l.managed ? fs.existsSync(path.join(l.dir, 'config.json')) : !!l.launcher && fs.existsSync(l.launcher),
+          connection: 'configured',
+        })),
+      };
+    });
     const supported = managedProviders();
     const details = providerDetails();
     return { projects, providers: PROVIDERS.map(p => ({ ...p, managed: supported.includes(p.id), auth: 'not-checked', ...details.find(d => d.id === p.id) })), roles: ROLES, errorCode, capabilities: { createProject: true, importExistingCycle: true, managedCycleCreation: !!createManagedCycle && supported.length > 0, supportedProviders: supported, folderPicker: process.platform === 'win32' } };

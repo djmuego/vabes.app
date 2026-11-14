@@ -470,6 +470,7 @@ function renderChatsVscChatHead(esc, language, projectKey, projectName, threads,
     </span>
     <span class="chats-vsc-chat-head-name" title="${chatName}">${chatName}</span>
     </div>
+    <button type="button" class="chats-vsc-architect-mode" data-architect-mode-chip data-mode="advice" aria-pressed="false">${esc(tr(language, 'Совет', 'Advice'))}</button>
     <div class="chats-vsc-chat-head-actions" data-chats-chat-head-actions>
       <span class="chats-vsc-voice-status" data-chats-voice-status role="status" aria-live="polite" hidden></span>
       <button type="button" class="chats-vsc-chat-head-btn chats-vsc-chat-head-btn--call chats-vsc-chat-head-call" data-planning-voice-call aria-pressed="false" aria-label="${callLabel}" title="${callLabel}"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h3l1.4 4-1.8 1.8a15 15 0 0 0 6.6 6.6L17 13.6l4 1.4v3a3 3 0 0 1-3.3 3A18 18 0 0 1 3 6.3 3 3 0 0 1 6 3Z"/></svg></button>

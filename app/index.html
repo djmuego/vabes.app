@@ -790,6 +790,8 @@ body.ppl-workspace-focus .ppl-workspace-bar{border-color:color-mix(in srgb,var(-
 .chats-vsc-chat-head-project{color:var(--vsc-dim);font-weight:500;letter-spacing:.01em}
 .chats-vsc-chat-head-sep{color:var(--vsc-dim);opacity:.65;font-weight:400}
 .chats-vsc-chat-head-thread{color:var(--vsc-ink);font-weight:600;letter-spacing:-.01em}
+.chats-vsc-architect-mode{flex:none;font:600 11px/1 var(--sans);padding:3px 8px;border-radius:999px;border:1px solid var(--vsc-border);background:var(--vsc-sidebar);color:var(--vsc-ink);cursor:pointer}
+.chats-vsc-architect-mode[data-mode="work"]{border-color:color-mix(in srgb,var(--brand) 55%,var(--vsc-border));color:var(--brand)}
 .chats-vsc-editor{min-height:0;overflow:auto;padding:0;display:flex;flex-direction:column}
 .chats-vsc-editor .ppl-planning{flex:1;min-height:0;margin:0;padding:4px 6px 6px;gap:4px;background:var(--vsc-tab-active)}
 .chats-vsc-editor .ppl-planning-head .mut{display:none}
@@ -24409,7 +24411,7 @@ function planningSidebarLastMessageAt(key,threadId){
  }catch{}
  return 0;
 }
-function renderChatsPage(force){
+function renderChatsPage(force){const uiKey=chatsHubProjectKey();if(uiKey)syncArchitectModeChip(uiKey,planningMessagesThreadId(uiKey));
  if(CHATS_PROJECT_DRAG?.active){PLANNING_COMPOSE_DEFER_RENDER=true;return;}
  if(!force&&planningComposeUiLock()){PLANNING_COMPOSE_DEFER_RENDER=true;return;}
  if(force)CHATS_STATUS_POLL_SIG='';
@@ -24724,6 +24726,26 @@ function loadPlanningHero(key){
 function planningThreadsToStore(threads){
  const fn=globalThis.VabesProjectPlanLaunch?.planningThreadsMetaForStorage;
  return typeof fn==='function'?fn(threads):(Array.isArray(threads)?threads:[]).filter(t=>t&&String(t.id)!=='architect'&&!t.orchestrator).map(({active,live,...t})=>t);
+}
+const ARCHITECT_MODE_LS='vabes.architect-mode.v1';
+function planningArchitectModeKey(key,threadId){const tid=String(threadId||getPlanningActiveThread(key)||'architect');return ARCHITECT_MODE_LS+'.'+planningMessagesStoreKey(key,tid)+'.'+tid;}
+function loadPlanningArchitectMode(key,threadId){return ls(planningArchitectModeKey(key,threadId),'advice')==='work'?'work':'advice';}
+function architectModeChipLabels(lang,mode){return mode==='work'?(lang==='en'?['Work','Advice']:['Работа','Совет']):(lang==='en'?['Advice','Work']:['Совет','Работа']);}
+function syncArchitectModeChip(key,threadId){const chip=document.querySelector('[data-architect-mode-chip]');if(!chip)return;const mode=loadPlanningArchitectMode(key,threadId);const labels=architectModeChipLabels(LANG,mode);chip.dataset.mode=mode;chip.textContent=labels[0];chip.setAttribute('aria-pressed',mode==='work'?'true':'false');chip.title=mode==='work'?(LANG==='en'?'Work mode: the architect may change files in the project folder.':'Режим «Работа»: архитектор может менять файлы в папке проекта.'):(LANG==='en'?'Advice mode: read-only recommendations.':'Режим «Совет»: только рекомендации без изменений.');}
+async function togglePlanningArchitectMode(key,threadId){
+ const cur=loadPlanningArchitectMode(key,threadId);
+ const next=cur==='work'?'advice':'work';
+ if(next==='work'){
+  const confirmKey=planningArchitectModeKey(key,threadId)+'.work-confirmed';
+  if(ls(confirmKey,'0')!=='1'){
+   const folder=(D?.projects||[]).find(p=>p.key===key)?.folder||key;
+   const ok=confirm(LANG==='en'?'Work mode allows the architect to change files in:\n'+folder+'\n\nContinue?':'Режим «Работа» позволяет архитектору менять файлы в:\n'+folder+'\n\nПродолжить?');
+   if(!ok)return;
+   lsSet(confirmKey,'1');
+  }
+ }
+ lsSet(planningArchitectModeKey(key,threadId),next);
+ syncArchitectModeChip(key,threadId);
 }
 function loadPlanningChannel(key){
  const k=String(key||'').trim();
@@ -25219,7 +25241,7 @@ async function submitProjectPlanningMessage(key,bundle,{projectOnly=false}={}){
   const history=planningOwlHistory(loadProjectPlanningMessages(key,threadId).slice(0,-1),key,threadId);
   const planContext=threadId==='architect'?'meta-architect':'planning';
   let r;
-  try{r=await requestPlanningOwlChat({op:'chat',text:outbound,history,project:key,thread:threadId,chatId:chatIdentity.chatId,passportReady,geminiModel,architectProvider:activeProvider,executorPower,planningHero,architectProjectKeys,context:planContext,fromPlanning:planContext==='planning',orchestrator:threadId==='architect'});}
+  try{r=await requestPlanningOwlChat({op:'chat',text:outbound,history,project:key,thread:threadId,chatId:chatIdentity.chatId,passportReady,geminiModel,architectProvider:activeProvider,architectMode:loadPlanningArchitectMode(key,threadId),executorPower,planningHero,architectProjectKeys,context:planContext,fromPlanning:planContext==='planning',orchestrator:threadId==='architect'});}
   catch{r={ok:false,message:LANG==='en'?'The architect request failed. Try again.':'Запрос к архитектору прервался. Повтори отправку.'};}
   if(!dialogStillOpen()){
    toast(LANG==='en'?'The chat changed while the architect was replying.':'Чат сменился, пока архитектор отвечал.');
@@ -25784,7 +25806,7 @@ document.addEventListener('click',event=>{
  if(trig){event.preventDefault();const wrap=trig.closest('[data-chats-compose-overflow]');const menu=wrap?.querySelector('[data-chats-compose-menu]');if(!menu)return;const willOpen=menu.hasAttribute('hidden');closeChatsComposeOverflowMenus();if(willOpen){CHATS_COMPOSE_MENU_OPEN=true;menu.removeAttribute('hidden');trig.setAttribute('aria-expanded','true');}return;}
  if(!event.target.closest?.('[data-chats-compose-overflow]'))closeChatsComposeOverflowMenus();
 });
-document.addEventListener('click',event=>{const histBtn=event.target.closest?.('[data-planning-chat-history]');if(histBtn&&!histBtn.disabled){const inChats=!!histBtn.closest('[data-chats-hub]');const key=resolvePlanningProjectKey(inChats?chatsHubProjectKey():PROJECT_FOCUS_KEY);if(!key)return;openPlanningHistory(key,planningMessagesThreadId(key));return;}const newBtn=event.target.closest?.('[data-planning-chat-new]');if(newBtn&&!newBtn.disabled){const inChats=!!newBtn.closest('[data-chats-hub]');const key=resolvePlanningProjectKey(inChats?chatsHubProjectKey():PROJECT_FOCUS_KEY);if(!key)return;void startNamedPlanningChat(key,planningMessagesThreadId(key));return;}const clear=event.target.closest?.('[data-planning-file-clear]');const attachTrig=event.target.closest?.('[data-planning-file-trigger]');if(clear||attachTrig){event.preventDefault();const form=(clear||attachTrig).closest('[data-planning-form]');const scope=form?.dataset.planningDraftScope;if(!scope||scope!==activePlanningDraftScope())return;if(clear||PLANNING_ATTACHMENTS.has(scope)){clearPlanningAttach(scope,form);return;}const input=form.querySelector('[data-planning-file]');if(input&&!input.disabled)input.click();}});
+document.addEventListener('click',event=>{const modeChip=event.target.closest?.('[data-architect-mode-chip]');if(modeChip){const key=chatsHubProjectKey();const thread=planningMessagesThreadId(key);void togglePlanningArchitectMode(key,thread);return;}const histBtn=event.target.closest?.('[data-planning-chat-history]');if(histBtn&&!histBtn.disabled){const inChats=!!histBtn.closest('[data-chats-hub]');const key=resolvePlanningProjectKey(inChats?chatsHubProjectKey():PROJECT_FOCUS_KEY);if(!key)return;openPlanningHistory(key,planningMessagesThreadId(key));return;}const newBtn=event.target.closest?.('[data-planning-chat-new]');if(newBtn&&!newBtn.disabled){const inChats=!!newBtn.closest('[data-chats-hub]');const key=resolvePlanningProjectKey(inChats?chatsHubProjectKey():PROJECT_FOCUS_KEY);if(!key)return;void startNamedPlanningChat(key,planningMessagesThreadId(key));return;}const clear=event.target.closest?.('[data-planning-file-clear]');const attachTrig=event.target.closest?.('[data-planning-file-trigger]');if(clear||attachTrig){event.preventDefault();const form=(clear||attachTrig).closest('[data-planning-form]');const scope=form?.dataset.planningDraftScope;if(!scope||scope!==activePlanningDraftScope())return;if(clear||PLANNING_ATTACHMENTS.has(scope)){clearPlanningAttach(scope,form);return;}const input=form.querySelector('[data-planning-file]');if(input&&!input.disabled)input.click();}});
 function toggleProjectSectionNav(){
  if(document.body.classList.contains('ppl-workspace-focus')){
   PROJECT_PLANNING_MENU_PIN=true;syncProjectPaneFocus();renderProjectPage();return;

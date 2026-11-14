@@ -69,40 +69,25 @@ const MSG = Object.freeze({
   },
 });
 
-/** @type {Record<string, { commands: string[], buildArgs: (prompt: string) => string[], defaultWorkdir?: string, timeoutMs?: number }>} */
+/** @type {Record<string, { commands: string[], defaultWorkdir?: string, timeoutMs?: number, promptInArgv?: boolean }>} */
 const CHANNELS = {
   cursor: {
     commands: ['agent', 'cursor-agent'],
     defaultWorkdir: REPO_ROOT,
-    // AUDIT-1111 hotfix: 120 s cut real answers short; stopgap until streaming (AUD-07).
     timeoutMs: 240000,
-    buildArgs: (prompt) => [
-      '--trust',
-      '-p',
-      '--output-format',
-      'text',
-      '--model',
-      'composer-2.5',
-      prompt,
-    ],
+    promptInArgv: true,
   },
   codex: {
     commands: ['codex'],
     defaultWorkdir: REPO_ROOT,
     timeoutMs: 240000,
-    // AUDIT-1111 hotfix (A-01): codex-cli 0.164.0 rejects --sandbox together with --approve-for-me
-    // (exit 2 on every message). --approve-for-me alone already uses the workspace-write sandbox.
-    buildArgs: () => [
-      'exec',
-      '--skip-git-repo-check',
-      '--approve-for-me',
-    ],
+    promptInArgv: false,
   },
   claude: {
     commands: ['claude'],
     defaultWorkdir: REPO_ROOT,
     timeoutMs: 240000,
-    buildArgs: (prompt) => ['-p', prompt],
+    promptInArgv: false,
   },
 };
 
@@ -261,15 +246,7 @@ function loadCursorLoopDefaults() {
     const cmd = String(raw.command || 'agent').trim();
     const model = String(raw.model || 'composer-2.5').trim();
     CHANNELS.cursor.commands = [cmd, 'cursor-agent', 'agent'].filter((v, i, a) => a.indexOf(v) === i);
-    CHANNELS.cursor.buildArgs = (prompt) => [
-      '--trust',
-      '-p',
-      '--output-format',
-      'text',
-      '--model',
-      model,
-      prompt,
-    ];
+    CHANNELS.cursor.model = model;
     if (raw.workdir) CHANNELS.cursor.defaultWorkdir = String(raw.workdir);
   } catch {
     /* keep built-in defaults */
@@ -301,6 +278,14 @@ import { architectScopePromptLines } from './planning-architect-scope.mjs';
 import { metaArchitectAuthorityPromptLines } from './meta-architect-authority.mjs';
 import { architectCliFailureMessage, classifyCliFailure } from './architect-cli-errors.mjs';
 import { appendArchitectChannelJournal } from './architect-channel-journal.mjs';
+import { safeChildEnv } from './safe-child-env.mjs';
+import {
+  architectModePromptLines,
+  buildArchitectChannelArgs,
+  normalizeArchitectMode,
+  rejectsShellWithPromptArgv,
+} from './architect-cli-mode.mjs';
+import { ensureArchitectMcpConfig } from './architect-mcp-config.mjs';
 
 /**
  * @param {{ channel: string, text: string, lang?: string, workdir?: string, projectLabel?: string, variant?: 'planning'|'owl'|'meta-architect', boardDigest?: string, projectSystemPrompt?: string, architectScope?: { mode: string, keys: string[], labels: string[] } }} input
@@ -405,47 +390,101 @@ export function runPlanningArchitectCli(input = {}) {
         .join('\n');
   let prompt = buildPrompt();
   const cwd = input.workdir && fs.existsSync(input.workdir) ? input.workdir : spec.defaultWorkdir || REPO_ROOT;
+  const architectMode = normalizeArchitectMode(input.architectMode);
   const scopedKeys = Array.isArray(input.architectScope?.keys)
     ? input.architectScope.keys.filter((key) => /^[a-z0-9_-]{1,64}$/i.test(key))
     : [];
-  const childEnv = {
-    ...process.env,
+  const owlDir = input.owlDir || process.env.VABES_OWL_DIR || path.join(process.env.LOCALAPPDATA || '', 'Vabes');
+  const mcpConfigPath = channel === 'claude'
+    ? ensureArchitectMcpConfig(owlDir, { nodePath: process.execPath })
+    : '';
+  const modePrompt = variant === 'planning' ? architectModePromptLines(lang, architectMode) : [];
+  if (modePrompt.length) {
+    prompt = [...modePrompt, '', prompt].join('\n');
+  }
+  let historyTrimmed = false;
+  const childEnv = safeChildEnv({
     VABES_MCP_ALLOWED_PROJECTS: scopedKeys.length ? scopedKeys.join(',') : 'vabes',
     VABES_MCP_KNOWLEDGE_ROOT: cwd,
-  };
+  });
   const cursorNative = channel === 'cursor' && process.platform === 'win32' && /\.cmd$/i.test(exe)
     && spawnImpl === spawnSync ? resolveCursorNative(exe) : null;
   if (channel === 'cursor' && process.platform === 'win32' && /\.cmd$/i.test(exe)
     && spawnImpl === spawnSync && !cursorNative) {
-    return { ok: false, source: channel, message: tr(lang, 'routeNotConfigured') };
+    const ms = Date.now() - started;
+    return failPlanningCli(channel, lang, {
+      classified: { class: 'not-installed', retryAt: null, detail: 'cursor-agent.cmd requires native node entry' },
+      exitCode: null,
+      ms,
+      projectKey,
+    });
+  }
+  if (channel !== 'cursor' && /\.cmd$/i.test(exe) && spawnImpl === spawnSync) {
+    const ms = Date.now() - started;
+    return failPlanningCli(channel, lang, {
+      classified: {
+        class: 'not-installed',
+        retryAt: null,
+        detail: lang === 'en'
+          ? 'Use the native CLI executable, not an npm .cmd launcher.'
+          : 'Используй нативный CLI, а не npm-лаунчер .cmd.',
+      },
+      exitCode: null,
+      ms,
+      projectKey,
+    });
   }
   if (cursorNative) childEnv.CURSOR_INVOKED_AS = path.basename(exe);
   const command = cursorNative?.command || exe;
-  if (process.platform === 'win32' && channel !== 'codex') {
+  if (channel === 'cursor' && spec.promptInArgv) {
     const maxPromptChars = 26000 - String(command).length;
     const commandChars = () => prompt.length + (prompt.match(/"/g)?.length || 0);
     while (prior && commandChars() > maxPromptChars) {
       prior = prior.includes('\n') ? prior.slice(prior.indexOf('\n') + 1) : '';
       prompt = buildPrompt();
+      historyTrimmed = true;
     }
     if (commandChars() > maxPromptChars) {
-      return { ok: false, source: channel, message: lang === 'en'
-        ? 'The current request and required context exceed the CLI transport limit. Shorten the request.'
-        : 'Запрос и обязательный контекст превышают лимит CLI. Сократи сообщение.' };
+      return {
+        ok: false,
+        source: channel,
+        historyTrimmed: true,
+        message: lang === 'en'
+          ? 'The current request and required context exceed the CLI transport limit. Shorten the request.'
+          : 'Запрос и обязательный контекст превышают лимит CLI. Сократи сообщение.',
+      };
     }
   }
   const claudeBound = channel === 'claude' && input.claudeBound === true;
   const claudeResumeId = claudeBound && /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(String(input.claudeSessionId || ''))
     ? String(input.claudeSessionId) : '';
+  const modeArgs = buildArchitectChannelArgs({ channel, mode: architectMode, mcpConfigPath });
+  if (channel === 'cursor' && CHANNELS.cursor.model) {
+    const idx = modeArgs.indexOf('--model');
+    if (idx >= 0) modeArgs[idx + 1] = String(CHANNELS.cursor.model);
+  }
   const args = [
     ...(cursorNative ? [cursorNative.entry] : []),
-    ...(channel === 'codex' ? spec.buildArgs() : claudeBound
-      ? ['-p', prompt, '--output-format', 'json', ...(claudeResumeId ? ['--resume', claudeResumeId] : [])]
-      : spec.buildArgs(prompt)),
+    ...modeArgs,
+    ...(claudeBound
+      ? ['-p', '--output-format', 'json', ...(claudeResumeId ? ['--resume', claudeResumeId] : [])]
+      : []),
   ];
+  if (channel === 'cursor' && spec.promptInArgv) args.push(prompt);
   const timeout = spec.timeoutMs || 120000;
   const lastMessageFile = channel === 'codex' ? path.join(os.tmpdir(), `vabes-cli-reply-${randomUUID()}.txt`) : null;
   if (lastMessageFile) args.push('--output-last-message', lastMessageFile);
+  const useShell = cursorNative ? false : spawnShellForExe(command);
+  if (rejectsShellWithPromptArgv({ shell: useShell, argv: args })) {
+    const ms = Date.now() - started;
+    return failPlanningCli(channel, lang, {
+      classified: { class: 'not-installed', retryAt: null, detail: 'shell launcher cannot carry prompt argv' },
+      exitCode: null,
+      ms,
+      projectKey,
+    });
+  }
+  const stdinPayload = spec.promptInArgv ? undefined : prompt;
   const run = spawnImpl(command, args, {
     cwd,
     env: childEnv,
@@ -453,8 +492,8 @@ export function runPlanningArchitectCli(input = {}) {
     windowsHide: true,
     timeout,
     maxBuffer: 4 * 1024 * 1024,
-    shell: cursorNative ? false : spawnShellForExe(command),
-    ...(channel === 'codex' ? { input: prompt } : {}),
+    shell: useShell,
+    ...(stdinPayload != null ? { input: stdinPayload } : {}),
   });
   let lastMessage = '';
   if (lastMessageFile) {
@@ -498,6 +537,15 @@ export function runPlanningArchitectCli(input = {}) {
     let payload;
     try { payload = JSON.parse(String(run.stdout || '').trim()); }
     catch { return { ok: false, source: channel, message: 'Claude Code вернул ответ в неверном формате.' }; }
+    const apiKeySource = payload?.apiKeySource ?? payload?.api_key_source ?? 'none';
+    if (apiKeySource && String(apiKeySource).toLowerCase() !== 'none') {
+      return failPlanningCli(channel, lang, {
+        classified: { class: 'paid-mode', retryAt: null, detail: String(apiKeySource) },
+        exitCode: run.status,
+        ms,
+        projectKey,
+      });
+    }
     const reply = String(payload?.result || '').trim();
     const sessionId = String(payload?.session_id || '');
     if (payload?.is_error || !reply || !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(sessionId)) {
@@ -524,5 +572,12 @@ export function runPlanningArchitectCli(input = {}) {
     detail: '',
     class: null,
   });
-  return { ok: true, source: channel, reply, exitCode: run.status || 0, ms };
+  return {
+    ok: true,
+    source: channel,
+    reply,
+    exitCode: run.status || 0,
+    ms,
+    ...(historyTrimmed ? { historyTrimmed: true } : {}),
+  };
 }

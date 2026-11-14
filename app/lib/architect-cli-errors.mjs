@@ -114,6 +114,11 @@ export function architectCliFailureMessage(input = {}) {
       ? `${label} is not installed on this computer.`
       : `${label} не найден на этом компьютере.`;
   }
+  if (kind === 'paid-mode') {
+    return lang === 'en'
+      ? `${label} reported API-key billing. Use subscription login only; paid API mode is blocked in Vabes.`
+      : `${label} сообщил об оплате по API-ключу. В Vabes разрешена только подписка; платный API-режим заблокирован.`;
+  }
   if (kind === 'timeout') {
     return lang === 'en'
       ? `${label} did not reply in time. Details are in the channel log.`

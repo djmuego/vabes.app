@@ -31,6 +31,7 @@ import {
   probePlanningArchitectCli,
   runPlanningArchitectCliAsync,
 } from './lib/planning-architect-cli.mjs';
+import { normalizeArchitectMode } from './lib/architect-cli-mode.mjs';
 import {
   DEFAULT_REASONING,
   normalizeReasoningSettings,
@@ -844,6 +845,8 @@ export function createOwlBrain(options) {
         boardDigest: digest,
         projectSystemPrompt,
         architectScope: architectScope || undefined,
+        architectMode: normalizeArchitectMode(body.architectMode),
+        owlDir: options.dir,
         passportContext,
       };
       const invokeCli = (input) => planning && mcpHost

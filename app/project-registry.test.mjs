@@ -19,6 +19,16 @@ test('status is read-only; user project CRUD preserves all legacy projects and r
   assert.equal(f.registry.update({ key: 'user-project', name: 'Renamed' }).ok, true); assert.equal(f.registry.remove({ key: 'luna' }).errorCode, 'legacy-read-only');
   assert.equal(f.registry.remove({ key: 'user-project' }).filesDeleted, false); assert.ok(fs.statSync(f.project).isDirectory()); assert.equal(f.registry.status().projects.length, 3);
 });
+test('registry refuses system and home folders for new records', () => {
+  const f = fixture();
+  const windows = process.platform === 'win32'
+    ? path.join(process.env.SystemRoot || 'C:\\Windows', 'System32')
+    : '/etc';
+  assert.equal(f.registry.create({ name: 'Bad', folder: windows }).ok, false);
+  const home = process.env.USERPROFILE || process.env.HOME;
+  if (home) assert.equal(f.registry.create({ name: 'Home', folder: home }).ok, false);
+});
+
 test('invalid paths, collisions and credential URLs never mutate saved preferences', () => {
   const f = fixture(); f.registry.create({ name: 'User', key: 'user', folder: f.project }); const before = fs.readFileSync(f.file, 'utf8');
   for (const input of [{ name: 'Other', key: 'luna', folder: f.project }, { name: 'Other', key: 'other', folder: f.project }, { name: 'No', folder: 'relative' }, { name: 'No', key: '../escape', folder: f.project }, { name: 'No', key: 'new-project', folder: path.dirname(f.project), repository: 'https://token:secret@example.test/private' }]) assert.equal(f.registry.create(input).ok, false);

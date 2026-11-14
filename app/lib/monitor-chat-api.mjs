@@ -14,20 +14,18 @@ import {
   sanitizeThreadId,
 } from './chat-sessions.mjs';
 
+import { authorizeLocalRequest } from './local-request-auth.mjs';
+
 export const CHAT_API_PATHS = Object.freeze(['/api/chat', '/api/chat/events']);
 export const LOCAL_ORIGIN_RX = /^http:\/\/(127\.0\.0\.1|localhost):\d+$/;
 
 /**
- * @param {{ headers?: Record<string, string> }} req
+ * @param {{ headers?: Record<string, string>, method?: string }} req
  * @param {string} token
+ * @param {number} [port]
  */
-export function chatRequestAuthorized(req, token) {
-  const headers = req?.headers || {};
-  const got = headers['x-loops-token'] ?? headers['X-Loops-Token'];
-  if (!token || got !== token) return false;
-  const origin = headers.origin || headers.Origin || '';
-  if (origin && !LOCAL_ORIGIN_RX.test(String(origin))) return false;
-  return true;
+export function chatRequestAuthorized(req, token, port = 7090) {
+  return authorizeLocalRequest(req, { token, port, requireToken: true }).ok;
 }
 
 /**
