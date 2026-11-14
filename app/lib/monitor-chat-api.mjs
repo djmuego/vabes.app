@@ -256,7 +256,8 @@ export async function handleChatApi(req, res, deps = {}) {
   const pathname = new URL(req.url || '/', 'http://127.0.0.1').pathname;
   if (!CHAT_API_PATHS.includes(pathname)) return false;
 
-  if (!chatRequestAuthorized(req, deps.token)) {
+  const port = Number(deps.port) || 7090;
+  if (!chatRequestAuthorized(req, deps.token, port)) {
     res.writeHead(403);
     res.end('forbidden');
     return true;

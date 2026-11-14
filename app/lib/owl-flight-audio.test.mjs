@@ -8,6 +8,7 @@ import {
 import { DEFAULT_QUIET_SCHEDULE } from './owl-quiet-mode.mjs';
 
 const baseChannels = { voice: true, text: true, thought: false, sound: true };
+const testSchedule = { ...DEFAULT_QUIET_SCHEDULE, enabled: false };
 const noon = new Date(2026, 10, 1, 12, 0).getTime();
 
 test('full flight: at most two utterances with gap >= 3s and wing once', () => {
@@ -15,7 +16,7 @@ test('full flight: at most two utterances with gap >= 3s and wing once', () => {
   ctrl.beginFlight(noon);
   const common = {
     mode: 'on',
-    schedule: DEFAULT_QUIET_SCHEDULE,
+    schedule: testSchedule,
     baseChannels,
     importance: 1,
     kind: 'attention',
@@ -59,10 +60,14 @@ test('flight wing sound reports max duration cap', () => {
   ctrl.beginFlight(noon);
   const wing = ctrl.requestFlightWingSound({
     mode: 'on',
+    schedule: testSchedule,
     baseChannels,
     nowMs: noon,
     notificationVolume: 0.5,
     inFlight: true,
+    tabVisible: true,
+    notificationsEnabled: true,
+    speakEventsEnabled: true,
   });
   assert.equal(wing.play, true);
   assert.equal(wing.maxDurationMs, FLIGHT_SOUND_MAX_MS);

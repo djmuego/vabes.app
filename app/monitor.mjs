@@ -1475,7 +1475,7 @@ const accountRuntime = await createMonitorAccountRuntime({
   baseURL: `http://127.0.0.1:${PORT}`,
   log: slog,
 });
-const chatImageRuntime = createMonitorChatImageRuntime({ token: TOKEN, projects: () => cfg.projects || {}, settings: () => owlBrain.settings(), appDir: here });
+const chatImageRuntime = createMonitorChatImageRuntime({ token: TOKEN, projects: () => cfg.projects || {}, settings: () => owlBrain.settings(), appDir: here, port: PORT });
 chatImageRuntime.start();
 const server = http.createServer((req, res) => {
   try {
@@ -1549,6 +1549,7 @@ const server = http.createServer((req, res) => {
     if (req.url && (req.url.split('?')[0] === '/api/chat' || req.url.split('?')[0] === '/api/chat/events')) {
       return void handleChatApi(req, res, {
         token: TOKEN,
+        port: PORT,
         projects: cfg.projects || {},
         log: slog,
         licenseActive: () => owlBrain.settings().licenseActive === true,

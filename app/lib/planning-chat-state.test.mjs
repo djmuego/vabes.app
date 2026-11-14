@@ -5,8 +5,10 @@ import os from 'node:os';
 import path from 'node:path';
 import { EventEmitter } from 'node:events';
 import { handlePlanningChatState } from './planning-chat-state.mjs';
+import { loopbackHeadersWithToken } from './loopback-test-headers.mjs';
 
 const token = 'fixture-token';
+const AUTH = loopbackHeadersWithToken(token);
 
 function fixture() {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'vabes-planning-state-'));
@@ -17,12 +19,12 @@ function fixture() {
 async function request(projects, method, url, payload, headers = {}) {
   const req = new EventEmitter();
   req.method = method; req.url = url;
-  req.headers = { 'x-loops-token': token, origin: 'http://127.0.0.1:7090', ...headers };
+  req.headers = { ...AUTH, ...headers };
   req.destroy = () => {};
   const res = { code: 0, raw: '', headersSent: false,
     writeHead(code) { this.code = code; this.headersSent = true; },
     end(value = '') { this.raw += value; } };
-  const result = handlePlanningChatState(req, res, { token, projects });
+  const result = handlePlanningChatState(req, res, { token, port: 7090, projects });
   if (payload !== undefined) queueMicrotask(() => { req.emit('data', Buffer.from(JSON.stringify(payload))); req.emit('end'); });
   await result;
   let body;

@@ -1,8 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { handleStackLibraryApi } from './monitor-stack-library-api.mjs';
+import { loopbackHeadersWithToken } from './loopback-test-headers.mjs';
 
-async function request(url, headers = { 'x-loops-token': 'local-test-token' }) {
+const AUTH = loopbackHeadersWithToken('local-test-token');
+
+async function request(url, headers = AUTH) {
   const response = { status: 0, body: '' };
   const res = {
     writeHead(status) { response.status = status; },
