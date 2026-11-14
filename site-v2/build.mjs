@@ -2,7 +2,6 @@
    Usage: node site-v2/build.mjs  →  site-v2/dist  (preview: node site-v2/preview.mjs) */
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import vm from 'node:vm';
 import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { document as page, pageMain, journalMeta, tx, url, esc } from './shell.mjs';
@@ -10,7 +9,10 @@ import { homeMain } from './home.mjs';
 import { atelier } from './atelier.mjs';
 import { exportTeamAssets } from '../site/content/team-picker.mjs';
 import { contentRoutes, renderContentPage } from '../site/content/multipage.mjs';
-import { journalEntries, renderJournalArticle } from '../site/content/journal.mjs';
+import { journalEntries as archiveEntries, renderJournalArticle } from '../site/content/journal.mjs';
+import { lessonEntries, renderLesson } from './journal-lessons.mjs';
+
+const journalEntries = [...lessonEntries, ...archiveEntries];
 import { assistantRoutes, renderAssistantPage } from '../site/content/assistant-pages.mjs';
 
 const root = path.dirname(fileURLToPath(import.meta.url));
@@ -36,25 +38,24 @@ const teamExport=await exportTeamAssets(path.resolve(root,'..'),out);
 await fs.writeFile(path.join(out,'assets/team/registry-global.js'),'/* Generated from the shared identity registry. */\nwindow.VabesSiteTeam='+JSON.stringify(teamExport.registry)+';\nwindow.VabesDisplayCharacterNames='+teamExport.displayNameSource+';\n');
 for (const f of ['v2.css', 'v2.js', 'theme-init.js','team-atelier.js','companion-picker.css']) await fs.copyFile(path.join(root, 'src', f), path.join(out, f));
 
-/* 2. Owl art bundle: the same vector rigs as the app (natural + cyber + pearl). */
-const ctx = {}; ctx.globalThis = ctx; vm.createContext(ctx);
-vm.runInContext(await fs.readFile(mascotSource('app/mascot/theme-art.js','theme-art.js'), 'utf8'), ctx);
-const natural = (await fs.readFile(path.join(site, 'public', 'assets', 'owl.svg'), 'utf8')).trim();
-const art = { natural, robot: ctx.VabesThemeArt.svg('robot', 'OWL'), hologram: ctx.VabesThemeArt.svg('hologram', 'OWL') };
-/* Pre-recorded owl voices (ElevenLabs phrase bank): site-v2/assets/voice/<owl>-<lang>.mp3. Only listed files are played. */
-let voiceFiles = [];
-try { voiceFiles = (await fs.readdir(path.join(root, 'assets', 'voice'))).filter(f => /^[a-z0-9]+-(ru|en)\.mp3$/.test(f)).map(f => f.replace(/\.mp3$/, '')).sort(); } catch {}
-await fs.writeFile(path.join(out, 'assets', 'owls.js'), '/* Generated from app/mascot/theme-art.js and site/public/assets/owl.svg */\nwindow.VabesSiteOwls=' + JSON.stringify(art) + ';\nwindow.VabesSiteVoices=' + JSON.stringify(voiceFiles) + ';\n');
+/* Site guides use the approved art and names from the same roster as the atelier. */
+const guides = {};
+for (const hero of teamExport.registry.characters) {
+  const { id } = hero;
+  const source = new URL(hero.art, 'https://vabes.app').pathname.slice(1);
+  guides[id] = { art: await fs.readFile(path.join(out, source), 'utf8'), lines: { en: hero.greetingEn, ru: hero.greetingRu }, audio: Object.fromEntries(['en', 'ru'].map(lang => [lang, teamExport.registry.greetingAudio.clips[lang]?.[id] || ''])), color: hero.color };
+}
+await fs.writeFile(path.join(out, 'assets', 'owls.js'), '/* Generated from the shared character roster. */\nwindow.VabesSiteOwls=' + JSON.stringify(guides) + ';\n');
 
 /* Real app mascot engine for the "Character" section (home + assistant). */
 await fs.mkdir(path.join(out, 'assets', 'mascot'), { recursive: true });
-for (const [from, to] of [['widget/owl-art.js', 'natural-art.js'], ['widget/vabes-owl.js', 'natural-owl.js'], ['app/mascot/theme-art.js', 'theme-art.js'], ['app/mascot/theme-motion.js', 'theme-motion.js'], ['app/mascot/team-art.js', 'team-art.js'], ['app/mascot/character-greetings.js', 'character-greetings.js']])
-  await fs.copyFile(mascotSource(from,to), path.join(out, 'assets', 'mascot', to));
+for (const [from, to] of [['widget/owl-art.js', 'natural-art.js'], ['widget/vabes-owl.js', 'natural-owl.js'], ['app/mascot/theme-art.js', 'theme-art.js'], ['app/mascot/theme-motion.js', 'theme-motion.js'], ['app/mascot/team-art.js', 'team-art.js'], ['app/mascot/character-greetings.js', 'character-greetings.js'], ['app/mascot/hand-rig.js', 'hand-rig.js']])
+  await fs.copyFile(to === 'hand-rig.js' ? path.join(root, '..', from) : mascotSource(from,to), path.join(out, 'assets', 'mascot', to));
 if(!mascotSnapshot){const naturalSvg=await fs.readFile(path.join(root,'..','widget','owl-avatar.svg'),'utf8');await fs.writeFile(path.join(out,'assets','mascot','natural-art.js'),'/* Generated from canonical vector source. */\nwindow.VabesOwlArt='+JSON.stringify(naturalSvg)+';\n');}
 
 /* 3. Cache-busting hashes. */
 const hashed = ['v2.css', 'v2.js', 'theme-init.js', 'assets/owls.js', 'assets/mascot/natural-art.js', 'assets/mascot/natural-owl.js', 'assets/mascot/theme-art.js', 'assets/mascot/theme-motion.js'];
-hashed.push('companion-picker.css','assets/mascot/character-greetings.js','team-atelier.js','assets/mascot/team-art.js','assets/team/registry-global.js',...teamExport.assetPaths);
+hashed.push('assets/mascot/hand-rig.js','companion-picker.css','assets/mascot/character-greetings.js','team-atelier.js','assets/mascot/team-art.js','assets/team/registry-global.js',...teamExport.assetPaths);
 const hash = {};
 for (const a of hashed) hash[a] = crypto.createHash('sha256').update(await fs.readFile(path.join(out, a))).digest('hex').slice(0, 10);
 
@@ -106,28 +107,27 @@ function journalIndex(lang) {
 <h2><a href="${url(lang, e.route)}">${esc(e.title[lang])}</a></h2><p>${esc(e.description[lang])}</p>${journalMeta(e, lang)}
 <a class="link-arrow" href="${url(lang, e.route)}">${tx(lang, 'Read', 'Читать')} →</a></article>`).join('');
   return {
-    eyebrow: tx(lang, 'The Vabes journal', 'Блог Vabes'), heading: tx(lang, 'Make the work easier to read.', 'Сделайте работу понятнее.'),
-    lead: tx(lang, 'Practical notes on a clear plan, useful evidence and decisions that keep their meaning.', 'Практические статьи о понятном плане, проверяемом результате и решениях, которые сохраняют смысл.'),
+    eyebrow: tx(lang, 'The Vabes journal', 'Блог Vabes'), heading: tx(lang, 'Learn to build with AI agents', 'Как создавать проекты с ИИ'),
+    lead: tx(lang, 'Hands-on guides to AI coding, models, token use and project documentation.', 'Практика AI-разработки: выбор моделей, экономия токенов, документация и проверка кода.'),
     body: `<div class="filters" role="group" aria-label="${tx(lang, 'Article categories', 'Категории статей')}">${cats.map(([id, en, ru]) => `<button type="button" data-journal-filter="${id}" aria-pressed="${id === 'all'}">${tx(lang, en, ru)}</button>`).join('')}</div><div class="journal-grid">${cards}</div>`
   };
 }
 
-/* 5. Pages. Optional official tool logos: site-v2/assets/tools/<claude|codex|cursor|gemini|cli>.svg */
-const logos = new Set((await fs.readdir(path.join(root, 'assets', 'tools')).catch(() => [])).filter(f => f.endsWith('.svg')).map(f => f.slice(0, -4)));
+/* 5. Pages. */
 const routes = ['', ...contentRoutes, ...assistantRoutes, 'journal/', ...journalEntries.map(e => e.route)];
 for (const route of routes) for (const lang of ['en', 'ru']) {
   let meta, main, article = null, kind = 'inner';
   if (route === '') {
     kind = 'home';
-    meta = { title: tx(lang, 'Agents build. The owl keeps watch. You decide.', 'Агенты строят. Сова следит. Решаете вы.'), description: tx(lang, 'A local mission control for AI development: Claude Code, Codex and Cursor loops, owner decisions, limits and morning reports in one calm view.', 'Локальный пульт AI-разработки: циклы Claude Code, Codex и Cursor, решения владельца, лимиты и утренние отчёты в одном спокойном окне.') };
-    main = homeMain(lang, { logos });
+    meta = { title: tx(lang, 'Nine characters. One team. You decide.', 'Девять персонажей. Одна команда. Решаете вы.'), description: tx(lang, 'A local mission control for AI development: Claude Code, Codex and Cursor loops, owner decisions, limits and morning reports in one calm view.', 'Локальный пульт AI-разработки: циклы Claude Code, Codex и Cursor, решения владельца, лимиты и утренние отчёты в одном спокойном окне.') };
+    main = homeMain(lang);
   } else {
     const p = pageFor(route);
     let content;
     if (route === 'journal/') content = journalIndex(lang);
     else if (route.startsWith('journal/')) {
       article = journalEntries.find(e => e.route === route);
-      const r = renderJournalArticle(route, lang);
+      const r = renderLesson(route, lang) || renderJournalArticle(route, lang);
       content = r ? { ...r, body: `<div class="prose">${journalMeta(article, lang)}${r.body}</div>` } : await legacyArticle(lang);
       if (!r) content.body = `<div class="prose">${journalMeta(article, lang)}</div>` + content.body;
       meta = { title: article.title[lang], description: article.description[lang] };
@@ -135,7 +135,17 @@ for (const route of routes) for (const lang of ['en', 'ru']) {
     if (!content) throw Error('Missing content for ' + route);
     meta = meta || { title: content.title || route, description: content.description || '' };
     if (route === 'journal/') meta = { title: tx(lang, 'Journal', 'Блог'), description: content.lead };
-    if (route === 'assistant/') content = { ...content, body: content.body + '</div>' + atelier(lang) + '<div class="page-body wrap">' };
+    if (route === 'assistant/') {
+      const heading = tx(lang, 'Meet the nine heroes of Vabes', 'Познакомьтесь с девятью героями Vabes');
+      const lead = tx(lang, 'Six core roles and three APP reserves. Explore each hero’s specialty, character and example reactions.', 'Шесть основных героев и трое в резерве APP. Посмотрите, за что отвечает каждый герой, какой у него характер и как он реагирует на события.');
+      meta = { title: heading, description: lead };
+      content = { ...content, eyebrow: tx(lang, 'The team', 'Команда'), heading, lead, body: '</div>' + atelier(lang) + '<div class="page-body wrap">' + content.body };
+    }
+    if (route === 'pricing/' || route === 'method/' || route === 'features/') {
+      const title = tx(lang, 'The curated Vabes library', 'Отборная библиотека Vabes');
+      const copy = tx(lang, 'Exclusive methods, prompts, and code patterns give your agent a focused starting point. Reusing a tested brief and sending only relevant context can reduce repeated requests and token use.', 'Эксклюзивные методики, промпты и паттерны кода помогают быстрее дать агенту точное задание. Используйте проверенные заготовки и передавайте только нужный контекст, чтобы сократить повторные запросы и расход токенов.');
+      content = { ...content, body: content.body + `<section class="content-card content-card--wide"><h2>${esc(title)}</h2><p>${esc(copy)}</p><a href="${url(lang)}#product">${tx(lang, 'Explore the library', 'Что есть в библиотеке')}</a></section>` };
+    }
     main = pageMain({ ...content, visual: p.visual(lang), owl: p.owl, owlLine: p.line, wide: route === 'journal/' }, lang);
   }
   let html = page({ route, lang, ...meta, main, article, page: kind, engine: route === '' || route === 'assistant/' });

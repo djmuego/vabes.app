@@ -21,8 +21,8 @@ export function buildOwlChatWakeNames(language = 'ru', customName = '') {
 /** On-screen wake badge while the mic listens (voice module §d). */
 export function formatWakeListeningPill(language = 'ru') {
   return language === 'en'
-    ? 'Listening: say “Vabes, …” or “Owl, …”'
-    : 'Слушаю: скажи «Вабс, …» или «Сова, …»';
+    ? 'Listening: say “Vibe, …”, “Vibes, …” or “Vabes, …”'
+    : 'Слушаю: скажи «Вайб, …», «Вайбис, …» или «Вабес, …»';
 }
 
 export function formatWakeListeningPillShort(language = 'ru') {
@@ -38,6 +38,6 @@ export function formatWakeOffHint(language = 'ru') {
 
 export function formatWakeSettingsLabel(language = 'ru') {
   return language === 'en'
-    ? 'Wake word: listen for “Vabes, …” or “Owl, …” (mic stays on while this tab is open)'
-    : 'Позывной: слушать «Вабс, …» или «Сова, …» (микрофон включён, пока вкладка открыта)';
+    ? 'Wake word: listen for “Vibe, …”, “Vibes, …” or “Vabes, …” (mic stays on while this tab is open)'
+    : 'Позывной: слушать «Вайб, …», «Вайбис, …» или «Вабес, …» (микрофон включён, пока вкладка открыта)';
 }

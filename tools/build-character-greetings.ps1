@@ -1,6 +1,9 @@
 # Generate provisional greetings using installed Windows voices; write streams only.
 param([string]$ProjectRoot = (Split-Path -Parent $PSScriptRoot), [string[]]$HeroId = @())
 $ErrorActionPreference = 'Stop'
+if (Test-Path -LiteralPath (Join-Path $ProjectRoot 'brand/agents/voice-cast-v01.json')) {
+ throw 'Hero voices are locked to ElevenLabs. This legacy Windows TTS generator is retired; use the voice-cast registry.'
+}
 Add-Type -AssemblyName System.Runtime.WindowsRuntime
 Add-Type -AssemblyName System.Speech
 $registryPath = Join-Path $ProjectRoot 'brand/agents/team-registry-v01.json'

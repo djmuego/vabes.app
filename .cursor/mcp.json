@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "vabes-local": {
+      "command": "D:\\project\\tools\\node\\node-v24.20.0-win-x64\\node.exe",
+      "args": ["D:\\project\\vabes.app\\app\\lib\\vabes-mcp-builtin-server.mjs"]
+    }
+  }
+}

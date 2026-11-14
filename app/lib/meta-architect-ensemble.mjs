@@ -3,17 +3,17 @@
  * Live CLI only when caller supplies runCli; default uses planning-architect-cli.
  */
 import { gateArchitectSubscriptionRoute } from './architect-subscription-gate.mjs';
-import { runPlanningArchitectCli } from './planning-architect-cli.mjs';
+import { runPlanningArchitectCliAsync } from './planning-architect-cli.mjs';
 
 /** @type {readonly ('S'|'M'|'L'|'XL')[]} */
 export const META_COMPLEXITY_LEVELS = Object.freeze(['S', 'M', 'L', 'XL']);
 
 /** @type {Record<string, string[]>} */
 export const META_ROUTE_BY_LEVEL = Object.freeze({
-  S: ['cursor'],
-  M: ['cursor', 'codex'],
-  L: ['cursor', 'codex', 'claude'],
-  XL: ['cursor', 'codex', 'claude'],
+  S: ['codex'],
+  M: ['codex', 'cursor'],
+  L: ['codex', 'cursor', 'claude'],
+  XL: ['codex', 'cursor', 'claude'],
 });
 
 const CHANNEL_LABEL = Object.freeze({
@@ -31,7 +31,7 @@ export function routesForMetaLevel(level, enabled) {
   const base = META_ROUTE_BY_LEVEL[L] || META_ROUTE_BY_LEVEL.M;
   const allow = new Set((enabled && enabled.length ? enabled : base).map((c) => String(c).toLowerCase()));
   const picked = base.filter((c) => allow.has(c));
-  return picked.length ? picked : ['cursor'];
+  return picked.length ? picked : ['codex'];
 }
 
 /**
@@ -99,9 +99,9 @@ export async function runMetaArchitectEnsemble(input = {}) {
     input.runCli ||
     ((opts) =>
       Promise.resolve(
-        runPlanningArchitectCli({
+        runPlanningArchitectCliAsync({
           ...opts,
-          variant: 'planning',
+          variant: 'meta-architect',
         }),
       ));
 
@@ -112,7 +112,7 @@ export async function runMetaArchitectEnsemble(input = {}) {
         lang,
         reasoning: input.reasoning,
         licenseActive: input.licenseActive,
-        skipProbe: input.skipSubscriptionProbe === true,
+        skipProbe: true,
       });
       if (!gate.allowed) {
         return { channel, ok: false, message: gate.message, gateCode: gate.code };

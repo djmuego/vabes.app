@@ -13,16 +13,24 @@ export function shouldSpeakChatReply({ speakReplies = true, provider = 'auto', e
  * @param {'ru'|'en'} lang
  * @param {ReturnType<describeOwlVoicePlayback>|null|undefined} activePlayback last speak() path
  */
+function architectBrainLabel(owl, L) {
+  const ch = String(owl?.planning?.architectChannel || 'cursor').toLowerCase();
+  const byChannel = {
+    cursor: 'Cursor CLI',
+    codex: 'Codex CLI',
+    claude: 'Claude CLI',
+    gemini: owl?.gemini?.configured ? 'Gemini API' : 'Gemini API',
+    deepseek: 'DeepSeek API',
+  };
+  return byChannel[ch] || 'Cursor CLI';
+}
+
 export function formatOwlChatModeLine(owl, lang, activePlayback) {
   const L = lang === 'en' ? 'en' : 'ru';
   if (!owl) {
     return L === 'en' ? 'vabes.app · connecting…' : 'vabes.app · подключаюсь…';
   }
-  const brain = owl.gemini?.configured
-    ? 'Gemini'
-    : L === 'en'
-      ? 'no Gemini'
-      : 'без Gemini';
+  const brain = architectBrainLabel(owl, L);
   if (activePlayback?.detail) return `${brain} · ${activePlayback.detail}`;
   const provider = owl.voice?.provider ?? 'auto';
   const mapped = provider === 'elevenlabs' ? 'auto' : provider;

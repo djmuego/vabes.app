@@ -35,3 +35,11 @@ For the map frontend, show an editable audience/profile choice during supported 
 
 Scope boundary: this Galaxy package owns frontend presentation and event adapters only. Another chat owns operational automation, account enforcement and any real subagent creation. See plans/galaxy-refactor/01-master.en.md and 03-motion-assets-audience.en.md. Tests use synthetic audience profiles and isolated events; no children's real conversations, model training or new paid speech generation is part of this amendment.
 
+## Owner clarification 2026-11-10 — Farm threshold and account handoff
+
+The farm's decorative hemp skin has an explicit20+ presentation threshold. Unknown or under20 viewers receive a sunflower instead, including cached per-project hemp preferences, the picker and its accessible preview. Do not infer20+ from the legacy `adult` band. Other safe plant preferences remain unchanged. The restricted appearance is not a real cultivation instruction or a source of project readiness.
+
+Current integration is a self-declared local presentation preference in `hub/source/src/persistence/farmAudience.ts`, not verified identity or server-enforced asset protection. Store only `{version:1,band:'unknown'|'under20'|'20plus'}` at `vabes.hub.farm-audience.v1`; unknown/invalid values default to a regular flower. `farmAudienceFromAge` defines the19/20 boundary for a future profile projection. Both scene and inspector use the same resolver. Same-tab and cross-tab changes propagate without erasing saved project styles.
+
+The owner explicitly assigned full registration/authentication, account/avatar/coding preferences and WebMoon licensing to chat `01a193a4-142f-7813-a76d-eae706e2552e` (Vabes — главная страница без прокрутки…). Account identity and license entitlements are separate. The recipient must audit whether real WebMoon SSO exists before choosing shared identity vs independent Vabes registration. No fake authorization or license success. Once a real account audience is available, replace the local presentation source and reset/recompute it on account switch/logout; preserve existing parental/account protection scope. This handoff does not claim the account implementation is complete.
+

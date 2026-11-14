@@ -1,12 +1,32 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { chatRequestAuthorized, LOCAL_ORIGIN_RX } from './monitor-chat-api.mjs';
 import { getStackLibraryCatalog } from './vabes-stack-library.mjs';
 import { appendStackSuggestion, publishCustomStack, loadCustomStacks } from './stack-library-contrib.mjs';
+import { fetchLinkPreview } from './stack-library-link-preview.mjs';
+import { KNOWLEDGE_LINK_SUBSECTIONS } from './knowledge-library-structure.mjs';
 
 export const STACK_LIBRARY_API_PATHS = Object.freeze([
   '/api/stack-library',
   '/api/stack-library/suggest',
   '/api/stack-library/publish',
+  '/api/stack-library/preview',
+  '/api/stack-library/read',
 ]);
+
+const METHODOLOGY_ENTRY_ID = 'vabes-business-obsidian-method';
+const METHODOLOGY_DOCUMENT = '.business/Методика Vibe — полный пакет для базы знаний.md';
+const PROJECT_ROOT = fileURLToPath(new URL('../../', import.meta.url));
+
+function readBuiltInMethodology() {
+  const root = fs.realpathSync(PROJECT_ROOT);
+  const file = fs.realpathSync(path.join(root, METHODOLOGY_DOCUMENT));
+  const rel = path.relative(root, file);
+  if (!rel || rel.startsWith('..') || path.isAbsolute(rel)) throw new Error('outside-project');
+  if (fs.statSync(file).size > 200_000) throw new Error('document-too-large');
+  return fs.readFileSync(file, 'utf8');
+}
 
 function sendJson(res, obj, code = 200) {
   res.writeHead(code, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' });
@@ -56,11 +76,58 @@ export async function handleStackLibraryApi(req, res, deps) {
     sendJson(res, {
       ok: true,
       ...getStackLibraryCatalog(custom),
+      knowledgeSubsections: KNOWLEDGE_LINK_SUBSECTIONS,
       features: {
         suggest: true,
+        linkPreview: true,
         ownerPublish: typeof deps.licenseActive === 'function' ? deps.licenseActive() === true : false,
       },
     });
+    return true;
+  }
+
+  if (pathname === '/api/stack-library/read' && req.method === 'GET') {
+    if (!chatRequestAuthorized(req, deps.token)) {
+      res.writeHead(403);
+      res.end('forbidden');
+      return true;
+    }
+    if (url.searchParams.get('id') !== METHODOLOGY_ENTRY_ID) {
+      sendJson(res, { ok: false, error: 'not-found' }, 404);
+      return true;
+    }
+    try {
+      sendJson(res, {
+        ok: true,
+        id: METHODOLOGY_ENTRY_ID,
+        version: '1.0.0',
+        source: METHODOLOGY_DOCUMENT,
+        content: readBuiltInMethodology(),
+      });
+    } catch {
+      sendJson(res, { ok: false, error: 'document-unavailable' }, 503);
+    }
+    return true;
+  }
+
+  if (pathname === '/api/stack-library/preview' && req.method === 'POST') {
+    if (!chatRequestAuthorized(req, deps.token)) {
+      res.writeHead(403);
+      res.end('forbidden');
+      return true;
+    }
+    try {
+      const body = await readBody(req, 4000);
+      const url = String(body.url || '').trim();
+      const out = await fetchLinkPreview(url, { timeoutMs: 2800, fetchImpl: deps.fetch });
+      if (!out.ok) {
+        sendJson(res, { ok: false, error: out.error }, 400);
+        return true;
+      }
+      sendJson(res, { ok: true, preview: out.preview });
+    } catch (e) {
+      sendJson(res, { ok: false, error: String(e?.message || e) }, 400);
+    }
     return true;
   }
 

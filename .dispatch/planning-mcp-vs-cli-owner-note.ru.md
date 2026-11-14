@@ -1,5 +1,7 @@
 # Планирование: MCP vs подписка CLI (зафиксировано 09.11.2026)
 
+<!-- Superseded for setup and route semantics on 2026-11-09 by .business/Подключения Vabes — MCP, CLI и протоколы.md. Historical diagnosis below; MCP-primary instructions are not the current runtime contract. -->
+
 Связанные файлы: `app/lib/owl-reasoning-route.mjs`, `app/lib/architect-subscription-gate.mjs`, `app/lib/vabes-connector-route.mjs`, `app/lib/planning-compose-options.mjs`, `app/lib/vabes-mcp-connector-id.mjs`, `app/lib/vabes-connector-executor.mjs`, `app/settings-connections-runtime.mjs`, селектор в `app/lib/project-plan-launch.mjs` / `app/index.html`.
 
 См. также короче про маршрут CLI: [planning-architect-route-owner-note.ru.md](./planning-architect-route-owner-note.ru.md).  

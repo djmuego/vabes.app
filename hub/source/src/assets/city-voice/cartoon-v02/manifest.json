@@ -1,0 +1,506 @@
+{
+  "01-vabes.start.mp3": {
+    "heroId": "01-vabes",
+    "provider": "elevenlabs",
+    "voiceId": "vpUqfpCIn34tjFW4KHjt",
+    "model": "eleven_v3",
+    "sha256": "7bb7e9ef5abfd9c255b1ad720f8e63809d2850802307ef9df1a946bfe69cd62f",
+    "clips": [
+      [
+        "Приступаю.",
+        0,
+        0.679
+      ]
+    ]
+  },
+  "01-vabes.investigate.mp3": {
+    "heroId": "01-vabes",
+    "provider": "elevenlabs",
+    "voiceId": "vpUqfpCIn34tjFW4KHjt",
+    "model": "eleven_v3",
+    "sha256": "2472f2f224d0677c408a44e51ca6358ed81450e136a3080d2559f7b60ffd4e66",
+    "clips": [
+      [
+        "Разбираюсь.",
+        0,
+        1.149
+      ]
+    ]
+  },
+  "01-vabes.answer_needed.mp3": {
+    "heroId": "01-vabes",
+    "provider": "elevenlabs",
+    "voiceId": "vpUqfpCIn34tjFW4KHjt",
+    "model": "eleven_v3",
+    "sha256": "2b8f734c7abb03919db9c8b5f2548c04e5b522b4548763719e4bb72f469248af",
+    "clips": [
+      [
+        "Нужен ваш ответ.",
+        0,
+        2.273
+      ]
+    ]
+  },
+  "02-bid.start.mp3": {
+    "heroId": "02-bid",
+    "provider": "elevenlabs",
+    "voiceId": "N2lVS1w4EtoT3dr4eOWO",
+    "model": "eleven_v3",
+    "sha256": "c3c8a01f66d7e4a68fad3dada71ff1ac9a9739be0dca1f61547cb650165fc92a",
+    "clips": [
+      [
+        "Приступаю.",
+        0,
+        1.384
+      ]
+    ]
+  },
+  "02-bid.investigate.mp3": {
+    "heroId": "02-bid",
+    "provider": "elevenlabs",
+    "voiceId": "N2lVS1w4EtoT3dr4eOWO",
+    "model": "eleven_v3",
+    "sha256": "5311d2f176f9197bad27ffb455c8ff031265a4d8b5e3b07ff2121045f7f54bfe",
+    "clips": [
+      [
+        "Разбираюсь.",
+        0,
+        1.384
+      ]
+    ]
+  },
+  "02-bid.answer_needed.mp3": {
+    "heroId": "02-bid",
+    "provider": "elevenlabs",
+    "voiceId": "N2lVS1w4EtoT3dr4eOWO",
+    "model": "eleven_v3",
+    "sha256": "809a8957bfe5f92d3da60632a919ac752a658d07d0981b486d7961e163eb6758",
+    "clips": [
+      [
+        "Нужен ваш ответ.",
+        0,
+        1.698
+      ]
+    ]
+  },
+  "03-ada.start.mp3": {
+    "heroId": "03-ada",
+    "provider": "elevenlabs",
+    "voiceId": "AB9XsbSA4eLG12t2myjN",
+    "model": "eleven_v3",
+    "sha256": "18ed3b2002c495b15eb2de0304463ca15740a691dcf81f0f58ac5a68255bfad9",
+    "clips": [
+      [
+        "Приступаю.",
+        0,
+        0.967
+      ]
+    ]
+  },
+  "03-ada.investigate.mp3": {
+    "heroId": "03-ada",
+    "provider": "elevenlabs",
+    "voiceId": "AB9XsbSA4eLG12t2myjN",
+    "model": "eleven_v3",
+    "sha256": "1f9a13f3b320bb12448a06af529e7eeeb4d991b00206e6d82ac433e2461f83e8",
+    "clips": [
+      [
+        "Разбираюсь.",
+        0,
+        1.045
+      ]
+    ]
+  },
+  "03-ada.answer_needed.mp3": {
+    "heroId": "03-ada",
+    "provider": "elevenlabs",
+    "voiceId": "AB9XsbSA4eLG12t2myjN",
+    "model": "eleven_v3",
+    "sha256": "de613010c81ee8d9180461a1c9fb45de6f287e125fe32fc55f30ccef421632d4",
+    "clips": [
+      [
+        "Нужен ваш ответ.",
+        0,
+        1.384
+      ]
+    ]
+  },
+  "04-ori.start.mp3": {
+    "heroId": "04-ori",
+    "provider": "elevenlabs",
+    "voiceId": "0haPZKt9OsEyLoUPKrop",
+    "model": "eleven_v3",
+    "sha256": "592b07f6dc72044a999b59726ac4fdaf8bd62a6d001f1fb150d01c91529e5ff4",
+    "clips": [
+      [
+        "Приступаю.",
+        0,
+        1.384
+      ]
+    ]
+  },
+  "04-ori.investigate.mp3": {
+    "heroId": "04-ori",
+    "provider": "elevenlabs",
+    "voiceId": "0haPZKt9OsEyLoUPKrop",
+    "model": "eleven_v3",
+    "sha256": "b9f5b04d6ee9bb7753dbbb173b8e29ef695e6264cfeaf3d58db968ac47994e94",
+    "clips": [
+      [
+        "Разбираюсь.",
+        0,
+        1.384
+      ]
+    ]
+  },
+  "04-ori.answer_needed.mp3": {
+    "heroId": "04-ori",
+    "provider": "elevenlabs",
+    "voiceId": "0haPZKt9OsEyLoUPKrop",
+    "model": "eleven_v3",
+    "sha256": "ed2c8bc855e4e6234e85afeabbd419e561138a4058bb5063900fc90d2881cb92",
+    "clips": [
+      [
+        "Нужен ваш ответ.",
+        0,
+        1.384
+      ]
+    ]
+  },
+  "05-evi.start.mp3": {
+    "heroId": "05-evi",
+    "provider": "elevenlabs",
+    "voiceId": "cgSgspJ2msm6clMCkdW9",
+    "model": "eleven_v3",
+    "sha256": "e7816ddea8ebac64114a029e6463924cbaac8bd93bd1a9828a0b75329830861c",
+    "clips": [
+      [
+        "Приступаю.",
+        0,
+        1.123
+      ]
+    ]
+  },
+  "05-evi.investigate.mp3": {
+    "heroId": "05-evi",
+    "provider": "elevenlabs",
+    "voiceId": "cgSgspJ2msm6clMCkdW9",
+    "model": "eleven_v3",
+    "sha256": "20644631a456bc2d2b79f5191383c1e24d2cb7bbd85744c647822632048ae0c3",
+    "clips": [
+      [
+        "Разбираюсь.",
+        0,
+        2.038
+      ]
+    ]
+  },
+  "05-evi.answer_needed.mp3": {
+    "heroId": "05-evi",
+    "provider": "elevenlabs",
+    "voiceId": "cgSgspJ2msm6clMCkdW9",
+    "model": "eleven_v3",
+    "sha256": "1a563fe4e4e166a8f14150c062e10312cd783a27bbf72ba8e6d57e46b6923baf",
+    "clips": [
+      [
+        "Нужен ваш ответ.",
+        0,
+        1.776
+      ]
+    ]
+  },
+  "06-sofa.start.mp3": {
+    "heroId": "06-sofa",
+    "provider": "elevenlabs",
+    "voiceId": "fDeOZu1sNd7qahm2fV4k",
+    "model": "eleven_v3",
+    "sha256": "6a8ae3c7b8407d315aa93f89f19e1684029d72f758d16f73dbd8e4ca141d7663",
+    "clips": [
+      [
+        "Приступаю.",
+        0,
+        1.097
+      ]
+    ]
+  },
+  "06-sofa.investigate.mp3": {
+    "heroId": "06-sofa",
+    "provider": "elevenlabs",
+    "voiceId": "fDeOZu1sNd7qahm2fV4k",
+    "model": "eleven_v3",
+    "sha256": "30adce423de85c3bcde11c2d015456c14efb570431edd813e07bf894f50ad821",
+    "clips": [
+      [
+        "Разбираюсь.",
+        0,
+        1.306
+      ]
+    ]
+  },
+  "06-sofa.answer_needed.mp3": {
+    "heroId": "06-sofa",
+    "provider": "elevenlabs",
+    "voiceId": "fDeOZu1sNd7qahm2fV4k",
+    "model": "eleven_v3",
+    "sha256": "81e8434ae1bb6aff6faafe8cf2559909b04c94212eaa7e75a27f10652848cb21",
+    "clips": [
+      [
+        "Нужен ваш ответ.",
+        0,
+        1.62
+      ]
+    ]
+  },
+  "07-pip.start.mp3": {
+    "heroId": "07-pip",
+    "provider": "elevenlabs",
+    "voiceId": "IigRH4ZsY7dfxk9VRn2r",
+    "model": "eleven_v3",
+    "sha256": "c387f3e14cf3e774504d4c8e77791bbab3a0c644996957029df3f0ad9ef04cd0",
+    "clips": [
+      [
+        "Приступаю.",
+        0,
+        1.384
+      ]
+    ]
+  },
+  "07-pip.investigate.mp3": {
+    "heroId": "07-pip",
+    "provider": "elevenlabs",
+    "voiceId": "IigRH4ZsY7dfxk9VRn2r",
+    "model": "eleven_v3",
+    "sha256": "669908ef2a4367e9192fae76b7fde0d556dacc762af47a22a344204869f4683b",
+    "clips": [
+      [
+        "Разбираюсь.",
+        0,
+        1.724
+      ]
+    ]
+  },
+  "07-pip.answer_needed.mp3": {
+    "heroId": "07-pip",
+    "provider": "elevenlabs",
+    "voiceId": "IigRH4ZsY7dfxk9VRn2r",
+    "model": "eleven_v3",
+    "sha256": "021e0485fbf4119b5d0ea7ab399c824c74f4d999f4780000fcecd566d2f91833",
+    "clips": [
+      [
+        "Нужен ваш ответ.",
+        0,
+        2.586
+      ]
+    ]
+  },
+  "08-patch.start.mp3": {
+    "heroId": "08-patch",
+    "provider": "elevenlabs",
+    "voiceId": "IKne3meq5aSn9XLyUdCD",
+    "model": "eleven_v3",
+    "sha256": "34fdb0017cc4a779a985f3d7997b2a72e5bfc9c9cfe95757c98df1627c8521df",
+    "clips": [
+      [
+        "Приступаю.",
+        0,
+        1.097
+      ]
+    ]
+  },
+  "08-patch.investigate.mp3": {
+    "heroId": "08-patch",
+    "provider": "elevenlabs",
+    "voiceId": "IKne3meq5aSn9XLyUdCD",
+    "model": "eleven_v3",
+    "sha256": "bc3864b326ac2aac04a30a37b4a75435f0643239d6a0c115c6484fd1170f0575",
+    "clips": [
+      [
+        "Разбираюсь.",
+        0,
+        1.28
+      ]
+    ]
+  },
+  "08-patch.answer_needed.mp3": {
+    "heroId": "08-patch",
+    "provider": "elevenlabs",
+    "voiceId": "IKne3meq5aSn9XLyUdCD",
+    "model": "eleven_v3",
+    "sha256": "a9d4d91e9b02f01f2d8f5ae09d654cb501d727fde7b4317be43273ebf0ef23be",
+    "clips": [
+      [
+        "Нужен ваш ответ.",
+        0,
+        1.698
+      ]
+    ]
+  },
+  "09-adam.start.mp3": {
+    "heroId": "09-adam",
+    "provider": "elevenlabs",
+    "voiceId": "34lPwSZ54D8fWbX1aHzk",
+    "model": "eleven_v3",
+    "sha256": "f7cd29e76f6fe87b412a6c35b2c7ec1cca2760e1043aaae981810ad346f20aaa",
+    "clips": [
+      [
+        "Приступаю.",
+        0,
+        1.071
+      ]
+    ]
+  },
+  "09-adam.investigate.mp3": {
+    "heroId": "09-adam",
+    "provider": "elevenlabs",
+    "voiceId": "34lPwSZ54D8fWbX1aHzk",
+    "model": "eleven_v3",
+    "sha256": "2100aaf4368afdb8b582e582c5b2ff41ab46ccc7a3868f8c02f247831687c95b",
+    "clips": [
+      [
+        "Разбираюсь.",
+        0,
+        1.437
+      ]
+    ]
+  },
+  "09-adam.answer_needed.mp3": {
+    "heroId": "09-adam",
+    "provider": "elevenlabs",
+    "voiceId": "34lPwSZ54D8fWbX1aHzk",
+    "model": "eleven_v3",
+    "sha256": "5664c83aa5ea6701b4be661b3628f03e9551213cb5c042c0c37861b1c5cf2833",
+    "clips": [
+      [
+        "Нужен ваш ответ.",
+        0,
+        1.829
+      ]
+    ]
+  },
+  "01-vabes.working.mp3": {
+    "heroId": "01-vabes",
+    "provider": "elevenlabs",
+    "voiceId": "vpUqfpCIn34tjFW4KHjt",
+    "model": "eleven_v3",
+    "sha256": "bf788cb92166493f39346ae27e1a8db15faf024e83b8538921b56e7810f894e2",
+    "clips": [
+      [
+        "В работе.",
+        0,
+        0.653
+      ]
+    ]
+  },
+  "02-bid.working.mp3": {
+    "heroId": "02-bid",
+    "provider": "elevenlabs",
+    "voiceId": "N2lVS1w4EtoT3dr4eOWO",
+    "model": "eleven_v3",
+    "sha256": "cac6ce66e3881100547bef882d310beb6ed62f8df4a9c60e3b24e3ccb97cb2c2",
+    "clips": [
+      [
+        "В работе.",
+        0,
+        1.202
+      ]
+    ]
+  },
+  "03-ada.working.mp3": {
+    "heroId": "03-ada",
+    "provider": "elevenlabs",
+    "voiceId": "AB9XsbSA4eLG12t2myjN",
+    "model": "eleven_v3",
+    "sha256": "565f91a2740e752fdfe5cc276f7bff894e259a2ad2c6bb4aa699d47a7f19a1ab",
+    "clips": [
+      [
+        "В работе.",
+        0,
+        1.306
+      ]
+    ]
+  },
+  "04-ori.working.mp3": {
+    "heroId": "04-ori",
+    "provider": "elevenlabs",
+    "voiceId": "0haPZKt9OsEyLoUPKrop",
+    "model": "eleven_v3",
+    "sha256": "06f98912a501450f13e495fa958ab242c0f754f77b6d9035b8f7e0ed6442ff8d",
+    "clips": [
+      [
+        "В работе.",
+        0,
+        1.228
+      ]
+    ]
+  },
+  "05-evi.working.mp3": {
+    "heroId": "05-evi",
+    "provider": "elevenlabs",
+    "voiceId": "cgSgspJ2msm6clMCkdW9",
+    "model": "eleven_v3",
+    "sha256": "7a9bf0b52850730e51b8e0f952a47154d956d2120a4f4f1fb1d1e541293fbb12",
+    "clips": [
+      [
+        "В работе.",
+        0,
+        1.019
+      ]
+    ]
+  },
+  "06-sofa.working.mp3": {
+    "heroId": "06-sofa",
+    "provider": "elevenlabs",
+    "voiceId": "fDeOZu1sNd7qahm2fV4k",
+    "model": "eleven_v3",
+    "sha256": "be5ca40d65f614828a54411164ad5758123fddbfd716cf0f4568bd698a84a6ab",
+    "clips": [
+      [
+        "В работе.",
+        0,
+        0.967
+      ]
+    ]
+  },
+  "07-pip.working.mp3": {
+    "heroId": "07-pip",
+    "provider": "elevenlabs",
+    "voiceId": "IigRH4ZsY7dfxk9VRn2r",
+    "model": "eleven_v3",
+    "sha256": "e0a28a070ced05f19724f4c220fe1f101d4917a5786f93c134a1f241e5ebb54f",
+    "clips": [
+      [
+        "В работе.",
+        0,
+        1.149
+      ]
+    ]
+  },
+  "08-patch.working.mp3": {
+    "heroId": "08-patch",
+    "provider": "elevenlabs",
+    "voiceId": "IKne3meq5aSn9XLyUdCD",
+    "model": "eleven_v3",
+    "sha256": "87ac8eff9314836ad8cb99c10c7043e81779c90142d66bf4e6344482be54810a",
+    "clips": [
+      [
+        "В работе.",
+        0,
+        0.967
+      ]
+    ]
+  },
+  "09-adam.working.mp3": {
+    "heroId": "09-adam",
+    "provider": "elevenlabs",
+    "voiceId": "34lPwSZ54D8fWbX1aHzk",
+    "model": "eleven_v3",
+    "sha256": "5e9aba618341e2613c452c5b28b6d294f93742662e7d180a8924926e70c1cc0a",
+    "clips": [
+      [
+        "В работе.",
+        0,
+        0.914
+      ]
+    ]
+  }
+}

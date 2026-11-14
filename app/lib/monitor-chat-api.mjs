@@ -129,6 +129,7 @@ export async function handleChatSend(body, projects, deps = {}) {
   const intent = normalizeChatIntent(body?.intent);
   const lang = body?.lang === 'en' ? 'en' : 'ru';
   const io = deps.io;
+  const earlier = loadChatSession(resolved.dispatchDir, thread, io).session.messages;
   const user = appendChatMessage(
     resolved.dispatchDir,
     thread,
@@ -174,6 +175,7 @@ export async function handleChatSend(body, projects, deps = {}) {
         lang,
         channel: String(body?.channel || 'cursor').toLowerCase(),
         projectLabel: resolved.pr?.name || resolved.key,
+        history: earlier.slice(-12).map(row => ({ role: row.role, text: row.text })),
         onDelta: deps.onDelta,
         licenseActive,
         reasoning,

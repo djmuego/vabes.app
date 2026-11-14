@@ -51,8 +51,8 @@
       "storyEn": "Legend says Vabes once planned a birdhouse so thoroughly that it acquired its own roadmap. Now he catches big ideas mid-flight and always asks what the finished thing should actually do.",
       "mottoRu": "Сначала замысел. Потом красивый план.",
       "mottoEn": "Big idea first. A good plan next.",
-      "greetingRu": "Я Вабес. Расскажи задумку — начнём с хорошего плана, а не с семнадцати кнопок.",
-      "greetingEn": "I’m Vabes. Tell me your idea. Let’s start with a good plan, rather than seventeen buttons.",
+      "greetingRu": "Я Вабес. Так… кто тут опять нажал все кнопки? Ладно, разберёмся!",
+      "greetingEn": "I'm Vabes. Right… who pressed every button again? Fine, let's sort this out!",
       "rank": 1,
       "rankLabelRu": "Главный архитектор",
       "rankLabelEn": "Chief architect",
@@ -60,7 +60,9 @@
       "hierarchyLevel": 0,
       "displayName": "Vabes",
       "logoOrder": 1,
-      "familyScale": 1
+      "familyScale": 1,
+      "voiceStatus": "recorded",
+      "voiceProvider": "elevenlabs"
     },
     {
       "id": "02-bid",
@@ -211,8 +213,8 @@
       "storyEn": "Bik grew up in an imaginary garage where containers rattled instead of nuts and bolts. He loves the moment before a launch: polish the gauges, check the fittings and remember where the spare parachute lives.",
       "mottoRu": "Хороший запуск любит подготовку.",
       "mottoEn": "A good launch likes preparation.",
-      "greetingRu": "Я Бик. Капот открыт, чек-лист рядом. Сначала проверим крепления, потом полетим!",
-      "greetingEn": "I’m Bik. Bonnet open, checklist ready. Let’s check the fittings before we take off!",
+      "greetingRu": "Бик на месте! Если не чинится — значит, молоток слишком вежливый.",
+      "greetingEn": "Bik is here! If it won't fix itself, the hammer is being far too polite.",
       "rank": 5,
       "rankLabelRu": "Инженер систем",
       "rankLabelEn": "Systems engineer",
@@ -220,7 +222,9 @@
       "hierarchyLevel": 2,
       "displayName": "Bik",
       "logoOrder": 3,
-      "familyScale": 1
+      "familyScale": 1,
+      "voiceStatus": "recorded",
+      "voiceProvider": "elevenlabs"
     },
     {
       "id": "03-ada",
@@ -269,8 +273,8 @@
       "storyEn": "Ada first saw spaghetti code and assumed it was a lunchtime puzzle. Ever since, she has enjoyed untangling functions and adding especially good variable names to her imaginary collection.",
       "mottoRu": "Любопытство в код. Лишнее — за скобки.",
       "mottoEn": "Stay curious. Refactor the clutter.",
-      "greetingRu": "Я Ада. Покажи любопытную задачу! Только спагетти оставим на обед, а не в коде.",
-      "greetingEn": "I’m Ada. Show me an interesting problem! Let’s save the spaghetti for lunch, rather than the code.",
+      "greetingRu": "Я Ада. Сейчас поколдую с кодом… Ой. Это была магия, не баг!",
+      "greetingEn": "I'm Ada. A little coding magic… Oops. That was magic, not a bug!",
       "rank": 4,
       "rankLabelRu": "Старший разработчик",
       "rankLabelEn": "Senior developer",
@@ -278,7 +282,9 @@
       "hierarchyLevel": 2,
       "displayName": "Ada",
       "logoOrder": 2,
-      "familyScale": 1
+      "familyScale": 1,
+      "voiceStatus": "recorded",
+      "voiceProvider": "elevenlabs"
     },
     {
       "id": "04-ori",
@@ -429,8 +435,8 @@
       "storyEn": "Ori invented a queue before he learned to stand patiently in one. In his imaginary control room, even inspiration takes a ticket so three brilliant ideas never fly through the same doorway at once.",
       "mottoRu": "Каждой идее — своё время.",
       "mottoEn": "Every idea gets its moment.",
-      "greetingRu": "Я Ори. Идей много? Отлично. Выстроим их в очередь, чтобы вдохновение не толкалось.",
-      "greetingEn": "I’m Ori. Lots of ideas? Excellent. Let’s line them up so inspiration doesn’t bump into itself.",
+      "greetingRu": "Тс-с! Я Ори. Слышу идею… А, нет. Это Пип жуёт кабель.",
+      "greetingEn": "Shh! I'm Ori. I can hear an idea… Oh, no. That's Pip chewing a cable.",
       "rank": 3,
       "rankLabelRu": "Левая рука",
       "rankLabelEn": "Left hand",
@@ -439,7 +445,9 @@
       "displayName": "Ori",
       "logoOrder": 6,
       "familyScale": 1,
-      "logoGlyph": "."
+      "logoGlyph": ".",
+      "voiceStatus": "recorded",
+      "voiceProvider": "elevenlabs"
     },
     {
       "id": "05-evi",
@@ -488,8 +496,8 @@
       "storyEn": "In team folklore, Evi wears a monocle that magnifies suspicious assumptions rather than small print. One calm “what if?” can turn a triumphant finale into a very useful list of questions.",
       "mottoRu": "Красиво. А теперь посмотрим внимательнее.",
       "mottoEn": "Lovely. Now let’s look a little closer.",
-      "greetingRu": "Я Эви. Всё выглядит прекрасно. А теперь мой любимый вопрос: что мы ещё не проверили?",
-      "greetingEn": "I’m Evi. Everything looks lovely. Now for my favourite question: what haven’t we checked yet?",
+      "greetingRu": "Я Эви. Всё проверю. Даже твоё «ну вроде работает». Хи-хи.",
+      "greetingEn": "I'm Evi. I'll check everything. Even your famous 'it sort of works'. Hee-hee.",
       "rank": 2,
       "rankLabelRu": "Правая рука",
       "rankLabelEn": "Right hand",
@@ -497,7 +505,9 @@
       "hierarchyLevel": 1,
       "displayName": "Evi",
       "logoOrder": 4,
-      "familyScale": 1
+      "familyScale": 1,
+      "voiceStatus": "recorded",
+      "voiceProvider": "elevenlabs"
     },
     {
       "id": "06-sofa",
@@ -648,8 +658,8 @@
       "storyEn": "Sofa runs an imaginary library where lost thoughts find their own way back to the shelf. She enjoys translating “well, it works somehow” into plain language and would happily bookmark a good conversation.",
       "mottoRu": "Понятное объяснение тоже результат.",
       "mottoEn": "A clear explanation is a result too.",
-      "greetingRu": "Я Софа. Присаживайся. Разложим мысли по полочкам и оставим понятную заметку для будущих нас.",
-      "greetingEn": "I’m Sofa. Make yourself comfortable. Let’s sort our thoughts and leave a clear note for our future selves.",
+      "greetingRu": "Я Софа. Спокойно, я всё записала. Кроме пароля «пароль». Серьёзно?",
+      "greetingEn": "I'm Sofa. Relax, I wrote it all down. Except your password: 'password'. Seriously?",
       "rank": 6,
       "rankLabelRu": "Младшая хранительница знаний",
       "rankLabelEn": "Junior knowledge keeper",
@@ -663,7 +673,9 @@
         ]
       },
       "logoOrder": 5,
-      "familyScale": 1
+      "familyScale": 1,
+      "voiceStatus": "recorded",
+      "voiceProvider": "elevenlabs"
     },
     {
       "id": "07-pip",
@@ -814,8 +826,8 @@
       "storyEn": "Pip once pressed an imaginary “do not press” button twice—the second time for reproducibility. He now collects unusual scenarios and cheerfully wonders what happens when a user brings an empty string and a very long name.",
       "mottoRu": "А если попробовать вот так?",
       "mottoEn": "What if we try it this way?",
-      "greetingRu": "Я Пип. А если нажать дважды? Или вообще ничего не ввести? Обожаю хорошие вопросы!",
-      "greetingEn": "I’m Pip. What if we click twice? Or enter nothing at all? I love a good question!",
+      "greetingRu": "Пип! А это что за кнопка? Уже нажал! Патч, бежим!",
+      "greetingEn": "Pip! What's this button do? Already pressed it! Patch, run!",
       "rank": 8,
       "rankLabelRu": "Младший тестировщик",
       "rankLabelEn": "Junior tester",
@@ -835,7 +847,9 @@
       "logoOrder": 8,
       "familyScale": 0.58,
       "lifeStage": "youngest-twin",
-      "sizeNoteRu": "Самые маленькие в семье; заметно меньше основной команды и немного меньше Adam."
+      "sizeNoteRu": "Самые маленькие в семье; заметно меньше основной команды и немного меньше Adam.",
+      "voiceStatus": "recorded",
+      "voiceProvider": "elevenlabs"
     },
     {
       "id": "08-patch",
@@ -986,8 +1000,8 @@
       "storyEn": "Patch is Pip’s fictional twin: one spots the oddity, the other follows its trail. He treats logs as detective stories and “it worked yesterday” as a promising opening line.",
       "mottoRu": "У каждой странности есть след.",
       "mottoEn": "Every oddity leaves a trail.",
-      "greetingRu": "Я Патч, близнец Пипа. Вчера работало? Прекрасное начало детектива. Посмотрим, какие остались следы.",
-      "greetingEn": "I’m Patch, Pip’s twin. It worked yesterday? A fine opening for a mystery. Let’s follow the clues.",
+      "greetingRu": "Я Патч! Пип ломает, я чиню. Иногда — наоборот. Никому!",
+      "greetingEn": "I'm Patch! Pip breaks it, I fix it. Sometimes it's the other way round. Don't tell!",
       "rank": 8,
       "rankLabelRu": "Младший интегратор",
       "rankLabelEn": "Junior integrator",
@@ -1007,7 +1021,9 @@
       "logoOrder": 9,
       "familyScale": 0.58,
       "lifeStage": "youngest-twin",
-      "sizeNoteRu": "Самые маленькие в семье; заметно меньше основной команды и немного меньше Adam."
+      "sizeNoteRu": "Самые маленькие в семье; заметно меньше основной команды и немного меньше Adam.",
+      "voiceStatus": "recorded",
+      "voiceProvider": "elevenlabs"
     },
     {
       "id": "09-adam",
@@ -1244,8 +1260,8 @@
       "storyEn": "Adam built a cookie sorter, but Pip and Patch left him only crumbs. So he wrote a check that could spot even one missing crumb. Their older brother now turns the twins’ surprises into repeatable tests, and occasionally plants a mystery of his own.",
       "mottoRu": "Один раз удивились — второй раз проверили.",
       "mottoEn": "A surprise once. A test next time.",
-      "greetingRu": "Я Адам, старший брат Пипа и Патча. Они находят приключения, а я превращаю их в проверки. Начнём с одного понятного сценария?",
-      "greetingEn": "I’m Adam, Pip and Patch’s older brother. They find adventures; I turn them into checks. Shall we start with one clear scenario?",
+      "greetingRu": "Я Адам. Эти двое со мной. Нет, гарантия на их поведение не действует.",
+      "greetingEn": "I'm Adam. Those two are with me. No, their behaviour is not covered by the warranty.",
       "rank": 7,
       "rankLabelRu": "Старший брат · автоматизатор",
       "rankLabelEn": "Older brother · test automation",
@@ -1259,12 +1275,13 @@
         "sibling": "06-sofa"
       },
       "artStatus": "prepared_owner_review_pending",
-      "voiceStatus": "not_recorded",
+      "voiceStatus": "recorded",
       "cyberStatus": "static_reference_only_no_live_puppet",
       "logoOrder": 7,
       "familyScale": 0.78,
       "lifeStage": "older-brother",
-      "sizeNoteRu": "Немного старше и крупнее близнецов, меньше основной команды."
+      "sizeNoteRu": "Немного старше и крупнее близнецов, меньше основной команды.",
+      "voiceProvider": "elevenlabs"
     }
   ],
   "capabilities": {

@@ -1,0 +1,14 @@
+{
+  "text": "Жду зависимую задачу.",
+  "voiceSettings": {
+    "stability": 0.45,
+    "similarity_boost": 0.8,
+    "style": 0.15,
+    "use_speaker_boost": true,
+    "speed": 1
+  },
+  "generatedAt": "2026-11-09T23:46:51.927Z",
+  "voiceId": "vpUqfpCIn34tjFW4KHjt",
+  "modelId": "eleven_v3",
+  "sourceSha256": "28ec29352c74c5fd7c58aa9acb05d2250074ec8baa84a25c7999cdb2a405d0c2"
+}

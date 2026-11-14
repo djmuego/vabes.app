@@ -1,0 +1,190 @@
+{
+  "schemaVersion": 1,
+  "family": "elements",
+  "labelRu": "Стихийное бюро",
+  "generator": "built-in image_gen",
+  "createdAt": "2026-11-10",
+  "kind": "static-raster-reference-not-3d-model",
+  "status": "complete",
+  "identityRegistry": "../../team-registry-v01.json",
+  "validation": {
+    "decodedPngs": 9,
+    "uniqueHeroIds": 9,
+    "allRGBA": true,
+    "allCornerAlphaZero": true,
+    "visualReview": "All nine full bodies inspected; identity emblems, two attached arms/hands, two feet and distinct material silhouettes checked. Pip's detached extra hand was removed with a targeted built-in imagegen edit.",
+    "alphaNote": "Some source RGB contains studio lighting beyond the subject; alpha samples in those areas are zero. Preserve alpha when compositing. Original generator alpha retained.",
+    "runtimeBoundary": "Reference art only. No rig, 3D mesh, animation, voice, role or skill migration."
+  },
+  "assets": [
+    {
+      "heroId": "01-vabes",
+      "source": "C:\\Users\\alex\\.codex\\generated_images\\01a1c39b-915b-7080-8744-5bb8a914c009\\exec-b18bdcef-d38c-431a-aa18-477f95b12740.png",
+      "file": "01-vabes.png",
+      "prompt": "Use case: stylized-concept. A single original character skin for the premium Vabes team family 'Elemental Bureau'. High-end animated feature character look rendered as polished three-dimensional concept art, NOT a robot repaint and NOT a human photograph. Full body, standing, frontal with very slight three-quarter depth, centered, both hands and both feet completely visible, feet at same baseline, generous clean margin. Clear expressive face, articulated humanoid arms with readable hands, short practical legs, approximately four-heads-tall adult stylization rather than infant chibi. Sophisticated tactile natural elemental materials, dark tailored accents with tasteful ivory and warm-gold details. Charming dry humor and warmth, not threatening or grotesque. Soft controlled studio illumination. True transparent alpha background, no scenery, no ground plane, no shadow rectangle, no checkerboard, no caption, no labels, no border. Only the exact emblem specified on the chest. Do not duplicate limbs or fingers. One character only. Character: Vabes, chief architect, a charismatic adult male storm spirit with a lean normal athletic build, calm confidence, slightly mischievous knowing smile and one raised brow. Angular solid face made of deep slate storm-cloud material, strong but not exaggerated jaw, pale lightning pupils. Sculpted swept-back thundercloud crest, a few restrained thin gold lightning veins. Long elegant charcoal architect coat with open split hem, structured shoulders, smoky blue lining, a small rolled plan at belt, warm-gold cuff clasps, well-defined dark boots. Hands are solid slate with five clear short digits. He points one relaxed index finger slightly outward as if the team suddenly understood the simple solution. Tiny contained cloud puff above one shoulder hints his joke landed. Exact large centered gold chest emblem: V. Premium leader silhouette, self-assured adult man, no obesity, no muscle exaggeration, no sad or crying expression.",
+      "name": "Vabes",
+      "identityInitial": "V",
+      "logoGlyph": "V",
+      "role": "Architecture and product",
+      "width": 1024,
+      "height": 1536,
+      "alphaExtrema": [
+        0,
+        254
+      ],
+      "cornersTransparent": true,
+      "sha256": "b0447092d3db8245adc2e6bf2b4361cbe41818082196a1fd943a9b2ee6dc2a91"
+    },
+    {
+      "heroId": "03-ada",
+      "source": "C:\\Users\\alex\\.codex\\generated_images\\01a1c39b-915b-7080-8744-5bb8a914c009\\exec-e7f61f8f-c516-4c21-8e71-6dfad9589ed8.png",
+      "file": "03-ada.png",
+      "prompt": "Use case: stylized-concept. A single original character skin for the premium Vabes team family 'Elemental Bureau'. High-end animated feature character look rendered as polished three-dimensional concept art, NOT a robot repaint and NOT a human photograph. Full body, standing, frontal with very slight three-quarter depth, centered, both hands and both feet completely visible, feet at same baseline, generous clean margin. Clear expressive face, articulated humanoid arms with readable hands, short practical legs, approximately four-heads-tall adult stylization rather than infant chibi. Sophisticated tactile natural elemental materials, dark tailored accents with tasteful ivory and warm-gold details. Charming dry humor and warmth, not threatening or grotesque. Soft controlled studio illumination. True transparent alpha background, no scenery, no ground plane, no shadow rectangle, no checkerboard, no caption, no labels, no border. Only the exact emblem specified on the chest. Do not duplicate limbs or fingers. One character only. Character: Ada, fire engineer and inventive adult female flame spirit. A distinct nimble tapered silhouette with angular ember-red face, bright amber expressive eyes, one eyebrow raised with excited clever humor. Hair is a compact sculpted flame sweeping upward in layered coral/orange tongues, no smoke trails. Torso formed from warm dark volcanic ceramic with a short navy tool apron-jacket, copper fasteners, elegant ivory gloves with fingertips glowing gently like embers, two compact boots with brass soles. A tiny wrench tucked at belt, hands empty and visible; one hand palm up with a single contained tiny flame shaped like an idea. Cheerful competent engineer, not a child or pinup. Exact centered cream-gold chest emblem: A.",
+      "name": "Ada",
+      "identityInitial": "A",
+      "logoGlyph": "A",
+      "role": "Development and tools",
+      "width": 1024,
+      "height": 1536,
+      "alphaExtrema": [
+        0,
+        254
+      ],
+      "cornersTransparent": true,
+      "sha256": "c2546e78f8e098644ac1a642c257f9f256783b4c217a17df0f4c8cb8bc83dc73"
+    },
+    {
+      "heroId": "02-bid",
+      "source": "C:\\Users\\alex\\.codex\\generated_images\\01a1c39b-915b-7080-8744-5bb8a914c009\\exec-1fb368de-981d-4c1c-b8dc-4839984ad708.png",
+      "file": "02-bid.png",
+      "prompt": "Use case: stylized-concept. A single original character skin for the premium Vabes team family 'Elemental Bureau'. High-end animated feature character look rendered as polished three-dimensional concept art, NOT a robot repaint and NOT a human photograph. Full body, standing, frontal with very slight three-quarter depth, centered, both hands and both feet completely visible, feet at same baseline, generous clean margin. Clear expressive face, articulated humanoid arms with readable hands, short practical legs, approximately four-heads-tall adult stylization rather than infant chibi. Sophisticated tactile natural elemental materials, dark tailored accents with tasteful ivory and warm-gold details. Charming dry humor and warmth, not threatening or grotesque. Soft controlled studio illumination. True transparent alpha background, no scenery, no ground plane, no shadow rectangle, no checkerboard, no caption, no labels, no border. Only the exact emblem specified on the chest. Do not duplicate limbs or fingers. One character only. Character: Bik, a rock and mineral mechanic, sturdy rectangular adult male elemental body, head of rounded basalt with beveled facets, expressive turquoise crystalline eyes beneath thick stone brows, tiny lopsided wry smile. Clearly different broad but not obese proportions, heavy square hands with clearly separated short stone fingers and practical thick feet. Basalt charcoal, warm ochre mineral strata, a few tasteful deep teal crystal inlays. Short dark industrial waistcoat, ivory shoulder edging, brass belt buckle; a small precision screwdriver clipped to belt humorously contrasts with his huge hands. One hand delicately pinches a single tiny screw between thumb and index, other hand relaxed open. Exact bold centered warm-gold chest emblem: B. Friendly precise craftsman, not a monster villain, no robot panels or sci-fi helmet.",
+      "name": "Bik",
+      "identityInitial": "B",
+      "logoGlyph": "B",
+      "role": "Engineering and DevOps",
+      "width": 1217,
+      "height": 1292,
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "cornersTransparent": true,
+      "sha256": "9a5945fb9607766c2536b8e65e1a4bc60be36f43c71b3df0e543ff9a50418dc7"
+    },
+    {
+      "heroId": "05-evi",
+      "source": "C:\\Users\\alex\\.codex\\generated_images\\01a1c39b-915b-7080-8744-5bb8a914c009\\exec-70aaa65f-c1b8-435b-a5b8-601d24791626.png",
+      "file": "05-evi.png",
+      "prompt": "Use case: stylized-concept. One original full-body character skin for premium Vabes 'Elemental Bureau'. High-end stylized animated-feature 3D concept art, mature expressive personality, not a robot and not a generic baby chibi. Single humanoid figure facing mostly front with subtle three-quarter depth, complete head, two readable hands and two feet with generous empty margin. Natural elemental anatomy integrated into elegant practical dark clothing with ivory and warm-gold accents. Controlled studio lighting, crisp readable silhouette. TRUE transparent alpha background with NO painted backdrop, NO colored halo filling the canvas, NO environment, NO ground or shadows outside the character, NO checkerboard. No captions or logos except the specified simple large centered chest emblem. Original design, no franchise resemblance. Friendly witty teammate. Stable clear anatomy and separate short fingers. One character only. Character: Evi, adult feminine ice-crystal reviewer and security specialist, elegant slender proportions, angular translucent pale-aquamarine face with frosted edges, sparkling teal eyes, knowingly raised eyebrow and restrained sly smile. Hair made of a compact asymmetric crown of beveled ice shards, sophisticated and practical not a royal fantasy tiara. Short charcoal reviewer's coat with ivory folded collar, warm brass fasteners and a compact magnifying lens clipped to belt. Hands in icy blue fitted gloves, each fingertip a tiny polished crystal; slim dark boots with translucent frost soles. She holds one little transparent hexagonal evidence tile in one hand, the other open as if kindly challenging an assumption. Tiny frost curl at one wrist, contained. Exact clear gold chest emblem: E. Whole figure, no seductive pose, no huge armor, no infant proportions.",
+      "name": "Evi",
+      "identityInitial": "E",
+      "logoGlyph": "E",
+      "role": "Review and security",
+      "width": 1024,
+      "height": 1536,
+      "alphaExtrema": [
+        0,
+        254
+      ],
+      "cornersTransparent": true,
+      "sha256": "dfe46c4298cf3ff68928313c6ba51881b4f2bccd21d4a2c619212da973cd1be1"
+    },
+    {
+      "heroId": "06-sofa",
+      "source": "C:\\Users\\alex\\.codex\\generated_images\\01a1c39b-915b-7080-8744-5bb8a914c009\\exec-a2d27a48-543e-46c3-ab32-7b02456a7b7a.png",
+      "file": "06-sofa.png",
+      "prompt": "Use case: stylized-concept. One original full-body character skin for premium Vabes 'Elemental Bureau'. High-end stylized animated-feature 3D concept art, mature expressive personality, not a robot and not a generic baby chibi. Single humanoid figure facing mostly front with subtle three-quarter depth, complete head, two readable hands and two feet with generous empty margin. Natural elemental anatomy integrated into elegant practical dark clothing with ivory and warm-gold accents. Controlled studio lighting, crisp readable silhouette. TRUE transparent alpha background with NO painted backdrop, NO colored halo filling the canvas, NO environment, NO ground or shadows outside the character, NO checkerboard. No captions or logos except the specified simple large centered chest emblem. Original design, no franchise resemblance. Friendly witty teammate. Stable clear anatomy and separate short fingers. One character only. Character: Sofa, adult feminine wood-and-moss guardian of knowledge. Warm expressive face carved from honey-colored wood, gentle green eyes, small round brass spectacles, amused smile. Wide but graceful tree-trunk silhouette with layered bark skirt and small moss patches, not a tree with face and no robotic cabinet. Hair a sculpted canopy-like cluster of dark green leaves with a few ivory seed blossoms, compact enough for a character card. Dark forest-green librarian vest, ivory collar, warm gold clasps, book pockets at hips. Clearly visible jointed wooden arms, short branchlike fingers, sturdy root-shaped boots. She holds a small closed book in one hand; a tiny leaf shaped like a bookmark mischievously sprouts from her other index finger. Exact centered polished gold chest emblem: S. Rich tactile carved wood, bark, moss and cloth; calm premium character, not rustic scary folklore.",
+      "name": "Sofa",
+      "identityInitial": "S",
+      "logoGlyph": "S",
+      "role": "Documentation and knowledge",
+      "width": 1024,
+      "height": 1536,
+      "alphaExtrema": [
+        0,
+        254
+      ],
+      "cornersTransparent": true,
+      "sha256": "9cf003e0da93a0a0209ceeb5d93bbee53eb6edf39ff706852afde26daf87a70a"
+    },
+    {
+      "heroId": "04-ori",
+      "source": "C:\\Users\\alex\\.codex\\generated_images\\01a1c39b-915b-7080-8744-5bb8a914c009\\exec-b45b56a0-d2ad-4fb1-adab-5eb76aeac8e4.png",
+      "file": "04-ori.png",
+      "prompt": "Use case: stylized-concept. One original full-body character skin for premium Vabes 'Elemental Bureau'. High-end stylized animated-feature 3D concept art, mature expressive personality, not a robot and not a generic baby chibi. Single humanoid figure facing mostly front with subtle three-quarter depth, complete head, two readable hands and two feet with generous empty margin. Natural elemental anatomy integrated into elegant practical dark clothing with ivory and warm-gold accents. Controlled studio lighting, crisp readable silhouette. TRUE transparent alpha background with NO painted backdrop, NO colored halo filling the canvas, NO environment, NO ground or shadows outside the character, NO checkerboard. No captions or logos except the specified simple large centered chest emblem. Original design, no franchise resemblance. Friendly witty teammate. Stable clear anatomy and separate short fingers. One character only. Character: Ori, a radiant ROUND wind spirit and coordinator who represents the DOT in the VABES.APP logo. Distinct almost-circular head formed of softly spiraling ivory airflow, expressive amber eyes and an amused asymmetrical smile, a small golden round wisp on top. Compact humanoid body with a rounded pale cloud torso, clearly separate arms with readable white gloved hands, two short legs and dark navy boots. Navy short waistcoat with warm gold edging, one curled scarf tail made of ivory breeze. One hand points gently sideways, the other folds a tiny rolled route-map; subtle comic suggestion that the shortest route was beside him. Emblem MUST be a single filled golden CIRCLE DOT centered on chest, not the letter O and not any other text. Ivory/soft skyblue/amber palette. Whole character legible, no floating head alone, no cyclone extending off canvas, no haze outside silhouette.",
+      "name": "Ori",
+      "identityInitial": "O",
+      "logoGlyph": ".",
+      "role": "Planning and orchestration",
+      "width": 1199,
+      "height": 1312,
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "cornersTransparent": true,
+      "sha256": "d4396727aa781212808abdefc0de122264f0906f3cef781deebdc83107b6123c"
+    },
+    {
+      "heroId": "09-adam",
+      "source": "C:\\Users\\alex\\.codex\\generated_images\\01a1c39b-915b-7080-8744-5bb8a914c009\\exec-723f7a49-c2c8-4a7f-a2f2-06432f19526c.png",
+      "file": "09-adam.png",
+      "prompt": "Use case: stylized-concept. Asset type: one transparent full-body UI character skin for Vabes 'Elemental Bureau'. High-end original animated-feature character concept. Single humanoid figure with expressive face, two articulated arms, two clear hands and two feet, mostly frontal with a little three-quarter depth. Not a robot, not a generic infant, no franchise likeness. Premium dark/navy practical clothing with ivory and warm-gold details, tactile natural elemental anatomy. TRUE transparent alpha background. Only the solid character cutout: NO background haze, no backdrop, no glow cloud around the silhouette, no checkerboard, no floor, no cast shadow outside the character. Entire character with empty margin, including hair and footwear. No text anywhere except one specified centered chest emblem. Clear, humorous, friendly personality. Character ADAM is an older-brother electric-sand spirit, an adult youthful quick-witted automation scout. Taller and more composed than the two small water/steam brothers. Lean compact body of warm fine sandstone grains held together by fine turquoise electric seams, almond teal eyes, confident crooked smile, angular swept sandy hair with a few tiny turquoise crystal shards IN the hair. Practical charcoal messenger jacket with ivory collar, gold belt fixtures, two brown compact boots. One hand holds a small square checklist slate with three simple check marks and NO text; the other makes an upbeat precise finger-count gesture. One large embossed gold capital A at center of chest. Warm amber / turquoise materials clearly distinguish him from the rock giant. Preserve solid limbs and humanoid rig shape, do not dissolve into a sandstorm.",
+      "name": "Adam",
+      "identityInitial": "A",
+      "logoGlyph": "A",
+      "role": "Test automation",
+      "width": 1024,
+      "height": 1536,
+      "alphaExtrema": [
+        0,
+        254
+      ],
+      "cornersTransparent": true,
+      "sha256": "c920dd8dc101d6fa2f8cb2831405c71038b80fd72974988c61d15ba65e110abe"
+    },
+    {
+      "heroId": "07-pip",
+      "source": "C:\\Users\\alex\\.codex\\generated_images\\01a1c39b-915b-7080-8744-5bb8a914c009\\exec-3acf9346-4174-440c-b5e5-dad3a22c837f.png",
+      "file": "07-pip.png",
+      "prompt": "Use case: stylized-concept. Asset type: one transparent full-body UI character skin for Vabes 'Elemental Bureau'. High-end original animated-feature character concept. Single humanoid figure with expressive face, two articulated arms, two clear hands and two feet, mostly frontal with a little three-quarter depth. Not a robot, not a generic infant, no franchise likeness. Premium dark/navy practical clothing with ivory and warm-gold details, tactile natural elemental anatomy. TRUE transparent alpha background. Only the solid character cutout: NO background haze, no backdrop, no glow cloud around the silhouette, no checkerboard, no floor, no cast shadow outside the character. Entire character with empty margin, including hair and footwear. No text anywhere except one specified centered chest emblem. Clear, humorous, friendly personality. Character PIP is a small mischievous WATER GREMLIN test engineer, one of two brothers. Small but not a baby: wiry agile compact body, big pear-shaped deep turquoise translucent water head, slick droplet tuft, amused side-eye eyes and broad conspiratorial grin, clear watery cheeks and two small pointed finlike ears. Navy cropped waistcoat ivory stitching and brass pocket snaps, short trousers, chunky little dark rubber boots. Bright turquoise water material within a clean solid silhouette. Both hands visible: one finger pokes a tiny suspended water bubble just above palm, other hand on hip. Pokes it experimentally with an expectant grin. Large simple gold capital P on center chest. Lively tilted torso, knees slightly flexed, feet planted. No puddle, no external splash background. His brother will be steam with a squarer head; keep Pip round and watery.",
+      "originalSource": "C:\\Users\\alex\\.codex\\generated_images\\01a1c39b-915b-7080-8744-5bb8a914c009\\exec-1baa30fd-9000-48d9-bc98-758d5775ecff.png",
+      "edits": [
+        {
+          "prompt": "Use case: precise-object-edit. Input image is the edit target: Pip, the turquoise water gremlin tester. Fix ONLY the anatomy: the image currently has an extra detached hand holding the small water bubble on the far left. REMOVE that extra floating palm/hand completely. Keep the small round water bubble floating freely in the air, directly below the pointing fingertip of the ONE attached raised left-side arm. The second and ONLY other arm stays bent with its hand on the hip at right. There must be exactly TWO arms and exactly TWO hands in the final picture, both attached to shoulders, with no detached hand. Preserve Pip's face, eyes, smile, body, water material, gold P, clothes, boots, pose, framing and every other design detail unchanged. Preserve TRUE transparent alpha background, including all spaces between limbs. No new backdrop, shadows or haze. Full character cutout.",
+          "purpose": "Remove detached third hand; preserve identity and alpha."
+        }
+      ],
+      "name": "Pip",
+      "identityInitial": "P",
+      "logoGlyph": "P",
+      "role": "QA and on-call",
+      "width": 1145,
+      "height": 1374,
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "cornersTransparent": true,
+      "sha256": "16398df4cb8f5b18551fbaf97bde12cf04efe12d4dbdeea97890e565b16bdb10"
+    },
+    {
+      "heroId": "08-patch",
+      "source": "C:\\Users\\alex\\.codex\\generated_images\\01a1c39b-915b-7080-8744-5bb8a914c009\\exec-6b47ad45-ba3f-422e-8a59-23a2e15e339e.png",
+      "file": "08-patch.png",
+      "prompt": "Use case: stylized-concept. Asset type: one transparent full-body UI character skin for Vabes 'Elemental Bureau'. High-end original animated-feature character concept. Single humanoid figure with expressive face, two articulated arms, two clear hands and two feet, mostly frontal with a little three-quarter depth. Not a robot, not a generic infant, no franchise likeness. Premium dark/navy practical clothing with ivory and warm-gold details, tactile natural elemental anatomy. TRUE transparent alpha background. Only the solid character cutout: NO background haze, no backdrop, no glow cloud around the silhouette, no checkerboard, no floor, no cast shadow outside the character. Entire character with empty margin, including hair and footwear. No text anywhere except one specified centered chest emblem. Clear, humorous, friendly personality. Character PATCH is the small STEAM GREMLIN integration/debugging engineer, brother to a turquoise water gremlin. Similar small height but a distinct squarer soft steam head, ivory semi-solid vapor skin, silver-lavender swept-up plume shaped like a question mark (part of head), large expressive amber eyes, one eyebrow cocked, knowing toothy smirk. Small round brass inspection goggles rest on forehead, not over eyes. Deep plum/navy mechanic waistcoat ivory sleeves, tiny utility belt, plum cuffs, squat dark boots. Arms and legs remain solid and readable, no detached clouds. One clear hand holds a tiny brass bent connector; the other points at the mismatch with comic satisfaction. Large simple gold capital P on center chest. Compact adult-cartoon trickster, no infant proportions. Warm ivory and muted lavender distinguish him from his water brother. No floating fog around figure, absolutely clean transparent silhouette.",
+      "name": "Patch",
+      "identityInitial": "P",
+      "logoGlyph": "P",
+      "role": "Debugging and integrations",
+      "width": 1132,
+      "height": 1390,
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "cornersTransparent": true,
+      "sha256": "26c7501f6273249b6c90bd809434d58287b3277a0c3ec89f8b55294c6ab8f23e"
+    }
+  ]
+}

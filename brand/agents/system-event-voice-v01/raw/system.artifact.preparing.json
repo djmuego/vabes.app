@@ -1,0 +1,14 @@
+{
+  "text": "Готовлю результат.",
+  "voiceSettings": {
+    "stability": 0.45,
+    "similarity_boost": 0.8,
+    "style": 0.15,
+    "use_speaker_boost": true,
+    "speed": 1
+  },
+  "generatedAt": "2026-11-09T23:46:36.232Z",
+  "voiceId": "vpUqfpCIn34tjFW4KHjt",
+  "modelId": "eleven_v3",
+  "sourceSha256": "e0d2ce422c45b1b1646e2c69bad813192bcf900fdab88c10ac1ea6f02f170bc2"
+}

@@ -1,5 +1,6 @@
 /** Owner-declared MCP servers in gitignored config/mcp.local.json (ported from Luna I1). */
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import { randomUUID } from 'node:crypto';
 import { join } from 'node:path';
 
 export const MCP_SERVER_CAP = 8;
@@ -47,11 +48,13 @@ export function loadMcpConfig(configDir) {
 export function saveMcpConfig(configDir, servers) {
   if (servers.length > MCP_SERVER_CAP) return { ok: false, reason: `не больше ${MCP_SERVER_CAP} MCP-серверов` };
   const ids = new Set();
-  for (const s of servers) {
+  for (let i = 0; i < servers.length; i += 1) {
+    const parsed = parseOne(servers[i], i);
+    if (typeof parsed === 'string') return { ok: false, reason: parsed };
+    const s = parsed;
     if (ids.has(s.id)) return { ok: false, reason: `duplicate mcp server id: ${s.id}` };
     ids.add(s.id);
   }
-  if (!existsSync(configDir)) mkdirSync(configDir, { recursive: true });
   const body = servers.map((s) => ({
     id: s.id,
     label: s.label,
@@ -60,7 +63,16 @@ export function saveMcpConfig(configDir, servers) {
     locality: s.locality,
     ...(s.secretNames?.length ? { secretNames: s.secretNames } : {}),
   }));
-  writeFileSync(join(configDir, 'mcp.local.json'), `${JSON.stringify(body, null, 2)}\n`, 'utf8');
+  const target = join(configDir, 'mcp.local.json');
+  const temporary = join(configDir, `.mcp.local.${process.pid}.${randomUUID()}.tmp`);
+  try {
+    if (!existsSync(configDir)) mkdirSync(configDir, { recursive: true });
+    writeFileSync(temporary, `${JSON.stringify(body, null, 2)}\n`, { encoding: 'utf8', flag: 'wx', mode: 0o600 });
+    renameSync(temporary, target);
+  } catch {
+    try { rmSync(temporary, { force: true }); } catch { /* preserve original error */ }
+    return { ok: false, reason: 'mcp config save failed; previous config preserved' };
+  }
   return { ok: true, servers };
 }
 

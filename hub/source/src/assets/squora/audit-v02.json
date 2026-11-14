@@ -1,0 +1,1632 @@
+{
+  "schema": 2,
+  "count": 72,
+  "measurement": "Decoded mono PCM; 20 ms quiet frames below -45 dBFS; autocorrelation F0 estimate, not listening.",
+  "targetRmsDbFS": -20,
+  "gainCap": 2.2,
+  "peakCapDbFS": -4,
+  "quietPreset": {
+    "volume": 0.24,
+    "busGain": 0.57,
+    "baseAttenuationDb": -17.27827805231805
+  },
+  "audition": {
+    "referenceVolume": 1,
+    "quietVersionVolume": 0.24,
+    "heroes": [
+      {
+        "name": "Vabes",
+        "id": "01-vabes",
+        "start": 0.0,
+        "end": 2.084,
+        "clips": [
+          1,
+          8
+        ]
+      },
+      {
+        "name": "Bik",
+        "id": "02-bid",
+        "start": 2.084,
+        "end": 4.377,
+        "clips": [
+          1,
+          8
+        ]
+      },
+      {
+        "name": "Ada",
+        "id": "03-ada",
+        "start": 4.377,
+        "end": 6.637,
+        "clips": [
+          1,
+          6
+        ]
+      },
+      {
+        "name": "Ori",
+        "id": "04-ori",
+        "start": 6.637,
+        "end": 8.719,
+        "clips": [
+          1,
+          8
+        ]
+      },
+      {
+        "name": "Evi",
+        "id": "05-evi",
+        "start": 8.719,
+        "end": 10.791,
+        "clips": [
+          1,
+          7
+        ]
+      },
+      {
+        "name": "Sofa",
+        "id": "06-sofa",
+        "start": 10.791,
+        "end": 12.876,
+        "clips": [
+          1,
+          8
+        ]
+      },
+      {
+        "name": "Pip",
+        "id": "07-pip",
+        "start": 12.876,
+        "end": 14.736,
+        "clips": [
+          1,
+          8
+        ]
+      },
+      {
+        "name": "Patch",
+        "id": "08-patch",
+        "start": 14.736,
+        "end": 16.814,
+        "clips": [
+          1,
+          8
+        ]
+      },
+      {
+        "name": "Adam",
+        "id": "09-adam",
+        "start": 16.814,
+        "end": 18.871,
+        "clips": [
+          1,
+          8
+        ]
+      }
+    ]
+  },
+  "heroes": {
+    "01-vabes": {
+      "file": "01-vabes.mp3",
+      "sha256": "b2791fd13815ba07767f55db78ee7c2b26149e6852aaa6c1016931176685e8e0",
+      "sampleRate": 24000,
+      "fileDuration": 6.0845,
+      "liveClips": 8,
+      "clips": [
+        {
+          "clip": 1,
+          "start": 0.075,
+          "duration": 0.484833,
+          "before": {
+            "rmsDbFS": -26.754,
+            "peakDbFS": -12.663,
+            "quietFrameFraction": 0.208
+          },
+          "estimatedMedianF0Hz": 192.0,
+          "pitchRate": 1.48,
+          "gain": 2.1761,
+          "afterProfile": {
+            "rmsDbFS": -20.0,
+            "peakDbFS": -5.93,
+            "quietFrameFraction": 0.0
+          },
+          "quietPresetRmsDbFS": -37.278,
+          "quietPresetPeakDbFS": -23.208
+        },
+        {
+          "clip": 2,
+          "start": 0.689833,
+          "duration": 0.515125,
+          "before": {
+            "rmsDbFS": -26.255,
+            "peakDbFS": -13.656,
+            "quietFrameFraction": 0.04
+          },
+          "estimatedMedianF0Hz": 196.7,
+          "pitchRate": 1.4742,
+          "gain": 2.0546,
+          "afterProfile": {
+            "rmsDbFS": -20.0,
+            "peakDbFS": -7.383,
+            "quietFrameFraction": 0.0
+          },
+          "quietPresetRmsDbFS": -37.278,
+          "quietPresetPeakDbFS": -24.661
+        },
+        {
+          "clip": 3,
+          "start": 1.334958,
+          "duration": 0.818167,
+          "before": {
+            "rmsDbFS": -26.541,
+            "peakDbFS": -10.061,
+            "quietFrameFraction": 0.2
+          },
+          "estimatedMedianF0Hz": 196.7,
+          "pitchRate": 1.4742,
+          "gain": 2.0094,
+          "afterProfile": {
+            "rmsDbFS": -20.48,
+            "peakDbFS": -4.569,
+            "quietFrameFraction": 0.077
+          },
+          "quietPresetRmsDbFS": -37.758,
+          "quietPresetPeakDbFS": -21.847
+        },
+        {
+          "clip": 4,
+          "start": 2.283125,
+          "duration": 0.444417,
+          "before": {
+            "rmsDbFS": -26.42,
+            "peakDbFS": -14.137,
+            "quietFrameFraction": 0.091
+          },
+          "estimatedMedianF0Hz": 600.0,
+          "pitchRate": 1.06,
+          "gain": 2.0941,
+          "afterProfile": {
+            "rmsDbFS": -20.0,
+            "peakDbFS": -7.636,
+            "quietFrameFraction": 0.0
+          },
+          "quietPresetRmsDbFS": -37.278,
+          "quietPresetPeakDbFS": -24.914
+        },
+        {
+          "clip": 5,
+          "start": 2.857542,
+          "duration": 0.656542,
+          "before": {
+            "rmsDbFS": -26.316,
+            "peakDbFS": -13.14,
+            "quietFrameFraction": 0.094
+          },
+          "estimatedMedianF0Hz": 195.1,
+          "pitchRate": 1.48,
+          "gain": 2.069,
+          "afterProfile": {
+            "rmsDbFS": -20.0,
+            "peakDbFS": -6.86,
+            "quietFrameFraction": 0.05
+          },
+          "quietPresetRmsDbFS": -37.278,
+          "quietPresetPeakDbFS": -24.138
+        },
+        {
+          "clip": 6,
+          "start": 3.644083,
+          "duration": 0.686833,
+          "before": {
+            "rmsDbFS": -26.63,
+            "peakDbFS": -10.255,
+            "quietFrameFraction": 0.147
+          },
+          "estimatedMedianF0Hz": 190.5,
+          "pitchRate": 1.48,
+          "gain": 2.0507,
+          "afterProfile": {
+            "rmsDbFS": -20.392,
+            "peakDbFS": -4.078,
+            "quietFrameFraction": 0.048
+          },
+          "quietPresetRmsDbFS": -37.67,
+          "quietPresetPeakDbFS": -21.356
+        },
+        {
+          "clip": 7,
+          "start": 4.460917,
+          "duration": 0.696958,
+          "before": {
+            "rmsDbFS": -25.924,
+            "peakDbFS": -10.02,
+            "quietFrameFraction": 0.088
+          },
+          "estimatedMedianF0Hz": 192.0,
+          "pitchRate": 1.48,
+          "gain": 1.9779,
+          "afterProfile": {
+            "rmsDbFS": -20.0,
+            "peakDbFS": -4.028,
+            "quietFrameFraction": 0.045
+          },
+          "quietPresetRmsDbFS": -37.278,
+          "quietPresetPeakDbFS": -21.306
+        },
+        {
+          "clip": 8,
+          "start": 5.287875,
+          "duration": 0.666625,
+          "before": {
+            "rmsDbFS": -25.98,
+            "peakDbFS": -10.222,
+            "quietFrameFraction": 0.03
+          },
+          "estimatedMedianF0Hz": 160.5,
+          "pitchRate": 1.48,
+          "gain": 1.9906,
+          "afterProfile": {
+            "rmsDbFS": -20.0,
+            "peakDbFS": -4.565,
+            "quietFrameFraction": 0.048
+          },
+          "quietPresetRmsDbFS": -37.278,
+          "quietPresetPeakDbFS": -21.843
+        }
+      ]
+    },
+    "02-bid": {
+      "file": "02-bid.mp3",
+      "sha256": "16100a653f9f734290c5f0f6c20d4e71d68ce8a7a11e21c239a6756382bdbda2",
+      "sampleRate": 24000,
+      "fileDuration": 6.369916666666667,
+      "liveClips": 8,
+      "clips": [
+        {
+          "clip": 1,
+          "start": 0.075,
+          "duration": 0.846917,
+          "before": {
+            "rmsDbFS": -25.632,
+            "peakDbFS": -14.257,
+            "quietFrameFraction": 0.071
+          },
+          "estimatedMedianF0Hz": 181.8,
+          "pitchRate": 1.48,
+          "gain": 1.9125,
+          "afterProfile": {
+            "rmsDbFS": -20.0,
+            "peakDbFS": -8.698,
+            "quietFrameFraction": 0.0
+          },
+          "quietPresetRmsDbFS": -37.278,
+          "quietPresetPeakDbFS": -25.976
+        },
+        {
+          "clip": 2,
+          "start": 1.051917,
+          "duration": 0.612208,
+          "before": {
+            "rmsDbFS": -26.26,
+            "peakDbFS": -9.936,
+            "quietFrameFraction": 0.1
+          },
+          "estimatedMedianF0Hz": 266.7,
+          "pitchRate": 1.06,
+          "gain": 1.9671,
+          "afterProfile": {
+            "rmsDbFS": -20.383,
+            "peakDbFS": -4.0,
+            "quietFrameFraction": 0.111
+          },
+          "quietPresetRmsDbFS": -37.661,
+          "quietPresetPeakDbFS": -21.278
+        },
+        {
+          "clip": 3,
+          "start": 1.794125,
+          "duration": 0.561208,
+          "before": {
+            "rmsDbFS": -24.826,
+            "peakDbFS": -10.534,
+            "quietFrameFraction": 0.0
+          },
+          "estimatedMedianF0Hz": 176.5,
+          "pitchRate": 1.48,
+          "gain": 1.7431,
+          "afterProfile": {
+            "rmsDbFS": -20.0,
+            "peakDbFS": -5.698,
+            "quietFrameFraction": 0.0
+          },
+          "quietPresetRmsDbFS": -37.278,
+          "quietPresetPeakDbFS": -22.976
+        },
+        {
+          "clip": 4,
+          "start": 2.485333,
+          "duration": 0.71425,
+          "before": {
+            "rmsDbFS": -26.762,
+            "peakDbFS": -13.108,
+            "quietFrameFraction": 0.057
+          },
+          "estimatedMedianF0Hz": 247.4,
+          "pitchRate": 1.1115,
+          "gain": 2.1782,
+          "afterProfile": {
+            "rmsDbFS": -20.0,
+            "peakDbFS": -6.348,
+            "quietFrameFraction": 0.033
+          },
+          "quietPresetRmsDbFS": -37.278,
+          "quietPresetPeakDbFS": -23.626
+        },
+        {
+          "clip": 5,
+          "start": 3.329583,
+          "duration": 0.581625,
+          "before": {
+            "rmsDbFS": -24.849,
+            "peakDbFS": -11.295,
+            "quietFrameFraction": 0.069
+          },
+          "estimatedMedianF0Hz": 195.1,
+          "pitchRate": 1.4094,
+          "gain": 1.7475,
+          "afterProfile": {
+            "rmsDbFS": -20.0,
+            "peakDbFS": -6.504,
+            "quietFrameFraction": 0.0
+          },
+          "quietPresetRmsDbFS": -37.278,
+          "quietPresetPeakDbFS": -23.782
+        },
+        {
+          "clip": 6,
+          "start": 4.041208,
+          "duration": 0.591833,
+          "before": {
+            "rmsDbFS": -25.471,
+            "peakDbFS": -11.782,
+            "quietFrameFraction": 0.069
+          },
+          "estimatedMedianF0Hz": 181.1,
+          "pitchRate": 1.48,
+          "gain": 1.8773,
+          "afterProfile": {
+            "rmsDbFS": -20.0,
+            "peakDbFS": -6.31,
+            "quietFrameFraction": 0.0
+          },
+          "quietPresetRmsDbFS": -37.278,
+          "quietPresetPeakDbFS": -23.588
+        },
+        {
+          "clip": 7,
+          "start": 4.763042,
+          "duration": 0.71425,
+          "before": {
+            "rmsDbFS": -25.664,
+            "peakDbFS": -10.394,
+            "quietFrameFraction": 0.086
+          },
+          "estimatedMedianF0Hz": 187.5,
+          "pitchRate": 1.4667,
+          "gain": 1.9195,
+          "afterProfile": {
+            "rmsDbFS": -20.0,
+            "peakDbFS": -4.723,
+            "quietFrameFraction": 0.0
+          },
+          "quietPresetRmsDbFS": -37.278,
+          "quietPresetPeakDbFS": -22.001
+        },
+        {
+          "clip": 8,
+          "start": 5.607292,
+          "duration": 0.632625,
+          "before": {
+            "rmsDbFS": -25.863,
+            "peakDbFS": -11.629,
+            "quietFrameFraction": 0.065
+          },
+          "estimatedMedianF0Hz": 165.5,
+          "pitchRate": 1.48,
+          "gain": 1.9639,
+          "afterProfile": {
+            "rmsDbFS": -20.0,
+            "peakDbFS": -5.887,
+            "quietFrameFraction": 0.05
+          },
+          "quietPresetRmsDbFS": -37.278,
+          "quietPresetPeakDbFS": -23.165
+        }
+      ]
+    },
+    "03-ada": {
+      "file": "03-ada.mp3",
+      "sha256": "1c90cbeb12984ddb34c5957b15c947d9cedca625a0d95c8d02b5a37da157867d",
+      "sampleRate": 24000,
+      "fileDuration": 5.9482083333333335,
+      "liveClips": 8,
+      "clips": [
+        {
+          "clip": 1,
+          "start": 0.075,
+          "duration": 0.715667,
+          "before": {
+            "rmsDbFS": -26.19,
+            "peakDbFS": -11.985,
+            "quietFrameFraction": 0.086
+          },
+          "estimatedMedianF0Hz": 250.0,
+          "pitchRate": 1.34,
+          "gain": 2.0393,
+          "afterProfile": {
+            "rmsDbFS": -20.0,
+            "peakDbFS": -5.959,
+            "quietFrameFraction": 0.08
+          },
+          "quietPresetRmsDbFS": -37.278,
+          "quietPresetPeakDbFS": -23.237
+        },
+        {
+          "clip": 2,
+          "start": 0.920667,
+          "duration": 0.5,
+          "before": {
+            "rmsDbFS": -25.685,
+            "peakDbFS": -11.094,
+            "quietFrameFraction": 0.04
+          },
+          "estimatedMedianF0Hz": 466.1,
+          "pitchRate": 1.06,
+          "gain": 1.9241,
+          "afterProfile": {
+            "rmsDbFS": -20.0,
+            "peakDbFS": -5.361,
+            "quietFrameFraction": 0.0
+          },
+          "quietPresetRmsDbFS": -37.278,
+          "quietPresetPeakDbFS": -22.639
+        },
+        {
+          "clip": 3,
+          "start": 1.550667,
+          "duration": 0.421542,
+          "before": {
+            "rmsDbFS": -25.28,
+            "peakDbFS": -10.031,
+            "quietFrameFraction": 0.095
+          },
+          "estimatedMedianF0Hz": 242.5,
+          "pitchRate": 1.3813,
+          "gain": 1.8365,
+          "afterProfile": {
+            "rmsDbFS": -20.0,
+            "peakDbFS": -4.902,
+            "quietFrameFraction": 0.071
+          },
+          "quietPresetRmsDbFS": -37.278,
+          "quietPresetPeakDbFS": -22.18
+        },
+        {
+          "clip": 4,
+          "start": 2.102208,
+          "duration": 0.490167,
+          "before": {
+            "rmsDbFS": -24.731,
+            "peakDbFS": -10.343,
+            "quietFrameFraction": 0.083
+          },
+          "estimatedMedianF0Hz": 223.3,
+          "pitchRate": 1.48,
+          "gain": 1.7241,
+          "afterProfile": {
+            "rmsDbFS": -20.0,
+            "peakDbFS": -5.616,
+            "quietFrameFraction": 0.0
+          },
+          "quietPresetRmsDbFS": -37.278,
+          "quietPresetPeakDbFS": -22.894
+        },
+        {
+          "clip": 5,
+          "start": 2.722375,
+          "duration": 0.549,
+          "before": {
+            "rmsDbFS": -25.537,
+            "peakDbFS": -14.591,
+            "quietFrameFraction": 0.111
+          },
+          "estimatedMedianF0Hz": 222.2,
+          "pitchRate": 1.48,
+          "gain": 1.8917,
+          "afterProfile": {
+            "rmsDbFS": -20.0,
+            "peakDbFS": -9.02,
+            "quietFrameFraction": 0.059
+          },
+          "quietPresetRmsDbFS": -37.278,
+          "quietPresetPeakDbFS": -26.298
+        },
+        {
+          "clip": 6,
+          "start": 3.401375,
+          "duration": 0.63725,
+          "before": {
+            "rmsDbFS": -25.744,
+            "peakDbFS": -11.596,
+            "quietFrameFraction": 0.0
+          },
+          "estimatedMedianF0Hz": 194.3,
+          "pitchRate": 1.48,
+          "gain": 1.9372,
+          "afterProfile": {
+            "rmsDbFS": -20.0,
+            "peakDbFS": -5.888,
+            "quietFrameFraction": 0.0
+          },
+          "quietPresetRmsDbFS": -37.278,
+          "quietPresetPeakDbFS": -23.166
+        },
+        {
+          "clip": 7,
+          "start": 4.168625,
+          "duration": 0.843125,
+          "before": {
+            "rmsDbFS": -26.169,
+            "peakDbFS": -10.528,
+            "quietFrameFraction": 0.024
+          },
+          "estimatedMedianF0Hz": 230.8,
+          "pitchRate": 1.4517,
+          "gain": 2.0344,
+          "afterProfile": {
+            "rmsDbFS": -20.0,
+            "peakDbFS": -4.164,
+            "quietFrameFraction": 0.0
+          },
+          "quietPresetRmsDbFS": -37.278,
+          "quietPresetPeakDbFS": -21.442
+        },
+        {
+          "clip": 8,
+          "start": 5.14175,
+          "duration": 0.676458,
+          "before": {
+            "rmsDbFS": -26.404,
+            "peakDbFS": -11.05,
+            "quietFrameFraction": 0.0
+          },
+          "estimatedMedianF0Hz": 381.0,
+          "pitchRate": 1.06,
+          "gain": 2.0902,
+          "afterProfile": {
+            "rmsDbFS": -20.0,
+            "peakDbFS": -4.634,
+            "quietFrameFraction": 0.0
+          },
+          "quietPresetRmsDbFS": -37.278,
+          "quietPresetPeakDbFS": -21.912
+        }
+      ]
+    },
+    "04-ori": {
+      "file": "04-ori.mp3",
+      "sha256": "1b98045158763154b81feac21711b0cbf0a3dc76901aa66e88f850cb0f3be465",
+      "sampleRate": 24000,
+      "fileDuration": 6.18825,
+      "liveClips": 8,
+      "clips": [
+        {
+          "clip": 1,
+          "start": 0.075,
+          "duration": 0.339417,
+          "before": {
+            "rmsDbFS": -25.798,
+            "peakDbFS": -9.777,
+            "quietFrameFraction": 0.0
+          },
+          "estimatedMedianF0Hz": 228.6,
+          "pitchRate": 1.4,
+          "gain": 1.9266,
+          "afterProfile": {
+            "rmsDbFS": -20.102,
+            "peakDbFS": -4.0,
+            "quietFrameFraction": 0.0
+          },
+          "quietPresetRmsDbFS": -37.38,
+          "quietPresetPeakDbFS": -21.278
+        },
+        {
+          "clip": 2,
+          "start": 0.544417,
+          "duration": 0.69725,
+          "before": {
+            "rmsDbFS": -26.169,
+            "peakDbFS": -12.347,
+            "quietFrameFraction": 0.029
+          },
+          "estimatedMedianF0Hz": 236.5,
+          "pitchRate": 1.3533,
+          "gain": 2.0344,
+          "afterProfile": {
+            "rmsDbFS": -20.0,
+            "peakDbFS": -6.315,
+            "quietFrameFraction": 0.0
+          },
+          "quietPresetRmsDbFS": -37.278,
+          "quietPresetPeakDbFS": -23.593
+        },
+        {
+          "clip": 3,
+          "start": 1.371667,
+          "duration": 0.825667,
+          "before": {
+            "rmsDbFS": -26.897,
+            "peakDbFS": -10.064,
+            "quietFrameFraction": 0.0
+          },
+          "estimatedMedianF0Hz": 235.3,
+          "pitchRate": 1.36,
+          "gain": 2.0099,
+          "afterProfile": {
+            "rmsDbFS": -20.833,
+            "peakDbFS": -4.034,
+            "quietFrameFraction": 0.0
+          },
+          "quietPresetRmsDbFS": -38.111,
+          "quietPresetPeakDbFS": -21.312
+        },
+        {
+          "clip": 4,
+          "start": 2.327333,
+          "duration": 0.706417,
+          "before": {
+            "rmsDbFS": -27.172,
+            "peakDbFS": -11.105,
+            "quietFrameFraction": 0.0
+          },
+          "estimatedMedianF0Hz": 220.2,
+          "pitchRate": 1.4533,
+          "gain": 2.2,
+          "afterProfile": {
+            "rmsDbFS": -20.323,
+            "peakDbFS": -4.483,
+            "quietFrameFraction": 0.0
+          },
+          "quietPresetRmsDbFS": -37.601,
+          "quietPresetPeakDbFS": -21.761
+        },
+        {
+          "clip": 5,
+          "start": 3.16375,
+          "duration": 0.651375,
+          "before": {
+            "rmsDbFS": -26.646,
+            "peakDbFS": -9.797,
+            "quietFrameFraction": 0.031
+          },
+          "estimatedMedianF0Hz": 248.9,
+          "pitchRate": 1.2858,
+          "gain": 1.9491,
+          "afterProfile": {
+            "rmsDbFS": -20.85,
+            "peakDbFS": -4.004,
+            "quietFrameFraction": 0.0
+          },
+          "quietPresetRmsDbFS": -38.128,
+          "quietPresetPeakDbFS": -21.282
+        },
+        {
+          "clip": 6,
+          "start": 3.945125,
+          "duration": 0.587125,
+          "before": {
+            "rmsDbFS": -26.482,
+            "peakDbFS": -15.143,
+            "quietFrameFraction": 0.138
+          },
+          "estimatedMedianF0Hz": 218.2,
+          "pitchRate": 1.4667,
+          "gain": 2.1091,
+          "afterProfile": {
+            "rmsDbFS": -20.0,
+            "peakDbFS": -8.722,
+            "quietFrameFraction": 0.056
+          },
+          "quietPresetRmsDbFS": -37.278,
+          "quietPresetPeakDbFS": -26.0
+        },
+        {
+          "clip": 7,
+          "start": 4.66225,
+          "duration": 0.477042,
+          "before": {
+            "rmsDbFS": -26.025,
+            "peakDbFS": -11.346,
+            "quietFrameFraction": 0.087
+          },
+          "estimatedMedianF0Hz": 203.4,
+          "pitchRate": 1.48,
+          "gain": 2.0009,
+          "afterProfile": {
+            "rmsDbFS": -20.0,
+            "peakDbFS": -5.252,
+            "quietFrameFraction": 0.067
+          },
+          "quietPresetRmsDbFS": -37.278,
+          "quietPresetPeakDbFS": -22.53
+        },
+        {
+          "clip": 8,
+          "start": 5.269292,
+          "duration": 0.788958,
+          "before": {
+            "rmsDbFS": -25.697,
+            "peakDbFS": -15.193,
+            "quietFrameFraction": 0.0
+          },
+          "estimatedMedianF0Hz": 175.2,
+          "pitchRate": 1.48,
+          "gain": 1.9267,
+          "afterProfile": {
+            "rmsDbFS": -20.0,
+            "peakDbFS": -9.477,
+            "quietFrameFraction": 0.0
+          },
+          "quietPresetRmsDbFS": -37.278,
+          "quietPresetPeakDbFS": -26.755
+        }
+      ]
+    },
+    "05-evi": {
+      "file": "05-evi.mp3",
+      "sha256": "5a56384a160f2dddb68d0656db23474c6ec66a486775ad247237415e20d05d4b",
+      "sampleRate": 24000,
+      "fileDuration": 6.2984583333333335,
+      "liveClips": 8,
+      "clips": [
+        {
+          "clip": 1,
+          "start": 0.075,
+          "duration": 0.428542,
+          "before": {
+            "rmsDbFS": -26.471,
+            "peakDbFS": -14.401,
+            "quietFrameFraction": 0.286
+          },
+          "estimatedMedianF0Hz": 218.2,
+          "pitchRate": 1.48,
+          "gain": 2.1064,
+          "afterProfile": {
+            "rmsDbFS": -20.0,
+            "peakDbFS": -7.9,
+            "quietFrameFraction": 0.231
+          },
+          "quietPresetRmsDbFS": -37.278,
+          "quietPresetPeakDbFS": -25.178
+        },
+        {
+          "clip": 2,
+          "start": 0.633542,
+          "duration": 0.418333,
+          "before": {
+            "rmsDbFS": -26.149,
+            "peakDbFS": -11.727,
+            "quietFrameFraction": 0.1
+          },
+          "estimatedMedianF0Hz": 266.7,
+          "pitchRate": 1.2936,
+          "gain": 2.0297,
+          "afterProfile": {
+            "rmsDbFS": -20.0,
+            "peakDbFS": -5.735,
+            "quietFrameFraction": 0.067
+          },
+          "quietPresetRmsDbFS": -37.278,
+          "quietPresetPeakDbFS": -23.013
+        },
+        {
+          "clip": 3,
+          "start": 1.181875,
+          "duration": 0.795917,
+          "before": {
+            "rmsDbFS": -25.708,
+            "peakDbFS": -10.724,
+            "quietFrameFraction": 0.051
+          },
+          "estimatedMedianF0Hz": 244.9,
+          "pitchRate": 1.4087,
+          "gain": 1.9293,
+          "afterProfile": {
+            "rmsDbFS": -20.0,
+            "peakDbFS": -4.949,
+            "quietFrameFraction": 0.0
+          },
+          "quietPresetRmsDbFS": -37.278,
+          "quietPresetPeakDbFS": -22.227
+        },
+        {
+          "clip": 4,
+          "start": 2.107792,
+          "duration": 0.908125,
+          "before": {
+            "rmsDbFS": -25.569,
+            "peakDbFS": -12.875,
+            "quietFrameFraction": 0.111
+          },
+          "estimatedMedianF0Hz": 315.8,
+          "pitchRate": 1.0925,
+          "gain": 1.8986,
+          "afterProfile": {
+            "rmsDbFS": -20.0,
+            "peakDbFS": -7.274,
+            "quietFrameFraction": 0.103
+          },
+          "quietPresetRmsDbFS": -37.278,
+          "quietPresetPeakDbFS": -24.552
+        },
+        {
+          "clip": 5,
+          "start": 3.145917,
+          "duration": 0.520375,
+          "before": {
+            "rmsDbFS": -25.05,
+            "peakDbFS": -11.391,
+            "quietFrameFraction": 0.038
+          },
+          "estimatedMedianF0Hz": 218.2,
+          "pitchRate": 1.48,
+          "gain": 1.7885,
+          "afterProfile": {
+            "rmsDbFS": -20.0,
+            "peakDbFS": -6.799,
+            "quietFrameFraction": 0.0
+          },
+          "quietPresetRmsDbFS": -37.278,
+          "quietPresetPeakDbFS": -24.077
+        },
+        {
+          "clip": 6,
+          "start": 3.796292,
+          "duration": 0.795917,
+          "before": {
+            "rmsDbFS": -25.897,
+            "peakDbFS": -10.203,
+            "quietFrameFraction": 0.026
+          },
+          "estimatedMedianF0Hz": 307.7,
+          "pitchRate": 1.1213,
+          "gain": 1.9717,
+          "afterProfile": {
+            "rmsDbFS": -20.0,
+            "peakDbFS": -4.268,
+            "quietFrameFraction": 0.03
+          },
+          "quietPresetRmsDbFS": -37.278,
+          "quietPresetPeakDbFS": -21.546
+        },
+        {
+          "clip": 7,
+          "start": 4.722208,
+          "duration": 0.704042,
+          "before": {
+            "rmsDbFS": -25.813,
+            "peakDbFS": -12.47,
+            "quietFrameFraction": 0.029
+          },
+          "estimatedMedianF0Hz": 166.7,
+          "pitchRate": 1.48,
+          "gain": 1.9528,
+          "afterProfile": {
+            "rmsDbFS": -20.0,
+            "peakDbFS": -6.619,
+            "quietFrameFraction": 0.0
+          },
+          "quietPresetRmsDbFS": -37.278,
+          "quietPresetPeakDbFS": -23.897
+        },
+        {
+          "clip": 8,
+          "start": 5.55625,
+          "duration": 0.612208,
+          "before": {
+            "rmsDbFS": -25.831,
+            "peakDbFS": -13.157,
+            "quietFrameFraction": 0.0
+          },
+          "estimatedMedianF0Hz": 387.1,
+          "pitchRate": 1.06,
+          "gain": 1.9568,
+          "afterProfile": {
+            "rmsDbFS": -20.0,
+            "peakDbFS": -7.338,
+            "quietFrameFraction": 0.0
+          },
+          "quietPresetRmsDbFS": -37.278,
+          "quietPresetPeakDbFS": -24.616
+        }
+      ]
+    },
+    "06-sofa": {
+      "file": "06-sofa.mp3",
+      "sha256": "6b87676425d27f3952b4f580c76402c6cc216f1523f06937d2d8bcd190db0354",
+      "sampleRate": 24000,
+      "fileDuration": 5.634666666666667,
+      "liveClips": 8,
+      "clips": [
+        {
+          "clip": 1,
+          "start": 0.075,
+          "duration": 0.739958,
+          "before": {
+            "rmsDbFS": -25.495,
+            "peakDbFS": -12.83,
+            "quietFrameFraction": 0.056
+          },
+          "estimatedMedianF0Hz": 233.0,
+          "pitchRate": 1.4163,
+          "gain": 1.8824,
+          "afterProfile": {
+            "rmsDbFS": -20.0,
+            "peakDbFS": -7.333,
+            "quietFrameFraction": 0.042
+          },
+          "quietPresetRmsDbFS": -37.278,
+          "quietPresetPeakDbFS": -24.611
+        },
+        {
+          "clip": 2,
+          "start": 0.944958,
+          "duration": 0.329958,
+          "before": {
+            "rmsDbFS": -25.482,
+            "peakDbFS": -13.444,
+            "quietFrameFraction": 0.0
+          },
+          "estimatedMedianF0Hz": 289.2,
+          "pitchRate": 1.1412,
+          "gain": 1.8797,
+          "afterProfile": {
+            "rmsDbFS": -20.0,
+            "peakDbFS": -8.058,
+            "quietFrameFraction": 0.0
+          },
+          "quietPresetRmsDbFS": -37.278,
+          "quietPresetPeakDbFS": -25.336
+        },
+        {
+          "clip": 3,
+          "start": 1.404917,
+          "duration": 0.849958,
+          "before": {
+            "rmsDbFS": -26.257,
+            "peakDbFS": -11.967,
+            "quietFrameFraction": 0.143
+          },
+          "estimatedMedianF0Hz": 228.6,
+          "pitchRate": 1.4437,
+          "gain": 2.055,
+          "afterProfile": {
+            "rmsDbFS": -20.0,
+            "peakDbFS": -5.666,
+            "quietFrameFraction": 0.074
+          },
+          "quietPresetRmsDbFS": -37.278,
+          "quietPresetPeakDbFS": -22.944
+        },
+        {
+          "clip": 4,
+          "start": 2.384875,
+          "duration": 0.849958,
+          "before": {
+            "rmsDbFS": -26.526,
+            "peakDbFS": -10.137,
+            "quietFrameFraction": 0.119
+          },
+          "estimatedMedianF0Hz": 280.7,
+          "pitchRate": 1.1756,
+          "gain": 2.0206,
+          "afterProfile": {
+            "rmsDbFS": -20.417,
+            "peakDbFS": -4.133,
+            "quietFrameFraction": 0.118
+          },
+          "quietPresetRmsDbFS": -37.695,
+          "quietPresetPeakDbFS": -21.411
+        },
+        {
+          "clip": 5,
+          "start": 3.364833,
+          "duration": 0.389958,
+          "before": {
+            "rmsDbFS": -25.151,
+            "peakDbFS": -10.121,
+            "quietFrameFraction": 0.0
+          },
+          "estimatedMedianF0Hz": 218.2,
+          "pitchRate": 1.48,
+          "gain": 1.8094,
+          "afterProfile": {
+            "rmsDbFS": -20.0,
+            "peakDbFS": -4.978,
+            "quietFrameFraction": 0.0
+          },
+          "quietPresetRmsDbFS": -37.278,
+          "quietPresetPeakDbFS": -22.256
+        },
+        {
+          "clip": 6,
+          "start": 3.884792,
+          "duration": 0.709958,
+          "before": {
+            "rmsDbFS": -26.272,
+            "peakDbFS": -13.454,
+            "quietFrameFraction": 0.057
+          },
+          "estimatedMedianF0Hz": 320.0,
+          "pitchRate": 1.06,
+          "gain": 2.0586,
+          "afterProfile": {
+            "rmsDbFS": -20.0,
+            "peakDbFS": -7.187,
+            "quietFrameFraction": 0.032
+          },
+          "quietPresetRmsDbFS": -37.278,
+          "quietPresetPeakDbFS": -24.465
+        },
+        {
+          "clip": 7,
+          "start": 4.72475,
+          "duration": 0.269958,
+          "before": {
+            "rmsDbFS": -25.345,
+            "peakDbFS": -9.794,
+            "quietFrameFraction": 0.077
+          },
+          "estimatedMedianF0Hz": 164.4,
+          "pitchRate": 1.48,
+          "gain": 1.8503,
+          "afterProfile": {
+            "rmsDbFS": -20.0,
+            "peakDbFS": -4.621,
+            "quietFrameFraction": 0.111
+          },
+          "quietPresetRmsDbFS": -37.278,
+          "quietPresetPeakDbFS": -21.899
+        },
+        {
+          "clip": 8,
+          "start": 5.124708,
+          "duration": 0.379958,
+          "before": {
+            "rmsDbFS": -25.746,
+            "peakDbFS": -10.391,
+            "quietFrameFraction": 0.056
+          },
+          "estimatedMedianF0Hz": 162.2,
+          "pitchRate": 1.48,
+          "gain": 1.9378,
+          "afterProfile": {
+            "rmsDbFS": -20.0,
+            "peakDbFS": -4.698,
+            "quietFrameFraction": 0.083
+          },
+          "quietPresetRmsDbFS": -37.278,
+          "quietPresetPeakDbFS": -21.976
+        }
+      ]
+    },
+    "07-pip": {
+      "file": "07-pip.mp3",
+      "sha256": "297b746bace46fcc0a75de25f05cac0c57ab501aa67c3e7316c387ff8e4e28bf",
+      "sampleRate": 24000,
+      "fileDuration": 5.7095,
+      "liveClips": 8,
+      "clips": [
+        {
+          "clip": 1,
+          "start": 0.075,
+          "duration": 0.441417,
+          "before": {
+            "rmsDbFS": -25.6,
+            "peakDbFS": -13.253,
+            "quietFrameFraction": 0.045
+          },
+          "estimatedMedianF0Hz": 300.0,
+          "pitchRate": 1.3,
+          "gain": 1.9054,
+          "afterProfile": {
+            "rmsDbFS": -20.0,
+            "peakDbFS": -7.695,
+            "quietFrameFraction": 0.062
+          },
+          "quietPresetRmsDbFS": -37.278,
+          "quietPresetPeakDbFS": -24.973
+        },
+        {
+          "clip": 2,
+          "start": 0.646417,
+          "duration": 0.621625,
+          "before": {
+            "rmsDbFS": -26.3,
+            "peakDbFS": -12.5,
+            "quietFrameFraction": 0.097
+          },
+          "estimatedMedianF0Hz": 315.8,
+          "pitchRate": 1.235,
+          "gain": 2.0653,
+          "afterProfile": {
+            "rmsDbFS": -20.0,
+            "peakDbFS": -6.333,
+            "quietFrameFraction": 0.0
+          },
+          "quietPresetRmsDbFS": -37.278,
+          "quietPresetPeakDbFS": -23.611
+        },
+        {
+          "clip": 3,
+          "start": 1.398042,
+          "duration": 0.639625,
+          "before": {
+            "rmsDbFS": -24.918,
+            "peakDbFS": -10.901,
+            "quietFrameFraction": 0.0
+          },
+          "estimatedMedianF0Hz": 285.7,
+          "pitchRate": 1.365,
+          "gain": 1.7614,
+          "afterProfile": {
+            "rmsDbFS": -20.0,
+            "peakDbFS": -6.009,
+            "quietFrameFraction": 0.0
+          },
+          "quietPresetRmsDbFS": -37.278,
+          "quietPresetPeakDbFS": -23.287
+        },
+        {
+          "clip": 4,
+          "start": 2.167667,
+          "duration": 0.630625,
+          "before": {
+            "rmsDbFS": -25.317,
+            "peakDbFS": -12.015,
+            "quietFrameFraction": 0.0
+          },
+          "estimatedMedianF0Hz": 200.0,
+          "pitchRate": 1.48,
+          "gain": 1.8442,
+          "afterProfile": {
+            "rmsDbFS": -20.0,
+            "peakDbFS": -6.776,
+            "quietFrameFraction": 0.0
+          },
+          "quietPresetRmsDbFS": -37.278,
+          "quietPresetPeakDbFS": -24.054
+        },
+        {
+          "clip": 5,
+          "start": 2.928292,
+          "duration": 0.621625,
+          "before": {
+            "rmsDbFS": -25.913,
+            "peakDbFS": -13.072,
+            "quietFrameFraction": 0.097
+          },
+          "estimatedMedianF0Hz": 463.1,
+          "pitchRate": 1.06,
+          "gain": 1.9753,
+          "afterProfile": {
+            "rmsDbFS": -20.0,
+            "peakDbFS": -7.148,
+            "quietFrameFraction": 0.074
+          },
+          "quietPresetRmsDbFS": -37.278,
+          "quietPresetPeakDbFS": -24.426
+        },
+        {
+          "clip": 6,
+          "start": 3.679917,
+          "duration": 0.639625,
+          "before": {
+            "rmsDbFS": -27.624,
+            "peakDbFS": -10.182,
+            "quietFrameFraction": 0.032
+          },
+          "estimatedMedianF0Hz": 369.2,
+          "pitchRate": 1.06,
+          "gain": 2.0375,
+          "afterProfile": {
+            "rmsDbFS": -21.442,
+            "peakDbFS": -4.035,
+            "quietFrameFraction": 0.0
+          },
+          "quietPresetRmsDbFS": -38.72,
+          "quietPresetPeakDbFS": -21.313
+        },
+        {
+          "clip": 7,
+          "start": 4.449542,
+          "duration": 0.702667,
+          "before": {
+            "rmsDbFS": -25.141,
+            "peakDbFS": -10.05,
+            "quietFrameFraction": 0.029
+          },
+          "estimatedMedianF0Hz": 461.5,
+          "pitchRate": 1.06,
+          "gain": 1.8072,
+          "afterProfile": {
+            "rmsDbFS": -20.0,
+            "peakDbFS": -4.898,
+            "quietFrameFraction": 0.0
+          },
+          "quietPresetRmsDbFS": -37.278,
+          "quietPresetPeakDbFS": -22.176
+        },
+        {
+          "clip": 8,
+          "start": 5.282208,
+          "duration": 0.297292,
+          "before": {
+            "rmsDbFS": -25.489,
+            "peakDbFS": -13.319,
+            "quietFrameFraction": 0.0
+          },
+          "estimatedMedianF0Hz": 172.7,
+          "pitchRate": 1.48,
+          "gain": 1.8812,
+          "afterProfile": {
+            "rmsDbFS": -20.0,
+            "peakDbFS": -7.983,
+            "quietFrameFraction": 0.0
+          },
+          "quietPresetRmsDbFS": -37.278,
+          "quietPresetPeakDbFS": -25.261
+        }
+      ]
+    },
+    "08-patch": {
+      "file": "08-patch.mp3",
+      "sha256": "9a4fe90ea023947dea8dd6236dd4d4db7790e02bb240a47a68ddd4afd0fa977d",
+      "sampleRate": 24000,
+      "fileDuration": 5.823541666666666,
+      "liveClips": 8,
+      "clips": [
+        {
+          "clip": 1,
+          "start": 0.075,
+          "duration": 0.563083,
+          "before": {
+            "rmsDbFS": -24.666,
+            "peakDbFS": -10.163,
+            "quietFrameFraction": 0.0
+          },
+          "estimatedMedianF0Hz": 260.9,
+          "pitchRate": 1.4375,
+          "gain": 1.7112,
+          "afterProfile": {
+            "rmsDbFS": -20.0,
+            "peakDbFS": -5.709,
+            "quietFrameFraction": 0.0
+          },
+          "quietPresetRmsDbFS": -37.278,
+          "quietPresetPeakDbFS": -22.987
+        },
+        {
+          "clip": 2,
+          "start": 0.768083,
+          "duration": 0.776667,
+          "before": {
+            "rmsDbFS": -26.172,
+            "peakDbFS": -14.117,
+            "quietFrameFraction": 0.079
+          },
+          "estimatedMedianF0Hz": 275.9,
+          "pitchRate": 1.3594,
+          "gain": 2.0351,
+          "afterProfile": {
+            "rmsDbFS": -20.0,
+            "peakDbFS": -8.095,
+            "quietFrameFraction": 0.0
+          },
+          "quietPresetRmsDbFS": -37.278,
+          "quietPresetPeakDbFS": -25.373
+        },
+        {
+          "clip": 3,
+          "start": 1.67475,
+          "duration": 0.8155,
+          "before": {
+            "rmsDbFS": -25.658,
+            "peakDbFS": -12.35,
+            "quietFrameFraction": 0.0
+          },
+          "estimatedMedianF0Hz": 255.3,
+          "pitchRate": 1.4688,
+          "gain": 1.9182,
+          "afterProfile": {
+            "rmsDbFS": -20.0,
+            "peakDbFS": -6.695,
+            "quietFrameFraction": 0.0
+          },
+          "quietPresetRmsDbFS": -37.278,
+          "quietPresetPeakDbFS": -23.973
+        },
+        {
+          "clip": 4,
+          "start": 2.62025,
+          "duration": 0.592208,
+          "before": {
+            "rmsDbFS": -25.205,
+            "peakDbFS": -9.959,
+            "quietFrameFraction": 0.034
+          },
+          "estimatedMedianF0Hz": 347.8,
+          "pitchRate": 1.0781,
+          "gain": 1.8207,
+          "afterProfile": {
+            "rmsDbFS": -20.0,
+            "peakDbFS": -4.76,
+            "quietFrameFraction": 0.0
+          },
+          "quietPresetRmsDbFS": -37.278,
+          "quietPresetPeakDbFS": -22.038
+        },
+        {
+          "clip": 5,
+          "start": 3.342458,
+          "duration": 0.417458,
+          "before": {
+            "rmsDbFS": -24.825,
+            "peakDbFS": -10.565,
+            "quietFrameFraction": 0.15
+          },
+          "estimatedMedianF0Hz": 328.8,
+          "pitchRate": 1.1404,
+          "gain": 1.7428,
+          "afterProfile": {
+            "rmsDbFS": -20.0,
+            "peakDbFS": -5.856,
+            "quietFrameFraction": 0.059
+          },
+          "quietPresetRmsDbFS": -37.278,
+          "quietPresetPeakDbFS": -23.134
+        },
+        {
+          "clip": 6,
+          "start": 3.889917,
+          "duration": 0.436875,
+          "before": {
+            "rmsDbFS": -27.622,
+            "peakDbFS": -9.928,
+            "quietFrameFraction": 0.048
+          },
+          "estimatedMedianF0Hz": 352.9,
+          "pitchRate": 1.0625,
+          "gain": 1.9738,
+          "afterProfile": {
+            "rmsDbFS": -21.716,
+            "peakDbFS": -4.0,
+            "quietFrameFraction": 0.0
+          },
+          "quietPresetRmsDbFS": -38.994,
+          "quietPresetPeakDbFS": -21.278
+        },
+        {
+          "clip": 7,
+          "start": 4.456792,
+          "duration": 0.543667,
+          "before": {
+            "rmsDbFS": -26.175,
+            "peakDbFS": -9.563,
+            "quietFrameFraction": 0.037
+          },
+          "estimatedMedianF0Hz": 171.4,
+          "pitchRate": 1.48,
+          "gain": 1.8816,
+          "afterProfile": {
+            "rmsDbFS": -20.684,
+            "peakDbFS": -4.0,
+            "quietFrameFraction": 0.0
+          },
+          "quietPresetRmsDbFS": -37.962,
+          "quietPresetPeakDbFS": -21.278
+        },
+        {
+          "clip": 8,
+          "start": 5.130458,
+          "duration": 0.563083,
+          "before": {
+            "rmsDbFS": -25.55,
+            "peakDbFS": -13.516,
+            "quietFrameFraction": 0.071
+          },
+          "estimatedMedianF0Hz": 161.1,
+          "pitchRate": 1.48,
+          "gain": 1.8944,
+          "afterProfile": {
+            "rmsDbFS": -20.0,
+            "peakDbFS": -8.382,
+            "quietFrameFraction": 0.0
+          },
+          "quietPresetRmsDbFS": -37.278,
+          "quietPresetPeakDbFS": -25.66
+        }
+      ]
+    },
+    "09-adam": {
+      "file": "09-adam.mp3",
+      "sha256": "5425c2e30dd66ef1c8f4d21a2b9d208979be10d67de7118aa7531f8d84ac3c48",
+      "sampleRate": 24000,
+      "fileDuration": 6.534666666666666,
+      "liveClips": 8,
+      "clips": [
+        {
+          "clip": 1,
+          "start": 0.075,
+          "duration": 0.709958,
+          "before": {
+            "rmsDbFS": -25.102,
+            "peakDbFS": -12.836,
+            "quietFrameFraction": 0.057
+          },
+          "estimatedMedianF0Hz": 205.1,
+          "pitchRate": 1.4625,
+          "gain": 1.7992,
+          "afterProfile": {
+            "rmsDbFS": -20.0,
+            "peakDbFS": -7.918,
+            "quietFrameFraction": 0.045
+          },
+          "quietPresetRmsDbFS": -37.278,
+          "quietPresetPeakDbFS": -25.196
+        },
+        {
+          "clip": 2,
+          "start": 0.914958,
+          "duration": 0.499958,
+          "before": {
+            "rmsDbFS": -25.821,
+            "peakDbFS": -11.272,
+            "quietFrameFraction": 0.042
+          },
+          "estimatedMedianF0Hz": 212.4,
+          "pitchRate": 1.4124,
+          "gain": 1.9545,
+          "afterProfile": {
+            "rmsDbFS": -20.0,
+            "peakDbFS": -5.536,
+            "quietFrameFraction": 0.0
+          },
+          "quietPresetRmsDbFS": -37.278,
+          "quietPresetPeakDbFS": -22.814
+        },
+        {
+          "clip": 3,
+          "start": 1.544917,
+          "duration": 0.929958,
+          "before": {
+            "rmsDbFS": -26.428,
+            "peakDbFS": -13.982,
+            "quietFrameFraction": 0.109
+          },
+          "estimatedMedianF0Hz": 200.8,
+          "pitchRate": 1.48,
+          "gain": 2.0959,
+          "afterProfile": {
+            "rmsDbFS": -20.0,
+            "peakDbFS": -7.619,
+            "quietFrameFraction": 0.034
+          },
+          "quietPresetRmsDbFS": -37.278,
+          "quietPresetPeakDbFS": -24.897
+        },
+        {
+          "clip": 4,
+          "start": 2.604875,
+          "duration": 0.919958,
+          "before": {
+            "rmsDbFS": -26.497,
+            "peakDbFS": -11.342,
+            "quietFrameFraction": 0.244
+          },
+          "estimatedMedianF0Hz": 201.7,
+          "pitchRate": 1.48,
+          "gain": 2.1128,
+          "afterProfile": {
+            "rmsDbFS": -20.0,
+            "peakDbFS": -4.813,
+            "quietFrameFraction": 0.034
+          },
+          "quietPresetRmsDbFS": -37.278,
+          "quietPresetPeakDbFS": -22.091
+        },
+        {
+          "clip": 5,
+          "start": 3.654833,
+          "duration": 0.619958,
+          "before": {
+            "rmsDbFS": -27.344,
+            "peakDbFS": -10.13,
+            "quietFrameFraction": 0.1
+          },
+          "estimatedMedianF0Hz": 244.9,
+          "pitchRate": 1.225,
+          "gain": 2.0254,
+          "afterProfile": {
+            "rmsDbFS": -21.214,
+            "peakDbFS": -4.174,
+            "quietFrameFraction": 0.043
+          },
+          "quietPresetRmsDbFS": -38.492,
+          "quietPresetPeakDbFS": -21.452
+        },
+        {
+          "clip": 6,
+          "start": 4.404792,
+          "duration": 0.639958,
+          "before": {
+            "rmsDbFS": -25.384,
+            "peakDbFS": -10.448,
+            "quietFrameFraction": 0.129
+          },
+          "estimatedMedianF0Hz": 218.2,
+          "pitchRate": 1.375,
+          "gain": 1.8586,
+          "afterProfile": {
+            "rmsDbFS": -20.0,
+            "peakDbFS": -5.418,
+            "quietFrameFraction": 0.095
+          },
+          "quietPresetRmsDbFS": -37.278,
+          "quietPresetPeakDbFS": -22.696
+        },
+        {
+          "clip": 7,
+          "start": 5.17475,
+          "duration": 0.709958,
+          "before": {
+            "rmsDbFS": -26.392,
+            "peakDbFS": -10.027,
+            "quietFrameFraction": 0.029
+          },
+          "estimatedMedianF0Hz": 207.0,
+          "pitchRate": 1.449,
+          "gain": 2.0014,
+          "afterProfile": {
+            "rmsDbFS": -20.365,
+            "peakDbFS": -4.033,
+            "quietFrameFraction": 0.0
+          },
+          "quietPresetRmsDbFS": -37.643,
+          "quietPresetPeakDbFS": -21.311
+        },
+        {
+          "clip": 8,
+          "start": 6.014708,
+          "duration": 0.389958,
+          "before": {
+            "rmsDbFS": -25.86,
+            "peakDbFS": -11.714,
+            "quietFrameFraction": 0.053
+          },
+          "estimatedMedianF0Hz": 152.5,
+          "pitchRate": 1.48,
+          "gain": 1.9633,
+          "afterProfile": {
+            "rmsDbFS": -20.0,
+            "peakDbFS": -5.847,
+            "quietFrameFraction": 0.0
+          },
+          "quietPresetRmsDbFS": -37.278,
+          "quietPresetPeakDbFS": -23.125
+        }
+      ]
+    }
+  }
+}

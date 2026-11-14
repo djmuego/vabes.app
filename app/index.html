@@ -2033,6 +2033,7 @@ body.dashboard-sec-chats .chats-vsc-workspace:has([data-chats-workspace-view=ter
 .chats-terminal-menu-items button{padding:7px 9px;border:0;border-radius:3px;background:transparent;color:var(--term-text);text-align:start}
 .chats-terminal-menu-items button:not(:disabled):hover{background:#333}
 .chats-terminal-cycle-bar{display:flex;flex:none;align-items:center;flex-wrap:wrap;gap:5px;padding:5px 7px;border-bottom:1px solid var(--term-line);background:var(--term-chrome)}
+.chats-terminal-cycle-hint{flex:1 1 100%;margin:0;font-size:11px;line-height:1.35;color:var(--term-muted)}
 .chats-terminal-cycle-bar select,.chats-terminal-cycle-bar button{min-width:0;min-height:25px;padding:3px 7px;border:1px solid #373737;border-radius:4px;background:#202020;color:var(--term-text);font:inherit}
 .chats-terminal-cycle-bar select{flex:1 1 110px;text-overflow:ellipsis}
 .chats-terminal-cycle-bar button:not(:disabled):hover{background:#303030}
@@ -2581,7 +2582,42 @@ body.dashboard-sec-chats .chats-vsc-workbench .chats-files-preview{background:#1
 body.dashboard-sec-chats .chats-vsc-workbench .chats-terminal{--term-bg:#1d1e20;--term-chrome:#232427;--term-line:#383a3f}
 body.dashboard-sec-chats .chats-vsc-workbench .chats-terminal-tabs{background:#202124}
 </style>
-</head><body class="nav-top" data-source-file="app/index.html">
+<style id="vabes-shell-chrome-unify-1111">
+@import url(/brand/tokens.css);
+/* Unified dashboard shell — chat/Codex neutral greys on rail + pages; header .top chrome unchanged. Library (#s-stack-library) excluded — keeps existing palette. */
+body.nav-top{
+  --shell-bg:var(--vabes-shell-canvas,#181818);
+  --shell-surface:var(--vabes-shell-rail,#202020);
+  --shell-raised:var(--vabes-shell-panel,#292929);
+  --shell-active:var(--vabes-active,#333333);
+  --shell-border:var(--vabes-border,#353535);
+  --shell-border-strong:var(--vabes-border-strong,#4a4a4a);
+  --shell-text:var(--vabes-text,#f1efea);
+  --shell-muted:var(--vabes-secondary,#a7a59f);
+}
+body.nav-top:not(:has(#s-stack-library.on)){
+  --bg:var(--shell-bg);--card:var(--shell-surface);--card2:var(--shell-raised);--card3:var(--shell-active);
+  --line:var(--shell-border);--line2:var(--shell-border-strong);--ink:var(--shell-text);--mut:var(--shell-muted);
+  background:var(--shell-bg);color:var(--shell-text);font-family:var(--vabes-font-ui,"Inter Variable","Segoe UI",sans-serif);
+}
+body.nav-top .top{z-index:30}
+body.nav-top:not(:has(#s-stack-library.on)) .shell,body.nav-top:not(:has(#s-stack-library.on)) main{background:var(--shell-bg)}
+body.nav-top:not(:has(#s-stack-library.on)) #dock{background:var(--shell-surface)!important;border-top-color:var(--shell-border)!important}
+@media(min-width:900px){
+  html body.nav-top .side.side--top,
+  html body.nav-top.rail-expanded .side.side--top,
+  html body.nav-top.menu-open .side.side--top{
+    top:var(--top-h)!important;bottom:auto!important;
+    height:calc(100dvh - var(--top-h))!important;min-height:calc(100dvh - var(--top-h))!important;max-height:calc(100dvh - var(--top-h))!important;
+    background:var(--shell-surface)!important;border-right:1px solid var(--shell-border)!important;
+    box-shadow:8px 0 22px color-mix(in srgb,#000 32%,transparent);
+  }
+  html body.nav-top.rail-expanded .side.side--top{z-index:25!important}
+  html body.nav-top.rail-expanded .top,html body.nav-top.menu-open .top{z-index:30!important;background:rgba(21,23,27,.92);backdrop-filter:blur(14px);border-bottom:1px solid var(--shell-border)}
+  body.nav-top .side.side--top .nv.on{background:color-mix(in srgb,var(--brand,#d6c4a5) 12%,var(--shell-raised));border-color:var(--shell-border-strong);color:var(--shell-text)}
+}
+body.nav-top.rail-expanded .side.side--top,body.nav-top.menu-open .side.side--top{background:var(--shell-surface)!important}
+</style></head><body class="nav-top" data-source-file="app/index.html">
 <div class="app-sky" aria-hidden="true"></div>
 <div class="top">
   <div class="row1">
@@ -2589,11 +2625,11 @@ body.dashboard-sec-chats .chats-vsc-workbench .chats-terminal-tabs{background:#2
     <div class="top-actions">
     <button type="button" class="ibtn" id="headerSoundToggle" aria-pressed="false" aria-label="Звуки событий" title="Звуки при критических событиях Vabes"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18 6a8.5 8.5 0 0 1 0 12"/></svg></button>
     <button type="button" class="ibtn rail-icon" id="headerWakeToggle" aria-pressed="false" aria-label="Включить позывной «Вайб»" title="Включить позывной: «Вайб», «Вайбис», «Вабес»"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3m-4 0h8"/></svg></button>
-    <div class="header-power-wrap"><button type="button" class="ibtn" id="headerPowerBtn" aria-controls="headerPowerPop" aria-haspopup="dialog" aria-expanded="false" aria-label="Электропитание" title="Режим питания Vabes"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9Z"/><path d="M10 21h4"/></svg></button><div id="headerPowerPop" class="header-power-pop" role="dialog" aria-labelledby="powerPopTitle" hidden></div></div>
+    <div class="header-power-wrap"><button type="button" class="ibtn" id="headerPowerBtn" aria-controls="headerPowerPop" aria-haspopup="dialog" aria-expanded="false" aria-label="Электропитание" title="Режим питания Vabes"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m13.8 2-8 10.2h5.2L10.2 22l8-10.2H13L13.8 2Z" stroke-linejoin="round"/></svg></button><div id="headerPowerPop" class="header-power-pop" role="dialog" aria-labelledby="powerPopTitle" hidden></div></div>
     <div class="topnav-aside" id="topSystemMetrics" aria-label="Нагрузка системы">
      <div class="header-sys-sensors topnav-sys-sensors" id="headerSystemSensors" role="group" aria-label="Нагрузка системы" hidden></div>
     </div>
-    <div class="header-notify-wrap"><button type="button" class="ibtn" id="bell" aria-controls="headerNotifyPop" aria-haspopup="dialog" aria-expanded="false" aria-label="Уведомления" title="Уведомления и события"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m13.8 2-8 10.2h5.2L10.2 22l8-10.2H13L13.8 2Z" stroke-linejoin="round"/></svg><span class="notify-badge" id="notifyBadge" hidden></span></button><div id="headerNotifyPop" class="header-notify-pop" role="dialog" aria-labelledby="notifyPopTitle" hidden></div></div>
+    <div class="header-notify-wrap"><button type="button" class="ibtn" id="bell" aria-controls="headerNotifyPop" aria-haspopup="dialog" aria-expanded="false" aria-label="Уведомления" title="Уведомления и события"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9Z"/><path d="M10 21h4"/></svg><span class="notify-badge" id="notifyBadge" hidden></span></button><div id="headerNotifyPop" class="header-notify-pop" role="dialog" aria-labelledby="notifyPopTitle" hidden></div></div>
     </div>
     </div>
   </div>
@@ -16366,7 +16402,7 @@ const PLANNING_EXECUTOR_POWER = Object.freeze([
   { id: 'max', labelRu: 'Максимум — самые мощные', labelEn: 'Maximum — strongest models' },
 ]);
 
-const PLANNING_DEFAULT_ARCHITECT_CHANNEL = 'codex';
+const PLANNING_DEFAULT_ARCHITECT_CHANNEL = 'claude';
 const PLANNING_DEFAULT_EXECUTOR_POWER = 'balanced';
 const PLANNING_DEFAULT_HERO_ID = '01-vabes';
 
@@ -20478,7 +20514,7 @@ const PLANNING_EXECUTOR_POWER = Object.freeze([
   { id: 'max', labelRu: 'Максимум — самые мощные', labelEn: 'Maximum — strongest models' },
 ]);
 
-const PLANNING_DEFAULT_ARCHITECT_CHANNEL = 'codex';
+const PLANNING_DEFAULT_ARCHITECT_CHANNEL = 'claude';
 const PLANNING_DEFAULT_EXECUTOR_POWER = 'balanced';
 const PLANNING_DEFAULT_HERO_ID = '01-vabes';
 
@@ -22033,6 +22069,7 @@ function renderChatsHubPage(ctx) {
           <button type="button" class="chats-terminal-icon chats-terminal-expand" data-chats-workspace-expand aria-pressed="false" aria-label="${esc(tr(language,'Развернуть рабочий отсек','Expand workspace'))}" title="${esc(tr(language,'Развернуть рабочий отсек','Expand workspace'))}"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="chats-terminal-expand-out" d="M3 6V3h3m4 0h3v3m0 4v3h-3m-4 0H3v-3"/><path class="chats-terminal-expand-in" d="M3 6h3V3m4 0v3h3m0 4h-3v3m-4 0v-3H3"/></svg></button>
         </div>
         <div class="chats-terminal-cycle-bar">
+          <p class="chats-terminal-cycle-hint">${esc(tr(language,'Вывод запущенных циклов открывается сам','Output of running cycles opens by itself'))}</p>
           <select data-terminal-lane aria-label="${esc(tr(language,'Цикл проекта','Project cycle'))}"></select>
           <button type="button" data-terminal-run-once disabled>${esc(tr(language,'Одна итерация','One iteration'))}</button>
           <button type="button" data-terminal-run-cycle disabled>${esc(tr(language,'Запустить цикл','Start cycle'))}</button>
@@ -23212,11 +23249,25 @@ function planningPromptRows(messages) {
   return messages.filter(row => typeof row?.text === 'string' && row.text.trim() && ['user', 'assistant'].includes(row.role));
 }
 
+const OWL_PLANNING_HISTORY_MAX_CHARS = 4000;
+function clipPlanningHistoryText(text, maxChars = OWL_PLANNING_HISTORY_MAX_CHARS) {
+  if (typeof text !== 'string') return '';
+  return text.length > maxChars ? text.slice(0, maxChars) : text;
+}
+function clipPlanningHistoryRows(rows, maxChars = OWL_PLANNING_HISTORY_MAX_CHARS) {
+  return (Array.isArray(rows) ? rows : []).map(row => {
+    if (!row || typeof row !== 'object') return row;
+    const next = { ...row };
+    if (typeof next.text === 'string') next.text = clipPlanningHistoryText(next.text, maxChars);
+    return next;
+  });
+}
 function planningContextRows(messages, limit, compact) {
   const boundary = compact ? messages.findIndex(row => row.id === compact.through) : -1;
   const recentLimit = boundary >= 0 ? Math.min(9, Math.max(PLANNING_COMPACT_TAIL, limit - 1)) : limit;
   const recent = planningPromptRows(messages.slice(boundary + 1)).slice(-recentLimit);
-  return boundary >= 0 ? [{ role: 'user', text: compact.summary, contextSummary: true }, ...recent] : recent;
+  const rows = boundary >= 0 ? [{ role: 'user', text: compact.summary, contextSummary: true }, ...recent] : recent;
+  return clipPlanningHistoryRows(rows);
 }
 
 function summarizePlanningContext(messages, previous) {
@@ -24937,23 +24988,162 @@ function pushProjectPlanningMessage(key,entry,threadId){
  const messages=loadProjectPlanningMessages(key,tid).concat([{...entry,id:entry.id||('p-'+Date.now()+'-'+Math.random().toString(36).slice(2,7)),text:text||payload.slice(0,400),payload:payload||undefined,at:entry.at||Date.now()}]);
  return saveProjectPlanningMessages(key,messages,tid)?messages:null;
 }
-async function requestPlanningOwlChat(body){
- const pack={lang:LANG==='en'?'en':'ru',context:'planning',...body};
- const timeoutMs=pack.context==='planning'||pack.context==='meta-architect'?270000:40000;
- if(globalThis.VabesOwlChat?.request){
-  try{return await globalThis.VabesOwlChat.request(pack,{timeout:timeoutMs});}
-  catch(e){return {ok:false,message:e?.name==='AbortError'?(LANG==='en'?'The architect timed out. Try again.':'Архитектор не ответил вовремя. Повтори отправку.'):(LANG==='en'?'No connection to the board.':'Нет связи с табло.')};}
- }
- const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),timeoutMs);
- try{
-  const r=await fetch('/api/owl',{method:'POST',headers:{'content-type':'application/json','x-loops-token':TOKEN},body:JSON.stringify(pack),signal:ctl.signal,cache:'no-store'});
-  let data=null;try{data=await r.json();}catch{data={ok:false,message:'HTTP '+r.status};}
-  if(!r.ok&&data&&data.ok!==false)data={ok:false,...data};
-  return data;
- }catch(e){
-  return {ok:false,message:LANG==='en'?'No connection to the board.':'Нет связи с табло.'};
- }finally{clearTimeout(timer);}
+<!-- VABES_PLANNING_OWL_REQUEST_START -->
+/* Generated by tools/build-planning-owl-request.mjs — do not edit by hand. */
+
+
+const OWL_API_BODY_LIMIT_BYTES = 512 * 1024;
+
+function clipPlanningHistoryText(text, maxChars = 4000) {
+  if (typeof text !== 'string') return '';
+  return text.length > maxChars ? text.slice(0, maxChars) : text;
 }
+
+function clipPlanningHistoryRows(rows, maxChars = 4000) {
+  return (Array.isArray(rows) ? rows : []).map(row => {
+    if (!row || typeof row !== 'object') return row;
+    const next = { ...row };
+    if (typeof next.text === 'string') next.text = clipPlanningHistoryText(next.text, maxChars);
+    return next;
+  });
+}
+
+function estimateUtf8JsonBytes(value) {
+  const json = JSON.stringify(value);
+  if (typeof Buffer !== 'undefined') return Buffer.byteLength(json, 'utf8');
+  return new TextEncoder().encode(json).length;
+}
+
+function owlBodyTooLargeMessage(lang, gotBytes, limitBytes = OWL_API_BODY_LIMIT_BYTES) {
+  const en = lang === 'en';
+  const gotKb = Math.ceil(gotBytes / 1024);
+  const limitKb = limitBytes / 1024;
+  return en
+    ? `Message too large: ${gotKb} KB of ${limitKb} KB. Shorten the text or compact the session.`
+    : `Сообщение слишком большое: ${gotKb} КБ из ${limitKb} КБ. Сократи текст или сожми сессию.`;
+}
+
+function checkOwlBodyBeforeSend(pack, lang = 'ru', limitBytes = OWL_API_BODY_LIMIT_BYTES) {
+  const bytes = estimateUtf8JsonBytes(pack);
+  if (bytes <= limitBytes) return { ok: true, bytes };
+  return {
+    ok: false,
+    error: 'too-large',
+    bytes,
+    limitBytes,
+    message: owlBodyTooLargeMessage(lang, bytes, limitBytes),
+  };
+}
+
+
+async function parseOwlHttpResponse(response, lang = 'ru') {
+  const status = response.status;
+  const ct = String(response.headers?.get?.('content-type') || '').toLowerCase();
+  let data = null;
+  if (ct.includes('application/json')) {
+    try {
+      data = await response.json();
+    } catch {
+      data = null;
+    }
+  } else {
+    try {
+      const text = await response.text();
+      if (text) data = { ok: false, message: text.slice(0, 500) };
+    } catch {}
+  }
+  if (!response.ok) {
+    if (status === 413 || data?.error === 'too-large') {
+      const got = Number(data?.gotBytes) || 0;
+      const limit = Number(data?.limitBytes) || OWL_API_BODY_LIMIT_BYTES;
+      return {
+        ok: false,
+        error: 'too-large',
+        status,
+        message: data?.message || owlBodyTooLargeMessage(lang, got || limit + 1, limit),
+      };
+    }
+    const reason = data?.message || data?.error || response.statusText || String(status);
+    return { ok: false, status, message: `HTTP ${status}: ${reason}` };
+  }
+  if (data && typeof data === 'object') return data;
+  return { ok: false, status, message: `HTTP ${status}` };
+}
+
+
+function buildPlanningOwlChatPack(body, lang = 'ru') {
+  const L = lang === 'en' ? 'en' : 'ru';
+  return { lang: L, context: 'planning', ...body };
+}
+
+
+async function requestPlanningOwlChatHttp(input) {
+  const pack = input.pack;
+  const lang = pack.lang === 'en' ? 'en' : 'ru';
+  const timeoutMs =
+    pack.context === 'planning' || pack.context === 'meta-architect' ? 270_000 : 40_000;
+  const gate = checkOwlBodyBeforeSend(pack, lang);
+  if (!gate.ok) {
+    return { ok: false, error: gate.error, message: gate.message, bytes: gate.bytes, limitBytes: gate.limitBytes };
+  }
+  const owlChatRequest = input.owlChatRequest;
+  if (typeof owlChatRequest === 'function') {
+    try {
+      return await owlChatRequest(pack, { timeout: timeoutMs });
+    } catch (e) {
+      const name = e && typeof e === 'object' && 'name' in e ? String(e.name) : '';
+      if (name === 'AbortError') {
+        return {
+          ok: false,
+          message: lang === 'en'
+            ? 'The architect timed out. Try again.'
+            : 'Архитектор не ответил вовремя. Повтори отправку.',
+        };
+      }
+      return {
+        ok: false,
+        message: lang === 'en' ? 'No connection to the board.' : 'Нет связи с табло.',
+      };
+    }
+  }
+  const fetchFn = input.fetchFn || globalThis.fetch;
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), timeoutMs);
+  try {
+    const r = await fetchFn('/api/owl', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'x-loops-token': String(input.token || '') },
+      body: JSON.stringify(pack),
+      signal: ctl.signal,
+      cache: 'no-store',
+    });
+    return await parseOwlHttpResponse(r, lang);
+  } catch (e) {
+    const name = e && typeof e === 'object' && 'name' in e ? String(e.name) : '';
+    if (name === 'AbortError') {
+      return {
+        ok: false,
+        message: lang === 'en'
+          ? 'The architect timed out. Try again.'
+          : 'Архитектор не ответил вовремя. Повтори отправку.',
+      };
+    }
+    return { ok: false, message: lang === 'en' ? 'No connection to the board.' : 'Нет связи с табло.' };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+async function requestPlanningOwlChat(body){
+ const lang=typeof LANG==='string'&&LANG==='en'?'en':'ru';
+ const pack=buildPlanningOwlChatPack(body,lang);
+ return requestPlanningOwlChatHttp({
+  pack,
+  token:typeof TOKEN==='string'?TOKEN:'',
+  fetchFn:fetch,
+  owlChatRequest:globalThis.VabesOwlChat?.request,
+ });
+}
+<!-- VABES_PLANNING_OWL_REQUEST_END -->
 async function submitProjectPlanningMessage(key,bundle,{projectOnly=false}={}){
  const outbound=typeof bundle==='string'?bundle:String(bundle?.outbound||'').trim();
  const display=typeof bundle==='string'?bundle:String(bundle?.display||outbound).trim();
@@ -24978,7 +25168,7 @@ async function submitProjectPlanningMessage(key,bundle,{projectOnly=false}={}){
   syncChatsSidebarBusy();
   startPlanningBusyClock();
   const selectedProvider=planningRouteToArchitectProvider(loadPlanningChannel(key));
-  const activeProvider=threadId==='architect'?(selectedProvider||'codex'):selectedProvider;
+  const activeProvider=selectedProvider||undefined;
   const geminiModel=loadPlanningModel(key)||undefined;
   const executorPower=loadPlanningExecutorPower(key)||undefined;
   const planningHero=loadPlanningHero(key)||undefined;
