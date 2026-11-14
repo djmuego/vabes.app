@@ -10,8 +10,8 @@ export const VABES_STACK_LIBRARY = Object.freeze([
   {
     id: 'mcp-host-stdio',
     order: 1,
-    titleRu: 'MCP vibes.app (stdio, SDK 1.30.0)',
-    titleEn: 'MCP vibes.app (stdio, SDK 1.30.0)',
+    titleRu: 'MCP-хост Vabes (stdio, SDK 1.30.0)',
+    titleEn: 'Vabes MCP host (stdio, SDK 1.30.0)',
     summaryRu:
       'Основной коннектор Vabes: конфиг mcp.local.json, stdio через @modelcontextprotocol/sdk, loopback /api/mcp, настройки в «Подключения». Адаптация Luna I1.',
     summaryEn:
@@ -53,6 +53,39 @@ export const VABES_STACK_LIBRARY = Object.freeze([
     paths: ['app/lib/planning-architect-cli.mjs', 'app/lib/architect-subscription-gate.mjs', 'app/lib/monitor-chat-api.mjs'],
     reuse: 'gateArchitectSubscriptionRoute before spawn; inject executor in tests',
   },
+  {
+    id: 'vabes-business-obsidian-method',
+    order: 4,
+    titleRu: 'Методика Vibe: .business + Obsidian',
+    titleEn: 'Vibe method: .business + Obsidian',
+    summaryRu:
+      'Версионированная методика: идея, бизнес-план, модули, проверка и приёмка. Пакет содержит шаблоны и аудит; текущий расчёт готовности требует отдельных исправлений.',
+    summaryEn:
+      'Versioned method: idea, business brief, modules, verification and acceptance. Includes templates and an audit; current readiness calculation needs separate corrections.',
+    status: 'live',
+    paths: [
+      '.business/Методика Vibe — полный пакет для базы знаний.md',
+      '.business/Методика Vibe — аудит и развитие 10.11.md',
+      'library/method/vibe/README.md',
+      '.business/Методика Vibe — для архитектора проекта.md',
+      'Obsidian/20 Архитектура/Методика business+Obsidian — адаптация Vabes (карта проекта).md',
+      'Obsidian/40 Работа/План проекта — модули, готовность и рост плана (W143).md',
+    ],
+    reuse: 'Start with the versioned portable package and owner handbook; preserve the original source, define project-specific modules and evidence, and distinguish implemented features from plans.',
+  },
+  {
+    id: 'vabes-mcp-server',
+    order: 5,
+    titleRu: 'MCP-сервер Vabes 1.2.0',
+    titleEn: 'Vabes MCP server 1.2.0',
+    summaryRu:
+      'Локальный MCP-сервер: 9 инструментов, 8 для чтения и проверки и одна идемпотентная запись заметки; команд управления циклами нет. Не путать с MCP-хостом приложения.',
+    summaryEn:
+      'Local MCP server: 9 tools, 8 read/check tools and one idempotent note writer; no cycle commands. Distinct from the app MCP host.',
+    status: 'live',
+    paths: ['MCP/README.md', '.business/MCP Vabes — база знаний и совместимость с Луной.md'],
+    reuse: 'Read server capabilities and client-specific configuration; the local package is not a registry publication or clean-machine installation proof.',
+  },
 ]);
 
 /**
@@ -63,13 +96,13 @@ export function getStackLibraryCatalog(custom = []) {
   return {
     version: 1,
     taglineRu:
-      'Отборные подборки, проверенные на вирусы и вредоносное ПО, постоянные обновления, авторские методики и другое.',
+      'Отборные материалы, авторские методики и готовые решения с источником, версией и понятным статусом проверки.',
     taglineEn:
-      'Curated selections, virus and malware checks, regular updates, proprietary methodologies, and more.',
+      'Curated materials, original methodologies, and reusable solutions with sources, versions, and explicit review status.',
     workflowRu:
-      'Перед новым кодом — открой библиотеку, найди стек, адаптируй. Можно предложить репозиторий или загрузить свой стек (после проверки).',
+      'Перед новым кодом — открой библиотеку, найди стек, адаптируй. Любой участник может предложить ссылку на репозиторий или ресурс; команда проверяет заявку до публикации в каталоге.',
     workflowEn:
-      'Before new code — open the library, pick a stack, adapt. You can suggest a repo or upload your own stack (after review).',
+      'Before new code — open the library, pick a stack, adapt. Anyone can propose a repo or resource link; the team reviews each request before it appears in the catalog.',
     entries: merged,
   };
 }

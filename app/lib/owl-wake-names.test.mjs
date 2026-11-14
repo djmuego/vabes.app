@@ -19,11 +19,14 @@ test('buildOwlChatWakeNames includes approved Vabes call-sign variants', () => {
   for (const alias of CONTROLLER_WAKE_ALIASES.ru) {
     assert.ok(ru.includes(alias), `missing ru alias ${alias}`);
   }
+  assert.ok(ru.includes('вайб'));
+  assert.ok(ru.includes('vibe'));
   assert.ok(ru.includes('сова'));
   const en = buildOwlChatWakeNames('en');
   for (const alias of CONTROLLER_WAKE_ALIASES.en) {
     assert.ok(en.includes(alias), `missing en alias ${alias}`);
   }
+  assert.ok(en.includes('vibe'));
 });
 
 test('buildOwlChatWakeNames merges custom name and blocks ambiguous Sofa', () => {
@@ -33,10 +36,12 @@ test('buildOwlChatWakeNames merges custom name and blocks ambiguous Sofa', () =>
   assert.deepEqual(buildOwlChatWakeNames('en', 'Sofa'), buildOwlChatWakeNames('en'));
 });
 
-test('formatWakeListeningPill mentions Vabes and legacy Sova/Owl', () => {
-  assert.match(formatWakeListeningPill('ru'), /Вабс/);
-  assert.match(formatWakeListeningPill('ru'), /Сова/);
-  assert.match(formatWakeListeningPill('en'), /Vabes/i);
+test('formatWakeListeningPill mentions Vibes and Vabes', () => {
+  assert.match(formatWakeListeningPill('ru'), /«Вайб,/);
+  assert.match(formatWakeListeningPill('ru'), /Вайбис/);
+  assert.match(formatWakeListeningPill('ru'), /Вабес/);
+  assert.match(formatWakeListeningPill('en'), /“Vibe,/);
+  assert.match(formatWakeListeningPill('en'), /Vibes/i);
   assert.match(formatWakeListeningPillShort('en'), /^●/);
 });
 

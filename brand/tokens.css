@@ -1,3 +1,4 @@
+/* DO NOT CHANGE palette values without owner approval. Dashboard shell maps body.nav-top --bg/--card to these tokens; see Obsidian/30 Интерфейс/Каноническая палитра shell — 11.11.md */
 :root {
   --vabes-background: #181818;
   --vabes-surface: #202020;
@@ -16,4 +17,9 @@
   --vabes-limit: #a893dc;
   --vabes-font-ui: "Inter Variable", "Segoe UI", sans-serif;
   --vabes-font-code: "JetBrains Mono", Consolas, monospace;
+  /* Shell roles (Codex-like neutral greys; top header bar keeps separate chrome in app/index.html) */
+  --vabes-shell-canvas: var(--vabes-background);
+  --vabes-shell-rail: var(--vabes-surface);
+  --vabes-shell-panel: var(--vabes-raised);
+  --vabes-shell-hover: var(--vabes-active);
 }

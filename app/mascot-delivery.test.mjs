@@ -38,7 +38,7 @@ test('injection is ordered and idempotent and preserves dashboard source', () =>
   assert.equal(attachMascotThemes(result), result);
   assert.ok(result.includes('<script>window.ownerChanges = 1;</script>'));
   const paths = [...result.matchAll(/<script src="([^"]+)"/g)].map(m => m[1]);
-  assert.deepEqual(paths, ['/mascot/display-wing-bind.js', '/mascot/theme-art.js', '/mascot/theme-motion.js', '/mascot/activity-state.js', '/mascot/theme-settings.js', '/mascot/cyber-home-board-runtime.js', '/mascot/cyber-frame.js', '/mascot/cyber-home.js']);
+  assert.deepEqual(paths, ['/mascot/display-wing-bind.js', '/mascot/theme-art.js', '/mascot/theme-motion.js', '/mascot/activity-state.js', '/mascot/theme-settings.js']);
   assert.ok(result.indexOf('/mascot/theme-settings.js') < result.indexOf('</body>'));
   assert.equal((attachMascotThemes('<div>fragment</div>').match(/VABES_MASCOT_THEMES/g) || []).length, 1);
 });
@@ -56,6 +56,15 @@ test('exact script paths and preview alias support query strings and HEAD metada
   assert.equal(head.code, 200); assert.equal(head.body, undefined); assert.deepEqual(head.headers, get.headers);
   assert.deepEqual(request(f.projectRoot, '/mascot/preview').body, request(f.projectRoot, '/mascot/preview.html').body);
   assert.equal(request(f.projectRoot, '/mascot/natural-art.js').code, 200);
+});
+
+test('Vabes MCP brand icon is served from the exact asset path', t => {
+  const f = fixture(t);
+  f.write('hub/mcp/assets/icon.svg', '<svg xmlns="http://www.w3.org/2000/svg"/>');
+  const icon = request(f.projectRoot, '/mascot/vabes-mcp.svg');
+  assert.equal(icon.code, 200);
+  assert.equal(icon.headers['content-type'], 'image/svg+xml');
+  assert.match(icon.body.toString(), /^<svg/);
 });
 
 test('only the ten icon IDs at two exact sizes are exposed', t => {

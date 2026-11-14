@@ -9,10 +9,16 @@
   const scope=Object.freeze({kind:'browser-origin',origin:globalThis.location?.origin||'unknown'});
   let current=null,readError=null,baseArt=null;
   const copy=profile=>profile?{...profile}:null;
-  function valid(profile){if(!profile||profile.version!==1||!Object.hasOwn(compatibility,profile.heroId))return false;if(profile.skin==='cyber')return profile.heroId==='01-vabes';return profile.skin==='2d'&&profile.compatibilityTheme===compatibility[profile.heroId];}
+  function valid(profile){return !!profile&&profile.version===1&&Object.hasOwn(compatibility,profile.heroId)&&profile.skin==='2d'&&profile.compatibilityTheme===compatibility[profile.heroId];}
   function readStored(){
     try{const raw=globalThis.localStorage.getItem(STORAGE),legacy=globalThis.localStorage.getItem(THEME_STORAGE);let profile=null;try{profile=raw?JSON.parse(raw):null;}catch{}
-      current=valid(profile)&&profile.compatibilityTheme===legacy?{version:1,heroId:profile.heroId,skin:'2d',compatibilityTheme:profile.compatibilityTheme,updatedAt:profile.updatedAt||null}:null;readError=null;
+      readError=null;
+      // Retire only the experimental live skin; keep identity and other preferences intact.
+      if(profile?.version===1&&profile.skin==='cyber'&&Object.hasOwn(compatibility,profile.heroId)&&profile.compatibilityTheme===compatibility[profile.heroId]&&legacy===profile.compatibilityTheme){
+        profile={...profile,skin:'2d'};
+        try{globalThis.localStorage.setItem(STORAGE,JSON.stringify(profile));}catch{readError='storage-unavailable';}
+      }
+      current=valid(profile)&&profile.compatibilityTheme===legacy?{version:1,heroId:profile.heroId,skin:'2d',compatibilityTheme:profile.compatibilityTheme,updatedAt:profile.updatedAt||null}:null;
       return themes.has(legacy)?legacy:'natural';
     }catch{current=null;readError='storage-unavailable';return 'natural';}
   }
@@ -50,8 +56,7 @@
     const result={ok:true,...apply({notifyChange:false}),persisted:true};notify(result);return result;
   }
   function save(heroId,options={}){
-    if(typeof heroId!=='string'||!Object.hasOwn(compatibility,heroId)||!(options.skin==='2d'||options.skin==='cyber'&&heroId==='01-vabes'))return {ok:false,persisted:false,applied:false,error:'unsupported-companion',scope};
-    if(options.skin==='cyber')return transact({version:1,heroId,skin:'cyber',compatibilityTheme:compatibility[heroId],updatedAt:new Date().toISOString()},compatibility[heroId]);
+    if(typeof heroId!=='string'||!Object.hasOwn(compatibility,heroId)||options.skin!=='2d')return {ok:false,persisted:false,applied:false,error:'unsupported-companion',scope};
     if(!hero(heroId)||!globalThis.VabesTeamArt?.svg?.(heroId,'preference-check'))return {ok:false,persisted:false,applied:false,error:'art-unavailable',scope};
     return transact({version:1,heroId,skin:'2d',compatibilityTheme:compatibility[heroId],updatedAt:new Date().toISOString()},compatibility[heroId]);
   }

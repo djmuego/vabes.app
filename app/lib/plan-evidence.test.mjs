@@ -38,6 +38,32 @@ test('boardLineLevel maps CLAIM/READY/DONE RELEASE/probe', () => {
   assert.equal(boardLineLevel('post-rc probe PASS x'), SLICE_LEVEL.probePass);
 });
 
+test('READY prose cannot promote a task to a release', () => {
+  const line = '- 2026-11-04T02:00:19+07:00 READY FOR REVIEW cursor/PROJECT-PLAN-PAGE 77bf09a reviewer: Codex -- DONE RELEASE level mutation caught. No monitor wiring.';
+  assert.equal(boardLineLevel(line), SLICE_LEVEL.ready);
+  assert.equal(sliceLevelsFromBoard(line).get('PROJECT-PLAN-PAGE'), SLICE_LEVEL.ready);
+  assert.equal(boardLineLevel('- 2026-11-04T02:00:19+07:00 DONE RELEASE PROJECT-PLAN-PAGE 77bf09a'), SLICE_LEVEL.doneRelease);
+  assert.equal(boardLineLevel('- 2026-11-04T02:00:19+07:00 NOTE DONE RELEASE mentioned in a review'), null);
+});
+
+test('Luna rc release receipt credits only explicitly merged slices', () => {
+  const board = [
+    '- DONE RELEASE-rc205 PL-D/B/C/A batch 698b9dd533c0dece7b1443c49374e2fda7d26172 «Obsibian/90 Источники/Отчёты Claude/Release rc205 PL batch 07.11.md» (lane A; batch merge 4 SHAs; gate+shader 0; stand switch skipped; post-rc-probe NOT VERIFIED stand down) 2026-11-07T08:01+07',
+    '- DONE RELEASE-rc201 ec3d5cd0 BLOCKED «Release blocked rc201.md» (lane A; KP-2 READY; merge not started)',
+    '- DONE RELEASE-rc201 ec3d5cd0 a05211a6ce15796d58f605561bdf960952e5de3e «Release rc201 KP-2 KP-4 06.11.md» (lane A; batch merge KP-2 96bf7ce9 + KP-4 8b022df39; probe FAIL core down)',
+    '- DONE RELEASE-rc201-wait ec3d5cd0 (merge not started)',
+  ].join('\n');
+  const levels = sliceLevelsFromBoard(board);
+  for (const id of ['PL-A', 'PL-B', 'PL-C', 'PL-D', 'KP-2', 'KP-4']) {
+    assert.equal(levels.get(id), SLICE_LEVEL.doneRelease, id);
+  }
+  assert.equal(levels.get('RELEASE-RC205'), undefined);
+  assert.equal(levels.get('PL'), undefined);
+  assert.equal(boardLineLevel('- DONE RELEASE-rc201 ec3d5cd0 BLOCKED (merge not started)'), null);
+  assert.equal(boardLineLevel('- DONE RELEASE-rc201-wait ec3d5cd0'), null);
+  assert.equal(levels.get('PL-A'), SLICE_LEVEL.doneRelease, 'NOT VERIFIED is not a probe PASS');
+});
+
 test('extractBoardTaskId from READY and CLAIM lines', () => {
   assert.equal(extractBoardTaskId('READY FOR REVIEW cursor/W91-WIRE-FLIGHT sha'), 'W91-WIRE-FLIGHT');
   assert.equal(extractBoardTaskId('CLAIM K HEADER-REPORT-FILTERS-2 files:'), 'HEADER-REPORT-FILTERS-2');
@@ -103,15 +129,25 @@ test('sliceLevelsFromOwnerAnswers ignores negated acceptance', () => {
   assert.ok(!lineQualifiesAsOwnerAccepted('- 2026-11-04 · FOO-1 · не принято, переделать'));
   assert.ok(!lineQualifiesAsOwnerAccepted('- 2026-11-04 · BAR-2 · not accepted yet'));
   const m = sliceLevelsFromOwnerAnswers(
-    '- 2026-11-04 · FOO-1 · не принято\n- 2026-11-02 · W91 · принято',
+    '- 2026-11-04 · ОТВЕТ ВЛАДЕЛЬЦА · FOO-1 · не принято\n- 2026-11-02 · ОТВЕТ ВЛАДЕЛЬЦА · W91 · принято',
   );
   assert.equal(m.get('FOO-1'), undefined);
   assert.equal(m.get('W91'), SLICE_LEVEL.ownerAccepted);
 });
 
+test('partial architect or owner acceptance cannot mark a whole task 100%', () => {
+  const architect = '- 2026-11-01 · ARCHITECT ANSWER · UI-PROJECT-COLLAPSE · Принято только pure-модуль предпочтения и сводки. До исправления интеграцию не принимать.';
+  const partialOwner = '- 2026-11-01 · ОТВЕТ ВЛАДЕЛЬЦА · UI-PROJECT-COLLAPSE · Принято только исходное решение, проверку продолжить.';
+  const ownerGo = '- 2026-11-01 · ОТВЕТ ВЛАДЕЛЬЦА · UI-PROJECT-COLLAPSE · GO: продолжить работу.';
+  assert.ok(!lineQualifiesAsOwnerAccepted(architect));
+  assert.ok(!lineQualifiesAsOwnerAccepted(partialOwner));
+  assert.ok(!lineQualifiesAsOwnerAccepted(ownerGo));
+  assert.equal(sliceLevelsFromOwnerAnswers([architect, partialOwner, ownerGo].join('\n')).get('UI-PROJECT-COLLAPSE'), undefined);
+});
+
 test('buildSliceLevelIndex works without explicit io', () => {
   const idx = buildSliceLevelIndex('/board', '/owner', {
-    readFile: (p) => (p === '/board' ? BOARD_FIXTURE : '- x · W91 · принято'),
+    readFile: (p) => (p === '/board' ? BOARD_FIXTURE : '- x · ОТВЕТ ВЛАДЕЛЬЦА · W91 · принято'),
     stat: () => ({ mtimeMs: 1 }),
   });
   assert.equal(idx.get('W91'), SLICE_LEVEL.ownerAccepted);

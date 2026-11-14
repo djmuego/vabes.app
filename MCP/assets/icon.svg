@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-24 -24 304 304" fill="none">
+  <defs>
+    <linearGradient id="cartoon-vabes-ivory" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff9ee"/><stop offset="0.5" stop-color="#e6dfd2"/><stop offset="1" stop-color="#b6ac9e"/></linearGradient>
+    <linearGradient id="cartoon-vabes-gold" x1="0" y1="0" x2="0.8" y2="1"><stop offset="0" stop-color="#fff0cc"/><stop offset="0.45" stop-color="#d5b279"/><stop offset="1" stop-color="#8c6336"/></linearGradient>
+    <linearGradient id="cartoon-vabes-wing" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#686259"/><stop offset="0.55" stop-color="#373632"/><stop offset="1" stop-color="#202321"/></linearGradient>
+    <radialGradient id="cartoon-vabes-iris" cx="0.45" cy="0.45" r="0.55"><stop offset="0" stop-color="#f6d07d"/><stop offset="0.7" stop-color="#c99a48"/><stop offset="1" stop-color="#73512c"/></radialGradient>
+    <linearGradient id="cartoon-vabes-face" x1="0" y1="0" x2="0.6" y2="1"><stop offset="0" stop-color="#fffdf7"/><stop offset="1" stop-color="#d8cfc0"/></linearGradient>
+  </defs>
+  <g id="cartoon-vabes-left-wing" data-part="wing-left">
+    <path d="M79 124 C45 129 24 161 22 206 C36 202 43 197 51 185 L36 217 C58 212 78 193 88 165 Z" fill="url(#cartoon-vabes-wing)" stroke="#c8ac7e" stroke-width="1.2"/>
+    <path d="M72 134 Q43 152 31 192 Q53 179 70 151 M76 150 Q62 183 44 206" stroke="#7c7467" stroke-width="1.3"/>
+    <path d="M78 125 Q47 128 36 155 Q57 147 81 140 Z" fill="url(#cartoon-vabes-gold)"/>
+  </g>
+  <g id="cartoon-vabes-right-wing" data-part="wing-right">
+    <path d="M177 124 C211 129 232 161 234 206 C220 202 213 197 205 185 L220 217 C198 212 178 193 168 165 Z" fill="url(#cartoon-vabes-wing)" stroke="#c8ac7e" stroke-width="1.2"/>
+    <path d="M184 134 Q213 152 225 192 Q203 179 186 151 M180 150 Q194 183 212 206" stroke="#7c7467" stroke-width="1.3"/>
+    <path d="M178 125 Q209 128 220 155 Q199 147 175 140 Z" fill="url(#cartoon-vabes-gold)"/>
+  </g>
+  <g id="cartoon-vabes-body" data-part="torso">
+    <path d="M75 126 Q128 111 181 126 L184 173 Q179 224 128 234 Q77 224 72 173 Z" fill="url(#cartoon-vabes-ivory)" stroke="#ab9b84" stroke-width="1"/>
+    <path d="M82 149 Q128 166 174 149 Q163 196 128 222 Q93 196 82 149" fill="#fffaf0" opacity="0.22"/>
+    <path d="M107 168 L128 186 L149 168 L128 204 Z" fill="url(#cartoon-vabes-gold)"/>
+    <path d="M113 173 L128 187 L143 173 L128 195 Z" fill="#45433e"/>
+    <path d="M93 228 Q97 219 103 229 Q110 219 114 229 L116 237 L91 237 Z M142 229 Q146 219 153 229 Q159 219 163 228 L165 237 L140 237 Z" fill="url(#cartoon-vabes-gold)" stroke="#9d7846" stroke-width="1"/>
+  <g data-part="identity-badge" data-initial="V" transform="translate(128 193)"><path d="M-15 -17L0 17L15 -17" stroke="#18242d" stroke-opacity=".18" stroke-width="8.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M-15 -17L0 17L15 -17" stroke="#795422" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round"/></g></g>
+  <g id="cartoon-vabes-head" data-part="head">
+    <path d="M49 58 Q72 30 128 33 Q184 30 207 58 Q226 84 211 123 Q196 151 128 162 Q60 151 45 123 Q30 84 49 58 Z" fill="url(#cartoon-vabes-ivory)" stroke="#c8b8a1" stroke-width="1.2"/>
+    <path d="M52 75 Q85 51 120 82 L128 112 L136 82 Q171 51 204 75 Q216 105 194 128 Q173 145 128 154 Q83 145 62 128 Q40 105 52 75 Z" fill="url(#cartoon-vabes-face)"/>
+    <g id="cartoon-vabes-eye-glow" opacity="0"><ellipse cx="85" cy="100" rx="34" ry="36" fill="#edc475" opacity="0.18"/><ellipse cx="171" cy="100" rx="34" ry="36" fill="#edc475" opacity="0.18"/><ellipse cx="85" cy="100" rx="29" ry="31" stroke="#ffe0a1" stroke-width="2"/><ellipse cx="171" cy="100" rx="29" ry="31" stroke="#ffe0a1" stroke-width="2"/></g>
+    <g id="cartoon-vabes-eyes">
+      <ellipse cx="85" cy="100" rx="31" ry="33" fill="#b79761"/>
+      <ellipse cx="171" cy="100" rx="31" ry="33" fill="#b79761"/>
+      <ellipse cx="85" cy="100" rx="28" ry="30" fill="#473823"/>
+      <ellipse cx="171" cy="100" rx="28" ry="30" fill="#473823"/>
+      <ellipse cx="85" cy="101" rx="25" ry="27" fill="url(#cartoon-vabes-iris)"/>
+      <ellipse cx="171" cy="101" rx="25" ry="27" fill="url(#cartoon-vabes-iris)"/>
+      <g id="cartoon-vabes-pupils"><ellipse cx="88" cy="100" rx="16" ry="20" fill="#161b1b"/><ellipse cx="168" cy="100" rx="16" ry="20" fill="#161b1b"/><ellipse cx="94" cy="91" rx="6" ry="7" fill="#fffdf9"/><ellipse cx="174" cy="91" rx="6" ry="7" fill="#fffdf9"/><ellipse cx="81" cy="109" rx="2" ry="2" fill="#b7b7a8"/><ellipse cx="161" cy="109" rx="2" ry="2" fill="#b7b7a8"/></g>
+    </g>
+    <g id="cartoon-vabes-lids" opacity="0"><ellipse cx="85" cy="100" rx="32" ry="34" fill="url(#cartoon-vabes-face)"/><ellipse cx="171" cy="100" rx="32" ry="34" fill="url(#cartoon-vabes-face)"/><path d="M66 104 Q85 91 104 104 M152 104 Q171 91 190 104" stroke="#66533d" stroke-width="3" stroke-linecap="round"/></g>
+    <g id="cartoon-vabes-brows"><path d="M46 29 Q75 51 105 58 L128 82 L151 58 Q181 51 210 29 Q207 63 178 70 Q151 74 128 105 Q105 74 78 70 Q49 63 46 29 Z" fill="url(#cartoon-vabes-gold)" stroke="#e6d4af" stroke-width="1"/><path d="M51 35 Q77 57 102 62 M154 62 Q180 57 205 35" stroke="#fff4d7" stroke-width="1.5" opacity="0.65"/></g>
+    <g id="cartoon-vabes-mouth" opacity="0"><ellipse cx="128" cy="131" rx="9" ry="9" fill="#483323"/></g>
+    <g id="cartoon-vabes-beak"><path d="M128 109 Q142 114 137 125 L128 139 L119 125 Q114 114 128 109 Z" fill="url(#cartoon-vabes-gold)" stroke="#a47d48" stroke-width="1"/><path d="M128 111 L128 134 L121 123 Z" fill="#f5ddb1"/></g>
+  </g>
+</svg>

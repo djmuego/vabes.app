@@ -18,8 +18,39 @@
   });
   $$('[data-locale]').forEach(a => a.addEventListener('click', () => store.set('vabes.site.language', a.dataset.locale)));
   const burger = $('[data-menu]'), links = $('#nav-links');
-  burger?.addEventListener('click', () => { const open = burger.getAttribute('aria-expanded') !== 'true'; burger.setAttribute('aria-expanded', String(open)); links.classList.toggle('is-open', open); });
-  links?.addEventListener('click', e => { if (e.target.closest('a')) { burger?.setAttribute('aria-expanded', 'false'); links.classList.remove('is-open'); } });
+  if (burger && links) {
+    const mobileNav = matchMedia('(max-width:1080px)');
+    const isOpen = () => burger.getAttribute('aria-expanded') === 'true';
+    const firstLink = () => $('a[href]', links);
+    const setMenu = (open, { focusFirst = false, restoreFocus = false } = {}) => {
+      const expanded = mobileNav.matches && open;
+      burger.setAttribute('aria-expanded', String(expanded));
+      links.classList.toggle('is-open', expanded);
+      if (expanded && focusFirst) firstLink()?.focus();
+      else if (restoreFocus) burger.focus();
+    };
+    burger.addEventListener('click', () => setMenu(!isOpen(), { focusFirst: !isOpen() }));
+    links.addEventListener('click', e => { if (e.target.closest('a')) setMenu(false); });
+    doc.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && isOpen()) {
+        e.preventDefault();
+        setMenu(false, { restoreFocus: true });
+      }
+    });
+    doc.addEventListener('pointerdown', e => {
+      if (isOpen() && !links.contains(e.target) && !burger.contains(e.target)) {
+        setMenu(false, { restoreFocus: links.contains(doc.activeElement) });
+      }
+    });
+    doc.addEventListener('focusin', e => {
+      if (isOpen() && !links.contains(e.target) && !burger.contains(e.target)) setMenu(false);
+    });
+    mobileNav.addEventListener('change', () => {
+      const wasBurgerFocused = doc.activeElement === burger;
+      setMenu(false, { restoreFocus: mobileNav.matches && links.contains(doc.activeElement) });
+      if (!mobileNav.matches && wasBurgerFocused) firstLink()?.focus();
+    });
+  }
   const nav = $('[data-nav]');
   const onScroll = () => nav?.classList.toggle('is-scrolled', scrollY > 12);
   addEventListener('scroll', onScroll, { passive: true }); onScroll();
@@ -41,11 +72,6 @@
   doc.addEventListener('pointermove', e => { if (e.pointerType === 'touch') return; pointer.x = e.clientX; pointer.y = e.clientY; pointer.at = performance.now(); }, { passive: true });
 
   /* ——— Speech: Web Speech API, only after a click ——— */
-  const LINES = {
-    sofa: { ru: 'Привет! Я Софа. Я держу ваши проекты и AI-агентов на одном экране, слежу за лимитами и зову вас, только когда нужно ваше решение.', en: 'Hi! I’m Sofa. I keep your projects and AI agents in one view, watch the limits, and call you only when a decision is yours.', pitch: 1.18, rate: 1.02 },
-    cybra: { ru: 'Я Кибра. Если агент пошёл по кругу — остановлю его после текущей итерации. Квота останется целой.', en: 'I’m Cybra. If an agent starts going in circles, I stop it after the current iteration. Your quota stays safe.', pitch: .92, rate: 1.04 },
-    perla: { ru: 'Я Перла. Утром покажу, что сделано, что остановлено и что ждёт вашего ответа.', en: 'I’m Perla. In the morning I’ll show what’s done, what stopped and what is waiting for your answer.', pitch: 1.32, rate: 1 }
-  };
   const synth = 'speechSynthesis' in globalThis ? speechSynthesis : null;
   const pickVoice = () => {
     if (!synth) return null;
@@ -57,30 +83,31 @@
   synth?.getVoices();
   let speaking = null;
   function speak(id, owl, bubble, textEl) {
-    const line = LINES[id] || LINES.sofa, text = line[lang];
+    const text = ART[id]?.lines?.[lang];
+    if (!text) return;
     if (speaking) speaking.stop();
-    let i = 0, timer = 0, hideTimer = 0, done = false;
+    let i = 0, timer = 0, hideTimer = 0, done = false, audio = null;
     bubble.hidden = false; bubble.classList.remove('is-done'); textEl.textContent = '';
     const type = () => { textEl.textContent = text.slice(0, ++i); if (i < text.length) timer = setTimeout(type, text[i - 1] === ',' || text[i - 1] === '.' ? 140 : 26); else finish(); };
     const finish = () => { if (done) return; done = true; bubble.classList.add('is-done'); if (!synth?.speaking && (!audio || audio.paused || audio.ended)) owl?.talk(false); hideTimer = setTimeout(() => { bubble.hidden = true; }, 6500); };
     owl?.talk(true); owl?.gesture('auto');
-    const recorded = (globalThis.VabesSiteVoices || []).includes(`${id}-${lang}`);
-    let audio = null;
-    if (recorded) {
-      synth?.cancel();
-      audio = new Audio(`/assets/voice/${id}-${lang}.mp3`); audio.volume = .85;
+
+    const clip = ART[id]?.audio?.[lang];
+    if (clip) {
+      audio = new Audio(clip);
+      audio.volume = .75;
       audio.onended = audio.onerror = () => owl?.talk(false);
       audio.play().catch(() => owl?.talk(false));
     } else if (synth && lang === 'en') {
       /* Browser TTS only for English; Russian browser voices sound robotic — text only until the ElevenLabs file exists. */
       synth.cancel();
       const u = new SpeechSynthesisUtterance(text);
-      u.lang = lang === 'ru' ? 'ru-RU' : 'en-US'; u.voice = pickVoice(); u.pitch = line.pitch; u.rate = line.rate;
+      u.lang = lang === 'ru' ? 'ru-RU' : 'en-US'; u.voice = pickVoice();
       u.onend = u.onerror = () => owl?.talk(false);
       synth.speak(u);
     }
     type();
-    speaking = { stop() { clearTimeout(timer); clearTimeout(hideTimer); synth?.cancel(); if (audio) { audio.pause(); audio.src = ''; } owl?.talk(false); bubble.hidden = true; } };
+    speaking = { stop() { clearTimeout(timer); clearTimeout(hideTimer); synth?.cancel(); if (audio) { audio.pause(); audio.removeAttribute('src'); } owl?.talk(false); bubble.hidden = true; } };
     return speaking;
   }
 
@@ -89,21 +116,24 @@
   const owls = new Set(); let serial = 0;
   class Owl {
     constructor(host) {
-      this.host = host; this.kind = host.dataset.owl; this.id = host.dataset.owlId || ({ natural: 'sofa', robot: 'cybra', hologram: 'perla' })[this.kind];
+      this.host = host; this.kind = host.dataset.owl;
       this.static = host.hasAttribute('data-owl-static');
       this.look = Number(host.dataset.look || 0);
       const p = 'o' + (++serial) + this.kind[0];
-      const src = (ART[this.kind] || '').replace(/id="([^"]+)"/g, (_, x) => `id="${p}-${x}"`).replace(/url\(#([^)]+)\)/g, (_, x) => `url(#${p}-${x})`).replace(/href="#([^"]+)"/g, (_, x) => `href="#${p}-${x}"`);
+      const entry = ART[this.kind];
+      if (!entry) return;
+      const approved = globalThis.VabesHandRig?.markup(entry.art, {sourceAppearanceId: this.kind === '01-vabes' ? 'natural' : null, color: entry.color}) || entry.art;
+      const src = approved.replace(/id="([^"]+)"/g, (_, x) => `id="${p}-${x}"`).replace(/url\(#([^)]+)\)/g, (_, x) => `url(#${p}-${x})`).replace(/href="#([^"]+)"/g, (_, x) => `href="#${p}-${x}"`);
       host.insertAdjacentHTML('afterbegin', src);
       this.svg = host.querySelector('svg'); if (!this.svg) return;
       this.svg.classList.add('owl-svg'); this.svg.setAttribute('aria-hidden', 'true'); this.svg.removeAttribute('width'); this.svg.removeAttribute('height');
       const q = s => this.svg.querySelector(s), qa = s => [...this.svg.querySelectorAll(s)];
-      if (this.kind === 'natural') {
-        this.head = q(`#${p}-head`); this.wings = [q(`#${p}-left-wing`), q(`#${p}-right-wing`)]; this.pupils = [q(`#${p}-pupils`)]; this.lids = [q(`#${p}-lids`)]; this.mouth = q(`#${p}-mouth`); this.glow = q(`#${p}-eye-glow`);
+      if (this.kind === '01-vabes') {
+        this.head = q('[id$="-head"]'); this.wings = [q('[data-limb=arm][data-part=wing-left]') || q('[id$="-left-wing"]'), q('[data-limb=arm][data-part=wing-right]') || q('[id$="-right-wing"]')]; this.pupils = [q('[id$="-pupils"]')]; this.lids = [q('[id$="-lids"]')]; this.mouth = q('[id$="-mouth"]'); this.glow = q('[id$="-eye-glow"]');
       } else {
         this.head = q('[data-part=head-lift]') || q('[data-part=head]'); this.wings = [q('[data-part=wing-left]'), q('[data-part=wing-right]')]; this.pupils = qa('[data-part=gaze-left],[data-part=gaze-right]'); this.lids = qa('[data-part=lid-left],[data-part=lid-right]'); this.mouth = q('[data-part=mouth]'); this.glow = q('[data-part=core-halo]') || q('[data-part=anchor-light]');
       }
-      this.hover = this.kind === 'hologram';
+      this.hover = this.kind === '05-evi';
       this.s = { gx: 0, gy: 0, tilt: 0, wingL: 0, wingR: 0, blink: 0, y: 0, talk: 0 };
       this.nextBlink = 1 + Math.random() * 3; this.nextIdle = 3 + Math.random() * 5; this.g = null; this.talking = false; this.target = null; this.seed = Math.random() * 10;
       this.visible = true;
@@ -115,13 +145,14 @@
         const b = e => e?.getBBox?.(); const hb = b(this.head);
         if (!hb || !hb.width) return null;
         const wl = b(this.wings[0]), wr = b(this.wings[1]);
-        this.pv = { head: [hb.x + hb.width / 2, hb.y + hb.height * .92], wl: wl && wl.width ? [wl.x + wl.width * .88, wl.y + wl.height * .12] : null, wr: wr && wr.width ? [wr.x + wr.width * .12, wr.y + wr.height * .12] : null, mouth: b(this.mouth) };
+        const armPivot = wing => wing?.dataset.armPivotX && wing?.dataset.armPivotY ? [Number(wing.dataset.armPivotX), Number(wing.dataset.armPivotY)] : null;
+        this.pv = { head: [hb.x + hb.width / 2, hb.y + hb.height * .92], wl: armPivot(this.wings[0]) || (wl?.width ? [wl.x + wl.width * .88, wl.y + wl.height * .12] : null), wr: armPivot(this.wings[1]) || (wr?.width ? [wr.x + wr.width * .12, wr.y + wr.height * .12] : null), mouth: b(this.mouth) };
         return this.pv;
       } catch { return null; }
     }
     gesture(kind = 'auto') {
       if (reduced.matches) return;
-      if (kind === 'auto') kind = this.kind === 'robot' ? 'nod' : this.kind === 'hologram' ? 'flutter' : 'wave';
+      if (kind === 'auto') kind = this.kind === '03-ada' ? 'nod' : this.kind === '05-evi' ? 'flutter' : 'wave';
       this.g = { kind, t0: performance.now() / 1000, dur: kind === 'nod' ? 1.1 : kind === 'tilt' ? 1.4 : 1.5 };
     }
     talk(on) { this.talking = on; }
@@ -158,13 +189,13 @@
       // Apply
       const [hx, hy] = pv.head;
       this.head?.setAttribute('transform', `rotate(${(s.tilt + nod).toFixed(2)} ${hx} ${hy}) translate(${(s.gx * 3).toFixed(2)} ${(s.gy * 2 + nod * .3).toFixed(2)})`);
-      const px = s.gx * (this.kind === 'natural' ? 5 : 7), py = s.gy * (this.kind === 'natural' ? 4 : 6);
+      const px = s.gx * (this.kind === '01-vabes' ? 5 : 7), py = s.gy * (this.kind === '01-vabes' ? 4 : 6);
       this.pupils.forEach(e => e?.setAttribute('transform', `translate(${px.toFixed(2)} ${py.toFixed(2)})`));
       this.lids.forEach(e => e?.setAttribute('opacity', s.blink.toFixed(2)));
       if (this.mouth) { this.mouth.setAttribute('opacity', (s.talk > .05 ? .35 + s.talk * .65 : 0).toFixed(2)); }
       if (pv.wl && this.wings[0]) this.wings[0].setAttribute('transform', `rotate(${(s.wingL).toFixed(2)} ${pv.wl[0]} ${pv.wl[1]})`);
       if (pv.wr && this.wings[1]) this.wings[1].setAttribute('transform', `rotate(${(s.wingR).toFixed(2)} ${pv.wr[0]} ${pv.wr[1]})`);
-      if (this.glow && this.kind === 'natural') this.glow.setAttribute('opacity', (this.talking ? .6 : 0).toFixed(2));
+      if (this.glow && this.kind === '01-vabes') this.glow.setAttribute('opacity', (this.talking ? .6 : 0).toFixed(2));
       const bob = this.hover ? Math.sin(t * 1.6 + this.seed) * 4 : Math.sin(t * 1.1 + this.seed) * .8;
       this.svg.style.transform = `translateY(${(bob - hop).toFixed(2)}px)`;
     }
@@ -255,18 +286,39 @@
       });
     });
     const hello = $('[data-hello]', stage), bubble = $('[data-speech]', stage), hint = $('[data-hello-hint]', stage);
-    hello?.addEventListener('click', () => { hint?.classList.add('is-hidden'); speak('sofa', hello.owl, bubble, $('[data-speech-text]', bubble)); });
+    hello?.addEventListener('click', () => { hint?.classList.add('is-hidden'); speak(hello.dataset.owl, hello.owl, bubble, $('[data-speech-text]', bubble)); });
     setTimeout(() => sofa?.gesture('wave'), 1200);
   }
 
-  /* ——— Steps: auto-advance, click to choose ——— */
+  /* ——— Steps: explicit disclosures; static content remains readable without JS. ——— */
   const steps = $('[data-steps]'), art = $('[data-steps-art]');
   if (steps) {
-    const items = $$('li', steps); let cur = 0, timer = 0;
-    const set = i => { cur = i; items.forEach((li, j) => li.classList.toggle('is-active', j === i)); art?.setAttribute('data-active', String(i)); };
-    const auto = () => { clearInterval(timer); if (!reduced.matches) timer = setInterval(() => set((cur + 1) % items.length), 4200); };
-    items.forEach((li, i) => { li.tabIndex = 0; li.addEventListener('click', () => { set(i); auto(); }); li.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); set(i); auto(); } }); });
-    set(0); new IntersectionObserver(es => es.forEach(e => e.isIntersecting ? auto() : clearInterval(timer))).observe(steps);
+    const items = $$('li', steps);
+    const panels = items.map(li => $('p', li));
+    const buttons = items.map((li, i) => {
+      const heading = $('h3', li), button = doc.createElement('button');
+      panels[i].id = `idea-step-${i}`;
+      button.type = 'button';
+      button.className = 'step-toggle';
+      button.dataset.stepSelect = String(i);
+      button.textContent = heading.textContent;
+      button.setAttribute('aria-controls', panels[i].id);
+      heading.replaceChildren(button);
+      return button;
+    });
+    let cur = 0;
+    const set = i => {
+      cur = i;
+      items.forEach((li, j) => {
+        li.classList.toggle('is-active', j === i);
+        buttons[j].setAttribute('aria-expanded', String(j === i));
+        panels[j].hidden = j !== i;
+      });
+      if (i < 0) art?.removeAttribute('data-active');
+      else art?.setAttribute('data-active', String(i));
+    };
+    buttons.forEach((button, i) => button.addEventListener('click', () => set(cur === i ? -1 : i)));
+    set(0);
   }
 
   /* ——— Device tilt ——— */
@@ -293,6 +345,45 @@
   }
 
   /* The existing atelier keeps its layout; a shared-registry controller owns its selected character. */
+  for (const sofaCoding of $$('[data-sofa-coding]')) {
+    const motion = globalThis.VabesMascotMotion;
+    const art = globalThis.VabesTeamArt;
+    const sofa = art?.characters.find(hero => hero.id === '06-sofa');
+    const themeArt = globalThis.VabesThemeArt;
+    if (motion && sofa?.rig && themeArt) {
+      const stage = $('[data-sofa-stage]', sofaCoding);
+      const theme = sofa.compatibilityTheme;
+      let renderer;
+      try {
+        // The renderer reads its art synchronously. Restore the atelier's provider before mounting it.
+        globalThis.VabesThemeArt = {
+          svg: (_, namespace) => art.svg(sofa.id, namespace),
+          capabilities: () => sofa.rig
+        };
+        renderer = new motion.Renderer(stage, theme);
+      } catch {
+        stage.replaceChildren();
+      } finally {
+        globalThis.VabesThemeArt = themeArt;
+      }
+      if (renderer) {
+        $('.sofa-fallback', sofaCoding).hidden = true;
+        const director = new motion.MotionDirector({ theme, demo: true });
+        let visible = false;
+        new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; }).observe(sofaCoding);
+        hooks.add((time, dt) => {
+          if (!visible || reduced.matches) return;
+          if (!director.active) director.play('ship-buttons-calm');
+          const input = { mood: 'working' };
+          const pose = director.step(dt, input, true);
+          renderer.draw(time, dt, input, true, pose);
+          const { id, progress } = director.presentation();
+          globalThis.VabesHandRig?.prop(renderer.svg, id, progress);
+        });
+      }
+    }
+  }
+
   globalThis.VabesMountTeamAtelier?.();
 
 })();
