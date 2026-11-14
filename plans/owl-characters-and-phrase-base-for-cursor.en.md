@@ -33,3 +33,12 @@ Two manner choices (calm-witty/comic-team) are independent from Teacher context,
 Event mappings explicitly distinguish observed fields, missing validated adapters and proposed UI hooks. A REVIEW event is not GO; new commit is not tests passed; an iteration cap is not provider quota. Scene turn.hero owns the referenced line; suppress duplicate generic event announcements while a scene owns playback. Decorative props never command agents. Preserve the owner's critical-wake preferences and saved quiet settings.
 
 Offline playback of known masters is free of new generation, but unknown text still needs chosen synthesis or text-only fallback. ElevenLabs is TTS, not the reasoning/knowledge model. No automatic cache-miss spending. No batch generation before text/casting/cost approval; generation-manifest currently forbids it. Next bounded implementation uses existing Cursor K after its current claim, with fake event sources and one shared audio queue; no server restart, publication or new workers authorized by this packet.
+
+
+## Architect addendum — current cast scope and scene boundary (2026-11-09)
+
+The current display identity source is brand/agents/team-registry-v01.json (vabes-nine-heroes-v1, version 2), with nine heroes. The existing 320-row W113 phrase bank covers eight stable IDs and remains a valid subset. Keep 02-bid and the bid-* line IDs unchanged while displaying the current name Bik; 09-adam is not covered by this bank and stays out of W113 until a separate text/casting decision.
+
+The audio state remains draft-only: voice IDs are unassigned, approvedToSpend=false, batch generation is disabled, and audioFilesGenerated=0. The configured app/voice/bank directory is absent. All 20 catalog scenes are stageOnly; the generated W91 runtime resolves policy and presence but does not load or play phrase assets. The W89 playback queue only tracks live-stream cancellation callbacks. Keep W113 scene wiring parked until an exact, non-frozen production call site and its single-writer release are identified. Preserve text-only fallback for missing local assets. Do not infer audio delivery, add voice assignments, generate clips, or wire the stage-only scenes into the frozen Home surfaces.
+
+The current manifest priority for K remains W89 clean-READY reconciliation, then G07-CURATION-C-WIRE. Revisit W113 after those priorities and the call-site gate above.

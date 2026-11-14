@@ -1,15 +1,12 @@
-/* Explicit local introductions: installed browser voices or prebuilt offline clips. */
+/* Explicit recorded introductions. Missing or failed audio stays text-only. */
 (() => {
  'use strict';
- function create({getHero, getLanguage, getAudioSource, onState = () => {}} = {}) {
-  const synth = globalThis.speechSynthesis;
-  let dead = false, muted = false, generation = 0, utterance = null, audio = null, guard = 0;
+ function create({getHero, getLanguage, getAudioSource, getVolume, onState = () => {}} = {}) {
+  let dead = false, muted = false, generation = 0, audio = null, guard = 0, volume = .45;
   let state = {active: false, pending: false, status: 'idle', caption: '', heroId: '', language: 'ru', muted: false, mode: null};
   const language = () => getLanguage?.() === 'en' ? 'en' : 'ru';
-  const localVoice = () => {
-   try { return synth?.getVoices?.().find(voice => voice.localService === true && (language() === 'en' ? /^en(?:[-_]|$)/i : /^ru(?:[-_]|$)/i).test(voice.lang || '')) || null; }
-   catch { return null; }
-  };
+  const boundedVolume = value => typeof value === 'number' && Number.isFinite(value) ? Math.min(1, Math.max(0, value)) : volume;
+  const currentVolume = () => { try { volume = boundedVolume(getVolume?.()); } catch {} return volume; };
   const audioSource = () => {
    try {
     const hero = getHero?.(), lang = language();
@@ -28,9 +25,7 @@
    try { owned.pause(); owned.removeAttribute?.('src'); owned.load?.(); } catch {}
   }
   function cancel(status = 'stopped') {
-   const hadSpeech = !!utterance;
-   generation++; clearTimeout(guard); guard = 0; utterance = null;
-   if (hadSpeech) { try { synth?.cancel?.(); } catch {} }
+   generation++; clearTimeout(guard); guard = 0;
    releaseAudio();
    if (!dead) publish({active: false, pending: false, status});
   }
@@ -44,29 +39,15 @@
    const token = generation;
    const finish = status => {
     if (dead || token !== generation) return;
-    clearTimeout(guard); guard = 0; utterance = null; releaseAudio();
+    clearTimeout(guard); guard = 0; releaseAudio();
     publish({active: false, pending: false, status});
    };
-   const startGuard = () => { guard = setTimeout(() => { if (token === generation) cancel('text-only'); }, 15000); };
-   const voice = localVoice();
-   // Never use the browser default: it may be a remote voice with the wrong language.
-   if (voice && typeof globalThis.SpeechSynthesisUtterance === 'function') {
-    const current = new SpeechSynthesisUtterance(caption);
-    current.voice = voice; current.lang = voice.lang; current.rate = 1; current.pitch = 1; current.volume = .75;
-    utterance = current;
-    current.onstart = () => { if (!dead && token === generation && utterance === current) publish({pending: false, active: true, status: 'speaking'}); };
-    current.onend = () => { if (utterance === current) finish('finished'); };
-    current.onerror = () => { if (utterance === current) finish('text-only'); };
-    publish({pending: true, active: false, status: 'starting', mode: 'local-voice'});
-    startGuard();
-    try { synth.speak(current); return true; }
-    catch { finish('text-only'); return false; }
-   }
+   const startGuard = () => { guard = setTimeout(() => { if (token === generation) cancel('text-only'); }, 30000); };
    const source = audioSource();
    if (!source || typeof globalThis.Audio !== 'function') return false;
    try {
     const current = new Audio(); audio = current;
-    current.preload = 'none'; current.volume = .75;
+    current.preload = 'none'; current.volume = currentVolume();
     current.onplaying = () => { if (!dead && token === generation && audio === current) publish({pending: false, active: true, status: 'speaking'}); };
     current.onended = () => { if (audio === current) finish('finished'); };
     current.onerror = () => { if (audio === current) finish('text-only'); };
@@ -78,9 +59,10 @@
     return true;
    } catch { finish('text-only'); return false; }
   }
+  function setVolume(value) { volume = boundedVolume(value); if (audio) audio.volume = volume; return volume; }
   function setMuted(value) { muted = value === true; cancel(muted ? 'muted' : 'idle'); }
   function destroy() { if (dead) return; cancel('stopped'); dead = true; }
-  return Object.freeze({speak, cancel, setMuted, destroy, read: () => ({...state}), get available() { return !!localVoice() || (!!audioSource() && typeof globalThis.Audio === 'function'); }});
+  return Object.freeze({speak, cancel, setMuted, setVolume, destroy, read: () => ({...state, volume}), get available() { return !!audioSource() && typeof globalThis.Audio === 'function'; }});
  }
  globalThis.VabesCharacterGreetings = Object.freeze({create});
 })();

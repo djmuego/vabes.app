@@ -273,7 +273,13 @@
       "mapDocs": [
         "D:\\project\\PULSATORIA\\BOARD.md",
         "D:\\project\\PULSATORIA\\PULSATORIA_RULES_AND_PLAN.md",
-        "D:\\project\\PULSATORIA\\HANDOFF-LOOPS.md"
+        "D:\\project\\PULSATORIA\\HANDOFF-LOOPS.md",
+        "D:\\project\\PULSATORIA\\docs\\development-plan.md",
+        "D:\\project\\PULSATORIA\\docs\\playbook-coverage.md",
+        "D:\\project\\PULSATORIA\\.business\\Паспорт проекта.md",
+        "D:\\project\\PULSATORIA\\.business\\Карта проекта — business+Obsidian (адаптация Vabes).md",
+        "D:\\project\\PULSATORIA\\Obsidian\\index.md",
+        "D:\\project\\PULSATORIA\\Obsidian\\20 Архитектура\\Методика business+Obsidian — адаптация Vabes (карта проекта).md"
       ],
       "statusFile": "D:\\project\\PULSATORIA\\.dispatch\\status.json",
       "name": "PULSATORIA",

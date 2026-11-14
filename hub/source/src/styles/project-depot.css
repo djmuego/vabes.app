@@ -1,0 +1,36 @@
+.gx-site .gx-site-depot {
+  width: 132px;
+  height: 68px;
+  left: -18px;
+  bottom: -42px;
+  display: grid;
+  justify-items: center;
+  overflow: visible;
+}
+.gx-site-depot__art { width: 96px; height: 70px; }
+.gx-site-depot__sign {
+  position: absolute;
+  bottom: 57px;
+  left: 0;
+  width: 132px;
+  display: grid;
+  justify-items: center;
+  gap: 3px;
+  font: 600 9px/1.25 var(--sans, system-ui);
+  color: var(--text-2);
+  text-align: center;
+}
+.gx-site-depot__title { font-size: 9px; letter-spacing: .03em; }
+.gx-site-depot__providers { display: flex; flex-wrap: wrap; justify-content: center; gap: 3px; }
+.gx-site-depot__providers > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  max-width: 132px;
+  padding: 2px 4px;
+  border: 1px solid color-mix(in srgb, var(--border) 70%, transparent);
+  border-radius: 4px;
+  color: var(--text-2);
+  background: var(--surface);
+  overflow-wrap: anywhere;
+}

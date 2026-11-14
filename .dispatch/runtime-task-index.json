@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-11-06T11:18:44+07:00",
+  "updatedAt": "2026-11-11T00:25:36+07:00",
   "canonicalRoot": "D:\\project\\vabes.app",
   "taskSource": "Explicit absolute paths; do not resolve against worktree cwd",
   "tasks": [
@@ -145,10 +145,10 @@
       "priority": 0,
       "implementer": "K",
       "reviewer": "C",
-      "state": "NO-GO at verified READY SHA 8f4c4ed7c8260b9bd0b9783b46b210aaab815e57: duplicate equal-time JSON-AUTH markers are order-dependent and can authorize despite a conflicting hash; impossible calendar date 2026-02-30 is accepted; source-only.",
-      "next": "K: after exact file-claim check, fail closed on exact/conflicting duplicate markers for one path+timestamp regardless of row order; strictly validate calendar dates; add duplicate-order, exact-duplicate, Feb-30 and leap-day regressions; preserve existing zone/future/stale/newest-hash/one-use cases; submit newer clean READY. No runtime/restart/provider.",
-      "reviewCommit": "8f4c4ed7c8260b9bd0b9783b46b210aaab815e57",
-      "reviewedAt": "2026-11-06T07:12:23+07:00"
+      "state": "SCOPED GO at verified READY SHA 102d9ad11cc7e44959400e3387143eed6b6a0eea for JSON-AUTH duplicate rejection and strict calendar validation; source-only; root integration/runtime unverified.",
+      "next": "The QH-1 review pointer is superseded: READY 7cdaf49e3a7f4147f6bb0ed70ca18c9d6b4c4f3a is an ancestor of current OWNER-QUEUE-HYGIENE HEAD 20607fbc84f0f3afa1abc818cfc544c799a8284b, whose reviewed QH-2 report explicitly includes the QH-1 fixture fallback. No standalone review at 7cd. QH-1/QH-2 are complete; K next follows the current W89 entry after exact source-claim checks, using D:\\project\\vabes.app\\plans\\w89-live-tts-cancel-after-await-for-cursor.en.md for captured-audio/immutable-dispatch cleanup and the deferred A-stop-B regression. State Guard root integration remains gated by ENGINE-INTEGRATION; no runtime/restart.",
+      "reviewCommit": "102d9ad11cc7e44959400e3387143eed6b6a0eea",
+      "reviewedAt": "2026-11-09T07:19:21+07:00"
     },
     {
       "id": "OWNER-QUEUE-HYGIENE",
@@ -157,8 +157,11 @@
       "priority": 0,
       "implementer": "K",
       "reviewer": "C",
-      "state": "queued",
-      "next": "K: QH-1 only - pure app/lib/decision-model.mjs + node:test + fixtures (60 legacy decisions of status.json, every OWNER-ANSWERS line with secrets masked). Then QH-2..QH-5, one slice per claim."
+      "state": "QH-1/QH-2 SCOPED GO at 20607fbc84f0f3afa1abc818cfc544c799a8284b; source-only; runtime unverified; QH-2 claim released",
+      "next": "QH-1 and QH-2 are complete at reviewed scoped-GO SHA 20607fbc84f0f3afa1abc818cfc544c799a8284b. The QH-1 fixture fallback from 7cdaf49e3a7f4147f6bb0ed70ca18c9d6b4c4f3a is inherited and explicitly covered in D:\\project\\vabes.app\\.dispatch\\reviews\\OWNER-QUEUE-HYGIENE-QH2-STATUS-PENDING-20607fbc-20261109.md; do not review 7cd separately. K next per the current W89 manifest after exact source-claim checks: implement the existing stale-audio ownership fix in D:\\project\\vabes.app\\plans\\w89-live-tts-cancel-after-await-for-cursor.en.md, binding late cleanup/completion to the captured audio instance and immutable dispatch/turn, with the specified deferred A-stop-B regression. Stop at READY; no provider/runtime/restart/deploy/main.",
+      "reviewCommit": "20607fbc84f0f3afa1abc818cfc544c799a8284b",
+      "reviewedAt": "2026-11-09T07:45:14+07:00",
+      "reviewEvidence": "D:\\project\\vabes.app\\.dispatch\\reviews\\OWNER-QUEUE-HYGIENE-QH2-STATUS-PENDING-20607fbc-20261109.md"
     },
     {
       "id": "PRIMARY-CHECKOUT-SEPARATION",
@@ -177,8 +180,8 @@
       "priority": 1,
       "implementer": "K",
       "reviewer": "C",
-      "state": "queued-after-STATE-GUARD-and-OWNER-QUEUE-HYGIENE",
-      "next": "K: classifyLiveness pure function + tests only; wiring is a second slice after the restart gate."
+      "state": "SCOPED GO at verified READY SHA 363f1b08d28754a56d0b96f873fe9ceaff2b45be for required nonblank runnerPath at the pure classifier boundary; source-only; runtime/integration unverified.",
+      "next": "At the next valid integration window and after an exact app/monitor.mjs writer check, reconcile the existing reviewed BOARD-LIVENESS-IDENTITY-WIRE call site (d3609fcc46925239e96a44c144acf114482d1621) with the required nonblank runnerPath rule; preserve STOP/HOLD and add missing/blank-path call-site coverage. No duplicate helper, runtime claim, or restart."
     },
     {
       "id": "P0-FALSE-LIMIT",
@@ -210,7 +213,9 @@
       "id": "W91-LIVE-VOLUME",
       "decisionId": "W91",
       "spec": "D:\\project\\vabes.app\\plans\\live-speech-volume-for-cursor.en.md",
-      "priority": 1
+      "priority": 1,
+      "state": "NO-GO at verified READY SHA be7b9108f3ee7bb4a942021c40f4402d0bae1694: app/index.html still contains the prior embedded runtime and direct owl-chat handler; the new standalone runtime/owl-chat integration is not synchronized into that artifact, and the regression does not compare or exercise the embedded code. The existing inline handler is separate and not shown broken. Source-only; runtime unverified. Focused helper suite: 11/11; READY-reported 90/90 not rerun.",
+      "next": "K: after exact claims on app/index.html and the live-volume embed/generation path, synchronize the embedded runtime and owl-chat handler with the updated production sources. Add export/handler parity plus an embedded-handler fake test for same-player 0.8 to 0.2 to 0, no synthesis/replay, and immediate zero mute. Preserve unrelated shell markers; stop at clean full-SHA READY. Source-only; no runtime, provider, restart, deploy, or main."
     },
     {
       "id": "W91",
@@ -231,9 +236,15 @@
       "id": "G07",
       "decisionId": "TOKENS-DATASET-CURATION",
       "spec": "D:\\project\\vabes.app\\plans\\tokens-log-curation-for-cursor.en.md",
-      "priority": 2,
-      "state": "TOKENS-DATASET-CURATION reconciled to canonical G07 (P1), not a second ID. Existing A-D split is ready. Source-only acceptance is scoped: A redaction patterns; B pure metrics and iteration telemetry. Task outcomes/rework lack an authoritative task/acceptance/attempt-history source. C, D and UI/runtime remain incomplete; G07 stays partial.",
-      "next": "After STATE-GUARD, OWNER-QUEUE-HYGIENE, BOARD-INCIDENT-SLA and W89 in the current work order, and after exact claim/worktree checks, K continues the first incomplete slice in D:\\project\\vabes.app\\plans\\tokens-g07-slices-for-cursor.en.md (A -> B/C -> D; B/C parallel only on disjoint files). Do not duplicate accepted modules or create a new task/spec ID. Keep raw logs immutable; measured/estimated/unknown usage and counterfactual API-equivalent cost separate from actual subscription/spend; source/runtime status separate."
+      "priority": 1,
+      "state": "scoped-go-source-only at verified READY SHA 6213cfe5e7dbab314f56d6e144316b6068e5b955; runtime and official pricing data unverified.",
+      "next": "K: continue at D:\\project\\vabes.app\\plans\\state-guard-json-board-auth-for-cursor.en.md after an exact source-claim check. Enforce strict per-path BOARD authorization tied to the exact expected SHA-256, refresh the baseline once, and keep unknown/malformed authorization fail-closed. Focused tests only; stop at READY; no runtime or restart.",
+      "reviewCommit": "6213cfe5e7dbab314f56d6e144316b6068e5b955",
+      "reviewedAt": "2026-11-10T16:02:39+07:00",
+      "reviewEvidence": "D:\\project\\vabes.app\\.dispatch\\reviews\\G07-CURATION-C-WIRE-CLEAN-READY-6213cfe-20261110.md",
+      "candidateCommit": "6213cfe5e7dbab314f56d6e144316b6068e5b955",
+      "candidateReadyAt": "2026-11-10T10:08:30+07:00",
+      "candidateVerifiedAt": "2026-11-10T15:29:00+07:00"
     },
     {
       "id": "G21",
@@ -255,25 +266,51 @@
       "implementer": "K",
       "reviewer": "C",
       "state": "SCOPED GO at READY SHA 208ae877591a39a5c86ea023ecac7265c0cd6c0f for fail-closed non-Codex routing; source-only; runtime unverified. Current monitor input has only unstructured iteration-log tail and filesystem mtime; no authoritative non-Codex invocation evidence contract.",
-      "next": "Future non-Codex positive support is blocked until a provider-specific producer contract binds structured evidence to the current invocation; document source/fields/provenance and add fresh, stale, and text-echo regressions before wiring. Do not treat Codex P0-LIMIT-SIGNAL as a non-Codex unlock. No provider calls/runtime/restart. Review: D:\\project\\vabes.app\\.dispatch\\reviews\\BOARD-INCIDENT-SLA-CLAUDE-TEXT-UNKNOWN-208ae87-20261106.md"
+      "next": "Cursor-specific source decision 2026-11-10T19:36:17+07:00: official Cursor Agent CLI docs describe JSON only on success; failures are non-zero plus stderr, and stream-json may end without a terminal result. No typed provider quota-refusal event is documented. Keep Cursor provider-limit state unknown; do not infer quota from exit status, stderr, missing result, assistant text, or iteration-log text. Reopen only if an official typed refusal is bound to the current invocation (provider, invocation/session ID, refusal code, event time, resetAt or explicit unknown), then test fresh, stale-invocation, text-echo, and ordinary-error cases before wiring. Future non-Codex positive support stays blocked; Codex P0-LIMIT-SIGNAL remains separate. Evidence: .dispatch/reviews/BOARD-INCIDENT-SLA-CURSOR-PROVIDER-SIGNAL-20261110.md; https://cursor.com/docs/cli/reference/output-format; prior scoped review .dispatch/reviews/BOARD-INCIDENT-SLA-CLAUDE-TEXT-UNKNOWN-208ae87-20261106.md. K's current independent next remains STATE-GUARD-JSON-BOARD-AUTH test-only after exact claim check. No provider calls/runtime/restart."
     },
     {
       "id": "W89",
       "decisionId": "W89-LIVE-DRAWER-LATENCY",
       "spec": "D:\\project\\vabes.app\\plans\\w89-live-drawer-latency-for-cursor.en.md",
-      "priority": 1
+      "priority": 1,
+      "state": "NO-GO at verified READY SHA 2089d8e3436d2963cced730b6ad93b2d10bd90e6: the Home Console block is present in the current generated index, but the new embed regression checks source text and checked-in HTML without exercising regeneration; a missing preserved-block insertion would not fail the test. Source-only; runtime/served UI unverified.",
+      "reviewCommit": "2089d8e3436d2963cced730b6ad93b2d10bd90e6",
+      "reviewedAt": "2026-11-10T16:15:52+07:00",
+      "reviewEvidence": "D:\\project\\vabes.app\\.dispatch\\reviews\\W89-HOME-OWL-EMBED-RECONCILE-2089d8e-20261110.md",
+      "next": "K: after exact claims on the W89 embed generator and related regression files, use a disposable temp project fixture seeded with the reviewed READY inputs; run app/sync-owl-assets.ps1 in default write mode against fixture app/index.html (not -ValidateOnly). Assert exactly one VABES_OWL_ASSETS span and one VABES_HOME_CONSOLE block, each required Home export once, flow-home once after the block, and unchanged shell markers. Mutation case: remove literal $scripts += $preservedHomeConsole and $scripts += $preservedFlowHome only from the fixture script; the same output assertions must fail. Clean fixture in finally, run home-root parity 6/6 and focused W89 bundle, then submit clean full-SHA READY. Source-only; no primary integration, runtime, provider, restart, deploy, or main.",
+      "candidateCommit": "2089d8e3436d2963cced730b6ad93b2d10bd90e6",
+      "candidateReadyAt": "2026-11-10T15:42:00+07:00",
+      "candidateVerifiedAt": "2026-11-10T16:15:52+07:00"
     },
     {
       "id": "CHAT-MESSAGE-ACTIONS",
       "decisionId": "CHAT-MESSAGE-ACTIONS",
       "spec": "D:\\project\\vabes.app\\plans\\chat-message-actions-and-single-confirm-for-cursor.en.md",
-      "priority": 1
+      "priority": 1,
+      "state": "SCOPED GO at verified READY SHA be1b0b19c5159f45e7547153b6129fd34de16e46 for source store/call-site integration and lifecycle-index embed; SCOPED GO at verified READY SHA 8b955f6c23f2d48e090b479ebb1adc1920c8f247 for the generated-runtime classic-script regression guard; source-only; served/runtime UI unverified.",
+      "next": "K: after exact writer-claim checks for app/owl-chat.js and app/voice-live-runtime.js, take W89-LIVE-TTS-CANCEL-AFTER-AWAIT per D:\\project\\vabes.app\\plans\\w89-live-tts-cancel-after-await-for-cursor.en.md; revalidate the dispatch after TTS/AudioContext awaits and before playback/fallback; add deferred fake Stop/teardown tests, preserve session A/B rejection, and submit a clean newer READY. No provider, runtime, restart, deploy or main.",
+      "reviewCommit": "8b955f6c23f2d48e090b479ebb1adc1920c8f247",
+      "reviewedAt": "2026-11-10T13:29:56+07:00",
+      "reviewEvidence": "D:\\project\\vabes.app\\.dispatch\\reviews\\CHAT-MESSAGE-ACTIONS-43-8b955f6-20261110.md"
+    },
+    {
+      "id": "CHAT-CYCLE-CHILD-1",
+      "decisionId": "CMD-1109-0125-9f10",
+      "spec": "D:\\project\\vabes.app\\plans\\chat-cycle-child-chat-for-cursor.en.md",
+      "priority": 1,
+      "implementer": "K",
+      "reviewer": "C",
+      "state": "spec-ready-after-W89-G07-and-active-CHAT-OWNER-UX-claim-release",
+      "createdAt": "2026-11-09T11:38:11+07:00",
+      "next": "K: after W89 clean-READY reconciliation and G07-CURATION-C-WIRE, and after exact release of the active CHAT-OWNER-UX-1109/W89 app/index.html claims, wire registered UUID cycles to cycle-<uuid> child chats at the real cycle-card and existing /api/chat call sites; archive on cycle removal without deleting transcripts; fake tests only; stop at clean READY."
     },
     {
       "id": "G10-RECOVERY",
       "decisionId": "G10",
       "spec": "D:\\project\\vabes.app\\plans\\g10-bounded-cycle-recovery-for-cursor.en.md",
       "priority": 1,
+      "state": "spec-ready; quota-window policy superseded 2026-11-10; source/runtime not started",
+      "next": "K: remain behind current P0 and exact claim order. Any implementation must retain the current owner reserve: authoritative remaining quota <=10% stops automated work; unknown remains unknown. Preserve STOP/HOLD; no new watcher, process start, provider call, restart, integration, or deploy.",
       "note": "Raised from 2 to 1 by the chief architect (2026-11-01, owner request: errors must not hang). Keeps crash and stuck recovery scope; BOARD-INCIDENT-SLA adds the SLA layer on top."
     },
     {
@@ -299,13 +336,13 @@
       "decisionId": "W113",
       "spec": "D:\\project\\vabes.app\\plans\\owl-characters-and-phrase-base-for-cursor.en.md",
       "priority": 2,
-      "state": "text-data-ready; audio-and-runtime-not-integrated",
+      "state": "text-data-ready; eight-hero voice bank is a subset of the nine-hero display registry; phrase-bank audio and runtime remain unintegrated; stage-only scene wiring has no app callsite",
       "artifacts": [
         "D:\\project\\vabes.app\\docs\\characters\\BIBLE.md",
         "D:\\project\\vabes.app\\docs\\characters\\REPORT.md",
         "D:\\project\\vabes.app\\data\\voice\\lines.jsonl"
       ],
-      "nextStep": "Review the lead text/casting brief, then integrate one bounded local-bank scene through existing Cursor K after its current claim; paid generation remains disabled."
+      "nextStep": "C resolved the roster boundary 2026-11-09: keep 02-bid and bid-* stable with display name Bik; 09-adam is outside the current bank. No voice IDs, synthesis, generation, or spend. All 20 data scenes are stageOnly; the W91 policy module does not play phrase assets, and the W89 stream-cancel queue is not a clip player. Keep W113 scene wiring parked until a named non-frozen production callsite and exact source release exist. K queue remains W89 clean-READY reconciliation, then G07-CURATION-C-WIRE per this manifest. Evidence: D:/project/vabes.app/.dispatch/reviews/W113-CANON-SCOPE-20261109.md."
     },
     {
       "id": "TELEGRAM-REPORT-PROJECT-FILTER",
@@ -381,11 +418,12 @@
     {
       "id": "OWL-TERMINOLOGY-AUDIT",
       "decisionId": "OWNER-OWL-TERM-20261103",
+      "spec": "D:\\project\\vabes.app\\plans\\owl-terminology-audit-for-cursor.en.md",
       "priority": 3,
       "implementer": "K",
       "reviewer": "C",
       "state": "queued-after-first-sales",
-      "next": "Re-added 2026-11-05 (lost in a concurrent rewrite). Visible Pult strings already handled by BRAND-TEXT-PULT (DONE 2026-11-05 02:44). Remaining: read-only grep of internal 'owl'/'Р В Р Р‹Р В РЎвЂњР В Р’В Р РЋРІР‚СћР В Р’В Р В РІР‚В Р В Р’В Р вЂ™Р’В°' identifiers outside frozen Home files, table in Obsidian 30 Р В Р’В Р вЂ™Р’ВР В Р’В Р В РІР‚В¦Р В Р Р‹Р Р†Р вЂљРЎв„ўР В Р’В Р вЂ™Р’ВµР В Р Р‹Р В РІР‚С™Р В Р Р‹Р Р†Р вЂљРЎвЂєР В Р’В Р вЂ™Р’ВµР В Р’В Р Р†РІР‚С›РІР‚вЂњР В Р Р‹Р В РЎвЂњ, no renames. Low priority under the one-stream rule."
+      "next": "K: after the recorded first-sales gate and higher-priority work clear this P3 item, perform the read-only inventory defined in D:\\project\\vabes.app\\plans\\owl-terminology-audit-for-cursor.en.md and write the Russian table to D:\\project\\vabes.app\\Obsidian\\30 Интерфейс\\Аудит технических идентификаторов owl.md. No code edits, renames, tests, runtime, restart, integration, or release."
     },
     {
       "id": "LANE-LOG-VIEW",
@@ -414,8 +452,70 @@
       "priority": 0,
       "implementer": "K",
       "reviewer": "C",
-      "state": "queued-after-NO-GO-at-READY-SHA-4307902",
-      "next": "K: per the absolute spec, pass strict per-path BOARD authorization tied to the exact expected SHA-256 and refresh the baseline once; keep unknown/malformed authorization fail-closed; focused tests only; stop at READY, no runtime/restart."
+      "state": "NO-GO at verified READY SHA 0cb04c16bcd04b2068acf1e9257c87985c7f9150: the malformed BOARD line is coupled with conflicting duplicate JSON-AUTH markers and does not independently establish the malformed-content failure path; source-only; runtime unverified.",
+      "next": "K: keep the null-BOARD and duplicate-marker regressions; add an isolated malformed-BOARD case with a seeded larger status snapshot, >20% shrink, and no valid JSON-AUTH marker, then assert a size-shrink alert. Submit a clean newer full-SHA READY after the focused wire test passes. No production wiring/runtime/restart/provider."
+    },
+    {
+      "id": "GEMINI-REASONING-CURSOR-ONLY",
+      "decisionId": "CMD-1109-0127-18f5",
+      "spec": "D:\\project\\vabes.app\\plans\\gemini-reasoning-cursor-only-for-cursor.en.md",
+      "priority": 0,
+      "implementer": "K",
+      "reviewer": "C",
+      "state": "decision-complete; implementation not started; source/runtime unchanged; exact shared-file ownership and W89/index release pending",
+      "next": "K: preserve the current uncommitted overlapping edits and identify their owner; claim exact paths in an isolated worktree. Reconcile the Codex-default/META-ARCH-W171 generated call with CMD-1109-0127-18f5: preserve authority and ensemble behavior, but route every generated reasoning/code call through Cursor CLI only, with no Codex, Gemini, DeepSeek, MCP, Claude, or local-generation fallback. Keep app/index.html blocked until W89/shared edits are reconciled and released. Fake tests only; submit a clean READY with full SHA. No provider, runtime, restart, main, or deploy.",
+      "evidence": "app/owl-brain.mjs:779-808 still calls askGemini for an explicit Gemini route; app/lib/planning-compose-options.mjs:16-24,112-113 exposes Gemini/DeepSeek; app/settings-connections-runtime.mjs:123-139,192-203 persists those choices; app/owl-brain.test.mjs:64-132 covers Cursor-selected routes only. plans/gemini-reasoning-cursor-only-for-cursor.en.md; BOARD.md 2026-11-09T10:08:27+07:00 route-interaction decision (META-ARCH/W171 Cursor-only; overlapping edits and W89/index blocker)",
+      "createdAt": "2026-11-09T09:51:26+07:00"
+    },
+    {
+      "id": "CHATS-OWNER-FIXES-1110",
+      "decisionId": "OWNER-CHATS-1110",
+      "spec": "D:\\project\\vabes.app\\plans\\chats-owner-fixes-1110-for-codex.en.md",
+      "priority": 0,
+      "implementer": "Codex (owner desktop, direct owner request); fallback K",
+      "reviewer": "Vabes architect",
+      "state": "spec-ready; root cause verified live 2026-11-10 01:05 on board 7.3.1; source unchanged",
+      "next": "FIX-1..FIX-6 per the absolute spec: the CLI click handler matches only button[data-chats-cli-channel] (the hub root attribute caused a full Chats re-render on every click: the terminal select closes, xterm loses focus); the UI lock covers terminal/files/browser focus; per-row chat menu (architect rows: New chat + History only; actions use the clicked row project); named sessions with a default name; delete/archive dialog -> new named chat; no Hub tab or Hub start page in the workspace browser. FIX-7 terminal push stream is a separate P1 slice. Claim exact files, baseline hash guard, standard embed build; no restart, no cycle starts, no git operations in the primary.",
+      "createdAt": "2026-11-10T01:15:00+07:00"
+    },
+    {
+      "id": "CHATS-OWNER-FIXES-1110-FIX-8",
+      "decisionId": "CHATS-OWNER-FIXES-1110-FIX-8",
+      "spec": "D:\\project\\vabes.app\\plans\\chats-owner-fixes-1110-for-codex.en.md",
+      "priority": 2,
+      "implementer": "K",
+      "reviewer": "C",
+      "state": "NO-GO at verified READY SHA 4f7035fe30f8288f1e8d78cfb1c7d8486ec21eef; generated compose-dock export is missing; source-only; runtime unverified.",
+      "reviewCommit": "4f7035fe30f8288f1e8d78cfb1c7d8486ec21eef",
+      "reviewedAt": "2026-11-10T19:58:19+07:00",
+      "reviewEvidence": "D:\\project\\vabes.app\\.dispatch\\reviews\\CHATS-OWNER-FIXES-1110-FIX-8-4f7035f-20261110.md",
+      "next": "K: after exact claims, restore renderPlanningChatsComposeDock in tools/build-project-plan-launch.mjs export list, regenerate app/index.html with the standard tool, and add a regression proving the generated export and [data-planning-form] output; preserve existing untracked artifacts; submit clean newer full-SHA READY. No runtime/restart/deploy/provider/main."
+    },
+    {
+      "id": "CHATS-SIDEBAR-BUSY-SENSORS-1110",
+      "decisionId": "OWNER-CHATS-SIDEBAR-1110",
+      "spec": "D:\\project\\vabes.app\\plans\\chats-sidebar-busy-sensors-rail-1110-for-codex.en.md",
+      "priority": 1,
+      "implementer": "Codex (owner desktop, direct owner request); fallback K",
+      "reviewer": "Vabes architect",
+      "state": "spec-ready 2026-11-10 04:25 +07; source unchanged by architect",
+      "next": "S1 per-chat busy bar in Chats sidebar (PLANNING_BUSY_CHATS map, DOM-only sync, no renderChatsPage); S2 remove duplicate sidebar gear [data-chats-orchestrator-settings]; S3 four grey sensors CPU/RAM/D:/Network (network shows a dash, no data source) in its place; S4 expanded desktop rail auto-collapses on outside pointerdown/Escape/section choice, starts collapsed, overlays content. Claim exact files, baseline SHA, standard embed build; no monitor restart, provider call, cycle action or git in the primary.",
+      "createdAt": "2026-11-10T04:25:00+07:00"
+    },
+    {
+      "id": "BOARD-ARCHIVE-1",
+      "decisionId": "BOARD-ARCHIVE-20261110",
+      "spec": "D:\\project\\vabes.app\\plans\\board-archive-for-cursor.en.md",
+      "priority": 0,
+      "implementer": "K",
+      "reviewer": "C",
+      "state": "NO-GO at verified READY SHA ded8b2a6f87c64cfb50b8f44fde6bd1c1a47596f: source-only; full-SHA/task protection, lane-specific claim tracking, authoritative idle-gate, and registered-path validation defects; runtime unverified.",
+      "next": "K: after current W89 claim release and exact file-claim checks, fix the four BA-2 contract defects in the review report, add focused fixture regressions, and submit a clean full-SHA READY. Keep live registered-board apply, runtime, restart, deploy, and main disabled.",
+      "evidence": "D:\\project\\vabes.app\\BOARD.md:4241",
+      "createdAt": "2026-11-10T14:15:16+07:00",
+      "reviewCommit": "ded8b2a6f87c64cfb50b8f44fde6bd1c1a47596f",
+      "reviewedAt": "2026-11-10T15:44:56+07:00",
+      "reviewEvidence": "D:\\project\\vabes.app\\.dispatch\\reviews\\BOARD-ARCHIVE-1-BA2-CLEAN-READY-ded8b2a-20261110.md"
     }
   ],
   "reviewQueue": "D:\\project\\vabes.app\\.dispatch\\review-queue.json"

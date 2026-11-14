@@ -1,0 +1,14 @@
+{
+  "text": "Запускаю проверки.",
+  "voiceSettings": {
+    "stability": 0.45,
+    "similarity_boost": 0.8,
+    "style": 0.15,
+    "use_speaker_boost": true,
+    "speed": 1
+  },
+  "generatedAt": "2026-11-09T23:46:31.146Z",
+  "voiceId": "vpUqfpCIn34tjFW4KHjt",
+  "modelId": "eleven_v3",
+  "sourceSha256": "1154cec6dc81b18088c1c3bb22c15ed5920a92918b35eddca8dc5d35cd2a237c"
+}

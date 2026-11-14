@@ -1,0 +1,48 @@
+{
+  "v": 0,
+  "project": "booking-example",
+  "title": "Пример записи к мастеру",
+  "weights": {
+    "S": 1,
+    "M": 2,
+    "L": 3
+  },
+  "groups": [
+    {
+      "id": "booking",
+      "title": "Первый сценарий записи"
+    }
+  ],
+  "modules": [
+    {
+      "id": "schedule",
+      "title": "Расписание",
+      "group": "booking",
+      "weight": "M",
+      "slices": [
+        "SLOT-1"
+      ],
+      "docs": []
+    },
+    {
+      "id": "booking",
+      "title": "Запись",
+      "group": "booking",
+      "weight": "M",
+      "slices": [
+        "BOOK-1"
+      ],
+      "docs": []
+    },
+    {
+      "id": "owner-view",
+      "title": "Просмотр мастером",
+      "group": "booking",
+      "weight": "S",
+      "slices": [
+        "VIEW-1"
+      ],
+      "docs": []
+    }
+  ]
+}

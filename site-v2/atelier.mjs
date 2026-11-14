@@ -29,7 +29,7 @@ function professionCard(prof, lang, t, i) {
 export function atelier(lang,{number=''}={}){
  const t=(en,ru)=>tx(lang,en,ru),first=ATELIER_PROFESSIONS[0],shown=value=>esc(displayCharacterNames(value,ATELIER_PROFESSIONS));
  return `<section class="section atelier-section" id="character"><div class="wrap">
-  <div class="section-head section-head--row"><div class="reveal"><p class="eyebrow">${number?number+' · ':''}${t('Nine characters. One team.','Девять героев. Одна команда.')}</p><h2>${t('Character in every movement.','Характер в каждом движении.')}</h2></div><p class="lead reveal">${t('Find a familiar face. Then meet the character behind it.','Сначала выберите образ. Затем познакомьтесь с характером.')}</p></div>
+  <div class="section-head section-head--row"><div class="reveal"><p class="eyebrow">${number?number+' · ':''}${t('Nine characters. One team.','Девять персонажей. Одна команда.')}</p><h2>${t('Character in every movement.','Характер в каждом движении.')}</h2></div><p class="lead reveal">${t('Meet the nine characters in the current lineup. More looks and creatures will appear over time. A character keeps their name and personality when their look changes.','Сейчас в команде девять персонажей. Со временем появятся новые герои и образы. Если персонаж меняет облик, его имя и характер остаются с ним.')}</p></div>
   <div class="companion-picker" data-atelier data-lang="${lang}">
    <section class="atelier companion-choose reveal" data-companion-section="choose" aria-label="${t('Choose your companion','Выбор спутника')}">
     <div class="atelier-stage">

@@ -11,7 +11,7 @@ function formation(heroes,{leadId,width=1200,height=780,existing=[],name='balanc
   const hero=targets[i],pilot='hero:'+hero.id;let craft=existing.find(c=>c.pilot===pilot&&!used.has(c.id));
   if(!craft)craft=existing.find(c=>!c.pilot&&!used.has(c.id));
   if(!craft){const id='ship:formation-'+hero.id;if(existing.some(c=>c.id===id)||used.has(id))continue;craft={id,variant:'03-compact',pilot};}
-  used.add(craft.id);crafts.push({...craft,pilot,variant:existing.some(c=>c.id===craft.id)?craft.variant:['01-classic','03-compact','02-sealed','04-honeycomb','05-flagship'][i%5]});const [x0,y0]=placements[i]||placements.at(-1),scale=i%2===0?.66:.74;
+  used.add(craft.id);crafts.push({...craft,pilot,variant:existing.some(c=>c.id===craft.id)?craft.variant:['01-classic','03-compact','02-sealed','01-classic'][i%4]});const [x0,y0]=placements[i]||placements.at(-1),scale=i%2===0?.66:.74;
   const craftW=Math.min(280,Math.max(150,width*.27))*scale,craftH=craftW*2/3,x=clamp(x0,Math.min(.49,craftW/2/width),1-Math.min(.49,craftW/2/width)),y=clamp(y0,Math.min(.48,craftH/2/height),1-Math.min(.48,craftH/2/height));poses[craft.id]={x,y,scale};
  }
  const maxH=crafts.reduce((m,c)=>Math.max(m,Math.min(280,Math.max(150,width*.27))*(poses[c.id]?.scale||.7)*2/3),0),rowGap=mobile?.12:.17,requiredHeight=mobile?Math.max(height,maxH/rowGap+36):height;

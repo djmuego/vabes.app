@@ -1,0 +1,14 @@
+{
+  "text": "Задача принята.",
+  "voiceSettings": {
+    "stability": 0.45,
+    "similarity_boost": 0.8,
+    "style": 0.15,
+    "use_speaker_boost": true,
+    "speed": 1
+  },
+  "generatedAt": "2026-11-09T23:46:45.489Z",
+  "voiceId": "vpUqfpCIn34tjFW4KHjt",
+  "modelId": "eleven_v3",
+  "sourceSha256": "87a5eccc4338d1fc62d706bd7150a6bef365fa4f4b333c114dbd6f7feb5cd7ee"
+}

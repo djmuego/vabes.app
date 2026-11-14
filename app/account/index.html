@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Личный кабинет · Vabes</title>
+  <link rel="stylesheet" href="/account/account.css">
+  <script defer src="/account/account.js"></script>
+</head>
+<body>
+  <header class="topbar"><a class="brand" href="/">◉ <span>vabes<span class="brand-dot">.app</span></span></a><a href="/#profile">← В приложение</a></header>
+  <main class="shell">
+    <div class="intro"><p class="eyebrow">ЛИЧНЫЙ КАБИНЕТ</p><h1>Vabes знает, как вам удобнее работать.</h1><p>Имя, рабочий контекст, манера общения и звук — в одном месте. Вход и лицензия управляются отдельно.</p></div>
+    <p class="notice" id="accountNotice" role="status" aria-live="polite"></p>
+    <section class="panel auth-panel" id="signedOut">
+      <div class="auth-tabs" role="tablist" aria-label="Вход или регистрация"><button type="button" data-auth-tab="signin" aria-selected="true">Войти</button><button type="button" data-auth-tab="signup" aria-selected="false">Создать аккаунт</button></div>
+      <form id="signInForm" class="form-grid"><label>Почта<input type="email" name="email" autocomplete="email" required></label><label>Пароль<input type="password" name="password" autocomplete="current-password" required></label><button class="primary" type="submit">Войти</button><button type="button" class="text-button" id="resetRequest" hidden>Восстановить пароль</button></form>
+      <form id="signUpForm" class="form-grid" hidden><label>Имя<input type="text" name="name" autocomplete="name" maxlength="80" required></label><label>Почта<input type="email" name="email" autocomplete="email" required></label><label>Пароль · минимум 12 символов<input type="password" name="password" autocomplete="new-password" minlength="12" required></label><button class="primary" type="submit">Создать аккаунт</button></form>
+      <form id="resetForm" class="form-grid" hidden><h2>Новый пароль</h2><label>Пароль · минимум 12 символов<input type="password" name="password" autocomplete="new-password" minlength="12" required></label><button class="primary" type="submit">Сохранить пароль</button></form>
+    </section>
+    <section id="signedIn" hidden>
+      <div class="account-heading panel"><div class="avatar-block"><img id="avatarPreview" alt="Ваш аватар" hidden><span id="avatarInitial">V</span></div><div><p class="eyebrow">УЧЁТНАЯ ЗАПИСЬ</p><h2 id="accountName">Профиль</h2><p id="accountEmail"></p><p class="small" id="verificationStatus"></p></div><button type="button" id="signOut">Выйти</button></div>
+      <div class="columns">
+        <form class="panel form-grid" id="profileForm"><h2>О вас и вашей работе</h2><label>Как к вам обращаться<input name="displayName" maxlength="80" required></label><div class="two"><label>Язык интерфейса<select name="locale"><option value="ru">Русский</option><option value="en">English</option></select></label><label>Часовой пояс<input name="timezone" placeholder="Asia/Bangkok" required></label></div><label>Опыт<select name="experience"><option value="beginner">Начинаю</option><option value="intermediate">Работаю уверенно</option><option value="expert">Эксперт</option></select></label><label>Языки программирования<input name="programmingLanguages" placeholder="TypeScript, Python"></label><label>Стек и инструменты<input name="stack" placeholder="Node.js, React"></label><button class="primary" type="submit">Сохранить профиль</button></form>
+        <div class="right-column"><form class="panel form-grid" id="behaviorForm"><h2>Поведение Vabes</h2><div class="two"><label>Объяснения<select name="explanationDepth"><option value="concise">Кратко</option><option value="balanced">Сбалансированно</option><option value="detailed">Подробно</option></select></label><label>Манера общения<select name="interactionStyle"><option value="respectful">Уважительно</option><option value="professional">Профессионально</option><option value="playful">С юмором</option><option value="serious">Строго</option></select></label></div><label>Самостоятельность<select name="autonomy"><option value="ask">Сначала спрашивать</option><option value="routine">Предлагать и вести рутинные шаги</option></select></label><p class="small">Этот выбор не выдаёт разрешения на оплату, доступы, публикацию или удаление.</p><div class="two"><label>Для кого визуальные сцены<select name="audience"><option value="unknown">Не указывать</option><option value="under20">До 20 лет</option><option value="20plus">20+ лет</option></select></label><label>Громкость голоса <output id="voiceVolumeLabel">50%</output><input type="range" name="voiceVolume" min="0" max="100"></label></div><p class="small">Режим 20+ выбирается явно и не является проверкой возраста. Пока возраст неизвестен, показываются обычные цветы.</p><label class="check"><input type="checkbox" name="voiceEnabled"> Включить голос</label><label class="check"><input type="checkbox" name="notificationsEnabled"> Показывать уведомления</label><button class="primary" type="submit">Сохранить настройки</button></form>
+          <section class="panel form-grid"><h2>Фото профиля</h2><p class="small">PNG, JPEG или WebP до 2 МБ. Файл хранится в профиле аккаунта на этом устройстве.</p><input id="avatarFile" type="file" accept="image/png,image/jpeg,image/webp"><button type="button" id="removeAvatar">Удалить фото</button></section>
+          <form class="panel form-grid" id="licenseForm"><h2>Лицензия WebMoon</h2><p class="small" id="licenseStatus">Проверка лицензии пока недоступна.</p><label>Ключ активации<input type="password" name="key" autocomplete="off" placeholder="Введите ключ" disabled></label><div class="two"><button type="submit" class="primary" disabled>Проверить ключ</button><button type="button" id="revokeLicense" disabled>Отвязать</button></div><p class="small">Ключ не сохраняется в браузере. Лицензия не заменяет ключи провайдеров моделей.</p></form>
+        </div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

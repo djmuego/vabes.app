@@ -1,0 +1,10 @@
+[
+  {
+    "id": "vibes-app",
+    "label": "MCP Vabes",
+    "command": "node",
+    "args": ["vabes-mcp-builtin-entry"],
+    "locality": "builtin",
+    "secretNames": []
+  }
+]

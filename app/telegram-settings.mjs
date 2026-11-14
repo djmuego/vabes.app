@@ -2,7 +2,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 
-const DEFAULTS = Object.freeze({ chatId: '', daily: '06:00', timeZone: 'Asia/Bangkok', enabled: false, projectMode: 'all', projects: [], language: 'ru' });
+const OWNER_USER_PATTERN = /^\d{5,15}$/;
+const DEFAULTS = Object.freeze({ chatId: '', daily: '06:00', timeZone: 'Asia/Bangkok', enabled: false, projectMode: 'all', projects: [], language: 'ru', ownerUserId: '', botControlEnabled: false });
 const TOKEN_PATTERN = /^\d{5,20}:[A-Za-z0-9_-]{20,200}$/;
 const CHAT_PATTERN = /^(?:@[A-Za-z][A-Za-z0-9_]{3,63}|-?\d{5,24})$/;
 const RETRY_DELAYS = [60_000, 5 * 60_000, 30 * 60_000];
@@ -12,7 +13,7 @@ const MESSAGES = {
     saved: 'Настройки Telegram сохранены.', verified: 'Бот и право публикации в канале проверены. Сообщение не отправлялось.',
     'invalid-settings': 'Проверь формат настроек.', 'invalid-token': 'Проверь формат токена BotFather.',
     'invalid-chat': 'Укажи @имя_канала или числовой ID канала.', 'invalid-time': 'Время должно быть в формате ЧЧ:ММ, от 00:00 до 23:59.',
-    'invalid-timezone': 'Укажи действительный часовой пояс IANA.', 'invalid-projects': 'Выбери хотя бы один существующий проект.',
+    'invalid-timezone': 'Укажи действительный часовой пояс IANA.', 'invalid-projects': 'Выбери хотя бы один существующий проект.', 'invalid-owner-user': 'Укажи числовой ID личного чата с ботом (5–15 цифр).',
     'invalid-language': 'Поддерживаются русский и английский языки отчёта.', 'invalid-report-range': 'Укажи обе даты ГГГГ-ММ-ДД по порядку. Максимальный период - 366 дней включительно.', 'verification-required': 'Сначала сохрани настройки и проверь подключение.',
     'not-configured': 'Сохрани токен бота и канал.', 'auth-failed': 'Telegram отклонил токен. Проверь его в BotFather.',
     'chat-not-found': 'Канал не найден или бот не имеет к нему доступа.', 'not-channel': 'Для ежедневного отчёта нужен Telegram-канал.',
@@ -26,7 +27,7 @@ const MESSAGES = {
     saved: 'Telegram settings saved.', verified: 'The bot and channel posting permission are verified. No message was sent.',
     'invalid-settings': 'Check the settings format.', 'invalid-token': 'Check the BotFather token format.',
     'invalid-chat': 'Enter a channel @username or numeric channel ID.', 'invalid-time': 'Use HH:MM from 00:00 to 23:59.',
-    'invalid-timezone': 'Enter a valid IANA time zone.', 'invalid-projects': 'Select at least one existing project.',
+    'invalid-timezone': 'Enter a valid IANA time zone.', 'invalid-projects': 'Select at least one existing project.', 'invalid-owner-user': 'Enter your private chat numeric user ID (5–15 digits).',
     'invalid-language': 'Reports support Russian and English.', 'invalid-report-range': 'Enter both dates as YYYY-MM-DD in order. The maximum inclusive period is 366 days.', 'verification-required': 'Save the settings and verify the connection first.',
     'not-configured': 'Save your bot token and channel.', 'auth-failed': 'Telegram rejected the token. Check it with BotFather.',
     'chat-not-found': 'The channel was not found or the bot cannot access it.', 'not-channel': 'Daily reports require a Telegram channel.',
@@ -107,7 +108,12 @@ export function createTelegramSettings({ file, stateFile, getProjects, getEvents
   const selectedProjects = c => projectList().filter(p => c.projectMode === 'all' || c.projects.includes(p.key));
   const config = () => {
     const raw = read(file);
-    return { ...DEFAULTS, ...raw, token: typeof raw.token === 'string' ? raw.token.trim() : '', chatId: typeof raw.chatId === 'string' ? raw.chatId.trim() : '', enabled: raw.enabled === true, projects: Array.isArray(raw.projects) ? raw.projects.filter(p => typeof p === 'string') : [], language: raw.language === 'en' ? 'en' : 'ru' };
+    return {
+      ...DEFAULTS, ...raw, token: typeof raw.token === 'string' ? raw.token.trim() : '', chatId: typeof raw.chatId === 'string' ? raw.chatId.trim() : '',
+      ownerUserId: typeof raw.ownerUserId === 'string' ? raw.ownerUserId.trim() : '',
+      botControlEnabled: raw.botControlEnabled === true,
+      enabled: raw.enabled === true, projects: Array.isArray(raw.projects) ? raw.projects.filter(p => typeof p === 'string') : [], language: raw.language === 'en' ? 'en' : 'ru',
+    };
   };
   const verified = (c, st) => st.verification?.ok === true && st.verification.fingerprint === fingerprint(c);
   const publicStatus = () => {
@@ -116,11 +122,13 @@ export function createTelegramSettings({ file, stateFile, getProjects, getEvents
       const errorCode = MESSAGES.ru[st.lastErrorCode] ? st.lastErrorCode : st.lastError ? 'telegram-unavailable' : null;
       const verificationError = MESSAGES.ru[v.errorCode] ? v.errorCode : null;
       let timeZone = DEFAULTS.timeZone; try { zonedParts(now(), c.timeZone); timeZone = c.timeZone; } catch {}
+      const ownerUserId = OWNER_USER_PATTERN.test(c.ownerUserId) ? c.ownerUserId : '';
       return {
         configured: TOKEN_PATTERN.test(c.token) && CHAT_PATTERN.test(c.chatId), tokenConfigured: !!c.token,
         chatId: CHAT_PATTERN.test(c.chatId) ? c.chatId : '', chat: CHAT_PATTERN.test(c.chatId) ? c.chatId.replace(/^(-?\d{4})\d+(\d{2})$/, '$1…$2') : null,
         daily: /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(c.daily) ? c.daily : DEFAULTS.daily, timeZone, enabled: c.enabled, projectMode: c.projectMode === 'selected' ? 'selected' : 'all', projects: c.projects.filter(k => projectList().some(p => p.key === k)),
         availableProjects: projectList(), language: c.language, reportFormat: 'pdf',
+        ownerUserId, botControlEnabled: c.botControlEnabled === true && !!ownerUserId,
         verification: { ok, checkedAt: iso(v.checkedAt), errorCode: ok ? null : verificationError, message: ok ? message('verified', c.language) : verificationError ? message(verificationError, c.language) : message('verification-required', c.language), botUsername: ok ? secretSafe(v.botUsername).slice(0, 64) : null, chatTitle: ok ? secretSafe(v.chatTitle).slice(0, 120) : null },
         lastSent: iso(st.lastSent), lastError: errorCode ? message(errorCode, c.language) : null, lastErrorCode: errorCode,
         nextAttemptAt: iso(st.schedule?.nextAttemptAt), lastReportDay: /^\d{4}-\d{2}-\d{2}$/.test(st.lastReportDay || '') ? st.lastReportDay : null,
@@ -140,13 +148,17 @@ export function createTelegramSettings({ file, stateFile, getProjects, getEvents
     if (!['all', 'selected'].includes(c.projectMode)) fail('invalid-projects');
     const keys = new Set(projectList().map(p => p.key));
     if (!Array.isArray(c.projects) || c.projects.some(k => typeof k !== 'string' || !keys.has(k)) || (c.projectMode === 'selected' && !c.projects.length)) fail('invalid-projects');
+    if (c.ownerUserId && !OWNER_USER_PATTERN.test(c.ownerUserId)) fail('invalid-owner-user');
+    if (c.botControlEnabled && (!OWNER_USER_PATTERN.test(c.ownerUserId) || !TOKEN_PATTERN.test(c.token))) fail('not-configured');
+    if (c.botControlEnabled && !verified(c, read(stateFile))) fail('verification-required');
   };
   const configure = input => {
     try {
       if (!input || typeof input !== 'object' || Array.isArray(input)) throw new TelegramSettingsError('invalid-settings');
       const c = config(), next = { ...c };
-      for (const key of ['chatId', 'daily', 'timeZone', 'language']) if (Object.hasOwn(input, key)) { if (typeof input[key] !== 'string') throw new TelegramSettingsError('invalid-settings'); next[key] = input[key].trim(); }
+      for (const key of ['chatId', 'daily', 'timeZone', 'language', 'ownerUserId']) if (Object.hasOwn(input, key)) { if (typeof input[key] !== 'string') throw new TelegramSettingsError('invalid-settings'); next[key] = input[key].trim(); }
       if (Object.hasOwn(input, 'enabled')) { if (typeof input.enabled !== 'boolean') throw new TelegramSettingsError('invalid-settings'); next.enabled = input.enabled; }
+      if (Object.hasOwn(input, 'botControlEnabled')) { if (typeof input.botControlEnabled !== 'boolean') throw new TelegramSettingsError('invalid-settings'); next.botControlEnabled = input.botControlEnabled; }
       if (Object.hasOwn(input, 'projectMode')) next.projectMode = input.projectMode;
       if (Object.hasOwn(input, 'projects')) next.projects = input.projects;
       if (Object.hasOwn(input, 'token')) {
@@ -261,7 +273,7 @@ export function createTelegramSettings({ file, stateFile, getProjects, getEvents
       const allowedKeys = new Set(pdfProjects.map(p => p.key));
       let events = await getEvents({ days, project: options.project, day: options.day, from: options.from, to: options.to, timeZone: options.timeZone || c.timeZone });
       if (Array.isArray(events)) events = events.filter(e => allowedKeys.has(e.key));
-      const pdf = await makePdf({ events, projects: pdfProjects, days, project: options.project || 'all', day: options.day || null, from: options.from, to: options.to, timeZone: options.timeZone || c.timeZone, language: options.language === 'en' ? 'en' : options.language === 'ru' ? 'ru' : c.language, includeOwner: true, now: now() });
+      const pdf = await makePdf({ events, projects: pdfProjects, days, project: options.project || 'all', day: options.day || null, from: options.from, to: options.to, timeZone: options.timeZone || c.timeZone, language: options.language === 'en' ? 'en' : options.language === 'ru' ? 'ru' : c.language, includeOwner: !options.compact, compact: options.compact === true, now: now() });
       if (fingerprint(config()) !== fingerprint(c)) throw new TelegramSettingsError('verification-required', c.language);
       return await sendDocument(pdf, { capturedConfig: c });
     } catch (e) { const safe = e instanceof TelegramSettingsError ? e : new TelegramSettingsError(['invalid-report-range', 'invalid-timezone'].includes(e?.code) ? e.code : 'report-error', c.language); recordError(safe); throw safe; }
@@ -319,5 +331,14 @@ export function createTelegramSettings({ file, stateFile, getProjects, getEvents
     } catch (e) { recordError(e); log(`telegram daily error: ${MESSAGES.ru[e.code] ? e.code : 'telegram-unavailable'}`); return { sent: false, errorCode: e.code || 'telegram-unavailable' }; }
     finally { dailyBusy = false; }
   };
-  return { publicStatus, configure, verify, tick, send, sendDocument, sendReport };
+  const runtimeConfig = () => {
+    const c = config();
+    return {
+      token: TOKEN_PATTERN.test(c.token) ? c.token : '',
+      ownerUserId: OWNER_USER_PATTERN.test(c.ownerUserId) ? c.ownerUserId : '',
+      botControlEnabled: c.botControlEnabled === true,
+      verified: verified(c, read(stateFile)),
+    };
+  };
+  return { publicStatus, configure, verify, tick, send, sendDocument, sendReport, runtimeConfig };
 }

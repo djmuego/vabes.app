@@ -1,5 +1,5 @@
 /** Planning/chat connector id → MCP server row id + CLI fallback channel. */
-import { isCliArchitectChannel } from './planning-compose-options.mjs';
+import { isCliArchitectChannel, PLANNING_DEFAULT_ARCHITECT_CHANNEL } from './planning-compose-options.mjs';
 
 export const MCP_PLANNING_CONNECTOR_IDS = Object.freeze(['mcp-vibes-app', 'github']);
 
@@ -21,8 +21,7 @@ export function resolveMcpServerId(connectorId) {
 export function resolveCliChannelForPlanningConnector(connectorId) {
   const id = String(connectorId || '').toLowerCase();
   if (isCliArchitectChannel(id)) return id;
-  if (id === 'github' || id === 'mcp-vibes-app') return 'codex';
-  return 'cursor';
+  return PLANNING_DEFAULT_ARCHITECT_CHANNEL;
 }
 
 /** @param {{ enabled?: boolean, servers?: { id?: string, state?: string, toolCount?: number }[] }} snap @param {string|null} serverId */

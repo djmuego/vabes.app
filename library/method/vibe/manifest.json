@@ -1,0 +1,51 @@
+{
+  "version": "1.0.0",
+  "date": "2026-11-10",
+  "algorithm": "sha256",
+  "files": [
+    {
+      "path": ".business/Методика Vibe — аудит и развитие 10.11.md",
+      "sha256": "fa6848a35ee08291fb4b32e40b0f3876089c2491f773bc78029af25ed889ac31"
+    },
+    {
+      "path": ".business/Методика Vibe — для архитектора проекта.md",
+      "sha256": "f637419b3b6915708c7919d6be9edb608c3ea87e84ef4729459803d1a53db5d5"
+    },
+    {
+      "path": ".business/Методика Vibe — для клиентов.md",
+      "sha256": "7ce25caba2650eb7ed006fa153736b249d317736793461c683da1c081e99c0a1"
+    },
+    {
+      "path": ".business/Методика Vibe — полный пакет для базы знаний.md",
+      "sha256": "e263e7606e9b52a0efe8ae4045e793ac6f3c301609b030e2a5f45e6fb5561131"
+    },
+    {
+      "path": "Obsidian/10 Продукт/Методика Vabes v2 — управляемая AI-разработка.md",
+      "sha256": "128dd72235058a11d93749178a9c9b8835b150d10e8cc9b6dc94e041da893def"
+    },
+    {
+      "path": "Obsidian/90 Источники/Методика ведения проекта — исходник 01.11.txt",
+      "sha256": "5a244b240f2e2179c76a7df606cc098d16891ebd58d4ed56e44fa6a14c7d12d0"
+    },
+    {
+      "path": "Obsidian/90 Источники/Методика ведения проекта — оригинал 01.11.md",
+      "sha256": "46572f18cea58fc321a9d4ce9995a70edae222b434b53ce7872dbca9248feb62"
+    },
+    {
+      "path": "library/method/vibe/README.md",
+      "sha256": "f0aa08885f44a6cda4b5e05f1f6767fe1fadd0c4345da0f2923cea6c3a24d8ec"
+    },
+    {
+      "path": "library/method/vibe/agent-role.en.md",
+      "sha256": "f9ecde92b83596e34507b2b3985f55c90c99ea0f13a555f3c8e1d3cb1685e9f4"
+    },
+    {
+      "path": "library/method/vibe/пример-modules.json",
+      "sha256": "20bcd643d9912ac3715413f024ed6533202da74f111f5e0cd8868260b74396ec"
+    },
+    {
+      "path": "library/method/vibe/шаблоны.md",
+      "sha256": "f41d448efab1ed9748f7857766297971abd64559550510b946065e7f571ded0a"
+    }
+  ]
+}

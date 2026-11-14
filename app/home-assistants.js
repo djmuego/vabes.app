@@ -6,13 +6,20 @@
   // Normalized stage anchors for the three reserve helpers ("nursery" row), kept off the ship hull and architect sphere.
   const RESERVE_ANCHORS=Object.freeze({'06-sofa':{x:.34,y:.92},'07-pip':{x:.14,y:.875},'08-patch':{x:.86,y:.875}});
   const RESERVE_ANCHORS_MOBILE=Object.freeze({'06-sofa':{x:.36,y:.93},'07-pip':{x:.12,y:.86},'08-patch':{x:.88,y:.86}});
+  const HOME_ASSISTANT_EXCLUDE=new Set(['09-adam']);
+  const HOME_STAGE_RESERVE=new Set(['06-sofa','07-pip','08-patch']);
+  function homeStageGroup(hero){
+    if(!hero||HOME_ASSISTANT_EXCLUDE.has(hero.id))return null;
+    if(HOME_STAGE_RESERVE.has(hero.id))return 'reserve';
+    return hero.group==='main'?'main':'reserve';
+  }
   const styles=new WeakMap(),clamp=(value,min,max)=>Math.max(min,Math.min(max,Number(value)||0));
   const ease=value=>{value=clamp(value,0,1);return value*value*(3-2*value);};
   const validPoint=point=>point&&Number.isFinite(point.x)&&Number.isFinite(point.y);
   const intersects=(a,b,pad=0)=>a.left<b.left+b.width+pad&&a.left+a.width>b.left-pad&&a.top<b.top+b.height+pad&&a.top+a.height>b.top-pad;
   function buildRoster(characters,mainId){
-    const remaining=characters.filter(hero=>hero.id!==mainId).sort((a,b)=>(a.rank??99)-(b.rank??99)||a.id.localeCompare(b.id));
-    const medium=remaining.filter(hero=>hero.group==='main'),children=remaining.filter(hero=>hero.group==='reserve'),used=new Set(),slots=[{rank:2,side:'right',slot:0},{rank:3,side:'left',slot:0},{rank:4,side:'left',slot:1},{rank:5,side:'right',slot:1}],result=[];
+    const remaining=characters.filter(hero=>hero.id!==mainId&&homeStageGroup(hero)).sort((a,b)=>(a.rank??99)-(b.rank??99)||a.id.localeCompare(b.id));
+    const medium=remaining.filter(hero=>homeStageGroup(hero)==='main'),children=remaining.filter(hero=>homeStageGroup(hero)==='reserve'),used=new Set(),slots=[{rank:2,side:'right',slot:0},{rank:3,side:'left',slot:0},{rank:4,side:'left',slot:1},{rank:5,side:'right',slot:1}],result=[];
     for(const place of slots){const hero=medium.find(hero=>hero.rank===place.rank);if(hero){used.add(hero.id);result.push({...place,hero,kind:'medium'});}else result.push({...place,hero:null,kind:'medium'});}
     for(const item of result)if(!item.hero){const hero=medium.find(hero=>!used.has(hero.id));if(hero){item.hero=hero;used.add(hero.id);}}
     for(const hero of medium)if(!used.has(hero.id))result.push({side:'center',slot:2,kind:'medium',hero});
@@ -23,7 +30,8 @@
     const phone=width<650,wide=width>=1100,extra=mediumCount>4,avatar=figure?.width||Math.min(250,width*.32),consoleWidth=avatar*1.445;
     const desired=phone?clamp(width*.40,100,144):clamp(width*.235,140,184),size=phone?Math.min(desired,(width-68)/2):Math.min(desired,Math.max(100,(width-consoleWidth-48)/2));
     const nurseryY=extra?(phone?720:680):(phone?580:520),cardsTop=wide?340:nurseryY+95,providerTop=phone?cardsTop+220:cardsTop;
-    return {phone,wide,extra,size,mainTop:phone?145:165,upperY:phone?280:228,lowerY:phone?390:318,extraY:phone?500:398,nurseryY,cardsTop,providerTop,height:wide?(extra?900:740):phone?providerTop+210:cardsTop+320,consoleWidth};
+    const upperY=phone?280:228,lowerY=phone?upperY+Math.round(size)+48:upperY+Math.round(size*1.12)+40;
+    return {phone,wide,extra,size,mainTop:phone?145:165,upperY,lowerY,extraY:phone?500:398,nurseryY,cardsTop,providerTop,height:wide?(extra?900:740):phone?providerTop+210:cardsTop+320,consoleWidth};
   }
   function layoutPositions({width=0,height=0,figure=null,agents=null}={}){
     width=Math.max(0,Number(width)||0);height=Math.max(0,Number(height)||0);
@@ -31,10 +39,11 @@
     return roster.map((item,index)=>{
       const reserve=item.kind==='reserve',rank=item.hero?.rank??99;
       let size=reserve?(item.youngest?42:46):m.size;
-      if(!reserve){if(rank===2||rank===3)size=Math.round(m.size*1.12);else if(rank===4||rank===5)size=Math.round(m.size*.88);}
+      if(!reserve){if(rank===2||rank===3)size=Math.round(m.size*1.12);else if(rank===4||rank===5)size=Math.round(m.size*.88);const maxHalf=(width-16)/2;size=Math.min(size,Math.max(88,maxHalf-4));}
       const labelHeight=reserve||m.phone?14:24;
       const anchor=reserve&&item.hero?.id?(m.phone?RESERVE_ANCHORS_MOBILE:RESERVE_ANCHORS)[item.hero.id]:null;
-      const offset=reserve&&!anchor?(m.extra?Math.max(72,m.size*.58):62):item.slot===0?(m.phone?size/2+10:m.consoleWidth/2+size/2+8):(m.phone?size/2+12:m.consoleWidth/2+size/2+14);
+      let offset=reserve&&!anchor?(m.extra?Math.max(72,m.size*.58):62):item.slot===0?(m.phone?size/2+10:m.consoleWidth/2+size/2+8):(m.phone?size/2+12:m.consoleWidth/2+size/2+14);
+      if(!reserve&&(item.side==='left'||item.side==='right'))offset=Math.min(offset,Math.max(0,width/2-8-size/2));
       let x=anchor?width*anchor.x:center+(item.side==='left'?-offset:item.side==='right'?offset:0),y=anchor?height*anchor.y:reserve?m.nurseryY+(item.childIndex||0)*Math.max(38,size*.72):item.side==='center'?m.extraY:item.slot===0?m.upperY:m.lowerY;
       return {index,side:item.side,slot:item.slot,kind:item.kind,childIndex:item.childIndex,childCount:item.childCount,youngest:item.youngest,x,y,size,height:size+labelHeight,labelHeight,available:width>0&&height>0};
     });
