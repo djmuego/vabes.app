@@ -26243,11 +26243,11 @@ function renderHeaderConnectorStatusHTML(){
     mcpRows:(Array.isArray(raw.servers)?raw.servers:[]).map(row=>{
       const count=Number.isSafeInteger(row?.toolCount)&&row.toolCount>0?row.toolCount:null;
       const discovery=raw.enabled===true&&row?.state==='running'&&count!==null?'yes':'unknown';
-      return {id:row?.id,label:row?.label||row?.id||'MCP',locality:row?.locality,state:row?.state||'unknown',discovery,discoveredTools:discovery==='yes'?count:null,mismatch:row?.id==='vibes-app'&&discovery==='yes'&&count!==9?{sourceExpected:9}:null,boardRead:'unknown'};
+      return {id:row?.id,label:row?.label||row?.id||'MCP',locality:row?.locality,state:row?.state||'unknown',discovery,discoveredTools:discovery==='yes'?count:null,mismatch:(row?.id==='vibes-app'||row?.id==='vabes')&&discovery==='yes'&&count!==9?{sourceExpected:9}:null,boardRead:'unknown'};
     })
   }:null);
   const rows=Array.isArray(status?.mcpRows)?status.mcpRows:[];
-  const builtin=rows.find(row=>row.id==='vibes-app')||rows.find(row=>row.locality==='builtin');
+  const builtin=rows.find(row=>row.id==='vibes-app'||row.id==='vabes')||rows.find(row=>row.locality==='builtin');
   const mcpLabel=status?.mcpEnabled==='no'?'выключен':builtin?.discovery==='yes'?`${builtin.discoveredTools}${builtin.mismatch?`/${builtin.mismatch.sourceExpected}`:''} инструментов`:builtin?.state==='error'?'ошибка':builtin?.state==='missing'?'сервер не найден':'не проверен';
   const detail=rows.length?rows.map(row=>{
     const count=row.discoveredTools===null?'—':String(row.discoveredTools);

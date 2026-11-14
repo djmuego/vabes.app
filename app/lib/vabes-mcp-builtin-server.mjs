@@ -1,4 +1,5 @@
 /** Local Vabes MCP: scoped project tools over stdio. */
+import process from 'node:process';
 import { Server } from '@modelcontextprotocol/sdk/server/index.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import { CallToolRequestSchema, ListToolsRequestSchema } from '@modelcontextprotocol/sdk/types.js';
@@ -176,5 +177,13 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
     content: [{ type: 'text', text: JSON.stringify({ connected: true, transport: 'stdio', readOnly: false, tools: 9 }) }],
   };
 });
+
+const parentPid = process.ppid;
+process.stderr.write(`vabes-mcp-builtin pid=${process.pid} ppid=${parentPid}\n`);
+const parentWatch = setInterval(() => {
+  try { process.kill(parentPid, 0); }
+  catch { process.exit(0); }
+}, 500);
+parentWatch.unref();
 
 await server.connect(new StdioServerTransport());
