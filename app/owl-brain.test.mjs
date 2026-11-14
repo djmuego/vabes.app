@@ -88,7 +88,7 @@ test('chatText keeps paragraph breaks and allows long planning replies', () => {
 
 test('planning architect CLI failure logs architect-channel line on main thread', async () => {
   setPlanningArchitectCliSpawnForTests((cmd, args) => {
-    if (cmd === 'where.exe') return { status: 0, stdout: 'C:\\bin\\codex.cmd', stderr: '' };
+    if (cmd === 'where.exe') return { status: 0, stdout: 'C:\\bin\\codex.exe', stderr: '' };
     if (args?.[0] === '--version') return { status: 0, stdout: '1', stderr: '' };
     if (args?.[0] === 'exec') {
       return {
@@ -96,7 +96,7 @@ test('planning architect CLI failure logs architect-channel line on main thread'
         stderr: "error: the argument '--sandbox <SANDBOX_MODE>' cannot be used with '--approve-for-me'",
       };
     }
-    return { status: 0, stdout: 'C:\\bin\\codex.cmd', stderr: '' };
+    return { status: 0, stdout: 'C:\\bin\\codex.exe', stderr: '' };
   });
   const logs = [];
   try {
@@ -118,7 +118,7 @@ test('planning architect CLI failure logs architect-channel line on main thread'
 
 test('planning architect CLI failure returns ok:false with error class', async () => {
   setPlanningArchitectCliSpawnForTests((cmd, args) => {
-    if (cmd === 'where.exe') return { status: 0, stdout: 'C:\\bin\\codex.cmd', stderr: '' };
+    if (cmd === 'where.exe') return { status: 0, stdout: 'C:\\bin\\codex.exe', stderr: '' };
     if (args?.[0] === '--version') return { status: 0, stdout: '1', stderr: '' };
     if (args?.[0] === 'exec') {
       return {
@@ -126,7 +126,7 @@ test('planning architect CLI failure returns ok:false with error class', async (
         stderr: "error: the argument '--sandbox <SANDBOX_MODE>' cannot be used with '--approve-for-me'",
       };
     }
-    return { status: 0, stdout: 'C:\\bin\\codex.cmd', stderr: '' };
+    return { status: 0, stdout: 'C:\\bin\\codex.exe', stderr: '' };
   });
   try {
     const { brain } = setup({ licenseActive: true });

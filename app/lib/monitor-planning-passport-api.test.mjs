@@ -5,6 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { Readable } from 'node:stream';
 import { createPlanningPassportRuntime } from './monitor-planning-passport-api.mjs';
+import { loopbackHeadersWithToken } from './loopback-test-headers.mjs';
 
 const CHAT = '4a56f846-8435-4f3a-813a-6e46daecbe2a';
 const OTHER = '91ff4abb-6790-4c68-adf3-26158282d20a';
@@ -28,7 +29,7 @@ function fixture(t) {
   return { save, message, runtime: make('owner'), make };
 }
 
-async function call(runtime, method, url, body, headers = { 'x-loops-token': 'test-token' }) {
+async function call(runtime, method, url, body, headers = loopbackHeadersWithToken('test-token')) {
   const req = Readable.from(body ? [Buffer.from(JSON.stringify(body))] : []);
   Object.assign(req, { method, url, headers });
   const response = { status: 0, body: '' };

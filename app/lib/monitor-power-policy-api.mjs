@@ -1,6 +1,5 @@
 import { POWER_MODES } from './windows-power-policy.mjs';
-
-const LOCAL_ORIGIN = /^http:\/\/(?:127\.0\.0\.1|localhost):\d+$/;
+import { authorizeLocalRequest } from './local-request-auth.mjs';
 const MODE_SET = new Set(POWER_MODES);
 const MAX_BODY_BYTES = 1024;
 
@@ -9,9 +8,8 @@ function json(res, code, body) {
   res.end(JSON.stringify(body));
 }
 
-function authorized(req, token) {
-  const origin = req.headers?.origin || '';
-  return req.headers?.['x-loops-token'] === token && (!origin || LOCAL_ORIGIN.test(origin));
+function authorized(req, token, port = 7090) {
+  return authorizeLocalRequest(req, { token, port, requireToken: true }).ok;
 }
 
 function readBoundedBody(req) {
@@ -30,9 +28,9 @@ function readBoundedBody(req) {
 }
 
 /** Handle only the dedicated, authenticated local power-policy route. */
-export async function handleMonitorPowerPolicyApi(req, res, { token, controller }) {
+export async function handleMonitorPowerPolicyApi(req, res, { token, controller, port = 7090 }) {
   if (req.url?.split('?')[0] !== '/api/power-policy') return false;
-  if (!authorized(req, token)) { json(res, 403, { ok: false, error: 'forbidden' }); return true; }
+  if (!authorized(req, token, port)) { json(res, 403, { ok: false, error: 'forbidden' }); return true; }
   if (req.method === 'GET') {
     json(res, 200, { ok: true, ...controller.status() });
     return true;

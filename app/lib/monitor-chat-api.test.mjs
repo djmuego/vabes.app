@@ -14,8 +14,10 @@ import {
   handleChatHistoryGet,
   handleChatSend,
 } from './monitor-chat-api.mjs';
+import { loopbackHeadersWithToken } from './loopback-test-headers.mjs';
 
 const TOKEN = 'session-fixture';
+const AUTH = loopbackHeadersWithToken(TOKEN);
 const here = path.dirname(fileURLToPath(import.meta.url));
 const SECRET_FIXTURE = path.join(here, 'fixtures', 'chat', 'history-with-secret.json');
 
@@ -74,14 +76,14 @@ function mockReq({ method, url, headers, body }) {
 }
 
 test('chatRequestAuthorized matches /api/plan token + local Origin', () => {
-  assert.equal(chatRequestAuthorized({ headers: { 'x-loops-token': TOKEN } }, TOKEN), true);
+  assert.equal(chatRequestAuthorized({ headers: AUTH }, TOKEN), true);
   assert.equal(
-    chatRequestAuthorized({ headers: { 'x-loops-token': TOKEN, origin: 'http://127.0.0.1:7090' } }, TOKEN),
+    chatRequestAuthorized({ headers: { ...AUTH, origin: 'http://127.0.0.1:7090' } }, TOKEN),
     true,
   );
   assert.equal(chatRequestAuthorized({ headers: {} }, TOKEN), false);
   assert.equal(
-    chatRequestAuthorized({ headers: { 'x-loops-token': TOKEN, origin: 'https://evil.test' } }, TOKEN),
+    chatRequestAuthorized({ headers: { ...AUTH, origin: 'https://evil.test' } }, TOKEN),
     false,
   );
 });
@@ -168,10 +170,10 @@ test('GET /api/chat requires token; POST send streams SSE with fake executor', a
       mockReq({
         method: 'GET',
         url: '/api/chat?project=demo&thread=architect',
-        headers: { 'x-loops-token': TOKEN },
+        headers: AUTH,
       }),
       hist,
-      { token: TOKEN, projects: f.projects },
+      { token: TOKEN, port: 7090, projects: f.projects },
     );
     assert.equal(hist.status, 200);
     assert.match(hist.body, /\[SECRET\]/);
@@ -182,10 +184,10 @@ test('GET /api/chat requires token; POST send streams SSE with fake executor', a
       mockReq({
         method: 'GET',
         url: '/api/chat/events?project=demo&thread=architect',
-        headers: { 'x-loops-token': TOKEN },
+        headers: AUTH,
       }),
       sse,
-      { token: TOKEN, projects: f.projects, sseKeepAliveMs: 0 },
+      { token: TOKEN, port: 7090, projects: f.projects, sseKeepAliveMs: 0 },
     );
     assert.equal(sse.headers['content-type'], 'text/event-stream; charset=utf-8');
     assert.match(sse.body, /event: snapshot/);
@@ -195,11 +197,11 @@ test('GET /api/chat requires token; POST send streams SSE with fake executor', a
       mockReq({
         method: 'POST',
         url: '/api/chat',
-        headers: { 'x-loops-token': TOKEN, accept: 'text/event-stream' },
+        headers: { ...AUTH, accept: 'text/event-stream' },
         body: { project: 'demo', thread: 'architect', text: 'stream me', stream: true },
       }),
       post,
-      { token: TOKEN, projects: f.projects, executor: fakeChatExecutor },
+      { token: TOKEN, port: 7090, projects: f.projects, executor: fakeChatExecutor },
     );
     assert.match(post.body, /event: user/);
     assert.match(post.body, /event: delta/);

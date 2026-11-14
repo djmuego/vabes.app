@@ -3,10 +3,12 @@ import assert from 'node:assert/strict';
 import { Readable } from 'node:stream';
 import { createLocalSttApi } from './monitor-local-stt-api.mjs';
 
-function request(body, token = 'owner-token', origin = 'http://127.0.0.1:7090') {
+import { loopbackHeadersWithToken } from './loopback-test-headers.mjs';
+
+function request(body, token = 'owner-token') {
   const req = Readable.from([Buffer.from(JSON.stringify(body))]);
   req.method = 'POST';
-  req.headers = { 'x-loops-token': token, origin };
+  req.headers = loopbackHeadersWithToken(token);
   return req;
 }
 
@@ -66,10 +68,12 @@ test('private local STT route rejects wrong token and remote origin before start
     createSession() { started += 1; throw new Error('must not run'); },
   });
   const wrongToken = response();
-  await api.handle(request({ op: 'start' }, 'wrong'), wrongToken);
+  await api.handle(request({ op: 'start' }, 'wrong-token'), wrongToken);
   assert.equal(wrongToken.status, 403);
   const wrongOrigin = response();
-  await api.handle(request({ op: 'start' }, 'owner-token', 'https://example.com'), wrongOrigin);
+  const remote = request({ op: 'start' });
+  remote.headers.origin = 'https://example.com';
+  await api.handle(remote, wrongOrigin);
   assert.equal(wrongOrigin.status, 403);
   assert.equal(started, 0);
   api.close();

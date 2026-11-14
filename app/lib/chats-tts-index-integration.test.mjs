@@ -20,6 +20,7 @@ const production = [
   section('function setChatsHubProjectKey(', 'function chatsTerminalChannelStorageKey('),
   section('function getChatsVoiceController(){', 'function planningHistoryScope('),
   section('function planningHistoryScope(', 'const PLANNING_BACKUP_LOADED='),
+  section('const ARCHITECT_MODE_LS=', 'function loadPlanningChannel('),
   section('async function submitProjectPlanningMessage(', 'function parseRouteHash('),
   section(' let CHAT_MESSAGE_SPEECH=null;', " document.addEventListener('click',async event=>{const btn="),
 ].join('\n');
@@ -78,6 +79,8 @@ function fixture({ failure } = {}) {
   };
   vm.createContext(context);
   vm.runInContext(production + `
+    const META_ARCHITECT_STORAGE_KEY='meta-architect';
+    function planningMessagesStoreKey(key,threadId){const tid=String(threadId||getPlanningActiveThread(key)||'architect');return tid==='architect'?META_ARCHITECT_STORAGE_KEY:String(key||'').trim();}
     function syncChatsVoiceUi(){syncChatsVoiceTurn();}
     function renderChatsPage(){syncChatsVoiceUi();}
     globalThis.api={start:()=>toggleChatsVoice('call'),stop:endChatsCall,controller:getChatsVoiceController,send:submitProjectPlanningMessage,

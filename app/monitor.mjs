@@ -49,6 +49,11 @@ import { spawn as rawSpawn, execFileSync } from 'node:child_process';
 import { readPackageVersion, createClientBuildTracker } from './lib/monitor-client-build.mjs';
 import { nodeMajorVersion } from './lib/resolve-node-candidates.mjs';
 import { sessionTokenRouteAllowed } from './lib/monitor-session-token-route.mjs';
+import {
+  authorizeLocalRequest,
+  applyReadOnlyCors,
+  hostAllowed,
+} from './lib/local-request-auth.mjs';
 import { createRestartGate } from './lib/monitor-restart-gate.mjs';
 import { appendBoardRestartEntry } from './lib/monitor-board-restart-ledger.mjs';
 import { probeBoardStatus } from './lib/monitor-single-instance.mjs';
@@ -1218,8 +1223,17 @@ function reportRequestError(res, error, language) {
   return sendJson(res, { errorCode: code, message }, 400);
 }
 // CORS только для чтения (GET /api/status, /api/lane) — для Луны (C1). Управление (POST) никогда не открывается для других сайтов.
-const CORS_OK = new Set(['http://127.0.0.1:5173', 'http://localhost:5173', 'luna://app']);
-function cors(req, res) { const o = req.headers.origin; if (o && CORS_OK.has(o)) { res.setHeader('Access-Control-Allow-Origin', o); res.setHeader('Vary', 'Origin'); } }
+function cors(req, res) { applyReadOnlyCors(req, res); }
+
+function denyUnlessTokenRoute(req, res) {
+  const auth = authorizeLocalRequest(req, { token: TOKEN, port: PORT, requireToken: true });
+  if (!auth.ok) {
+    res.writeHead(403);
+    res.end('forbidden');
+    return false;
+  }
+  return true;
+}
 // ---------- сова: мозг (Gemini) и голос (ElevenLabs) — W77/W78; команды владельца архитектору — W70 ----------
 // Ключи — только в %LOCALAPPDATA%\Vabes\secrets (вводит владелец в Настройках), в ответы/логи/доски не попадают.
 const OWLDIR = process.env.VABES_OWL_DIR || path.join(process.env.LOCALAPPDATA || path.join(os.homedir(), '.local', 'share'), 'Vabes');
@@ -1304,8 +1318,7 @@ function mcpStatusSafe() {
   }
 }
 function owlRoute(req, res) {
-  const origin = req.headers.origin || '';
-  if (req.headers['x-loops-token'] !== TOKEN || (origin && !/^http:\/\/(127\.0\.0\.1|localhost):\d+$/.test(origin))) { res.writeHead(403); return res.end('forbidden'); }
+  if (!denyUnlessTokenRoute(req, res)) return;
   // AUDIT-1111 hotfix (A-17): the limit was 64 KB and the refusal was plain text sent while the page was still uploading,
   // so a long chat (message + history, 2 bytes per Cyrillic character) surfaced as «Нет связи с табло».
   // Now: 512 KB, the body is drained, and the refusal is JSON the page can show.
@@ -1482,10 +1495,14 @@ const accountRuntime = await createMonitorAccountRuntime({
   baseURL: `http://127.0.0.1:${PORT}`,
   log: slog,
 });
-const chatImageRuntime = createMonitorChatImageRuntime({ token: TOKEN, projects: () => cfg.projects || {}, settings: () => owlBrain.settings(), appDir: here });
+const chatImageRuntime = createMonitorChatImageRuntime({ token: TOKEN, projects: () => cfg.projects || {}, settings: () => owlBrain.settings(), appDir: here, port: PORT });
 chatImageRuntime.start();
 const server = http.createServer((req, res) => {
   try {
+    if (!hostAllowed(req, PORT)) {
+      res.writeHead(403);
+      return res.end('forbidden');
+    }
     const pathname = req.url?.split('?')[0];
     if (CHAT_IMAGE_PATHS.has(pathname)) {
       return void chatImageRuntime.handle(req, res).catch(() => {
@@ -1528,7 +1545,7 @@ const server = http.createServer((req, res) => {
       return res.end(asset.data);
     }
     if (pathname === '/api/planning-chat-state') {
-      return void handlePlanningChatState(req, res, { token: TOKEN, projects: cfg.projects || {} }).catch((error) => {
+      return void handlePlanningChatState(req, res, { token: TOKEN, projects: cfg.projects || {}, port: PORT }).catch((error) => {
         slog('planning chat state error ' + (error && error.message));
         try { if (!res.headersSent) sendJson(res, { ok: false, error: 'backup-failed' }, 500); } catch {}
       });
@@ -1540,7 +1557,7 @@ const server = http.createServer((req, res) => {
       });
     }
     if (req.url?.split('?')[0] === '/api/power-policy') {
-      return void handleMonitorPowerPolicyApi(req, res, { token: TOKEN, controller: powerPolicy }).catch((error) => {
+      return void handleMonitorPowerPolicyApi(req, res, { token: TOKEN, controller: powerPolicy, port: PORT }).catch((error) => {
         slog('power policy api error ' + (error && error.message));
         try { if (!res.headersSent) sendJson(res, { ok: false, error: 'power-policy-unavailable' }, 503); } catch {}
       });
@@ -1552,6 +1569,7 @@ const server = http.createServer((req, res) => {
     if (req.url && (req.url.split('?')[0] === '/api/chat' || req.url.split('?')[0] === '/api/chat/events')) {
       return void handleChatApi(req, res, {
         token: TOKEN,
+        port: PORT,
         projects: cfg.projects || {},
         log: slog,
         licenseActive: () => owlBrain.settings().licenseActive === true,
@@ -1599,15 +1617,13 @@ const server = http.createServer((req, res) => {
     if (req.method === 'GET' && req.url.startsWith('/api/tokens')) { cors(req, res); const d = new URL(req.url, 'http://x').searchParams.get('days'); return sendJson(res, tokensReport(d)); }
     if (req.method === 'GET' && req.url.startsWith('/api/history')) { cors(req, res); const options = reportOptions(new URL(req.url, 'http://x').searchParams, 7); try { return sendJson(res, history(options.days, options)); } catch (e) { return reportRequestError(res, e, options.language); } }
     if (req.method === 'GET' && req.url.split('?')[0] === '/api/plan') {
-      const origin = req.headers.origin || '';
-      if (req.headers['x-loops-token'] !== TOKEN || (origin && !/^http:\/\/(127\.0\.0\.1|localhost):\d+$/.test(origin))) { res.writeHead(403); return res.end('forbidden'); }
+      if (!denyUnlessTokenRoute(req, res)) return;
       const projectKey = new URL(req.url, 'http://x').searchParams.get('project');
       const { status, body } = handlePlanApiGet(projectKey, cfg.projects || {});
       return sendJson(res, body, status);
     }
     if (req.url === '/api/project-integr' && req.method === 'POST') {
-      const origin = req.headers.origin || '';
-      if (req.headers['x-loops-token'] !== TOKEN || (origin && !/^http:\/\/(127\.0\.0\.1|localhost):\d+$/.test(origin))) { res.writeHead(403); return res.end('forbidden'); }
+      if (!denyUnlessTokenRoute(req, res)) return;
       let raw = '';
       req.on('data', (c) => { raw += c; if (raw.length > 16000) req.destroy(); });
       return req.on('end', async () => {
@@ -1621,8 +1637,7 @@ const server = http.createServer((req, res) => {
       });
     }
     if (req.method === 'GET' && req.url.split('?')[0] === '/api/report.pdf') {
-      const origin = req.headers.origin || '';
-      if (req.headers['x-loops-token'] !== TOKEN || (origin && !/^http:\/\/(127\.0\.0\.1|localhost):\d+$/.test(origin))) { res.writeHead(403); return res.end('forbidden'); }
+      if (!denyUnlessTokenRoute(req, res)) return;
       const options = reportOptions(new URL(req.url, 'http://x').searchParams);
       return void (async () => { try {
         normalizeReportPeriod(options);
@@ -1650,8 +1665,7 @@ const server = http.createServer((req, res) => {
     if (req.method === 'GET' && (req.url === '/' || req.url.startsWith('/?'))) { res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'x-frame-options': 'SAMEORIGIN' }); return res.end(html()); }
     if (req.url === '/api/owl' && req.method === 'POST') return owlRoute(req, res);
     if (req.url === '/api/control' && req.method === 'POST') {
-      const origin = req.headers.origin || '';
-      if (req.headers['x-loops-token'] !== TOKEN || (origin && !/^http:\/\/(127\.0\.0\.1|localhost):\d+$/.test(origin))) { res.writeHead(403); return res.end('forbidden'); }
+      if (!denyUnlessTokenRoute(req, res)) return;
       let b = ''; req.on('data', (c) => { b += c; if (b.length > 4000) req.destroy(); });
       return req.on('end', async () => { try { const out = act(JSON.parse(b || '{}')); const flat = []; for (const x of out) { if (x && x.async) { try { flat.push(await x.run()); } catch (e) { flat.push('ошибка: ' + e.message); } } else flat.push(x); } sendJson(res, flat); } catch (e) { res.writeHead(400); res.end(String(e.message)); } });
     }

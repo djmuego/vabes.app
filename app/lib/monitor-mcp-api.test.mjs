@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { handleMcpApi, MCP_API_PATHS } from './monitor-mcp-api.mjs';
+import { loopbackHeadersWithToken } from './loopback-test-headers.mjs';
 
 function mockRes() {
   let code = 200;
@@ -47,7 +48,7 @@ test('handleMcpApi GET list with token', async () => {
     {
       url: '/api/mcp',
       method: 'GET',
-      headers: { 'x-loops-token': 'secret', origin: 'http://127.0.0.1:17888' },
+      headers: loopbackHeadersWithToken('secret'),
     },
     res,
     { token: 'secret', host },
@@ -81,7 +82,7 @@ test('handleMcpApi POST refresh', async () => {
     {
       url: '/api/mcp/refresh',
       method: 'POST',
-      headers: { 'x-loops-token': 'secret', origin: 'http://localhost:17888' },
+      headers: loopbackHeadersWithToken('secret'),
     },
     res,
     { token: 'secret', host },
@@ -110,7 +111,7 @@ test('handleMcpApi 405 for wrong method', async () => {
     {
       url: '/api/mcp',
       method: 'DELETE',
-      headers: { 'x-loops-token': 'secret', origin: 'http://127.0.0.1:1' },
+      headers: loopbackHeadersWithToken('secret'),
     },
     res,
     { token: 'secret', host: { list: () => ({}) } },

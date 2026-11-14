@@ -5,8 +5,9 @@ import crypto from 'node:crypto';
 import { summarizePlanningContext } from './planning-context.mjs';
 import { resolveChatDispatchDir, sanitizeThreadId } from './chat-sessions.mjs';
 
+import { authorizeLocalRequest } from './local-request-auth.mjs';
+
 const MAX_BODY_BYTES = 32 * 1024 * 1024;
-const LOCAL_ORIGIN = /^http:\/\/(127\.0\.0\.1|localhost):\d+$/;
 
 function send(res, code, body) {
   res.writeHead(code, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' });
@@ -134,11 +135,10 @@ function body(req) {
 }
 
 /** Token-protected project-folder backup. The browser cache is never the only copy. */
-export async function handlePlanningChatState(req, res, { token, projects }) {
+export async function handlePlanningChatState(req, res, { token, projects, port = 7090 }) {
   const pathname = new URL(req.url || '/', 'http://127.0.0.1').pathname;
   if (pathname !== '/api/planning-chat-state') return false;
-  const origin = req.headers.origin || '';
-  if (!token || req.headers['x-loops-token'] !== token || (origin && !LOCAL_ORIGIN.test(origin))) {
+  if (!authorizeLocalRequest(req, { token, port, requireToken: true }).ok) {
     res.writeHead(403); res.end('forbidden'); return true;
   }
   const registry = typeof projects === 'function' ? projects() : projects || {};

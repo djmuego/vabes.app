@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import { Readable } from 'node:stream';
 import { fileURLToPath } from 'node:url';
 import { handleMonitorPowerPolicyApi } from './monitor-power-policy-api.mjs';
+import { loopbackHeaders } from './loopback-test-headers.mjs';
 
 const TOKEN = 'test-only-token';
 
@@ -17,7 +18,7 @@ async function invoke({ method = 'GET', origin = 'http://127.0.0.1:7090', token 
   const req = Readable.from(body ? [Buffer.from(body)] : []);
   req.method = method;
   req.url = url;
-  req.headers = { origin, 'x-loops-token': token, 'content-type': contentType };
+  req.headers = { ...loopbackHeaders(7090, { origin, 'x-loops-token': token, 'content-type': contentType }) };
   const res = {
     code: null, headers: {}, body: '',
     setHeader(name, value) { this.headers[name.toLowerCase()] = value; },
@@ -72,6 +73,6 @@ test('monitor dispatch wires only the dedicated controller and does not mutate c
   const monitor = fs.readFileSync(fileURLToPath(new URL('../monitor.mjs', import.meta.url)), 'utf8');
   assert.match(monitor, /const powerPolicy = createWindowsPowerPolicy\(\)/);
   assert.match(monitor, /req\.url\?\.split\('\?'\)\[0\] === '\/api\/power-policy'/);
-  assert.match(monitor, /handleMonitorPowerPolicyApi\(req, res, \{ token: TOKEN, controller: powerPolicy \}\)/);
+  assert.match(monitor, /handleMonitorPowerPolicyApi\(req, res, \{ token: TOKEN, controller: powerPolicy, port: PORT \}\)/);
   assert.match(monitor, /server\.on\('close', \(\) => \{ void powerPolicy\.dispose\(\); \}\)/);
 });

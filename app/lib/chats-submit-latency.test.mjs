@@ -12,6 +12,7 @@ function section(start, end) {
 }
 const source = [
   section('const PLANNING_BACKUP_LOADED=', 'function planningNamedChatBusy('),
+  section('const ARCHITECT_MODE_LS=', 'function loadPlanningChannel('),
   section('async function submitProjectPlanningMessage(', 'function parseRouteHash('),
 ].join('\n');
 const tick = () => new Promise(resolve => setImmediate(resolve));
@@ -99,7 +100,11 @@ function fixture({ storageFails = false } = {}) {
     },
   };
   vm.createContext(context);
-  const send = vm.runInContext(source + '\nsubmitProjectPlanningMessage;', context);
+  const send = vm.runInContext(`const META_ARCHITECT_STORAGE_KEY='meta-architect';
+function getPlanningActiveThread(key){return '${thread}';}
+function setPlanningActiveThread(key,t){}
+function planningMessagesStoreKey(key,threadId){const tid=String(threadId||getPlanningActiveThread(key)||'architect');return tid==='architect'?META_ARCHITECT_STORAGE_KEY:String(key||'').trim();}
+${source}\nsubmitProjectPlanningMessage;`, context);
   const takeTimer = ms => {
     const entry = [...timers.entries()].find(([, timer]) => timer.ms === ms);
     assert.ok(entry, 'Expected timer: ' + ms);

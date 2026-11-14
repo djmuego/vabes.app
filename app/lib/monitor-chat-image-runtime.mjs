@@ -8,6 +8,7 @@ import { createChatImageService } from './chat-image-store.mjs';
 import { createChatImageApi } from './chat-image-api.mjs';
 import { createCodexImageExecutor } from './chat-image-executor.mjs';
 import { createChatImageConnectionReader } from './chat-image-connection.mjs';
+import { authorizeLocalRequest } from './local-request-auth.mjs';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const ASSETS = new Map(['core','ui','message','workspace'].map(name => ['/chat-workspace/capture-' + name + '.js', 'chat-capture-' + name + '.js']));
@@ -15,7 +16,7 @@ export const CHAT_IMAGE_PATHS = new Set(['/api/chat-image', '/api/chat-image/cap
 const fail = (code = 'destination-unavailable', status = 409) => Object.assign(new Error(code), { code, status });
 const json = (res, status, body) => { res.writeHead(status, { 'content-type':'application/json; charset=utf-8', 'cache-control':'no-store' }); res.end(JSON.stringify(body)); };
 
-export function createMonitorChatImageRuntime({ token, projects, settings, appDir, connectionReader = createChatImageConnectionReader(), executor = createCodexImageExecutor(), gate = gateArchitectSubscriptionRoute }) {
+export function createMonitorChatImageRuntime({ token, projects, settings, appDir, port = 7090, connectionReader = createChatImageConnectionReader(), executor = createCodexImageExecutor(), gate = gateArchitectSubscriptionRoute }) {
   const registry = () => typeof projects === 'function' ? projects() : projects;
   async function scope(identity) {
     if (!UUID.test(String(identity?.chatId || '')) || !identity.thread || sanitizeThreadId(identity.thread) !== identity.thread) throw fail();
@@ -83,9 +84,11 @@ export function createMonitorChatImageRuntime({ token, projects, settings, appDi
       try { const bytes = await fs.readFile(path.join(appDir,ASSETS.get(pathname)));res.writeHead(200,{'content-type':'text/javascript; charset=utf-8','cache-control':'no-store','x-content-type-options':'nosniff'});res.end(bytes); }
       catch {res.writeHead(404);res.end();} return true;
     }
-    if(pathname !== '/api/chat-image/selection') return api(req,res);
-    const host = String(req.headers.host || '');
-    if(!token || req.headers['x-loops-token'] !== token || !/^(?:localhost|127\.0\.0\.1):\d+$/.test(host) || req.headers.origin !== 'http://' + host){json(res,403,{ok:false,error:'forbidden'});return true;}
+    if (pathname !== '/api/chat-image/selection') return api(req, res);
+    if (!authorizeLocalRequest(req, { token, port, requireToken: true }).ok) {
+      json(res, 403, { ok: false, error: 'forbidden' });
+      return true;
+    }
     if(req.method !== 'POST'){json(res,405,{ok:false,error:'method-not-allowed'});return true;}
     try {
       if(!/^application\/json(?:\s*;|$)/i.test(req.headers['content-type'] || '')) throw fail('bad-json',415);
