@@ -36,7 +36,8 @@ test('cyber stage static assets are served from mascot folder only', () => {
   assert.equal(handled, true);
   assert.equal(res.code, 200);
   assert.equal(res.headers['content-type'], 'text/html; charset=utf-8');
-  assert.match(String(res.body), /vabes-puppet\.js/);
+  assert.match(String(res.body), /Экспериментальный герой снят/);
+  assert.doesNotMatch(String(res.body), /vabes-puppet\.js/);
 });
 
 test('archived board runtime remains available without being injected', () => {

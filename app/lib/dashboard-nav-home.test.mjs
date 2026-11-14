@@ -52,7 +52,8 @@ test('header has Vabes wordmark and call beside chat settings near workspace con
   assert.doesNotMatch(chief, /data-chats-orchestrator-clock|<time\b/);
   assert.ok(html.includes('data-chats-chat-head-actions'));
   assert.ok(html.includes('headerActions.insertBefore(settingsOverflow'));
-  assert.ok(/data-chats-chat-head-actions>\s*<button[^>]*data-planning-voice-call/.test(html));
+  assert.ok(html.includes('data-planning-voice-call'));
+  assert.doesNotMatch(html, /data-chats-chat-head-actions>\s*<button[^>]*data-planning-voice-call/);
   assert.ok(html.includes('data-chats-sidebar-sensors'));
   assert.ok(!html.includes('data-chats-sidebar-voice'));
   const sidebar = html.indexOf('<div class="chats-vsc-sidebar-tools">');

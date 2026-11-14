@@ -3,6 +3,9 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const APP_DIR = fileURLToPath(new URL('..', import.meta.url));
 import { randomUUID } from 'node:crypto';
 import { Readable } from 'node:stream';
 import { createMonitorChatImageRuntime } from './monitor-chat-image-runtime.mjs';
@@ -18,7 +21,7 @@ async function fixture(t){
  const identity={project:'demo',thread:'project-architect',chatId:randomUUID(),channel:'codex'};
  const state={v:1,project:'demo',thread:identity.thread,activeMeta:{chatId:identity.chatId},messages:[{id:'text',role:'user',text:'Keep me',at:1}],history:[]};
  const mirror=path.join(chatDir,'planning-'+identity.thread+'.json');await fs.writeFile(mirror,JSON.stringify(state));
- const options={token:'fixture',projects:()=>({demo:{folder:root}}),settings:()=>({licenseActive:true,reasoning:{enabled:{codex:true,cursor:true}}}),appDir:path.resolve('app'),
+ const options={token:'fixture',projects:()=>({demo:{folder:root}}),settings:()=>({licenseActive:true,reasoning:{enabled:{codex:true,cursor:true}}}),appDir:APP_DIR,
  connectionReader:async channel=>({channel,model:'fixture-model',provider:'openai',billing:'subscription-cli',authMode:'chatgpt',inputModalities:channel==='codex'?['image']:[],imageFlag:true,ephemeralFlag:true,executable:path.join(root,'fixture.exe'),probeResult:{ok:true}}),
  gate:()=>({allowed:true,route:'subscription-cli'}),executor:async()=>{throw new Error('Provider must not run during selection');}};
  return {root,identity,state,mirror,options,runtime:createMonitorChatImageRuntime(options)};
@@ -70,9 +73,9 @@ test('blank-comment image is archived when starting a new named chat',()=>{
  const result=startNewChat({storage,scope:'fixture',activeKey:'active',name:'Next',now:()=>1000});assert.equal(result.ok,true);assert.ok(result.savedId);assert.equal(JSON.parse(data.get('vabes.chats.history.v1.fixture'))[0].messages[0].kind,'image');
 });
 test('shared integration candidate is idempotent, parses and preserves existing message/footer source',async()=>{
- const source=await fs.readFile('app/index.html','utf8'),candidate=wireCaptureIndex(source);
- const composer=await fs.readFile('app/chat-capture-ui.js','utf8');assert.doesNotMatch(composer,/\[data-send\]|dataset\.send\s*=/);assert.match(composer,/dataset\.captureSend/);
+ const source=await fs.readFile(path.join(APP_DIR,'index.html'),'utf8'),candidate=wireCaptureIndex(source);
+ const composer=await fs.readFile(path.join(APP_DIR,'chat-capture-ui.js'),'utf8');assert.doesNotMatch(composer,/\[data-send\]|dataset\.send\s*=/);assert.match(composer,/dataset\.captureSend/);
  assert.equal(wireCaptureIndex(candidate),candidate);assert.match(candidate,/m\.kind==='image'/);assert.match(candidate,/capture-workspace\.js/);
  for(const match of candidate.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g)){if(match[1].trim())new vm.Script(match[1]);}
- const monitor=await fs.readFile('app/monitor.mjs','utf8'),wired=wireCaptureMonitor(monitor);assert.equal(wireCaptureMonitor(wired),wired);assert.match(wired,/CHAT_IMAGE_PATHS.has\(pathname\)/);
+ const monitor=await fs.readFile(path.join(APP_DIR,'monitor.mjs'),'utf8'),wired=wireCaptureMonitor(monitor);assert.equal(wireCaptureMonitor(wired),wired);assert.match(wired,/CHAT_IMAGE_PATHS.has\(pathname\)/);
 });

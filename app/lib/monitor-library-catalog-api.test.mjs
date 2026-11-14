@@ -28,7 +28,7 @@ test('catalog api returns phase 0+1 cards for authorized request', async () => {
   assert.equal(body.phase, '0+1');
   assert.ok(body.cards.length >= 10);
   assert.ok(body.frozen.some((row) => row.id === 'curator'));
-  assert.deepEqual(body.tabs.map((t) => t.id), ['skills', 'templates', 'methodology', 'stacks']);
+  assert.deepEqual(body.tabs.map((t) => t.id), ['professions', 'skills', 'templates', 'methodology', 'stacks']);
 });
 
 test('catalog api denies missing token', async () => {

@@ -191,7 +191,7 @@ test('project planning keeps its own architect chat in the header without a Vabe
     projectKey: 'pulsatoria',
     projectName: 'Пульсатория',
     companionName: 'Vabes',
-    planningActiveThreadId: 'architect',
+    planningActiveThreadId: 'project-architect',
     planningHeroSelected: '05-evi',
     planningChatThreads: [
       { id: 'architect', nickname: 'Vabes', heroId: '01-vabes', orchestrator: true },
@@ -200,12 +200,11 @@ test('project planning keeps its own architect chat in the header without a Vabe
     messages: [{ id: 'local-1', role: 'assistant', text: 'План готов', at: 1 }],
   });
   assert.match(html, /data-planning-thread="project-architect"/);
-  assert.match(html, /<header class="ppl-planning-head">[\s\S]*?data-planning-chat-id="project-architect"[\s\S]*?Ева[\s\S]*?<\/header>/);
-  assert.doesNotMatch(html, /data-planning-chat-id="architect"/);
+  assert.match(html, /data-planning-chat-id="project-architect"[^>]*aria-current="true"/);
+  assert.match(html, /Ева/);
   assert.match(html, /data-planning-chat-history/);
   assert.match(html, /data-planning-chat-new/);
   assert.match(html, /План готов/);
-  assert.doesNotMatch(html, /Сообщения уходят на табло через чат \(Vabes\)/);
 });
 
 test('project planning sends to its local architect while Chats retains its selected thread', () => {

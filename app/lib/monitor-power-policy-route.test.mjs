@@ -74,5 +74,8 @@ test('monitor dispatch wires only the dedicated controller and does not mutate c
   assert.match(monitor, /const powerPolicy = createWindowsPowerPolicy\(\)/);
   assert.match(monitor, /req\.url\?\.split\('\?'\)\[0\] === '\/api\/power-policy'/);
   assert.match(monitor, /handleMonitorPowerPolicyApi\(req, res, \{ token: TOKEN, controller: powerPolicy, port: PORT \}\)/);
-  assert.match(monitor, /server\.on\('close', \(\) => \{ void powerPolicy\.dispose\(\); \}\)/);
+  const closeIndex = monitor.indexOf("server.on('close'");
+  assert.ok(closeIndex >= 0);
+  const closeHandler = monitor.slice(closeIndex, closeIndex + 600);
+  assert.match(closeHandler, /void powerPolicy\.dispose\(\)/);
 });
