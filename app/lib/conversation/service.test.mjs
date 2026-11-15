@@ -142,8 +142,8 @@ test('two conversations run in parallel; same conversation serializes', async ()
   const users = events.filter((e) => e.type === 'user.message');
   assert.equal(users.length, 3);
   assert.ok(users[0].seq < users[1].seq && users[1].seq < users[2].seq);
-  const started = events.filter((e) => e.type === 'job.started');
-  assert.ok(started[0].jobId !== started[1]?.jobId, 'same conversation jobs must not overlap');
+  const jobStarted = events.filter((e) => e.type === 'job.started');
+  assert.equal(jobStarted.length, 2, 'same conversation runs jobs one after another');
 });
 
 test('executor limit class becomes job.failed with retry metadata', async () => {
@@ -182,19 +182,20 @@ test('executor limit class becomes job.failed with retry metadata', async () => 
 test('markInterruptedJobs emits job.interrupted for running jobs', async () => {
   const root = await fs.mkdtemp(path.join(os.tmpdir(), 'conv-restart-'));
   const dispatchDir = path.join(root, '.dispatch');
+  const restartConvId = 'c3333333-3333-4333-8333-333333333333';
   let release;
   const svc = createConversationService({
     dispatchDir,
     execute: () => new Promise((resolve) => { release = resolve; }),
   });
-  void svc.send({ project: 'demo', thread: 'architect', conversationId, text: 'block', clientId: 'rst-1' });
+  await svc.send({ project: 'demo', thread: 'architect', conversationId: restartConvId, text: 'block', clientId: 'rst-1' });
   await spinUntil(async () => {
-    const events = await readEvents({ dispatchDir, conversationId });
+    const events = await readEvents({ dispatchDir, conversationId: restartConvId });
     return events.some((e) => e.type === 'job.started');
   });
   const interrupted = await svc.markInterruptedJobs();
   assert.equal(interrupted.length, 1);
-  const events = await readEvents({ dispatchDir, conversationId });
+  const events = await readEvents({ dispatchDir, conversationId: restartConvId });
   assert.ok(events.some((e) => e.type === 'job.interrupted'));
   release?.();
 });
