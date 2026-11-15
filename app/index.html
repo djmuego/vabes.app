@@ -1001,7 +1001,7 @@ body.ppl-workspace-focus .ppl-shell{max-width:min(1520px,100%)}
  .ppl-workspace-main,.ppl-side-rail,.ppl-panel,.ppl-header-main,.ppl-control-panel-body,.ppl-shell{min-width:0;width:100%}
  .ppl-header{grid-template-columns:minmax(0,1fr);gap:12px 16px;padding:16px 18px}
  .ppl-header-stats{flex-wrap:wrap;gap:8px 16px}
- .ppl-project-name,.ppl-goal,.ppl-project-instructions,.ppl-side-copy,.ppl-workspace-crumb,.ppl-panel-body{overflow-wrap:anywhere;word-break:normal;min-width:0}
+ .ppl-goal,.ppl-side-copy,.ppl-workspace-crumb,.ppl-panel-body{overflow-wrap:anywhere;word-break:normal;min-width:0}
  .ppl-planning:not(.ppl-planning--chats-vsc) .ppl-planning-layout{grid-template-columns:minmax(0,1fr);gap:12px}
  .ppl-planning:not(.ppl-planning--chats-vsc) .ppl-planning-chats{flex-direction:row;flex-wrap:wrap;align-items:center;max-height:none;padding:8px 10px;gap:8px}
  .ppl-planning:not(.ppl-planning--chats-vsc) .ppl-planning-chats-cap{flex:0 0 100%;width:100%;text-align:left;margin:0 0 2px}
@@ -1017,10 +1017,11 @@ body.ppl-workspace-focus .ppl-shell{max-width:min(1520px,100%)}
  .ppl-workspace-panel-head{align-items:flex-start}
  .ppl-group-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr))}
 }
-.ppl-header{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px 24px;padding:18px 20px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
-.ppl-project-name{margin:0 0 6px;font:600 20px/1.25 var(--sans)}
-.ppl-header-stats{display:flex;gap:18px;margin:0;font-size:12px}
-.ppl-header-stats dd{margin:0;font:600 15px/1.2 var(--sans)}
+.ppl-header{display:grid;grid-template-columns:minmax(320px,1fr) fit-content(50%);gap:16px 24px;padding:18px 20px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+.ppl-project-name{margin:0 0 6px;font:600 20px/1.25 var(--sans);overflow-wrap:break-word}
+.ppl-header-stats{display:flex;flex-wrap:wrap;min-width:0;gap:8px 18px;margin:0;font-size:12px}
+.ppl-header-stats>div{min-width:0}
+.ppl-header-stats dd{margin:0;font:600 15px/1.2 var(--sans);overflow-wrap:break-word;max-width:48ch}
 .ppl-header-stats [data-tone=blue] dd{color:var(--brand)}
 .ppl-header-stats [data-tone=gold] dd{color:var(--warn)}
 .ppl-header-stats [data-tone=red] dd{color:var(--bad)}
@@ -1151,7 +1152,7 @@ body.project-drilldown #s-project .project-workspace{padding-top:0}
 .ppl-stub-path{margin:8px 0 0;font-size:12px}
 .ppl-stub-path code{font-size:11px;padding:2px 6px;border-radius:6px;background:var(--card);border:1px solid var(--line)}
 .ppl-side-block--context{border-left:2px solid color-mix(in srgb,var(--brand) 22%,transparent)}
-.ppl-project-instructions{margin:10px 0 0;font-size:13px;line-height:1.65;color:var(--ink);overflow-wrap:anywhere;white-space:pre-wrap}
+.ppl-project-instructions{margin:10px 0 0;font-size:13px;line-height:1.65;color:var(--ink);overflow-wrap:break-word;white-space:pre-wrap}
 .ppl-project-instructions .instructions-label{display:block;color:var(--mut);font-size:12px;margin-bottom:4px;font-weight:500}
 .ppl-side-block--readiness .ppl-side-mod-list{max-height:min(28vh,200px)}
 .ppl-side-block--last{padding-top:12px}
