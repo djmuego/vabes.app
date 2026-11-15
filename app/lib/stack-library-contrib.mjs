@@ -33,7 +33,7 @@ export function loadCustomStacks(configDir) {
 
 /**
  * @param {string} configDir
- * @param {{ kind: 'repo'|'stack', title?: string, repository?: string, summary?: string, contact?: string }} body
+ * @param {{ kind: 'repo'|'stack', title?: string, repository?: string, summary?: string, contact?: string, linkKind?: string, previewedAt?: string }} body
  */
 export function appendStackSuggestion(configDir, body) {
   const kind = body.kind === 'stack' ? 'stack' : 'repo';
@@ -53,6 +53,8 @@ export function appendStackSuggestion(configDir, body) {
     repository: repository || undefined,
     summary: summary || undefined,
     contact: contact || undefined,
+    linkKind: body.linkKind ? String(body.linkKind).slice(0, 24) : undefined,
+    previewedAt: body.previewedAt ? String(body.previewedAt).slice(0, 40) : undefined,
   });
   fs.appendFileSync(stackLibraryPaths(configDir).suggest, line + '\n', 'utf8');
   return { ok: true };

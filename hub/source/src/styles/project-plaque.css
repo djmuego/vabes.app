@@ -1,0 +1,120 @@
+.gx-construction .gx-construction__art {
+  bottom: 23px;
+  height: 70px;
+}
+
+.gx-project-plaque {
+  position: absolute;
+  z-index: 2;
+  inset: auto 0 1px;
+  text-align: center;
+}
+
+.gx-construction[data-project-key='luna'] .gx-project-plaque {
+  translate: -12px 0;
+}
+
+.gx-project-plaque__plate {
+  position: relative;
+  display: inline-grid;
+  grid-template-columns: minmax(0, 1fr) 11px;
+  align-items: center;
+  gap: 4px;
+  max-width: 100%;
+  min-height: 20px;
+  padding: 1px 5px 2px;
+  border: 1px solid color-mix(in srgb, var(--accent) 65%, var(--border));
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--accent-soft) 72%, var(--surface));
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--accent) 22%, transparent);
+  color: var(--text);
+  cursor: pointer;
+  font: 650 10px/1.2 var(--sans, system-ui);
+}
+
+.gx-project-plaque__plate::after {
+  position: absolute;
+  right: 11px;
+  bottom: -4px;
+  left: 11px;
+  height: 3px;
+  border-inline: 1px solid color-mix(in srgb, var(--accent) 62%, var(--border));
+  content: '';
+  pointer-events: none;
+}
+
+.gx-project-plaque__plate span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.gx-project-plaque__plate svg {
+  color: var(--accent-ink);
+}
+
+.gx-project-plaque__plate:hover,
+.gx-project-plaque__plate[aria-expanded='true'] {
+  border-color: var(--accent-ink);
+}
+
+.gx-project-plaque__editor {
+  position: absolute;
+  z-index: 4;
+  right: -4px;
+  bottom: calc(100% + 5px);
+  display: grid;
+  gap: 7px;
+  width: 224px;
+  padding: 9px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+  text-align: left;
+  font: 600 11px/1.3 var(--sans, system-ui);
+}
+
+.gx-project-plaque__editor label {
+  color: var(--text-2);
+}
+
+.gx-project-plaque__editor input {
+  width: 100%;
+  min-width: 0;
+  min-height: 28px;
+  padding: 4px 6px;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  background: var(--surface-2);
+  color: var(--text);
+  font: 500 12px/1.2 var(--sans, system-ui);
+}
+
+.gx-project-plaque__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.gx-project-plaque__actions button {
+  min-height: 23px;
+  padding: 2px 5px;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  background: var(--surface-2);
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.gx-project-plaque__actions button[type='submit'] {
+  border-color: color-mix(in srgb, var(--accent) 65%, var(--border));
+  background: var(--accent-soft);
+}
+
+.gx-project-plaque button:focus-visible,
+.gx-project-plaque input:focus-visible {
+  outline: 2px solid var(--accent-ink);
+  outline-offset: 2px;
+}

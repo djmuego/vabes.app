@@ -1,33 +1,32 @@
+import { ATELIER_PROFESSIONS, professionById } from './atelier-professions.mjs';
 /* Vabes site v2 — home page. Copy keeps the product canon: honest availability, the person decides. */
-import { tx, url, guide, icon, esc, macUrl } from './shell.mjs';
+import { tx, url, icon, esc, macUrl } from './shell.mjs';
 import { atelier } from './atelier.mjs';
 
-/* Tools on the hero orbit. Neutral monogram tiles; drop official SVGs into /assets/tools/<id>.svg to replace them. */
-const TOOLS = [
-  { id: 'claude', name: 'Claude Code', mono: 'C', hue: 'amber', en: 'Architecture', ru: 'Архитектура' },
-  { id: 'codex', name: 'Codex', mono: 'X', hue: 'cyan', en: 'Building', ru: 'Пишет код' },
-  { id: 'cursor', name: 'Cursor', mono: 'Cu', hue: 'lilac', en: 'Review', ru: 'Ревью' },
-  { id: 'gemini', name: 'Gemini CLI', mono: 'G', hue: 'blue', en: 'Research', ru: 'Анализ' },
-  { id: 'hermes', name: 'Hermes Agent', mono: 'H', hue: 'rose', en: 'Operations', ru: 'Операции' },
-  { id: 'cli', name: 'Your CLI', ru_name: 'Ваш CLI', mono: '>_', hue: 'green', en: 'Any loop', ru: 'Любой цикл' }
-];
-
-/* Second orbit: models people hear about, connected through compatible agents (OpenCode, Hermes, Claude Code-compatible APIs). */
+/* Models available through compatible agents. */
 const MODELS = [
   { id: 'deepseek', name: 'DeepSeek', hue: 'blue' }, { id: 'qwen', name: 'Qwen', hue: 'lilac' }, { id: 'kimi', name: 'Kimi', hue: 'cyan' },
   { id: 'glm', name: 'GLM', hue: 'green' }, { id: 'minimax', name: 'MiniMax', hue: 'rose' }, { id: 'grok', name: 'Grok', hue: 'amber' },
   { id: 'mistral', name: 'Mistral', hue: 'amber' }, { id: 'llama', name: 'Llama', hue: 'blue' }
 ];
 
-export function homeMain(lang, { logos = new Set() } = {}) {
+export function homeMain(lang) {
   const t = (en, ru) => tx(lang, en, ru);
-  const tools = TOOLS.map((tool, i) => `<div class="orbit-chip orbit-chip--${tool.hue}" data-chip="${i}" data-tool="${tool.id}">
-   <span class="chip-mono${logos.has(tool.id) ? ' chip-mono--logo' : ''}" aria-hidden="true">${logos.has(tool.id) ? `<img src="/assets/tools/${tool.id}.svg" width="22" height="22" alt="">` : esc(tool.mono)}</span>
-   <span class="chip-text"><b>${esc(lang === 'ru' && tool.ru_name ? tool.ru_name : tool.name)}</b><small data-chip-status>${t(tool.en, tool.ru)}</small></span>
-   <i class="chip-dot" aria-hidden="true"></i>
-  </div>`).join('');
-
-  const models = MODELS.map((m, i) => `<span class="model-chip orbit-chip--${m.hue}" data-mchip="${i}"><i aria-hidden="true"></i>${logos.has(m.id) ? `<img src="/assets/tools/${m.id}.svg" width="14" height="14" alt="">` : ''}${esc(m.name)}</span>`).join('');
+  const portrait = (id, cls = '') => {
+    const hero = professionById(id);
+    return `<img class="${cls}" src="${hero.art}" alt="${esc(t(hero.nameEn, hero.nameRu))}" width="160" height="160" decoding="async">`;
+  };
+  const roster = group => ATELIER_PROFESSIONS.filter(hero => hero.group === group).sort((a, b) => a.logoOrder - b.logoOrder).map(hero =>
+    `<li>${portrait(hero.id)}<strong><span class="team-initial">${esc(hero.id === 'ori' ? '·' : hero.initial)}</span> ${esc(t(hero.nameEn, hero.nameRu))}</strong><small>${esc(t(hero.roleEn, hero.roleRu))}</small></li>`
+  ).join('');
+  const relay = [
+    ['vabes', t('Clarifies the result and writes the plan.', 'Уточняет результат и составляет план.')],
+    ['ori', t('Coordinates work and handoffs.', 'Координирует работу и передачу задачи.')],
+    ['ada', t('Implements the agreed change and prepares it for review.', 'Вносит согласованное изменение и передаёт его на проверку.')],
+    ['evi', t('Checks the result. On NO-GO, the task returns to Ada with a reason.', 'Проверяет результат. При NO-GO задача возвращается Ada с причиной.')],
+    ['bid', t('Prepares the approved change for release.', 'Готовит принятое изменение к выпуску.')],
+    ['sofa', t('Brings decisions to you with context and options.', 'Передаёт вам вопросы с контекстом и вариантами.')],
+  ].map(([id, line]) => `<li>${portrait(id)}<div><strong>${esc(professionById(id).nameEn)}</strong><p>${esc(line)}</p></div></li>`).join('');
 
   const features = [
     ['architecture', t('One view instead of ten consoles', 'Один экран вместо десяти консолей'), t('Projects, loops and AI agents with honest states: working, waiting, stuck, paused. Consoles stay for debugging.', 'Проекты, циклы и AI-исполнители с честными состояниями: работает, ждёт, завис, на паузе. Консоли остаются для отладки.'), 'wide'],
@@ -44,7 +43,7 @@ export function homeMain(lang, { logos = new Set() } = {}) {
   const night = [
     ['23:00', t('You set the direction', 'Вы задали направление'), t('Agreed tasks go into the queues. You close the laptop lid — not the project.', 'Согласованные задачи — в очередях. Вы закрываете ноутбук, а не проект.'), 'calm'],
     ['01:40', t('A task is done', 'Задача готова'), t('Codex finished an iteration. The result and its branch are recorded, not just “activity”.', 'Codex закончил итерацию. Записан результат и ветка, а не просто «активность».'), 'ok'],
-    ['03:15', t('A loop starts circling', 'Цикл пошёл по кругу'), t('Same result four times in a row. Cybra stops it after the current iteration — quota saved.', 'Четыре одинаковых результата подряд. Кибра останавливает цикл после текущей итерации — квота цела.'), 'warn'],
+    ['03:15', t('A loop starts circling', 'Цикл пошёл по кругу'), t('Same result four times in a row. The loop guard stops it after the current iteration — quota saved.', 'Четыре одинаковых результата подряд. Защита останавливает цикл после текущей итерации — квота цела.'), 'warn'],
     ['04:20', t('A question for you', 'Вопрос к вам'), t('A money decision appears. It waits with context and options; other loops keep going.', 'Появилось решение про деньги. Оно ждёт вас с контекстом и вариантами — остальные циклы работают.'), 'ask'],
     ['06:00', t('Morning digest', 'Утренняя сводка'), t('Telegram: what’s done, what stopped and why, what needs your answer.', 'Telegram: что сделано, что остановлено и почему, что ждёт ответа.'), 'ok']
   ].map(([time, h, p, kind], i) => `<li class="night-step night-step--${kind} reveal"><time>${time}</time><div><h3>${esc(h)}</h3><p>${esc(p)}</p></div></li>`).join('');
@@ -55,8 +54,8 @@ export function homeMain(lang, { logos = new Set() } = {}) {
  <div class="wrap hero-grid">
   <div class="hero-copy">
    <p class="eyebrow reveal"><span class="pulse" aria-hidden="true"></span>${t('Mission control for AI development', 'Пульт для AI-разработки')}</p>
-   <h1 class="hero-title reveal"><span class="ln">${t('Agents build.', 'Агенты строят.')}</span> <span class="ln">${t('The owl keeps watch.', 'Сова следит.')}</span> <span class="ln grad">${t('You decide.', 'Решаете вы.')}</span></h1>
-   <p class="lead reveal">${t('Tell Sofa what you want to create. Claude Code, Codex and Cursor work through agreed tasks — and you are called only where your judgement matters.', 'Расскажите Софе, что хотите создать. Claude Code, Codex и Cursor работают по согласованным задачам — а вас зовут только туда, где важно ваше решение.')}</p>
+   <h1 class="hero-title reveal"><span class="ln">${t('Nine characters.', 'Девять персонажей.')}</span> <span class="ln">${t('One team.', 'Одна команда.')}</span> <span class="ln grad">${t('You decide.', 'Решаете вы.')}</span></h1>
+   <p class="lead reveal">${t('Tell the team what you want to make. Turn the idea into a plan, put agreed tasks to work, and come back to results you can review. Start faster with the Vabes knowledge library.', 'Расскажите, что хотите создать. Команда разложит идею на шаги, возьмёт согласованные задачи в работу и покажет результат. А в библиотеке Vabes уже есть материалы, с которыми легче начать.')}</p>
    <div class="hero-ctas reveal">
     <a class="btn btn-primary btn-lg" href="${url(lang, 'start/')}#download">${icon('windows')}<span>${t('Download for Windows', 'Скачать для Windows')}</span></a>
     <a class="btn btn-ghost btn-lg" href="${macUrl(lang)}">${icon('mac')}<span>${t('Download for macOS', 'Скачать для macOS')}</span></a>
@@ -69,18 +68,20 @@ export function homeMain(lang, { logos = new Set() } = {}) {
    </ul>
   </div>
 
-  <div class="hero-stage reveal" data-orbit>
-   <div class="orbit-halo" aria-hidden="true"></div>
-   <div class="orbit-rings" aria-hidden="true"><i></i><i></i><i></i></div>
-   <svg class="orbit-beams" viewBox="0 0 600 600" aria-hidden="true" data-beams></svg>
-   <div class="orbit-models" aria-hidden="true">${models}</div>
-   <div class="orbit-chips">${tools}</div>
-   <div class="hero-owl-wrap">
-    <div class="speech" data-speech hidden><p data-speech-text></p></div>
-    <button class="hero-owl" type="button" data-owl="natural" data-owl-id="sofa" data-hello aria-label="${t('Sofa — tap to say hello', 'Софа — нажмите, чтобы поздороваться')}"></button>
-    <span class="perch" aria-hidden="true"></span>
-    <p class="hero-owl-hint" data-hello-hint><span class="tap-ring" aria-hidden="true"></span>${t('Tap Sofa — she’ll say hi', 'Нажмите на Софу — она поздоровается')}</p>
-   </div>
+  <div class="hero-stage reveal" data-orbit aria-hidden="true">
+   <div class="orbit-halo"></div>
+   <div class="orbit-rings"><i></i><i></i><i></i></div>
+   <svg class="orbit-beams" viewBox="0 0 600 600" data-beams></svg>
+   <div class="orbit-models">${MODELS.map((model, i) => `<span class="model-chip orbit-chip--${model.hue}" data-mchip="${i}"><i></i>${esc(model.name)}</span>`).join('')}</div>
+   <div class="orbit-chips">${[
+     ['Claude Code', 'C', 'amber', t('Architecture', 'Архитектура')],
+     ['Codex', 'X', 'cyan', t('Building', 'Разработка')],
+     ['Cursor', 'Cu', 'lilac', t('Review', 'Проверка')],
+     ['Gemini CLI', 'G', 'blue', t('Research', 'Анализ')],
+     ['Hermes Agent', 'H', 'rose', t('Operations', 'Операции')],
+     ['CLI', '>_', 'green', t('Any loop', 'Любой цикл')]
+   ].map(([name, mark, hue, status], i) => `<div class="orbit-chip orbit-chip--${hue}" data-chip="${i}"><span class="chip-mono">${esc(mark)}</span><span class="chip-text"><b>${esc(name)}</b><small data-chip-status>${esc(status)}</small></span><i class="chip-dot"></i></div>`).join('')}</div>
+   <div class="hero-owl-wrap" data-sofa-coding><div data-sofa-stage></div>${portrait('sofa', 'hero-owl sofa-fallback')}<span class="perch"></span></div>
   </div>
  </div>
  <div class="wrap hero-tools reveal" aria-label="${t('Works with', 'Работает с')}">
@@ -90,6 +91,27 @@ export function homeMain(lang, { logos = new Set() } = {}) {
  <div class="wrap hero-tools hero-models reveal" aria-label="${t('Models', 'Модели')}">
   <span>${t('Models through your agents', 'Модели — через ваших агентов')}</span>
   ${MODELS.map(m => `<b>${esc(m.name)}</b>`).join('')}
+ </div>
+</section>
+
+<section class="section" id="team">
+ <div class="wrap">
+  <div class="section-head reveal"><h2>${t('Meet the team', 'Познакомьтесь с командой')}</h2></div>
+  <div class="team-overview reveal" aria-label="${t('Vabes team', 'Команда Vabes')}">
+   <h2>${t('Core team · VABES.', 'Основная команда · VABES.')}</h2>
+   <ul>${roster('main')}</ul>
+   <h2>${t('APP reserve · APP', 'Резерв · APP')}</h2>
+   <ul>${roster('reserve')}</ul>
+   <a class="link-arrow" href="#character">${t('Meet the characters', 'Познакомиться с героями')} ↓</a>
+  </div>
+ </div>
+</section>
+
+<section class="section" id="team-work">
+ <div class="wrap">
+  <div class="section-head reveal"><p class="eyebrow">${t('Example scenario', 'Пример сценария')}</p><h2>${t('How a task moves through the team', 'Как задача проходит через команду')}</h2></div>
+  <ol class="team-relay">${relay}</ol>
+  <p class="muted">${t('APP reserve members join when a task calls for their role. A review GO and a live release are separate events.', 'Герои из резерва APP подключаются, когда нужна их роль. Приёмка и выпуск — отдельные события.')}</p>
  </div>
 </section>
 
@@ -105,7 +127,7 @@ export function homeMain(lang, { logos = new Set() } = {}) {
     <p class="eyebrow">01 · ${t('From idea to outcome', 'От замысла к результату')}</p>
     <h2>${t('Say it. Agree on it.<br>Get a result you can check.', 'Скажите. Согласуйте.<br>Получите результат, который можно проверить.')}</h2>
    </div>
-   ${guide('sofa', lang, { en: 'Start with an idea — I’ll keep it in order.', ru: 'Начните с идеи — порядок беру на себя.', side: 'left', size: 'sm', look: -0.8 })}
+   ${portrait('sofa', 'team-scene-portrait')}
    <ol class="steps" data-steps>
     <li class="is-active" data-step="0"><span class="step-n">01</span><div><h3>${t('Describe the idea', 'Расскажите идею')}</h3><p>${t('The goal, the audience and the result you want — in your own words.', 'Цель, аудитория и желаемый результат — своими словами.')}</p></div></li>
     <li data-step="1"><span class="step-n">02</span><div><h3>${t('Agree on the plan', 'Согласуйте план')}</h3><p>${t('Features, screens and priorities — agreed before the work begins.', 'Функции, экраны и порядок работы — до начала исполнения.')}</p></div></li>
@@ -120,26 +142,49 @@ export function homeMain(lang, { logos = new Set() } = {}) {
  <div class="wrap split split--reverse">
   <div class="split-copy">
    <div class="section-head reveal">
-    <p class="eyebrow">02 · ${t('The product', 'Продукт')}</p>
-    <h2>${t('Everything connected.<br>Everything in view.', 'Всё связано.<br>Всё под контролем.')}</h2>
-    <p class="lead">${t('Projects on the left, AI agents on the right, the owl in the middle. One calm window that shows what moves, what waits and what needs a person.', 'Проекты слева, AI-исполнители справа, сова в центре. Одно спокойное окно: что движется, что ждёт и где нужен человек.')}</p>
+    <p class="eyebrow">02 · ${t('The curated Vabes library', 'Отборная библиотека Vabes')}</p>
+    <h2>${t('Start with what works.', 'Всё для работы с ИИ. Уже собрано.')}</h2>
+    <p class="lead">${t('A practical encyclopedia for building with AI. Find a starting point for your idea and reuse what already works.', 'Практическая энциклопедия для тех, кто создаёт с нейросетями. Возьмите готовый паттерн, подстройте промпт под задачу и быстрее переходите от идеи к коду.')}</p>
    </div>
-   ${guide('perla', lang, { en: 'Day or night — one screen.', ru: 'Днём и ночью — один экран.', side: 'left', size: 'sm', look: 0.8 })}
    <ul class="ticks reveal">
-    <li>${t('Start and stop loops in batches — softly, after the current iteration', 'Запуск и остановка пачками — мягко, после текущей итерации')}</li>
-    <li>${t('A second launch of the same loop is impossible', 'Повторный запуск того же цикла невозможен')}</li>
-    <li>${t('Russian and English interface', 'Интерфейс на русском и английском')}</li>
+    <li>${t('Code patterns, prompts, scripts and plugins', 'Паттерны кода, промпты, скрипты и плагины')}</li>
+    <li>${t('Exclusive methods, documentation and agent skills', 'Эксклюзивные авторские методики, документация и скиллы для агентов')}</li>
+    <li>${t('Reusable prompts and focused briefs help cut repeated requests and token use', 'Готовые промпты и точные задания помогают сократить повторные запросы и расход токенов')}</li>
    </ul>
+   <a class="link-arrow" href="${url(lang, 'method/')}">${t('Explore the method', 'Открыть методику')} ${icon('arrow')}</a>
   </div>
-  <div class="split-visual reveal">
-   <figure class="device" data-tilt>
-    <div class="device-bar" aria-hidden="true"><i></i><i></i><i></i><span>vabes · ${t('control center', 'центр управления')}</span></div>
-    <img src="/assets/interface/home-${lang}.webp" width="1440" height="960" alt="${t('The actual Vabes control center with demo projects.', 'Настоящий центр управления Vabes с демонстрационными проектами.')}" loading="lazy" decoding="async">
-    <span class="callout callout--a"><i class="dot dot--amber"></i>${t('1 decision waiting', '1 решение ждёт')}</span>
-    <span class="callout callout--b"><i class="dot dot--green"></i>${t('3 loops working', '3 цикла в работе')}</span>
-    <span class="callout callout--c"><i class="dot dot--cyan"></i>${t('Owl on duty', 'Сова на дежурстве')}</span>
-   </figure>
-   <p class="fineprint">${t('Real interface · fictional demo projects', 'Настоящий интерфейс · вымышленные проекты')}</p>
+  <figure class="device library-visual reveal">
+   <div class="device-bar" aria-hidden="true"><i></i><i></i><i></i><span>vabes · ${t('knowledge library', 'библиотека знаний')}</span></div>
+   <div class="library-illustration">
+    <div class="library-figure">${portrait('vabes')}<div><strong>${t('From idea to first project', 'От идеи к первому проекту')}</strong><p>${t('A place to find your next step', 'Найдите свой следующий шаг')}</p></div></div>
+    <div class="library-tiles">${[
+      ['01', t('Code patterns', 'Паттерны кода')], ['02', t('Prompts', 'Промпты')],
+      ['03', t('Methods', 'Методики')], ['04', t('Scripts and plugins', 'Скрипты и плагины')],
+      ['05', t('Documentation', 'Документация')], ['06', t('Agent skills', 'Скиллы агентов')]
+    ].map(([n, label]) => `<div><span>${n}</span><strong>${esc(label)}</strong></div>`).join('')}</div>
+   </div>
+   <figcaption class="fineprint">${t('Illustration of the knowledge library', 'Иллюстрация библиотеки знаний')}</figcaption>
+  </figure>
+ </div>
+</section>
+
+<section class="section" id="learning">
+ <div class="wrap">
+  <div class="section-head reveal">
+   <p class="eyebrow">${t('Build and learn with Vabes', 'Учёба через разработку')}</p>
+   <h2>${t('Build something you want. Learn how it works.', 'Создайте то, о чём мечтаете. Разберитесь, как это работает.')}</h2>
+   <p class="lead">${t('A website, an app or a tool for your daily work. Start with your own idea and learn as it becomes a project. The heroes help you turn it into tasks, follow the code and understand how the result is checked.', 'Сайт, приложение или инструмент для повседневных задач. Начните со своей идеи и учитесь на ней. Герои помогут разложить проект на шаги, разобраться в коде и понять, как проверяется результат.')}</p>
+  </div>
+  <ol class="team-relay">
+   <li><div><strong>${t('1. Describe your idea', '1. Расскажите идею')}</strong><p>${t('Choose what to build and describe the first result you want to see.', 'Выберите, что хотите сделать, и опишите, какой первый результат хотите увидеть.')}</p></div></li>
+   <li><div><strong>${t('2. Agree on the first step', '2. Согласуйте первый шаг')}</strong><p>${t('The team turns your idea into tasks and checks. Start the agreed work and follow what the agents are doing.', 'Команда распишет задачи и проверки. Запустите согласованную работу и следите за тем, что делают агенты.')}</p></div></li>
+   <li><div><strong>${t('3. Open the result and learn from it', '3. Откройте результат и разберите его')}</strong><p>${t('See what changed, why it was done this way and how you can repeat it yourself. Find examples and patterns in the knowledge library.', 'Посмотрите, что изменилось, почему сделали именно так и как повторить это самому. Примеры и паттерны найдёте в библиотеке знаний.')}</p></div></li>
+  </ol>
+  <div class="section-head reveal">
+   <p class="eyebrow">${t('In development', 'В разработке')}</p>
+   <h3>${t('A first conversation at your pace', 'Первый разговор в вашем темпе')}</h3>
+   <p class="lead">${t('We are developing a guided welcome where a hero asks your age, experience and how you prefer to learn. Choose examples and explanations that fit you, from a first project with a parent to a detailed code walkthrough. We are also developing a voice start: say your idea into the microphone and review the brief before agents begin.', 'Мы готовим знакомство, в котором герой спрашивает ваш возраст, опыт и как вам удобнее учиться. Можно будет подобрать темп, примеры и подачу под себя: от первого проекта вместе с родителем до подробного разбора кода. Развиваем и голосовой старт: расскажите идею в микрофон, проверьте задание и отправьте его агентам.')}</p>
+   <a class="link-arrow" href="${url(lang, 'examples/tennis-app/')}">${t('See a project example', 'Посмотреть пример проекта')} ${icon('arrow')}</a>
   </div>
  </div>
 </section>
@@ -151,7 +196,7 @@ export function homeMain(lang, { logos = new Set() } = {}) {
     <p class="eyebrow">03 · ${t('What it does', 'Что умеет')}</p>
     <h2>${t('Built for loops that run<br>while you live your life.', 'Для циклов, которые работают,<br>пока вы живёте своей жизнью.')}</h2>
    </div>
-   ${guide('cybra', lang, { en: 'I watch the limits and stop loops that go in circles.', ru: 'Слежу за лимитами и не даю агентам ходить по кругу.', side: 'left', size: 'sm', look: 0.6 })}
+   ${portrait('bid', 'team-scene-portrait')}
   </div>
   <div class="bento">${features}</div>
   <div class="center reveal"><a class="btn btn-ghost" href="${url(lang, 'features/')}">${t('All features and their status', 'Все возможности и их статус')} ${icon('arrow')}</a></div>
@@ -166,7 +211,7 @@ export function homeMain(lang, { logos = new Set() } = {}) {
     <h2>${t('While you sleep,<br>the work keeps its shape.', 'Пока вы спите,<br>работа не теряет форму.')}</h2>
     <p class="lead">${t('Vabes does not invent progress. It records results, stops waste and saves the questions for you.', 'Vabes не выдумывает прогресс. Он записывает результат, останавливает перерасход и бережёт вопросы до вас.')}</p>
    </div>
-   ${guide('cybra', lang, { en: 'The night shift is mine. Sleep — I’ll stop what goes in circles.', ru: 'Ночная смена — моя. Спите, а что пойдёт по кругу — я остановлю.', side: 'left', size: 'lg', look: 0.7 })}
+   ${portrait('bid', 'team-scene-portrait')}
   </div>
   <ol class="night">${night}</ol>
  </div>
@@ -183,7 +228,7 @@ export function homeMain(lang, { logos = new Set() } = {}) {
     <h2>${t('A busy agent is not<br>a finished task.', 'Занятый агент —<br>ещё не готовая задача.')}</h2>
     <p class="lead">${t('Activity is a signal. Acceptance is a decision. Vabes keeps them apart — so you accept results, not noise.', 'Активность — это сигнал. Приёмка — это решение. Vabes их не смешивает: вы принимаете результат, а не шум.')}</p>
    </div>
-   ${guide('perla', lang, { en: 'In the morning I’ll show what’s done and what waits for you.', ru: 'Утром покажу, что сделано и что ждёт вашего решения.', side: 'left', size: 'sm', look: -0.6 })}
+   ${portrait('ori', 'team-scene-portrait')}
    <div class="pillars reveal">
     <div><b>${t('Context', 'Контекст')}</b><span>${t('Goals, tasks and states together', 'Цели, задачи и состояния рядом')}</span></div>
     <div><b>${t('Decision', 'Решение')}</b><span>${t('Questions arrive with options', 'Вопрос приходит с вариантами')}</span></div>
@@ -197,7 +242,10 @@ ${atelier(lang, { number: '06' })}
 
 <section class="section section--cta">
  <div class="wrap cta">
-  <div class="cta-owl reveal">${guide('sofa', lang, { size: 'xl', look: 0, gesture: 'wave' })}</div>
+  <div class="cta-owl reveal" data-sofa-coding>
+   <div data-sofa-stage aria-hidden="true"></div>
+   ${portrait('sofa', 'sofa-fallback')}
+  </div>
   <div class="cta-copy reveal">
    <p class="eyebrow">${t('Your idea. Sofa by your side.', 'Ваша идея. Софа рядом.')}</p>
    <h2>${t('More building.<br>Less babysitting.', 'Больше создавать.<br>Меньше отвлекаться.')}</h2>
@@ -205,7 +253,7 @@ ${atelier(lang, { number: '06' })}
    <div class="hero-ctas">
     <a class="btn btn-primary btn-lg" href="${url(lang, 'start/')}#download">${icon('windows')}<span>${t('Windows', 'Для Windows')}</span></a>
     <a class="btn btn-ghost btn-lg" href="${macUrl(lang)}">${icon('mac')}<span>${t('macOS', 'Для macOS')}</span></a>
-    <a class="link-arrow" href="${url(lang, 'assistant/')}">${t('Meet Sofa', 'Познакомиться с Софой')} ${icon('arrow')}</a>
+    <a class="link-arrow" href="${url(lang, 'assistant/#character')}">${t('Meet the team', 'Познакомиться с командой')} ${icon('arrow')}</a>
    </div>
   </div>
  </div>

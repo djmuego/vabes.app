@@ -1,6 +1,4 @@
-/**
- * Vabes connector preference: MCP host first (W172), subscription CLI supplements.
- */
+/** Vabes answer route: CLI for model replies, independent MCP tool availability. */
 import { normalizeReasoningSettings, reasoningPrefersMcpPrimary } from './owl-reasoning-route.mjs';
 import {
   mcpConnectorReady,
@@ -43,18 +41,18 @@ export function resolveVabesConnectorRoute(input = {}) {
       mcpReady: ready,
       primary: false,
       mcpBoost: ready,
-      fallback: ready ? VABES_CONNECTOR_ROUTE.MCP : null,
+      fallback: null,
     };
   }
 
   const mcpFirst = reasoningPrefersMcpPrimary(reasoning) && hostOn && primary;
   if (mcpFirst) {
     return {
-      route: ready ? VABES_CONNECTOR_ROUTE.MCP : VABES_CONNECTOR_ROUTE.CLI,
+      route: VABES_CONNECTOR_ROUTE.CLI,
       mcpHost: true,
       mcpReady: ready,
       primary: true,
-      fallback: VABES_CONNECTOR_ROUTE.CLI,
+      fallback: null,
     };
   }
   return { route: VABES_CONNECTOR_ROUTE.CLI, mcpHost: hostOn, mcpReady: ready, primary: false, fallback: null };

@@ -1,0 +1,375 @@
+{
+  "results": [
+    {
+      "name": "Family buttons visible in 2D template",
+      "ok": true
+    },
+    {
+      "name": "Nine cards",
+      "ok": true
+    },
+    {
+      "name": "Robot 01-vabes",
+      "ok": true
+    },
+    {
+      "name": "Robot 03-ada",
+      "ok": true
+    },
+    {
+      "name": "Robot 02-bid",
+      "ok": true
+    },
+    {
+      "name": "Robot 05-evi",
+      "ok": true
+    },
+    {
+      "name": "Robot 06-sofa",
+      "ok": true
+    },
+    {
+      "name": "Robot 04-ori",
+      "ok": true
+    },
+    {
+      "name": "Robot 09-adam",
+      "ok": true
+    },
+    {
+      "name": "Robot 07-pip",
+      "ok": true
+    },
+    {
+      "name": "Robot 08-patch",
+      "ok": true
+    },
+    {
+      "name": "Dropdown changes whole family",
+      "ok": true
+    },
+    {
+      "name": "Robots persist on reload",
+      "ok": true
+    },
+    {
+      "name": "Robot settings deep link",
+      "ok": true
+    },
+    {
+      "name": "Only supported styles",
+      "ok": true
+    },
+    {
+      "name": "No mobile page overflow",
+      "ok": true
+    },
+    {
+      "name": "Legacy puppet entry retired",
+      "ok": true
+    },
+    {
+      "name": "No runtime exceptions",
+      "ok": true
+    },
+    {
+      "name": "No mutation requests",
+      "ok": true
+    }
+  ],
+  "errors": [],
+  "requests": [
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:7090/mascot/preview?skin=2d"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:7090/mascot/preview.css"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:7090/mascot/natural-art.js"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:7090/mascot/natural-owl.js"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:7090/mascot/theme-art.js"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:7090/mascot/theme-motion.js"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:7090/mascot/activity-state.js"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:7090/mascot/preview.js"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:7090/mascot/icons/planning-96.webp"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:7090/mascot/icons/analysis-96.webp"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:7090/mascot/icons/coding-96.webp"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:7090/mascot/icons/architecture-96.webp"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:7090/mascot/icons/testing-96.webp"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:7090/mascot/icons/debugging-96.webp"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:7090/mascot/icons/review-96.webp"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:7090/mascot/icons/documentation-96.webp"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:7090/mascot/icons/waiting-96.webp"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:7090/mascot/icons/owner-decision-96.webp"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:7090/mascot/preview?skin=2d"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:7090/mascot/preview.css"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:7090/mascot/natural-art.js"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:7090/mascot/natural-owl.js"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:7090/mascot/theme-art.js"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:7090/mascot/theme-motion.js"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:7090/mascot/activity-state.js"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:7090/mascot/preview.js"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:7090/mascot/icons/planning-96.webp"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:7090/mascot/icons/analysis-96.webp"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:7090/mascot/icons/coding-96.webp"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:7090/mascot/icons/architecture-96.webp"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:7090/mascot/icons/testing-96.webp"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:7090/mascot/icons/debugging-96.webp"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:7090/mascot/icons/review-96.webp"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:7090/mascot/icons/documentation-96.webp"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:7090/mascot/icons/waiting-96.webp"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:7090/mascot/icons/owner-decision-96.webp"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:7090/mascot/preview?skin=3d-reference&family=robots&entry=settings"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:7090/mascot/preview.css"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:7090/mascot/natural-art.js"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:7090/mascot/natural-owl.js"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:7090/mascot/theme-art.js"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:7090/mascot/theme-motion.js"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:7090/mascot/activity-state.js"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:7090/mascot/preview.js"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:7090/mascot/icons/planning-96.webp"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:7090/mascot/icons/analysis-96.webp"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:7090/mascot/icons/coding-96.webp"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:7090/mascot/icons/architecture-96.webp"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:7090/mascot/icons/testing-96.webp"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:7090/mascot/icons/debugging-96.webp"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:7090/mascot/icons/review-96.webp"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:7090/mascot/icons/documentation-96.webp"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:7090/mascot/icons/waiting-96.webp"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:7090/mascot/icons/owner-decision-96.webp"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:7090/mascot/cyber-stage.html"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:7090/mascot/preview?skin=2d"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:7090/mascot/preview.css"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:7090/mascot/natural-art.js"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:7090/mascot/natural-owl.js"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:7090/mascot/theme-art.js"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:7090/mascot/theme-motion.js"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:7090/mascot/activity-state.js"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:7090/mascot/preview.js"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:7090/mascot/icons/planning-96.webp"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:7090/mascot/icons/analysis-96.webp"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:7090/mascot/icons/coding-96.webp"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:7090/mascot/icons/architecture-96.webp"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:7090/mascot/icons/testing-96.webp"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:7090/mascot/icons/debugging-96.webp"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:7090/mascot/icons/review-96.webp"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:7090/mascot/icons/documentation-96.webp"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:7090/mascot/icons/waiting-96.webp"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:7090/mascot/icons/owner-decision-96.webp"
+    }
+  ]
+}

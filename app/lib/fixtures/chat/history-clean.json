@@ -1,0 +1,17 @@
+{
+  "v": 1,
+  "project": "demo",
+  "thread": "lane-1",
+  "updatedAt": "2026-11-08T12:05:00.000Z",
+  "messages": [
+    {
+      "id": "m-owner-2",
+      "role": "user",
+      "authorId": "owner",
+      "kind": "text",
+      "intent": "note",
+      "text": "Next turn: check the plan module list.",
+      "at": "2026-11-08T12:05:00.000Z"
+    }
+  ]
+}

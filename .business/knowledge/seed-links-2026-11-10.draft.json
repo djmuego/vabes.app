@@ -1,0 +1,295 @@
+{
+  "schemaVersion": 1,
+  "status": "draft-not-published",
+  "reviewedAt": "2026-11-10",
+  "format": "links-and-original-annotations",
+  "counts": {
+    "internal": 1,
+    "external": 8,
+    "total": 9
+  },
+  "scope": "Справочный отбор источников и заявленных лицензий; не аудит безопасности, совместимости или юридическое заключение.",
+  "defaults": {
+    "review": {
+      "sourceIdentity": "checked",
+      "referenceMetadata": "checked",
+      "licenseDeclaration": "checked-with-scope-limits",
+      "codeSecurity": "not-run",
+      "malwareScan": "not-run",
+      "dependencies": "not-run",
+      "compatibility": "not-run",
+      "publication": "draft-not-published",
+      "endorsement": false
+    },
+    "intendedUse": {
+      "current": "link-and-original-annotation-only",
+      "link": "selected-reference-draft",
+      "copyDocs": "requires-path-and-license-review",
+      "copyCode": "requires-path-and-license-review",
+      "modify": "requires-path-and-license-review",
+      "bundle": "requires-path-and-dependency-review",
+      "commercialReuse": "requires-specific-use-review"
+    },
+    "downloadedPackages": false,
+    "executedCode": false,
+    "appliesTo": "Только внешние entries; внутренние материалы имеют собственное поле review."
+  },
+  "internal": [
+    {
+      "id": "vabes-business-obsidian-method",
+      "title": "Методика Vibe",
+      "author": "Владелец Vabes; пакет Vabes/WebMoon Pro",
+      "version": "1.0.0",
+      "sourcePath": "library/method/vibe/README.md",
+      "manifestPath": "library/method/vibe/manifest.json",
+      "manifestSha256": "12426b0b1bb6aa4715314a5376f5b540d466e1ca7ba26cd8f08420041b8b7f89",
+      "review": "Прочитаны README и манифест; вычислен хеш манифеста, не повторён аудит всех файлов.",
+      "declaredLicense": null,
+      "rightsStatus": "Условия внешнего копирования/поставки требуют решения владельца и проверки включённых источников.",
+      "frozenExportChanged": false
+    }
+  ],
+  "entries": [
+    {
+      "id": "ref-github-spec-kit",
+      "title": "GitHub Spec Kit",
+      "author": "GitHub, Inc. и участники проекта",
+      "repository": "github/spec-kit",
+      "sourceUrl": "https://github.com/github/spec-kit",
+      "commit": "0382d7a08d7d37b13f40cd3c385e40c394206113",
+      "reviewedAt": "2026-11-10",
+      "type": "Методика и спецификации",
+      "annotation": "Источник для сравнения коротких спецификаций, шаблонов и проверяемых этапов работы агента. Полезен архитектору Vabes при улучшении задач и критериев приёмки; не заменяет выбранную методику владельца.",
+      "limits": "CLI, расширения и hooks могут менять проект и выполнять код. Эта запись не подтверждает безопасность расширений или совместимость конкретного агента.",
+      "nextCheck": "Сначала сравнить один шаблон задачи с Vibe; перед переносом выбрать точные файлы и проверить их права.",
+      "declaredLicense": "MIT — корневой LICENSE",
+      "evidence": [
+        {
+          "kind": "readme",
+          "url": "https://github.com/github/spec-kit/blob/0382d7a08d7d37b13f40cd3c385e40c394206113/README.md",
+          "blobSha": "a4ea4f520add603de250c59f96037f0eb7be46e5",
+          "scope": "Прочитаны первые 100 строк; назначение и ограничения, не полный аудит."
+        },
+        {
+          "kind": "license",
+          "url": "https://github.com/github/spec-kit/blob/0382d7a08d7d37b13f40cd3c385e40c394206113/LICENSE",
+          "blobSha": "28a50fa22639e32febe14e4ffc7a732b0ba8c90a",
+          "scope": "Прочитан корневой LICENSE; вложенные пути, зависимости и активы не проверены."
+        }
+      ]
+    },
+    {
+      "id": "ref-agentskills-agentskills",
+      "title": "Agent Skills — формат",
+      "author": "Anthropic, PBC; сообщество agentskills",
+      "repository": "agentskills/agentskills",
+      "sourceUrl": "https://github.com/agentskills/agentskills",
+      "commit": "83021e2be457a9b6679148719c1f6074f0ad975e",
+      "reviewedAt": "2026-11-10",
+      "type": "Формат навыков",
+      "annotation": "Опорное описание переносимого навыка: метаданные, инструкция и дополнительные материалы. Подходит для схемы карточки и постепенной загрузки контекста.",
+      "limits": "Соответствие формату не подтверждает качество или безопасность конкретного навыка. В папке навыка могут быть исполняемые скрипты и сторонние ресурсы.",
+      "nextCheck": "Сверить наш шаблон навыка с форматом; лицензии кода, документации и вложенных ресурсов учитывать раздельно.",
+      "declaredLicense": "Apache-2.0 для кода; CC-BY-4.0 для документации по README",
+      "evidence": [
+        {
+          "kind": "readme",
+          "url": "https://github.com/agentskills/agentskills/blob/83021e2be457a9b6679148719c1f6074f0ad975e/README.md",
+          "blobSha": "247e4a18e908d3bf27092f886f25c2515d84ecbc",
+          "scope": "Прочитаны первые 100 строк; назначение и ограничения, не полный аудит."
+        },
+        {
+          "kind": "license",
+          "url": "https://github.com/agentskills/agentskills/blob/83021e2be457a9b6679148719c1f6074f0ad975e/LICENSE",
+          "blobSha": "a20f4476df158a57a68409015ea607c738856f57",
+          "scope": "Прочитан корневой LICENSE; вложенные пути, зависимости и активы не проверены."
+        },
+        {
+          "kind": "license-scope",
+          "url": "https://github.com/agentskills/agentskills/blob/83021e2be457a9b6679148719c1f6074f0ad975e/README.md#license",
+          "scope": "README разделяет лицензии кода и документации."
+        }
+      ]
+    },
+    {
+      "id": "ref-skills-introduction-to-github",
+      "title": "GitHub Skills — Introduction to GitHub",
+      "author": "GitHub, Inc.",
+      "repository": "skills/introduction-to-github",
+      "sourceUrl": "https://github.com/skills/introduction-to-github",
+      "commit": "dbe048e0b08f0ba1e1a2634ae69aa10f6327832a",
+      "reviewedAt": "2026-11-10",
+      "type": "Обучение работе с кодом",
+      "annotation": "Короткий учебный путь по веткам, коммитам и pull request. Может стать внешним вводным материалом перед практикой по методике Vibe.",
+      "limits": "Прохождение упражнения создаёт репозиторий и запускает GitHub Actions; в этом отборе ничего такого не делалось. Условия аккаунта и расход Actions проверяются отдельно.",
+      "nextCheck": "Дать ссылку новичку с нашим пояснением; локализацию или копирование урока рассматривать отдельной задачей.",
+      "declaredLicense": "MIT — корневой LICENSE",
+      "evidence": [
+        {
+          "kind": "readme",
+          "url": "https://github.com/skills/introduction-to-github/blob/dbe048e0b08f0ba1e1a2634ae69aa10f6327832a/README.md",
+          "blobSha": "7268adf4fec7f5ef7ecf153e22f87676d13dc78f",
+          "scope": "Прочитаны первые 100 строк; назначение и ограничения, не полный аудит."
+        },
+        {
+          "kind": "license",
+          "url": "https://github.com/skills/introduction-to-github/blob/dbe048e0b08f0ba1e1a2634ae69aa10f6327832a/LICENSE",
+          "blobSha": "6c5bc3d554fac26e6d3e2d46b74e6954c46f8c0e",
+          "scope": "Прочитан корневой LICENSE; вложенные пути, зависимости и активы не проверены."
+        }
+      ]
+    },
+    {
+      "id": "ref-modelcontextprotocol-typescript-sdk",
+      "title": "MCP TypeScript SDK",
+      "author": "Model Context Protocol maintainers и участники",
+      "repository": "modelcontextprotocol/typescript-sdk",
+      "sourceUrl": "https://github.com/modelcontextprotocol/typescript-sdk",
+      "commit": "1e608caeb5130b2ad0fa067c84b26a038c1c6e36",
+      "reviewedAt": "2026-11-10",
+      "type": "Разработка MCP",
+      "annotation": "Первичный источник интерфейсов клиента и сервера MCP на TypeScript. Нужен для изучения протокола и планирования адаптеров Vabes.",
+      "limits": "На проверенном main описана линия v2, а v1.x выделена отдельно. LICENSE прямо описывает переход лицензий; нельзя свести весь репозиторий к MIT или переносить v2 как замену используемому SDK 1.x.",
+      "nextCheck": "Сначала выбрать нужную линию SDK и конкретные пути; перед копированием или поставкой провести отдельную проверку лицензий и миграции.",
+      "declaredLicense": "Переход Apache-2.0/MIT; документация вне спецификаций CC-BY-4.0 — смешанный режим",
+      "evidence": [
+        {
+          "kind": "readme",
+          "url": "https://github.com/modelcontextprotocol/typescript-sdk/blob/1e608caeb5130b2ad0fa067c84b26a038c1c6e36/README.md",
+          "blobSha": "52d9fdac909fe4db617a656cd961ea942c9883e3",
+          "scope": "Прочитаны первые 100 строк; назначение и ограничения, не полный аудит."
+        },
+        {
+          "kind": "license",
+          "url": "https://github.com/modelcontextprotocol/typescript-sdk/blob/1e608caeb5130b2ad0fa067c84b26a038c1c6e36/LICENSE",
+          "blobSha": "4a93985763241755401a10678395303de4e720ba",
+          "scope": "Прочитан корневой LICENSE; вложенные пути, зависимости и активы не проверены."
+        }
+      ]
+    },
+    {
+      "id": "ref-github-github-mcp-server",
+      "title": "GitHub MCP Server",
+      "author": "GitHub и участники проекта",
+      "repository": "github/github-mcp-server",
+      "sourceUrl": "https://github.com/github/github-mcp-server",
+      "commit": "6fbcd00b2034502ba3001a49dfaf93593aee7069",
+      "reviewedAt": "2026-11-10",
+      "type": "Подключение репозиториев",
+      "annotation": "Первичный пример MCP-доступа к GitHub: чтение репозиториев и работа с задачами/PR. Полезен при выборе ограниченного набора инструментов для архитектора.",
+      "limits": "Есть операции изменения данных и настройки доступа. Прочитанный README предупреждает об особенностях пути Go-модуля v2; конкретный бинарный релиз и клиент в Vabes не проверялись.",
+      "nextCheck": "Для будущего пилота выбрать только нужные инструменты чтения, минимальные права и отдельно закреплённый артефакт.",
+      "declaredLicense": "MIT — корневой LICENSE",
+      "evidence": [
+        {
+          "kind": "readme",
+          "url": "https://github.com/github/github-mcp-server/blob/6fbcd00b2034502ba3001a49dfaf93593aee7069/README.md",
+          "blobSha": "432541f4342321f88225308ebb70402632798a56",
+          "scope": "Прочитаны первые 100 строк; назначение и ограничения, не полный аудит."
+        },
+        {
+          "kind": "license",
+          "url": "https://github.com/github/github-mcp-server/blob/6fbcd00b2034502ba3001a49dfaf93593aee7069/LICENSE",
+          "blobSha": "9a9cc50d37ea399f7ccc2f14b6c6d4cc4de02efc",
+          "scope": "Прочитан корневой LICENSE; вложенные пути, зависимости и активы не проверены."
+        }
+      ]
+    },
+    {
+      "id": "ref-microsoft-playwright-mcp",
+      "title": "Microsoft Playwright MCP",
+      "author": "Microsoft Corporation и участники проекта",
+      "repository": "microsoft/playwright-mcp",
+      "sourceUrl": "https://github.com/microsoft/playwright-mcp",
+      "commit": "4e0794dd0a0176519830a5ed27b491137cf9338f",
+      "reviewedAt": "2026-11-10",
+      "type": "Проверка интерфейса",
+      "annotation": "Кандидат для исследования интерфейсов через браузер и структурированное представление страницы. Может дополнить проверку пользовательского сценария Vabes.",
+      "limits": "Браузер имеет сетевые возможности, профили и данные сессий. Скрипты, браузерные зависимости и реальное поведение не проверялись; пример latest из README не является закреплённой установкой.",
+      "nextCheck": "Сравнить с обычным Playwright/CLI под одну задачу; перед запуском нужен изолированный профиль и проверка точного пакета.",
+      "declaredLicense": "Apache-2.0 — корневой LICENSE",
+      "evidence": [
+        {
+          "kind": "readme",
+          "url": "https://github.com/microsoft/playwright-mcp/blob/4e0794dd0a0176519830a5ed27b491137cf9338f/README.md",
+          "blobSha": "87f3a3391791cb16b1c57be2848252b27f607f9a",
+          "scope": "Прочитаны первые 100 строк; назначение и ограничения, не полный аудит."
+        },
+        {
+          "kind": "license",
+          "url": "https://github.com/microsoft/playwright-mcp/blob/4e0794dd0a0176519830a5ed27b491137cf9338f/LICENSE",
+          "blobSha": "cefe596afef12e19a8e5e923f1a04c7da3188760",
+          "scope": "Прочитан корневой LICENSE; вложенные пути, зависимости и активы не проверены."
+        }
+      ]
+    },
+    {
+      "id": "ref-ossf-scorecard",
+      "title": "OpenSSF Scorecard",
+      "author": "OpenSSF Scorecard Authors",
+      "repository": "ossf/scorecard",
+      "sourceUrl": "https://github.com/ossf/scorecard",
+      "commit": "5e04457c20ed0a8b010e13fc54152e8b2bf054bb",
+      "reviewedAt": "2026-11-10",
+      "type": "Качество цепочки поставки",
+      "annotation": "Источник проверок практик сопровождения репозитория: полезен для отдельных признаков в отчёте куратора, а не для единственного рейтинга доверия.",
+      "limits": "Оценки эвристические. Высокий балл не доказывает отсутствие вредоносного кода, правильность навыка или прав на все вложения; сам инструмент здесь не запускался.",
+      "nextCheck": "Выбрать несколько объяснимых проверок и сопоставить их с нашей политикой; не импортировать общий балл как знак безопасности.",
+      "declaredLicense": "Apache-2.0 — корневой LICENSE",
+      "evidence": [
+        {
+          "kind": "readme",
+          "url": "https://github.com/ossf/scorecard/blob/5e04457c20ed0a8b010e13fc54152e8b2bf054bb/README.md",
+          "blobSha": "01f69a14b87ed2fbe4e68b09547ad4cc316e29a0",
+          "scope": "Прочитаны первые 100 строк; назначение и ограничения, не полный аудит."
+        },
+        {
+          "kind": "license",
+          "url": "https://github.com/ossf/scorecard/blob/5e04457c20ed0a8b010e13fc54152e8b2bf054bb/LICENSE",
+          "blobSha": "18f7f43fde86f7ef648559da1e3b2ba46c167f90",
+          "scope": "Прочитан корневой LICENSE; вложенные пути, зависимости и активы не проверены."
+        }
+      ]
+    },
+    {
+      "id": "ref-google-osv-scanner",
+      "title": "Google OSV-Scanner",
+      "author": "Google и участники OSV-Scanner",
+      "repository": "google/osv-scanner",
+      "sourceUrl": "https://github.com/google/osv-scanner",
+      "commit": "02f96a40691c2d155fdda799af436e111231e365",
+      "reviewedAt": "2026-11-10",
+      "type": "Проверка зависимостей",
+      "annotation": "Кандидат для будущей проверки известных уязвимостей зависимостей по поддерживаемым источникам данных. Дополняет просмотр кода и проверку разрешений.",
+      "limits": "Не является антивирусом и не находит все неизвестные угрозы. Покрытие зависит от экосистемы и доступных данных; результаты сканирования для наших материалов отсутствуют.",
+      "nextCheck": "Проверить поддерживаемые lock-файлы и сетевой режим на фиктивном проекте в отдельной разрешённой задаче.",
+      "declaredLicense": "Apache-2.0 — корневой LICENSE",
+      "evidence": [
+        {
+          "kind": "readme",
+          "url": "https://github.com/google/osv-scanner/blob/02f96a40691c2d155fdda799af436e111231e365/README.md",
+          "blobSha": "f3e9346be71885ee20e438c62e237dbdd1d21433",
+          "scope": "Прочитаны первые 100 строк; назначение и ограничения, не полный аудит."
+        },
+        {
+          "kind": "license",
+          "url": "https://github.com/google/osv-scanner/blob/02f96a40691c2d155fdda799af436e111231e365/LICENSE",
+          "blobSha": "d645695673349e3947e8e5ae42332d0ac3164cd7",
+          "scope": "Прочитан корневой LICENSE; вложенные пути, зависимости и активы не проверены."
+        }
+      ]
+    }
+  ],
+  "legalEvidence": [
+    {
+      "url": "https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/licensing-a-repository",
+      "checkedAt": "2026-11-10",
+      "scope": "Общие пояснения GitHub; не юридическое заключение для нашей поставки."
+    },
+    {
+      "url": "https://choosealicense.com/no-permission/",
+      "checkedAt": "2026-11-10",
+      "scope": "Отсутствие лицензии не приравнивается к свободному копированию и распространению."
+    }
+  ]
+}

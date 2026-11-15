@@ -1,0 +1,15 @@
+{
+  "text": "В работе.",
+  "prompt": "[playful] В работе.",
+  "voiceSettings": {
+    "stability": 0.45,
+    "similarity_boost": 0.8,
+    "style": 0.15,
+    "use_speaker_boost": true,
+    "speed": 1
+  },
+  "generatedAt": "2026-11-10T00:14:08.399Z",
+  "voiceId": "vpUqfpCIn34tjFW4KHjt",
+  "modelId": "eleven_v3",
+  "sourceSha256": "8f1f09de38cba0b99e6cf62d91a8525a696ec1236a93135b0b493f76745e74c5"
+}

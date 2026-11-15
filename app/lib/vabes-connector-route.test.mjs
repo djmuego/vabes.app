@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { resolveVabesConnectorRoute, VABES_CONNECTOR_ROUTE } from './vabes-connector-route.mjs';
 
-test('MCP primary when host ready (mcp-connector mode)', () => {
+test('CLI remains the answer route when MCP tools are ready', () => {
   const r = resolveVabesConnectorRoute({
     licenseActive: true,
     reasoning: { mode: 'mcp-connector' },
@@ -12,7 +12,7 @@ test('MCP primary when host ready (mcp-connector mode)', () => {
       servers: [{ id: 'x', state: 'running', toolCount: 2 }],
     },
   });
-  assert.equal(r.route, VABES_CONNECTOR_ROUTE.MCP);
+  assert.equal(r.route, VABES_CONNECTOR_ROUTE.CLI);
   assert.equal(r.mcpReady, true);
 });
 
@@ -41,7 +41,7 @@ test('auto mode: CLI first even when MCP primary and ready', () => {
   assert.equal(r.primary, false);
 });
 
-test('mcp-connector mode: MCP when primary and ready', () => {
+test('mcp-connector mode: CLI answers when tools are ready', () => {
   const r = resolveVabesConnectorRoute({
     licenseActive: true,
     reasoning: { mode: 'mcp-connector' },
@@ -51,5 +51,5 @@ test('mcp-connector mode: MCP when primary and ready', () => {
       servers: [{ id: 'x', state: 'running', toolCount: 2 }],
     },
   });
-  assert.equal(r.route, VABES_CONNECTOR_ROUTE.MCP);
+  assert.equal(r.route, VABES_CONNECTOR_ROUTE.CLI);
 });

@@ -2,6 +2,7 @@ import PDFDocument from 'pdfkit';
 import { openSync } from 'fontkit';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { compactReportGroups } from './lib/report-compact.mjs';
 
 const FONT_ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'vendor', 'fonts', 'notosans');
 const REGULAR = path.join(FONT_ROOT, 'NotoSans-Regular.ttf');
@@ -60,6 +61,37 @@ function numbers(events) {
   return { events: events.length, useful: events.filter(item => USEFUL.has(item.type)).length, releases: count(['RELEASE']), code: count(['IMPLEMENT', 'FIX', 'REBASE']), reviews: count(['REVIEW']), blocks: count(['BLOCKED']), idle: count(['IDLE']), missing: count(['NONE']) };
 }
 
+const OPAQUE_TASK_REF = /\bW\d{3,4}\b\s*/g;
+const OPAQUE_READY_TAIL = /\s+when\s+READY\b/i;
+
+function insightHighlight(event) {
+  const raw = String(event?.ru || event?.en || '').trim();
+  const cleaned = raw.replace(OPAQUE_TASK_REF, '').replace(OPAQUE_READY_TAIL, '').trim();
+  if (!cleaned || /\bW\d{3}\b/.test(cleaned) || /\bREADY\b/i.test(cleaned)) return null;
+  return cleaned;
+}
+
+export function reportInsights(report) {
+  const events = report?.events || [];
+  let known = 0;
+  let totalTokens = 0;
+  const days = new Set();
+  const highlights = [];
+  for (const item of events) {
+    if (item?.tokens != null) known++;
+    const tokens = Number(item?.tokens);
+    if (Number.isFinite(tokens) && tokens > 0) totalTokens += tokens;
+    if (Number.isFinite(Number(item?.t))) {
+      try { days.add(dateKey(Number(item.t), report.timeZone)); } catch {}
+    }
+    if (item?.tokens != null) {
+      const line = insightHighlight(item);
+      if (line) highlights.push(line);
+    }
+  }
+  return { known, totalTokens, days, highlights };
+}
+
 export function selectReportData({ events = [], projects = [], days = 1, project = 'all', day = null, from, to, timeZone = 'Asia/Bangkok', language = 'ru', includeOwner = true, now = Date.now() }) {
   if (!Array.isArray(events) || !Array.isArray(projects)) throw new Error('Invalid report data');
   const locale = language === 'en' ? 'en' : 'ru', { start, end } = normalizeReportPeriod({ from, to, day, days, timeZone, now });
@@ -106,6 +138,20 @@ export async function createPdfReport(options = {}) {
   paragraph(`${copy.zone}: ${report.timeZone}  |  ${copy.generated}: ${generated}`, { size: 8.5, color: COLORS.muted, gap: 6 });
   const selection = report.projects.length <= 4 ? report.projects.map(p => safeReportText(p.name || p.key)).join(', ') : `${copy.selection}: ${report.projects.length}`;
   paragraph(selection || copy.all, { size: 10, gap: 15 });
+  if (options.compact === true) {
+    for (const project of compactReportGroups(report)) {
+      ensure(70);
+      paragraph(project.name, { size: 16, strong: true, gap: 5 });
+      paragraph(report.language === 'en' ? 'Cycle | Iterations | Useful | Releases | Blocks' : 'Цикл | Итераций | Полезных | Выпусков | Блоков', { size: 8.5, color: COLORS.gold, gap: 5 });
+      if (!project.lanes.length) paragraph(report.language === 'en' ? 'No recorded cycles in this period.' : 'Нет записанных циклов за период.', { color: COLORS.muted, gap: 12 });
+      for (const lane of project.lanes) {
+        ensure(32);
+        paragraph(`${lane.n} · ${lane.lane}   |   ${lane.iterations}   |   ${lane.useful}   |   ${lane.releases}   |   ${lane.blocks}`, { size: 9.5, gap: 7 });
+      }
+      doc.moveTo(margin, doc.y).lineTo(pageWidth-margin, doc.y).lineWidth(.45).strokeColor(COLORS.line).stroke();
+      doc.y += 15;
+    }
+  } else {
   ensure(85);
   const cardY = doc.y, gap = 10, cardWidth = (bodyWidth - 3 * gap)/4;
   for (const [index, key] of ['useful', 'releases', 'code', 'blocks'].entries()) {
@@ -149,6 +195,7 @@ export async function createPdfReport(options = {}) {
   const owner = report.events.filter(event => event.key === 'owner');
   if (owner.length) { await section(copy.owner, owner); paragraph(copy.ownerNote, { size: 8.5, color: COLORS.muted }); }
   if (!report.projects.length && !owner.length) paragraph(copy.empty, { color: COLORS.muted });
+  }
 
   const range = doc.bufferedPageRange();
   for (let index = range.start; index < range.start + range.count; index++) {

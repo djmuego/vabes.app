@@ -21,6 +21,7 @@ const priorityPath = path.join(root, 'app', 'lib', 'project-priority.mjs');
 const tasksPath = path.join(root, 'app', 'lib', 'plan-project-tasks.mjs');
 const chatChromePath = path.join(root, 'app', 'lib', 'chat-message-chrome.mjs');
 const planningComposePath = path.join(root, 'app', 'lib', 'planning-compose-options.mjs');
+const planningNetworksPath = path.join(root, 'app', 'lib', 'planning-agent-networks.mjs');
 const planningThreadsPath = path.join(root, 'app', 'lib', 'planning-chat-threads.mjs');
 const architectScopePath = path.join(root, 'app', 'lib', 'planning-architect-scope.mjs');
 const body =
@@ -31,6 +32,8 @@ const body =
   stripModuleSyntax(fs.readFileSync(chatChromePath, 'utf8')) +
   '\n' +
   stripModuleSyntax(fs.readFileSync(planningComposePath, 'utf8')) +
+  '\n' +
+  stripModuleSyntax(fs.readFileSync(planningNetworksPath, 'utf8')) +
   '\n' +
   stripModuleSyntax(fs.readFileSync(planningThreadsPath, 'utf8')) +
   '\n' +
@@ -43,6 +46,7 @@ const snippet = `${markerStart}
 (() => {
 ${body}
 globalThis.VabesProjectPlanLaunch = Object.freeze({
+  PLANNING_SUPERHEROES,
   PROJECT_PRIORITY_TIERS,
   PROJECT_PRIORITY_DEFAULT_RANK,
   normalizeProjectPriority,
@@ -108,6 +112,17 @@ globalThis.VabesProjectPlanLaunch = Object.freeze({
   isKnownPlanningHeroId,
   PROJECT_ARCHITECT_THREAD_ID,
   renderPlanningPanel,
+  renderPlanningChatsComposeDock,
+  normalizeThreadChannels,
+  threadChannelsFromMeta,
+  newCustomAgentThreadId,
+  isCustomAgentThreadId,
+  nextAgentSessionNumber,
+  customAgentDefaultNickname,
+  planningThreadListLabel,
+  projectAgentChatThreads,
+  trimPlanningMessagesForStore,
+  renderAgentNetworkStripHTML,
 });
 })();
 </script>

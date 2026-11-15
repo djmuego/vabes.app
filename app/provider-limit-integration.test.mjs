@@ -8,7 +8,11 @@ import { resolveMonitorProviderLimit } from './lib/monitor-provider-limit.mjs';
 import { FIXTURE_DIFF_INCIDENT } from './lib/provider-limit-fixtures.mjs';
 
 const source = fs.readFileSync(new URL('./monitor.mjs', import.meta.url), 'utf8');
-const laneSource = source.slice(source.indexOf('function laneStatus('), source.indexOf('// ---------- защита от дурака'));
+const laneSliceEnd = source.indexOf('// ---------- защита от дурака');
+const laneSource = [
+  'function latestIterLog() { return null; }',
+  source.slice(source.indexOf('function laneProviderLimit('), laneSliceEnd),
+].join('\n');
 const now = Date.parse('2026-11-01T10:00:00Z');
 
 function status(

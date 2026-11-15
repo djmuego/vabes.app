@@ -3,6 +3,9 @@
 # Logs: .\logs\<date>\iteration-<n>.log and .\logs\loop.log
 param([switch]$DryRun)
 $ErrorActionPreference = 'Stop'
+# Consume the launch mode here so provider children never inherit it.
+$runOnce = $env:VABES_LOOP_ONCE -eq '1'
+$env:VABES_LOOP_ONCE = $null
 $here   = Split-Path -Parent $MyInvocation.MyCommand.Path
 $cfg    = Get-Content (Join-Path $here 'config.json') -Raw | ConvertFrom-Json
 $prompt = Join-Path $here 'lane-k-prompt.md'
@@ -47,7 +50,11 @@ for ($i = 1; $i -le $cfg.maxIterations; $i++) {
     $since = (Get-Date).Date
     if ($cfg.PSObject.Properties.Name -contains 'capSince') { $cs = [datetime]$cfg.capSince; if ($cs.Date -eq $since -and $cs -gt $since) { $since = $cs } }
     $used = @(Get-ChildItem $logDir -Filter 'iteration-*.log' -ErrorAction SilentlyContinue | Where-Object { $_.CreationTime -ge $since -and $_.Length -gt 300 }).Count
-    if ($used -ge $cap) { Log "daily cap reached ($used/$cap since $($since.ToString('s'))) - sleeping 30 min"; Start-Sleep -Seconds 1800; $i--; continue }
+    if ($used -ge $cap) {
+      $capMessage = "daily cap reached ($used/$cap since $($since.ToString('s')))"
+      if ($runOnce) { Log $capMessage; break }
+      Log "$capMessage - sleeping 30 min"; Start-Sleep -Seconds 1800; $i--; continue
+    }
   }
   $raw = @($cfg.args)
   if (-not $cfg.model) { $j = [array]::IndexOf($raw, '--model'); if ($j -ge 0) { $raw = @($raw[0..($j-1)]) + @($raw[($j+2)..($raw.Length-1)]) } }
@@ -116,6 +123,7 @@ for ($i = 1; $i -le $cfg.maxIterations; $i++) {
   if (-not $result) { $result = 'RESULT: none' }
   $exit = $(if ($p.HasExited) { $p.ExitCode } else { -1 })
   Log "iteration $i end exit=$exit $result"
+  if ($runOnce) { break }
 
   $netErr = $out -match 'Connection lost|ENOTFOUND|ECONNRESET|ETIMEDOUT|EAI_AGAIN|getaddrinfo|\[unavailable\]'
   if ($result -ne 'RESULT: none') { $fails = 0; $netFails = 0 }

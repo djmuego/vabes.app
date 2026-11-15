@@ -7,6 +7,7 @@ New-Item -ItemType Directory -Force -Path $output | Out-Null
 $paths = @(Get-ChildItem -LiteralPath $PSScriptRoot -File | Where-Object Extension -ne '.zip')
 foreach ($folder in @('brand\fonts','brand\mascot\owl-v02')) { $paths += @(Get-ChildItem -LiteralPath (Join-Path $projectRoot $folder) -File) }
 foreach ($name in @('brand\exports\mark-champagne-64.png','brand\logos\logo-platinum.svg')) { $paths += Get-Item -LiteralPath (Join-Path $projectRoot $name) }
+$paths += @(Get-ChildItem -LiteralPath (Join-Path $PSScriptRoot 'heroes') -File)
 $paths += @(Get-ChildItem -LiteralPath (Join-Path $PSScriptRoot 'sounds') -File | Where-Object { $_.Name -in @('alert.wav','event.wav','attention.wav','success.wav','flight.wav','bank-catalog.json','manifest.json','README.md') })
 $paths += @(Get-ChildItem -LiteralPath (Join-Path $PSScriptRoot 'sounds\library') -File -Filter '*.wav')
 $archivePath = Join-Path $output 'vabes-owl-companion.zip'

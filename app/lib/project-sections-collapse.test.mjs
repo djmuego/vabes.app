@@ -2,6 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const APP_INDEX = path.join(fileURLToPath(new URL('..', import.meta.url)), 'index.html');
 import {
   readListExpanded,
   serializeListExpanded,
@@ -215,7 +218,7 @@ test('deliberate mutation: focusing detached toggle after rerender fails regress
 });
 
 test('index.html uses project hub only (no legacy projectStrip)', () => {
-  const html = fs.readFileSync(path.join(process.cwd(), 'app', 'index.html'), 'utf8');
+  const html = fs.readFileSync(APP_INDEX, 'utf8');
   assert.doesNotMatch(html, /VABES_PROJECT_STRIP_UI_START/);
   assert.doesNotMatch(html, /globalThis\.VabesProjectStrip/);
   assert.doesNotMatch(html, /id="projectStrip"/);

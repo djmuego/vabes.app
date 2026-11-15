@@ -49,6 +49,12 @@ test('saveMcpConfig roundtrip', () => {
   const saved = saveMcpConfig(dir, servers);
   assert.equal(saved.ok, true);
   assert.deepEqual(loadMcpConfig(dir).servers[0]?.id, 'a');
+  const replacement = [{ id: 'b', label: 'B', command: 'node', args: [], locality: 'external' }];
+  assert.equal(saveMcpConfig(dir, replacement).ok, true);
+  assert.deepEqual(loadMcpConfig(dir).servers[0]?.id, 'b');
+  assert.deepEqual(fs.readdirSync(dir), ['mcp.local.json']);
+  assert.equal(saveMcpConfig(dir, [{ ...replacement[0], command: '' }]).ok, false);
+  assert.deepEqual(loadMcpConfig(dir).servers[0]?.id, 'b');
 });
 
 test('loadMcpConfig: duplicate id refused', () => {
