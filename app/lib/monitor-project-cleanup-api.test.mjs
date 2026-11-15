@@ -60,6 +60,51 @@ test('foreign Host is forbidden', async () => {
   assert.equal(res.code, 403);
 });
 
+test('apply returns plan-expired and already-applied through API', async () => {
+  const t0 = Date.parse('2026-11-15T12:00:00+08:00');
+  let clock = t0;
+  const cleanup = createProjectCleanup({ now: () => clock });
+  const job = cleanup.createJob('vabes');
+  await cleanup.finishScan(job, { safe: [{ folder: 'a', path: '/wt/a', repository: '/repo', branch: 'cursor/x' }], kept: [] });
+  clock = t0 + 11 * 60 * 1000;
+  let res = await resCapture();
+  let r = req({
+    method: 'POST',
+    url: '/api/project-cleanup/apply',
+    body: JSON.stringify({ jobId: job.id, confirmCount: 1 }),
+    headers: { 'x-vabes-owner-action': 'project-cleanup' },
+  });
+  let handled = await handleMonitorProjectCleanupApi(r, res, { token: TOKEN, port: 7090, cleanup, projects: {}, cycles: [] });
+  assert.equal(handled, true);
+  assert.equal(res.code, 403);
+  assert.match(res.body, /plan-expired/);
+
+  const execFile = async (file, args) => {
+    const cmd = args.join(' ');
+    if (cmd.includes('status --porcelain')) return { stdout: '' };
+    if (cmd.includes('rev-parse HEAD')) return { stdout: 'abc\n' };
+    return { stdout: '' };
+  };
+  const cleanup2 = createProjectCleanup({ now: () => t0, execFile });
+  const job2 = cleanup2.createJob('vabes');
+  await cleanup2.finishScan(job2, {
+    safe: [{ folder: 'b', path: 'D:\\\\wt\\\\b', repository: 'D:\\\\repo', branch: 'cursor/b' }],
+    kept: [],
+  });
+  await cleanup2.applyPlan(job2.id, 1, { ownerHeader: 'project-cleanup' });
+  res = await resCapture();
+  r = req({
+    method: 'POST',
+    url: '/api/project-cleanup/apply',
+    body: JSON.stringify({ jobId: job2.id, confirmCount: 1 }),
+    headers: { 'x-vabes-owner-action': 'project-cleanup' },
+  });
+  handled = await handleMonitorProjectCleanupApi(r, res, { token: TOKEN, port: 7090, cleanup: cleanup2, projects: {}, cycles: [] });
+  assert.equal(handled, true);
+  assert.equal(res.code, 400);
+  assert.match(res.body, /already-applied/);
+});
+
 test('GET job never applies', async () => {
   const cleanup = createProjectCleanup();
   const res = await resCapture();

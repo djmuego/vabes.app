@@ -116,7 +116,7 @@ async function latestUseMs(gitDir, wtPath, { exec = execFile, stat = fs.stat } =
   return latest;
 }
 
-async function unlinkJunctions(root, depth = 2, { lstat = fs.lstat, unlink = fs.unlink } = {}) {
+export async function unlinkJunctions(root, depth = 2, { lstat = fs.lstat, unlink = fs.unlink } = {}) {
   if (depth < 0) return;
   let entries;
   try { entries = await fs.readdir(root, { withFileTypes: true }); } catch { return; }
