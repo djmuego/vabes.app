@@ -96,6 +96,19 @@ export async function readEvents(query) {
 }
 
 export async function history(query) {
-  const events = await readEvents(query);
-  return events.filter((e) => /message$/.test(String(e.type)));
+  const paths = conversationV2Dir(query.dispatchDir, query.conversationId);
+  let raw;
+  try { raw = await fs.readFile(paths.eventsPath, 'utf8'); } catch { return []; }
+  const before = Number(query.beforeSeq || Infinity);
+  const limit = Number(query.limit || 200);
+  const events = [];
+  for (const line of raw.split(/\r?\n/)) {
+    if (!line.trim()) continue;
+    let parsed;
+    try { parsed = JSON.parse(line); } catch { continue; }
+    if (!/message$/.test(String(parsed.type))) continue;
+    if (Number(parsed.seq) >= before) continue;
+    events.push(parsed);
+  }
+  return events.slice(-limit);
 }
