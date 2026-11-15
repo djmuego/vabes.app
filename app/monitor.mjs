@@ -34,6 +34,8 @@ import { terminalCycleLaunch, terminalCycleScript, terminalCycleSupportsOnce } f
 import { handleChatFiles } from './lib/chats-files.mjs';
 import { resolveChatDispatchDir as resolveChatProjectDir } from './lib/chat-sessions.mjs';
 import { handleMonitorPowerPolicyApi } from './lib/monitor-power-policy-api.mjs';
+import { createProjectCleanup } from './lib/project-cleanup.mjs';
+import { handleMonitorProjectCleanupApi } from './lib/monitor-project-cleanup-api.mjs';
 import { createWindowsPowerPolicy } from './lib/windows-power-policy.mjs';
 import { createWifiSignalTelemetry } from './lib/monitor-network-telemetry.mjs';
 import { projectConnectorStatus } from './lib/connector-status-projection.mjs';
@@ -78,6 +80,11 @@ wifiTelemetry.start();
 const VERSION = readPackageVersion(path.join(here, '..', 'package.json')); const STARTED = Date.now();
 const TMP = path.join(here, '..', '.tmp'); try { fs.mkdirSync(TMP, { recursive: true }); } catch {}
 const projectRegistry = createProjectRegistry({ file: process.env.VABES_PROJECTS_FILE || path.join(process.env.LOCALAPPDATA || path.join(os.homedir(), '.local', 'share'), 'Vabes', 'projects.json'), legacyProjects: cfg.projects || {}, legacyLanes: cfg.lanes || [], createManagedCycle: createManagedCycleFiles, managedProviders: () => ['codex'], providerDetails: managedProviderStatus });
+const projectCleanup = createProjectCleanup({
+  journalPath: path.join(here, '..', '.tmp', 'project-cleanup.jsonl'),
+  log: (msg) => slog(msg),
+  readBoard: () => fs.promises.readFile(path.join(here, '..', 'BOARD.md'), 'utf8').catch(() => ''),
+});
 projectRegistry.apply(cfg);
 const SRVLOG = process.env.LOOPS_MONITOR_LOG || path.join(TMP, 'loops-monitor-server.log');
 // Секреты (токены ботов, ключи API, приватные ключи) никогда не попадают в доски, OWNER-ANSWERS и журнал сервера.
@@ -1577,6 +1584,27 @@ const server = http.createServer((req, res) => {
         slog('power policy api error ' + (error && error.message));
         try { if (!res.headersSent) sendJson(res, { ok: false, error: 'power-policy-unavailable' }, 503); } catch {}
       });
+    }
+    if (pathname?.startsWith('/api/project-cleanup/')) {
+      let registryData = { projects: [], cycles: [] };
+      try {
+        registryData = JSON.parse(fs.readFileSync(process.env.VABES_PROJECTS_FILE || path.join(process.env.LOCALAPPDATA || path.join(os.homedir(), '.local', 'share'), 'Vabes', 'projects.json'), 'utf8').replace(/^\uFEFF/, ''));
+      } catch { /* empty registry */ }
+      const projects = Object.fromEntries((registryData.projects || []).map((p) => [p.key, p]));
+      return void handleMonitorProjectCleanupApi(req, res, {
+        token: TOKEN,
+        port: PORT,
+        cleanup: projectCleanup,
+        projects: { ...(cfg.projects || {}), ...projects },
+        cycles: registryData.cycles || [],
+      }).catch((error) => {
+        slog('project cleanup api error ' + (error && error.message));
+        try { if (!res.headersSent) sendJson(res, { ok: false, error: 'project-cleanup-failed' }, 503); } catch {}
+      });
+    }
+    if (req.method === 'GET' && pathname === '/project-cleanup/ui.js') {
+      res.writeHead(200, { 'content-type': 'text/javascript; charset=utf-8', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' });
+      return res.end(fs.readFileSync(path.join(here, 'project-cleanup-ui.js')));
     }
     if (serveMascotRequest(req,res)) return;
     if (audioGallery.handle(req,res)) return;
