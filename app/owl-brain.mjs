@@ -426,6 +426,7 @@ export function createOwlBrain(options) {
       planning,
       reasoning,
       workspace: normalizeWorkspaceSettings(raw.workspace),
+      chat: { serviceV2: raw.chat?.serviceV2 === true },
     };
   }
   function keyOf(kind) {

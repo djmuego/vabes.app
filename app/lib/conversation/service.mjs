@@ -50,6 +50,7 @@ export function createConversationService(opts) {
     if (!state) return;
     state.running = true;
     state.current = job;
+    job.state = 'running';
     activeConversation.add(conversationId);
     try {
       await persist(conversationId, 'job.started', { jobId: job.id, clientId: job.clientId });

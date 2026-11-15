@@ -23,6 +23,7 @@ import { createProjectRegistry, pickProjectFolder, cancelProjectFolder } from '.
 import { createManagedCycleFiles, managedProviderStatus } from './managed-loop.mjs';
 import { handlePlanApiGet } from './lib/monitor-plan-api.mjs';
 import { handleChatApi } from './lib/monitor-chat-api.mjs';
+import { CONV_API_PATHS, conversationApiEnabled, handleConversationApi } from './lib/monitor-conversation-api.mjs';
 import { createLocalSttApi } from './lib/monitor-local-stt-api.mjs';
 import { createMonitorAccountRuntime } from './lib/monitor-account-runtime.mjs';
 import { handlePlanningChatState } from './lib/planning-chat-state.mjs';
@@ -1566,6 +1567,20 @@ const server = http.createServer((req, res) => {
     if (audioGallery.handle(req,res)) return;
     if (serveDashboardBrowserModule(req, res, here)) return;
     if (handleHubRoute(req, res, { appDir: here })) return;
+    if (conversationApiEnabled(owlBrain?.settings?.())) {
+      const convPath = req.url?.split('?')[0];
+      if (convPath && CONV_API_PATHS.includes(convPath)) {
+        return void handleConversationApi(req, res, {
+          token: TOKEN,
+          port: PORT,
+          projects: cfg.projects || {},
+          mcpHost: vabesMcpHost,
+        }).catch((e) => {
+          slog('conv api error ' + (e && e.message));
+          try { if (!res.headersSent) sendJson(res, { ok: false, error: 'internal' }, e?.status || 500); } catch {}
+        });
+      }
+    }
     if (req.url && (req.url.split('?')[0] === '/api/chat' || req.url.split('?')[0] === '/api/chat/events')) {
       return void handleChatApi(req, res, {
         token: TOKEN,
