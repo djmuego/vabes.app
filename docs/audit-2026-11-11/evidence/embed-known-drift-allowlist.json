@@ -1,0 +1,16 @@
+{
+  "bundles": [
+    {
+      "id": "VABES_PROJECT_PLAN_LAUNCH",
+      "start": "<!-- VABES_PROJECT_PLAN_LAUNCH_START -->",
+      "end": "<!-- VABES_PROJECT_PLAN_LAUNCH_END -->",
+      "reason": "Accepted embed drift per AUD-18B embed-drift-1114.en.md; surgical index edits until AUD-14."
+    },
+    {
+      "id": "VABES_CHATS_HUB",
+      "start": "<!-- VABES_CHATS_HUB_START -->",
+      "end": "<!-- VABES_CHATS_HUB_END -->",
+      "reason": "Accepted embed drift per AUD-18B embed-drift-1114.en.md; surgical index edits until AUD-14."
+    }
+  ]
+}
