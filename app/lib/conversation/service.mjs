@@ -1,5 +1,5 @@
 import crypto from 'node:crypto';
-import { appendEvent, readEvents } from './store.mjs';
+import { appendEvent, ensureConversationStore, readEvents } from './store.mjs';
 import { isPersistedEventType } from './events.mjs';
 
 /**
@@ -159,6 +159,11 @@ export function createConversationService(opts) {
         if (job.state === 'running') {
           job.state = 'interrupted';
           lines.push(job);
+          await ensureConversationStore({
+            dispatchDir: opts.dispatchDir,
+            conversationId: job.conversationId,
+            metaSeed: {},
+          });
           await persist(job.conversationId, 'job.interrupted', { jobId: job.id });
         }
       }
