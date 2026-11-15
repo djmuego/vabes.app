@@ -2,7 +2,7 @@
  * Planning chat: architect answers via subscription CLI (cursor / codex / claude).
  * No Gemini API on this path — paid APIs only when explicitly selected in the UI.
  */
-import { spawnSync } from 'node:child_process';
+import { execFile, spawnSync } from 'node:child_process';
 import { Worker } from 'node:worker_threads';
 import { randomUUID } from 'node:crypto';
 import fs from 'node:fs';
@@ -14,16 +14,127 @@ const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..
 
 /** @type {typeof spawnSync | null} */
 let spawnImpl = spawnSync;
+let execFileImpl = execFile;
 
 export function setPlanningArchitectCliSpawnForTests(fn) {
   spawnImpl = fn || spawnSync;
 }
 
+export function setPlanningArchitectCliExecFileForTests(fn) {
+  execFileImpl = fn || execFile;
+}
+
 /** Run the existing CLI adapter off the dashboard event loop. */
+const CLI_RESOLVE_TTL_MS = 10 * 60 * 1000;
+const cliResolveCache = new Map();
+
+export function invalidateArchitectCliCache(channel) {
+  cliResolveCache.delete(String(channel || '').toLowerCase());
+}
+
+function execFileAsync(file, args, options) {
+  return new Promise((resolve, reject) => {
+    execFileImpl(file, args, options, (error, stdout, stderr) => {
+      if (error) reject(Object.assign(error, { stdout, stderr }));
+      else resolve({ stdout, stderr });
+    });
+  });
+}
+
+async function resolveExecutableAsync(candidates) {
+  const seen = new Set();
+  const tryList = [];
+  for (const name of candidates) {
+    if (!name || seen.has(name)) continue;
+    seen.add(name);
+    tryList.push(name);
+    for (const fixed of wellKnownCliPaths(name)) {
+      if (!seen.has(fixed)) {
+        seen.add(fixed);
+        tryList.push(fixed);
+      }
+    }
+  }
+  for (const entry of tryList) {
+    const winPath = resolveWindowsSpawnPath(entry);
+    if (path.isAbsolute(winPath) && fs.existsSync(winPath)) {
+      try {
+        await execFileAsync(winPath, ['--version'], {
+          encoding: 'utf8',
+          windowsHide: true,
+          timeout: 12_000,
+          shell: spawnShellForExe(winPath),
+        });
+        return winPath;
+      } catch { continue; }
+    }
+    if (process.platform === 'win32') {
+      try {
+        const where = await execFileAsync('where.exe', [entry], { encoding: 'utf8', windowsHide: true, timeout: 8000 });
+        const line = String(where.stdout || '')
+          .split(/\r?\n/)
+          .map((s) => s.trim())
+          .find(Boolean);
+        if (line) {
+          const fixed = resolveWindowsSpawnPath(line);
+          if (!/\.ps1$/i.test(fixed)) {
+            try {
+              await execFileAsync(fixed, ['--version'], {
+                encoding: 'utf8', windowsHide: true, timeout: 12_000,
+                shell: spawnShellForExe(fixed),
+              });
+              return fixed;
+            } catch { /* try next */ }
+          }
+        }
+      } catch { /* try next */ }
+    }
+    try {
+      await execFileAsync(entry, ['--version'], {
+        encoding: 'utf8',
+        windowsHide: true,
+        timeout: 12_000,
+        shell: spawnShellForExe(entry),
+      });
+      return resolveWindowsSpawnPath(entry);
+    } catch { /* try next */ }
+  }
+  return null;
+}
+
+export async function resolveArchitectCli(channel) {
+  const id = String(channel || 'cursor').toLowerCase();
+  const spec = CHANNELS[id];
+  if (!spec) return null;
+  const cached = cliResolveCache.get(id);
+  if (cached && Date.now() - cached.checkedAt < CLI_RESOLVE_TTL_MS) return cached.exe;
+  const exe = await resolveExecutableAsync(spec.commands);
+  if (exe) cliResolveCache.set(id, { exe, checkedAt: Date.now() });
+  else cliResolveCache.delete(id);
+  return exe;
+}
+
+export async function probePlanningArchitectCliAsync(channel, lang = 'ru') {
+  const id = String(channel || 'cursor').toLowerCase();
+  const spec = CHANNELS[id];
+  const L = lang === 'en' ? 'en' : 'ru';
+  if (!spec) {
+    return { ok: false, configured: false, channel: id, message: tr(L, 'routeNotConfigured') };
+  }
+  const exe = await resolveArchitectCli(id);
+  if (!exe) {
+    return { ok: false, configured: false, channel: id, message: tr(L, 'routeNotConfigured') };
+  }
+  return { ok: true, configured: true, channel: id, executable: exe };
+}
+
 export function runPlanningArchitectCliAsync(input = {}) {
   if (spawnImpl !== spawnSync) return Promise.resolve(runPlanningArchitectCli(input));
-  return new Promise((resolve) => {
-    const worker = new Worker(new URL('./planning-architect-cli-worker.mjs', import.meta.url), { workerData: input });
+  const channel = String(input.channel || 'cursor').toLowerCase();
+  return resolveArchitectCli(channel).then((resolvedExecutable) => new Promise((resolve) => {
+    const worker = new Worker(new URL('./planning-architect-cli-worker.mjs', import.meta.url), {
+      workerData: { ...input, resolvedExecutable: resolvedExecutable || undefined },
+    });
     let settled = false;
     const finish = (result) => {
       if (settled) return;
@@ -42,7 +153,7 @@ export function runPlanningArchitectCliAsync(input = {}) {
     worker.once('exit', (code) => {
       if (code !== 0) finish({ ok: false, source: String(input.channel || 'cli'), message: 'CLI worker exited.' });
     });
-  });
+  }));
 }
 
 export const PLANNING_ROUTE_NOT_CONFIGURED = Object.freeze({
@@ -292,6 +403,7 @@ import { ensureArchitectMcpConfig } from './architect-mcp-config.mjs';
  */
 function failPlanningCli(channel, lang, fields) {
   const classified = fields.classified;
+  if (classified?.class === 'not-installed') invalidateArchitectCliCache(channel);
   const ms = fields.ms ?? null;
   const exitCode = fields.exitCode ?? null;
   const projectKey = fields.projectKey ? String(fields.projectKey) : null;
@@ -331,10 +443,11 @@ export function runPlanningArchitectCli(input = {}) {
   if (!spec) {
     return { ok: false, source: channel, message: tr(lang, 'routeNotConfigured') };
   }
-  const exe = resolveExecutable(spec.commands);
+  const exe = input.resolvedExecutable || resolveExecutable(spec.commands);
   if (!exe) {
     const ms = Date.now() - started;
     const classified = classifyCliFailure({ channel, spawnError: { code: 'ENOENT' } });
+    invalidateArchitectCliCache(channel);
     return failPlanningCli(channel, lang, { classified, exitCode: null, ms, projectKey });
   }
   const userText = String(input.text || '').trim().slice(0, 24000);

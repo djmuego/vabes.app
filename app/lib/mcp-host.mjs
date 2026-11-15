@@ -193,6 +193,17 @@ export function createMcpHost(options) {
   const connect = options.connect ?? ((o) => connectStdioMcpSession(o));
   const log = options.log ?? (() => undefined);
   const commandExists = options.commandExists ?? defaultCommandExists;
+  const logSignals = new Map();
+  const logOnStateChange = (key, message, fields) => {
+    const sig = JSON.stringify({ message, fields: fields ?? null });
+    if (logSignals.get(key) === sig) return;
+    logSignals.set(key, sig);
+    log(message, fields);
+  };
+  const resolveCommandExists = async (command) => {
+    const value = commandExists(command);
+    return typeof value?.then === 'function' ? value : Promise.resolve(value);
+  };
   /** @type {Map<string, { config: import('./mcp-config.mjs').McpServerConfig, state: McpServerState, toolCount: number, session?: McpSession, revoked: boolean, discovering?: Promise<void> }>} */
   const rows = new Map();
 
@@ -305,9 +316,9 @@ export function createMcpHost(options) {
       log('mcp spawn refused: command not in file', { id: row.config.id });
       return;
     }
-    if (!commandExists(row.config.command)) {
+    if (!(await resolveCommandExists(row.config.command))) {
       reset(row, 'missing');
-      log('mcp binary missing', { id: row.config.id });
+      logOnStateChange(`missing:${row.config.id}`, 'mcp binary missing', { id: row.config.id });
       return;
     }
     const builtin = effectiveMcpLocality(row.config) === 'builtin';
@@ -326,7 +337,7 @@ export function createMcpHost(options) {
       const probe = await Promise.resolve(options.probeSubscriptionCli?.(subCh));
       if (!probe?.ok) {
         reset(row, 'missing');
-        log('mcp subscription cli missing', { id: row.config.id, channel: subCh });
+        logOnStateChange(`subcli:${row.config.id}:${subCh}`, 'mcp subscription cli missing', { id: row.config.id, channel: subCh });
         return;
       }
       row.state = 'running';
