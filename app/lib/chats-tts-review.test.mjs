@@ -47,9 +47,11 @@ test('candidate shared bundler compiles actual new modules with the complete exi
     },
     writeFileSync(filename, source) { assert.ok(filename.endsWith('index.html')); generated = source; },
   };
-  const builder = patchMainChatsTtsBundler(read('tools/build-chats-hub.mjs'))
+  const builder = `${patchMainChatsTtsBundler(read('tools/build-chats-hub.mjs'))
     .replace(/^import .*\r?\n/gm, '')
-    .replace('import.meta.url', JSON.stringify(new URL('../../tools/build-chats-hub.mjs', import.meta.url).href));
+    .replace(/^export /gm, '')
+    .replace(/\bimport\.meta\.url\b/g, JSON.stringify(new URL('../../tools/build-chats-hub.mjs', import.meta.url).href))
+    .replace(/\nif \(process\.argv\[1\][\s\S]*$/m, '')}\nembedChatsHub();`;
   vm.runInNewContext(builder, { fs: fakeFs, path, fileURLToPath, console: { log() {} } });
   let count = 0;
   for (const match of generated.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)) {
