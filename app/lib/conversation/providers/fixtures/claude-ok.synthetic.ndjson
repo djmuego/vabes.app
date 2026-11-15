@@ -1,0 +1,3 @@
+{"type":"system","subtype":"init","session_id":"00000000-0000-4000-8000-000000000001","model":"claude-test","apiKeySource":"none"}
+{"type":"assistant","text":"OK"}
+{"type":"result","result":"OK","is_error":false,"session_id":"00000000-0000-4000-8000-000000000001","usage":{"input_tokens":1,"output_tokens":1}}
