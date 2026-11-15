@@ -1206,6 +1206,18 @@ body.side-collapsed .side-system{padding:8px 2px 4px}body.side-collapsed .side-s
 .dash-dialog__foot .btn.pri{background:color-mix(in srgb,var(--brand) 78%,#3a3428);border-color:color-mix(in srgb,var(--brand) 45%,var(--line));color:#111;font-weight:600}
 .dash-dialog__close{width:28px;height:28px;flex:none;color:var(--mut)}
 @media(max-width:480px){.dash-dialog{width:calc(100vw - 16px)}.dash-dialog__foot .btn{min-width:44%}}
+
+/* AUD-21-P1 min interactive targets */
+#dock .seg button,.pg .pw,.abar input[type=text],.jrn .btn,.batch-dialog .btn,.settings-tab,.settings-toggle input[type=checkbox]{min-height:32px}
+.top-actions .ibtn,.header-sys-sensor,.chats-vsc-sidebar-voice .chats-vsc-sidebar-voice-btn{min-width:32px;min-height:32px}
+.chats-vsc-editor .ppl-planning-attach-btn,.chats-vsc-compose-overflow-btn,.chats-vsc-agent-add-btn,.chats-vsc-thread-chip,.chats-vsc-cli-btn,.chats-terminal-icon,.ppl-hub-cycle-cell{min-height:32px;min-width:32px}
+.ppl-hub-cycle-cell--empty{min-height:32px}
+body.dashboard-sec-chats .chats-vsc-sidebar .chats-vsc-orchestrator-row{padding-left:8px;padding-right:8px}
+body.dashboard-sec-chats .chats-vsc-bottom-dock__compose .ppl-planning-compose-bar{padding-left:8px;padding-right:8px}
+.header-sys-sensor[data-sensor="disk"].header-sys-sensor--warn{color:var(--warn,#e6b450)}
+@media (pointer:coarse){
+ #dock .seg button,.pg .pw,.chats-vsc-editor .ppl-planning-attach-btn,.top-actions .ibtn{min-height:40px;min-width:40px}
+}
 </style><style id="dashboard-site-v2">
 /* App dashboard skin — vabes.app site-v2; primary accent matches .btn.pri gold. */
 :root {
@@ -26172,7 +26184,10 @@ function syncChatsSidebarSensors(){
  });
 }
 let HEADER_SENSORS_SIG='';
-function renderHeaderSystemSensors(){
+
+let __headerDiskSensor;
+async function headerDiskSensorMod(){if(__headerDiskSensor)return __headerDiskSensor;try{__headerDiskSensor=await import('./lib/header-disk-sensor.mjs');}catch{}return __headerDiskSensor;}
+async function renderHeaderSystemSensors(){
   const host=$('headerSystemSensors');if(!host||!D)return;
   const position=readHeaderSensorPosition(), dock=$(position==='top'?'topSystemMetrics':'sidebarSystemMetrics');
   if(dock&&host.parentElement!==dock)dock.append(host);
@@ -26182,16 +26197,22 @@ function renderHeaderSystemSensors(){
   const defs=[
     ['cpu','CPU',cpu,en?'Processor utilization':'Загрузка процессора'],
     ['ram','RAM',ram,en?'Memory used':'Занято оперативной памяти'],
-    ['disk','D:',disk,en?'Used space on disk D:':'Занято места на диске D:'],
+    ['disk','D:',disk,null],
   ];
   const visible=readHeaderSensorVisible('all')?defs.filter(([key])=>readHeaderSensorVisible(key)):[];
-  const readings=visible.map(([key,label,value,title])=>[key,label,formatMachineUsagePercent(value),title]);
+  const diskMod=await headerDiskSensorMod();
+  const diskTitle=diskMod?diskMod.diskSensorTooltip(D?.machine?.disk,en?'en':'ru'):(en?'Used space on disk D:':'Занято места на диске D:');
+  const diskWarn=diskMod&&diskMod.diskSensorWarn(disk);
+  const readings=visible.map(([key,label,value,title])=>{
+   if(key==='disk')return [key,label,formatMachineUsagePercent(value),diskTitle];
+   return [key,label,formatMachineUsagePercent(value),title];
+  });
   const sig=JSON.stringify([LANG,readings]);
   if(sig===HEADER_SENSORS_SIG)return;
   HEADER_SENSORS_SIG=sig;
   host.hidden=!readings.length;
   host.innerHTML=readings.map(([key,label,reading,title])=>
-    `<span class="header-sys-sensor" data-sensor="${key}" title="${esc(title)}"><span>${label}</span> <b>${reading}</b></span>`
+    `<span class="header-sys-sensor${key==='disk'&&diskWarn?' header-sys-sensor--warn':''}" data-sensor="${key}" title="${esc(title)}"><span>${label}</span> <b>${reading}</b></span>`
   ).join('');
   host.setAttribute('aria-label',en?'System load':'Нагрузка системы');
 }
@@ -28057,6 +28078,14 @@ document.addEventListener('submit',async e=>{
 });
 syncStackSuggestKind();
 
+
+async function renderOwlVoiceSettings(){
+ const host=$('owlVoiceSettings');if(!host)return;
+ const en=LANG==='en';
+ if(!window.__vabesOwlVoiceWire){try{window.__vabesOwlVoiceWire=await import('./lib/owl-voice-settings-wire.mjs');}catch{host.textContent=en?'Voice settings module did not load.':'Модуль настроек голоса не загрузился.';return;}}
+ const doc=window.__vabesOwlVoiceWire.buildVoiceSettingsDocument({lang:en?'en':'ru',owl:D?.owl,wakeEnabled:!!(window.VabesDashboard?.status?.wakeEnabled),micGranted:window.VabesDashboard?.status?.micGranted??null});
+ host.replaceChildren();host.insertAdjacentHTML('beforeend',doc.html);
+}
 function renderSettings(){
  const root=$('s-settings');if(!root)return;const tx=(ru,en)=>LANG==='en'?en:ru;
  root.querySelectorAll('[data-settings-copy]').forEach(el=>{const pair=SETTINGS_TEXT[el.dataset.settingsCopy];if(pair)el.textContent=pair[LANG==='en'?1:0]});
@@ -28079,7 +28108,7 @@ function renderSettings(){
  desktop.disabled=!heroes.length||!!owl?.desktopHeroSaving;
  if(owl?.desktopHeroId&&document.activeElement!==desktop)desktop.value=owl.desktopHeroId;
  const shownVolume=Math.round((Number(owl?.volume)||0)*100);$('settingsSoundSummary').textContent=owl?.enabled?tx('Звуки включены · громкость ','Sounds enabled · volume ')+shownVolume+'%':tx('Звуки выключены.','Sounds are muted.');
- renderTelegramSettings();renderAttentionPolicySettings();renderSettingsNavigation();renderProjectRegistry();renderProjectWizard();renderProjectsRootSettings();
+ renderOwlVoiceSettings();renderTelegramSettings();renderAttentionPolicySettings();renderSettingsNavigation();renderProjectRegistry();renderProjectWizard();renderProjectsRootSettings();
  const projects=new Set([...(D?.projects||[]).map(p=>p.key),...(D?.lanes||[]).map(l=>l.key||l.project)].filter(Boolean)).size;$('settingProjectsCount').textContent=!D?tx('Жду список подключённых проектов.','Waiting for connected projects.'):tx('Подключено проектов: ','Connected projects: ')+projects;
  const lic=$('settingLicenseActive');if(lic&&!lic.dataset.busy){lic.checked=D?.owl?.licenseActive===true;lic.disabled=false;}
  const mcpStdioReady=(D?.mcp?.servers||[]).some(s=>s.state==='running'&&s.id!=='cursor'&&s.id!=='codex');
