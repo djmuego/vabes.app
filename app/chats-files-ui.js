@@ -95,6 +95,14 @@
     let directory = '', selectedFile = '', previewSequence = 0, savedOpen = null;
     let selectedButton = null;
     const folders = new Map([['', { contents: tree, entries: [], loaded: false }]]);
+    const FILES_BACKOFF_MS = [1000, 2000, 5000, 10000];
+    let listFailures = 0;
+    let listRetryTimer = 0;
+    const filesPollDelayMs = failures => {
+      if (failures <= 0) return 260;
+      const idx = Math.min(failures, FILES_BACKOFF_MS.length) - 1;
+      return FILES_BACKOFF_MS[idx];
+    };
 
     function tool(button, kind, text) {
       button.type = 'button';
@@ -320,6 +328,10 @@
           }
           folder.contents.replaceChildren(...rows);
           folder.loaded = true;
+          if (!relative) {
+            listFailures = 0;
+            if (status.textContent) status.textContent = '';
+          }
           applyFilter();
           return true;
         } catch (error) {
@@ -331,6 +343,16 @@
           retry.textContent = label('Повторить', 'Retry');
           retry.addEventListener('click', () => void loadFolder(relative, folder));
           folder.contents.replaceChildren(note, retry);
+          if (!relative) {
+            listFailures = Math.min(listFailures + 1, FILES_BACKOFF_MS.length);
+            const delay = filesPollDelayMs(listFailures);
+            status.textContent = label(
+              'Табло временно недоступно. Повтор через несколько секунд.',
+              'Board unreachable. Retrying shortly.',
+            );
+            clearTimeout(listRetryTimer);
+            listRetryTimer = setTimeout(() => void loadFolder(relative, folder), delay);
+          }
           return false;
         } finally { folder.pending = null; folder.contents.removeAttribute('aria-busy'); }
       })();

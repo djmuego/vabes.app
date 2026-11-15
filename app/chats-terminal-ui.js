@@ -77,7 +77,15 @@
     let endedLedger = [];
     let tabButtons = new Map();
     const visible = () => !suspendedProjects.has(project) && !document.hidden && host.isConnected && host.getClientRects().length > 0;
-    const label = error => ({
+    const label = error => {
+      if (error.message === 'session-limit' && Array.isArray(error.sessions) && error.sessions.length) {
+        const names = error.sessions.map(row => row.name).filter(Boolean).join(', ');
+        return say(
+          `Достигнут лимит открытых сессий. Закройте вкладку: ${names}.`,
+          `The open session limit was reached. Close a tab: ${names}.`,
+        );
+      }
+      return ({
       'cycle-unknown': say('Цикл не принадлежит выбранному проекту.', 'The cycle does not belong to this project.'),
       'cycle-once-unsupported': say('Этот исполнитель пока поддерживает запуск полного цикла.', 'This runner currently supports full cycles.'),
       'cycle-active': say('Цикл уже запущен.', 'The cycle is already running.'),
@@ -98,6 +106,7 @@
       'unknown-project': say('Проект не подключён к табло.', 'The project is not registered on the dashboard.'),
       'request-timeout': say('Терминал не ответил вовремя. Проверьте ввод и повторите команду.', 'The terminal timed out. Check the input and retry the command.'),
     })[error.message] || say('Нет связи с терминалом.', 'The terminal is unavailable.');
+    };
     const show = value => { if (status.textContent !== value) status.textContent = value; };
 
     async function api({ session, from, wait, body, controller = new AbortController() } = {}) {
@@ -115,7 +124,11 @@
         const response = await fetchImpl(url, { method: body ? 'POST' : 'GET', headers,
           body: body ? JSON.stringify(body) : undefined, cache: 'no-store', signal: controller.signal });
         const data = await response.json();
-        if (!response.ok) throw new Error(data.error);
+        if (!response.ok) {
+          const err = new Error(data.error);
+          if (Array.isArray(data.sessions)) err.sessions = data.sessions;
+          throw err;
+        }
         return data;
       } catch (error) {
         if (timedOut) throw new Error('request-timeout');

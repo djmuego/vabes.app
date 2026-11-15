@@ -390,3 +390,32 @@ test('live shell sessions do not exhaust cycle tab capacity', async () => {
     terminal.dispose();
   }
 });
+
+test('list GET includes endedLedger row after dispose with board-restart', async () => {
+  const appRoot = fs.mkdtempSync(path.join(path.resolve('.'), 'vabes-term-ledger-'));
+  const exits = new Set();
+  const spawn = () => ({
+    pid: 42,
+    onData() { return { dispose() {} }; },
+    onExit(fn) { exits.add(fn); return { dispose: () => exits.delete(fn) }; },
+  });
+  const projects = () => ({ demo: { folder: path.resolve('.') } });
+  const terminal = createChatTerminal({ token: 'fixture', projects, appRoot, spawn });
+  try {
+    const created = await request(terminal, { project: 'demo' }, { action: 'create', cols: 80, rows: 24 });
+    assert.equal(created.status, 201);
+    const { id, name } = created.data.session;
+    for (const exit of exits) exit({ exitCode: 0 });
+    terminal.dispose();
+    const fresh = createChatTerminal({ token: 'fixture', projects, appRoot, spawn });
+    try {
+      const list = await request(fresh, { project: 'demo' });
+      assert.ok(Array.isArray(list.data.endedLedger));
+      const row = list.data.endedLedger.find((entry) => entry.id === id && entry.reason === 'board-restart');
+      assert.ok(row, JSON.stringify(list.data.endedLedger));
+      assert.equal(row.name, name);
+    } finally { fresh.dispose(); }
+  } finally {
+    fs.rmSync(appRoot, { recursive: true, force: true });
+  }
+});
