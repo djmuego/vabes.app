@@ -86,6 +86,10 @@ describe('adapter run with injected spawn', () => {
       deps: {
         command: 'fake',
         commandArgs: [],
+        async runCreateChatStream(input) {
+          input.onStdout('chat-synthetic-001\n');
+          return { exitCode: 0, signal: null, stderrTail: '', killed: null };
+        },
         async runSpawnStream(input) {
           const raw = await import('node:fs/promises').then((m) => m.readFile(fixturePath('cursor-ok.synthetic.ndjson'), 'utf8'));
           for (const line of raw.split(/\r?\n/)) {

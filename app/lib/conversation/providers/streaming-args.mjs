@@ -67,11 +67,23 @@ export function buildStreamingProviderArgs(input) {
       ...(chatId ? ['--resume', String(chatId)] : []),
     ];
     assertNoForbiddenFlags(args);
-    return { args, promptOnStdin: false, promptArgv: true };
+    return {
+      args,
+      promptOnStdin: false,
+      promptArgv: true,
+      createChatFirst: !chatId,
+    };
   }
   return { args: [], promptOnStdin: true };
 }
 
 export function absoluteCapMs(mode) {
   return normalizeArchitectMode(mode) === 'work' ? 30 * 60_000 : 10 * 60_000;
+}
+
+/** Cursor first turn: separate `agent create-chat` argv (shell: false). */
+export function buildCursorCreateChatArgs() {
+  const args = ['create-chat'];
+  assertNoForbiddenFlags(args);
+  return { args, promptOnStdin: false, promptArgv: false };
 }
