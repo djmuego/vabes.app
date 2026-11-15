@@ -22056,8 +22056,6 @@ function renderChatsHubPage(ctx) {
           <textarea required maxlength="1800" rows="2" aria-label="${esc(tr(language, 'Замечание', 'Annotation'))}" placeholder="${esc(tr(language, 'Что нужно поправить?', 'What should change?'))}"></textarea>
           <div><button type="button" data-browser-note-more hidden>${esc(tr(language, 'Ещё элемент', 'Another element'))}</button><button type="button" data-browser-note-cancel>${esc(tr(language, 'Отмена', 'Cancel'))}</button><button type="submit">${esc(tr(language, 'Отправить архитектору', 'Send to architect'))}</button></div>
         </form>
-
-        <div class="chats-browser-frames" data-chats-browser-frames>${esc(tr(language, 'Чтобы показывать элементы на этой странице, добавьте в проект одну строку:', 'To pick elements on this local page, add one line to the project:'))} <code>&lt;script src="http://127.0.0.1:7090/annotate-bridge.js"&gt;&lt;/script&gt;</code> <button type="button" data-browser-bridge-copy>${esc(tr(language, 'Копировать', 'Copy'))}</button></p>
         <div class="chats-browser-frames" data-chats-browser-frames><iframe title="${esc(tr(language, 'Браузер Vabes', 'Vabes browser'))}" data-chats-browser-frame referrerpolicy="no-referrer"></iframe></div>
       </section>
       ${sharedLinks.length ? `<details class="chats-vsc-workspace-links"><summary>${esc(tr(language, 'Ссылки из диалога', 'Links from this chat'))}</summary><ul>${sharedLinks.map((url) => `<li><a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(url)}</a></li>`).join('')}</ul></details>` : ''}
@@ -22094,7 +22092,6 @@ function renderChatsHubPage(ctx) {
           <button type="button" class="chats-terminal-icon chats-terminal-expand" data-chats-workspace-expand aria-pressed="false" aria-label="${esc(tr(language,'Развернуть рабочий отсек','Expand workspace'))}" title="${esc(tr(language,'Развернуть рабочий отсек','Expand workspace'))}"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="chats-terminal-expand-out" d="M3 6V3h3m4 0h3v3m0 4v3h-3m-4 0H3v-3"/><path class="chats-terminal-expand-in" d="M3 6h3V3m4 0v3h3m0 4h-3v3m-4 0v-3H3"/></svg></button>
         </div>
         <div class="chats-terminal-cycle-bar">
-          <p class="chats-terminal-cycle-hint">${esc(tr(language,'Вывод запущенных циклов открывается сам','Output of running cycles opens by itself'))}</p>
           <select data-terminal-lane aria-label="${esc(tr(language,'Цикл проекта','Project cycle'))}"></select>
           <button type="button" data-terminal-run-once disabled>${esc(tr(language,'Одна итерация','One iteration'))}</button>
           <button type="button" data-terminal-run-cycle disabled>${esc(tr(language,'Запустить цикл','Start cycle'))}</button>
@@ -23274,19 +23271,6 @@ function planningPromptRows(messages) {
   return messages.filter(row => typeof row?.text === 'string' && row.text.trim() && ['user', 'assistant'].includes(row.role));
 }
 
-const OWL_PLANNING_HISTORY_MAX_CHARS = 4000;
-function clipPlanningHistoryText(text, maxChars = OWL_PLANNING_HISTORY_MAX_CHARS) {
-  if (typeof text !== 'string') return '';
-  return text.length > maxChars ? text.slice(0, maxChars) : text;
-}
-function clipPlanningHistoryRows(rows, maxChars = OWL_PLANNING_HISTORY_MAX_CHARS) {
-  return (Array.isArray(rows) ? rows : []).map(row => {
-    if (!row || typeof row !== 'object') return row;
-    const next = { ...row };
-    if (typeof next.text === 'string') next.text = clipPlanningHistoryText(next.text, maxChars);
-    return next;
-  });
-}
 function planningContextRows(messages, limit, compact) {
   const boundary = compact ? messages.findIndex(row => row.id === compact.through) : -1;
   const recentLimit = boundary >= 0 ? Math.min(9, Math.max(PLANNING_COMPACT_TAIL, limit - 1)) : limit;
