@@ -49,8 +49,17 @@ export function renderDiagnosticsSettings(lang = 'ru', diagnostics) {
     const li = document.createElement('li');
     li.className = 'connections-status-schema__row';
     li.dataset.status = row.available ? 'ok' : 'warn';
-    const detail = row.blockedUntil ? `лимит до ${row.blockedUntil}` : row.lastFailure?.class || '—';
-    li.innerHTML = `<span class="connections-status-schema__dot"></span><span class="connections-status-schema__label">${id}</span><span class="connections-status-schema__detail">${detail}</span>`;
+    const dot = document.createElement('span');
+    dot.className = 'connections-status-schema__dot';
+    const label = document.createElement('span');
+    label.className = 'connections-status-schema__label';
+    label.textContent = id;
+    const detailEl = document.createElement('span');
+    detailEl.className = 'connections-status-schema__detail';
+    detailEl.textContent = row.blockedUntil
+      ? `лимит до ${row.blockedUntil}`
+      : row.lastFailure?.class || '—';
+    li.append(dot, label, detailEl);
     list.append(li);
   }
   providers.append(list);

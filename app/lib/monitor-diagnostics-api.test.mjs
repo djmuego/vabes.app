@@ -1,7 +1,28 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { setArchitectChannelJournalPathForTests, appendArchitectChannelJournal } from './architect-channel-journal.mjs';
-import { buildMonitorDiagnostics } from './monitor-diagnostics-api.mjs';
+import { buildMonitorDiagnostics, handleDiagnosticsApi } from './monitor-diagnostics-api.mjs';
+
+function mockRes() {
+  let code = 200;
+  let body = '';
+  return {
+    headersSent: false,
+    writeHead(c) {
+      code = c;
+      this.headersSent = true;
+    },
+    end(chunk) {
+      if (chunk) body += chunk;
+    },
+    get status() {
+      return code;
+    },
+    get text() {
+      return body;
+    },
+  };
+}
 import path from 'node:path';
 import fs from 'node:fs';
 import { mkdtempSync } from 'node:fs';
@@ -37,4 +58,18 @@ test('diagnostics route payload masks journal secrets', () => {
   assert.doesNotMatch(JSON.stringify(payload.architectCalls), /sk-live/);
   setArchitectChannelJournalPathForTests(null);
   fs.rmSync(dir, { recursive: true, force: true });
+});
+
+test('handleDiagnosticsApi 403 without token', () => {
+  const res = mockRes();
+  const handled = handleDiagnosticsApi(
+    { method: 'GET', url: '/api/diagnostics', headers: {} },
+    res,
+    {
+      authorize: () => ({ ok: false, status: 403, body: 'forbidden' }),
+    },
+  );
+  assert.equal(handled, true);
+  assert.equal(res.status, 403);
+  assert.equal(res.text, 'forbidden');
 });
