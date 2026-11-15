@@ -5,6 +5,9 @@ import { pipeline } from 'node:stream/promises';
 import { resolveChatDispatchDir } from './chat-sessions.mjs';
 import { validWorkspaceName, withinWorkspace, locateWorkspacePath } from './project-workspace-file-guard.mjs';
 import { ALL_PROJECTS_SCOPE, normalizeWorkspaceSettings, validateProjectsRoot } from './projects-root.mjs';
+import { createChatFilesListCache } from './chats-files-list-cache.mjs';
+
+const listDirCache = createChatFilesListCache();
 
 const MAX_UPLOAD = 25 * 1024 * 1024;
 const MAX_TEXT = 512 * 1024;
@@ -96,12 +99,26 @@ export async function handleChatFiles(req, res, { token, projects, workspace }) 
     }
     if (req.method !== 'GET') { json(res, 405, { ok: false, error: 'method-not-allowed' }); return; }
     if (view === 'list' && stat.isDirectory()) {
+      const cacheKey = `${root}\0${target}`;
+      const cached = listDirCache.get(cacheKey);
+      if (cached) {
+        json(res, 200, cached);
+        return;
+      }
       const entries = (await fs.readdir(target, { withFileTypes: true }))
         .filter(entry => validWorkspaceName(entry.name) && (entry.isDirectory() || entry.isFile()))
         .filter(entry => !(scopeAll && !parts.length && allSettings.hidden.some(name => name.toLowerCase() === entry.name.toLowerCase())))
         .map(entry => ({ name: entry.name, directory: entry.isDirectory() }))
         .sort((a, b) => Number(b.directory) - Number(a.directory) || a.name.localeCompare(b.name, undefined, { numeric: true }));
-      json(res, 200, { ok: true, entries: entries.slice(0, 2000), truncated: entries.length > 2000 });
+      const cap = listDirCache.LIST_CAP;
+      const payload = {
+        ok: true,
+        entries: entries.slice(0, cap),
+        truncated: entries.length > cap,
+        ...(entries.length > cap ? { note: 'показаны первые 2000' } : {}),
+      };
+      listDirCache.set(cacheKey, payload);
+      json(res, 200, payload);
       return;
     }
     if (view === 'preview' && stat.isFile()) {

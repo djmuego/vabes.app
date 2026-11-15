@@ -1507,7 +1507,9 @@ const terminalCycles = {
   },
 };
 
-const chatTerminal = createChatTerminal({ token: TOKEN, projects: () => cfg.projects || {}, cycles: terminalCycles, workspace: chatWorkspaceSettings });
+const chatTerminal = createChatTerminal({
+  token: TOKEN, projects: () => cfg.projects || {}, cycles: terminalCycles, workspace: chatWorkspaceSettings, appRoot: here,
+});
 const localSttApi = createLocalSttApi({ token: TOKEN });
 process.once('exit', () => localSttApi.close());
 const accountRuntime = await createMonitorAccountRuntime({

@@ -5,6 +5,7 @@
   const suspendedProjects = new Set();
   const writers = new Map();
   const INPUT_CHUNK = 16384;
+  const POLL_BACKOFF_MS = [1000, 2000, 5000, 10000];
   const TERMINAL_THEME = {
     background: '#1d1e20', foreground: '#e2e2e2', cursor: '#e5e5e5', cursorAccent: '#1d1e20',
     selectionBackground: '#4a4a4a',
@@ -72,10 +73,19 @@
     let sessions = [], lanes = [], selected, terminal, fit, cursor = 0, closed = false;
     let outputRequest, outputComplete = false, sessionRevision = 0;
     let rosterLoaded = false, rosterDirty = false, wasVisible = false;
-    let loading = false, timer = 0, fitTimer = 0, errorUntil = 0;
+    let loading = false, timer = 0, fitTimer = 0, errorUntil = 0, pollFailures = 0;
+    let endedLedger = [];
     let tabButtons = new Map();
     const visible = () => !suspendedProjects.has(project) && !document.hidden && host.isConnected && host.getClientRects().length > 0;
-    const label = error => ({
+    const label = error => {
+      if (error.message === 'session-limit' && Array.isArray(error.sessions) && error.sessions.length) {
+        const names = error.sessions.map(row => row.name).filter(Boolean).join(', ');
+        return say(
+          `Достигнут лимит открытых сессий. Закройте вкладку: ${names}.`,
+          `The open session limit was reached. Close a tab: ${names}.`,
+        );
+      }
+      return ({
       'cycle-unknown': say('Цикл не принадлежит выбранному проекту.', 'The cycle does not belong to this project.'),
       'cycle-once-unsupported': say('Этот исполнитель пока поддерживает запуск полного цикла.', 'This runner currently supports full cycles.'),
       'cycle-active': say('Цикл уже запущен.', 'The cycle is already running.'),
@@ -86,7 +96,7 @@
       'cycle-no-launcher': say('Лаунчер цикла недоступен.', 'The cycle launcher is unavailable.'),
       'cycle-launch-failed': say('Не удалось запустить цикл.', 'Could not start the cycle.'),
       'cycle-launch-unconfirmed': say('Сервер не подтвердил запуск. Проверьте список сессий перед повтором.', 'Launch was not confirmed. Check the session list before retrying.'),
-      'session-limit': say('Достигнут лимит открытых сессий.', 'The open session limit was reached.'),
+      'session-limit': say('Достигнут лимит открытых сессий. Закройте одну из открытых вкладок.', 'The open session limit was reached. Close one of the open tabs.'),
       'shell-unavailable': say('Не удалось запустить локальную оболочку.', 'Could not start the local shell.'),
       'shell-exited': say('Сессия завершилась. Ввод не отправлен.', 'The session has exited. Input was not sent.'),
       'unknown-session': say('Сессия больше недоступна.', 'The session is no longer available.'),
@@ -96,6 +106,7 @@
       'unknown-project': say('Проект не подключён к табло.', 'The project is not registered on the dashboard.'),
       'request-timeout': say('Терминал не ответил вовремя. Проверьте ввод и повторите команду.', 'The terminal timed out. Check the input and retry the command.'),
     })[error.message] || say('Нет связи с терминалом.', 'The terminal is unavailable.');
+    };
     const show = value => { if (status.textContent !== value) status.textContent = value; };
 
     async function api({ session, from, wait, body, controller = new AbortController() } = {}) {
@@ -113,7 +124,11 @@
         const response = await fetchImpl(url, { method: body ? 'POST' : 'GET', headers,
           body: body ? JSON.stringify(body) : undefined, cache: 'no-store', signal: controller.signal });
         const data = await response.json();
-        if (!response.ok) throw new Error(data.error);
+        if (!response.ok) {
+          const err = new Error(data.error);
+          if (Array.isArray(data.sessions)) err.sessions = data.sessions;
+          throw err;
+        }
         return data;
       } catch (error) {
         if (timedOut) throw new Error('request-timeout');
@@ -253,6 +268,10 @@
       if (loading || Date.now() < errorUntil) return;
       const row = sessions.find(item => item.id === selected);
       if (!row) {
+        if (endedLedger.length) {
+          show(say('Сессия завершена перезапуском табло — «+» откроет новую в той же папке.', 'Session ended by board restart — use + to open again in the same folder.'));
+          return;
+        }
         show(say('Откройте PowerShell или выберите цикл проекта.', 'Open PowerShell or select a project cycle.'));
       } else if (row.kind === 'cycle') {
         show(row.running ? say('Живой вывод цикла', 'Live cycle output')
@@ -339,6 +358,7 @@
       const rosterBeforeAttach = data.sessions;
       sessions = rosterBeforeAttach;
       lanes = data.lanes || [];
+      endedLedger = Array.isArray(data.endedLedger) ? data.endedLedger : [];
       drawLanes();
       await autoAttachActiveCycles();
       const preferred = selectionBefore ?? projectSelections.get(project);
@@ -375,12 +395,14 @@
           updateTabState(tabButtons.get(id), row);
         }
         outputComplete = data.running === false;
+        pollFailures = 0;
         if (shell && data.waitSupported === true) nextPoll = 0;
         showSessionStatus();
       } catch (error) {
         if (outputRequest !== request || !visible()) return;
-        nextPoll = 900;
-        if (!loading && Date.now() >= errorUntil) show(label(error));
+        pollFailures = Math.min(pollFailures + 1, POLL_BACKOFF_MS.length);
+        nextPoll = POLL_BACKOFF_MS[pollFailures - 1] || 10000;
+        if (!loading && Date.now() >= errorUntil) show(say('Табло временно недоступно. Повтор через несколько секунд.', 'Board unreachable. Retrying shortly.'));
         if (error.message === 'unknown-session') await refresh().catch(() => {});
       } finally {
         if (outputRequest === request) {
