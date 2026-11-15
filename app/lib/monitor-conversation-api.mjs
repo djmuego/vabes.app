@@ -64,6 +64,10 @@ function serviceForDispatch(dispatchDir, deps) {
         dispatchDir: key,
         mcpHost: deps.mcpHost,
         executor: deps.executor,
+        streamingProviders: deps.streamingProviders !== false,
+        settings: deps.settings,
+        resolveCwd: deps.resolveCwd,
+        adapterDeps: deps.adapterDeps,
       }),
     });
     services.set(key, svc);

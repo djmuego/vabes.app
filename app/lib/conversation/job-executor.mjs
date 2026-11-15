@@ -1,6 +1,7 @@
 import { maskChatSecrets } from '../chat-sessions.mjs';
 import { runMcpPrimaryWithFailover } from '../vabes-connector-executor.mjs';
 import { appendEvent } from './store.mjs';
+import { createStreamingProviderExecutor } from './streaming-executor.mjs';
 
 export function fakeConversationExecutor(input = {}) {
   const text = String(input.text || '');
@@ -13,6 +14,9 @@ export function fakeConversationExecutor(input = {}) {
 
 function pickExecutor(deps) {
   if (typeof deps.executor === 'function') return deps.executor;
+  if (deps.streamingProviders === true) {
+    return createStreamingProviderExecutor(deps);
+  }
   if (process.env.VABES_CHAT_FAKE === '1' || process.env.NODE_TEST_CONTEXT) {
     return fakeConversationExecutor;
   }
@@ -44,6 +48,7 @@ export function createConversationJobExecutor(deps) {
         text: job.text,
         project: job.project,
         thread: job.thread,
+        conversationId: job.conversationId,
         provider: job.provider,
         mode: job.mode,
         power: job.power,

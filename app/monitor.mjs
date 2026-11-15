@@ -1575,6 +1575,8 @@ const server = http.createServer((req, res) => {
           port: PORT,
           projects: cfg.projects || {},
           mcpHost: vabesMcpHost,
+          settings: () => owlBrain.settings(),
+          streamingProviders: true,
         }).catch((e) => {
           slog('conv api error ' + (e && e.message));
           try { if (!res.headersSent) sendJson(res, { ok: false, error: 'internal' }, e?.status || 500); } catch {}
