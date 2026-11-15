@@ -37,5 +37,31 @@ test('disabled MCP and missing telemetry never produce a green connection', () =
   assert.equal(status.mcpRows[0].state, 'off');
   assert.equal(status.mcpRows[0].discovery, 'unknown');
   assert.equal(status.mcpRows[0].discoveredTools, null);
-  assert.deepEqual(projectConnectorStatus(), { mcpEnabled: 'unknown', mcpRows: [], cliRows: [] });
+  const empty = projectConnectorStatus();
+  assert.equal(empty.mcpEnabled, 'unknown');
+  assert.deepEqual(empty.mcpRows, []);
+  assert.deepEqual(empty.cliRows, []);
+  assert.deepEqual(empty.providerRows, []);
+  assert.deepEqual(empty.mcpSummary, { connected: 0, expected: 0, label: '0 of 0' });
+});
+
+test('subscription CLI presets never appear in the MCP table', () => {
+  const status = projectConnectorStatus({
+    mcp: {
+      enabled: true,
+      servers: [
+        { id: 'vibes-app', label: 'Vabes', locality: 'builtin', state: 'running', toolCount: 9 },
+        { id: 'cursor', label: 'Cursor', locality: 'external', state: 'running', toolCount: 1, subscriptionCli: 'cursor' },
+        { id: 'github', label: 'GitHub', locality: 'external', state: 'missing', toolCount: 0 },
+      ],
+    },
+    providers: {
+      codex: { available: false, blockedUntil: '2026-11-17T06:15:00.000Z', lastFailure: { class: 'limit', retryAt: '2026-11-17T06:15:00.000Z', at: '2026-11-15T00:00:00.000Z' } },
+    },
+  });
+  assert.equal(status.mcpRows.length, 2);
+  assert.ok(status.mcpRows.every((row) => row.id !== 'cursor'));
+  assert.equal(status.mcpSummary.label, '1 of 1');
+  assert.equal(status.providerRows[0].id, 'codex');
+  assert.equal(status.providerRows[0].lastFailure.class, 'limit');
 });

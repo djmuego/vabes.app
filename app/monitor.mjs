@@ -561,6 +561,7 @@ function buildStatus() {
   const capN = lanes.filter((l) => l.state === 'cap').length; if (capN >= 4) neck.push({ level: 'gray', icon: '🔋', text: `${capN} циклов выбрали дневной лимит — подписки используются на полную` });
   const sum = { working: count((l) => l.state === 'working'), idle: count((l) => l.state === 'idle' || l.state === 'pause'), cap: count((l) => l.state === 'cap'), stopped: count((l) => l.state === 'stopped' || l.state === 'hold'), stuck: count((l) => l.state === 'stuck'), attention: attention.filter((a) => a.level !== 'gray').length, warn: lanes.filter((l) => (l.alerts || []).some((a) => a.level !== 'gray')).length, releasesToday: releasesToday.length, blockedToday: blockedToday.length, unitsToday: lanes.reduce((a, l) => a + l.doneToday, 0) };
   const mcpSnapshot = mcpStatusSafe();
+  const owlPublic = owlStatusSafe();
   restartGate.tick();
   const gateView = restartGate.statusSnapshot();
   const clientBuild = clientBuildTracker.clientBuild;
@@ -573,6 +574,7 @@ function buildStatus() {
     mcp: mcpSnapshot,
     connectorStatus: projectConnectorStatus({
       mcp: mcpSnapshot,
+      providers: owlPublic?.providers,
       cliRoutes: [{ id: 'claude' }, { id: 'cursor' }, { id: 'codex' }],
     }),
     runtime: {

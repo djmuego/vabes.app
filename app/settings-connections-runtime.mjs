@@ -49,7 +49,107 @@ async function owlSave(patch, lang) {
   return j.owl;
 }
 
-function mcpServerSummary(mcp, lang) {
+function connectorProviderLabel(row, lang) {
+  const names = { codex: 'Codex', cursor: 'Cursor', claude: 'Claude Code' };
+  return names[row.id] || row.id;
+}
+
+function connectorStatusPhrase(row, lang) {
+  if (row.available) return tx(lang, 'доступен', 'available');
+  if (row.blockedUntil) return tx(lang, `лимит до ${row.blockedUntil}`, `limit until ${row.blockedUntil}`);
+  if (row.lastFailure?.class) return tx(lang, `ошибка: ${row.lastFailure.class}`, `error: ${row.lastFailure.class}`);
+  return tx(lang, 'неизвестно', 'unknown');
+}
+
+function renderConnectorTruthTables(host, connectorStatus, lang) {
+  let block = host.querySelector('#settingConnectorTruthHost');
+  if (!block) {
+    block = document.createElement('div');
+    block.id = 'settingConnectorTruthHost';
+    block.className = 'connections-status-schema';
+    host.querySelector('#settingMcpStatus')?.insertAdjacentElement('beforebegin', block);
+  }
+  function appendConnectionStatusRow(list, status, label, detail) {
+    const li = document.createElement('li');
+    li.className = 'connections-status-schema__row';
+    li.dataset.status = status;
+    const dot = document.createElement('span');
+    dot.className = 'connections-status-schema__dot';
+    dot.setAttribute('aria-hidden', 'true');
+    const labelEl = document.createElement('span');
+    labelEl.className = 'connections-status-schema__label';
+    labelEl.textContent = label;
+    const detailEl = document.createElement('span');
+    detailEl.className = 'connections-status-schema__detail';
+    detailEl.textContent = detail;
+    li.append(dot, labelEl, detailEl);
+    list.append(li);
+  }
+
+  block.replaceChildren();
+  if (!connectorStatus) {
+    block.hidden = true;
+    return;
+  }
+  block.hidden = false;
+  const providers = Array.isArray(connectorStatus.providerRows) ? connectorStatus.providerRows : [];
+  const mcpRows = Array.isArray(connectorStatus.mcpRows) ? connectorStatus.mcpRows : [];
+  const summary = connectorStatus.mcpSummary?.label || `${connectorStatus.mcpSummary?.connected ?? 0} of ${connectorStatus.mcpSummary?.expected ?? 0}`;
+  const hProviders = document.createElement('h4');
+  hProviders.className = 'connections-status-schema__title';
+  hProviders.textContent = tx(lang, 'Кто отвечает', 'Who answers');
+  block.append(hProviders);
+  const listP = document.createElement('ol');
+  listP.className = 'connections-status-schema__list';
+  if (!providers.length) {
+    const li = document.createElement('li');
+    li.className = 'settings-note';
+    li.textContent = tx(lang, 'Нет данных по провайдерам.', 'No provider telemetry yet.');
+    listP.append(li);
+  } else for (const row of providers) {
+    appendConnectionStatusRow(
+      listP,
+      row.available ? 'ok' : row.lastFailure ? 'bad' : 'warn',
+      connectorProviderLabel(row, lang),
+      connectorStatusPhrase(row, lang),
+    );
+  }
+  block.append(listP);
+  const hMcp = document.createElement('h4');
+  hMcp.className = 'connections-status-schema__title';
+  hMcp.textContent = tx(lang, 'Инструменты (MCP)', 'Tools (MCP)');
+  block.append(hMcp);
+  const summaryEl = document.createElement('p');
+  summaryEl.className = 'settings-note';
+  summaryEl.textContent = tx(lang, `Подключено: ${summary}`, `Connected: ${summary}`);
+  block.append(summaryEl);
+  const listM = document.createElement('ol');
+  listM.className = 'connections-status-schema__list';
+  if (!mcpRows.length) {
+    const li = document.createElement('li');
+    li.className = 'settings-note';
+    li.textContent = tx(lang, 'Нет MCP-серверов в снимке.', 'No MCP servers in snapshot.');
+    listM.append(li);
+  } else for (const row of mcpRows) {
+    const ok = row.state === 'running' && row.discovery === 'yes';
+    const status = row.notInstalled ? 'idle' : ok ? 'ok' : row.state === 'error' ? 'bad' : 'warn';
+    const tools = row.discoveredTools === null ? '—' : String(row.discoveredTools);
+    const detail = row.notInstalled
+      ? tx(lang, 'не установлен', 'not installed')
+      : `${row.state} · ${tools} ${tx(lang, 'инстр.', 'tools')}`;
+    appendConnectionStatusRow(listM, status, row.label || row.id, detail);
+  }
+  block.append(listM);
+}
+
+function mcpServerSummary(mcp, connectorStatus, lang) {
+  if (connectorStatus?.mcpSummary?.label) {
+    return tx(
+      lang,
+      `MCP: ${connectorStatus.mcpSummary.label}; провайдеров в снимке: ${connectorStatus.providerRows?.length ?? 0}.`,
+      `MCP: ${connectorStatus.mcpSummary.label}; providers in snapshot: ${connectorStatus.providerRows?.length ?? 0}.`,
+    );
+  }
   if (!mcp?.runtime) {
     return tx(lang, 'MCP отключён переменной VABES_MCP_HOST=0.', 'MCP disabled by VABES_MCP_HOST=0.');
   }
@@ -391,7 +491,9 @@ function applyConnectionCheckUi(root, dashboard, lang, apiResult) {
   renderMcpConnectorCatalog(root, mcp, lang);
   renderMcpList(root, mcp, lang);
   const status = root.querySelector('#settingMcpStatus');
-  if (status) status.textContent = mcpServerSummary(mcp, lang);
+  const connectorStatus = typeof globalThis.D !== 'undefined' ? globalThis.D?.connectorStatus : undefined;
+  if (status) status.textContent = mcpServerSummary(mcp, connectorStatus, lang);
+  renderConnectorTruthTables(root, connectorStatus, lang);
   return schema;
 }
 
@@ -541,8 +643,10 @@ export function renderConnectionsSettings(dashboard, lang = 'ru') {
     gemModel.value = owl.gemini?.model || 'gemini-flash-latest';
   }
 
+  const connectorStatus = dashboard?.connectorStatus;
   const status = root.querySelector('#settingMcpStatus');
-  if (status) status.textContent = mcpServerSummary(mcp, lang);
+  if (status) status.textContent = mcpServerSummary(mcp, connectorStatus, lang);
+  renderConnectorTruthTables(root, connectorStatus, lang);
   renderMcpConnectorCatalog(root, mcp, lang);
   renderMcpList(root, mcp, lang);
   if (connectionSchemaVisible && lastMcpApiSnapshot) {

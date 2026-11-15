@@ -3,8 +3,50 @@ import assert from 'node:assert/strict';
 import path from 'node:path';
 import fs from 'node:fs/promises';
 import os from 'node:os';
+import { spawn } from 'node:child_process';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
+
+test('builtin MCP child exits after parent process ends', async () => {
+  const server = path.join(import.meta.dirname, 'vabes-mcp-builtin-server.mjs');
+  const pidFile = path.join(os.tmpdir(), `vabes-mcp-child-${process.pid}.pid`);
+  const launcher = path.join(os.tmpdir(), `vabes-mcp-launcher-${process.pid}.mjs`);
+  await fs.writeFile(launcher, `import fs from 'node:fs';
+import { spawn } from 'node:child_process';
+const child = spawn(process.execPath, [process.env.SERVER], { stdio: ['ignore', 'ignore', 'pipe'], env: process.env });
+let pid = '';
+child.stderr.on('data', (chunk) => {
+  const match = /pid=(\\d+)/.exec(String(chunk));
+  if (match) pid = match[1];
+});
+await new Promise((resolve) => {
+  const tick = () => {
+    if (pid) {
+      fs.writeFileSync(process.env.PIDFILE, pid);
+      return resolve();
+    }
+    setTimeout(tick, 50);
+  };
+  tick();
+});
+setTimeout(() => process.exit(0), 100);
+`, 'utf8');
+  const parent = spawn(process.execPath, [launcher], {
+    env: { ...process.env, SERVER: server, PIDFILE: pidFile },
+    stdio: 'ignore',
+  });
+  await new Promise((resolve, reject) => {
+    parent.on('exit', (code) => (code === 0 ? resolve() : reject(new Error(`launcher exit ${code}`))));
+  });
+  await fs.unlink(launcher).catch(() => {});
+  const childPid = Number(await fs.readFile(pidFile, 'utf8'));
+  await fs.unlink(pidFile).catch(() => {});
+  for (let i = 0; i < 40; i++) {
+    try { process.kill(childPid, 0); await new Promise((r) => setTimeout(r, 100)); }
+    catch { return; }
+  }
+  assert.fail('builtin MCP child still running after parent ended');
+});
 
 test('local MCP starts over stdio and advertises bounded read and write tools', async () => {
   const fixture = await fs.mkdtemp(path.join(os.tmpdir(), 'vabes-mcp-tools-'));

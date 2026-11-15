@@ -31,6 +31,28 @@ test('@modelcontextprotocol/sdk 1.30.0 client entrypoints load', async () => {
   assert.equal(typeof connectStdioMcpSession, 'function');
 });
 
+test('vabes id with builtin marker uses node builtin server file', async () => {
+  let captured;
+  const host = createMcpHost({
+    configDir: tempConfig([
+      { id: 'vabes', label: 'Vabes MCP', command: 'node', args: [VABES_MCP_BUILTIN_MARKER], locality: 'builtin' },
+    ]),
+    enabled: () => true,
+    privacy: () => false,
+    getSecret: () => undefined,
+    connect: async (opts) => {
+      captured = opts;
+      return fakeSession([{ name: 'vabes_connection_check' }]);
+    },
+    commandExists: () => true,
+  });
+  const listed = await host.refresh();
+  assert.equal(listed.servers.find((s) => s.id === 'vabes')?.state, 'running');
+  assert.equal(captured.command, process.execPath);
+  assert.match(captured.args[0], /vabes-mcp-builtin-server\.mjs$/);
+  host.stopAll();
+});
+
 test('effective locality: builtin marker on node/execPath or declared locality', () => {
   assert.equal(effectiveMcpLocality({ command: 'npx', args: ['x'] }), 'external');
   assert.equal(

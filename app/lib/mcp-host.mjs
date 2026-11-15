@@ -19,7 +19,12 @@ import { subscriptionCliChannelFromArgs } from './mcp-subscription-cli-preset.mj
 export const MCP_DISCOVER_TIMEOUT_MS = 10_000;
 /** Args marker for in-repo builtin MCP entry (fs-ro port optional later). */
 export const VABES_MCP_BUILTIN_MARKER = 'vabes-mcp-builtin-entry';
+export const VABES_BUILTIN_MCP_IDS = new Set(['vibes-app', 'vabes']);
 const BUILTIN_SERVER_FILE = fileURLToPath(new URL('./vabes-mcp-builtin-server.mjs', import.meta.url));
+
+export function isBuiltinMcpServerId(id) {
+  return VABES_BUILTIN_MCP_IDS.has(String(id || ''));
+}
 
 /**
  * @typedef {{ name: string, description?: string }} McpDiscoveredTool
@@ -246,6 +251,7 @@ export function createMcpHost(options) {
       id: row.config.id,
       label: row.config.label,
       locality: effectiveMcpLocality(row.config),
+      subscriptionCli: subscriptionCliChannelFromArgs(row.config.args),
       state: !enabled || row.revoked ? 'off' : row.state,
       toolCount: !enabled || row.revoked ? 0 : row.toolCount,
     }));
@@ -323,7 +329,7 @@ export function createMcpHost(options) {
     }
     const builtin = effectiveMcpLocality(row.config) === 'builtin';
     if (builtin && !(
-      row.config.id === 'vibes-app' &&
+      isBuiltinMcpServerId(row.config.id) &&
       row.config.args.length === 1 &&
       row.config.args[0] === VABES_MCP_BUILTIN_MARKER &&
       /^(node|node\.exe)$/i.test(row.config.command.replace(/\\/g, '/').split('/').pop() || '')
