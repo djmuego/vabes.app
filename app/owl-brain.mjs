@@ -75,6 +75,7 @@ const DEFAULTS = Object.freeze({
     defaultHero: '01-vabes',
     failover: true,
     failoverOrder: [...DEFAULT_FAILOVER_ORDER],
+    providerProfiles: {},
   },
   reasoning: { ...DEFAULT_REASONING, enabled: { ...DEFAULT_REASONING.enabled } },
 });
@@ -401,11 +402,15 @@ export function createOwlBrain(options) {
     const architectChannel = String(raw.planning?.architectChannel || DEFAULTS.planning.architectChannel).toLowerCase();
     const allowedChannel = PLANNING_ARCHITECT_CHANNELS.some((c) => c.id === architectChannel);
     const failoverOrder = normalizeFailoverOrder(raw.planning?.failoverOrder || DEFAULTS.planning.failoverOrder);
+    const providerProfiles = raw.planning?.providerProfiles && typeof raw.planning.providerProfiles === 'object'
+      ? raw.planning.providerProfiles
+      : DEFAULTS.planning.providerProfiles;
     const planning = {
       architectChannel: allowedChannel ? architectChannel : DEFAULTS.planning.architectChannel,
       defaultHero: String(raw.planning?.defaultHero || DEFAULTS.planning.defaultHero).trim() || DEFAULTS.planning.defaultHero,
       failover: raw.planning?.failover !== false,
       failoverOrder,
+      providerProfiles,
     };
     const reasoning = normalizeReasoningSettings({
       ...(raw.reasoning || {}),
@@ -426,6 +431,7 @@ export function createOwlBrain(options) {
       planning,
       reasoning,
       workspace: normalizeWorkspaceSettings(raw.workspace),
+      chat: { serviceV2: raw.chat?.serviceV2 === true },
     };
   }
   function keyOf(kind) {
