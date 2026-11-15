@@ -1,6 +1,6 @@
 import path from 'node:path';
 import { runProviderAdapter } from './providers/adapter.mjs';
-import { readConversationBindings, updateConversationBinding } from './providers/bindings.mjs';
+import { mergeLegacyClaudeBinding, readConversationBindings, updateConversationBinding } from './providers/bindings.mjs';
 
 /**
  * Executor for conversation jobs behind chat.serviceV2 (streaming adapters).
@@ -13,7 +13,18 @@ export function createStreamingProviderExecutor(deps) {
     const bindings = input.conversationId
       ? await readConversationBindings(deps.dispatchDir, input.conversationId)
       : {};
-    const binding = bindings[provider] || {};
+    let binding = bindings[provider] || {};
+    const legacyRoot = deps.legacySessionRoot || deps.dispatchDir;
+    binding = mergeLegacyClaudeBinding({
+      legacyRoot,
+      provider,
+      binding,
+      identity: {
+        project: input.project,
+        thread: input.thread,
+        chatId: input.chatId || input.conversationId,
+      },
+    });
     const cwd = typeof deps.resolveCwd === 'function'
       ? deps.resolveCwd(input)
       : (input.cwd || process.cwd());
