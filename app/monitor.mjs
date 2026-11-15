@@ -63,6 +63,7 @@ import { probeBoardStatus } from './lib/monitor-single-instance.mjs';
 import { writeMonitorPageTokenFile } from './lib/monitor-page-token-file.mjs';
 import { createMonitorStatusCache } from './lib/monitor-status-cache.mjs';
 import { createMonitorLoopLag } from './lib/monitor-loop-lag.mjs';
+import { handleDiagnosticsApi } from './lib/monitor-diagnostics-api.mjs';
 function spawn(cmd, args, opts) { const c = rawSpawn(cmd, args, opts); c.on('error', (e) => { console.error('spawn error', cmd, e.message); slog(`spawn error ${cmd}: ${e.message}`); }); return c; }
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -1660,6 +1661,15 @@ const server = http.createServer((req, res) => {
       if (!allowed.ok) { res.writeHead(403); return res.end('forbidden'); }
       return sendJson(res, { token: TOKEN, started: STARTED, clientBuild: clientBuildTracker.clientBuild });
     }
+    if (handleDiagnosticsApi(req, res, {
+      authorize: (r) => {
+        const gate = authorizeLocalRequest(r, { token: TOKEN, port: PORT, requireToken: true });
+        return gate.ok ? { ok: true } : { ok: false, status: 403, body: 'forbidden' };
+      },
+      statusSnapshot: () => statusCache.get().body,
+      loopLag,
+      restartLedgerPath: RESTART_LEDGER,
+    })) return;
     if (req.method === 'GET' && req.url.startsWith('/api/status')) {
       cors(req, res);
       const inm = req.headers['if-none-match'];

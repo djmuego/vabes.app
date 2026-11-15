@@ -2838,6 +2838,7 @@ body.nav-top.rail-expanded .side.side--top,body.nav-top.menu-open .side.side--to
 <button type="button" id="settings-tab-meta-architect" class="settings-tab" role="tab" data-settings-page="meta-architect" aria-controls="settings-panel-meta-architect" aria-selected="false" tabindex="-1">Мета-архитектор</button>
 <button type="button" id="settings-tab-architect" class="settings-tab" role="tab" data-settings-page="architect" aria-controls="settings-panel-architect" aria-selected="false" tabindex="-1" data-settings-copy="settingsArchitect">Архитектор</button>
 <button type="button" id="settings-tab-connections" class="settings-tab" role="tab" data-settings-page="connections" aria-controls="settings-panel-connections" aria-selected="false" tabindex="-1" data-settings-copy="settingsConnections">Подключения</button>
+<button type="button" id="settings-tab-diagnostics" class="settings-tab" role="tab" data-settings-page="diagnostics" aria-controls="settings-panel-diagnostics" aria-selected="false" tabindex="-1" data-settings-copy="diagnostics">Диагностика</button>
 <button type="button" id="settings-tab-logs" class="settings-tab" role="tab" data-settings-page="logs" aria-controls="settings-panel-logs" aria-selected="false" tabindex="-1" data-settings-copy="logs">Логи</button>
 </nav><div class="settings-panels" id="settingsContent">
 <section class="settings-subpage" id="settings-panel-general" role="tabpanel" data-settings-panel="general" aria-labelledby="settings-tab-general" tabindex="0"><section class="settings-card" aria-labelledby="settingsGeneralTitle">
@@ -3005,7 +3006,7 @@ body.nav-top.rail-expanded .side.side--top,body.nav-top.menu-open .side.side--to
     <div class="settings-card-head"><h2 id="settingsRemoteTitle" data-settings-copy="remote">Удалённый доступ и веб</h2><span class="settings-badge planned" data-settings-copy="planned">Запланировано</span></div>
     <p class="settings-note" data-settings-copy="remotePlan">Безопасный доступ к табло с телефона, личный кабинет, ответы агентам через Telegram и защищённая связь с локальным приложением. Сейчас табло работает локально.</p>
    </section></div></section>
-<section class="settings-subpage" id="settings-panel-logs" role="tabpanel" data-settings-panel="logs" aria-labelledby="settings-tab-logs" tabindex="0" hidden>
+<section class="settings-subpage" id="settings-panel-diagnostics" role="tabpanel" data-settings-panel="diagnostics" aria-labelledby="settings-tab-diagnostics" tabindex="0" hidden><div class="settings-panel-intro"><h2 data-settings-copy="diagnostics">Диагностика</h2><p class="settings-note" data-settings-copy="diagnosticsIntro">Сводка здоровья табло без секретов.</p></div><div class="settings-grid"><section class="settings-card settings-wide" aria-labelledby="settingsDiagnosticsTitle"><div class="settings-card-head"><h2 id="settingsDiagnosticsTitle">Состояние</h2></div><div class="settings-buttons"><button type="button" class="btn btn-primary" id="settingDiagnosticsRefresh">Обновить</button><button type="button" class="btn" id="settingDiagnosticsCopy">Скопировать отчёт</button></div><div id="settingsDiagnosticsHost" class="connections-status-schema" role="region"></div><p class="settings-feedback" id="settingDiagnosticsFeedback" role="status" aria-live="polite"></p></section></div></section><section class="settings-subpage" id="settings-panel-logs" role="tabpanel" data-settings-panel="logs" aria-labelledby="settings-tab-logs" tabindex="0" hidden>
   <section class="settings-card settings-wide" aria-labelledby="settingsLogsPageTitle">
    <div class="settings-card-head"><h2 id="settingsLogsPageTitle" data-settings-copy="logs">Логи всех нейросетей</h2><span class="settings-badge" data-settings-copy="available">Доступно</span></div>
    <p class="settings-note logs-purpose">Автосбор в D:\project\logs каждые 15 минут, архив за N дней — одной кнопкой. Собирайте логи, анализируйте задачи и результаты.</p>
@@ -27594,7 +27595,7 @@ Object.assign(SETTINGS_TEXT,{
 const HEADER_SENSOR_LS={all:'header.sensor.all',cpu:'header.sensor.cpu',ram:'header.sensor.ram',disk:'header.sensor.disk'};
 function readHeaderSensorVisible(key){return ls(HEADER_SENSOR_LS[key],'1')!=='0';}
 function readHeaderSensorPosition(){return ls('header.sensor.position','top')==='top'?'top':'rail';}
-const SETTINGS_PAGES=['general','hub','owl','voice','appearance','sounds','telegram','meta-architect','architect','connections','logs'];
+const SETTINGS_PAGES=['general','hub','owl','voice','appearance','sounds','telegram','meta-architect','architect','connections','diagnostics','logs'];
 const HUB_PRESENTATION_KEY='vabes.hub.presentation.v1';
 function readHubPresentation(){
  try{
@@ -28118,6 +28119,7 @@ function renderSettings(){
  if(!window.__vabesConnUi){
   import('./settings-connections-runtime.mjs').then(m=>{window.__vabesConnUi=m;window.VabesSettingsConnections=m; m.renderConnectionsSettings(D,LANG);}).catch(()=>{const status=$('settingMcpStatus');if(status)status.textContent=tx('Модуль настроек не загрузился. Перезапусти табло и проверь соединение.','Settings module did not load. Restart the dashboard and check the connection.');});
  }else window.VabesSettingsConnections?.renderConnectionsSettings?.(D,LANG);
+ if(!window.__vabesDiagUi){import('./settings-diagnostics-runtime.mjs').then(m=>{window.__vabesDiagUi=m;window.VabesSettingsDiagnostics=m; if(SETTINGS_PAGE==='diagnostics')m.fetchDiagnostics().then(d=>m.renderDiagnosticsSettings(LANG,d)).catch(()=>m.renderDiagnosticsSettings(LANG,null));}).catch(()=>{});}else if(SETTINGS_PAGE==='diagnostics'){window.VabesSettingsDiagnostics?.fetchDiagnostics?.().then(d=>window.VabesSettingsDiagnostics.renderDiagnosticsSettings(LANG,d)).catch(()=>window.VabesSettingsDiagnostics?.renderDiagnosticsSettings?.(LANG,null));}
 }
 function renderProjectsRootSettings(){
  const form=$('projectsRootForm');if(!form)return;const tx=(ru,en)=>LANG==='en'?en:ru;

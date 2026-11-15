@@ -50,3 +50,24 @@ export function appendArchitectChannelJournal(entry = {}) {
   fs.appendFileSync(filePath, `${JSON.stringify(row)}\n`, 'utf8');
   return row;
 }
+
+/** @param {number} [limit] */
+export function readArchitectChannelJournal(limit = 30) {
+  const filePath = journalPath;
+  try {
+    const lines = fs.readFileSync(filePath, 'utf8').split(/\r?\n/).filter(Boolean);
+    return lines.slice(-limit).map((line) => {
+      const row = JSON.parse(line);
+      return {
+        time: row.time ?? null,
+        channel: row.channel ?? '',
+        ok: !!row.ok,
+        class: row.class ?? null,
+        ms: typeof row.ms === 'number' ? row.ms : null,
+        detail: maskArchitectCliSecrets(String(row.detail || '').slice(0, 200)),
+      };
+    });
+  } catch {
+    return [];
+  }
+}
