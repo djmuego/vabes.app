@@ -16,6 +16,7 @@
     "pdfkit": "0.20.2"
   },
   "scripts": {
+    "gate": "powershell -NoProfile -ExecutionPolicy Bypass -File tools/gate.ps1",
     "test": "node --test",
     "mcp:vibes.app": "node --test app/lib/mcp-config.test.mjs app/lib/mcp-github-preset.test.mjs app/lib/mcp-cursor-preset.test.mjs app/lib/mcp-codex-preset.test.mjs app/lib/mcp-connector-env.test.mjs app/lib/vabes-mcp-connector-id.test.mjs app/lib/mcp-host.test.mjs app/lib/vabes-mcp-runtime.test.mjs app/lib/vabes-mcp-stack.test.mjs app/lib/vabes-mcp-board-status.test.mjs app/lib/vabes-mcp-knowledge.test.mjs app/lib/monitor-mcp-api.test.mjs app/lib/vabes-connector-route.test.mjs app/lib/vabes-connector-executor.test.mjs app/lib/architect-subscription-gate.test.mjs app/lib/planning-compose-options.test.mjs app/lib/owl-reasoning-route.test.mjs app/settings-connections-runtime.test.mjs",
     "test:mcp": "npm run mcp:vibes.app"
