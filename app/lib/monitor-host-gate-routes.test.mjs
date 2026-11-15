@@ -4,6 +4,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { hostAllowed, authorizeLocalRequest, applyReadOnlyCors } from './local-request-auth.mjs';
 import { sessionTokenRouteAllowed } from './monitor-session-token-route.mjs';
+import { conversationApiEnabled, CONV_API_PATHS } from './monitor-conversation-api.mjs';
+import { handleDiagnosticsApi } from './monitor-diagnostics-api.mjs';
 
 const PORT = 7090;
 const TOKEN = 'host-gate-fixture-token';
@@ -22,6 +24,22 @@ function loadMonitorRequestHandler() {
     authorizeLocalRequest,
     applyReadOnlyCors,
     sessionTokenRouteAllowed,
+    conversationApiEnabled,
+    CONV_API_PATHS,
+    handleConversationApi: noopAsync,
+    handleDiagnosticsApi,
+    owlBrain: { settings: () => ({}) },
+    vabesMcpHost: null,
+    statusCache: { get: () => ({ body: { fixture: true, port: PORT }, etag: '"fixture-etag"' }) },
+    loopLag: () => ({ label: 'fixture' }),
+    RESTART_LEDGER: '/fixture/restart-ledger.json',
+    handleMonitorProjectCleanupApi: noopAsync,
+    projectCleanup: {},
+    annotateStatic: { respond: () => false },
+    chatTerminalAsset: () => null,
+    chatWorkspaceSettings: {},
+    os: { homedir: () => '/fixture-home' },
+    process: { env: {}, pid: 4242, versions: { node: '24.0.0' } },
     http: {
       createServer(fn) {
         handle = fn;
@@ -57,7 +75,7 @@ function loadMonitorRequestHandler() {
     handleLibraryCatalogApi: noopAsync,
     slog: () => {},
     fs,
-    path: { join: (...p) => p.join('/'), basename: (p) => p },
+    path: { join: (...p) => p.join('/'), basename: (p) => p, existsSync: () => false },
   };
   vm.createContext(ctx);
   vm.runInContext(`${source.slice(sendJsonStart, owlStart)}\n${source.slice(serverStart, serverEnd)}`, ctx);
