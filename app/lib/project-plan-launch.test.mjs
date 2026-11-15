@@ -484,3 +484,39 @@ test('projectContextItemCount and storage estimate', () => {
   assert.equal(c.total, 4);
   assert.equal(projectContextStoragePercent(c), 8);
 });
+
+test('nav v2: five section tabs and no Заглушка badge', () => {
+  const html = renderProjectWorkspace({
+    esc,
+    language: 'ru',
+    projectKey: 'vabes',
+    projectName: 'Vabes',
+    plan: { state: 'ok', modules: [{ id: 'a', title: 'A' }], totals: { verified: 10, written: 5 } },
+    power: { on: 1, total: 3 },
+    activeSub: 'cycles',
+    navV2: true,
+    lanes: [],
+    attention: [],
+  });
+  const sectionTabs = [...html.matchAll(/data-project-nav-v2-section="/g)];
+  assert.equal(sectionTabs.length, 5);
+  assert.doesNotMatch(html, /Заглушка/);
+  assert.match(html, /data-project-nav-v2-toggle/);
+  assert.doesNotMatch(html, /ppl-side-block--nav/);
+});
+
+test('nav v2 off keeps legacy side nav order', () => {
+  const html = renderProjectWorkspace({
+    esc,
+    language: 'ru',
+    projectKey: 'vabes',
+    projectName: 'Vabes',
+    plan: { state: 'no-data' },
+    power: { on: 0, total: 0 },
+    activeSub: 'plan',
+    navV2: false,
+    lanes: [],
+  });
+  assert.match(html, /ppl-side-nav/);
+  assert.match(html, /data-project-sub="chat"/);
+});
