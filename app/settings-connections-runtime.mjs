@@ -69,6 +69,23 @@ function renderConnectorTruthTables(host, connectorStatus, lang) {
     block.className = 'connections-status-schema';
     host.querySelector('#settingMcpStatus')?.insertAdjacentElement('beforebegin', block);
   }
+  function appendConnectionStatusRow(list, status, label, detail) {
+    const li = document.createElement('li');
+    li.className = 'connections-status-schema__row';
+    li.dataset.status = status;
+    const dot = document.createElement('span');
+    dot.className = 'connections-status-schema__dot';
+    dot.setAttribute('aria-hidden', 'true');
+    const labelEl = document.createElement('span');
+    labelEl.className = 'connections-status-schema__label';
+    labelEl.textContent = label;
+    const detailEl = document.createElement('span');
+    detailEl.className = 'connections-status-schema__detail';
+    detailEl.textContent = detail;
+    li.append(dot, labelEl, detailEl);
+    list.append(li);
+  }
+
   block.replaceChildren();
   if (!connectorStatus) {
     block.hidden = true;
@@ -90,11 +107,12 @@ function renderConnectorTruthTables(host, connectorStatus, lang) {
     li.textContent = tx(lang, 'Нет данных по провайдерам.', 'No provider telemetry yet.');
     listP.append(li);
   } else for (const row of providers) {
-    const li = document.createElement('li');
-    li.className = 'connections-status-schema__row';
-    li.dataset.status = row.available ? 'ok' : row.lastFailure ? 'bad' : 'warn';
-    li.innerHTML = `<span class="connections-status-schema__dot" aria-hidden="true"></span><span class="connections-status-schema__label">${connectorProviderLabel(row, lang)}</span><span class="connections-status-schema__detail">${connectorStatusPhrase(row, lang)}</span>`;
-    listP.append(li);
+    appendConnectionStatusRow(
+      listP,
+      row.available ? 'ok' : row.lastFailure ? 'bad' : 'warn',
+      connectorProviderLabel(row, lang),
+      connectorStatusPhrase(row, lang),
+    );
   }
   block.append(listP);
   const hMcp = document.createElement('h4');
@@ -113,16 +131,13 @@ function renderConnectorTruthTables(host, connectorStatus, lang) {
     li.textContent = tx(lang, 'Нет MCP-серверов в снимке.', 'No MCP servers in snapshot.');
     listM.append(li);
   } else for (const row of mcpRows) {
-    const li = document.createElement('li');
-    li.className = 'connections-status-schema__row';
     const ok = row.state === 'running' && row.discovery === 'yes';
-    li.dataset.status = row.notInstalled ? 'idle' : ok ? 'ok' : row.state === 'error' ? 'bad' : 'warn';
+    const status = row.notInstalled ? 'idle' : ok ? 'ok' : row.state === 'error' ? 'bad' : 'warn';
     const tools = row.discoveredTools === null ? '—' : String(row.discoveredTools);
     const detail = row.notInstalled
       ? tx(lang, 'не установлен', 'not installed')
       : `${row.state} · ${tools} ${tx(lang, 'инстр.', 'tools')}`;
-    li.innerHTML = `<span class="connections-status-schema__dot" aria-hidden="true"></span><span class="connections-status-schema__label">${row.label || row.id}</span><span class="connections-status-schema__detail">${detail}</span>`;
-    listM.append(li);
+    appendConnectionStatusRow(listM, status, row.label || row.id, detail);
   }
   block.append(listM);
 }
