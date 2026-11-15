@@ -5,6 +5,8 @@ import path from 'node:path';
 import os from 'node:os';
 import { EventEmitter } from 'node:events';
 import { handleConversationApi, conversationApiEnabled } from './monitor-conversation-api.mjs';
+import { readEvents } from './conversation/store.mjs';
+import { resolveChatDispatchDir } from './chat-sessions.mjs';
 import { loopbackHeadersWithToken } from './loopback-test-headers.mjs';
 
 const token = 'fixture-token';
@@ -68,13 +70,21 @@ test('HTTP send authorisation body limit and SSE catch-up', async () => {
     assert.equal(noAuth, 403);
     assert.equal(bad.code, 200);
     assert.equal(bad.body.ok, true);
+    const resolved = resolveChatDispatchDir('demo', f.projects);
+    for (let i = 0; i < 500; i += 1) {
+      const events = await readEvents({ dispatchDir: resolved.dispatchDir, conversationId });
+      if (events.some((e) => e.type === 'assistant.message' || e.type === 'job.finished')) break;
+      await new Promise((r) => { setImmediate(r); });
+    }
     const req = new EventEmitter();
     req.method = 'GET';
     req.url = `/api/conv/events?project=demo&conversationId=${conversationId}&after=0`;
     req.headers = loopbackHeadersWithToken(token);
     const res = { code: 0, raw: '', headers: {}, headersSent: false, writeHead(c, h) { this.code = c; this.headers = h; this.headersSent = true; }, write(c) { this.raw += c; return true; }, end() {} };
     void handleConversationApi(req, res, { token, port: 7090, projects: f.projects, executor: async (input) => ({ ok: true, reply: `echo:${input.text}` }) });
-    await new Promise((r) => setTimeout(r, 150));
+    for (let i = 0; i < 500 && !res.raw.includes('data:'); i += 1) {
+      await new Promise((r) => { setImmediate(r); });
+    }
     req.emit('close');
     assert.equal(res.headers['content-type'], 'text/event-stream; charset=utf-8');
     assert.ok(res.raw.includes('data:'));

@@ -8,12 +8,14 @@ import { isPersistedEventType } from './events.mjs';
  *   execute?: (job: object, onEvent: (evt: object) => void) => Promise<void>,
  *   maxConcurrentConversations?: number,
  *   now?: () => number,
+ *   wait?: (ms: number) => Promise<void>,
  * }} opts
  */
 export function createConversationService(opts) {
   const execute = opts.execute || (async () => {});
   const maxConv = Math.max(1, Number(opts.maxConcurrentConversations || 3));
   const now = opts.now || (() => Date.now());
+  const wait = opts.wait || ((ms) => new Promise((resolve) => { setTimeout(resolve, ms); }));
 
   /** @type {Map<string, { jobs: object[], running: boolean, current?: object }>} */
   const conversations = new Map();
@@ -79,7 +81,7 @@ export function createConversationService(opts) {
     if (!state || state.running) return;
     while (state.jobs.length > 0) {
       if (activeConversation.size >= maxConv && !activeConversation.has(conversationId)) {
-        await new Promise((r) => setTimeout(r, 20));
+        await wait(20);
         if (activeConversation.size >= maxConv) continue;
       }
       const job = state.jobs.shift();

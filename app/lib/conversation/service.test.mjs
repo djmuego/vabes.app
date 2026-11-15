@@ -8,6 +8,33 @@ import { readEvents } from './store.mjs';
 
 const conversationId = 'b2222222-2222-4222-8222-222222222222';
 
+/** @param {() => boolean | Promise<boolean>} check */
+async function spinUntil(check, max = 500) {
+  for (let i = 0; i < max; i += 1) {
+    if (await check()) return;
+    await new Promise((resolve) => { setImmediate(resolve); });
+  }
+  throw new Error('spinUntil: condition not met');
+}
+
+function createTestWait() {
+  const entries = [];
+  let now = 0;
+  return {
+    now: () => now,
+    wait: (ms) => new Promise((resolve) => {
+      entries.push({ at: now + ms, resolve });
+    }),
+    async advance(ms) {
+      now += ms;
+      const ready = entries.filter((e) => e.at <= now);
+      entries.splice(0, entries.length, ...entries.filter((e) => e.at > now));
+      for (const row of ready) row.resolve();
+      await Promise.resolve();
+    },
+  };
+}
+
 test('idempotent clientId creates one message and one job', async () => {
   const root = await fs.mkdtemp(path.join(os.tmpdir(), 'conv-svc-'));
   const dispatchDir = path.join(root, '.dispatch');
@@ -38,7 +65,6 @@ test('subscriber receives final message after disconnect', async () => {
     dispatchDir,
     execute: async (job, onLive) => {
       onLive({ type: 'assistant.delta', text: 'partial' });
-      await new Promise((r) => setTimeout(r, 5));
     },
   });
   const unsub = svc.subscribe(conversationId, 0, (evt) => seen.push(evt));
@@ -49,11 +75,14 @@ test('subscriber receives final message after disconnect', async () => {
     text: 'q',
     clientId: 'c2',
   });
-  await new Promise((r) => setTimeout(r, 80));
+  await spinUntil(async () => {
+    const events = await readEvents({ dispatchDir, conversationId });
+    return events.some((e) => e.type === 'job.finished');
+  });
   unsub();
   const second = [];
   svc.subscribe(conversationId, 0, (evt) => second.push(evt));
-  await new Promise((r) => setTimeout(r, 30));
+  await spinUntil(() => second.some((e) => e.type === 'job.finished'));
   assert.ok(seen.some((e) => e.type === 'assistant.delta'));
   assert.ok(second.some((e) => e.type === 'job.finished'));
 });
@@ -61,15 +90,24 @@ test('subscriber receives final message after disconnect', async () => {
 test('two conversations run in parallel; same conversation serializes', async () => {
   const root = await fs.mkdtemp(path.join(os.tmpdir(), 'conv-par-'));
   const dispatchDir = path.join(root, '.dispatch');
-  let active = 0;
-  let maxActive = 0;
+  const sched = createTestWait();
+  let concurrent = 0;
+  let maxConcurrent = 0;
+  /** @type {Map<string, Array<() => void>>} */
+  const releaseByConversation = new Map();
   const svc = createConversationService({
     dispatchDir,
-    execute: async () => {
-      active += 1;
-      maxActive = Math.max(maxActive, active);
-      await new Promise((r) => setTimeout(r, 80));
-      active -= 1;
+    now: sched.now,
+    wait: sched.wait,
+    execute: async (job) => {
+      concurrent += 1;
+      maxConcurrent = Math.max(maxConcurrent, concurrent);
+      await new Promise((resolve) => {
+        const list = releaseByConversation.get(job.conversationId) || [];
+        list.push(resolve);
+        releaseByConversation.set(job.conversationId, list);
+      });
+      concurrent -= 1;
     },
   });
   const idA = 'e1111111-1111-4111-8111-111111111111';
@@ -78,26 +116,47 @@ test('two conversations run in parallel; same conversation serializes', async ()
     svc.send({ project: 'demo', thread: 'a', conversationId: idA, text: '1', clientId: 'p1' }),
     svc.send({ project: 'demo', thread: 'b', conversationId: idB, text: '2', clientId: 'p2' }),
   ]);
-  await new Promise((r) => setTimeout(r, 200));
-  assert.ok(maxActive >= 2, `maxActive=${maxActive}`);
+  await spinUntil(async () => {
+    const evA = await readEvents({ dispatchDir, conversationId: idA });
+    const evB = await readEvents({ dispatchDir, conversationId: idB });
+    return evA.some((e) => e.type === 'job.started') && evB.some((e) => e.type === 'job.started');
+  });
+  assert.ok(maxConcurrent >= 2, `maxConcurrent=${maxConcurrent}`);
+  const releaseA = releaseByConversation.get(idA)?.shift();
+  const releaseB = releaseByConversation.get(idB)?.shift();
+  releaseA?.();
+  releaseB?.();
   await svc.send({ project: 'demo', thread: 'a', conversationId: idA, text: '3', clientId: 'p3' });
   await svc.send({ project: 'demo', thread: 'a', conversationId: idA, text: '4', clientId: 'p4' });
-  await new Promise((r) => setTimeout(r, 120));
+  releaseByConversation.get(idA)?.shift()?.();
+  await spinUntil(async () => {
+    const events = await readEvents({ dispatchDir, conversationId: idA });
+    return events.filter((e) => e.type === 'user.message').length === 3;
+  });
+  releaseByConversation.get(idA)?.shift()?.();
+  await spinUntil(async () => {
+    const events = await readEvents({ dispatchDir, conversationId: idA });
+    return events.filter((e) => e.type === 'job.finished').length >= 2;
+  });
   const events = await readEvents({ dispatchDir, conversationId: idA });
   const users = events.filter((e) => e.type === 'user.message');
   assert.equal(users.length, 3);
   assert.ok(users[0].seq < users[1].seq && users[1].seq < users[2].seq);
+  const started = events.filter((e) => e.type === 'job.started');
+  assert.ok(started[0].jobId !== started[1]?.jobId, 'same conversation jobs must not overlap');
 });
 
 test('executor limit class becomes job.failed with retry metadata', async () => {
   const root = await fs.mkdtemp(path.join(os.tmpdir(), 'conv-limit-'));
   const dispatchDir = path.join(root, '.dispatch');
+  const fixedNow = () => 1_700_000_000_000;
   const svc = createConversationService({
     dispatchDir,
+    now: fixedNow,
     execute: async () => {
       const err = new Error('provider limit');
       err.class = 'limit';
-      err.retryAt = Date.now() + 60_000;
+      err.retryAt = fixedNow() + 60_000;
       err.attempts = 2;
       throw err;
     },
@@ -109,7 +168,10 @@ test('executor limit class becomes job.failed with retry metadata', async () => 
     text: 'x',
     clientId: 'lim-1',
   });
-  await new Promise((r) => setTimeout(r, 50));
+  await spinUntil(async () => {
+    const events = await readEvents({ dispatchDir, conversationId });
+    return events.some((e) => e.type === 'job.failed');
+  });
   const events = await readEvents({ dispatchDir, conversationId });
   const fail = events.find((e) => e.type === 'job.failed');
   assert.ok(fail);
@@ -123,17 +185,15 @@ test('markInterruptedJobs emits job.interrupted for running jobs', async () => {
   let release;
   const svc = createConversationService({
     dispatchDir,
-    execute: () => new Promise((r) => { release = r; }),
+    execute: () => new Promise((resolve) => { release = resolve; }),
   });
   void svc.send({ project: 'demo', thread: 'architect', conversationId, text: 'block', clientId: 'rst-1' });
-  for (let i = 0; i < 20; i += 1) {
-    await new Promise((r) => setTimeout(r, 10));
-    const interrupted = await svc.markInterruptedJobs();
-    if (interrupted.length > 0) {
-      release?.();
-      break;
-    }
-  }
+  await spinUntil(async () => {
+    const events = await readEvents({ dispatchDir, conversationId });
+    return events.some((e) => e.type === 'job.started');
+  });
+  const interrupted = await svc.markInterruptedJobs();
+  assert.equal(interrupted.length, 1);
   const events = await readEvents({ dispatchDir, conversationId });
   assert.ok(events.some((e) => e.type === 'job.interrupted'));
   release?.();
