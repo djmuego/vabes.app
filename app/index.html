@@ -2501,6 +2501,9 @@ body.project-drilldown #s-project .ppl-shell--nav-v2 .ppl-workspace-layout--v2 {
 <script src="/mascot/team-art.js"></script>
 <script defer src="/chat-terminal/xterm.js"></script><script defer src="/chat-terminal/fit.js"></script><script defer src="/chat-terminal/ui.js"></script><script defer src="/project-cleanup/ui.js"></script>
 <script defer src="/chat-workspace/files.js"></script>
+<!-- AUD-08 conv scripts -->
+<script src="/chats-conv-client.js" defer></script>
+<script src="/chats-conv-page.js" defer></script>
 <script defer src="/chat-workspace/browser.js"></script>
 <script defer src="/chat-workspace/capture-core.js"></script>
 <script defer src="/chat-workspace/capture-ui.js"></script>
@@ -22252,9 +22255,263 @@ function formatCallLobbyTimer(totalSeconds) {
   return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
 }
 
-/** Global chats hub (W171/W156): CLI agent sphere + chat; terminal dock shell (backend elsewhere). */
-{ callLobbyStatusText, formatCallLobbyTimer };
+/** Shared chat message footer: time and message actions (planning + owl chat). */
 
+const CHAT_MSG_ICONS = Object.freeze({
+  listen: '<svg class="vabes-chat-msg-ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l4 4V5L8 9zm11 0a4 4 0 0 1 0 6m2-8a7 7 0 0 1 0 10"/></svg>',
+  copy: '<svg class="vabes-chat-msg-ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>',
+  more: '<svg class="vabes-chat-msg-ic" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>',
+  up: '<svg class="vabes-chat-msg-ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 10v10H5a2 2 0 0 1-2-2v-6a2 2 0 0 1 2-2h3Zm0 0 5-7c1.2-1.7 3.6-.3 3 1.6L15 9h4a2 2 0 0 1 2 2l-1 7a2 2 0 0 1-2 2H8"/></svg>',
+  down: '<svg class="vabes-chat-msg-ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 14V4H5a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h3Zm0 0 5 7c1.2 1.7 3.6.3 3-1.6L15 15h4a2 2 0 0 0 2-2l-1-7a2 2 0 0 0-2-2H8"/></svg>',
+  forward: '<svg class="vabes-chat-msg-ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 4 6 6-6 6v-4h-3c-4 0-7 2-9 6 0-6 3-10 9-10h3z"/></svg>',
+  edit: '<svg class="vabes-chat-msg-ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5 4 4M4 20l1-5L16 4a2.8 2.8 0 0 1 4 4L9 19z"/></svg>',
+});
+
+/** @param {keyof typeof CHAT_MSG_ICONS} act */
+function chatMessageIconHTML(act) {
+  return CHAT_MSG_ICONS[act] || '';
+}
+
+/**
+ * @param {'ru' | 'en'} language
+ * @param {number | undefined} at
+ */
+function formatChatMessageTime(language, at) {
+  const t = Number(at) || Date.now();
+  const loc = language === 'en' ? 'en-US' : 'ru-RU';
+  return new Date(t).toLocaleString(loc, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+}
+
+/** @param {'ru' | 'en'} language */
+function chatMessageToolbarLabels(language) {
+  return language === 'en'
+    ? { listen: 'Listen', copy: 'Copy', more: 'More actions', rating: 'Rate reply', up: 'Helpful', down: 'Not helpful', forward: 'Forward to project architect queue', edit: 'Edit reply', group: 'Message actions' }
+    : { listen: 'Слушать', copy: 'Скопировать', more: 'Другие действия', rating: 'Оценить ответ', up: 'Полезно', down: 'Не помогло', forward: 'Переслать в очередь архитектора проекта', edit: 'Редактировать ответ', group: 'Действия с сообщением' };
+}
+
+/**
+ * @param {(s: string) => string} esc
+ * @param {'ru' | 'en'} language
+ * @param {{ msgId: string, at?: number, forwardable?: boolean, editable?: boolean, ratable?: boolean, feedback?: 'up' | 'down' | null }} ctx
+ */
+function renderChatMessageToolbarHTML(esc, language, ctx) {
+  const labels = chatMessageToolbarLabels(language);
+  const msgId = esc(String(ctx.msgId || ''));
+  const at = Number(ctx.at) || Date.now();
+  const time = esc(formatChatMessageTime(language, at));
+  const iso = new Date(at).toISOString();
+  const hasMore = !!(ctx.ratable || ctx.forwardable || ctx.editable);
+  return `<footer class="vabes-chat-msg-foot">
+    <time class="vabes-chat-msg-time" datetime="${iso}">${time}</time>
+    <div class="vabes-chat-msg-tools" role="group" aria-label="${esc(labels.group)}">
+      <button type="button" class="vabes-chat-msg-btn" data-chat-act="copy" data-chat-msg-id="${msgId}" title="${esc(labels.copy)}" aria-label="${esc(labels.copy)}">${CHAT_MSG_ICONS.copy}</button>
+      <button type="button" class="vabes-chat-msg-btn" data-chat-act="listen" data-chat-msg-id="${msgId}" title="${esc(labels.listen)}" aria-label="${esc(labels.listen)}">${CHAT_MSG_ICONS.listen}</button>
+      ${hasMore ? `<button type="button" class="vabes-chat-msg-btn" data-chat-act="more" data-chat-msg-id="${msgId}" title="${esc(labels.more)}" aria-label="${esc(labels.more)}" aria-haspopup="dialog" aria-expanded="false">${CHAT_MSG_ICONS.more}</button>
+      <div class="vabes-chat-msg-menu" data-chat-more-menu popover="auto" role="dialog" aria-label="${esc(labels.group)}">
+        ${ctx.ratable ? `<div class="vabes-chat-msg-rating"><span>${esc(labels.rating)}</span><button type="button" class="vabes-chat-msg-menu-item" data-chat-act="up" data-chat-msg-id="${msgId}" aria-label="${esc(labels.up)}" aria-pressed="${ctx.feedback === 'up'}">${CHAT_MSG_ICONS.up}</button><button type="button" class="vabes-chat-msg-menu-item" data-chat-act="down" data-chat-msg-id="${msgId}" aria-label="${esc(labels.down)}" aria-pressed="${ctx.feedback === 'down'}">${CHAT_MSG_ICONS.down}</button></div>` : ''}
+        ${ctx.forwardable ? `<button type="button" class="vabes-chat-msg-menu-row" data-chat-act="forward" data-chat-msg-id="${msgId}">${CHAT_MSG_ICONS.forward}<span>${esc(labels.forward)}</span></button>` : ''}
+        ${ctx.editable ? `<button type="button" class="vabes-chat-msg-menu-row" data-chat-act="edit" data-chat-msg-id="${msgId}">${CHAT_MSG_ICONS.edit}<span>${esc(labels.edit)}</span></button>` : ''}
+      </div>` : ''}
+    </div>
+  </footer>`;
+}
+
+/** Single chat message row template (AUD-08 scope 2). Shared between chats hub and incremental render. */
+function tr(language, ru, en) {
+  return language === 'en' ? en : ru;
+}
+
+/**
+ * @param {(s: string) => string} esc
+ * @param {'ru' | 'en'} language
+ * @param {object} m
+ * @param {number} index
+ * @param {{ companion: string, projectKey: string, chatsVsc?: boolean, threadHeroId?: string, activeChannels?: string[], renderMarkdown?: (text: string) => string }} opts
+ */
+function renderChatsMessageBlockHTML(esc, language, m, index, opts) {
+  const role = m.role === 'assistant' ? 'assistant' : m.role === 'system' ? 'system' : 'user';
+  const label =
+    role === 'assistant'
+      ? opts.companion
+      : role === 'system'
+        ? tr(language, 'Табло', 'Board')
+        : tr(language, 'Вы', 'You');
+  const msgId = String(m.id || `p-${index}-${m.at || index}`);
+  const warn = m.warning ? `<p class="ppl-planning-warn mut">${esc(String(m.warning))}</p>` : '';
+  const fwd = m.forwardedId
+    ? `<p class="ppl-planning-fwd mut">${esc(tr(language, 'Поручение архитектору:', 'To the architect:'))} <code>${esc(String(m.forwardedId))}</code></p>`
+    : '';
+  const activeChannels = Array.isArray(opts.activeChannels) ? opts.activeChannels : [];
+  const via =
+    role === 'assistant' && (m.viaChannel || m.source)
+      ? renderViaNetworkBadgeHTML(esc, language, String(m.viaChannel || m.source))
+      : '';
+  const multi = activeChannels.length > 1 && role === 'assistant' ? ' ppl-planning-msg--multi-net' : '';
+  const toolbar = renderChatMessageToolbarHTML(esc, language, {
+    msgId,
+    at: m.at,
+    feedback: m.feedback === 'up' || m.feedback === 'down' ? m.feedback : null,
+    ratable: role === 'assistant',
+    editable: role === 'assistant',
+    forwardable: role !== 'system',
+  });
+  const bodyRaw = String(m.bodyHtml || m.text || '');
+  const bodyInner =
+    role === 'assistant' && typeof opts.renderMarkdown === 'function'
+      ? opts.renderMarkdown(bodyRaw)
+      : esc(bodyRaw);
+  const contentTag = role === 'assistant' && typeof opts.renderMarkdown === 'function' ? 'div' : 'p';
+  const bubble = `<div class="ppl-planning-msg ppl-planning-msg--${role}${multi}" data-chat-msg-id="${esc(msgId)}" data-chat-project-key="${esc(opts.projectKey)}"><span class="ppl-planning-msg-label">${esc(label)}${via ? ` ${via}` : ''}</span><${contentTag} class="vabes-chat-msg-body" data-user-content>${bodyInner}</${contentTag}>${warn}${fwd}${toolbar}</div>`;
+  if (!opts.chatsVsc) return bubble;
+  const rowRole = role === 'user' ? 'user' : role === 'assistant' ? 'assistant' : 'system';
+  const userInitial = esc(tr(language, 'Вы', 'You').charAt(0));
+  const assistantHero = esc(String(opts.threadHeroId || PLANNING_DEFAULT_HERO_ID));
+  const avatar =
+    role === 'user'
+      ? `<span class="ppl-planning-msg-avatar" aria-hidden="true"><span class="ppl-session-avatar ppl-session-avatar--user">${userInitial}</span></span>`
+      : `<span class="ppl-planning-msg-avatar" aria-hidden="true"><span class="ppl-session-avatar" data-hero-id="${assistantHero}"></span></span>`;
+  return `<div class="ppl-planning-msg-row ppl-planning-msg-row--${rowRole}" data-chat-msg-row="${rowRole}" data-chat-msg-id="${esc(msgId)}">${avatar}${bubble}</div>`;
+}
+/** Paging and scroll helpers for incremental chat transcript rendering (AUD-08 scope 2). */
+
+const CHATS_CONV_VISIBLE_LIMIT = 50;
+
+/**
+ * @param {object[]} messages newest-last ordering
+ */
+function tailMessageWindow(messages, limit = CHATS_CONV_VISIBLE_LIMIT) {
+  const rows = Array.isArray(messages) ? messages : [];
+  if (rows.length <= limit) return { visible: rows.slice(), hiddenCount: 0, hasOlder: false };
+  const start = rows.length - limit;
+  return { visible: rows.slice(start), hiddenCount: start, hasOlder: true };
+}
+
+/**
+ * @param {object[]} older chronological chunk prepended before `visible`
+ */
+function prependOlderMessages(visible, older) {
+  const head = Array.isArray(older) ? older : [];
+  const tail = Array.isArray(visible) ? visible : [];
+  return head.concat(tail);
+}
+
+/** @param {Element | null | undefined} host */
+function captureScrollAnchor(host) {
+  if (!host) return null;
+  return { scrollTop: host.scrollTop, scrollHeight: host.scrollHeight };
+}
+
+/** @param {Element | null | undefined} host */
+function restoreScrollAfterPrepend(host, anchor) {
+  if (!host || !anchor) return;
+  const delta = host.scrollHeight - anchor.scrollHeight;
+  host.scrollTop = anchor.scrollTop + delta;
+}
+
+function shouldStickToBottom(host, threshold = 64) {
+  if (!host) return true;
+  return host.scrollHeight - host.scrollTop - host.clientHeight < threshold;
+}
+
+function messageRowId(msg) {
+  return String(msg?.id || '');
+}
+/** Streaming assistant row and update throttle (AUD-08 scope 3). */
+
+/**
+ * @param {{ minIntervalMs?: number, now?: () => number }} opts
+ */
+function createStreamUiThrottle(opts = {}) {
+  const minInterval = Math.max(16, Number(opts.minIntervalMs ?? 100));
+  const now = opts.now || (() => Date.now());
+  let last = 0;
+  let pending = null;
+  let timer = null;
+  return {
+    schedule(fn) {
+      const run = () => {
+        timer = null;
+        pending = null;
+        last = now();
+        fn();
+      };
+      const elapsed = now() - last;
+      if (elapsed >= minInterval) {
+        run();
+        return;
+      }
+      pending = fn;
+      if (timer) return;
+      timer = setTimeout(run, minInterval - elapsed);
+    },
+    cancel() {
+      if (timer) clearTimeout(timer);
+      timer = null;
+      pending = null;
+    },
+    flush() {
+      if (timer) clearTimeout(timer);
+      timer = null;
+      const fn = pending;
+      pending = null;
+      if (fn) fn();
+    },
+  };
+}
+
+function tr(language, ru, en) {
+  return language === 'en' ? en : ru;
+}
+
+/**
+ * @param {(s: string) => string} esc
+ * @param {'ru' | 'en'} language
+ */
+function renderConvPendingAssistantRowHTML(esc, language, { phase, elapsedSec, previewText, jobId }) {
+  const label = tr(language, 'Архитектор отвечает…', 'Architect is replying…');
+  const phaseText = phase ? esc(String(phase)) : esc(tr(language, 'работа', 'running'));
+  const elapsed = Number.isFinite(Number(elapsedSec)) ? Math.max(0, Math.floor(Number(elapsedSec))) : 0;
+  const body = previewText ? String(previewText) : '';
+  return `<div class="ppl-planning-msg-row ppl-planning-msg-row--assistant ppl-planning-msg-row--pending" data-conv-pending="1" data-conv-job-id="${esc(String(jobId || ''))}">
+  <span class="ppl-planning-msg-avatar" aria-hidden="true"><span class="ppl-session-avatar" data-hero-id="01-vabes"></span></span>
+  <div class="ppl-planning-msg ppl-planning-msg--assistant ppl-planning-msg--streaming">
+    <span class="ppl-planning-msg-label">${esc(label)}</span>
+    <p class="mut" data-conv-pending-phase>${phaseText} · ${elapsed}s</p>
+    <div class="vabes-chat-msg-body" data-conv-pending-body>${body}</div>
+  </div>
+</div>`;
+}
+/** Failure row for conversation jobs (AUD-08 scope 6). */
+
+function tr(language, ru, en) {
+  return language === 'en' ? en : ru;
+}
+
+/**
+ * @param {(s: string) => string} esc
+ * @param {'ru' | 'en'} language
+ */
+function renderConvFailureRowHTML(esc, language, { cause, retryAt, jobId, conversationId }) {
+  const title = tr(language, 'Не удалось получить ответ', 'Could not get a reply');
+  const retryLabel = tr(language, 'Повторить', 'Retry');
+  const providerLabel = tr(language, 'Сменить провайдера', 'Change provider');
+  const reset =
+    retryAt && Number.isFinite(Number(retryAt))
+      ? `<p class="mut">${esc(tr(language, 'Сброс лимита:', 'Limit resets:'))} ${esc(new Date(Number(retryAt)).toLocaleString(language === 'en' ? 'en-US' : 'ru-RU'))}</p>`
+      : '';
+  return `<div class="ppl-planning-msg-row ppl-planning-msg-row--system ppl-planning-conv-error" data-conv-error="1" data-conv-job-id="${esc(String(jobId || ''))}" data-conv-id="${esc(String(conversationId || ''))}">
+  <div class="ppl-planning-msg ppl-planning-msg--system">
+    <span class="ppl-planning-msg-label">${esc(title)}</span>
+    <p>${esc(String(cause || tr(language, 'Сбой задания.', 'Job failed.')))}</p>
+    ${reset}
+    <div class="ppl-planning-conv-error-actions">
+      <button type="button" class="btn btn--ghost" data-conv-act="retry">${esc(retryLabel)}</button>
+      <button type="button" class="btn btn--ghost" data-conv-act="provider">${esc(providerLabel)}</button>
+    </div>
+  </div>
+</div>`;
+}
+/** Global chats hub (W171/W156): CLI agent sphere + chat; terminal dock shell (backend elsewhere). */
 /** @type {ReadonlyArray<{ id: string, labelRu: string, labelEn: string, glyph: string }>} */
 const CHATS_CLI_AGENTS = Object.freeze(
   Object.values(CHATS_CHANNEL_SKINS).map((s) => ({
@@ -24363,6 +24620,16 @@ globalThis.VabesChatsHub = Object.freeze({
   openChatHistory,
   getActiveChatMetadata,
   ensureActiveChatId,
+  renderChatsMessageBlockHTML,
+  CHATS_CONV_VISIBLE_LIMIT,
+  tailMessageWindow,
+  prependOlderMessages,
+  captureScrollAnchor,
+  restoreScrollAfterPrepend,
+  shouldStickToBottom,
+  createStreamUiThrottle,
+  renderConvPendingAssistantRowHTML,
+  renderConvFailureRowHTML,
 });
 })();
 </script>
@@ -26288,6 +26555,7 @@ function planningSidebarLastMessageAt(key,threadId){
  }catch{}
  return 0;
 }
+
 function renderChatsPage(force){const uiKey=chatsHubProjectKey();if(uiKey)syncArchitectModeChip(uiKey,planningMessagesThreadId(uiKey));
  if(CHATS_PROJECT_DRAG?.active){PLANNING_COMPOSE_DEFER_RENDER=true;return;}
  if(!force&&planningComposeUiLock()){PLANNING_COMPOSE_DEFER_RENDER=true;return;}
@@ -26330,7 +26598,8 @@ function renderChatsPage(force){const uiKey=chatsHubProjectKey();if(uiKey)syncAr
   projectChatThreadsByKey[pk]=built.map(thread=>({...thread,lastMessageAt:planningSidebarLastMessageAt(pk,thread.id)}));
  }
  const planningChatThreads=projectChatThreadsByKey[key]||[];
- const messages=loadProjectPlanningMessages(key,planningActiveThread);
+ const messages=chatServiceV2Enabled()?[]:loadProjectPlanningMessages(key,planningActiveThread);
+ void bootChatsConvThread(key,planningActiveThread,{messages,projectKey:key,companion:planningCompanionLabel(),threadHeroId:loadPlanningHero(key),activeChannels:[loadPlanningChannel(key)]});
  const renderPlanning=globalThis.VabesProjectPlanLaunch?.renderPlanningPanel;
  const scopeKeys=loadArchitectProjectScope(key,projects.map(p=>p.key));
  const planBodyForPanel=key===PROJECT_FOCUS_KEY?PROJECT_PLAN:PROJECT_LIST_PLANS[key];
@@ -27092,11 +27361,82 @@ async function requestPlanningOwlChat(body){
  });
 }
 <!-- VABES_PLANNING_OWL_REQUEST_END -->
+function chatServiceV2Enabled(){return D?.owl?.settings?.chat?.serviceV2===true;}
+function convSidebarStoreView(conversationId){
+ if(!chatServiceV2Enabled()||!globalThis.VabesChatsConvClient)return null;
+ const client=globalThis.__vabesConvUiClient;
+ return client?.store?.snapshot?.(conversationId)||null;
+}
+async function ensureChatsConvScripts(){
+ if(!chatServiceV2Enabled())return;
+ if(!globalThis.VabesChatMarkdown){try{const m=await import('./lib/chat-markdown.mjs');globalThis.VabesChatMarkdown=m;}catch{}}
+ if(globalThis.VabesChatsConvPage&&globalThis.VabesChatsConvClient)return;
+ const text=(ru,en)=>LANG==='en'?en:ru;
+ toast(text('Модуль бесед не загрузился.','Conversation module did not load.'));
+}
+async function bootChatsConvThread(key,threadId,ctx){
+ if(!chatServiceV2Enabled())return;
+ await ensureChatsConvScripts();
+ if(!globalThis.VabesChatsConvPage)return;
+ const scope=planningHistoryScope(key,threadId);
+ if(!globalThis.__vabesConvUiClient&&globalThis.VabesChatsConvClient){
+  globalThis.__vabesConvUiClient=globalThis.VabesChatsConvClient.createChatsConvClient({getToken:()=>TOKEN,origin:location.origin});
+ }
+ await globalThis.VabesChatsConvPage.ensureThreadBooted({
+  storage:localStorage,getToken:()=>TOKEN,origin:location.origin,fetch,
+  projectKey:key,threadId, historyScope:scope,
+  companion:planningCompanionLabel(),threadHeroId:loadPlanningHero(key),
+  activeChannels:[loadPlanningChannel(key)],
+  esc,language:LANG,
+  syncSidebarBusy:(conversationId,view)=>{syncChatsConvSidebarDot(key,threadId,view);},
+  onUserAccepted:(text)=>{try{captureChatsVoiceTurn(key,threadId);}catch{}},
+  onAssistantFinal:(text)=>{
+   speakChatsVoiceTurn(CHATS_VOICE_MODE==='call'?CHATS_VOICE_CALL:null,text);
+   try{if(globalThis.document?.querySelector?.('vabes-owl')?.pulse)globalThis.document.querySelector('vabes-owl').pulse(2);}catch{}
+   try{globalThis.VabesOwlChat?.refresh?.();}catch{}
+  },
+  scrollToEnd:()=>{scrollPlanningChatToEnd();scrollChatsHubToEnd();},
+ });
+ if(ctx&&globalThis.VabesChatsConvPage.refreshIncrementalTranscript){
+  globalThis.VabesChatsConvPage.refreshIncrementalTranscript({esc,language:LANG},ctx);
+ }
+}
+function syncChatsConvSidebarDot(key,threadId,view){
+ const dot=document.querySelector('[data-chats-thread="'+threadId+'"][data-chats-project="'+key+'"] [data-chats-busy-dot]');
+ if(dot)dot.hidden=!view?.busy;
+ const unread=document.querySelector('[data-chats-thread="'+threadId+'"][data-chats-project="'+key+'"] [data-chats-unread-dot]');
+ if(unread)unread.hidden=!view?.unread;
+}
+async function submitProjectPlanningMessageConv(key,bundle,opts){
+ const outbound=typeof bundle==='string'?bundle:String(bundle?.outbound||'').trim();
+ const display=typeof bundle==='string'?bundle:String(bundle?.display||outbound).trim();
+ key=resolvePlanningProjectKey(key);
+ const threadId=planningMessagesThreadId(key);
+ if(!key||!outbound)return false;
+ const scope=planningHistoryScope(key,threadId);
+ const input=document.querySelector('[data-planning-form][data-planning-key="'+key+'"] [data-planning-input]');
+ const clearCompose=()=>{if(input)input.value='';};
+ const res=await globalThis.VabesChatsConvPage.submitMessage({
+  projectKey:key,threadId,historyScope:scope,outbound,display,
+  esc,language:LANG,storage:localStorage,getToken:()=>TOKEN,origin:location.origin,fetch,
+  companion:planningCompanionLabel(),threadHeroId:loadPlanningHero(key),
+  activeChannels:[loadPlanningChannel(key)],
+  provider:planningRouteToArchitectProvider(loadPlanningChannel(key)),
+  mode:loadPlanningArchitectMode(key,threadId),power:loadPlanningExecutorPower(key),
+  onUserAccepted:()=>{try{captureChatsVoiceTurn(key,threadId);}catch{}},
+  scrollToEnd:()=>{scrollPlanningChatToEnd();scrollChatsHubToEnd();},
+ });
+ if(res.ok){clearCompose();return true;}
+ if(input)input.value=display||outbound;
+ toast(LANG==='en'?'Message was not sent. Try again.':'Сообщение не отправилось. Повтори.');
+ return false;
+}
 async function submitProjectPlanningMessage(key,bundle,{projectOnly=false}={}){
  const outbound=typeof bundle==='string'?bundle:String(bundle?.outbound||'').trim();
  const display=typeof bundle==='string'?bundle:String(bundle?.display||outbound).trim();
  key=resolvePlanningProjectKey(key);
  const threadId=planningMessagesThreadId(key);
+ if(D?.owl?.settings?.chat?.serviceV2===true){await ensureChatsConvScripts();if(globalThis.VabesChatsConvPage)return submitProjectPlanningMessageConv(key,bundle,{projectOnly});}
  if(!key||!outbound||isPlanningChatBusy(key,threadId))return false;
  const voiceRequestCall=CHATS_VOICE_MODE==='call'&&CHATS_VOICE?.active?CHATS_VOICE_CALL:null;
  const busyChatKey=planningBusyChatKey(key,threadId);
@@ -27214,6 +27554,7 @@ async function submitProjectPlanningMessage(key,bundle,{projectOnly=false}={}){
  }
 }
 
+typeof window!=='undefined'&&window.addEventListener('hashchange',()=>{if(!chatServiceV2Enabled())return;globalThis.VabesChatsConvPage?.detach?.();});
 function parseRouteHash(raw){
  const [section,key,sub,moduleId]=decodeWorkspaceHash(raw);
  if(loadUiProjectNavV2()||section==='project'&&sub){
