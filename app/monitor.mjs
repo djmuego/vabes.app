@@ -648,7 +648,10 @@ function buildStatus() {
   };
 }
 
+const STATUS_STREAM_REBUILD_MS = 5000;
 let statusStreamRefreshTimer = null;
+let statusStreamRebuildInFlight = false;
+let lastStatusStreamFullBuildAt = 0;
 function setStatusStreamRefresh(active) {
   if (statusStreamRefreshTimer) {
     clearInterval(statusStreamRefreshTimer);
@@ -656,8 +659,14 @@ function setStatusStreamRefresh(active) {
   }
   if (!active) return;
   statusStreamRefreshTimer = setInterval(() => {
-    if (statusVersionStream.clientCount() > 0) statusCache.get();
-  }, 1000);
+    if (statusVersionStream.clientCount() <= 0) return;
+    statusStreamRebuildInFlight = true;
+    try {
+      statusCache.get();
+    } finally {
+      statusStreamRebuildInFlight = false;
+    }
+  }, STATUS_STREAM_REBUILD_MS);
   if (statusStreamRefreshTimer.unref) statusStreamRefreshTimer.unref();
 }
 const statusVersionStream = createStatusVersionStream({
@@ -669,10 +678,21 @@ const statusVersionStream = createStatusVersionStream({
 });
 const statusSectioned = createSectionedStatus({ compute: buildStatus });
 let lastStreamVersions = '';
+let lastStatusFullBody = null;
 const statusCache = createMonitorStatusCache({
   ttlMs: 1000,
   compute() {
+    const now = Date.now();
+    if (
+      statusStreamRebuildInFlight
+      && lastStatusFullBody
+      && now - lastStatusStreamFullBuildAt < STATUS_STREAM_REBUILD_MS
+    ) {
+      return { ...lastStatusFullBody, now };
+    }
     const { body } = statusSectioned.refresh();
+    lastStatusFullBody = body;
+    lastStatusStreamFullBuildAt = now;
     const payload = JSON.stringify(body.versions || {});
     if (payload !== lastStreamVersions) {
       lastStreamVersions = payload;

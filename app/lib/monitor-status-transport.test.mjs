@@ -45,6 +45,40 @@ test('section versions bump only when slice content changes', () => {
   assert.deepEqual(a.body.versions, b.body.versions);
 });
 
+test('loopLag sample timestamps do not bump diagnostics version', () => {
+  let loopAt = '2026-01-01T00:00:00.000Z';
+  let maxMs = 1;
+  const sectioned = createSectionedStatus({
+    compute: () => ({
+      ...FIXTURE_BODY,
+      diagnostics: { loopLag: { maxMs, p99Ms: 1, at: loopAt } },
+      machine: { ramFreeGB: 8.1, ramTotalGB: 32 },
+    }),
+  });
+  const a = sectioned.refresh();
+  loopAt = '2026-01-01T00:10:00.000Z';
+  maxMs = 1;
+  const b = sectioned.refresh();
+  assert.equal(b.body.versions.diagnostics, a.body.versions.diagnostics);
+});
+
+test('volatile machine cpu and procs.at do not bump diagnostics version', () => {
+  let cpu = 10;
+  let procsAt = 1000;
+  const sectioned = createSectionedStatus({
+    compute: () => ({
+      ...FIXTURE_BODY,
+      diagnostics: { loopLag: { maxMs: 0, p99Ms: 0, at: 't' } },
+      machine: { ramFreeGB: 8.2, ramTotalGB: 32, cpu, procs: { at: procsAt, list: [], loops: [] } },
+    }),
+  });
+  const a = sectioned.refresh();
+  cpu = 55;
+  procsAt = 999_000;
+  const b = sectioned.refresh();
+  assert.equal(b.body.versions.diagnostics, a.body.versions.diagnostics);
+});
+
 test('advancing now and machine samples do not bump diagnostics alone', () => {
   let t = 100;
   let ram = 8.2;

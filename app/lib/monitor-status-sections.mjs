@@ -32,11 +32,24 @@ function sectionSlice(body, name) {
 }
 
 function stabilizeSliceValue(key, value) {
+  if (key === 'diagnostics' && value && typeof value === 'object') {
+    const d = { ...value };
+    if (d.loopLag && typeof d.loopLag === 'object') {
+      const { at, ...loopLag } = d.loopLag;
+      d.loopLag = loopLag;
+    }
+    return d;
+  }
   if (key === 'machine' && value && typeof value === 'object') {
     const m = { ...value };
+    delete m.cpu;
     if (typeof m.ramFreeGB === 'number') m.ramFreeGB = Math.floor(m.ramFreeGB);
     if (m.disk && typeof m.disk.freeGB === 'number') {
       m.disk = { ...m.disk, freeGB: Math.floor(m.disk.freeGB) };
+    }
+    if (m.procs && typeof m.procs === 'object') {
+      const { at, ...procs } = m.procs;
+      m.procs = procs;
     }
     return m;
   }
