@@ -145,6 +145,15 @@ function resolveRequestedProvider(input) {
   return String(input.channel || 'cursor').toLowerCase();
 }
 
+export function architectModelForProvider(input, provider) {
+  const model = input.architectModel ? String(input.architectModel).trim() : '';
+  if (!model) return undefined;
+  const requested = resolveRequestedProvider(input);
+  if (requested === 'auto') return undefined;
+  const owner = String(input.channel || requested).toLowerCase();
+  return provider === owner ? model : undefined;
+}
+
 /**
  * @param {object} input
  * @param {{ mcpHost?: { list(): object, refresh(): Promise<object> }|null, healthStore?: object, now?: () => number }} [deps]
@@ -196,6 +205,7 @@ export async function runArchitectWithFailover(input, deps = {}) {
     const hadClaudeAttempt = attempts.some((a) => a.provider === 'claude');
     const run = await runCli({
       ...input,
+      architectModel: architectModelForProvider(input, provider),
       channel: provider,
       connectorId: provider,
       claudeBound: input.claudeBound === true && provider === 'claude' && !hadClaudeAttempt,

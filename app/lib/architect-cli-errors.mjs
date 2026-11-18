@@ -40,6 +40,19 @@ function parseClock12Token(s) {
   return { hour: h, minute: min };
 }
 
+function parseClock24Token(s) {
+  const m = String(s || '').trim().match(/^(\d{1,2}):(\d{2})$/);
+  if (!m) return null;
+  const hour = Number(m[1]);
+  const minute = Number(m[2]);
+  if (hour > 23 || minute > 59) return null;
+  return { hour, minute };
+}
+
+function parseClockToken(s) {
+  return parseClock12Token(s) || parseClock24Token(s);
+}
+
 function isoFromParts({ year, month, day, hour, minute, offsetMin }) {
   const pad = (n) => String(n).padStart(2, '0');
   const sign = offsetMin >= 0 ? '+' : '-';
@@ -79,7 +92,7 @@ function parseResetsClause(clause, nowMs) {
     year = new Date(nowMs).getUTCFullYear();
     if (mon < new Date(nowMs).getUTCMonth() + 1) year += 1;
   }
-  const clock = parseClock12Token(clockPart);
+  const clock = parseClockToken(clockPart);
   if (!clock) return null;
   const utcMs = Date.UTC(year, month - 1, day, clock.hour, clock.minute) - offsetMin * 60_000;
   if (utcMs <= nowMs) {

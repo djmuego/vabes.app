@@ -184,6 +184,52 @@ test('explicit cursor success calls only cursor', async () => {
   assert.equal(out.attempts[0].provider, 'cursor');
 });
 
+test('architectModelForProvider keeps model on the requested engine only', async () => {
+  const { architectModelForProvider } = await import('./vabes-connector-executor.mjs');
+  const base = { channel: 'claude', requestedProvider: 'claude', architectModel: 'opus' };
+  assert.equal(architectModelForProvider(base, 'claude'), 'opus');
+  assert.equal(architectModelForProvider(base, 'codex'), undefined);
+  assert.equal(architectModelForProvider({ ...base, requestedProvider: 'auto' }, 'claude'), undefined);
+});
+
+test('explicit model is not forwarded to reserve engines after limit', async () => {
+  /** @type {Array<string[]>} */
+  const execArgSets = [];
+  setPlanningArchitectCliSpawnForTests((cmd, args) => {
+    const argv = (args || []).map(String);
+    if (!argv.includes('--version')) execArgSets.push(argv);
+    return spawnByChannel(cmd, args, {
+      claude: () => ({
+        status: 1,
+        stdout: '',
+        stderr: "You've hit your usage limit. Try again at Nov 17th, 2026 6:15 AM.",
+      }),
+      codex: () => ({ status: 0, stdout: 'codex-ok', stderr: '' }),
+      cursor: () => ({ status: 1, stdout: '', stderr: 'not logged in' }),
+    });
+  });
+  const { store } = makeStore();
+  const out = await runArchitectWithFailover(
+    {
+      channel: 'claude',
+      requestedProvider: 'claude',
+      failover: true,
+      failoverOrder: ['claude', 'codex', 'cursor'],
+      architectModel: 'opus',
+      text: 'ping',
+      lang: 'ru',
+      licenseActive: true,
+      reasoning: { enabled: { claude: true, codex: true, cursor: true } },
+      mcp: { enabled: true, primaryConnector: false },
+    },
+    { healthStore: store },
+  );
+  assert.equal(out.ok, true);
+  assert.equal(out.answeredBy, 'codex');
+  const codexExec = execArgSets.find((a) => a.includes('exec') && a.includes('--skip-git-repo-check'));
+  assert.ok(codexExec && !codexExec.includes('opus'), 'codex must not inherit claude model');
+});
+
 test('failover disabled → single attempt', async () => {
   setPlanningArchitectCliSpawnForTests((cmd, args) => spawnByChannel(cmd, args, {
     codex: () => ({ status: 1, stdout: '', stderr: 'not logged in' }),

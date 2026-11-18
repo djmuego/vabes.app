@@ -75,6 +75,17 @@ test('parseArchitectLimitRetryAt: resets with damaged separator', () => {
   assert.match(String(iso), /T19:10:00\+08:00$/);
 });
 
+test('parseArchitectLimitRetryAt: resets 24-hour clock', () => {
+  const fixed = new Date('2026-11-19T10:00:00+08:00').getTime();
+  const iso = parseArchitectLimitRetryAt("You've hit your session limit · resets 19:10 (Asia/Singapore)", fixed);
+  assert.match(String(iso), /T19:10:00\+08:00$/);
+});
+
+test('parseArchitectLimitRetryAt: rejects unreadable resets clock', () => {
+  const fixed = new Date('2026-11-19T10:00:00+08:00').getTime();
+  assert.equal(parseArchitectLimitRetryAt("resets not-a-time (Asia/Singapore)", fixed), null);
+});
+
 test('DEFAULT failover order is claude codex cursor', async () => {
   const { DEFAULT_FAILOVER_ORDER } = await import('./architect-provider-health.mjs');
   assert.deepEqual([...DEFAULT_FAILOVER_ORDER], ['claude', 'codex', 'cursor']);
