@@ -420,6 +420,8 @@ test('a project folder that disappears after the chat checked it stops the call:
       assert.equal(fs.existsSync(f.folderOf('pulsatoria')), false, label);
       // The chat itself answers, with the folder as the reason: no engine is tried and blamed.
       assert.deepEqual([answer.ok, answer.error], [false, 'missing-folder'], label + ': ' + JSON.stringify(answer).slice(0, 300));
+      assert.match(answer.message, /no longer available/, label);
+      assert.equal(fs.existsSync(path.join(f.dir, 'architect-provider-health.json')), false, label);
       assert.deepEqual(launched, [], label);
       // No MCP configuration was written for a scope that must not exist.
       assert.equal(fs.existsSync(path.join(f.dir, 'config')), false, label);
@@ -451,19 +453,33 @@ test('the chief architect with a stale selection falls back to its home project 
 test('the shape of a request cannot make a project chat the chief or slip past the project checks', async () => {
   const f = chatFixture();
   try {
-    // A thread that only looks like the chief's once it is turned into a string is a project chat:
-    // its own key, its own folder, never the repository.
-    for (const thread of [['architect'], { toString: () => 'architect' }, ' architect', 'Architect']) {
-      const run = await ask(f, { project: 'pulsatoria', thread, architectProjectKeys: ['vabes', 'pulsatoria'] }, [
-        { tool: 'vabes_workspace_read_text', arguments: { project: 'pulsatoria', path: 'README.md' } },
-        { tool: 'vabes_project_tasks', arguments: { project: 'vabes' } },
-      ]);
-      const label = JSON.stringify(thread) || String(thread);
-      assert.deepEqual(scopeEnv(run.spawn.env), KATUSHA_SCOPE(f), label);
-      assert.equal(run.spawn.cwd, f.folderOf('pulsatoria'), label);
-      assert.match(run.result(0).json.text, /pulsatoria fixture workspace/, label);
-      assert.equal(run.result(1).json.error, NOT_IN_SCOPE, label);
-    }
+    // A thread that only looks like a thread once it is trimmed, case-folded or turned into a
+    // string is refused at the door: it is neither the chief nor anybody's chat, with or without
+    // a chat id that belongs to the chief's Claude session.
+    const started = [];
+    setPlanningArchitectCliSpawnForTests((cmd, args) => {
+      if (cmd === 'where.exe') return { status: 0, stdout: 'C:\\bin\\claude.exe', stderr: '' };
+      if (args?.[0] === '--version') return { status: 0, stdout: '1', stderr: '' };
+      started.push(args);
+      return { status: 0, stdout: JSON.stringify({ type: 'result', result: 'reply', session_id: '22222222-2222-4222-8222-222222222222' }), stderr: '' };
+    });
+    try {
+      const chatId = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
+      // The chief talks first, so a Claude session exists for this chat id.
+      const chief = (await f.brain.handle({ op: 'chat', context: 'planning', architectProvider: 'claude', lang: 'en', text: 'Hello.', ...MAIN, chatId })).data;
+      assert.equal(chief.source, 'claude');
+      assert.equal(started.length, 1);
+      for (const thread of [['architect'], { toString: () => 'architect' }, ' architect', 'Architect', 'architect ', 0, true, '']) {
+        for (const body of [{ project: 'pulsatoria' }, { project: 'vabes', chatId }, { project: 'pulsatoria', chatId }]) {
+          const answer = (await f.brain.handle({
+            op: 'chat', context: 'planning', architectProvider: 'claude', lang: 'en', text: 'Check the board.', thread, architectProjectKeys: ['vabes', 'pulsatoria'], ...body,
+          })).data;
+          assert.deepEqual([answer.ok, answer.error], [false, 'bad-thread'], JSON.stringify(thread) ?? String(thread));
+        }
+      }
+      // Nothing was started for them: no launch, so no resume of the chief's session either.
+      assert.equal(started.length, 1);
+    } finally { setPlanningArchitectCliSpawnForTests(null); }
 
     // A context that is not exactly a planning context is not a planning chat: whatever it
     // starts gets no MCP server and no project scope at all.

@@ -31,7 +31,7 @@ import {
   normalizeLicenseEnforcement,
 } from './lib/license/license-observe.mjs';
 import { architectScopePromptLines, resolveArchitectProjectScope } from './lib/planning-architect-scope.mjs';
-import { CHIEF_ARCHITECT_THREAD, architectChatProjects, projectFolderUnavailable } from './lib/architect-mcp-env.mjs';
+import { CHIEF_ARCHITECT_THREAD, architectChatProjects, chatThreadIsCanonical, projectFolderUnavailable } from './lib/architect-mcp-env.mjs';
 import {
   PLANNING_ROUTE_NOT_CONFIGURED,
   probePlanningArchitectCli,
@@ -746,6 +746,12 @@ export function createOwlBrain(options) {
     if (!text.trim()) throw new OwlError('empty', lang === 'en' ? 'Say something to the owl.' : 'Скажи сове что-нибудь.');
     let S = null; try { S = getStatus(); } catch (e) { log('owl: status failed ' + e.message); }
     const cmds = commands(8); const projs = projectList(); const s = settings();
+    // A planning chat names its thread exactly or not at all. Later code trims, folds case and
+    // converts to string in places (the Claude session bridge does); a thread that needs that to
+    // look like one must not reach another chat's session or scope.
+    if (planning && !chatThreadIsCanonical(body.thread)) {
+      return { ok: false, error: 'bad-thread', message: lang === 'en' ? 'Unknown chat thread.' : 'Неизвестный поток чата.' };
+    }
     const uiProject = resolveProject(body.project, projs, s.forwardDefault);
     const projectLabel = projs.find((p) => p.key === uiProject)?.name || uiProject;
     // Owner ruling 2026-11-19: only the chief chat (thread `architect`) spans projects; any other
