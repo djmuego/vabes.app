@@ -128,7 +128,28 @@ export async function probePlanningArchitectCliAsync(channel, lang = 'ru') {
   return { ok: true, configured: true, channel: id, executable: exe };
 }
 
+/**
+ * A call bound to one project is refused, before anything is resolved or started, when that
+ * project's registered folder is not a usable directory any more. Falling back to another
+ * folder would serve that folder's files under the project's key.
+ */
+function projectFolderRefusal(input) {
+  if (input.variant === 'owl') return null;
+  const projectKey = input.projectKey ? String(input.projectKey) : null;
+  if (!projectFolderUnavailable({ thread: input.architectThread, projectKey, workdir: input.workdir })) return null;
+  return {
+    ok: false,
+    source: String(input.channel || 'cursor').toLowerCase(),
+    class: 'missing-folder',
+    message: input.lang === 'en'
+      ? 'The project folder is not available; nothing was started.'
+      : 'Папка проекта недоступна; запуск не выполнен.',
+  };
+}
+
 export function runPlanningArchitectCliAsync(input = {}) {
+  const refusal = projectFolderRefusal(input);
+  if (refusal) return Promise.resolve(refusal);
   if (spawnImpl !== spawnSync) return Promise.resolve(runPlanningArchitectCli(input));
   const channel = String(input.channel || 'cursor').toLowerCase();
   return resolveArchitectCli(channel).then((resolvedExecutable) => new Promise((resolve) => {
@@ -399,7 +420,7 @@ import {
 } from './architect-cli-mode.mjs';
 import { architectModelRejectedMessage } from './architect-provider-models.mjs';
 import { ensureArchitectMcpConfig } from './architect-mcp-config.mjs';
-import { architectMcpEnv } from './architect-mcp-env.mjs';
+import { architectMcpEnv, projectFolderUnavailable } from './architect-mcp-env.mjs';
 
 /**
  * @param {{ channel: string, text: string, lang?: string, workdir?: string, projectLabel?: string, variant?: 'planning'|'owl'|'meta-architect', boardDigest?: string, projectSystemPrompt?: string, architectScope?: { mode: string, keys: string[], labels: string[] } }} input
@@ -453,6 +474,8 @@ export function runPlanningArchitectCli(input = {}) {
   if (!spec) {
     return { ok: false, source: channel, message: tr(lang, 'routeNotConfigured') };
   }
+  const refusal = projectFolderRefusal(input);
+  if (refusal) return refusal;
   const exe = input.resolvedExecutable || resolveExecutable(spec.commands);
   if (!exe) {
     const ms = Date.now() - started;
@@ -520,8 +543,9 @@ export function runPlanningArchitectCli(input = {}) {
   const owlDir = input.owlDir || process.env.VABES_OWL_DIR || path.join(process.env.LOCALAPPDATA || '', 'Vabes');
   // The scope is decided here, on the server, and written into the MCP config itself; no scope
   // means no MCP server for this call.
+  // The folder is the one requested for the project, never the fallback working directory.
   const mcpEnv = variant === 'owl' ? null : architectMcpEnv({
-    thread: input.architectThread, scopeKeys: scopedKeys, projectKey, workdir: cwd, repoRoot: REPO_ROOT,
+    thread: input.architectThread, scopeKeys: scopedKeys, projectKey, workdir: input.workdir, repoRoot: REPO_ROOT,
   });
   const mcpConfigPath = channel === 'claude' && mcpEnv
     ? ensureArchitectMcpConfig(owlDir, { nodePath: process.execPath, env: mcpEnv })

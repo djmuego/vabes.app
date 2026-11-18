@@ -347,14 +347,15 @@ test('a project chat whose project is not an exact registry key is refused befor
     return { status: 0, stdout: 'must not run', stderr: '' };
   });
   try {
-    // A display name, another letter case, a path and an unknown key are not keys.
-    for (const project of ['Катюша Help', 'PULSATORIA', '../pulsatoria', 'ghost']) {
+    // A display name, another letter case, a path and an unknown key are not keys; a missing,
+    // null or empty project is not replaced by the global default project either.
+    for (const project of ['Катюша Help', 'PULSATORIA', '../pulsatoria', 'ghost', undefined, null, '']) {
       const answer = (await f.brain.handle({
         op: 'chat', context: 'planning', architectProvider: 'claude', lang: 'en', text: 'Check the board.',
         thread: 'project-architect', project, architectProjectKeys: ['vabes', 'pulsatoria'],
       })).data;
-      assert.equal(answer.ok, false, project);
-      assert.equal(answer.error, 'project-not-available', project);
+      assert.equal(answer.ok, false, String(project));
+      assert.equal(answer.error, 'project-not-available', String(project));
     }
     assert.deepEqual(started, []);
   } finally {
@@ -389,6 +390,43 @@ test('through the failover executor, the path the live chat takes, the chief kee
   } finally {
     if (savedOwlDir === undefined) delete process.env.VABES_OWL_DIR; else process.env.VABES_OWL_DIR = savedOwlDir;
     f.cleanup();
+  }
+});
+
+test('a project folder that disappears after the chat checked it stops the call: no CLI and no MCP start, on either path', async () => {
+  for (const viaExecutor of [true, false]) {
+    let f;
+    // The chat asks for its MCP host after it has checked the folder; the folder goes away there.
+    const getMcpHost = () => {
+      fs.rmSync(f.folderOf('pulsatoria'), { recursive: true, force: true });
+      return viaExecutor ? { list: () => ({}), refresh: async () => ({}) } : null;
+    };
+    f = chatFixture({ getMcpHost });
+    const savedOwlDir = process.env.VABES_OWL_DIR;
+    process.env.VABES_OWL_DIR = f.dir;
+    const launched = [];
+    setPlanningArchitectCliSpawnForTests((cmd, args, opts) => {
+      if (cmd === 'where.exe') return { status: 0, stdout: 'C:\\bin\\claude.exe', stderr: '' };
+      if (args?.[0] === '--version') return { status: 0, stdout: '1', stderr: '' };
+      launched.push({ cmd, cwd: opts.cwd });
+      return { status: 0, stdout: 'must not run', stderr: '' };
+    });
+    try {
+      assert.equal(fs.existsSync(f.folderOf('pulsatoria')), true);
+      const answer = (await f.brain.handle({
+        op: 'chat', context: 'planning', architectProvider: 'claude', lang: 'en', text: 'Check the board.', ...KATUSHA,
+      })).data;
+      const label = viaExecutor ? 'executor path' : 'direct path';
+      assert.equal(fs.existsSync(f.folderOf('pulsatoria')), false, label);
+      assert.notEqual(answer.ok, true, label + ': ' + JSON.stringify(answer).slice(0, 300));
+      assert.deepEqual(launched, [], label);
+      // No MCP configuration was written for a scope that must not exist.
+      assert.equal(fs.existsSync(path.join(f.dir, 'config')), false, label);
+    } finally {
+      setPlanningArchitectCliSpawnForTests(null);
+      if (savedOwlDir === undefined) delete process.env.VABES_OWL_DIR; else process.env.VABES_OWL_DIR = savedOwlDir;
+      f.cleanup();
+    }
   }
 });
 

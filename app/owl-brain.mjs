@@ -754,21 +754,20 @@ export function createOwlBrain(options) {
     const chatProjects = planning
       ? architectChatProjects({
           thread: body.thread,
-          project: body.project == null || body.project === '' ? uiProject : String(body.project),
+          // The chat's own project as the page sent it. `uiProject` is a general fallback (names,
+          // aliases, a global default) and is not an identity: a project chat without a key is refused.
+          project: typeof body.project === 'string' ? body.project : undefined,
           selectedKeys: Array.isArray(body.architectProjectKeys)
             ? body.architectProjectKeys
             : body.context === 'meta-architect' ? projs.map((p) => p.key) : [uiProject],
           registryKeys: projs.map((p) => p.key),
         })
       : null;
-    if (chatProjects && !chatProjects.ok) {
-      return {
-        ok: false,
-        error: chatProjects.error,
-        message: lang === 'en' ? 'This project is not available to this chat.' : 'Этот проект недоступен этому чату.',
-      };
-    }
-    const architectScope = chatProjects ? resolveArchitectProjectScope(chatProjects.keys, projs) : null;
+    // A chat without a usable project identity is refused below, before any CLI route is entered.
+    // Routes that start no CLI and no MCP server keep their old prompt-only fallback.
+    const architectScope = chatProjects
+      ? resolveArchitectProjectScope(chatProjects.ok ? chatProjects.keys : [uiProject], projs)
+      : null;
     const scopeLines =
       architectScope && planning ? architectScopePromptLines(lang, architectScope) : [];
     const focusForGemini = architectScope?.mode === 'single' ? architectScope.keys[0] : null;
@@ -844,6 +843,14 @@ export function createOwlBrain(options) {
 
     const reasoning = s.reasoning || normalizeReasoningSettings({});
     if (isCliArchitectChannel(requestedChannel) || isMcpPlanningConnector(requestedChannel)) {
+      if (chatProjects && !chatProjects.ok) {
+        return {
+          ok: false,
+          error: chatProjects.error,
+          message: lang === 'en' ? 'This project is not available to this chat.' : 'Этот проект недоступен этому чату.',
+          architectProvider: requestedChannel,
+        };
+      }
       const mcpSnapshot =
         typeof options.mcpSnapshot === 'function' ? options.mcpSnapshot() : options.mcpSnapshot || null;
       const gate = gateArchitectSubscriptionRoute({

@@ -312,6 +312,44 @@ test('a project architect child is bound to its own project; without a project t
   }
 });
 
+test('a project-bound call whose requested folder is gone or is not a folder starts nothing; the chief is not affected', () => {
+  const owlDir = fs.mkdtempSync(path.join(os.tmpdir(), 'vabes-architect-owl-'));
+  const gone = path.join(owlDir, 'no-such-project-folder');
+  const aFile = path.join(owlDir, 'a-file');
+  fs.writeFileSync(aFile, 'x');
+  const calls = [];
+  setPlanningArchitectCliSpawnForTests((cmd, args, opts) => {
+    calls.push({ cmd, args, cwd: opts?.cwd, env: opts?.env });
+    if (cmd === 'where.exe' || String(cmd).toLowerCase().includes('where')) return { status: 0, stdout: 'C:\\bin\\claude.exe', stderr: '' };
+    if (args?.[0] === '--version' || args?.[0] === '-V') return { status: 0, stdout: '1', stderr: '' };
+    return { status: 0, stdout: 'ok', stderr: '' };
+  });
+  try {
+    for (const workdir of [gone, aFile, 'relative/folder']) {
+      for (const architectThread of ['project-architect', 'lane-3', undefined]) {
+        const r = runPlanningArchitectCli({ channel: 'claude', text: 'ping', lang: 'en', owlDir, workdir, projectKey: 'luna', architectThread });
+        assert.deepEqual([r.ok, r.class], [false, 'missing-folder'], workdir);
+        assert.match(r.message, /project folder is not available/);
+      }
+    }
+    // Nothing was resolved or started, not even a version probe, and no MCP config was written.
+    assert.deepEqual(calls, []);
+    assert.equal(fs.existsSync(path.join(owlDir, 'config')), false);
+
+    // The chief keeps its repository binding whatever folder was passed.
+    const chief = runPlanningArchitectCli({ channel: 'claude', text: 'ping', owlDir, workdir: gone, projectKey: 'luna', architectThread: 'architect',
+      architectScope: { mode: 'single', keys: ['vabes'], labels: ['Vabes'] } });
+    assert.equal(chief.ok, true);
+    const run = calls.at(-1);
+    assert.equal(run.env.VABES_MCP_WORKSPACE_PROJECT, 'vabes');
+    assert.equal(run.env.VABES_MCP_KNOWLEDGE_ROOT, run.cwd);
+    assert.notEqual(run.cwd, gone);
+  } finally {
+    setPlanningArchitectCliSpawnForTests(null);
+    fs.rmSync(owlDir, { recursive: true, force: true });
+  }
+});
+
 test('cursor channel: success stdout', () => {
   setPlanningArchitectCliSpawnForTests((cmd, args) => {
     const name = String(cmd).toLowerCase();
