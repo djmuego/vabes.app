@@ -493,3 +493,30 @@ test('OWNER-CMD-1 off: status question uses legacy localAnswer', async () => {
   assert.equal(r.source, 'local');
   assert.match(r.reply, /работают/);
 });
+
+test('OWNER-CMD-1: command in history is ignored; current text only', async () => {
+  const { brain, controlCalls } = setup();
+  const ask = (await brain.handle({
+    op: 'chat',
+    text: 'привет',
+    lang: 'ru',
+    context: 'planning',
+    project: 'vabes',
+    thread: 't1',
+    history: [{ role: 'user', text: 'запусти цикл 8' }],
+  })).data;
+  assert.doesNotMatch(String(ask.reply || ''), /Скажи «да»/);
+  assert.equal(controlCalls.length, 0);
+
+  const yes = (await brain.handle({
+    op: 'chat',
+    text: 'да',
+    lang: 'ru',
+    context: 'planning',
+    project: 'vabes',
+    thread: 't1',
+    history: [{ role: 'user', text: 'запусти цикл 8' }],
+  })).data;
+  assert.equal(controlCalls.length, 0);
+  assert.doesNotMatch(String(yes.reply || ''), /lane \d+: queued/);
+});

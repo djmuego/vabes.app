@@ -26,6 +26,8 @@ const OVERVIEW_EN = /^(?:what\s+about\s+(?:the\s+)?cycles|which\s+cycles\s+are\s
 const CTRL_RU = /^(?:запусти|включи|подними|останови|выключи|перезапусти)\s+(.+)$/iu;
 const CTRL_EN = /^(?:start|stop|restart|run)\s+(.+)$/iu;
 
+const MULTI_CYCLE_RX = /(?:\d+|[\p{L}]{3,})\s*[,и]\s*(?:\d+|цикл|cycle)/iu;
+
 function stripPrefix(text) {
   let s = String(text || '').trim();
   for (let i = 0; i < 4; i++) {
@@ -34,6 +36,10 @@ function stripPrefix(text) {
     s = next;
   }
   return s;
+}
+
+function stripPoliteTail(s) {
+  return String(s || '').trim().replace(/\s*(?:пожалуйста|please)\s*[.!?…]*$/iu, '').trim();
 }
 
 function parseNumberToken(tok, lang) {
@@ -53,32 +59,59 @@ function projectMatch(name, projects) {
     || projects.find((p) => String(p.name || '').toLowerCase().includes(q) || p.key.includes(q));
 }
 
-function matchLanesByHint(rest, cycles, projects, lang) {
-  const raw = String(rest || '').trim();
-  let parsedN = null;
-  const num = raw.match(/^(?:цикл\s+|cycle\s+)?(\d+|[\p{L}\-]+)/iu);
-  if (num) {
-    const n = parseNumberToken(num[1], lang);
-    if (n != null) {
-      parsedN = n;
-      const one = cycles.filter((c) => c.n === n);
-      if (one.length) return { lanes: one, n: parsedN };
+function parseStatusTarget(rest, cycles, projects, lang) {
+  const polite = stripPoliteTail(rest);
+  if (!polite || MULTI_CYCLE_RX.test(polite)) return null;
+  const numM = polite.match(/^(?:цикл\s+|cycle\s+)?(\d+|[\p{L}\-]+)$/iu);
+  if (!numM) return null;
+  const n = parseNumberToken(numM[1], lang);
+  if (n == null) return null;
+  return { lanes: cycles.filter((c) => c.n === n), n };
+}
+
+function matchLanesByName(rest, cycles, projects) {
+  const lower = String(rest || '').trim().toLowerCase();
+  if (!lower) return null;
+  const vendM = lower.match(/\b(codex|cursor|claude)\b/);
+  const vendor = vendM ? vendM[1] : null;
+  const hits = cycles.filter((l) => {
+    const vendorOk = !vendor || String(l.vendor || '').toLowerCase() === vendor;
+    if (!vendorOk) return false;
+    const pr = projects.find((p) => p.key === l.key);
+    const tokens = [
+      String(l.project || '').toLowerCase(),
+      String(l.lane || '').toLowerCase(),
+      String(l.key || '').toLowerCase(),
+      pr?.name?.toLowerCase(),
+    ].filter((t) => t && t.length > 2);
+    return tokens.some((t) => lower.includes(t));
+  });
+  let scratch = lower;
+  if (vendor) scratch = scratch.replace(new RegExp(`\\b${vendor}\\b`, 'g'), ' ');
+  for (const l of hits) {
+    for (const t of [l.project, l.lane, l.key, l.vendor]) {
+      if (t) scratch = scratch.replace(String(t).toLowerCase(), ' ');
     }
   }
-  const lower = raw.toLowerCase();
-  const vend = lower.match(/\b(codex|cursor|claude)\b/);
-  const hits = cycles.filter((l) => {
-    const proj = String(l.project || '').toLowerCase();
-    const lane = String(l.lane || '').toLowerCase();
-    const vendor = String(l.vendor || '').toLowerCase();
-    const key = String(l.key || '').toLowerCase();
-    const pr = projects.find((p) => p.key === key || p.name === l.project);
-    const names = [proj, lane, vendor, key, pr?.name?.toLowerCase()].filter(Boolean);
-    const nameHit = names.some((n) => lower.includes(n) && n.length > 2);
-    const vendHit = vend ? vendor === vend[1] : true;
-    return nameHit && vendHit;
-  });
-  return { lanes: hits.slice(0, 6), n: parsedN };
+  for (const p of projects) {
+    scratch = scratch.replace(p.key, ' ').replace(String(p.name || '').toLowerCase(), ' ');
+  }
+  scratch = scratch.replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+  const leftovers = scratch.split(/\s+/).filter((w) => w && w !== 'цикл' && w !== 'cycle');
+  if (leftovers.length) return null;
+  return { lanes: hits.slice(0, 6), n: null };
+}
+
+function parseControlTarget(rest, cycles, projects, lang) {
+  const polite = stripPoliteTail(rest);
+  if (!polite || MULTI_CYCLE_RX.test(polite)) return null;
+  const numM = polite.match(/^(?:цикл\s+|cycle\s+)(\d+|[\p{L}\-]+)$/iu);
+  if (numM) {
+    const n = parseNumberToken(numM[1], lang);
+    if (n == null) return { lanes: [], n: null };
+    return { lanes: cycles.filter((c) => c.n === n), n };
+  }
+  return matchLanesByName(polite, cycles, projects);
 }
 
 function parseControlAction(head) {
@@ -99,7 +132,8 @@ export function parseOwnerCommand(text, { lang = 'ru', cycles = [], projects = [
   const statusM = lang === 'en' ? s.match(STATUS_EN) : s.match(STATUS_RU);
   if (statusM || (lang !== 'en' && s.match(STATUS_EN))) {
     const m = statusM || s.match(STATUS_EN);
-    const hit = matchLanesByHint(m[1], cycles, projects, lang);
+    const hit = parseStatusTarget(m[1], cycles, projects, lang);
+    if (!hit) return null;
     if (hit.lanes.length === 1) return { kind: 'cycle-status', cycle: hit.lanes[0] };
     if (hit.n != null && !hit.lanes.length) return { kind: 'cycle-status-unknown', cycleN: hit.n, cycles };
     return null;
@@ -116,7 +150,9 @@ export function parseOwnerCommand(text, { lang = 'ru', cycles = [], projects = [
   if (ctrlM || (lang !== 'en' && s.match(CTRL_EN))) {
     const m = ctrlM || s.match(CTRL_EN);
     const action = parseControlAction(s);
-    const { lanes } = matchLanesByHint(m[1], cycles, projects, lang);
+    const hit = parseControlTarget(m[1], cycles, projects, lang);
+    if (!hit) return null;
+    const { lanes } = hit;
     if (lanes.length === 1) return { kind: 'cycle-control', action, cycle: lanes[0] };
     if (lanes.length > 1) {
       return {
@@ -154,7 +190,7 @@ export function formatCycleStatusReply(cycle, lang = 'ru') {
     : '';
   const line1 = en
     ? `Cycle ${cycle.n} — ${cycle.project} · ${cycle.lane}: ${state}${note ? ', ' + note : ''}.`
-  : `Цикл ${cycle.n} — ${cycle.project} · ${cycle.lane}: ${state}${note ? ', ' + note : ''}.`;
+    : `Цикл ${cycle.n} — ${cycle.project} · ${cycle.lane}: ${state}${note ? ', ' + note : ''}.`;
   const line2 = task ? (en ? `Working on ${task}.` : `В работе: ${task}.`) : '';
   const reply = [line1, line2, lastBit, alertBit].filter(Boolean).join(' ');
   const speak = en ? `Cycle ${cycle.n}, ${state}.` : `Цикл ${cycle.n}, ${state}.`;
@@ -197,6 +233,8 @@ export function formatCyclesOverviewReply(cycles, projects, lang = 'ru', project
 }
 
 export function pendingKey(body) {
+  const id = body.chatId || body.sessionId || body.thread || body.project;
+  if (!id) return null;
   return [body.project || '', body.thread || '', body.chatId || body.sessionId || ''].join('|');
 }
 
@@ -215,12 +253,12 @@ export function resolveOwnerChatMessage(ctx) {
   } = ctx;
   const parsed = parseOwnerCommand(text, { lang, cycles, projects });
   const key = pendingKey(body);
-  const pend = pending.get(key);
+  const pend = key != null ? pending.get(key) : null;
 
   if (pend && now() > pend.expiresAt) pending.delete(key);
 
   if (parsed?.kind === 'confirm') {
-    const live = pending.get(key);
+    const live = key != null ? pending.get(key) : null;
     if (!live) return { proceed: true };
     pending.delete(key);
     const results = runCycleControl({ action: live.action, lane: live.cycle.n });
@@ -237,7 +275,7 @@ export function resolveOwnerChatMessage(ctx) {
   }
 
   if (parsed?.kind === 'cancel') {
-    if (pending.has(key)) {
+    if (key != null && pending.has(key)) {
       pending.delete(key);
       const en = lang === 'en';
       return {
@@ -252,7 +290,7 @@ export function resolveOwnerChatMessage(ctx) {
   }
 
   if (parsed) {
-    if (pending.has(key)) pending.delete(key);
+    if (key != null && pending.has(key)) pending.delete(key);
   } else if (pend) {
     pending.delete(key);
     return { proceed: true };
@@ -291,6 +329,12 @@ export function resolveOwnerChatMessage(ctx) {
       return { ok: true, source: 'local', reply, speak: reply, mood: 'attention' };
     }
     const c = parsed.cycle;
+    if (key == null) {
+      const reply = en
+        ? 'Cycle commands need an open project chat.'
+        : 'Команды цикла работают только в открытом чате проекта.';
+      return { ok: true, source: 'local', reply, speak: reply, mood: 'thinking' };
+    }
     pending.set(key, { action: parsed.action, cycle: c, expiresAt: now() + OWNER_COMMAND_PENDING_MS });
     const verb = { start: en ? 'Start' : 'Запустить', stop: en ? 'Stop' : 'Остановить', restart: en ? 'Restart' : 'Перезапустить' }[parsed.action];
     const reply = en

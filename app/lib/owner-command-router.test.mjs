@@ -25,6 +25,20 @@ test('grammar: cycle-status RU and EN, number words, mid-sentence not a command'
   assert.equal(parseOwnerCommand('status of cycle 6', { lang: 'en', cycles: CYCLES, projects: PROJECTS })?.cycle?.n, 6);
   assert.equal(parseOwnerCommand('передай архитектору: статус цикла 8', { cycles: CYCLES, projects: PROJECTS }), null);
   assert.equal(parseOwnerCommand('пожалуйста, сова, что с циклом семнадцать', { cycles: CYCLES, projects: PROJECTS })?.kind, 'cycle-status');
+  assert.equal(parseOwnerCommand('цикл 8 упал, разберись почему и перезапусти', { cycles: CYCLES, projects: PROJECTS }), null);
+  assert.equal(parseOwnerCommand('что с циклом 8, он завис, перезапусти и посмотри логи', { cycles: CYCLES, projects: PROJECTS }), null);
+  assert.equal(parseOwnerCommand('цикл 17 — это про что', { cycles: CYCLES, projects: PROJECTS }), null);
+});
+
+test('grammar: control negatives — ordinary speech not taken for commands', () => {
+  const ctx = { cycles: CYCLES, projects: PROJECTS };
+  assert.equal(parseOwnerCommand('запусти три теста в vabes', ctx), null);
+  assert.equal(parseOwnerCommand('запусти сборку vabes', ctx), null);
+  assert.equal(parseOwnerCommand('запусти проект Vabes', ctx), null);
+  assert.equal(parseOwnerCommand('run the tests for vabes', { lang: 'en', ...ctx }), null);
+  assert.equal(parseOwnerCommand('start the migration for webmoon codex', { lang: 'en', ...ctx }), null);
+  assert.equal(parseOwnerCommand('запусти цикл 8 и 17', ctx), null);
+  assert.equal(parseOwnerCommand('запусти цикл 8, 17', ctx), null);
 });
 
 test('grammar: overview and bulk refuse', () => {
@@ -121,4 +135,68 @@ test('mutation: single cycle on confirm', () => {
   });
   assert.equal(calls.length, 1);
   assert.equal(calls[0].lane, 8);
+});
+
+test('flow: third phrase while pending proceeds without run', () => {
+  const calls = [];
+  const pending = new Map();
+  const body = { project: 'vabes', thread: 't1' };
+  resolveOwnerChatMessage({
+    text: 'запусти цикл 6', lang: 'ru', body, cycles: CYCLES, projects: PROJECTS, now: () => Date.now(), pending,
+    runCycleControl: (p) => { calls.push(p); return ['ok']; },
+  });
+  const third = resolveOwnerChatMessage({
+    text: 'объясни что делает архитектор', lang: 'ru', body, cycles: CYCLES, projects: PROJECTS, now: () => Date.now(), pending,
+    runCycleControl: (p) => { calls.push(p); return ['ok']; },
+  });
+  assert.equal(third.proceed, true);
+  assert.equal(calls.length, 0);
+});
+
+test('flow: second command replaces pending target', () => {
+  const calls = [];
+  const pending = new Map();
+  const body = { project: 'vabes', thread: 't1' };
+  const run = (p) => { calls.push(p); return ['ok']; };
+  resolveOwnerChatMessage({
+    text: 'запусти цикл 6', lang: 'ru', body, cycles: CYCLES, projects: PROJECTS, now: () => Date.now(), pending, runCycleControl: run,
+  });
+  resolveOwnerChatMessage({
+    text: 'запусти цикл 8', lang: 'ru', body, cycles: CYCLES, projects: PROJECTS, now: () => Date.now(), pending, runCycleControl: run,
+  });
+  resolveOwnerChatMessage({
+    text: 'да', lang: 'ru', body, cycles: CYCLES, projects: PROJECTS, now: () => Date.now(), pending, runCycleControl: run,
+  });
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0].lane, 8);
+});
+
+test('flow: HOLD result and journal sources', () => {
+  const journal = [];
+  const pending = new Map();
+  const body = { project: 'webmoon', thread: 't2' };
+  const run = () => ['WebMoon · Codex: HOLD, guard.'];
+  resolveOwnerChatMessage({
+    text: 'запусти цикл 17', lang: 'ru', body, cycles: CYCLES, projects: PROJECTS, now: () => Date.now(), pending, runCycleControl: run,
+  });
+  const chat = resolveOwnerChatMessage({
+    text: 'да', lang: 'ru', body, cycles: CYCLES, projects: PROJECTS, now: () => Date.now(), pending,
+    runCycleControl: run,
+    logOwnerCycleAction: (k, line) => journal.push({ k, line }),
+    source: 'chat',
+  });
+  assert.match(chat.reply, /HOLD/);
+  assert.match(journal[0].line, /via chat/);
+
+  journal.length = 0;
+  resolveOwnerChatMessage({
+    text: 'останови цикл 8', lang: 'ru', body, cycles: CYCLES, projects: PROJECTS, now: () => Date.now(), pending, runCycleControl: run,
+  });
+  resolveOwnerChatMessage({
+    text: 'да', lang: 'ru', body, cycles: CYCLES, projects: PROJECTS, now: () => Date.now(), pending,
+    runCycleControl: () => ['ok'],
+    logOwnerCycleAction: (k, line) => journal.push({ k, line }),
+    source: 'voice',
+  });
+  assert.match(journal[0].line, /via voice/);
 });
