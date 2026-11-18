@@ -27,6 +27,7 @@ export function createLocalRecognitionClass({
   fetchImpl = globalThis.fetch?.bind(globalThis),
   mediaDevices = globalThis.navigator?.mediaDevices,
   AudioContextClass = globalThis.AudioContext || globalThis.webkitAudioContext,
+  now = () => Date.now(),
 } = {}) {
   return class LocalRecognition {
     lang = 'ru-RU';
@@ -49,6 +50,8 @@ export function createLocalRecognitionClass({
       this.frames = [];
       this.pendingFrames = 0;
       this.pending = Promise.resolve();
+      this.lastPartialAt = 0;
+      this.now = now;
     }
 
     async post(body) {
@@ -122,6 +125,15 @@ export function createLocalRecognitionClass({
         const result = await this.post({ op: 'chunk', sessionId, pcm: toBase64(pcm) });
         for (const event of result.events || []) {
           if (!this.active) break;
+          if (event.type === 'partial' && event.text && this.interimResults) {
+            const stamp = this.now();
+            if (stamp - this.lastPartialAt < 250) continue;
+            this.lastPartialAt = stamp;
+            const transcript = String(event.text);
+            const entry = Object.assign([{ transcript }], { isFinal: false });
+            this.onresult?.({ resultIndex: 0, results: [entry] });
+            continue;
+          }
           if (event.type === 'final' && event.text) {
             const transcript = String(event.text);
             const entry = Object.assign([{ transcript }], { isFinal: true });

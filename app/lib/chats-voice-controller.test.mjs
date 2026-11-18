@@ -1,6 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createChatsVoiceController, parseChatsWakeCommand } from './chats-voice-controller.mjs';
+import {
+  createChatsVoiceController,
+  parseChatsWakeCommand,
+  isChatsOwnerBargeSpeech,
+  isChatsThinkingStopSpeech,
+} from './chats-voice-controller.mjs';
 
 function fixture(overrides = {}) {
   const recognitions = [];
@@ -14,6 +19,9 @@ function fixture(overrides = {}) {
     abort() { this.aborted += 1; }
     final(text) {
       this.onresult?.({ resultIndex: 0, results: [Object.assign([{ transcript: text }], { isFinal: true })] });
+    }
+    interim(text) {
+      this.onresult?.({ resultIndex: 0, results: [Object.assign([{ transcript: text }], { isFinal: false })] });
     }
   }
   class Utterance {
@@ -35,6 +43,7 @@ function fixture(overrides = {}) {
     document,
     onState: (state, detail) => states.push([state, detail]),
     onTranscript: async (text) => `Reply to ${text}`,
+    bargeIn: 'off',
     ...overrides,
   });
   return { controller, recognitions, utterances, spoken, synthesis, states, listeners, document, Recognition, Utterance };
@@ -208,5 +217,63 @@ test('bare call-sign greets once, then listens for the next utterance', async ()
   f.recognitions[1].final('Как дела у проектов?');
   await new Promise((resolve) => setImmediate(resolve));
   assert.deepEqual(heard, ['Как дела у проектов?']);
+  f.controller.dispose();
+});
+
+test('owner barge helpers ignore echo of spoken text and accept stop words', () => {
+  const spoken = 'Цикл восемь уже запущен и работает.';
+  assert.equal(isChatsOwnerBargeSpeech('цикл восемь', spoken), false);
+  assert.equal(isChatsOwnerBargeSpeech('Подожди, а что с циклом девять?', spoken), true);
+  assert.equal(isChatsOwnerBargeSpeech('стоп', spoken), true);
+  assert.equal(isChatsOwnerBargeSpeech('стоп', 'Скажи стоп и подожди'), false);
+  assert.equal(isChatsOwnerBargeSpeech('одно', spoken), false);
+  assert.equal(isChatsThinkingStopSpeech('Стоп'), true);
+  assert.equal(isChatsThinkingStopSpeech('просто болтовня'), false);
+});
+
+test('voice barge during speaking cancels synthesis once and keeps the same recognition phrase', async () => {
+  const heard = [];
+  const f = fixture({ bargeIn: 'voice', onTranscript: async (text) => { heard.push(text); return 'ok'; } });
+  f.controller.start();
+  f.recognitions[0].final('вопрос');
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.equal(f.controller.speak('Длинный ответ про цикл восемь и девять.').ok, true);
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.ok(f.recognitions[1]);
+  const canceledBefore = f.synthesis.canceled || 0;
+  f.recognitions[1].interim('подожди новый вопрос');
+  assert.equal(f.synthesis.canceled, canceledBefore + 1);
+  assert.equal(f.controller.state, 'listening');
+  f.recognitions[1].final('подожди новый вопрос');
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.deepEqual(heard, ['вопрос', 'подожди новый вопрос']);
+  f.controller.dispose();
+});
+
+test('thinking stop word silences the late reply but keeps it in the chat flow', async () => {
+  let resolveReply;
+  const pending = new Promise((resolve) => { resolveReply = resolve; });
+  const f = fixture({ bargeIn: 'voice', onTranscript: () => pending });
+  f.controller.start();
+  f.recognitions[0].final('длинный запрос');
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.equal(f.controller.state, 'thinking');
+  assert.ok(f.recognitions[1]);
+  f.recognitions[1].final('стоп');
+  resolveReply('поздний ответ');
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.equal(f.spoken.length, 0);
+  assert.equal(f.controller.state, 'listening');
+  f.controller.dispose();
+});
+
+test("tap barge mode ignores voice but interrupt still stops speaking", async () => {
+  const f = fixture({ bargeIn: 'tap' });
+  f.controller.start();
+  f.recognitions[0].final('вопрос');
+  await new Promise((resolve) => setImmediate(resolve));
+  f.controller.speak('ответ про цикл');
+  assert.equal(f.recognitions.length, 1);
+  assert.deepEqual(f.controller.interrupt(), { ok: true });
   f.controller.dispose();
 });

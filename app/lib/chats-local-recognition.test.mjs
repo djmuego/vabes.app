@@ -107,3 +107,46 @@ test('old monitor without local STT route falls back to native recognition', asy
   assert.equal(native.started, true);
   recognition.abort();
 });
+
+test('partial worker events become non-final results only with interimResults, rate-limited', async () => {
+  let clock = 0;
+  const now = () => { clock += 100; return clock; };
+  const partials = [];
+  const fetchImpl = async (_url, init) => {
+    const body = JSON.parse(init.body);
+    if (body.op === 'start') return { json: async () => ({ ok: true, sessionId: 'p-1' }) };
+    if (body.op === 'chunk') {
+      return {
+        json: async () => ({
+          ok: true,
+          events: [
+            { type: 'partial', text: 'часть' },
+            { type: 'partial', text: 'часть два' },
+            { type: 'final', text: 'часть два финал' },
+          ],
+        }),
+      };
+    }
+    return { json: async () => ({ ok: true }) };
+  };
+  const f = browserFixture();
+  const Recognition = createLocalRecognitionClass({
+    token: 'owner-token',
+    fetchImpl,
+    mediaDevices: f.mediaDevices,
+    AudioContextClass: f.AudioContext,
+    now,
+  });
+  const recognition = new Recognition();
+  recognition.interimResults = true;
+  recognition.onresult = (event) => partials.push(!!event.results[0].isFinal);
+  recognition.start();
+  await tick();
+  f.context.processor.onaudioprocess({
+    inputBuffer: { getChannelData: () => new Float32Array(320).fill(0.2) },
+    outputBuffer: { getChannelData: () => new Float32Array(320) },
+  });
+  await tick();
+  assert.deepEqual(partials, [false, true]);
+  recognition.abort();
+});
