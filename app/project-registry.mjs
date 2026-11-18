@@ -34,12 +34,20 @@ function repository(value) {
   try { const url = new URL(value); if (url.protocol === 'https:' && !url.username && !url.password && !url.search && !url.hash) return url.href; } catch {}
   fail('invalid-repository');
 }
+const PROJECT_ICON_IDS = new Set([
+  'app', 'web', 'code', 'mobile', 'store', 'finance', 'education', 'health', 'sport', 'music', 'game', 'travel', 'media', 'data', 'robot', 'tools',
+]);
 const PROJECT_ICON_RX = /^[a-z][a-z0-9-]{0,31}$/;
 function projectIcon(value) {
   if (value == null || value === '') return '';
-  if (typeof value !== 'string' || !PROJECT_ICON_RX.test(value)) fail('invalid-project');
+  if (typeof value !== 'string' || !PROJECT_ICON_RX.test(value) || !PROJECT_ICON_IDS.has(value)) fail('invalid-project');
   return value;
 }
+const legacyProjectFolder = legacy => {
+  if (legacy?.folder && typeof legacy.folder === 'string' && path.isAbsolute(legacy.folder)) return path.resolve(legacy.folder);
+  if (legacy?.statusFile && typeof legacy.statusFile === 'string') return path.dirname(path.dirname(path.resolve(legacy.statusFile)));
+  return '';
+};
 function planningHero(value) {
   if (value == null || value === '') return '';
   const id = String(value).trim();
@@ -86,6 +94,29 @@ function resolveCycleAssignment(input, project, projectFolder) {
 }
 
 export function createProjectRegistry({ file, legacyProjects = {}, legacyLanes = [], now = () => Date.now(), createManagedCycle = null, managedProviders = () => [], providerDetails = () => [], isRunning = cycle => { try { const pid = Number(fs.readFileSync(path.join(cycle.folder, 'loop.pid'), 'utf8').trim()); if (!Number.isSafeInteger(pid) || pid < 1) return false; process.kill(pid, 0); return true; } catch (e) { return e.code === 'EPERM'; } } }) {
+  const folderChangeWarnings = (key, previousFolder, data) => {
+    if (!previousFolder) return [];
+    const prev = samePath(previousFolder);
+    const warnings = [];
+    const underPrev = candidate => {
+      if (!candidate) return false;
+      const normalized = samePath(candidate);
+      return normalized === prev || normalized.startsWith(prev + path.sep);
+    };
+    for (const lane of legacyLanes) {
+      if (lane.key !== key) continue;
+      const dir = lane.dir || lane.folder || '';
+      const launcher = lane.launcher || '';
+      if (underPrev(dir) || underPrev(launcher)) warnings.push({ kind: 'legacy-cycle', n: lane.n, name: lane.lane || lane.project || '', folder: dir, launcher });
+    }
+    for (const cycle of data.cycles) {
+      if (cycle.project !== key) continue;
+      const dir = cycle.folder || '';
+      const launcher = cycle.launcher || '';
+      if (underPrev(dir) || underPrev(launcher)) warnings.push({ kind: 'user-cycle', n: cycle.n, name: cycle.name || '', folder: dir, launcher });
+    }
+    return warnings;
+  };
   const read = () => {
     let data; try { data = JSON.parse(fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, '')); } catch (e) { if (e.code === 'ENOENT') return { version: 1, projects: [], cycles: [], nextLane: Math.max(1000, ...legacyLanes.map(l => Number(l.n) + 1)) }; fail('registry-read-error'); }
     if (!data || data.version !== 1 || !Array.isArray(data.projects) || !Array.isArray(data.cycles) || !Number.isSafeInteger(data.nextLane) || data.nextLane < 1) fail('registry-read-error');
@@ -125,17 +156,19 @@ export function createProjectRegistry({ file, legacyProjects = {}, legacyLanes =
     let data, errorCode = null; try { data = read(); } catch (e) { data = { projects: [], cycles: [] }; errorCode = e.code; }
     const user = new Map(data.projects.map(p => [p.key, p])); const combined = merged(data);
     const projects = Object.entries(combined.projects).map(([key, project]) => {
-      const folderCheck = project.folder ? validateProjectsRoot(project.folder) : { ok: true };
+      const legacy = legacyProjects[key];
+      const resolvedFolder = project.folder || legacyProjectFolder(legacy) || '';
+      const folderCheck = resolvedFolder ? validateProjectsRoot(resolvedFolder) : { ok: true };
       return {
         key,
         name: project.name || key,
-        folder: project.folder || '',
+        folder: resolvedFolder,
         repository: project.repository || '',
         icon: typeof project.icon === 'string' && project.icon ? project.icon : null,
         planningHero: typeof project.planningHero === 'string' && project.planningHero ? project.planningHero : '',
         systemPrompt: typeof project.systemPrompt === 'string' ? project.systemPrompt : '',
         source: user.has(key) ? 'user' : 'legacy',
-        editable: user.has(key),
+        editable: user.has(key) || Object.hasOwn(legacyProjects, key),
         gitDetected: !!project.folder && fs.existsSync(path.join(project.folder, '.git')),
         folderPolicyWarning: folderCheck.ok ? null : folderCheck.error,
         cycles: combined.lanes.filter(l => l.key === key).map(l => ({
@@ -181,10 +214,36 @@ export function createProjectRegistry({ file, legacyProjects = {}, legacyLanes =
     if (prompt) record.systemPrompt = prompt;
     data.projects.push(record); return { key };
   });
+  const ensureEditableProject = (data, key) => {
+    let project = data.projects.find(p => p.key === key);
+    if (project) return project;
+    const legacy = legacyProjects[key];
+    if (!legacy) fail('project-not-found');
+    const root = legacyProjectFolder(legacy);
+    if (!root) fail('invalid-folder');
+    project = { key, name: legacy.name || key, folder: root, createdAt: new Date(now()).toISOString() };
+    const legacyIcon = legacy.icon ?? legacy.projectIcon;
+    if (legacyIcon) {
+      try { project.icon = projectIcon(legacyIcon); } catch { /* keep default empty */ }
+    }
+    data.projects.push(project);
+    return project;
+  };
   const update = input => mutate(data => {
-    const project = data.projects.find(p => p.key === input?.key); if (!project) fail(Object.hasOwn(legacyProjects, input?.key) ? 'legacy-read-only' : 'project-not-found');
+    const key = input?.key;
+  if (!key || typeof key !== 'string') fail('project-not-found');
+    const project = ensureEditableProject(data, key);
+    let folderWarning;
     if (input.name !== undefined) { if (typeof input.name !== 'string' || !input.name.trim() || input.name.trim().length > 80) fail('invalid-project'); project.name = input.name.trim(); }
-    if (input.folder !== undefined) { const root = folder(input.folder); if (samePath(root) !== samePath(project.folder) && data.cycles.some(c => c.project === project.key)) fail('project-has-cycles'); if (data.projects.some(p => p.key !== project.key && samePath(p.folder) === samePath(root))) fail('project-exists'); project.folder = root; }
+    if (input.folder !== undefined) {
+      const root = folder(input.folder);
+      const previousFolder = project.folder;
+      if (data.projects.some(p => p.key !== project.key && samePath(p.folder) === samePath(root))) fail('project-exists');
+      if (samePath(root) !== samePath(previousFolder)) {
+        folderWarning = folderChangeWarnings(key, previousFolder, data);
+        project.folder = root;
+      }
+    }
     if (input.repository !== undefined) project.repository = repository(input.repository);
     if (input.icon !== undefined) {
       const icon = projectIcon(input.icon || '');
@@ -201,7 +260,7 @@ export function createProjectRegistry({ file, legacyProjects = {}, legacyLanes =
       if (prompt) project.systemPrompt = prompt;
       else delete project.systemPrompt;
     }
-    return { key: project.key };
+    return folderWarning?.length ? { key: project.key, folderChangeWarning: folderWarning } : { key: project.key };
   });
   const remove = input => mutate(data => { const project = data.projects.find(p => p.key === input?.key); if (!project) fail(Object.hasOwn(legacyProjects, input?.key) ? 'legacy-read-only' : 'project-not-found'); if (data.cycles.some(c => c.project === project.key && isRunning(c))) fail('cycle-running'); data.projects = data.projects.filter(p => p.key !== project.key); data.cycles = data.cycles.filter(c => c.project !== project.key); return { removed: project.key, filesDeleted: false }; });
   const importCycle = input => mutate(data => {
