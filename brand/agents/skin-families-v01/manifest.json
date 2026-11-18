@@ -1,0 +1,472 @@
+{
+  "schemaVersion": 1,
+  "packId": "skin-families-v01",
+  "registryId": "vabes-nine-heroes-v1",
+  "identityRegistry": "../team-registry-v01.json",
+  "generator": "built-in image_gen",
+  "gallery": "index.html",
+  "prompts": "prompts.json",
+  "families": {
+    "aliens": "Пришельцы",
+    "robots": "Роботы и андроиды",
+    "monsters": "Добрые монстры",
+    "space-raiders": "Космические разбойники",
+    "elements": "Стихийное бюро"
+  },
+  "characters": [
+    {
+      "id": "01-vabes",
+      "identityId": "vabes",
+      "name": "Vabes",
+      "letter": "V",
+      "role": "Главный архитектор · продукт",
+      "familyScale": 1,
+      "skins": {
+        "aliens": {
+          "file": "aliens/01-vabes.png",
+          "width": 1254,
+          "height": 1254,
+          "transparent": true,
+          "bytes": 1240034,
+          "sha256": "7dedb19f11b2c8448171c24454863a48271e36a4f005c22a917280636f819a51"
+        },
+        "robots": {
+          "file": "robots/01-vabes.png",
+          "width": 1254,
+          "height": 1254,
+          "transparent": true,
+          "bytes": 1440610,
+          "sha256": "c850e63133c09deb604f22f2f8b30b72cfa19280e657f9fe9c068800e058f679"
+        },
+        "monsters": {
+          "file": "monsters/01-vabes.png",
+          "width": 1254,
+          "height": 1254,
+          "transparent": true,
+          "bytes": 1859966,
+          "sha256": "7f0a5c591d1748308d5d6ce2b9bad930376239314540decb2503485ce32f86ff"
+        },
+        "space-raiders": {
+          "file": "space-raiders/01-vabes.png",
+          "width": 1024,
+          "height": 1536,
+          "transparent": true,
+          "bytes": 1872009,
+          "sha256": "4eef66e9b7fdb734c801f4dba3d2016029b89cd51b2c4ea7886d9cbf4ac53909"
+        },
+        "elements": {
+          "file": "elements/01-vabes.png",
+          "width": 1024,
+          "height": 1536,
+          "transparent": true,
+          "bytes": 2058830,
+          "sha256": "b0447092d3db8245adc2e6bf2b4361cbe41818082196a1fd943a9b2ee6dc2a91"
+        }
+      }
+    },
+    {
+      "id": "03-ada",
+      "identityId": "ada",
+      "name": "Ada",
+      "letter": "A",
+      "role": "Разработка · инструменты",
+      "familyScale": 1,
+      "skins": {
+        "aliens": {
+          "file": "aliens/03-ada.png",
+          "width": 1254,
+          "height": 1254,
+          "transparent": true,
+          "bytes": 1330134,
+          "sha256": "d34c65eb6cd04aafc28549c65aa7dce4e06a5fbbc2cc820878e72934e498f687"
+        },
+        "robots": {
+          "file": "robots/03-ada.png",
+          "width": 1254,
+          "height": 1254,
+          "transparent": true,
+          "bytes": 1091259,
+          "sha256": "0e2bef7dbd69dab39779cf89714e20dd097ea9bacae281c43265d2588ec84857"
+        },
+        "monsters": {
+          "file": "monsters/03-ada.png",
+          "width": 1254,
+          "height": 1254,
+          "transparent": true,
+          "bytes": 1698611,
+          "sha256": "6ae078cd567591c6725316989479398270f8b5b2383d6ba0d00e098ac9b3c6e4"
+        },
+        "space-raiders": {
+          "file": "space-raiders/03-ada.png",
+          "width": 1024,
+          "height": 1536,
+          "transparent": true,
+          "bytes": 2332940,
+          "sha256": "92a713909e6080b77df5d4656561d954b9e345bb5dba64a66e2808983bcbc57f"
+        },
+        "elements": {
+          "file": "elements/03-ada.png",
+          "width": 1024,
+          "height": 1536,
+          "transparent": true,
+          "bytes": 1863373,
+          "sha256": "c2546e78f8e098644ac1a642c257f9f256783b4c217a17df0f4c8cb8bc83dc73"
+        }
+      }
+    },
+    {
+      "id": "02-bid",
+      "identityId": "bid",
+      "name": "Bik",
+      "letter": "B",
+      "role": "Инженерия · DevOps",
+      "familyScale": 1,
+      "skins": {
+        "aliens": {
+          "file": "aliens/02-bid.png",
+          "width": 1254,
+          "height": 1254,
+          "transparent": true,
+          "bytes": 1125858,
+          "sha256": "97066d7cd3d45ecfbdfba4838e6e7d01f29adcba54bf605ef829f6e4b078702b"
+        },
+        "robots": {
+          "file": "robots/02-bid.png",
+          "width": 1254,
+          "height": 1254,
+          "transparent": true,
+          "bytes": 1340126,
+          "sha256": "152b00fef7e78c6c23b4d4a76898a680100bd866c484614ca75733930d39a320"
+        },
+        "monsters": {
+          "file": "monsters/02-bid.png",
+          "width": 1254,
+          "height": 1254,
+          "transparent": true,
+          "bytes": 1536745,
+          "sha256": "1e19dcd916adf2f2bd9582a72eca5f47fb4e29d4fa49b634a878684fae642c25"
+        },
+        "space-raiders": {
+          "file": "space-raiders/02-bid.png",
+          "width": 1199,
+          "height": 1312,
+          "transparent": true,
+          "bytes": 1689166,
+          "sha256": "d195e0102f33d1f480e62e594085f9759677f085bc3cf950eba29812257936c3"
+        },
+        "elements": {
+          "file": "elements/02-bid.png",
+          "width": 1217,
+          "height": 1292,
+          "transparent": true,
+          "bytes": 2087330,
+          "sha256": "9a5945fb9607766c2536b8e65e1a4bc60be36f43c71b3df0e543ff9a50418dc7"
+        }
+      }
+    },
+    {
+      "id": "05-evi",
+      "identityId": "evi",
+      "name": "Evi",
+      "letter": "E",
+      "role": "Ревью · безопасность",
+      "familyScale": 1,
+      "skins": {
+        "aliens": {
+          "file": "aliens/05-evi.png",
+          "width": 1254,
+          "height": 1254,
+          "transparent": true,
+          "bytes": 1338352,
+          "sha256": "d284c56fdff60c128954d74cb48df601d87751eb1089a371bc83f75b3ae35c08"
+        },
+        "robots": {
+          "file": "robots/05-evi.png",
+          "width": 1254,
+          "height": 1254,
+          "transparent": true,
+          "bytes": 945771,
+          "sha256": "c301677ee62226305bba57feab2bb9076134ba8c0c195d37ea8a782cc161aa2a"
+        },
+        "monsters": {
+          "file": "monsters/05-evi.png",
+          "width": 1254,
+          "height": 1254,
+          "transparent": true,
+          "bytes": 1967541,
+          "sha256": "83288ce5aa9150285d2900d0f2fc620625877a45e22c8dbf0381fef10ba9ef7c"
+        },
+        "space-raiders": {
+          "file": "space-raiders/05-evi.png",
+          "width": 1024,
+          "height": 1536,
+          "transparent": true,
+          "bytes": 1869514,
+          "sha256": "01135a333bddb3b8fa72a45e206c143a0169679c201f39331848a29c4a6a04f2"
+        },
+        "elements": {
+          "file": "elements/05-evi.png",
+          "width": 1024,
+          "height": 1536,
+          "transparent": true,
+          "bytes": 1704450,
+          "sha256": "dfe46c4298cf3ff68928313c6ba51881b4f2bccd21d4a2c619212da973cd1be1"
+        }
+      }
+    },
+    {
+      "id": "06-sofa",
+      "identityId": "sofa",
+      "name": "Sofa",
+      "letter": "S",
+      "role": "Документация · знания",
+      "familyScale": 1,
+      "skins": {
+        "aliens": {
+          "file": "aliens/06-sofa.png",
+          "width": 1254,
+          "height": 1254,
+          "transparent": true,
+          "bytes": 1571738,
+          "sha256": "793ad122096044655157b720d0d8ca6a52def485032b6ace9b4e4f23348860d3"
+        },
+        "robots": {
+          "file": "robots/06-sofa.png",
+          "width": 1254,
+          "height": 1254,
+          "transparent": true,
+          "bytes": 1382431,
+          "sha256": "1700cb22553df5aedf1fbc47df46a1158d1eeac02ad2d0eb7a9b039ecab77ace"
+        },
+        "monsters": {
+          "file": "monsters/06-sofa.png",
+          "width": 1254,
+          "height": 1254,
+          "transparent": true,
+          "bytes": 1869051,
+          "sha256": "26a5fee7fd31795de51c3d4c8b1fa907fbdfd58d060bf5cefe1095a233926744"
+        },
+        "space-raiders": {
+          "file": "space-raiders/06-sofa.png",
+          "width": 1024,
+          "height": 1536,
+          "transparent": true,
+          "bytes": 2153379,
+          "sha256": "6ea4c6dba9775d591fdf83d4d08b7cfc746d88bd55d37cc7e78d0c820c117734"
+        },
+        "elements": {
+          "file": "elements/06-sofa.png",
+          "width": 1024,
+          "height": 1536,
+          "transparent": true,
+          "bytes": 2474542,
+          "sha256": "9cf003e0da93a0a0209ceeb5d93bbee53eb6edf39ff706852afde26daf87a70a"
+        }
+      }
+    },
+    {
+      "id": "04-ori",
+      "identityId": "ori",
+      "name": "Ori",
+      "letter": ".",
+      "role": "Планы · оркестрация",
+      "familyScale": 1,
+      "skins": {
+        "aliens": {
+          "file": "aliens/04-ori.png",
+          "width": 1254,
+          "height": 1254,
+          "transparent": true,
+          "bytes": 1040005,
+          "sha256": "978db7b02f596fa2e671304e7a6cc7aa442d5b0e44705571f3c2a9d92be44c12"
+        },
+        "robots": {
+          "file": "robots/04-ori.png",
+          "width": 1254,
+          "height": 1254,
+          "transparent": true,
+          "bytes": 946514,
+          "sha256": "ffd6e93d6772c2e8c82ea95afcfbbb880d438a876cfdaaa46154214d834089a6"
+        },
+        "monsters": {
+          "file": "monsters/04-ori.png",
+          "width": 1254,
+          "height": 1254,
+          "transparent": true,
+          "bytes": 1674591,
+          "sha256": "4ad3d3cd994a6aa4eb34b28f37afc85c247897fc3db419c11aad2d796b979580"
+        },
+        "space-raiders": {
+          "file": "space-raiders/04-ori.png",
+          "width": 1199,
+          "height": 1312,
+          "transparent": true,
+          "bytes": 1634590,
+          "sha256": "3e18b7c011dcec6b53b7b17f6274b1f411a6f3116bcceffb61d86f545ae53255"
+        },
+        "elements": {
+          "file": "elements/04-ori.png",
+          "width": 1199,
+          "height": 1312,
+          "transparent": true,
+          "bytes": 1145794,
+          "sha256": "d4396727aa781212808abdefc0de122264f0906f3cef781deebdc83107b6123c"
+        }
+      }
+    },
+    {
+      "id": "09-adam",
+      "identityId": "adam",
+      "name": "Adam",
+      "letter": "A",
+      "role": "Автоматизация проверок",
+      "familyScale": 0.78,
+      "skins": {
+        "aliens": {
+          "file": "aliens/09-adam.png",
+          "width": 1254,
+          "height": 1254,
+          "transparent": true,
+          "bytes": 1108940,
+          "sha256": "8e6c23e084d13d579d6a7e6fda51f550d0433c8e249c614707ae4ef225345aa3"
+        },
+        "robots": {
+          "file": "robots/09-adam.png",
+          "width": 1254,
+          "height": 1254,
+          "transparent": true,
+          "bytes": 855116,
+          "sha256": "409cea9be3b255152e12bde2e9e2be7350996582b05e61d6d92ce73cad0bb8f8"
+        },
+        "monsters": {
+          "file": "monsters/09-adam.png",
+          "width": 1254,
+          "height": 1254,
+          "transparent": true,
+          "bytes": 1600284,
+          "sha256": "302f590be15de0c72b92bfcf814ab098c2574ad745b2c4ed0e5559abbc7e4a0b"
+        },
+        "space-raiders": {
+          "file": "space-raiders/09-adam.png",
+          "width": 1024,
+          "height": 1536,
+          "transparent": true,
+          "bytes": 2236101,
+          "sha256": "b599bbbccd4c13d55a1b34ab8bd247310ad4633988c52281c37af74c2f2eff9b"
+        },
+        "elements": {
+          "file": "elements/09-adam.png",
+          "width": 1024,
+          "height": 1536,
+          "transparent": true,
+          "bytes": 2076497,
+          "sha256": "c920dd8dc101d6fa2f8cb2831405c71038b80fd72974988c61d15ba65e110abe"
+        }
+      }
+    },
+    {
+      "id": "07-pip",
+      "identityId": "pip",
+      "name": "Pip",
+      "letter": "P",
+      "role": "Тестирование · дежурство",
+      "familyScale": 0.58,
+      "skins": {
+        "aliens": {
+          "file": "aliens/07-pip.png",
+          "width": 1254,
+          "height": 1254,
+          "transparent": true,
+          "bytes": 1094650,
+          "sha256": "50684c42ad60c1518ae936689af6e851e23fd8c6eb0de0c716cb955ff35688d9"
+        },
+        "robots": {
+          "file": "robots/07-pip.png",
+          "width": 1254,
+          "height": 1254,
+          "transparent": true,
+          "bytes": 1037866,
+          "sha256": "f35abc16c03990fcc66c62344051ac348ff145680c1ff02b62d6489d2883624b"
+        },
+        "monsters": {
+          "file": "monsters/07-pip.png",
+          "width": 1254,
+          "height": 1254,
+          "transparent": true,
+          "bytes": 1645998,
+          "sha256": "62d1e79b9a338af1cf4c9d442ce493bab528ccdf561025b02ac2f8b6d7e66399"
+        },
+        "space-raiders": {
+          "file": "space-raiders/07-pip.png",
+          "width": 1216,
+          "height": 1293,
+          "transparent": true,
+          "bytes": 2216410,
+          "sha256": "273ba09a9b13a4790f6c288f886b59af54c1a6f4459ef597277ab871c89fe105"
+        },
+        "elements": {
+          "file": "elements/07-pip.png",
+          "width": 1145,
+          "height": 1374,
+          "transparent": true,
+          "bytes": 1170417,
+          "sha256": "16398df4cb8f5b18551fbaf97bde12cf04efe12d4dbdeea97890e565b16bdb10"
+        }
+      }
+    },
+    {
+      "id": "08-patch",
+      "identityId": "patch",
+      "name": "Patch",
+      "letter": "P",
+      "role": "Отладка · интеграции",
+      "familyScale": 0.58,
+      "skins": {
+        "aliens": {
+          "file": "aliens/08-patch.png",
+          "width": 1254,
+          "height": 1254,
+          "transparent": true,
+          "bytes": 1091086,
+          "sha256": "44480b7f2c8b421e3c32358e8e58f49a50a4105aabd2e7c93af9cfad917c0d35"
+        },
+        "robots": {
+          "file": "robots/08-patch.png",
+          "width": 1254,
+          "height": 1254,
+          "transparent": true,
+          "bytes": 1027659,
+          "sha256": "19a9f1957808503964b8fd6bf2bc1c62ffbb00a0e17973b93dd8b05b1b9960b4"
+        },
+        "monsters": {
+          "file": "monsters/08-patch.png",
+          "width": 1254,
+          "height": 1254,
+          "transparent": true,
+          "bytes": 1658808,
+          "sha256": "3154970c8d4567f37f93e121b761676a472a6bd2a1bf3dcebace8e5c5419f977"
+        },
+        "space-raiders": {
+          "file": "space-raiders/08-patch.png",
+          "width": 1159,
+          "height": 1358,
+          "transparent": true,
+          "bytes": 2004924,
+          "sha256": "74e0d70483f6e56dc9c6acd2ed9a706263e13fe13abab811ee79961904b8761b"
+        },
+        "elements": {
+          "file": "elements/08-patch.png",
+          "width": 1132,
+          "height": 1390,
+          "transparent": true,
+          "bytes": 1223072,
+          "sha256": "26c7501f6273249b6c90bd809434d58287b3277a0c3ec89f8b55294c6ab8f23e"
+        }
+      }
+    }
+  ],
+  "familyPrompts": {
+    "space-raiders": "space-raiders/prompts.json",
+    "elements": "elements/prompts.json"
+  }
+}

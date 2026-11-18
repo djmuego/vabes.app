@@ -1,5 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { runInNewContext } from 'node:vm';
 import {
   PROJECT_SUBSECTIONS,
   PROJECT_SIDE_NAV,
@@ -180,6 +182,47 @@ test('renderPlanningPanel includes chat rail and context menu', () => {
   assert.match(html, /ppl-planning-layout/);
   assert.match(html, /ppl-planning-project-badge/);
   assert.match(html, /data-planning-project-key="pulsatoria"/);
+});
+
+test('project planning keeps its own architect chat in the header without a Vabes rail', () => {
+  const html = renderPlanningPanel({
+    esc,
+    language: 'ru',
+    projectKey: 'pulsatoria',
+    projectName: 'Пульсатория',
+    companionName: 'Vabes',
+    planningActiveThreadId: 'project-architect',
+    planningHeroSelected: '05-evi',
+    planningChatThreads: [
+      { id: 'architect', nickname: 'Vabes', heroId: '01-vabes', orchestrator: true },
+      { id: 'project-architect', nickname: 'Ева', heroId: '05-evi' },
+    ],
+    messages: [{ id: 'local-1', role: 'assistant', text: 'План готов', at: 1 }],
+  });
+  assert.match(html, /data-planning-thread="project-architect"/);
+  assert.match(html, /data-planning-chat-id="project-architect"[^>]*aria-current="true"/);
+  assert.match(html, /Ева/);
+  assert.match(html, /data-planning-chat-history/);
+  assert.match(html, /data-planning-chat-new/);
+  assert.match(html, /План готов/);
+});
+
+test('project planning sends to its local architect while Chats retains its selected thread', () => {
+  const source = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  const fn = source.match(/function planningMessagesThreadId\(key,threadId\)\{[^}]+\}/)?.[0];
+  assert.ok(fn);
+  const scope = {
+    SEC: 'project',
+    PROJECT_SUB: 'planning',
+    PROJECT_FOCUS_KEY: 'pulsatoria',
+    PROJECT_ARCHITECT_THREAD_ID: 'project-architect',
+    getPlanningActiveThread: () => 'architect',
+  };
+  const threadFor = runInNewContext(`(${fn})`, scope);
+  assert.equal(threadFor('pulsatoria'), 'project-architect');
+  assert.equal(threadFor('pulsatoria', 'agent-1'), 'agent-1');
+  scope.SEC = 'chats';
+  assert.equal(threadFor('pulsatoria'), 'architect');
 });
 
 test('renderPlanningPanel renders assistant messages without TDZ on activeChannels', () => {

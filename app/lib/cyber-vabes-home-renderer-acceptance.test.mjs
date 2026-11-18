@@ -91,15 +91,13 @@ test('index.html embedded status feed matches generated runtime file', () => {
 
 test('served mascot script order loads board runtime before cyber frame and home', () => {
   const html = attachMascotThemes('<!doctype html><body></body></html>');
-  const board = html.indexOf('/mascot/cyber-home-board-runtime.js');
-  const frame = html.indexOf('/mascot/cyber-frame.js');
-  const home = html.indexOf('/mascot/cyber-home.js');
-  assert.ok(board >= 0 && frame > board && home > frame);
+  assert.doesNotMatch(html, /\/mascot\/cyber-(home|frame)\.js/);
+  assert.match(html, /\/mascot\/theme-settings\.js/);
 });
 
 test('cyber home defers quiet mode to dashboard feed detail', () => {
-  assert.match(cyberHome, /attachCyberHomeBoardListener\?\.\(owl\)/);
-  assert.doesNotMatch(cyberHome, /attachCyberHomeBoardListener\?\.\(owl,\(\)=>false\)/);
+  assert.match(cyberHome, /Retired experiment/);
+  assert.doesNotMatch(cyberHome, /attachCyberHomeBoardListener/);
 });
 
 test('served Home stack: silent baseline then one puppet action on new row', () => {

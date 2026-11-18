@@ -22,7 +22,7 @@ function fixture({preview=false,initial={},origin='http://127.0.0.1:7090'}={}){
 test('only explicit exact registry IDs with a real 2D skin can save a main companion',()=>{
   const f=fixture();
   assert.deepEqual(Object.keys(f.api.compatibility),registry.characters.map(hero=>hero.id));
-  for(const [id,skin]of [['bid','2d'],['missing','2d'],['02-bid','3d-reference'],['02-bid','3d'],['02-bid',undefined]]){
+  for(const [id,skin]of [['bid','2d'],['missing','2d'],['02-bid','3d-reference'],['02-bid','3d'],['02-bid',undefined],['01-vabes','cyber']]){
     const result=f.api.save(id,{skin});assert.equal(result.ok,false);assert.equal(result.persisted,false);
   }
   assert.equal(f.writes.length,0);assert.equal(f.renders.length,0);assert.equal(f.api.read().profile,null);
@@ -78,6 +78,20 @@ test('same-origin storage changes re-read the committed pair and force the exist
 test('a mismatched or malformed stored profile preserves the legacy default instead of inventing a choice',()=>{
   const f=fixture({initial:{[THEME]:'robot',[KEY]:JSON.stringify({version:1,heroId:'02-bid',skin:'2d',compatibilityTheme:'hologram'})}});
   assert.equal(f.api.read().profile,null);assert.equal(f.context.VabesThemeArt.svg('robot'),'base:robot');assert.equal(f.writes.length,0);
+});
+
+test('retired cyber preferences migrate to 2D with the same identity and no unrelated writes',()=>{
+  for(const heroId of registry.characters.map(hero=>hero.id)){
+    const compatibilityTheme=heroId==='01-vabes'?'natural':heroId==='03-ada'||heroId==='09-adam'?'robot':heroId==='05-evi'?'hologram-classic':'hologram';
+    const before={version:1,heroId,skin:'cyber',compatibilityTheme,updatedAt:'2026-11-01T00:00:00.000Z'};
+    const f=fixture({initial:{[KEY]:JSON.stringify(before),[THEME]:compatibilityTheme,'chat.history':'unchanged','volume':'0.2'}});
+    assert.equal(f.api.read().profile.heroId,heroId);assert.equal(f.api.read().profile.skin,'2d');
+    assert.deepEqual(JSON.parse(f.values.get(KEY)),{...before,skin:'2d'});
+    assert.deepEqual(f.writes.map(([key])=>key),[KEY]);
+    assert.equal(f.values.get('chat.history'),'unchanged');assert.equal(f.values.get('volume'),'0.2');
+    const reloaded=fixture({initial:Object.fromEntries(f.values)});
+    assert.equal(reloaded.api.read().profile.heroId,heroId);assert.equal(reloaded.writes.length,0);
+  }
 });
 
 test('the hot-readable settings header is reproducible and leaves the handwritten body unchanged',()=>{

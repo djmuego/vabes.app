@@ -66,6 +66,7 @@ function describeOwlVoicePlayback(input = {}) {
  * @param {{
  *   lang?: 'ru'|'en',
  *   geminiConfigured?: boolean,
+ *   architectChannel?: string,
  *   elevenConfigured?: boolean,
  *   micGranted?: boolean|null,
  *   wakeEnabled?: boolean,
@@ -86,9 +87,13 @@ function buildOwlVoiceBrainStatusCard(input = {}) {
   });
   const ok = lang === 'en' ? '✓' : '✓';
   const no = lang === 'en' ? '✗' : '✗';
-  const brain = input.geminiConfigured
-    ? `${lang === 'en' ? 'brain Gemini' : 'мозг Gemini'} ${ok}`
-    : `${lang === 'en' ? 'brain Gemini' : 'мозг Gemini'} ${no}`;
+  const ch = String(input.architectChannel || 'cursor').toLowerCase();
+  const cliLabel = { cursor: 'Cursor CLI', codex: 'Codex CLI', claude: 'Claude CLI' }[ch];
+  const brain = cliLabel
+    ? `${lang === 'en' ? 'reasoning' : 'мышление'} ${cliLabel} ${ok}`
+    : input.geminiConfigured
+      ? `${lang === 'en' ? 'brain Gemini API' : 'мозг Gemini API'} ${ok}`
+      : `${lang === 'en' ? 'brain Gemini API' : 'мозг Gemini API'} ${no}`;
   const voice =
     playback.engine === 'elevenlabs'
       ? `${lang === 'en' ? 'voice ElevenLabs' : 'голос ElevenLabs'} ${ok}`
@@ -145,6 +150,7 @@ function voiceModuleCardFromOwlPublic(owl, opts = {}) {
   return buildOwlVoiceBrainStatusCard({
     lang,
     geminiConfigured: Boolean(owl.gemini && owl.gemini.configured),
+    architectChannel: owl.planning?.architectChannel || 'cursor',
     elevenConfigured: Boolean(owl.eleven && owl.eleven.configured),
     micGranted: opts.micGranted ?? null,
     wakeEnabled: Boolean(opts.wakeEnabled),
@@ -173,16 +179,24 @@ function shouldSpeakChatReply({ speakReplies = true, provider = 'auto', elevenCo
  * @param {'ru'|'en'} lang
  * @param {ReturnType<describeOwlVoicePlayback>|null|undefined} activePlayback last speak() path
  */
+function architectBrainLabel(owl, L) {
+  const ch = String(owl?.planning?.architectChannel || 'cursor').toLowerCase();
+  const byChannel = {
+    cursor: 'Cursor CLI',
+    codex: 'Codex CLI',
+    claude: 'Claude CLI',
+    gemini: owl?.gemini?.configured ? 'Gemini API' : 'Gemini API',
+    deepseek: 'DeepSeek API',
+  };
+  return byChannel[ch] || 'Cursor CLI';
+}
+
 function formatOwlChatModeLine(owl, lang, activePlayback) {
   const L = lang === 'en' ? 'en' : 'ru';
   if (!owl) {
     return L === 'en' ? 'vabes.app · connecting…' : 'vabes.app · подключаюсь…';
   }
-  const brain = owl.gemini?.configured
-    ? 'Gemini'
-    : L === 'en'
-      ? 'no Gemini'
-      : 'без Gemini';
+  const brain = architectBrainLabel(owl, L);
   if (activePlayback?.detail) return `${brain} · ${activePlayback.detail}`;
   const provider = owl.voice?.provider ?? 'auto';
   const mapped = provider === 'elevenlabs' ? 'auto' : provider;

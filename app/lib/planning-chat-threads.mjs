@@ -10,6 +10,11 @@ import {
   projectPlanningArchitectNickname,
   isKnownPlanningHeroId,
 } from './planning-compose-options.mjs';
+import {
+  customAgentDefaultNickname,
+  customAgentThreadShortId,
+  isCustomAgentThreadId,
+} from './planning-agent-networks.mjs';
 
 export const ORCHESTRATOR_THREAD_ID = 'architect';
 /** Portfolio-wide storage for the meta-architect thread (messages + active id). */
@@ -20,11 +25,11 @@ export function orchestratorDisplayName(language) {
 }
 
 export function metaArchitectDisplayName(language) {
-  return language === 'en' ? 'Vaybis' : 'Вайбис';
+  return 'Vabes';
 }
 
 export function metaArchitectOrchestratorSubtitle(language) {
-  return language === 'en' ? 'Codex · orchestrator · MCP' : 'Codex · оркестратор · MCP';
+  return language === 'en' ? 'Multi-orchestrator' : 'Мультиорхестратор';
 }
 
 /**
@@ -39,15 +44,43 @@ export function filterPlanningSavedThreads(saved) {
     if (id === ORCHESTRATOR_THREAD_ID || row.orchestrator) return false;
     if (isKnownPlanningHeroId(id)) return false;
     if (/^lane-\d+$/.test(id)) return false;
-    return id === PROJECT_ARCHITECT_THREAD_ID;
+    if (id === PROJECT_ARCHITECT_THREAD_ID) return true;
+    return isCustomAgentThreadId(id) && !!row.userCreated;
   });
 }
 
 /** Threads safe to persist under project.planning.threads.* (excludes portfolio meta-architect). */
 export function planningThreadsMetaForStorage(threads) {
   return (Array.isArray(threads) ? threads : [])
-    .filter((t) => t && String(t.id) === PROJECT_ARCHITECT_THREAD_ID)
+  .filter(
+    (t) =>
+      t &&
+      (String(t.id) === PROJECT_ARCHITECT_THREAD_ID || isCustomAgentThreadId(String(t.id))),
+  )
     .map(({ active, live, ...t }) => t);
+}
+
+/** Sidebar / chip label with session number and short agent id when present. */
+export function planningThreadListLabel(thread, language = 'ru') {
+  if (!thread || typeof thread !== 'object') return '';
+  const nick = String(thread.nickname || '').trim();
+  const id = String(thread.id || '');
+  const short = customAgentThreadShortId(id);
+  if (nick) {
+    return short ? `${nick} · ${short}` : nick;
+  }
+  if (isCustomAgentThreadId(id)) {
+    return customAgentDefaultNickname(
+      {
+        role: thread.role,
+        heroId: thread.heroId,
+        sessionNo: thread.sessionNo,
+        language,
+      },
+      PLANNING_SUPERHEROES,
+    );
+  }
+  return nick || id;
 }
 
 /** Same heroId keeps one skin; duplicate threads get "Vabes 1", "Vabes 2", … */
@@ -75,6 +108,19 @@ export function applyAgentInstanceLabels(threads, language = 'ru') {
       const heroId = String(t.heroId || PLANNING_DEFAULT_HERO_ID);
       const base = projectPlanningArchitectNickname(t.projectKey, heroId, lang);
       return { ...t, nickname: base };
+    }
+    if (isCustomAgentThreadId(String(t.id))) {
+      const nick = String(t.nickname || '').trim();
+      const no = Number(t.sessionNo);
+      const badge = Number.isFinite(no) && no > 0 && !/^\#\d+\b/.test(nick) ? `#${no} ` : '';
+      if (nick) return { ...t, nickname: `${badge}${nick}`.trim().slice(0, 48) };
+      return {
+        ...t,
+        nickname: customAgentDefaultNickname(
+          { role: t.role, heroId: t.heroId, sessionNo: t.sessionNo, language: lang },
+          PLANNING_SUPERHEROES,
+        ),
+      };
     }
     const heroId = String(t.heroId || PLANNING_DEFAULT_HERO_ID);
     const hero = PLANNING_SUPERHEROES.find((h) => h.id === heroId);
@@ -157,9 +203,32 @@ export function buildPlanningChatThreads(input = {}) {
   const saved = filterPlanningSavedThreads(input.saved);
   const byId = new Map();
   for (const row of saved) {
-    if (row && typeof row === 'object' && row.id && String(row.id) === PROJECT_ARCHITECT_THREAD_ID) {
+    if (!row || typeof row !== 'object' || !row.id) continue;
+    const sid = String(row.id);
+    if (sid === PROJECT_ARCHITECT_THREAD_ID) {
       byId.set(PROJECT_ARCHITECT_THREAD_ID, { ...row, id: PROJECT_ARCHITECT_THREAD_ID, projectKey });
+    } else if (isCustomAgentThreadId(sid)) {
+      byId.set(sid, {
+        ...row,
+        id: sid,
+        projectKey,
+        userCreated: true,
+        updatedAt: Number(row.updatedAt) || Date.now(),
+      });
     }
+  }
+
+  let nextCustomSessionNo = 0;
+  for (const t of byId.values()) {
+    if (!isCustomAgentThreadId(String(t.id))) continue;
+    const n = Number(t.sessionNo);
+    if (Number.isFinite(n) && n > nextCustomSessionNo) nextCustomSessionNo = n;
+  }
+  for (const key of [...byId.keys()].filter((k) => isCustomAgentThreadId(k)).sort()) {
+    const row = byId.get(key);
+    if (!row || Number(row.sessionNo) > 0) continue;
+    nextCustomSessionNo += 1;
+    byId.set(key, { ...row, sessionNo: nextCustomSessionNo });
   }
 
   const architectNick = metaArchitectDisplayName(language);
@@ -236,7 +305,9 @@ export function buildPlanningChatThreads(input = {}) {
   }
 
   for (const key of [...byId.keys()]) {
-    if (key !== ORCHESTRATOR_THREAD_ID && key !== PROJECT_ARCHITECT_THREAD_ID) byId.delete(key);
+    if (key === ORCHESTRATOR_THREAD_ID || key === PROJECT_ARCHITECT_THREAD_ID) continue;
+    if (isCustomAgentThreadId(key)) continue;
+    byId.delete(key);
   }
 
   let list = [...byId.values()].filter((t) => !t.archived);
@@ -259,8 +330,12 @@ export function buildPlanningChatThreads(input = {}) {
  */
 /** Agent/session threads for the current project (excludes meta orchestrator). */
 export function projectAgentChatThreads(threads) {
-  return (Array.isArray(threads) ? threads : []).filter(
-    (t) => t && !t.archived && String(t.id) === PROJECT_ARCHITECT_THREAD_ID,
+  return sortPlanningChatThreads(
+    (Array.isArray(threads) ? threads : []).filter((t) => {
+      if (!t || t.archived) return false;
+      const id = String(t.id);
+      return id === PROJECT_ARCHITECT_THREAD_ID || isCustomAgentThreadId(id);
+    }),
   );
 }
 
@@ -279,7 +354,9 @@ export function renderPlanningChatRailHTML(esc, language, threads, activeThreadI
     .map((t) => {
       const id = esc(String(t.id || ''));
       const on = String(t.id) === String(activeThreadId || 'architect');
-      const nick = esc(String(t.nickname || t.id || ''));
+      const nick = esc(planningThreadListLabel(t, language) || String(t.id || ''));
+      const short = customAgentThreadShortId(String(t.id || ''));
+      const title = short ? `${nick} · id ${short}` : nick;
       const heroId = esc(String(t.heroId || PLANNING_DEFAULT_HERO_ID));
       const isOrch = String(t.id) === ORCHESTRATOR_THREAD_ID || t.orchestrator;
       const cls = [
@@ -291,7 +368,7 @@ export function renderPlanningChatRailHTML(esc, language, threads, activeThreadI
       ]
         .filter(Boolean)
         .join(' ');
-      return `<li role="none"${isOrch ? ' data-orchestrator-rail' : ''}><button type="button" class="${cls}" data-planning-chat-id="${id}" data-hero-id="${heroId}" title="${nick}" aria-current="${on ? 'true' : 'false'}"><span class="ppl-session-avatar" data-hero-id="${heroId}"></span><span class="ppl-planning-chat-nick">${nick}</span></button></li>`;
+      return `<li role="none"${isOrch ? ' data-orchestrator-rail' : ''}><button type="button" class="${cls}" data-planning-chat-id="${id}" data-planning-session-no="${esc(String(t.sessionNo || ''))}" data-hero-id="${heroId}" title="${esc(title)}" aria-current="${on ? 'true' : 'false'}"><span class="ppl-session-avatar" data-hero-id="${heroId}"></span><span class="ppl-planning-chat-nick">${nick}</span></button></li>`;
     })
     .join('');
   return `<aside class="ppl-planning-chats" data-planning-chats aria-label="${cap}">
@@ -305,6 +382,8 @@ export function renderPlanningChatContextMenuHTML(esc, language) {
   const L = (ru, en) => esc(tr(language, ru, en));
   return `<div class="ppl-planning-chat-menu" data-planning-chat-menu hidden role="menu" aria-label="${L('Действия с чатом', 'Chat actions')}">
     <button type="button" class="ppl-planning-chat-menu-item" role="menuitem" data-chat-menu-act="pin">${L('Закрепить', 'Pin')}</button>
+    <button type="button" class="ppl-planning-chat-menu-item" role="menuitem" data-chat-menu-act="new">${L('Новый чат', 'New chat')}</button>
+    <button type="button" class="ppl-planning-chat-menu-item" role="menuitem" data-chat-menu-act="history">${L('История диалогов', 'Chat history')}</button>
     <button type="button" class="ppl-planning-chat-menu-item" role="menuitem" data-chat-menu-act="rename">${L('Переименовать', 'Rename')}</button>
     <button type="button" class="ppl-planning-chat-menu-item" role="menuitem" data-chat-menu-act="archive">${L('Архивировать', 'Archive')}</button>
     <button type="button" class="ppl-planning-chat-menu-item ppl-planning-chat-menu-item--danger" role="menuitem" data-chat-menu-act="delete">${L('Удалить', 'Delete')}</button>

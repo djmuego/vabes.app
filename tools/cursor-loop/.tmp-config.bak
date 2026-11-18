@@ -1,24 +1,25 @@
-{
-  "_comment": "Owner explicitly authorized --trust for D:\\project\\vabes.app. Composer 2.5 with Auto-review; no force/yolo.",
-  "command": "agent",
-  "args": [
-    "--trust",
-    "-p",
-    "--auto-review",
-    "--output-format",
-    "text",
-    "--model",
-    "{MODEL}",
-    "@{PROMPT_FILE}"
-  ],
-  "model": "composer-2.5",
-  "workdir": "D:\\project\\vabes.app",
-  "iterationTimeoutMinutes": 40,
-  "pauseBetweenIterationsSeconds": 60,
-  "idlePauseMinutes": 30,
-  "maxConsecutiveFailures": 3,
-  "maxIterations": 1000,
-  "dailyMaxIterations": 60,
-  "capSince": "2026-11-03T12:16:03.709Z",
-  "idleBaseMinutes": 30
+﻿{
+    "_comment":  "Owner explicitly authorized --trust for D:\\project\\vabes.app. Composer 2.5 with Auto-review; no force/yolo.",
+    "command":  "agent",
+    "args":  [
+                 "--trust",
+                 "-p",
+                 "--auto-review",
+                 "--output-format",
+                 "text",
+                 "--model",
+                 "{MODEL}",
+                 "@{PROMPT_FILE}"
+             ],
+    "model":  "composer-2.5",
+    "workdir":  "D:\\project\\vabes.app",
+    "iterationTimeoutMinutes":  40,
+    "pauseBetweenIterationsSeconds":  60,
+    "idlePauseMinutes":  30,
+    "maxConsecutiveFailures":  3,
+    "maxIterations":  1000,
+    "dailyMaxIterations":  80,
+    "capSince":  "2026-11-09T04:34:04.5252741Z",
+    "idleBaseMinutes":  30
 }
+

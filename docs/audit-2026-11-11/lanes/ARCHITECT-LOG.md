@@ -1,0 +1,7 @@
+# Architect log — one line per session or decision (append only)
+
+- 2026-11-17 14:20 (desktop app) The audit work moved from the Cursor chats to the three Vabes loops: LANES-RUN.en.md, QUEUE.en.md, new loop prompts (ruling 71).
+- 2026-11-18 14:33 (desktop app) Queue adjusted while Lane-K could not reach Cursor.
+- 2026-11-18 17:10 (desktop app) Queue rewritten after the first loop results; AUD-09A written and queued (W205); RESULT-line rule, four NO-GO park a task (ruling 72).
+- 2026-11-18 18:10 (desktop app) Owner's word: rc-aud-4 accepted by use, Lane-C takes the baseline (ruling 73); his role model - Cursor executes, Claude and Codex only write and check (ruling 74); his tasks ARCH-MCP-ALLOW-1, PROJ-EDIT-1, PROJ-PROVIDER-1 queued (ruling 75); decisions on W204, AUD-23B, AUD-15 (ruling 76); this role file (ruling 77). Waiting for his word: WIDGET-EXIT-1 and the project scope of the architect chat.
+- 2026-11-18 21:09 (desktop app) Baseline check corrected and B1 opened again (ruling 78): the old check compared against the stale index of the primary folder and stopped Lane-C; the real drift after the apply is four files, two of them a direct edit of 16.11 13:58 (review row D1). ARCH-SCOPE-1 written and queued on the owner's screenshot (ruling 79, W206). Reviews are queue rows now; Lane-S is out on the Claude limit; the owner starts cycles 17 and 18 (ruling 80). Waiting for his word: WIDGET-EXIT-1.

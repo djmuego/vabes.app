@@ -159,6 +159,7 @@
     const stage = make('div', 'vfh-stage', viewport);
     stage.style.overflow='visible';
     let mapZoom = globalThis.VabesHomeMapZoom?.mount(stage, { viewport, actions }) || null;
+    let mapScenes = globalThis.VabesHomeMapScenes?.mount(stage, { root, actions, language }) || null;
     const linesStyle = doc.createElement('style');
     linesStyle.textContent = '.vfh-stage[data-lines-visible="false"] :is(.vfh-fleet-wires,.vfh-ship-coupling,.vfh-reserve-wires,.vfh-layout-wires),.vfh-stage[data-lines-visible="false"]:not([data-connection-armed]) .vfh-connection-waypoints{visibility:hidden!important;pointer-events:none!important}.vfh-stage[data-lines-visible="false"] .vfh-routes :is(path,line,polyline,polygon),.vfh-stage[data-lines-visible="false"] .vfh-object-connections :is(path,line,polyline,polygon):not([data-current-connection="true"]){visibility:hidden!important;pointer-events:none!important}.vfh-stage[data-lines-visible="false"] :is(.vfh-port,.vfh-packet){visibility:hidden!important;pointer-events:none!important}';
     doc.head.append(linesStyle);
@@ -221,7 +222,7 @@
     pool=globalThis.VabesHomeSphere?.mount(stage)||null;
     galaxy=globalThis.VabesHomeGalaxy?.mount(stage,{figure,owl,consoleRig,onProcessed:(event,now)=>{pendingEnergyPress.push({side:event.side||'right',id:event.id});if(pendingEnergyPress.length>8)pendingEnergyPress.shift();root.setAttribute('data-last-energy-event',event.id);}})||null;
     function hideMainShip(){consoleRig?.setVisible(false);assistants?.reset();labelConsole();layoutRoutes();sync();}function showMainShip(){consoleRig?.setVisible(true);labelConsole();layoutRoutes();sync();}doc.addEventListener('vabes-home-main-ship-hide',hideMainShip);doc.addEventListener('vabes-home-main-ship-show',showMainShip);
-    doc.addEventListener('vabes-home-fleet-ready', () => {
+    function onFleetReady() {
       if (!stage.dataset.homeCrewReady) {
         // Crew count is changed only by the explicit user control.
         stage.dataset.homeCrewReady = '1';
@@ -229,8 +230,10 @@
       // Saved positions are changed only by an explicit arrangement action.
       globalThis.VabesHomeDefaultMesh?.apply?.(stage, { forceLayout: true });
       linkAnim?.ensureSocialMesh?.();
-    });
-    function showFleetCrew(){assistants?.setVisible(true);labelHelpers();assistants?.layout();}doc.addEventListener('vabes-home-fleet-ready',showFleetCrew);
+    }
+    function showFleetCrew(){assistants?.setVisible(true);labelHelpers();assistants?.layout();}
+    doc.addEventListener('vabes-home-fleet-ready', onFleetReady);
+    doc.addEventListener('vabes-home-fleet-ready', showFleetCrew);
     fleet=globalThis.VabesHomeFleet?.mount(stage,{figure,owl,consoleRig})||null;editor?.organizeControls?.();reserves=globalThis.VabesHomeReserves?.mount(stage)||null;boats=globalThis.VabesBoatVisits?.mount(stage)||null;linkAnim=globalThis.VabesHomeLinkAnim?.mount(stage)||null;
     const away = make('span', 'vfh-away', figure);
     const companionName=make('div','vfh-name',center,'Vabes');
@@ -452,7 +455,7 @@
       root.setAttribute('data-reduced', String(!!media?.matches));
       root.setAttribute('aria-label', tr(language,'Рабочий поток Vabes','Vabes workflow'));
       kicker.textContent = tr(language,'VABES / ЦЕНТР УПРАВЛЕНИЯ','VABES / COMMAND CENTER');
-      heading.textContent = tr(language,'Всё связано. Всё под контролем.','Everything connected. Everything under control.');
+      heading.textContent = tr(language,'Проекты, циклы и решения','Everything connected. Everything under control.');
       sub.textContent = tr(language,'Агенты строят. Vabes следит. Решаете вы — днём и ночью.','Agents build. Vabes keeps watch. You decide — day and night.');
       startChatButton.textContent = tr(language, 'Начать', 'Start');
       startChatButton.title = tr(language, 'Открыть чат с командой Vabes', 'Open the Vabes team chat');
@@ -626,7 +629,9 @@
     const offline=()=>{connected=false;baseline=false;reaction=null;hopAt=-Infinity;root.removeAttribute('data-reaction');root.removeAttribute('data-reaction-source');sceneState.textContent=tr(language,'НЕТ СВЯЗИ С ПУЛЬТОМ','DASHBOARD DISCONNECTED');highlight();sync();};
     function homeNotice(e){if(!active||!canAnimate())return;const detail=e.detail||{},lane=list(currentData?.lanes).find(l=>detail.n!=null&&String(l.n)===String(detail.n)),id=lane?providerId(lane.vendor,lane.model):detail.key?'project:'+detail.key:null,node=view.nodes.find(n=>n.id===id);const now=win.performance?.now?.()??0;if(node)dispatchPacket(node,'notice',now,detail);else galaxy?.receive({id:detail.id,name:tr(language,'Система','System'),summary:detail.what,side:'left',slot:1,iconMarkup:globalThis.VabesProjectIcons?.svg('app')||''},now);}
     doc.addEventListener('vabes-home-notice',homeNotice);const connectionChanged=e=>{layoutRoutes();const node=view.nodes.find(n=>n.id===e.detail?.sourceId);if(node&&active)dispatchPacket(node,'connection',win.performance?.now?.()??0,{id:'connection:'+e.detail.sourceId+':'+Date.now(),what:tr(language,'Подключение обновлено','Connection updated')});};doc.addEventListener('vabes-home-connection',connectionChanged);const routingChanged=e=>{if(e.detail?.sourceId)globalThis.VabesHomeConnections?.clear(e.detail.sourceId);layoutRoutes();};doc.addEventListener('vabes-home-routing',routingChanged);
-    viewport.addEventListener('vabes:home-map-zoom',()=>layoutRoutes());
+    const HOME_MAP_ZOOM_LAYOUT_EVENT = 'vabes:home-map-zoom';
+    const onMapZoom = () => layoutRoutes();
+    viewport.addEventListener(HOME_MAP_ZOOM_LAYOUT_EVENT, onMapZoom);
     doc.addEventListener('vabes-data-offline',offline);
     doc.addEventListener('vabes-owl-interact',interact);
     doc.addEventListener('vabes-owl-presentation',presentationChanged);
@@ -669,7 +674,7 @@
       destroyed = true;
       if (frame) win.cancelAnimationFrame(frame);
       frame = 0;
-      doc.removeEventListener('vabes-home-main-ship-hide',hideMainShip);doc.removeEventListener('vabes-home-main-ship-show',showMainShip);motionAdapter?.setConsolePress({amount:0});linkAnim?.destroy();boats?.destroy();reserves?.destroy();fleet?.destroy();galaxy?.destroy();pool?.destroy();editor?.destroy();assistants?.destroy();consoleRig?.destroy();linesStyle.remove();
+      doc.removeEventListener('vabes-home-main-ship-hide',hideMainShip);doc.removeEventListener('vabes-home-main-ship-show',showMainShip);doc.removeEventListener('vabes-home-fleet-ready',onFleetReady);doc.removeEventListener('vabes-home-fleet-ready',showFleetCrew);viewport.removeEventListener(HOME_MAP_ZOOM_LAYOUT_EVENT,onMapZoom);motionAdapter?.setConsolePress({amount:0});linkAnim?.destroy();boats?.destroy();reserves?.destroy();fleet?.destroy();galaxy?.destroy();pool?.destroy();editor?.destroy();assistants?.destroy();consoleRig?.destroy();linesStyle.remove();
       doc.removeEventListener('vabes-home-agent-visit',requestedVisit);doc.removeEventListener('vabes-home-connection',connectionChanged);doc.removeEventListener('vabes-home-routing',routingChanged);doc.removeEventListener('vabes-home-notice',homeNotice);doc.removeEventListener('vabes-mascot-theme',themeChanged);
       observer?.disconnect();
       intersection?.disconnect();

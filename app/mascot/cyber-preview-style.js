@@ -37,14 +37,12 @@
     const active = team.style === 'cyber';
     applyCyberUi(active);
     if (active) {
-      if (team.hero?.id !== '01-vabes') team.selectHero('01-vabes');
       wireRosterDance();
     }
   });
 
   if (team.style === 'cyber') {
     applyCyberUi(true);
-    if (team.hero?.id !== '01-vabes') team.selectHero('01-vabes');
     wireRosterDance();
   }
 

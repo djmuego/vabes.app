@@ -45,7 +45,16 @@
   const hand=type=>{const g=item(s,type);position(g,right);return g;},stage=(type,key=type)=>item(s,type,'stage',key);
   if(['tablet','radar','chart','spanner','comb','camera','listen','water','fishing','umbrella','magnifier','coffee','plane','magic','clean','blaster','dish','cable','timer','cola'].includes(kind)){
    const g=hand(kind);let angle=0;
-   if(kind==='tablet'||kind==='chart'){g.setAttribute('transform','translate('+right.x+' '+right.y+') rotate('+Math.sin(phase*2)*2+')');g.querySelector('[data-swipe]')?.setAttribute('transform','translate('+Math.sin(u*25)*9+' 0)');g.querySelector('[data-route-path]')?.setAttribute('stroke-dashoffset',String(55*(1-ease((u-.15)/.65))));}
+   if(kind==='tablet'||kind==='chart'){
+    position(g,{x:right.x,y:right.y});
+    const swipe=g.querySelector('[data-swipe]');
+    if(swipe){
+     const x=left.x-right.x,y=left.y-right.y,contact=x>-43&&x<-4&&y>-25&&y<-3;
+     swipe.setAttribute('visibility',contact?'visible':'hidden');
+     swipe.setAttribute('transform','translate('+(x+13)+' '+(y+20)+')');
+    }
+    g.querySelector('[data-route-path]')?.setAttribute('stroke-dashoffset',String(55*(1-ease((u-.15)/.65))));
+   }
    if(kind==='radar'){g.querySelector('[data-radar-sweep]').setAttribute('transform','rotate('+(u*720)+' -22 -17)');g.querySelector('[data-radar-dot]').setAttribute('opacity',String(.35+.65*Math.max(0,Math.sin(u*30))));}
    if(kind==='spanner')angle=Math.sin(u*45)*18;
    if(kind==='comb')angle=-30+Math.sin(u*24)*12;
@@ -378,13 +387,16 @@ function solveLeg(a,p={},side='right'){
  const k=side==='left'?'L':'R',sign=side==='left'?-1:1,kick=clamp(p['kick'+k],0,1),angle=clamp(p['leg'+k],-130,130),lift=clamp(p['footLift'+k],0,24),slide=clamp(p['stride'+k],-24,24),v=rotatePoint(0,a.length*(1+3*kick),angle),ankle={x:a.x+v.x+slide,y:a.y+v.y-lift},dx=ankle.x-a.x,dy=ankle.y-a.y,d=Math.hypot(dx,dy),directionX=d>.00001?dx/d:0,directionY=d>.00001?dy/d:1,segment=Math.max(a.length*.51,d*.505)*(1+clamp(p['knee'+k],0,90)/90*.28),height=Math.sqrt(Math.max(0,segment*segment-d*d*.25)),knee={x:(a.x+ankle.x)/2+sign*directionY*height,y:(a.y+ankle.y)/2-sign*directionX*height};
  return {ankle,knee,angle,foot:clamp(p['foot'+k],-45,45),segment};
 }
-function pose(svg,p={},time=0,{moving=true,talk=0}={}){
- const rig=rigs.get(svg);if(!rig)return;if(!moving&&rig.painted)return;rig.painted=true;time=moving?Number(time)||0:0;
- for(const side of ['left','right']){const a=rig.arms[side],gesture=moving?Math.sin(time*2+(side==='left'?0:1.7))*clamp(talk,0,1)*8:0,q=solveArm(a,p,side,gesture);
+function paintArm(a,q){
   a.upper.setAttribute('d','M '+a.x+' '+a.y+' Q '+((a.x+q.ex)/2)+' '+(a.y+4*a.s)+' '+q.ex+' '+q.ey);
   a.lower.setAttribute('d','M '+q.ex+' '+q.ey+' Q '+q.hx+' '+((q.ey+q.hy)/2)+' '+q.hx+' '+(q.hy-5*a.s));a.joint.setAttribute('cx',q.ex);a.joint.setAttribute('cy',q.ey);
   a.node.setAttribute('transform','rotate('+q.angle+' '+a.x+' '+a.y+')');a.forearm.setAttribute('transform','rotate('+q.elbow+' '+q.ex+' '+q.ey+')');a.hand.setAttribute('transform','translate('+(q.hx-a.hx)+' '+(q.hy-a.hy)+') rotate('+q.wrist+' '+a.hx+' '+a.hy+')');a.current=q;
   a.node.dataset.armExtension=q.stretch.toFixed(3);a.hand.dataset.jointX=q.worldHand.x.toFixed(3);a.hand.dataset.jointY=q.worldHand.y.toFixed(3);
+}
+function pose(svg,p={},time=0,{moving=true,talk=0}={}){
+ const rig=rigs.get(svg);if(!rig)return;if(!moving&&rig.painted)return;rig.painted=true;time=moving?Number(time)||0:0;
+ for(const side of ['left','right']){const a=rig.arms[side],gesture=moving?Math.sin(time*2+(side==='left'?0:1.7))*clamp(talk,0,1)*8:0,q=solveArm(a,p,side,gesture);
+  paintArm(a,q);
   const f=rig.feet[side],leg=solveLeg(f,p,side);f.node.removeAttribute('transform');f.leg.setAttribute('d','M '+f.x+' '+f.y+' L '+leg.knee.x+' '+leg.knee.y+' L '+leg.ankle.x+' '+leg.ankle.y);f.knee.setAttribute('cx',leg.knee.x);f.knee.setAttribute('cy',leg.knee.y);f.shoe.setAttribute('transform','translate('+(leg.ankle.x-f.x)+' '+(leg.ankle.y-f.fy)+') rotate('+leg.foot+' '+f.x+' '+f.fy+')');f.node.dataset.ankleX=leg.ankle.x.toFixed(3);f.node.dataset.ankleY=leg.ankle.y.toFixed(3);
  }
 }
@@ -415,7 +427,13 @@ function bodyProp(svg,scene,progress){
   if(kind==='dumbbell'&&scene==='dumbbell-curl'){g.setAttribute('visibility',i===0?'hidden':'visible');}else g.removeAttribute('visibility');
   if(kind==='juggle'){const t=((u*3.2+i/3)%1);point={x:cx+Math.cos(t*Math.PI*2)*58,y:rig.arms.right.y-45-Math.sin(t*Math.PI)*65};}
   if(kind==='blaster'){point=right;for(const bubble of g.querySelectorAll('[data-bubble]')){const phase=(u*3+Number(bubble.dataset.bubble)/3)%1;bubble.setAttribute('cx',30+phase*38);bubble.setAttribute('cy',-4-Math.sin(phase*Math.PI)*18);bubble.setAttribute('fill','#a7dfdf');bubble.setAttribute('fill-opacity','.15');bubble.setAttribute('stroke','#c1eeeb');bubble.setAttribute('opacity',String(1-phase));}}
-  if(kind==='tablet'){point={x:right.x-24,y:right.y-4};rotation=Math.sin(u*Math.PI*4)*3;g.querySelector('[data-device-cursor]')?.setAttribute('transform','translate('+Math.sin(u*18)*12+' '+Math.cos(u*12)*5+')');}
+  if(kind==='tablet'){
+   point={x:right.x-24,y:right.y-12};
+   const cursor=g.querySelector('[data-device-cursor]');
+   const x=left.x-point.x,y=left.y-point.y,contact=x>-20&&x<20&&y>-13&&y<11;
+   cursor.setAttribute('visibility',contact?'visible':'hidden');
+   cursor.setAttribute('transform','translate('+(x-10)+' '+(y+8)+')');
+  }
   if(kind==='console'){point={x:cx,y:rig.arms.right.y+48};for(const key of g.querySelectorAll('[data-console-key]')){const hit=(Math.sin(u*65+(key.dataset.consoleKey==='left'?0:Math.PI))*.5+.5);key.setAttribute('fill',hit>.75?'#a9ddd8':'#d5bd8e');key.setAttribute('transform','translate(0 '+(hit*1.5)+')');}}
   if(kind==='hologram'){point={x:cx,y:rig.arms.right.y+5};g.querySelector('[data-hologram-content]')?.setAttribute('transform','translate('+Math.sin(u*12)*2+' '+Math.sin(u*8)*3+')');g.querySelector('[data-hologram-dot]')?.setAttribute('transform','translate('+Math.sin(u*16)*14+' '+Math.cos(u*11)*10+')');}
   if(kind==='guitar'){g.setAttribute('visibility',i===0?'visible':'hidden');point={x:cx+3,y:rig.arms.right.y+31};rotation=-10;}
@@ -446,11 +464,86 @@ function funProp(svg,scene,progress){
  if(scene==='high-five'){x=a.x+40;y=a.y-11;scale*=.7;}
  root.setAttribute('transform','translate('+x+' '+y+') rotate('+rotation+') scale('+scale+')');
 }
+// Target the display in the arm parent's coordinate system. This keeps
+// contact stable when the selected skin shifts or rotates its body.
+const tabletScenes = new Set(['ship-tablet','ship-route','working-read','working-write']);
+function guideTabletHand(svg, rig, scene, progress) {
+ if (!tabletScenes.has(scene) || progress <= .07 || progress >= .93) return;
+ const arm = rig.arms.left, holder = handPosition(svg,'right');
+ const from = handPosition(svg,'left');
+ const rootMatrix = svg.getScreenCTM(), parentMatrix = arm.node.parentNode.getScreenCTM?.();
+ if (!holder || !from || !rootMatrix || !parentMatrix) return;
+ const phase = clamp((progress-.07)/.12,0,1)*clamp((.93-progress)/.12,0,1);
+ const tap = Math.sin(progress*Math.PI*6);
+ const goalX = holder.x - 27 + 6*tap;
+ const goalY = holder.y - 15 + 4*Math.cos(progress*Math.PI*6);
+ const x = from.x + (goalX-from.x)*phase;
+ const y = from.y + (goalY-from.y)*phase;
+ const m = parentMatrix.inverse().multiply(rootMatrix);
+ const dx = m.a*x+m.c*y+m.e-arm.x, dy = m.b*x+m.d*y+m.f-arm.y;
+ const upper = Math.hypot(arm.ex-arm.x,arm.ey-arm.y);
+ const lower = Math.hypot(arm.hx-arm.ex,arm.hy-arm.ey);
+ const distance = Math.max(.001,Math.hypot(dx,dy));
+ const reach = clamp((distance/(upper+lower)*1.04-1)/2.5,0,1);
+ const stretch = 1+2.5*reach;
+ const a = upper*stretch, b = lower*stretch, d = Math.min(distance,a+b-.001);
+ const radians = Math.atan2(dy,dx)+Math.acos(clamp((a*a+d*d-b*b)/(2*a*d),-1,1));
+ const elbowX = a*Math.cos(radians), elbowY = a*Math.sin(radians);
+ const wristRadians = Math.atan2(dy-elbowY,dx-elbowX);
+ const degrees = 180/Math.PI;
+ const q = solveArm(arm,{armL:radians*degrees-Math.atan2(arm.ey-arm.y,arm.ex-arm.x)*degrees,reachL:reach},'left');
+ q.elbow = wristRadians*degrees - Math.atan2(arm.hy-arm.ey,arm.hx-arm.ex)*degrees - q.angle;
+ q.wrist = -q.angle-q.elbow;
+ q.worldHand = {x:arm.x+dx,y:arm.y+dy};
+ paintArm(arm,q);
+}
+const foregroundScenes = new Set([
+ 'ship-tablet','ship-route','working-read','working-write','desk-type','button-tap','button-mash',
+ 'ship-buttons-calm','ship-buttons-rush','ship-buttons-lazy','ship-lever','ship-joystick',
+ 'ship-launch','ship-receive','ship-signal-left','ship-signal-right','ship-signal-both'
+]);
+function paintForegroundHands(svg, rig, scene, progress) {
+ if (!foregroundScenes.has(scene) || progress <= .07 || progress >= .93) {
+  if (rig.foreground?.getAttribute('visibility') === 'visible') {
+   rig.foreground.setAttribute('visibility','hidden');
+   for (const arm of Object.values(rig.arms)) arm.hand.removeAttribute('visibility');
+  }
+  return;
+ }
+ if (!rig.foreground) {
+  const layer = svg.ownerDocument.createElementNS(ns,'g');
+  layer.setAttribute('data-part','foreground-hands');
+  layer.setAttribute('aria-hidden','true');
+  layer.setAttribute('pointer-events','none');
+  rig.foreground = layer;
+  rig.undo.push({node:layer,created:true});
+  for (const side of ['left','right']) {
+   const palm = rig.arms[side].hand.cloneNode(true);
+   palm.removeAttribute('data-part');
+   palm.dataset.foregroundHand = side;
+   layer.appendChild(palm);
+  }
+ }
+ if (svg.lastElementChild !== rig.foreground) svg.appendChild(rig.foreground);
+ rig.foreground.setAttribute('visibility','visible');
+ const rootMatrix = svg.getScreenCTM();
+ if (!rootMatrix) return;
+ const inverse = rootMatrix.inverse();
+ for (const palm of rig.foreground.children) {
+  const hand = rig.arms[palm.dataset.foregroundHand].hand;
+  const matrix = hand.getScreenCTM();
+  if (!matrix) continue;
+  hand.setAttribute('visibility','hidden');
+  const {a,b,c,d,e,f} = inverse.multiply(matrix);
+  palm.setAttribute('transform', 'matrix('+[a,b,c,d,e,f].join(' ')+')');
+ }
+}
 function prop(svg,scene,progress,options={}){
- const actionRig=rigs.get(svg);if(actionRig)globalThis.VabesActionProps?.draw(svg,scene,progress,{left:handPosition(svg,'left'),right:handPosition(svg,'right'),cx:(actionRig.arms.left.x+actionRig.arms.right.x)/2,shoulderY:actionRig.arms.right.y,hipY:actionRig.feet.right.y,aim:options.aim||null});
+ const actionRig=rigs.get(svg);if(actionRig)guideTabletHand(svg,actionRig,scene,progress);
+ if(actionRig)globalThis.VabesActionProps?.draw(svg,scene,progress,{left:handPosition(svg,'left'),right:handPosition(svg,'right'),cx:(actionRig.arms.left.x+actionRig.arms.right.x)/2,shoulderY:actionRig.arms.right.y,hipY:actionRig.feet.right.y,aim:options.aim||null});
  bodyProp(svg,scene,progress);
  funProp(svg,scene,progress);
- const rig=rigs.get(svg);if(!rig)return;let ball=rig.ball;
+ const rig=rigs.get(svg);if(!rig)return;paintForegroundHands(svg,rig,scene,progress);let ball=rig.ball;
  if(!ball){ball=svg.ownerDocument.createElementNS(ns,'g');ball.setAttribute('data-part','paper-ball');ball.setAttribute('aria-hidden','true');ball.innerHTML='<circle r="4.5" fill="#ede5d3" stroke="#ac9773" stroke-width=".8"/><path d="M-3-1 0-3 2 0-1 2 2 3" stroke="#b5a387" stroke-width=".7" fill="none"/>';svg.appendChild(ball);rig.ball=ball;rig.undo.push({node:ball,created:true});}
  const u=clamp(progress,0,1),catching=scene==='catch',active=(scene==='paper-toss'||catching)&&u>.12&&u<.86;ball.setAttribute('visibility',active?'visible':'hidden');if(!active)return;
  if(catching&&options.aim){const hand=handPosition(svg,'left'),aim=options.aim,box=svg.viewBox?.baseVal,minX=(box?.x||0)+10,maxX=(box?.x||0)+(box?.width||304)-10,minY=(box?.y||0)+10,maxY=(box?.y||0)+(box?.height||304)-10,k=clamp((u-.2)/.5,0,1),origin={x:clamp(hand.x+(Number(aim.x)||0)*110,minX,maxX),y:clamp(hand.y+(Number(aim.y)||0)*110,minY,maxY)},x=origin.x+(hand.x-origin.x)*k,y=origin.y+(hand.y-origin.y)*k-Math.sin(Math.PI*k)*14;ball.setAttribute('transform','translate('+x+' '+y+') rotate('+(k*220)+')');return;}
@@ -671,7 +764,7 @@ globalThis.VabesHandRig=Object.freeze({install,pose,prop,markup,destroy,solveArm
       case 'attention-flag':{
         const wave=Math.sin(t*7)*hold,signal=(.5+.5*Math.sin(t*8))*hold;p.armL=(100+5*wave)*h;p.elbowL=(85+3*wave)*h;p.reachL=.45*h;p.wristL=25*wave;p.armR=5*h;p.elbowR=8*hold;p.wristR=12*Math.sin(t*4)*hold;p.eyeX=-.12*hold;p.eyeY=-.15*hold;p.headTilt=2.2*wave;p.brow=-.8*hold;p.x=1.5*Math.sin(t*2)*hold;p.pulse=.7*signal;p.kneeR=3*signal;break;}
       case 'ship-tablet':{
-        const scroll=windowed(u,.3,.39,.62,.72);p.armL=-8*h;p.elbowL=-26*h;p.armR=14*h;p.elbowR=24*h;p.wristR=(-12+18*Math.sin(t*3))*scroll;p.eyeY=.58*h;p.eyeX=Math.sin(t*1.7)*.23*hold;p.headPitch=.32*h;p.headYaw=p.eyeX*.4;p.kneeL=3*hold;break;}
+        const scroll=windowed(u,.3,.39,.62,.72);p.armL=(-69-8*scroll)*h;p.elbowL=-18*h;p.reachL=.20*h;p.armR=14*h;p.elbowR=24*h;p.wristR=(-12+18*Math.sin(t*3))*scroll;p.eyeY=.58*h;p.eyeX=Math.sin(t*1.7)*.23*hold;p.headPitch=.32*h;p.headYaw=p.eyeX*.4;p.kneeL=3*hold;break;}
       case 'ship-lever':{
         const pull=windowed(u,.25,.42,.59,.76);p.armR=(12+26*pull)*h;p.elbowR=(8+24*pull)*h;p.wristR=-18*pull;p.armL=-7*h;p.x=-3*pull;p.bodyTwist=-4*pull;p.crouch=1.5*pull;p.kneeR=8*pull;p.eyeY=.45*h;p.headPitch=.22*h;break;}
       case 'ship-radar':{
@@ -681,7 +774,7 @@ globalThis.VabesHandRig=Object.freeze({install,pose,prop,markup,destroy,solveArm
       case 'ship-receive':{
         const caught=tap(.48,.28);p.armR=(-32+17*caught)*h;p.elbowR=-32*h;p.reachR=.16*h;p.wristR=22*caught;p.armL=-7*h;p.eyeX=.65*hold;p.eyeY=-.15*hold;p.headYaw=.34*hold;p.headTilt=-3*caught;p.y=-1.6*caught;p.eyeClose=.22*caught;p.pulse=.6*caught;break;}
       case 'ship-route':{
-        const trace=Math.sin(t*2)*hold;p.armR=14*h;p.elbowR=(18+10*trace)*h;p.wristR=28*trace;p.armL=-6*h;p.eyeX=.5*trace;p.eyeY=.48*h;p.headYaw=.3*trace;p.headPitch=.24*h;p.bodyTwist=2*trace;p.strideL=-1.5*hold;break;}
+        const trace=Math.sin(t*2)*hold;p.armR=14*h;p.elbowR=(18+10*trace)*h;p.wristR=28*trace;p.armL=(-68-6*trace)*h;p.elbowL=-18*h;p.reachL=.21*h;p.eyeX=.5*trace;p.eyeY=.48*h;p.headYaw=.3*trace;p.headPitch=.24*h;p.bodyTwist=2*trace;p.strideL=-1.5*hold;break;}
       case 'ship-shield':{
         const brace=windowed(u,.2,.34,.66,.84);p.armL=43*brace;p.armR=-43*brace;p.elbowL=37*brace;p.elbowR=-37*brace;p.reachL=.2*brace;p.reachR=.2*brace;p.strideL=-5*brace;p.strideR=5*brace;p.kneeL=12*brace;p.kneeR=12*brace;p.crouch=2*brace;p.headPitch=-.16*hold;p.brow=-1.2*hold;p.pulse=.45*brace;break;}
       case 'ship-dodge':{
@@ -787,8 +880,8 @@ globalThis.VabesHandRig=Object.freeze({install,pose,prop,markup,destroy,solveArm
       if(id==='coffee-break'){p.wingR=-46*h;p.headPitch=.18*h;p.eyeClose=.3*h;p.wingL=9*h;}
       if(id==='high-five'){p.wingR=-56*h;p.y=-2*e;p.headTilt=-3*h;p.eyeX=.35*h;}
     } else if(id.startsWith('turn-')) {p.eyeX=dir*.8*windowed(u,0,.13,.72,.91);p.headYaw=dir*.65*windowed(u,.1,.32,.71,1);p.headTilt=dir*3*peek;}
-    else if(id==='working-read'){const look=-.43+.86*ramp(u,.41,.59);p.eyeX=look*hold;p.eyeY=.4*hold;p.headPitch=.24*hold;p.headYaw=look*.5*hold;p.headTilt=-2*e;}
-    else if(id==='working-write'){p.eyeX=Math.sin(t*2.2)*.13*hold;p.eyeY=.55*hold;p.headPitch=.3*hold;p.headTilt=Math.sin(t*2.2)*1.2*e;p.wingR=-9*hold;p.footL=Math.sin(t*2.2)*.7*e;}
+    else if(id==='working-read'){const look=-.43+.86*ramp(u,.41,.59);p.eyeX=look*hold;p.eyeY=.4*hold;p.headPitch=.24*hold;p.headYaw=look*.5*hold;p.headTilt=-2*e;p.armL=-66*hold;p.elbowL=-16*hold;p.reachL=.17*hold;}
+    else if(id==='working-write'){p.eyeX=Math.sin(t*2.2)*.13*hold;p.eyeY=.55*hold;p.headPitch=.3*hold;p.headTilt=Math.sin(t*2.2)*1.2*e;p.wingR=-9*hold;p.armL=(-67-6*Math.sin(t*3))*hold;p.elbowL=-16*hold;p.reachL=.17*hold;p.footL=Math.sin(t*2.2)*.7*e;}
     else if(id==='working-think'){p.eyeX=-.55*windowed(u,0,.22,.5,.75);p.eyeY=-.6*peek;p.headYaw=-.28*peek;p.headTilt=-5*peek;p.headPitch=-.25*peek;p.pulse=.28*e;}
     else if(id==='working-build'){const beat=pulse((u*3)%1)*e;p.eyeY=.3*hold;p.headPitch=.16*hold+beat*.12;p.wingL=12*beat;p.wingR=-7*hold;p.crouch=.7*beat;p.pulse=.45*beat;}
     else if(id==='working-review'){p.eyeX=(-.55+1.1*ramp(u,.24,.39)-.55*ramp(u,.57,.73))*hold;p.eyeY=.25*hold;p.headYaw=p.eyeX*.55;p.headTilt=2*e;p.headPitch=.12*hold+.18*pulse((u-.68)/.24);}
@@ -818,8 +911,8 @@ globalThis.VabesHandRig=Object.freeze({install,pose,prop,markup,destroy,solveArm
   const cleanAim=value=>value&&typeof value==='object'&&!Array.isArray(value)&&Number.isFinite(value.x)&&Number.isFinite(value.y)?{x:clamp(value.x,-1,1),y:clamp(value.y,-1,1)}:null;
   class MotionDirector {
     constructor(options={}){this.theme=options.theme||'natural';this.character='balanced';this.aim=null;this.ambient=false;this.demo=false;this.activity=null;this.observedPresentation=null;this.listening=false;this.listenAmount=0;this.listenAge=0;this.pointerQuiet=20;this.clock=0;this.elapsed=0;this.sequence=0;this.active=false;this.id=null;this.pose=neutral();this.from=neutral();this.age=0;this.stopping=false;this.wait=0;this.talk=0;this.configure(options);}
-    configure(options={}){if(validThemes.has(options.theme))this.theme=options.theme;if(['calm','balanced','playful'].includes(options.character))this.character=options.character;if(typeof options.ambient==='boolean')this.ambient=options.ambient;if(typeof options.demo==='boolean')this.demo=options.demo;if('activity' in options){const next=typeof options.activity==='string'&&Object.prototype.hasOwnProperty.call(observedSceneMap,options.activity)?options.activity:null;if(next!==this.activity){this.activity=next;this.observedPresentation=null;}}if(typeof options.listening==='boolean'){if(options.listening&&!this.listening)this.listenAge=0;this.listening=options.listening;}return this.read();}
-    play(id,options={}){const scene=sceneMap.get(id);if(!scene)return false;this.id=id;this.scene=scene;this.elapsed=0;this.age=0;this.from={...this.pose};this.active=true;this.stopping=false;this.loop=options.loop===true&&scene.loopable;this.aim=cleanAim(options.aim);this.speed=clamp(options.speed??1,.5,1.5);this.intensity=clamp(options.intensity??1,.2,1);this.sequence++;return true;}
+    configure(options={}){if(validThemes.has(options.theme))this.theme=options.theme;if(['calm','balanced','playful'].includes(options.character))this.character=options.character;if(typeof options.ambient==='boolean')this.ambient=options.ambient;if(typeof options.managed==='boolean')this.managed=options.managed;if(typeof options.demo==='boolean')this.demo=options.demo;if('activity' in options){const next=typeof options.activity==='string'&&Object.prototype.hasOwnProperty.call(observedSceneMap,options.activity)?options.activity:null;if(next!==this.activity){this.activity=next;this.observedPresentation=null;}}if(typeof options.listening==='boolean'){if(options.listening&&!this.listening)this.listenAge=0;this.listening=options.listening;}return this.read();}
+    play(id,options={}){const scene=sceneMap.get(id);if(!scene)return false;this.id=id;this.scene=scene;this.elapsed=0;this.age=0;this.from={...this.pose};this.active=true;this.stopping=false;this.liveImpulse=options.liveImpulse===true;this.loop=options.loop===true&&scene.loopable;this.aim=cleanAim(options.aim);this.speed=clamp(options.speed??1,.5,1.5);this.intensity=clamp(options.intensity??1,.2,1);this.sequence++;return true;}
     playCue(cue,options={}){if(typeof cue!=='string'||!Object.prototype.hasOwnProperty.call(cueScenes,cue))return false;return this.play(cueScenes[cue],{...options,aim:Object.prototype.hasOwnProperty.call(options,'aim')?options.aim:cueAim[cue]});}
     stop(){if(this.stopping||!this.active)return;this.from={...this.pose};this.stopping=true;this.stopAge=0;this.active=true;}
     step(dt,input={},moving=true){
@@ -830,8 +923,8 @@ globalThis.VabesHandRig=Object.freeze({install,pose,prop,markup,destroy,solveArm
       this.observedPresentation=null;this.clock+=dt;this.wait+=dt;this.talk=smooth(this.talk,clamp(input.talk,0,1),24,dt);
       const listening=input.listening===true||this.listening;this.listenAmount=smooth(this.listenAmount,listening?1:0,6,dt);if(listening)this.listenAge+=dt;
       const urgent=input.waiting===true||['alert','attention'].includes(input.mood),social=this.talk>.06||listening;
-      if(!this.demo&&input.attention>.6){if(this.pointerQuiet>18&&!this.active&&!urgent&&!social)this.play('return-attention',{intensity:.65});this.pointerQuiet=0;}else this.pointerQuiet+=dt;
-      if(!this.demo&&this.active&&!this.stopping&&(urgent||(social&&this.scene?.group!=='conversation')))this.stop();
+      if(!this.demo&&!this.managed&&input.attention>.6){if(this.pointerQuiet>18&&!this.active&&!urgent&&!social)this.play('return-attention',{intensity:.65});this.pointerQuiet=0;}else this.pointerQuiet+=dt;
+      if(!this.demo&&this.active&&!this.stopping&&((urgent&&!this.liveImpulse)||(social&&this.scene?.group!=='conversation')))this.stop();
       if(this.stopping){this.stopAge+=dt;const k=1-ease(this.stopAge/.45);this.pose=Object.fromEntries(Object.entries(this.from).map(([key,v])=>[key,v*k]));if(this.stopAge>=.45){this.active=false;this.stopping=false;this.id=null;this.scene=null;this.elapsed=0;this.wait=0;this.pose=neutral();this.aim=null;}this.pose.talk=this.talk;return {...this.pose};}
       let p=neutral();
       if(this.active){
@@ -1086,7 +1179,14 @@ globalThis.VabesHandRig=Object.freeze({install,pose,prop,markup,destroy,solveArm
     }
     const wrapper=function(time,dt,moving){
       const visible=!this.hidden&&!this.ownerDocument.hidden&&(this.onScreen!==false||this.vabesPresentationVisible===true);
-      const state=input(),live=moving===true&&visible&&!options.isPaused?.(),scene=director.step(dt,{...state,theme},live);
+      const state=input(),live=moving===true&&visible&&!options.isPaused?.();
+      const sampleInput={...state,theme};
+      let scene;
+      if(live&&director.managed&&director.active&&dt>.05){
+        let remaining=Math.min(dt,.5);
+        while(remaining>.05&&director.active){scene=director.step(.05,sampleInput,true);remaining-=.05;}
+        if(director.active)scene=director.step(remaining,sampleInput,true);
+      }else scene=director.step(dt,sampleInput,live);
       const presentation=director.presentation();
       const consoleAllowed=live&&!state.reduced&&!director.active&&!director.listening&&state.talk<.025&&state.flight<.03&&!this.liftInfo;
       consoleApplied={...consoleRequest,amount:consoleAllowed?consoleRequest.amount:0,allowed:consoleAllowed};

@@ -11,7 +11,8 @@ test('index embeds project plan launch bundle and project page', () => {
   assert.match(html, /VabesProjectPlanLaunch/);
   assert.match(html, /id="s-project"/);
   assert.match(html, /id="projectWorkspace"/);
-  assert.match(html, /data-sec="project"/);
+  assert.match(html, /data-nav-aliases="home,project"/);
+  assert.doesNotMatch(html, /<a\b[^>]*\bdata-sec="project"/);
   assert.match(html, /function renderProjectPage/);
   assert.match(html, /function openProjectWorkspace/);
   assert.match(html, /data-project-open/);

@@ -8,6 +8,8 @@ node_modules/
 logs/
 *.tmp
 *.pid
+**/.dispatch/chats/planning-*.json
+**/.dispatch/chats/archive/
 **/secrets/
 .claude/settings.local.json
 **/telegram.json

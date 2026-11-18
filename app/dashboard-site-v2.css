@@ -325,3 +325,13 @@ textarea:focus-visible,
   outline: 2px solid var(--brand);
   outline-offset: 3px;
 }
+
+/* Match the public site's Russian typography while preserving state colors. */
+html:lang(ru) body {
+  font-family: "Segoe UI", Inter, system-ui, sans-serif;
+  font-feature-settings: normal;
+}
+html:lang(ru) :is(h1, h2, h3) {
+  letter-spacing: -.018em;
+  line-height: 1.12;
+}

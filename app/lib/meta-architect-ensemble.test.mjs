@@ -10,7 +10,7 @@ import {
 test('routesForMetaLevel picks L trio and respects enabled subset', () => {
   assert.deepEqual(routesForMetaLevel('L'), META_ROUTE_BY_LEVEL.L);
   assert.deepEqual(routesForMetaLevel('L', ['cursor', 'claude']), ['cursor', 'claude']);
-  assert.deepEqual(routesForMetaLevel('S'), ['cursor']);
+  assert.deepEqual(routesForMetaLevel('S'), ['codex']);
 });
 
 test('synthesizeMetaAssembly merges ok lanes and lists failures', () => {
@@ -40,7 +40,7 @@ test('runMetaArchitectEnsemble runs injected lanes in parallel', async () => {
     runCli,
   });
   assert.equal(r.ok, true);
-  assert.deepEqual(r.routes, ['cursor', 'codex']);
+  assert.deepEqual(r.routes, ['codex', 'cursor']);
   assert.equal(seen.length, 2);
   assert.match(r.assembly, /cursor:иерархия/);
 });

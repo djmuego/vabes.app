@@ -1,0 +1,97 @@
+# Register or remove per-user autostart tasks for the Vabes board (no elevation).
+param([switch]$WhatIf, [switch]$Remove)
+
+$ErrorActionPreference = 'Stop'
+$TaskStartName = 'Vabes Board Start'
+$TaskWatchdogName = 'Vabes Board Watchdog'
+$root = [IO.Path]::GetFullPath((Split-Path -Parent $PSScriptRoot))
+$marker = Join-Path $root '.tmp\install-autostart-registered.marker'
+$startScript = Join-Path $PSScriptRoot 'start-monitor.ps1'
+$watchdogScript = Join-Path $PSScriptRoot 'board-watchdog.ps1'
+$pwsh = Join-Path $env:WINDIR 'System32\WindowsPowerShell\v1.0\powershell.exe'
+
+function Get-TaskXml([string]$description, [string]$command, [string]$arguments, [hashtable]$trigger) {
+  $startBoundary = if ($trigger.AtLogon) { '' } else { "<StartBoundary>$([datetime]::Now.ToString('s'))</StartBoundary>" }
+  $triggerXml = if ($trigger.AtLogon) {
+    '<Triggers><LogonTrigger><Enabled>true</Enabled></LogonTrigger></Triggers>'
+  } else {
+    "<Triggers><TimeTrigger><Repetition><Interval>PT$($trigger.IntervalMinutes)M</Interval></Repetition><Enabled>true</Enabled>$startBoundary</TimeTrigger></Triggers>"
+  }
+  return @"
+<Task version="1.2" xmlns="http://schemas.microsoft.com/windows/2004/02/mit/task">
+  <RegistrationInfo><Description>$description</Description></RegistrationInfo>
+  $triggerXml
+  <Principals><Principal id="Author"><LogonType>InteractiveToken</LogonType><RunLevel>LeastPrivilege</RunLevel></Principal></Principals>
+  <Settings>
+    <MultipleInstancesPolicy>IgnoreNew</MultipleInstancesPolicy>
+    <DisallowStartIfOnBatteries>false</DisallowStartIfOnBatteries>
+    <StopIfGoingOnBatteries>false</StopIfGoingOnBatteries>
+    <AllowHardTerminate>true</AllowHardTerminate>
+    <StartWhenAvailable>true</StartWhenAvailable>
+    <RunOnlyIfNetworkAvailable>false</RunOnlyIfNetworkAvailable>
+    <Enabled>true</Enabled>
+    <Hidden>true</Hidden>
+    <ExecutionTimeLimit>PT2H</ExecutionTimeLimit>
+    <Priority>7</Priority>
+  </Settings>
+  <Actions Context="Author">
+    <Exec>
+      <Command>$command</Command>
+      <Arguments>$arguments</Arguments>
+      <WorkingDirectory>$root</WorkingDirectory>
+    </Exec>
+  </Actions>
+</Task>
+"@
+}
+
+function Show-TaskDefinitions {
+  $startArgs = "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$startScript`" -NoWindow"
+  $watchArgs = "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$watchdogScript`""
+  Write-Output "TASK $TaskStartName"
+  Write-Output "  trigger: At logon (current user)"
+  Write-Output "  hidden: true"
+  Write-Output "  action: $pwsh $startArgs"
+  Write-Output "TASK $TaskWatchdogName"
+  Write-Output "  trigger: every 5 minutes"
+  Write-Output "  hidden: true"
+  Write-Output "  action: $pwsh $watchArgs"
+}
+
+function Remove-VabesAutostartTasks {
+  foreach ($name in @($TaskStartName, $TaskWatchdogName)) {
+  if (Get-ScheduledTask -TaskName $name -ErrorAction SilentlyContinue) {
+      Unregister-ScheduledTask -TaskName $name -Confirm:$false
+    }
+  }
+  if (Test-Path -LiteralPath $marker) { Remove-Item -LiteralPath $marker -Force }
+}
+
+function Install-VabesAutostartTasks {
+  $startXml = Get-TaskXml 'Start Vabes board hidden at logon.' $pwsh `
+    "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$startScript`" -NoWindow" @{ AtLogon = $true }
+  $watchXml = Get-TaskXml 'Watch Vabes board health every five minutes.' $pwsh `
+    "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$watchdogScript`"" @{ IntervalMinutes = 5 }
+  Register-ScheduledTask -TaskName $TaskStartName -Xml $startXml -Force | Out-Null
+  Register-ScheduledTask -TaskName $TaskWatchdogName -Xml $watchXml -Force | Out-Null
+  if (!(Test-Path -LiteralPath (Split-Path $marker) -PathType Container)) {
+    New-Item -ItemType Directory -Path (Split-Path $marker) -Force | Out-Null
+  }
+  [IO.File]::WriteAllText($marker, (Get-Date).ToString('o'), [Text.UTF8Encoding]::new($false))
+}
+
+if ($WhatIf) {
+  Show-TaskDefinitions
+  Write-Output 'WHATIF: no scheduled tasks were registered'
+  exit 0
+}
+
+if ($Remove) {
+  Remove-VabesAutostartTasks
+  Write-Output "Removed tasks: $TaskStartName, $TaskWatchdogName"
+  exit 0
+}
+
+Show-TaskDefinitions
+Install-VabesAutostartTasks
+Write-Output "Installed or updated tasks: $TaskStartName, $TaskWatchdogName"

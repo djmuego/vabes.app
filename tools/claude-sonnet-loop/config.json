@@ -1,5 +1,5 @@
 {
-  "_comment": "Vabes lane S - Claude Sonnet (reviewer of Codex branches + light implementer). Copied from Luna claude-sonnet-loop (chief architect 01.11).",
+  "_comment": "Vabes lane S - Claude Sonnet, reviewer in the audit flow (docs/audit-2026-11-11/lanes/LANES-RUN.en.md, architect 17.11; idle pause 180 -> 30 min). Copied from Luna claude-sonnet-loop (chief architect 01.11).",
   "command": "claude",
   "args": [
     "-p",
@@ -15,11 +15,11 @@
   "workdir": "D:\\project\\vabes.app",
   "iterationTimeoutMinutes": 45,
   "pauseBetweenIterationsSeconds": 60,
-  "idlePauseMinutes": 180,
+  "idlePauseMinutes": 30,
   "maxConsecutiveFailures": 3,
   "maxIterations": 1000,
   "promptViaStdin": true,
-  "dailyMaxIterations": 10,
+  "dailyMaxIterations": 40,
   "capSince": "2026-11-01T03:46:24",
   "idleBaseMinutes": 30
 }

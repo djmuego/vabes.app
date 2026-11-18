@@ -1,6 +1,8 @@
 // Vabes local cycle dashboard. Physical workspace: D:\project\vabes.app.
 // Read-only status routes; control uses the page token and an allowed local Origin.
 import http from 'node:http';
+import { createMonitorChatImageRuntime, CHAT_IMAGE_PATHS } from './lib/monitor-chat-image-runtime.mjs';
+import { createMonitorAnnotateStatic } from './lib/monitor-annotate-static.mjs';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -9,8 +11,11 @@ import crypto from 'node:crypto';
 import { createAudioGallery } from './audio-gallery-server.mjs';
 import { attachMascotThemes, serveMascotRequest } from './mascot-delivery.mjs';
 import { handleHubRoute } from './lib/hub-route.mjs';
+import { hubVerificationDirectory, readHubVerificationEvents } from './lib/hub-verification-events.mjs';
 import { createTelegramSettings } from './telegram-settings.mjs';
-import { createPdfReport, normalizeReportPeriod } from './pdf-report.mjs';
+import { createTelegramBotInbound } from './telegram-bot-inbound.mjs';
+import { createPdfReport, normalizeReportPeriod, selectReportData } from './pdf-report.mjs';
+import { compactReportMarkdown } from './lib/report-compact.mjs';
 import { createAttentionSettings, createAttentionIncidents, attentionDecisionEligible, appendAttentionHandoff } from './attention-settings.mjs';
 import { providerLimitLabel } from './provider-limit.mjs';
 import { resolveMonitorProviderLimit } from './lib/monitor-provider-limit.mjs';
@@ -19,17 +24,51 @@ import { createProjectRegistry, pickProjectFolder, cancelProjectFolder } from '.
 import { createManagedCycleFiles, managedProviderStatus } from './managed-loop.mjs';
 import { handlePlanApiGet } from './lib/monitor-plan-api.mjs';
 import { handleChatApi } from './lib/monitor-chat-api.mjs';
+import { CONV_API_PATHS, conversationApiEnabled, handleConversationApi } from './lib/monitor-conversation-api.mjs';
+import { createLocalSttApi } from './lib/monitor-local-stt-api.mjs';
+import { createMonitorAccountRuntime } from './lib/monitor-account-runtime.mjs';
+import { handlePlanningChatState } from './lib/planning-chat-state.mjs';
+import { createPlanningPassportRuntime } from './lib/monitor-planning-passport-api.mjs';
+import { chatTerminalAsset, createChatTerminal } from './lib/chats-terminal.mjs';
+import { captureCycleProcessOutput, createCycleFeed } from './lib/terminal-cycle-feed.mjs';
+import { terminalCycleLaunch, terminalCycleScript, terminalCycleSupportsOnce } from './lib/terminal-cycle-launch.mjs';
+import { handleChatFiles } from './lib/chats-files.mjs';
+import { resolveChatDispatchDir as resolveChatProjectDir } from './lib/chat-sessions.mjs';
+import { handleMonitorPowerPolicyApi } from './lib/monitor-power-policy-api.mjs';
+import { createProjectCleanup } from './lib/project-cleanup.mjs';
+import { handleMonitorProjectCleanupApi } from './lib/monitor-project-cleanup-api.mjs';
+import { createWindowsPowerPolicy } from './lib/windows-power-policy.mjs';
+import { createWifiSignalTelemetry } from './lib/monitor-network-telemetry.mjs';
+import { projectConnectorStatus } from './lib/connector-status-projection.mjs';
 import { handleMcpApi } from './lib/monitor-mcp-api.mjs';
+import { serveDashboardBrowserModule } from './lib/dashboard-browser-modules.mjs';
 import { createVabesMcpStack, VABES_MCP_STACK_ALLOWED } from './lib/vabes-mcp-stack.mjs';
 import { handleStackLibraryApi } from './lib/monitor-stack-library-api.mjs';
+import { handleLibraryCatalogApi } from './lib/monitor-library-catalog-api.mjs';
 import { createOwlDataBackup, lastOwlBackupMeta } from './lib/vabes-owl-backup.mjs';
 import { handleProjectIntegrPost } from './lib/monitor-project-integr-api.mjs';
 import { validateProjectPriorityPayload } from './lib/plan-model.mjs';
 import { createOwlBrain, parseCommands, newCommandId } from './owl-brain.mjs';
 import { spawn as rawSpawn, execFileSync } from 'node:child_process';
+import { readPackageVersion, createClientBuildTracker } from './lib/monitor-client-build.mjs';
+import { nodeMajorVersion } from './lib/resolve-node-candidates.mjs';
+import { sessionTokenRouteAllowed } from './lib/monitor-session-token-route.mjs';
+import {
+  authorizeLocalRequest,
+  applyReadOnlyCors,
+  hostAllowed,
+} from './lib/local-request-auth.mjs';
+import { createRestartGate } from './lib/monitor-restart-gate.mjs';
+import { appendBoardRestartEntry } from './lib/monitor-board-restart-ledger.mjs';
+import { probeBoardStatus } from './lib/monitor-single-instance.mjs';
+import { writeMonitorPageTokenFile } from './lib/monitor-page-token-file.mjs';
+import { createMonitorStatusCache } from './lib/monitor-status-cache.mjs';
+import { createMonitorLoopLag } from './lib/monitor-loop-lag.mjs';
+import { handleDiagnosticsApi } from './lib/monitor-diagnostics-api.mjs';
 function spawn(cmd, args, opts) { const c = rawSpawn(cmd, args, opts); c.on('error', (e) => { console.error('spawn error', cmd, e.message); slog(`spawn error ${cmd}: ${e.message}`); }); return c; }
 
 const here = path.dirname(fileURLToPath(import.meta.url));
+const annotateStatic = createMonitorAnnotateStatic(here);
 const audioGallery = createAudioGallery({appDir:here,soundDir:path.join(here,'..','widget','sounds')});
 const cfg = JSON.parse(fs.readFileSync(path.join(here, 'lanes.json'), 'utf8'));
 const env = (s) => s.replace(/%([^%]+)%/g, (_, k) => process.env[k] ?? '');
@@ -38,9 +77,16 @@ const LOGS = process.env.LOGS_ROOT || 'D:\\project\\logs';
 const LT = path.join(LOGS, '_tools');
 const LINE = /^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2})\S*\s+(.*)$/;
 const IS_WIN = process.platform === 'win32';
-const VERSION = '7.3.1'; const STARTED = Date.now();
+const wifiTelemetry = createWifiSignalTelemetry();
+wifiTelemetry.start();
+const VERSION = readPackageVersion(path.join(here, '..', 'package.json')); const STARTED = Date.now();
 const TMP = path.join(here, '..', '.tmp'); try { fs.mkdirSync(TMP, { recursive: true }); } catch {}
 const projectRegistry = createProjectRegistry({ file: process.env.VABES_PROJECTS_FILE || path.join(process.env.LOCALAPPDATA || path.join(os.homedir(), '.local', 'share'), 'Vabes', 'projects.json'), legacyProjects: cfg.projects || {}, legacyLanes: cfg.lanes || [], createManagedCycle: createManagedCycleFiles, managedProviders: () => ['codex'], providerDetails: managedProviderStatus });
+const projectCleanup = createProjectCleanup({
+  journalPath: path.join(here, '..', '.tmp', 'project-cleanup.jsonl'),
+  log: (msg) => slog(msg),
+  readBoard: () => fs.promises.readFile(path.join(here, '..', 'BOARD.md'), 'utf8').catch(() => ''),
+});
 projectRegistry.apply(cfg);
 const SRVLOG = process.env.LOOPS_MONITOR_LOG || path.join(TMP, 'loops-monitor-server.log');
 // Секреты (токены ботов, ключи API, приватные ключи) никогда не попадают в доски, OWNER-ANSWERS и журнал сервера.
@@ -48,8 +94,12 @@ const SECRET_RX = /\b\d{8,10}:[A-Za-z0-9_-]{30,}\b|\bsk-[A-Za-z0-9_-]{20,}\b|\bs
 const maskSecrets = (s) => String(s).replace(SECRET_RX, '[SECRET]');
 let owlBrain = null; // W77/W78 — создаётся ниже, перед сервером
 function slog(msg) { try { fs.appendFileSync(SRVLOG, `${new Date().toISOString()} ${maskSecrets(msg)}\n`); } catch {} }
+const loopLag = createMonitorLoopLag({ log: (line) => slog(line) });
 process.on('uncaughtException', (e) => { slog('uncaught: ' + (e && e.stack || e)); });
 process.on('unhandledRejection', (e) => { slog('unhandled: ' + (e && e.stack || e)); });
+const NODE_VERSION = process.versions.node;
+const NODE_OUTDATED = nodeMajorVersion(NODE_VERSION) < 24;
+if (NODE_OUTDATED) slog(`node runtime outdated: ${NODE_VERSION}; board expects Node 24+`);
 
 // ---------- чтение файлов ----------
 const dec8 = new TextDecoder('utf-8', { fatal: true }); const dec1251 = new TextDecoder('windows-1251');
@@ -170,7 +220,7 @@ function currentTask(l, sinceT) {
 function latestIterLog(l, t) {
   try {
     const dd = path.join(l.dir, 'logs', new Date(t || Date.now()).toLocaleDateString('sv-SE'));
-    return fs.readdirSync(dd).filter((x) => x.startsWith('iteration-')).map((x) => path.join(dd, x)).sort((a, b) => mtimeOf(b) - mtimeOf(a))[0] || null;
+    return fs.readdirSync(dd).filter((x) => /^iteration-.*\.log$/i.test(x)).map((x) => path.join(dd, x)).sort((a, b) => mtimeOf(b) - mtimeOf(a))[0] || null;
   } catch { return null; }
 }
 
@@ -197,21 +247,23 @@ function parseLog(l, bytes = 96 * 1024) {
 
 // ---------- состояние цикла ----------
 const pendingRestart = new Map();
+function laneProviderLimit(l, now, { open, iters }) {
+  const last = iters.at(-1);
+  return resolveMonitorProviderLimit({
+    provider: l.vendor,
+    now,
+    latestAttemptAt: open?.start || last?.start || 0,
+    successAt: Math.max(0, ...iters.filter(r => r.type !== 'NONE' && (r.exit === 0 || r.exit == null)).map(r => r.t)),
+    iterLogTail: tail(latestIterLog(l, open?.start || last?.t), 64 * 1024),
+  });
+}
 function laneStatus(l, now, P) {
   P = P || parseLog(l);
   const conf = readJson(path.join(l.dir, 'config.json')) || {};
   const stopTxt = readText(path.join(l.dir, 'STOP'));
   const pid = Number((readText(path.join(l.dir, 'loop.pid')) || '').trim()) || 0;
   const { lines, iters: results, open, mtime } = P;
-  const lastIteration = results[results.length - 1];
-  const providerOutput = tail(latestIterLog(l, open?.start || lastIteration?.t), 64 * 1024);
-  const providerLimit = resolveMonitorProviderLimit({
-    provider: l.vendor,
-    now,
-    latestAttemptAt: open?.start || lastIteration?.start || 0,
-    successAt: Math.max(0, ...results.filter(r => r.type !== 'NONE' && (r.exit === 0 || r.exit == null)).map(r => r.t)),
-    iterLogTail: providerOutput,
-  });
+  const providerLimit = laneProviderLimit(l, now, P);
   const last = lines[lines.length - 1];
   const dayStart = new Date(); dayStart.setHours(0, 0, 0, 0);
   let capFrom = dayStart.getTime(); if (conf.capSince) { const cs = new Date(conf.capSince).getTime(); if (cs > capFrom && cs <= now) capFrom = cs; }
@@ -416,7 +468,8 @@ function machine() {
   let release = null;
   if (rel) { const g = (k) => ((rel.match(new RegExp('^\\s*' + k + '\\s*=\\s*(.*)$', 'mi')) || [])[1] || '').trim(); const pur = g('purpose'), own = g('owner').replace(/^lane-/, ''), since = g('since');
     release = pur ? { what: pur.replace(/-release$/, '').replace(/^RELEASE\s+/i, ''), who: own, since: since ? since.slice(11, 16) : '' } : { what: clean(rel.replace(/\r?\n/g, ' · ')).slice(0, 60), who: '', since: '' }; }
-  return { ramFreeGB: +(os.freemem() / 2 ** 30).toFixed(1), ramTotalGB: +(os.totalmem() / 2 ** 30).toFixed(0), cpu: cpuLoad(), disk, slots, release: release ? `${release.what}${release.who ? ' · ' + release.who : ''}${release.since ? ' · с ' + release.since : ''}` : null, releaseInfo: release, stand: rc, procs: PROCS };
+  const wifi = wifiTelemetry.snapshot();
+  return { ramFreeGB: +(os.freemem() / 2 ** 30).toFixed(1), ramTotalGB: +(os.totalmem() / 2 ** 30).toFixed(0), cpu: cpuLoad(), disk, slots, ...(wifi ? { wifi } : {}), release: release ? `${release.what}${release.who ? ' · ' + release.who : ''}${release.since ? ' · с ' + release.since : ''}` : null, releaseInfo: release, stand: rc, procs: PROCS };
 }
 // кто занимает память (Windows, раз в 30 с, асинхронно)
 let PROCS = null;
@@ -446,13 +499,33 @@ function lamp(ls) {
   else if (ls.every((l) => l.power === 'off' || l.power === 'hold')) lampC = 'gray';
   return { lamp: lampC, on, total: ls.length };
 }
-function status() {
+// Only the verified percentage leaves the plan API's protected scope.
+let galaxyReadiness = new Map(), galaxyReadinessAt = 0;
+function readGalaxyReadiness(projects, now) {
+  if (now < galaxyReadinessAt) return galaxyReadiness;
+  const next = new Map();
+  for (const key of Object.keys(projects)) {
+    try {
+      const { body } = handlePlanApiGet(key, projects);
+      const value = body.readiness?.verified ?? body.totals?.verified;
+      if (body.state === 'ok' && Number.isFinite(value) && value >= 0 && value <= 100) next.set(key, value);
+    } catch (error) {
+      slog('galaxy readiness ' + key + ': ' + error.message);
+    }
+  }
+  galaxyReadiness = next;
+  galaxyReadinessAt = now + 30_000;
+  return galaxyReadiness;
+}
+function buildStatus() {
   const now = Date.now();
   RU = {}; WAIT = {};
-  const projects = Object.entries(cfg.projects || {}).map(([key, pr]) => {
+  const projectConfig = cfg.projects || {};
+  const readiness = readGalaxyReadiness(projectConfig, now);
+  const projects = Object.entries(projectConfig).map(([key, pr]) => {
     const st = readJson(pr.statusFile); const mt = mtimeOf(pr.statusFile);
     RU[key] = (st && st.tasks) || {}; WAIT[key] = (st && st.waiting) || {};
-    return { key, name: pr.name || key, icon: typeof pr.icon === 'string' ? pr.icon : null, status: st, ageMin: mt ? Math.round((now - mt) / 60000) : null };
+    return { key, name: pr.name || key, icon: typeof pr.icon === 'string' ? pr.icon : null, status: st, readiness: readiness.get(key) ?? null, ageMin: mt ? Math.round((now - mt) / 60000) : null };
   });
   const lanes = cfg.lanes.map((l) => laneStatus(l, now));
   const feed = lanes.flatMap((l) => l.recent.map((r) => ({ ...r, n: l.n, project: l.project, lane: l.lane, vendor: l.vendor }))).sort((a, b) => b.t - a.t).slice(0, 60);
@@ -489,13 +562,39 @@ function status() {
   const idleN = lanes.filter((l) => l.state === 'idle').length; if (idleN >= 3) neck.push({ level: 'amber', icon: '⏸', text: `${idleN} циклов без задач — очереди пустые или ждут планов Opus` });
   const capN = lanes.filter((l) => l.state === 'cap').length; if (capN >= 4) neck.push({ level: 'gray', icon: '🔋', text: `${capN} циклов выбрали дневной лимит — подписки используются на полную` });
   const sum = { working: count((l) => l.state === 'working'), idle: count((l) => l.state === 'idle' || l.state === 'pause'), cap: count((l) => l.state === 'cap'), stopped: count((l) => l.state === 'stopped' || l.state === 'hold'), stuck: count((l) => l.state === 'stuck'), attention: attention.filter((a) => a.level !== 'gray').length, warn: lanes.filter((l) => (l.alerts || []).some((a) => a.level !== 'gray')).length, releasesToday: releasesToday.length, blockedToday: blockedToday.length, unitsToday: lanes.reduce((a, l) => a + l.doneToday, 0) };
+  const mcpSnapshot = mcpStatusSafe();
+  const owlPublic = owlStatusSafe();
+  restartGate.tick();
+  const gateView = restartGate.statusSnapshot();
+  const clientBuild = clientBuildTracker.clientBuild;
   return {
-    version: VERSION, started: STARTED, now, machine: m, logs: L2, bottlenecks: neck, apps: (cfg.apps || []).map((a) => ({ id: a.id, group: a.group, title: a.title, confirm: a.confirm || null, ok: !!findPult(a.file) })), attention, decisions, projects, power, lanes, feed, releasesToday, blockedToday,
+    version: VERSION, started: STARTED, clientBuild, node: NODE_VERSION, now, machine: m, logs: L2, bottlenecks: neck, apps: (cfg.apps || []).map((a) => ({ id: a.id, group: a.group, title: a.title, confirm: a.confirm || null, ok: !!findPult(a.file) })), attention, decisions, projects, power, lanes, feed, releasesToday, blockedToday,
+    systemEvents: readHubVerificationEvents(hubVerificationDirectory(path.join(here, '..')), now),
     summary: sum, telegram: tgStatus(), projectRegistry: projectRegistry.status(), attentionPolicy: attentionSettings.publicStatus(), guard: { ...GUARD, events: guardEvents.slice(0, 10), dups: lanes.filter((l) => l.dup > 1).map((l) => l.n) },
     caps: { total: lanes.reduce((a, l) => a + (l.cap || 0), 0), used: lanes.reduce((a, l) => a + (l.capUsed || 0), 0) }, tokens: TOKS,
     owl: owlStatusSafe(),
-    mcp: mcpStatusSafe(),
+    mcp: mcpSnapshot,
+    connectorStatus: projectConnectorStatus({
+      mcp: mcpSnapshot,
+      providers: owlPublic?.providers,
+      cliRoutes: [{ id: 'claude' }, { id: 'cursor' }, { id: 'codex' }],
+    }),
+    runtime: {
+      node: NODE_VERSION,
+      nodeOutdated: NODE_OUTDATED,
+      clientBuild,
+      ...gateView,
+    },
+    diagnostics: {
+      loopLag: loopLag.snapshot(),
+    },
+    ...gateView,
   };
+}
+
+const statusCache = createMonitorStatusCache({ compute: buildStatus, ttlMs: 1000 });
+function status() {
+  return statusCache.get().body;
 }
 
 // ---------- подробности цикла (поп-ап) ----------
@@ -530,26 +629,68 @@ function laneDetail(n) {
 
 // ---------- управление ----------
 const TOKEN = crypto.randomBytes(16).toString('hex');
+const clientBuildTracker = createClientBuildTracker({ appDir: here });
+let monitorInFlightWork = 0;
+const restartGate = createRestartGate({ getInFlight: () => monitorInFlightWork });
+const RESTART_LEDGER = path.join(TMP, 'board-restarts.jsonl');
+const powerPolicy = createWindowsPowerPolicy();
 const PULT = cfg.pult || 'D:\\project\\_ПУЛЬТ';
 function findPult(name) { for (const d of ['Циклы', 'Приложения', 'Сервис', '']) { const f = path.join(PULT, d, name); if (fs.existsSync(f)) return f; } return null; }
 function launcherOf(l) { if (l.launcher && fs.existsSync(l.launcher)) return l.launcher; return l.launcher ? findPult(path.basename(l.launcher)) : null; }
 function laneRunning(l) { const pid = Number((readText(path.join(l.dir, 'loop.pid')) || '').trim()) || 0; const last = tail(path.join(l.dir, 'logs', 'loop.log'), 4096).lines.filter(Boolean).pop() || ''; return alive(pid) && !/loop finished|exiting/.test(last); }
-function launch(l) { // запуск лаунчера скрыто: без окон, cmd закрывается сам, когда цикл остановится
-  if (laneProcs(l).length) return 'уже запущен (процесс найден) — второй раз не запускаю';
-  if (l.managed) { spawn(process.execPath, [path.join(here, 'managed-loop.mjs'), '--cycle', l.dir], { detached: true, windowsHide: true, stdio: 'ignore' }).unref(); return 'управляемый цикл запущен'; }
-  const lf = launcherOf(l); if (!lf) return 'нет лаунчера ' + (l.launcher || '');
-  if (l.imported && /\.ps1$/i.test(lf)) { spawn('powershell.exe', ['-NoLogo', '-NoProfile', '-NonInteractive', '-WindowStyle', 'Hidden', '-ExecutionPolicy', 'Bypass', '-File', lf], { detached: true, windowsHide: true, stdio: 'ignore' }).unref(); return 'запущен'; }
-  spawn('cmd.exe', ['/d', '/s', '/c', `""${lf}""`], { windowsVerbatimArguments: true, detached: true, windowsHide: true, stdio: 'ignore' }).unref();
-  return 'запущен';
+const launchingLanes = new Map();
+const terminalStartPreparations = new Map();
+function launch(l, { once = false, onLaunch, terminal } = {}) {
+  if ((launchingLanes.get(l.n)?.until || 0) > Date.now() || laneProcs(l).length) return 'уже запущен (процесс найден) — второй раз не запускаю';
+  const env = { ...process.env };
+  delete env.VABES_LOOP_ONCE;
+  if (once && !l.managed) env.VABES_LOOP_ONCE = '1';
+  const opts = { env, detached: true, windowsHide: true, stdio: 'ignore' };
+  let child, terminalPlan;
+  if (terminal) {
+    const system = path.join(process.env.SystemRoot || 'C:\\Windows', 'System32');
+    const local = process.env.LOCALAPPDATA;
+    const toolDirs = IS_WIN ? [
+      'D:\\project\\tools\\node\\node-v24.20.0-win-x64',
+      ...(local ? [path.join(local, 'cursor-agent'), path.join(local, 'Programs', 'cursor', 'resources', 'app', 'bin')] : []),
+    ].filter(dir => fs.existsSync(dir)) : [];
+    terminalPlan = terminalCycleLaunch(l, {
+      ...terminal, once, node: process.execPath, managedScript: path.join(here, 'managed-loop.mjs'),
+      powershell: path.join(system, 'WindowsPowerShell', 'v1.0', 'powershell.exe'), cmd: path.join(system, 'cmd.exe'),
+      env, toolDirs,
+    });
+    if (!terminalPlan) return 'нет лаунчера';
+    child = spawn(terminalPlan.cmd, terminalPlan.args, terminalPlan.opts);
+  } else if (l.managed) {
+    child = spawn(process.execPath, [path.join(here, 'managed-loop.mjs'), '--cycle', l.dir, ...(once ? ['--once'] : [])], opts);
+  } else {
+    const lf = launcherOf(l); if (!lf) return 'нет лаунчера ' + (l.launcher || '');
+    if (once) {
+      child = spawn('powershell.exe', ['-NoLogo', '-NoProfile', '-NonInteractive', '-WindowStyle', 'Hidden', '-ExecutionPolicy', 'Bypass', '-File', path.join(l.dir, 'cursor-loop.ps1')], opts);
+    } else if (l.imported && /\.ps1$/i.test(lf)) {
+      child = spawn('powershell.exe', ['-NoLogo', '-NoProfile', '-NonInteractive', '-WindowStyle', 'Hidden', '-ExecutionPolicy', 'Bypass', '-File', lf], opts);
+    } else {
+      child = spawn('cmd.exe', ['/d', '/s', '/c', `""${lf}""`], { ...opts, windowsVerbatimArguments: true });
+    }
+  }
+  const pending = { until: Date.now() + 15_000 };
+  launchingLanes.set(l.n, pending);
+  const clear = () => { if (launchingLanes.get(l.n) === pending) launchingLanes.delete(l.n); };
+  child.once('error', clear);
+  child.once('exit', clear);
+  setTimeout(clear, 15_000).unref();
+  child.unref();
+  onLaunch?.(child, terminalPlan);
+  return l.managed ? 'управляемый цикл запущен' : 'запущен';
 }
-function startLane(l) {
+function startLane(l, options) {
   const sf = path.join(l.dir, 'STOP'); const st = readText(sf);
-  if (st && /HOLD/.test(st)) return 'HOLD — ждёт решения владельца, не запускаю';
+  if (st && (options?.terminal ? /HOLD|AUTO-STOP/i : /HOLD/).test(st)) return 'HOLD — ждёт решения владельца, не запускаю';
   if (st) { try { fs.unlinkSync(sf); } catch { return 'не удалось снять STOP'; } }
   if (laneRunning(l)) return st ? 'стоп отменён — цикл продолжает работу' : 'уже работает';
-  return launch(l);
+  return launch(l, options);
 }
-function stopLane(l) { pendingRestart.delete(l.n); const sf = path.join(l.dir, 'STOP'); if (!readText(sf)) fs.writeFileSync(sf, 'stop (табло ' + new Date().toISOString() + ')'); return 'остановится после текущей итерации'; }
+function stopLane(l) { terminalStartPreparations.delete(l.n); pendingRestart.delete(l.n); const sf = path.join(l.dir, 'STOP'); if (!readText(sf)) fs.writeFileSync(sf, 'stop (табло ' + new Date().toISOString() + ')'); return 'остановится после текущей итерации'; }
 function pauseLane(l) {
   const st = laneStatus(l, Date.now());
   if (st.power === 'hold') return 'HOLD — ждёт решения владельца';
@@ -563,6 +704,7 @@ function killLane(l) {
   try { return execFileSync('powershell.exe', ['-NoLogo', '-NoProfile', '-NonInteractive', '-WindowStyle', 'Hidden', '-Command', ps], { env: { ...process.env, LANE_PID: String(pid), LANE_DIR: l.dir, MANAGED_LOOP: l.managed ? '1' : '0' }, windowsHide: true, timeout: 20000, encoding: 'utf8' }).trim(); } catch (e) { return 'kill error: ' + e.message; }
 }
 function restartLane(l) {
+  terminalStartPreparations.delete(l.n);
   const st = laneStatus(l, Date.now());
   if (!st.procAlive) return startLane(l);
   if (st.inIteration && st.state !== 'stuck') { stopLane(l); pendingRestart.set(l.n, Date.now()); return 'идёт итерация — перезапущу сразу после неё'; }
@@ -655,6 +797,21 @@ function updateProjectPriority(body) {
   }
   return { ok: true, key, priority: st.priority };
 }
+function scheduleMonitorShutdown() {
+  setImmediate(() => {
+    slog('shutdown: closing board');
+    mcpHealthStopped = true;
+    clearTimeout(mcpHealthTimer);
+    try { vabesMcpHost?.stopAll(); } catch (e) { slog('shutdown mcp: ' + e.message); }
+    try { chatTerminal.dispose?.(); } catch (e) { slog('shutdown terminal: ' + e.message); }
+    try { clientBuildTracker.stop(); } catch (e) { slog('shutdown clientBuild: ' + e.message); }
+    try { accountRuntime.close(); } catch (e) { slog('shutdown account: ' + e.message); }
+    void powerPolicy.dispose();
+    server.close(() => process.exit(0));
+    setTimeout(() => process.exit(0), 3000).unref();
+  });
+}
+
 function act(body) {
   const l = body.lane ? cfg.lanes.find((x) => x.n === Number(body.lane)) : null;
   switch (body.action) {
@@ -686,6 +843,7 @@ function act(body) {
       return [`${a.title}: запускаю`];
     }
     case 'save-report': { const f = saveReport(); openPath(f); return [`отчёт сохранён: ${f}`]; }
+    case 'save-compact-report': { const f = saveCompactReport(); openPath(f); return [`отчёт сохранён: ${f}`]; }
     case 'save-archive': { const f = saveArchive({ days: body.days, project: body.project, day: body.day, from: body.from, to: body.to }); openPath(f, true); return [`отчёт сохранён: ${f}`]; }
     case 'journal': return [addJournal(body.text)];
     case 'answer': return [answerDecision(body)];
@@ -700,7 +858,8 @@ function act(body) {
     case 'tg-verify': return [{ async: true, run: () => telegram.verify() }];
     case 'tg-open': return [tgOpen()];
     case 'tg-test': return [{ async: true, run: () => tgSend('✅ Табло циклов: связь с Telegram работает. Отчёты будут приходить сюда.').then(() => 'Telegram: сообщение доставлено') }];
-    case 'tg-send': return [{ async: true, run: () => telegram.sendReport({ days: body.days || 1, project: body.project, day: body.day, from: body.from, to: body.to, language: body.language, timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone }).then(() => (body.language || tgStatus().language) === 'en' ? 'PDF report sent to Telegram' : 'PDF-отчёт отправлен в Telegram') }];
+    case 'tg-send': return [{ async: true, run: () => telegram.sendReport({ days: body.days || 1, project: body.project, day: body.day, from: body.from, to: body.to, language: body.language, compact: body.compact === true, timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone }).then(() => (body.language || tgStatus().language) === 'en' ? 'PDF report sent to Telegram' : 'PDF-отчёт отправлен в Telegram') }];
+    case 'tg-bot-enable': return [{ async: true, run: () => telegramBot.ensurePolling().then((r) => (r.ok ? 'Telegram bot polling ready' : `Telegram bot: ${r.error}`)) }];
     case 'logs-open-export': { const e = readJson(path.join(LT, 'last-export.json')); return [openPath(e && e.zip, true)]; }
     case 'owl-backup': {
       const out = createOwlDataBackup(OWLDIR);
@@ -709,6 +868,15 @@ function act(body) {
     case 'owl-backup-open': {
       const last = lastOwlBackupMeta(OWLDIR);
       return [openPath(last?.dir || path.join(OWLDIR, 'backups'))];
+    }
+    case 'restart-request':
+      return [restartGate.requestRestart({ reason: body.reason, by: body.by })];
+    case 'shutdown': {
+      const check = restartGate.validateShutdown({ grantId: body.grantId });
+      if (!check.ok) return [{ ok: false, error: check.error }];
+      restartGate.consumeShutdown();
+      scheduleMonitorShutdown();
+      return [{ ok: true, message: 'shutdown scheduled' }];
     }
     default: return control(body);
   }
@@ -886,11 +1054,40 @@ function tgProjects() {
   return [...projects.values()];
 }
 const telegram = createTelegramSettings({ file: TGFILE, stateFile: TGSTATE, getProjects: tgProjects, getEvents: (options = {}) => history(Math.min(90, Math.max(4, (Number(options.days) || 2) + 2)), options).events, getPdfReport: createPdfReport, log: slog });
-function tgStatus() { return telegram.publicStatus(); }
+const TGBOTSTATE = path.join(TGDIR, 'telegram-bot-state.json');
+function telegramWaitingSummary() {
+  const decisions = (cfg.projects ? Object.keys(cfg.projects) : []).flatMap((key) => {
+    const pr = cfg.projects[key];
+    const st = readJson(pr.statusFile) || {};
+    return ((st.decisions) || []).map((d) => ({ key, id: d.id, answered: answeredDecision(key, d) }));
+  });
+  const waiting = decisions.filter((d) => d.id && !d.answered);
+  return waiting.length
+    ? `Ждёт ответа: ${waiting.length}. Примеры: ${waiting.slice(0, 3).map((d) => `${d.key} · ${d.id}`).join('; ')}`
+    : 'Нет открытых решений, ждущих ответа владельца.';
+}
+const telegramBot = createTelegramBotInbound({
+  stateFile: TGBOTSTATE,
+  getRuntime: () => telegram.runtimeConfig(),
+  log: slog,
+  handlers: {
+    status: () => telegramWaitingSummary(),
+    answer: (body) => answerDecision(body),
+    stop: ({ lane }) => (control({ action: 'stop', lane })[0] || 'нет цикла'),
+    start: ({ lane }) => (control({ action: 'start', lane })[0] || 'нет цикла'),
+  },
+});
+function tgStatus() {
+  const base = telegram.publicStatus();
+  const runtime = telegram.runtimeConfig();
+  base.bot = telegramBot.publicStatus(runtime);
+  if (runtime.botControlEnabled && runtime.verified && runtime.token && runtime.ownerUserId) base.bot.pollingReady = true;
+  return base;
+}
 function tgOpen() {
   fs.mkdirSync(TGDIR, { recursive: true });
   const ex = path.join(TGDIR, 'telegram.example.json');
-  if (!fs.existsSync(ex)) fs.writeFileSync(ex, JSON.stringify({ token: '', chatId: '', daily: '06:00', timeZone: 'Asia/Bangkok', enabled: false, projectMode: 'all', projects: [], language: 'ru' }, null, 2), { mode: 0o600 });
+  if (!fs.existsSync(ex)) fs.writeFileSync(ex, JSON.stringify({ token: '', chatId: '', daily: '06:00', timeZone: 'Asia/Bangkok', enabled: false, projectMode: 'all', projects: [], language: 'ru', ownerUserId: '', botControlEnabled: false }, null, 2), { mode: 0o600 });
   if (!fs.existsSync(TGFILE)) { const saved = telegram.configure({ enabled: false }); if (!saved.ok) throw new Error(saved.message); }
   if (IS_WIN) spawn('explorer.exe', [`/select,"${TGFILE}"`], { windowsVerbatimArguments: true, detached: true, stdio: 'ignore' }).unref();
   return 'Настройки доступны в разделе Telegram; токен хранится только на этом компьютере.';
@@ -900,6 +1097,7 @@ const escHtml = (s) => String(s).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': 
 function tgReport(opts) { const lines = archiveText(opts, false).split('\n'); return lines.map((x, i) => { if (i === 0) return `<b>${escHtml(x)}</b>`; const m = x.match(/^(\S[^—]*?) — (.*)$/); if (m && !x.startsWith(' ')) return `<b>${escHtml(m[1])}</b> — ${escHtml(m[2])}`; const j = x.match(/^Записи Алекса \(\d+\)$/); return j ? `<b>${escHtml(x)}</b>` : escHtml(x); }).join('\n'); }
 setInterval(() => void telegram.tick(), 60_000).unref();
 setTimeout(() => void telegram.tick(), 2_000).unref();
+setInterval(() => void telegramBot.tick(), 8_000).unref();
 
 // ---------- токены: где и сколько съедено ----------
 // Источники (честные, без оценок): Codex — строка «tokens used» в конце журнала итерации; Claude — JSONL-журналы Claude Code
@@ -1025,6 +1223,14 @@ function saveReport() {
   const dir = path.join(LOGS, '_reports-daily'); fs.mkdirSync(dir, { recursive: true });
   const f = path.join(dir, new Date().toLocaleDateString('sv-SE') + '.md'); fs.writeFileSync(f, dayReport(), 'utf8'); return f;
 }
+function compactWeeklyReport() {
+  return selectReportData({ events: history(7).events, projects: tgProjects(), days: 7, includeOwner: false, timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone });
+}
+function saveCompactReport() {
+  const dir = path.join(LOGS, '_reports-archive'); fs.mkdirSync(dir, { recursive: true });
+  const f = path.join(dir, `${new Date().toLocaleDateString('sv-SE')}_7d-compact.md`);
+  fs.writeFileSync(f, compactReportMarkdown(compactWeeklyReport()) + '\n', 'utf8'); return f;
+}
 setInterval(() => { const d = new Date(); if (d.getHours() === 23 && d.getMinutes() >= 50) { const f = path.join(LOGS, '_reports-daily', d.toLocaleDateString('sv-SE') + '.md'); if (!fs.existsSync(f)) { try { saveReport(); slog('daily report saved ' + f); } catch (e) { slog('report error ' + e.message); } } } }, 5 * 60000);
 
 // ---------- HTTP ----------
@@ -1041,11 +1247,26 @@ function reportRequestError(res, error, language) {
   return sendJson(res, { errorCode: code, message }, 400);
 }
 // CORS только для чтения (GET /api/status, /api/lane) — для Луны (C1). Управление (POST) никогда не открывается для других сайтов.
-const CORS_OK = new Set(['http://127.0.0.1:5173', 'http://localhost:5173', 'luna://app']);
-function cors(req, res) { const o = req.headers.origin; if (o && CORS_OK.has(o)) { res.setHeader('Access-Control-Allow-Origin', o); res.setHeader('Vary', 'Origin'); } }
+function cors(req, res) { applyReadOnlyCors(req, res); }
+
+function denyUnlessTokenRoute(req, res) {
+  const auth = authorizeLocalRequest(req, { token: TOKEN, port: PORT, requireToken: true });
+  if (!auth.ok) {
+    res.writeHead(403);
+    res.end('forbidden');
+    return false;
+  }
+  return true;
+}
 // ---------- сова: мозг (Gemini) и голос (ElevenLabs) — W77/W78; команды владельца архитектору — W70 ----------
 // Ключи — только в %LOCALAPPDATA%\Vabes\secrets (вводит владелец в Настройках), в ответы/логи/доски не попадают.
 const OWLDIR = process.env.VABES_OWL_DIR || path.join(process.env.LOCALAPPDATA || path.join(os.homedir(), '.local', 'share'), 'Vabes');
+const planningPassport = createPlanningPassportRuntime({
+  rootDir: path.join(OWLDIR, 'conversation-passports'),
+  accountId: 'local-' + crypto.createHash('sha256').update(path.resolve(OWLDIR)).digest('hex').slice(0, 24),
+  projects: () => cfg.projects || {},
+  token: TOKEN,
+});
 const cmdCache = new Map();
 function ownerCommands(limit = 8) {
   const out = [];
@@ -1067,15 +1288,34 @@ function appendOwnerCommand(key, text, via) {
   return { id, key, name: pr.name || key, text: body, at: stamp };
 }
 let vabesMcpHost = null;
+// W196: registered project folders, for the «Папка проектов» suggestion and «Все проекты».
+function chatProjectFolders() {
+  const projects = cfg.projects || {};
+  return Object.keys(projects).map((key) => {
+    try {
+      const r = resolveChatProjectDir(key, projects);
+      return r.ok ? { key, folder: r.pr.folder || path.dirname(r.dispatchDir) } : null;
+    } catch { return null; }
+  }).filter(Boolean);
+}
+const chatWorkspaceSettings = () => (owlBrain ? owlBrain.settings().workspace : null);
 owlBrain = createOwlBrain({
   dir: OWLDIR,
+  projectFolders: chatProjectFolders,
   getStatus: () => status(),
-  projects: () => Object.entries(cfg.projects || {}).map(([key, p]) => ({ key, name: p.name || key })),
+  projects: () => Object.entries(cfg.projects || {}).map(([key, p]) => ({
+    key,
+    name: p.name || key,
+    icon: typeof p.icon === 'string' ? p.icon : null,
+    planningHero: typeof p.planningHero === 'string' ? p.planningHero : typeof p.architectHero === 'string' ? p.architectHero : '',
+    systemPrompt: typeof p.systemPrompt === 'string' ? p.systemPrompt : '',
+  })),
   forward: appendOwnerCommand,
   readCommands: ownerCommands,
   log: slog,
   getMcpHost: () => vabesMcpHost,
   mcpSnapshot: () => (vabesMcpHost ? vabesMcpHost.list() : null),
+  loadPlanningPassport: (identity, options) => planningPassport.handoff(identity, options),
 });
 if (VABES_MCP_STACK_ALLOWED) {
   vabesMcpHost = createVabesMcpStack({
@@ -1102,29 +1342,300 @@ function mcpStatusSafe() {
   }
 }
 function owlRoute(req, res) {
-  const origin = req.headers.origin || '';
-  if (req.headers['x-loops-token'] !== TOKEN || (origin && !/^http:\/\/(127\.0\.0\.1|localhost):\d+$/.test(origin))) { res.writeHead(403); return res.end('forbidden'); }
+  if (!denyUnlessTokenRoute(req, res)) return;
+  // AUDIT-1111 hotfix (A-17): the limit was 64 KB and the refusal was plain text sent while the page was still uploading,
+  // so a long chat (message + history, 2 bytes per Cyrillic character) surfaced as «Нет связи с табло».
+  // Now: 512 KB, the body is drained, and the refusal is JSON the page can show.
+  const OWL_BODY_LIMIT = 512 * 1024; const OWL_BODY_HARD_STOP = 8 * 1024 * 1024;
   const chunks = []; let size = 0; let tooBig = false;
-  req.on('data', (c) => { size += c.length; if (size > 65536) { tooBig = true; res.writeHead(413); res.end('too large'); req.destroy(); } else chunks.push(c); });
+  req.on('data', (c) => { size += c.length; if (size > OWL_BODY_LIMIT) { tooBig = true; chunks.length = 0; if (size > OWL_BODY_HARD_STOP) req.destroy(); } else chunks.push(c); });
   req.on('end', async () => {
-    if (tooBig) return;
+    if (tooBig) return sendJson(res, { ok: false, error: 'too-large', limitBytes: OWL_BODY_LIMIT, gotBytes: size, message: `Сообщение слишком большое: ${Math.ceil(size / 1024)} КБ при пределе ${OWL_BODY_LIMIT / 1024} КБ. Сократи текст или сожми сессию. / The message is too large: ${Math.ceil(size / 1024)} KB, limit ${OWL_BODY_LIMIT / 1024} KB.` }, 413);
     let body; try { body = JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}'); } catch { res.writeHead(400); return res.end('bad json'); }
+    monitorInFlightWork++;
     try {
       const out = await owlBrain.handle(body);
       if (out.type === 'audio') { res.writeHead(200, { 'content-type': out.contentType || 'audio/mpeg', 'cache-control': 'no-store', 'x-owl-cache': out.cached ? '1' : '0' }); return res.end(out.buffer); }
       return sendJson(res, out.data, out.code || 200);
     } catch (e) { slog('owl route error ' + (e && e.message)); try { sendJson(res, { ok: false, error: 'internal', message: maskSecrets(String(e && e.message || e)) }, 500); } catch {} }
+    finally { monitorInFlightWork = Math.max(0, monitorInFlightWork - 1); restartGate.tick(); }
   });
 }
 
+function terminalLaneActive(lane) {
+  return laneRunning(lane) || laneProcs(lane).length > 0;
+}
+
+function terminalLaneStarting(id) {
+  return (launchingLanes.get(id)?.until || 0) > Date.now() || pendingRestart.has(id);
+}
+
+function terminalLaneLaunchInputs(lane) {
+  const launcher = lane.managed ? null : launcherOf(lane);
+  const script = terminalCycleScript(lane, launcher, fs.existsSync);
+  return { launcher, script, once: terminalCycleSupportsOnce(lane, script, readText) };
+}
+
+async function terminalAttachedLaneRunning(lane) {
+  const pid = await fs.promises.readFile(path.join(lane.dir, 'loop.pid'), 'utf8')
+    .then(text => Number(text.trim()), () => 0);
+  return (Number.isSafeInteger(pid) && pid > 0 && alive(pid)) || laneProcs(lane).length > 0;
+}
+
+function restoreTerminalStop(file, stop) {
+  if (!stop) return;
+  try { fs.writeFileSync(file, stop, { flag: 'wx' }); } catch {}
+}
+
+const terminalCycles = {
+  list(project) {
+    return cfg.lanes.filter(lane => lane.key === project).map(lane => {
+      const active = terminalLaneActive(lane);
+      const loopPath = path.join(lane.dir, 'logs', 'loop.log');
+      const stop = readText(path.join(lane.dir, 'STOP'));
+      const blocked = /HOLD|AUTO-STOP/i.test(stop || '') ? 'cycle-hold'
+        : !active && terminalLaneStarting(lane.n) ? 'cycle-starting' : null;
+      return {
+        id: lane.n, name: lane.lane, once: terminalLaneLaunchInputs(lane).once, active, blocked,
+        runKey: active ? String(mtimeOf(loopPath)) : null,
+      };
+    });
+  },
+  async open(project, id, mode) {
+    const matches = row => row.key === project && row.n === id;
+    const lane = cfg.lanes.find(matches);
+    if (!lane) return { ok: false, status: 404, error: 'cycle-unknown' };
+    if (mode === 'attach') {
+      if (!terminalLaneActive(lane)) return { ok: false, status: 409, error: 'cycle-not-active' };
+      const feed = await createCycleFeed(lane.dir, { attach: true, mask: maskSecrets });
+      let observed = true, goneSince = 0;
+      return {
+        ok: true, name: lane.lane,
+        message: 'Подключено к выводу цикла · ' + lane.lane + '\r\n',
+        async read(options) { return feed.read(options); },
+        async running() {
+          if (await terminalAttachedLaneRunning(lane)) { observed = true; goneSince = 0; return true; }
+          if (observed) { goneSince ||= Date.now(); return Date.now() - goneSince < 1000; }
+          return false;
+        },
+        exitCode() { return null; },
+      };
+    }
+    const once = mode === 'once';
+    const inputs = terminalLaneLaunchInputs(lane);
+    if (once && !inputs.once) return { ok: false, error: 'cycle-once-unsupported' };
+    const attach = terminalLaneActive(lane);
+    if (once && attach) return { ok: false, error: 'cycle-active' };
+    if (!attach && terminalLaneStarting(id)) return { ok: false, error: 'cycle-starting' };
+    if (!attach && !lane.managed && !inputs.script && !inputs.launcher) return { ok: false, error: 'cycle-no-launcher' };
+
+    const stopPath = path.join(lane.dir, 'STOP');
+    const initialStop = attach ? null : readText(stopPath);
+    if (/HOLD|AUTO-STOP/i.test(initialStop || '')) return { ok: false, error: 'cycle-hold' };
+    const loopPath = path.join(lane.dir, 'logs', 'loop.log');
+    const startedAfter = mtimeOf(loopPath);
+    const preparation = attach ? null : {};
+    if (preparation) terminalStartPreparations.set(id, preparation);
+    let feed;
+    try {
+      feed = await createCycleFeed(lane.dir, { attach, mask: maskSecrets });
+      if (preparation && terminalStartPreparations.get(id) !== preparation) {
+        return { ok: false, error: 'cycle-start-cancelled' };
+      }
+    } finally {
+      if (preparation && terminalStartPreparations.get(id) === preparation) terminalStartPreparations.delete(id);
+    }
+    const current = cfg.lanes.find(matches);
+    if (!current || current.dir !== lane.dir || current.launcher !== lane.launcher ||
+        current.managed !== lane.managed || current.imported !== lane.imported) {
+      return { ok: false, status: 404, error: 'cycle-unknown' };
+    }
+
+    let child, direct, done = false, failed = false, readProcess = () => '';
+    let observed = attach, goneSince = 0;
+    const deadline = Date.now() + 20_000;
+    if (!attach) {
+      // The log baseline is async. Recheck all launch gates before changing STOP.
+      if (terminalLaneActive(lane)) return { ok: false, error: once ? 'cycle-active' : 'cycle-starting' };
+      if (terminalLaneStarting(id)) return { ok: false, error: 'cycle-starting' };
+      const stop = readText(stopPath);
+      if (/HOLD|AUTO-STOP/i.test(stop || '')) return { ok: false, error: 'cycle-hold' };
+      if (stop !== initialStop) return { ok: false, error: 'cycle-start-cancelled' };
+      if (laneProviderLimit(lane, Date.now(), parseLog(lane))) return { ok: false, error: 'cycle-limit' };
+      try {
+        startLane(lane, { once, terminal: inputs, onLaunch: (process, plan) => {
+          child = process;
+          direct = plan.direct;
+          readProcess = captureCycleProcessOutput(child, { mask: maskSecrets, skipLoggedStdout: direct && !lane.managed && !lane.imported });
+          child.once('error', () => {
+            failed = true;
+            restoreTerminalStop(stopPath, stop);
+          });
+          child.once('close', (code, signal) => {
+            done = true;
+            if (code !== 0 || signal) {
+              failed = true;
+              if (mtimeOf(loopPath) === startedAfter) restoreTerminalStop(stopPath, stop);
+            }
+          });
+        } });
+      } catch {
+        restoreTerminalStop(stopPath, stop);
+        return { ok: false, error: 'cycle-launch-failed' };
+      }
+      if (!child) {
+        restoreTerminalStop(stopPath, stop);
+        return { ok: false, error: 'cycle-launch-failed' };
+      }
+    }
+    return {
+      ok: true, name: lane.lane,
+      message: (attach ? 'Подключено к выводу цикла' : once ? 'Запрошена одна итерация' : 'Запрошен запуск цикла') + ' · ' + lane.lane + '\r\n',
+      async read(options) {
+        const logs = await feed.read(options);
+        return readProcess() + logs;
+      },
+      async running() {
+        if (failed) return false;
+        if (direct) return !done;
+        if (await terminalAttachedLaneRunning(lane)) { observed = true; goneSince = 0; return true; }
+        if (observed) { goneSince ||= Date.now(); return Date.now() - goneSince < 1000; }
+        if (done && mtimeOf(loopPath) !== startedAfter) return false;
+        return Date.now() < deadline;
+      },
+      exitCode() {
+        if (failed || (!observed && mtimeOf(loopPath) === startedAfter)) return child?.exitCode || 1;
+        return child?.exitCode ?? null;
+      },
+    };
+  },
+};
+
+const chatTerminal = createChatTerminal({
+  token: TOKEN, projects: () => cfg.projects || {}, cycles: terminalCycles, workspace: chatWorkspaceSettings, appRoot: here,
+});
+const localSttApi = createLocalSttApi({ token: TOKEN });
+process.once('exit', () => localSttApi.close());
+const accountRuntime = await createMonitorAccountRuntime({
+  dataDir: path.join(OWLDIR, 'account'),
+  baseURL: `http://127.0.0.1:${PORT}`,
+  log: slog,
+});
+const chatImageRuntime = createMonitorChatImageRuntime({ token: TOKEN, projects: () => cfg.projects || {}, settings: () => owlBrain.settings(), appDir: here, port: PORT });
+chatImageRuntime.start();
 const server = http.createServer((req, res) => {
   try {
+    if (!hostAllowed(req, PORT)) {
+      res.writeHead(403);
+      return res.end('forbidden');
+    }
+    const pathname = req.url?.split('?')[0];
+    if (CHAT_IMAGE_PATHS.has(pathname)) {
+      return void chatImageRuntime.handle(req, res).catch(() => {
+        if (!res.headersSent) sendJson(res, { ok: false, error: 'image-integration-unavailable' }, 503);
+      });
+    }
+    if (pathname === '/account' || pathname?.startsWith('/account/')
+      || pathname?.startsWith('/api/account/') || pathname?.startsWith('/api/auth/')) {
+      return void accountRuntime.handle(req, res).then(found => {
+        if (!found && !res.headersSent) { res.writeHead(404); res.end(); }
+      }).catch(() => {
+        if (!res.headersSent) sendJson(res, { error: 'account-unavailable' }, 503);
+      });
+    }
+    if (pathname === '/api/chat-files') {
+      return void handleChatFiles(req, res, { token: TOKEN, projects: cfg.projects || {}, workspace: chatWorkspaceSettings }).catch(() => {
+        if (!res.headersSent) sendJson(res, { ok: false, error: 'file-error' }, 500);
+      });
+    }
+    if (req.method === 'GET' && (pathname === '/annotate-bridge.js' || pathname === '/chat-workspace/browser.js')) {
+      if (annotateStatic.respond(pathname, res)) return;
+    }
+    if (req.method === 'GET' && pathname === '/chat-workspace/files.js') {
+      res.writeHead(200, { 'content-type': 'text/javascript; charset=utf-8', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' });
+      return res.end(fs.readFileSync(path.join(here, 'chats-files-ui.js')));
+    }
+    if (pathname === '/api/chat-terminal') {
+      return void chatTerminal.handle(req, res).catch(() => {
+        if (!res.headersSent) sendJson(res, { ok: false, error: 'terminal-failed' }, 500);
+      });
+    }
+    if (pathname === '/api/voice-local-stt') {
+      return void localSttApi.handle(req, res).catch(() => {
+        if (!res.headersSent) sendJson(res, { ok: false, error: 'local-stt-failed' }, 500);
+      });
+    }
+    if (req.method === 'GET' && pathname?.startsWith('/chat-terminal/')) {
+      const asset = pathname === '/chat-terminal/ui.js'
+        ? { type: 'text/javascript', data: fs.readFileSync(path.join(here, 'chats-terminal-ui.js')) }
+        : chatTerminalAsset(pathname);
+      if (!asset) { res.writeHead(404); return res.end(); }
+      res.writeHead(200, { 'content-type': asset.type + '; charset=utf-8', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' });
+      return res.end(asset.data);
+    }
+    if (pathname === '/api/planning-chat-state') {
+      return void handlePlanningChatState(req, res, { token: TOKEN, projects: cfg.projects || {}, port: PORT }).catch((error) => {
+        slog('planning chat state error ' + (error && error.message));
+        try { if (!res.headersSent) sendJson(res, { ok: false, error: 'backup-failed' }, 500); } catch {}
+      });
+    }
+    if (pathname === '/api/planning-passport') {
+      return void planningPassport.handle(req, res).catch((error) => {
+        slog('planning passport error ' + (error && error.message));
+        try { if (!res.headersSent) sendJson(res, { ok: false, error: 'passport-unavailable' }, 503); } catch {}
+      });
+    }
+    if (req.url?.split('?')[0] === '/api/power-policy') {
+      return void handleMonitorPowerPolicyApi(req, res, { token: TOKEN, controller: powerPolicy, port: PORT }).catch((error) => {
+        slog('power policy api error ' + (error && error.message));
+        try { if (!res.headersSent) sendJson(res, { ok: false, error: 'power-policy-unavailable' }, 503); } catch {}
+      });
+    }
+    if (pathname?.startsWith('/api/project-cleanup/')) {
+      let registryData = { projects: [], cycles: [] };
+      try {
+        registryData = JSON.parse(fs.readFileSync(process.env.VABES_PROJECTS_FILE || path.join(process.env.LOCALAPPDATA || path.join(os.homedir(), '.local', 'share'), 'Vabes', 'projects.json'), 'utf8').replace(/^\uFEFF/, ''));
+      } catch { /* empty registry */ }
+      const projects = Object.fromEntries((registryData.projects || []).map((p) => [p.key, p]));
+      return void handleMonitorProjectCleanupApi(req, res, {
+        token: TOKEN,
+        port: PORT,
+        cleanup: projectCleanup,
+        projects: { ...(cfg.projects || {}), ...projects },
+        cycles: registryData.cycles || [],
+      }).catch((error) => {
+        slog('project cleanup api error ' + (error && error.message));
+        try { if (!res.headersSent) sendJson(res, { ok: false, error: 'project-cleanup-failed' }, 503); } catch {}
+      });
+    }
+    if (req.method === 'GET' && pathname === '/project-cleanup/ui.js') {
+      res.writeHead(200, { 'content-type': 'text/javascript; charset=utf-8', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' });
+      return res.end(fs.readFileSync(path.join(here, 'project-cleanup-ui.js')));
+    }
     if (serveMascotRequest(req,res)) return;
     if (audioGallery.handle(req,res)) return;
+    if (serveDashboardBrowserModule(req, res, here)) return;
     if (handleHubRoute(req, res, { appDir: here })) return;
+    if (conversationApiEnabled(owlBrain?.settings?.())) {
+      const convPath = req.url?.split('?')[0];
+      if (convPath && CONV_API_PATHS.includes(convPath)) {
+        return void handleConversationApi(req, res, {
+          token: TOKEN,
+          port: PORT,
+          projects: cfg.projects || {},
+          mcpHost: vabesMcpHost,
+          settings: () => owlBrain.settings(),
+          streamingProviders: true,
+        }).catch((e) => {
+          slog('conv api error ' + (e && e.message));
+          try { if (!res.headersSent) sendJson(res, { ok: false, error: 'internal' }, e?.status || 500); } catch {}
+        });
+      }
+    }
     if (req.url && (req.url.split('?')[0] === '/api/chat' || req.url.split('?')[0] === '/api/chat/events')) {
       return void handleChatApi(req, res, {
         token: TOKEN,
+        port: PORT,
         projects: cfg.projects || {},
         log: slog,
         licenseActive: () => owlBrain.settings().licenseActive === true,
@@ -1143,6 +1654,13 @@ const server = http.createServer((req, res) => {
         try { if (!res.headersSent) sendJson(res, { ok: false, error: 'internal' }, 500); } catch {}
       });
     }
+    if (req.url && req.url.split('?')[0] === '/api/library/catalog') {
+      cors(req, res);
+      return void handleLibraryCatalogApi(req, res, { token: TOKEN, log: slog }).catch((e) => {
+        slog('library catalog api error ' + (e && e.message));
+        try { if (!res.headersSent) sendJson(res, { ok: false, error: 'internal' }, 500); } catch {}
+      });
+    }
     if (req.url && req.url.split('?')[0].startsWith('/api/stack-library')) {
       cors(req, res);
       return void handleStackLibraryApi(req, res, {
@@ -1155,20 +1673,43 @@ const server = http.createServer((req, res) => {
         try { if (!res.headersSent) sendJson(res, { ok: false, error: 'internal' }, 500); } catch {}
       });
     }
-    if (req.method === 'GET' && req.url.startsWith('/api/status')) { cors(req, res); return sendJson(res, status()); }
+    if (req.method === 'GET' && req.url?.split('?')[0] === '/api/session/token') {
+      const allowed = sessionTokenRouteAllowed(req, PORT);
+      if (!allowed.ok) { res.writeHead(403); return res.end('forbidden'); }
+      return sendJson(res, { token: TOKEN, started: STARTED, clientBuild: clientBuildTracker.clientBuild });
+    }
+    if (handleDiagnosticsApi(req, res, {
+      authorize: (r) => {
+        const gate = authorizeLocalRequest(r, { token: TOKEN, port: PORT, requireToken: true });
+        return gate.ok ? { ok: true } : { ok: false, status: 403, body: 'forbidden' };
+      },
+      statusSnapshot: () => statusCache.get().body,
+      loopLag,
+      restartLedgerPath: RESTART_LEDGER,
+    })) return;
+    if (req.method === 'GET' && req.url.startsWith('/api/status')) {
+      cors(req, res);
+      const inm = req.headers['if-none-match'];
+      const { body, etag } = statusCache.get();
+      if (inm && etag && inm === etag) {
+        res.writeHead(304, { etag, 'cache-control': 'no-store' });
+        return res.end();
+      }
+      const json = JSON.stringify(body);
+      res.writeHead(200, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', etag });
+      return res.end(json);
+    }
     if (req.method === 'GET' && req.url.startsWith('/api/lane')) { cors(req, res); const n = Number(new URL(req.url, 'http://x').searchParams.get('n')); const d = laneDetail(n); return d ? sendJson(res, d) : sendJson(res, { error: 'нет такого цикла' }, 404); }
     if (req.method === 'GET' && req.url.startsWith('/api/tokens')) { cors(req, res); const d = new URL(req.url, 'http://x').searchParams.get('days'); return sendJson(res, tokensReport(d)); }
     if (req.method === 'GET' && req.url.startsWith('/api/history')) { cors(req, res); const options = reportOptions(new URL(req.url, 'http://x').searchParams, 7); try { return sendJson(res, history(options.days, options)); } catch (e) { return reportRequestError(res, e, options.language); } }
     if (req.method === 'GET' && req.url.split('?')[0] === '/api/plan') {
-      const origin = req.headers.origin || '';
-      if (req.headers['x-loops-token'] !== TOKEN || (origin && !/^http:\/\/(127\.0\.0\.1|localhost):\d+$/.test(origin))) { res.writeHead(403); return res.end('forbidden'); }
+      if (!denyUnlessTokenRoute(req, res)) return;
       const projectKey = new URL(req.url, 'http://x').searchParams.get('project');
       const { status, body } = handlePlanApiGet(projectKey, cfg.projects || {});
       return sendJson(res, body, status);
     }
     if (req.url === '/api/project-integr' && req.method === 'POST') {
-      const origin = req.headers.origin || '';
-      if (req.headers['x-loops-token'] !== TOKEN || (origin && !/^http:\/\/(127\.0\.0\.1|localhost):\d+$/.test(origin))) { res.writeHead(403); return res.end('forbidden'); }
+      if (!denyUnlessTokenRoute(req, res)) return;
       let raw = '';
       req.on('data', (c) => { raw += c; if (raw.length > 16000) req.destroy(); });
       return req.on('end', async () => {
@@ -1182,8 +1723,7 @@ const server = http.createServer((req, res) => {
       });
     }
     if (req.method === 'GET' && req.url.split('?')[0] === '/api/report.pdf') {
-      const origin = req.headers.origin || '';
-      if (req.headers['x-loops-token'] !== TOKEN || (origin && !/^http:\/\/(127\.0\.0\.1|localhost):\d+$/.test(origin))) { res.writeHead(403); return res.end('forbidden'); }
+      if (!denyUnlessTokenRoute(req, res)) return;
       const options = reportOptions(new URL(req.url, 'http://x').searchParams);
       return void (async () => { try {
         normalizeReportPeriod(options);
@@ -1203,15 +1743,15 @@ const server = http.createServer((req, res) => {
       return res.end(fs.readFileSync(f));
     }
     if (req.method === 'GET' && req.url.startsWith('/report')) {
-      const body = mdToHtml(dayReport());
+      const weekly = new URL(req.url, 'http://localhost').searchParams.get('days') === '7';
+      const body = mdToHtml(weekly ? compactReportMarkdown(compactWeeklyReport()) : dayReport());
       res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' });
-      return res.end(`<!doctype html><html lang="ru"><head><meta charset="utf-8"><title>Отчёт за день</title><style>body{font:14px/1.5 "Segoe UI",system-ui,sans-serif;max-width:980px;margin:24px auto;padding:0 18px;color:#0f172a;background:#fff}h1{font-size:22px}h2{font-size:17px;margin-top:26px;border-bottom:1px solid #e2e8f0;padding-bottom:4px}table{border-collapse:collapse;width:100%;font-size:13px;margin:6px 0}th,td{border:1px solid #e2e8f0;padding:5px 8px;text-align:left}th{background:#f8fafc}.bar{position:sticky;top:0;background:#fff;padding:8px 0;display:flex;gap:8px;border-bottom:1px solid #e2e8f0}button{font:inherit;padding:6px 12px;border-radius:8px;border:1px solid #cbd5e1;background:#f8fafc;cursor:pointer}@media print{.bar{display:none}}</style></head><body><div class="bar"><button onclick="save()">💾 Сохранить в логи</button><button onclick="print()">🖨 Печать / PDF</button><button onclick="location.reload()">⟳ Обновить</button><span id="m" style="color:#64748b;align-self:center"></span></div>${body}<script>async function save(){const r=await fetch('/api/control',{method:'POST',headers:{'content-type':'application/json','x-loops-token':'${TOKEN}'},body:JSON.stringify({action:'save-report'})});document.getElementById('m').textContent=r.ok?(await r.json()).join(' '):'ошибка'}</script></body></html>`);
+      return res.end(`<!doctype html><html lang="ru"><head><meta charset="utf-8"><title>${weekly ? 'Отчёт за 7 дней' : 'Отчёт за день'}</title><style>body{font:14px/1.5 "Segoe UI",system-ui,sans-serif;max-width:980px;margin:24px auto;padding:0 18px;color:#0f172a;background:#fff}h1{font-size:22px}h2{font-size:17px;margin-top:26px;border-bottom:1px solid #e2e8f0;padding-bottom:4px}table{border-collapse:collapse;width:100%;font-size:13px;margin:6px 0}th,td{border:1px solid #e2e8f0;padding:5px 8px;text-align:left}th{background:#f8fafc}.bar{position:sticky;top:0;background:#fff;padding:8px 0;display:flex;flex-wrap:wrap;gap:8px;border-bottom:1px solid #e2e8f0}button{font:inherit;padding:6px 12px;border-radius:8px;border:1px solid #cbd5e1;background:#f8fafc;cursor:pointer}button:disabled{opacity:.55;cursor:wait}button[aria-current=page]{background:#e8edf4;border-color:#94a3b8}.message{color:#64748b;align-self:center}@media print{.bar{display:none}}</style></head><body><div class="bar"><button onclick="location.href='/'">← Назад</button><button aria-current="${weekly ? 'false' : 'page'}" onclick="location.href='/report'">Сегодня</button><button aria-current="${weekly ? 'page' : 'false'}" onclick="location.href='/report?days=7'">7 дней</button><button onclick="save()">💾 Сохранить в логи</button><button onclick="print()">🖨 Печать / PDF</button><button onclick="send7(this)">↗ Отправить 7 дней в Telegram</button><button onclick="location.reload()">⟳ Обновить</button><span id="m" class="message" role="status" aria-live="polite"></span></div>${body}<script>const reportAction=async action=>{try{const r=await fetch('/api/control',{method:'POST',headers:{'content-type':'application/json','x-loops-token':'${TOKEN}'},body:JSON.stringify(action)});const value=r.ok?await r.json():null;document.getElementById('m').textContent=value?value.join(' '):'Ошибка запроса';}catch{document.getElementById('m').textContent='Нет связи с ядром';}};function save(){return reportAction({action:'${weekly ? 'save-compact-report' : 'save-report'}'})}async function send7(button){button.disabled=true;await reportAction({action:'tg-send',days:7,compact:true});button.disabled=false}</script></body></html>`);
     }
-    if (req.method === 'GET' && (req.url === '/' || req.url.startsWith('/?'))) { res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' }); return res.end(html()); }
+    if (req.method === 'GET' && (req.url === '/' || req.url.startsWith('/?'))) { res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'x-frame-options': 'SAMEORIGIN' }); return res.end(html()); }
     if (req.url === '/api/owl' && req.method === 'POST') return owlRoute(req, res);
     if (req.url === '/api/control' && req.method === 'POST') {
-      const origin = req.headers.origin || '';
-      if (req.headers['x-loops-token'] !== TOKEN || (origin && !/^http:\/\/(127\.0\.0\.1|localhost):\d+$/.test(origin))) { res.writeHead(403); return res.end('forbidden'); }
+      if (!denyUnlessTokenRoute(req, res)) return;
       let b = ''; req.on('data', (c) => { b += c; if (b.length > 4000) req.destroy(); });
       return req.on('end', async () => { try { const out = act(JSON.parse(b || '{}')); const flat = []; for (const x of out) { if (x && x.async) { try { flat.push(await x.run()); } catch (e) { flat.push('ошибка: ' + e.message); } } else flat.push(x); } sendJson(res, flat); } catch (e) { res.writeHead(400); res.end(String(e.message)); } });
     }
@@ -1219,5 +1759,67 @@ const server = http.createServer((req, res) => {
     res.writeHead(404); res.end();
   } catch (e) { slog('request error: ' + (e && e.stack || e)); try { res.writeHead(500); res.end(String(e.message)); } catch {} }
 });
-server.on('error', (e) => { slog(`listen error on ${PORT}: ${e.code || e.message}`); console.error('listen error', e.code || e.message); process.exit(1); });
-server.listen(PORT, '127.0.0.1', () => { slog(`started v${VERSION} on ${PORT}`); console.log(`Табло циклов v${VERSION}: http://127.0.0.1:${PORT}`); });
+server.on('error', (e) => {
+  if (e.code === 'EADDRINUSE') {
+    void probeBoardStatus(PORT).then((st) => {
+      if (st) {
+        slog('already running');
+        console.log('already running');
+        process.exit(0);
+      } else {
+        slog(`listen error on ${PORT}: ${e.code || e.message}`);
+        console.error('listen error', e.code || e.message);
+        process.exit(1);
+      }
+    });
+    return;
+  }
+  slog(`listen error on ${PORT}: ${e.code || e.message}`);
+  console.error('listen error', e.code || e.message);
+  process.exit(1);
+});
+let mcpHealthTimer;
+let mcpHealthStopped = false;
+function scheduleMcpHealthCheck() {
+  if (!vabesMcpHost || mcpHealthStopped) return;
+  mcpHealthTimer = setTimeout(async () => {
+    try {
+      if (owlBrain.settings().licenseActive && owlBrain.settings().mcp.enabled) await vabesMcpHost.refresh();
+    } catch (error) {
+      slog(`mcp health error ${error?.message || error}`);
+    } finally {
+      scheduleMcpHealthCheck();
+    }
+  }, 60_000);
+  mcpHealthTimer.unref?.();
+}
+server.on('close', () => {
+  accountRuntime.close();
+  mcpHealthStopped = true;
+  clearTimeout(mcpHealthTimer);
+  vabesMcpHost?.stopAll();
+  chatTerminal.dispose();
+  void powerPolicy.dispose();
+});
+server.listen(PORT, '127.0.0.1', () => {
+  try { writeMonitorPageTokenFile(TMP, TOKEN); } catch (e) { slog('page token file: ' + e.message); }
+  try {
+    appendBoardRestartEntry(RESTART_LEDGER, {
+      at: new Date().toISOString(),
+      by: 'monitor',
+      reason: 'start',
+      version: VERSION,
+      clientBuild: clientBuildTracker.clientBuild,
+      node: NODE_VERSION,
+    });
+  } catch (e) { slog('restart ledger: ' + e.message); }
+  slog(`started v${VERSION} on ${PORT}`);
+  console.log(`Табло циклов v${VERSION}: http://127.0.0.1:${PORT}`);
+  // Restore authorized connectors from the persisted owl.json + mcp.local.json after every dashboard restart.
+  if (vabesMcpHost && owlBrain.settings().licenseActive && owlBrain.settings().mcp.enabled) {
+    void vabesMcpHost.refresh().then((snapshot) => {
+      slog(`mcp restored ${snapshot.servers.filter((s) => s.state === 'running').length}/${snapshot.servers.length}`);
+    }).catch((error) => slog(`mcp restore error ${error?.message || error}`));
+  }
+  scheduleMcpHealthCheck();
+});

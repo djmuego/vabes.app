@@ -15,10 +15,10 @@
   "workdir": "D:\\project\\vabes.app",
   "iterationTimeoutMinutes": 40,
   "pauseBetweenIterationsSeconds": 60,
-  "idlePauseMinutes": 30,
+  "idlePauseMinutes": 180,
   "maxConsecutiveFailures": 3,
   "maxIterations": 1000,
-  "dailyMaxIterations": 50,
-  "capSince": "2026-11-08T09:00:00.000Z",
+  "dailyMaxIterations": 100,
+  "capSince": "2026-11-09T04:34:04.5252741Z",
   "idleBaseMinutes": 30
 }

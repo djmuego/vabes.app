@@ -11,7 +11,7 @@
       "dir": "D:\\project\\AI-Assistant-Luna\\tools\\cursor-loop",
       "key": "luna",
       "letter": "A",
-      "launcher": "D:\\project\\_ПУЛЬТ\\Циклы\\Цикл — Cursor.cmd"
+      "launcher": "D:\\project\\Control\\Cycles\\Luna - Cursor.cmd"
     },
     {
       "n": 2,
@@ -22,7 +22,7 @@
       "dir": "D:\\project\\AI-Assistant-Luna\\tools\\cursor-loop-b",
       "key": "luna",
       "letter": "B",
-      "launcher": "D:\\project\\_ПУЛЬТ\\Циклы\\Луна — Цикл Cursor B.cmd"
+      "launcher": "D:\\project\\Control\\Cycles\\Luna - Cursor B.cmd"
     },
     {
       "n": 3,
@@ -33,7 +33,7 @@
       "dir": "D:\\project\\AI-Assistant-Luna\\tools\\codex-loop",
       "key": "luna",
       "letter": "C",
-      "launcher": "D:\\project\\_ПУЛЬТ\\Циклы\\Цикл — Codex.cmd"
+      "launcher": "D:\\project\\Control\\Cycles\\Luna - Codex.cmd"
     },
     {
       "n": 4,
@@ -44,7 +44,7 @@
       "dir": "D:\\project\\AI-Assistant-Luna\\tools\\claude-sonnet-loop",
       "key": "luna",
       "letter": "S",
-      "launcher": "D:\\project\\_ПУЛЬТ\\Циклы\\Цикл — Claude Sonnet.cmd"
+      "launcher": "D:\\project\\Control\\Cycles\\Luna - Sonnet.cmd"
     },
     {
       "n": 5,
@@ -55,7 +55,7 @@
       "dir": "D:\\project\\AI-Assistant-Luna\\tools\\claude-loop",
       "key": "luna",
       "letter": "O",
-      "launcher": "D:\\project\\_ПУЛЬТ\\Циклы\\Цикл — Claude Opus.cmd"
+      "launcher": "D:\\project\\Control\\Cycles\\Luna - Opus.cmd"
     },
     {
       "n": 6,
@@ -66,7 +66,7 @@
       "dir": "D:\\project\\webmoon\\tools\\cursor-loop",
       "key": "webmoon",
       "letter": "A",
-      "launcher": "D:\\project\\_ПУЛЬТ\\Циклы\\WebMoon — Цикл Cursor.cmd"
+      "launcher": "D:\\project\\Control\\Cycles\\WebMoon - Cursor.cmd"
     },
     {
       "n": 7,
@@ -77,7 +77,7 @@
       "dir": "D:\\project\\webmoon\\tools\\cursor-loop-b",
       "key": "webmoon",
       "letter": "B",
-      "launcher": "D:\\project\\_ПУЛЬТ\\Циклы\\WebMoon — Цикл Cursor B.cmd"
+      "launcher": "D:\\project\\Control\\Cycles\\WebMoon - Cursor B.cmd"
     },
     {
       "n": 8,
@@ -88,7 +88,7 @@
       "dir": "D:\\project\\webmoon\\tools\\codex-loop",
       "key": "webmoon",
       "letter": "C",
-      "launcher": "D:\\project\\_ПУЛЬТ\\Циклы\\WebMoon — Цикл Codex.cmd"
+      "launcher": "D:\\project\\Control\\Cycles\\WebMoon - Codex.cmd"
     },
     {
       "n": 9,
@@ -99,7 +99,7 @@
       "dir": "D:\\project\\webmoon\\tools\\claude-sonnet-loop",
       "key": "webmoon",
       "letter": "S",
-      "launcher": "D:\\project\\_ПУЛЬТ\\Циклы\\WebMoon — Цикл Sonnet.cmd"
+      "launcher": "D:\\project\\Control\\Cycles\\WebMoon - Sonnet.cmd"
     },
     {
       "n": 10,
@@ -110,7 +110,7 @@
       "dir": "D:\\project\\webmoon\\tools\\seo-loop",
       "key": "webmoon",
       "letter": "SEO",
-      "launcher": "D:\\project\\_ПУЛЬТ\\Циклы\\WebMoon — Цикл SEO.cmd"
+      "launcher": "D:\\project\\Control\\Cycles\\WebMoon - SEO.cmd"
     },
     {
       "n": 11,
@@ -121,7 +121,7 @@
       "dir": "D:\\project\\Red-Hub-Pro\\github-repository\\tools\\cursor-loop",
       "key": "redhub",
       "letter": "A",
-      "launcher": "D:\\project\\_ПУЛЬТ\\Циклы\\Red-Hub — Цикл Cursor.cmd"
+      "launcher": "D:\\project\\Control\\Cycles\\RedHub - Cursor.cmd"
     },
     {
       "n": 12,
@@ -132,7 +132,7 @@
       "dir": "D:\\project\\Red-Hub-Pro\\github-repository\\tools\\codex-loop",
       "key": "redhub",
       "letter": "C",
-      "launcher": "D:\\project\\_ПУЛЬТ\\Циклы\\Red-Hub — Цикл Codex.cmd"
+      "launcher": "D:\\project\\Control\\Cycles\\RedHub - Codex.cmd"
     },
     {
       "n": 13,
@@ -143,54 +143,54 @@
       "dir": "D:\\project\\Red-Hub-Pro\\github-repository\\tools\\claude-sonnet-loop",
       "key": "redhub",
       "letter": "S",
-      "launcher": "D:\\project\\_ПУЛЬТ\\Циклы\\Red-Hub — Цикл Sonnet.cmd"
+      "launcher": "D:\\project\\Control\\Cycles\\RedHub - Sonnet.cmd"
     },
     {
       "n": 14,
-      "project": "PULSATORIA",
+      "project": "Катюша Help",
       "lane": "D1 DESIGN",
       "role": "Внешний вид панели (Composer)",
       "vendor": "cursor",
-      "dir": "D:\\project\\PULSATORIA\\tools\\cursor-loop-implement",
+      "dir": "D:\\project\\ai_katusha.halp\\tools\\cursor-loop-implement",
       "key": "pulsatoria",
       "letter": "D1",
-      "launcher": "D:\\project\\_ПУЛЬТ\\Циклы\\PULSATORIA — Cursor D1 Design.cmd",
+      "launcher": "D:\\project\\Control\\Cycles\\Katusha - Cursor D1 Design.cmd",
       "_comment": "2026-11-08: lane 14 D1 web/ only; BOARD ## LANE 14"
     },
     {
       "n": 15,
-      "project": "PULSATORIA",
+      "project": "Катюша Help",
       "lane": "PM6b",
       "role": "Модуль 6b — семантический поиск",
       "vendor": "cursor",
-      "dir": "D:\\project\\PULSATORIA\\tools\\cursor-loop-mod-6b",
+      "dir": "D:\\project\\ai_katusha.halp\\tools\\cursor-loop-mod-6b",
       "key": "pulsatoria",
       "letter": "6b",
-      "launcher": "D:\\project\\_ПУЛЬТ\\Циклы\\PULSATORIA — Cursor PM6b.cmd",
+      "launcher": "D:\\project\\Control\\Cycles\\Katusha - Cursor M6b.cmd",
       "_comment": "2026-11-08: was wrongly PLAN; now mod 6b per four-lane map"
     },
     {
       "n": 19,
-      "project": "PULSATORIA",
+      "project": "Катюша Help",
       "lane": "PM9a",
       "role": "Модуль 9a — Telegram текст",
       "vendor": "cursor",
-      "dir": "D:\\project\\PULSATORIA\\tools\\cursor-loop-mod-9a",
+      "dir": "D:\\project\\ai_katusha.halp\\tools\\cursor-loop-mod-9a",
       "key": "pulsatoria",
       "letter": "9a",
-      "launcher": "D:\\project\\_ПУЛЬТ\\Циклы\\PULSATORIA — Cursor PM9a.cmd",
+      "launcher": "D:\\project\\Control\\Cycles\\Katusha - Cursor M9a.cmd",
       "_comment": "2026-11-08: grammY text bot; BOARD ## LANE 19"
     },
     {
       "n": 20,
-      "project": "PULSATORIA",
+      "project": "Катюша Help",
       "lane": "PMV0",
       "role": "Модуль V0 — voice reply UI",
       "vendor": "cursor",
-      "dir": "D:\\project\\PULSATORIA\\tools\\cursor-loop-mod-v0",
+      "dir": "D:\\project\\ai_katusha.halp\\tools\\cursor-loop-mod-v0",
       "key": "pulsatoria",
       "letter": "V0",
-      "launcher": "D:\\project\\_ПУЛЬТ\\Циклы\\PULSATORIA — Cursor PMV0.cmd",
+      "launcher": "D:\\project\\Control\\Cycles\\Katusha - Cursor V0.cmd",
       "_comment": "2026-11-08: web voice/mic chrome; BOARD ## LANE 20"
     },
     {
@@ -202,7 +202,7 @@
       "dir": "D:\\project\\vabes.app\\tools\\cursor-loop",
       "key": "vabes",
       "letter": "K",
-      "launcher": "D:\\project\\_ПУЛЬТ\\Циклы\\Vabes — Cursor K.cmd",
+      "launcher": "D:\\project\\Control\\Cycles\\Vabes - Cursor K.cmd",
       "_comment": "2026-11-08: owner — зарегистрировать Vabes на табло; W143 Проект UI + карта"
     },
     {
@@ -214,7 +214,7 @@
       "dir": "D:\\project\\vabes.app\\tools\\codex-loop",
       "key": "vabes",
       "letter": "C",
-      "launcher": "D:\\project\\_ПУЛЬТ\\Циклы\\Vabes — Цикл Codex.cmd"
+      "launcher": "D:\\project\\Control\\Cycles\\Vabes - Codex.cmd"
     },
     {
       "n": 18,
@@ -225,7 +225,7 @@
       "dir": "D:\\project\\vabes.app\\tools\\claude-sonnet-loop",
       "key": "vabes",
       "letter": "S",
-      "launcher": "D:\\project\\_ПУЛЬТ\\Циклы\\Vabes — Цикл Claude Sonnet.cmd"
+      "launcher": "D:\\project\\Control\\Cycles\\Vabes - Sonnet.cmd"
     }
   ],
   "locks": {
@@ -269,15 +269,21 @@
       "questionsFile": "D:\\project\\Red-Hub-Pro\\github-repository\\BOARD.md"
     },
     "pulsatoria": {
-      "claims": "D:\\project\\PULSATORIA\\.business",
+      "claims": "D:\\project\\ai_katusha.halp\\.business",
       "mapDocs": [
-        "D:\\project\\PULSATORIA\\BOARD.md",
-        "D:\\project\\PULSATORIA\\PULSATORIA_RULES_AND_PLAN.md",
-        "D:\\project\\PULSATORIA\\HANDOFF-LOOPS.md"
+        "D:\\project\\ai_katusha.halp\\BOARD.md",
+        "D:\\project\\ai_katusha.halp\\PULSATORIA_RULES_AND_PLAN.md",
+        "D:\\project\\ai_katusha.halp\\HANDOFF-LOOPS.md",
+        "D:\\project\\ai_katusha.halp\\docs\\development-plan.md",
+        "D:\\project\\ai_katusha.halp\\docs\\playbook-coverage.md",
+        "D:\\project\\ai_katusha.halp\\.business\\Паспорт проекта.md",
+        "D:\\project\\ai_katusha.halp\\.business\\Карта проекта — business+Obsidian (адаптация Vabes).md",
+        "D:\\project\\ai_katusha.halp\\Obsidian\\index.md",
+        "D:\\project\\ai_katusha.halp\\Obsidian\\20 Архитектура\\Методика business+Obsidian — адаптация Vabes (карта проекта).md"
       ],
-      "statusFile": "D:\\project\\PULSATORIA\\.dispatch\\status.json",
-      "name": "PULSATORIA",
-      "questionsFile": "D:\\project\\PULSATORIA\\BOARD.md"
+      "statusFile": "D:\\project\\ai_katusha.halp\\.dispatch\\status.json",
+      "name": "Катюша Help",
+      "questionsFile": "D:\\project\\ai_katusha.halp\\BOARD.md"
     },
     "vabes": {
       "claims": "D:\\project\\vabes.app\\.dispatch\\claims",
@@ -291,64 +297,64 @@
       "questionsFile": "D:\\project\\vabes.app\\.dispatch\\QUESTIONS.md"
     }
   },
-  "pult": "D:\\project\\_ПУЛЬТ",
+  "pult": "D:\\project\\Control",
   "apps": [
     {
       "id": "luna-stand",
       "group": "Луна",
       "title": "Луна — запустить стенд",
-      "file": "Луна — запуск.cmd"
+      "file": "Apps\\Luna - Start.cmd"
     },
     {
       "id": "luna-freeze",
       "group": "Луна",
       "title": "Заморозка перед показом",
-      "file": "Заморозка перед показом.cmd",
+      "file": "Service\\Demo freeze.cmd",
       "confirm": "Остановит все циклы Луны перед показом (текущие итерации доработают). Продолжить?"
     },
     {
       "id": "luna-deps",
       "group": "Луна",
       "title": "Докачать зависимости",
-      "file": "Зависимости (докачать пакеты).cmd"
+      "file": "Service\\Install dependencies.cmd"
     },
     {
       "id": "rh-work",
       "group": "Red Hub",
       "title": "Рабочая версия",
-      "file": "Red-Hub — Рабочая.cmd",
+      "file": "Apps\\RedHub - Production.cmd",
       "confirm": "Рабочая версия Red Hub — боевые данные и токен. Запустить?"
     },
     {
       "id": "rh-dev",
       "group": "Red Hub",
       "title": "Версия разработки",
-      "file": "Red-Hub — Разработка.cmd"
+      "file": "Apps\\RedHub - Dev.cmd"
     },
     {
       "id": "rh-test",
       "group": "Red Hub",
       "title": "Тест владельца",
-      "file": "Red-Hub — Тест владельца.cmd"
+      "file": "Apps\\RedHub - Owner test.cmd"
     },
     {
       "id": "setup",
       "group": "Сервис",
       "title": "Настроить циклы (агент настройки)",
-      "file": "НАСТРОИТЬ циклы для всех проектов.cmd",
+      "file": "Service\\Setup loops for all projects.cmd",
       "confirm": "Запустит мастер настройки циклов для всех проектов. Обычно не нужно — циклы уже настроены. Продолжить?"
     },
     {
       "id": "shortcuts",
       "group": "Сервис",
       "title": "Ярлыки на рабочий стол",
-      "file": "Ярлыки на рабочий стол.cmd"
+      "file": "Service\\Desktop shortcuts.cmd"
     },
     {
       "id": "console",
       "group": "Сервис",
       "title": "Пульт в консоли (запасной)",
-      "file": "Циклы — ПУЛЬТ (консоль).cmd"
+      "file": "Service\\Loops console.cmd"
     }
   ],
   "guard": {

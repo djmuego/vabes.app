@@ -30,15 +30,13 @@ export const PLANNING_EXECUTOR_POWER = Object.freeze([
   { id: 'max', labelRu: 'Максимум — самые мощные', labelEn: 'Maximum — strongest models' },
 ]);
 
-export const PLANNING_DEFAULT_ARCHITECT_CHANNEL = 'codex';
+export const PLANNING_DEFAULT_ARCHITECT_CHANNEL = 'claude';
 export const PLANNING_DEFAULT_EXECUTOR_POWER = 'balanced';
 export const PLANNING_DEFAULT_HERO_ID = '01-vabes';
 
 /** MVP planning: subscription CLI only; MCP/API channels behind advanced toggle. */
 export const PLANNING_MVP_ARCHITECT_CHANNEL_IDS = Object.freeze(['codex', 'cursor', 'claude']);
 export const PLANNING_ADVANCED_ARCHITECT_CHANNEL_IDS = Object.freeze([
-  'mcp-vibes-app',
-  'github',
   'gemini',
   'deepseek',
 ]);
@@ -142,7 +140,7 @@ const PLANNING_HERO_ID_SET = new Set(PLANNING_SUPERHEROES.map((h) => h.id));
 
 /** Default mascot per project key when modules.json has no planningHero. */
 export const PROJECT_PLANNING_HERO_BY_KEY = Object.freeze({
-  vabes: '01-vabes',
+  vabes: '09-adam',
   luna: '06-sofa',
   'ai-assistant-luna': '06-sofa',
   pulsatoria: '05-evi',
@@ -152,6 +150,7 @@ export const PROJECT_PLANNING_HERO_BY_KEY = Object.freeze({
 
 /** Optional display nicknames for project-local architect (overrides roster name). */
 export const PROJECT_ARCHITECT_NICKNAME_BY_KEY = Object.freeze({
+  vabes: { en: 'Adam', ru: 'Адам' },
   pulsatoria: { en: 'Eva', ru: 'Ева' },
   redhub: { en: 'Big', ru: 'Big' },
 });
@@ -184,13 +183,15 @@ export function resolveProjectPlanningHeroId(input = {}) {
   const key = String(input.projectKey || '').trim().toLowerCase();
   const modules = input.modules && typeof input.modules === 'object' ? input.modules : null;
   const status = input.status && typeof input.status === 'object' ? input.status : null;
+  const project = input.project && typeof input.project === 'object' ? input.project : null;
   const mascot =
     modules?.mascot && typeof modules.mascot === 'object' ? /** @type {Record<string, unknown>} */ (modules.mascot) : null;
+  const fromProject = String(project?.planningHero || project?.architectHero || '').trim();
   const fromModules = String(modules?.planningHero || modules?.architectHero || mascot?.heroId || '').trim();
   const fromStatus = String(status?.planningHero || status?.architectHero || '').trim();
   const preferred = String(input.preferredHeroId || '').trim();
   const byKey = PROJECT_PLANNING_HERO_BY_KEY[key];
-  for (const c of [preferred, fromModules, fromStatus, byKey, PLANNING_DEFAULT_HERO_ID]) {
+  for (const c of [preferred, fromProject, fromModules, fromStatus, byKey, PLANNING_DEFAULT_HERO_ID]) {
     if (c && isKnownPlanningHeroId(c)) return c;
   }
   return PLANNING_DEFAULT_HERO_ID;

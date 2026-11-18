@@ -1,5 +1,6 @@
 /** MCP host: spawn + listTools discovery (ported from Luna I1; connect injectable for tests). */
 import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
 import {
@@ -18,10 +19,16 @@ import { subscriptionCliChannelFromArgs } from './mcp-subscription-cli-preset.mj
 export const MCP_DISCOVER_TIMEOUT_MS = 10_000;
 /** Args marker for in-repo builtin MCP entry (fs-ro port optional later). */
 export const VABES_MCP_BUILTIN_MARKER = 'vabes-mcp-builtin-entry';
+export const VABES_BUILTIN_MCP_IDS = new Set(['vibes-app', 'vabes']);
+const BUILTIN_SERVER_FILE = fileURLToPath(new URL('./vabes-mcp-builtin-server.mjs', import.meta.url));
+
+export function isBuiltinMcpServerId(id) {
+  return VABES_BUILTIN_MCP_IDS.has(String(id || ''));
+}
 
 /**
  * @typedef {{ name: string, description?: string }} McpDiscoveredTool
- * @typedef {{ pid?: number, listTools(): Promise<McpDiscoveredTool[]>, kill(): void }} McpSession
+ * @typedef {{ pid?: number, listTools(): Promise<McpDiscoveredTool[]>, checkConnection?: () => Promise<void>, kill(): void }} McpSession
  * @typedef {(opts: { command: string, args: string[], env: Record<string, string> }) => Promise<McpSession>} McpConnectFn
  * @typedef {(action: string, detail: string) => Promise<'allow'|'deny'|'timeout'>} McpAskOwner
  * @typedef {'off'|'missing'|'error'|'running'} McpServerState
@@ -115,6 +122,7 @@ export async function connectStdioMcpSession(opts) {
   transport.stderr?.on('data', () => undefined);
   const client = new Client({ name: 'vibes.app-mcp-host', version: '0.1.0' });
   let closed = false;
+  client.onclose = () => { closed = true; };
   const close = async () => {
     if (closed) return;
     closed = true;
@@ -148,6 +156,16 @@ export async function connectStdioMcpSession(opts) {
           ...(t.description ? { description: t.description } : {}),
         }));
     },
+    async checkConnection() {
+      if (closed) throw new Error('mcp_session_closed');
+      const result = await withTimeout(client.callTool({ name: 'vabes_connection_check', arguments: {} }), timeoutMs);
+      const body = result.content?.find((item) => item.type === 'text')?.text;
+      let status;
+      try { status = JSON.parse(body ?? ''); } catch { /* invalid check response */ }
+      if (result.isError || status?.connected !== true || status?.transport !== 'stdio') {
+        throw new Error('mcp_connection_check_failed');
+      }
+    },
     kill: () => {
       void close();
     },
@@ -180,6 +198,17 @@ export function createMcpHost(options) {
   const connect = options.connect ?? ((o) => connectStdioMcpSession(o));
   const log = options.log ?? (() => undefined);
   const commandExists = options.commandExists ?? defaultCommandExists;
+  const logSignals = new Map();
+  const logOnStateChange = (key, message, fields) => {
+    const sig = JSON.stringify({ message, fields: fields ?? null });
+    if (logSignals.get(key) === sig) return;
+    logSignals.set(key, sig);
+    log(message, fields);
+  };
+  const resolveCommandExists = async (command) => {
+    const value = commandExists(command);
+    return typeof value?.then === 'function' ? value : Promise.resolve(value);
+  };
   /** @type {Map<string, { config: import('./mcp-config.mjs').McpServerConfig, state: McpServerState, toolCount: number, session?: McpSession, revoked: boolean, discovering?: Promise<void> }>} */
   const rows = new Map();
 
@@ -222,6 +251,7 @@ export function createMcpHost(options) {
       id: row.config.id,
       label: row.config.label,
       locality: effectiveMcpLocality(row.config),
+      subscriptionCli: subscriptionCliChannelFromArgs(row.config.args),
       state: !enabled || row.revoked ? 'off' : row.state,
       toolCount: !enabled || row.revoked ? 0 : row.toolCount,
     }));
@@ -265,7 +295,23 @@ export function createMcpHost(options) {
       reset(row);
       return;
     }
-    if (row.session && row.state === 'running') return;
+    if (row.session && row.state === 'running') {
+      try {
+        const tools = await withTimeout(row.session.listTools(), MCP_DISCOVER_TIMEOUT_MS, 'mcp_health_timeout');
+        if (effectiveMcpLocality(row.config) === 'builtin') await row.session.checkConnection?.();
+        if (tools.length > MCP_TOOL_CAP) {
+          reset(row, 'error');
+          log('mcp tool cap exceeded', { id: row.config.id, cap: MCP_TOOL_CAP });
+          return;
+        }
+        row.toolCount = tools.length;
+        return;
+      } catch (error) {
+        const message = error instanceof Error ? error.message : 'mcp_health_failed';
+        log('mcp session unhealthy, reconnecting', { id: row.config.id, reason: safeReason(message, row.config.secretNames) });
+        reset(row, failState(message));
+      }
+    }
     if (row.session && row.state !== 'running') {
       row.session.kill();
       row.session = undefined;
@@ -276,14 +322,20 @@ export function createMcpHost(options) {
       log('mcp spawn refused: command not in file', { id: row.config.id });
       return;
     }
-    if (!commandExists(row.config.command)) {
+    if (!(await resolveCommandExists(row.config.command))) {
       reset(row, 'missing');
-      log('mcp binary missing', { id: row.config.id });
+      logOnStateChange(`missing:${row.config.id}`, 'mcp binary missing', { id: row.config.id });
       return;
     }
-    if (effectiveMcpLocality(row.config) === 'builtin') {
+    const builtin = effectiveMcpLocality(row.config) === 'builtin';
+    if (builtin && !(
+      isBuiltinMcpServerId(row.config.id) &&
+      row.config.args.length === 1 &&
+      row.config.args[0] === VABES_MCP_BUILTIN_MARKER &&
+      /^(node|node\.exe)$/i.test(row.config.command.replace(/\\/g, '/').split('/').pop() || '')
+    )) {
       reset(row, 'error');
-      log('mcp builtin entry pending', { id: row.config.id });
+      log('mcp builtin entry refused', { id: row.config.id });
       return;
     }
     const subCh = subscriptionCliChannelFromArgs(row.config.args);
@@ -291,7 +343,7 @@ export function createMcpHost(options) {
       const probe = await Promise.resolve(options.probeSubscriptionCli?.(subCh));
       if (!probe?.ok) {
         reset(row, 'missing');
-        log('mcp subscription cli missing', { id: row.config.id, channel: subCh });
+        logOnStateChange(`subcli:${row.config.id}:${subCh}`, 'mcp subscription cli missing', { id: row.config.id, channel: subCh });
         return;
       }
       row.state = 'running';
@@ -303,7 +355,11 @@ export function createMcpHost(options) {
       buildMcpChildEnv(row.config.secretNames, options.getSecret),
     );
     try {
-      const session = await connect({ command: row.config.command, args: row.config.args, env });
+      const session = await connect({
+        command: builtin ? process.execPath : row.config.command,
+        args: builtin ? [BUILTIN_SERVER_FILE] : row.config.args,
+        env,
+      });
       if (blockedExternal(row)) {
         session.kill();
         reset(row);
@@ -312,6 +368,7 @@ export function createMcpHost(options) {
       row.session = session;
       try {
         const tools = await session.listTools();
+        if (builtin) await session.checkConnection?.();
         if (blockedExternal(row)) {
           reset(row);
           return;

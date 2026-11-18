@@ -1,0 +1,238 @@
+{
+  "tool": "built-in image_gen",
+  "generation": [
+    {
+      "family": "aliens",
+      "id": "01-vabes",
+      "name": "Vabes",
+      "initial": "V",
+      "role": "chief architect, calm deadpan leader",
+      "prompt": "Use case: stylized-concept. One individual Vabes character appearance for a small app/game hero skin selector. Generate a single original original friendly space alien, the Vabes visual skin. Character acting: chief architect, calm deadpan leader. Distinct silhouette, costume and comic detail: wide triangular lilac forehead, three soft horns like a crooked crown, ink-indigo skin, cream astronaut collar, tiny asymmetric eyebrow. Stylized high-end 3D collectible figure, clean sculptural forms and soft studio materials; big expressive face and compact short limbs, restrained visual humor, readable at 64 px, playful but with crisp sophisticated materials. Center one full-body character in a square frame, neutral almost-front relaxed A-pose, both arms and both feet separately visible, exactly three digits including thumb on each visible hand, no grounded shadow, safe 12% empty margin all sides, perfectly isolated genuine transparent alpha. One clearly readable uppercase Latin \"V\" on the chest as an identity badge, exactly that one letter. Exclude all other typography, extra subjects, backgrounds, frames, floating props, weapons, copied franchise designs, glow haze outside the silhouette. The figure is an original skin of the same named identity."
+    },
+    {
+      "family": "aliens",
+      "id": "03-ada",
+      "name": "Ada",
+      "initial": "A",
+      "role": "inventive developer, impatiently clever",
+      "prompt": "Use case: stylized-concept. One individual Vabes character appearance for a small app/game hero skin selector. Generate a single original original friendly space alien, the Ada visual skin. Character acting: inventive developer, impatiently clever. Distinct silhouette, costume and comic detail: tangerine axolotl-like person with three pink gill fins each side, cobalt mechanic dungarees, one lifted thumb, sly asymmetrical grin. Stylized high-end 3D collectible figure, clean sculptural forms and soft studio materials; big expressive face and compact short limbs, restrained visual humor, readable at 64 px, playful but with crisp sophisticated materials. Center one full-body character in a square frame, neutral almost-front relaxed A-pose, both arms and both feet separately visible, exactly three digits including thumb on each visible hand, no grounded shadow, safe 12% empty margin all sides, perfectly isolated genuine transparent alpha. One clearly readable uppercase Latin \"A\" on the chest as an identity badge, exactly that one letter. Exclude all other typography, extra subjects, backgrounds, frames, floating props, weapons, copied franchise designs, glow haze outside the silhouette. The figure is an original skin of the same named identity."
+    },
+    {
+      "family": "aliens",
+      "id": "02-bid",
+      "name": "Bik",
+      "initial": "B",
+      "role": "methodical DevOps engineer, stoic amid mishaps",
+      "prompt": "Use case: stylized-concept. One individual Vabes character appearance for a small app/game hero skin selector. Generate a single original original friendly space alien, the Bik visual skin. Character acting: methodical DevOps engineer, stoic amid mishaps. Distinct silhouette, costume and comic detail: teal beetle-like person with a smooth domed head and short antennae, chunky chartreuse space work boots, an undersized service jacket and perfect unimpressed squint. Stylized high-end 3D collectible figure, clean sculptural forms and soft studio materials; big expressive face and compact short limbs, restrained visual humor, readable at 64 px, playful but with crisp sophisticated materials. Center one full-body character in a square frame, neutral almost-front relaxed A-pose, both arms and both feet separately visible, exactly three digits including thumb on each visible hand, no grounded shadow, safe 12% empty margin all sides, perfectly isolated genuine transparent alpha. One clearly readable uppercase Latin \"B\" on the chest as an identity badge, exactly that one letter. Exclude all other typography, extra subjects, backgrounds, frames, floating props, weapons, copied franchise designs, glow haze outside the silhouette. The figure is an original skin of the same named identity."
+    },
+    {
+      "family": "aliens",
+      "id": "05-evi",
+      "name": "Evi",
+      "initial": "E",
+      "role": "sharp reviewer and security specialist, kind but skeptical",
+      "prompt": "Use case: stylized-concept. One individual Vabes character appearance for a small app/game hero skin selector. Generate a single original original friendly space alien, the Evi visual skin. Character acting: sharp reviewer and security specialist, kind but skeptical. Distinct silhouette, costume and comic detail: elegant midnight-blue alien with coral ear fans and one monocle-like pale gold eye marking, sharp pastel jacket and a knowing half-smile. Stylized high-end 3D collectible figure, clean sculptural forms and soft studio materials; big expressive face and compact short limbs, restrained visual humor, readable at 64 px, playful but with crisp sophisticated materials. Center one full-body character in a square frame, neutral almost-front relaxed A-pose, both arms and both feet separately visible, exactly three digits including thumb on each visible hand, no grounded shadow, safe 12% empty margin all sides, perfectly isolated genuine transparent alpha. One clearly readable uppercase Latin \"E\" on the chest as an identity badge, exactly that one letter. Exclude all other typography, extra subjects, backgrounds, frames, floating props, weapons, copied franchise designs, glow haze outside the silhouette. The figure is an original skin of the same named identity."
+    },
+    {
+      "family": "aliens",
+      "id": "06-sofa",
+      "name": "Sofa",
+      "initial": "S",
+      "role": "warm librarian and keeper of knowledge",
+      "prompt": "Use case: stylized-concept. One individual Vabes character appearance for a small app/game hero skin selector. Generate a single original original friendly space alien, the Sofa visual skin. Character acting: warm librarian and keeper of knowledge. Distinct silhouette, costume and comic detail: pale periwinkle jellyfish-inspired landwalker with full two feet, cloud-shaped clear crest, mint knit spacesuit, hug-shaped body and mildly overstuffed book pocket. Stylized high-end 3D collectible figure, clean sculptural forms and soft studio materials; big expressive face and compact short limbs, restrained visual humor, readable at 64 px, playful but with crisp sophisticated materials. Center one full-body character in a square frame, neutral almost-front relaxed A-pose, both arms and both feet separately visible, exactly three digits including thumb on each visible hand, no grounded shadow, safe 12% empty margin all sides, perfectly isolated genuine transparent alpha. One clearly readable uppercase Latin \"S\" on the chest as an identity badge, exactly that one letter. Exclude all other typography, extra subjects, backgrounds, frames, floating props, weapons, copied franchise designs, glow haze outside the silhouette. The figure is an original skin of the same named identity."
+    },
+    {
+      "family": "aliens",
+      "id": "04-ori",
+      "name": "Ori",
+      "initial": "O",
+      "role": "playful operations planner and orchestrator",
+      "prompt": "Use case: stylized-concept. One individual Vabes character appearance for a small app/game hero skin selector. Generate a single original original friendly space alien, the Ori visual skin. Character acting: playful operations planner and orchestrator. Distinct silhouette, costume and comic detail: lively coral star-headed alien, five rounded head points, short body in celadon flight coveralls, one slightly crooked belt buckle, cheeky planning-face. Stylized high-end 3D collectible figure, clean sculptural forms and soft studio materials; big expressive face and compact short limbs, restrained visual humor, readable at 64 px, playful but with crisp sophisticated materials. Center one full-body character in a square frame, neutral almost-front relaxed A-pose, both arms and both feet separately visible, exactly three digits including thumb on each visible hand, no grounded shadow, safe 12% empty margin all sides, perfectly isolated genuine transparent alpha. One clearly readable uppercase Latin \"O\" on the chest as an identity badge, exactly that one letter. Exclude all other typography, extra subjects, backgrounds, frames, floating props, weapons, copied franchise designs, glow haze outside the silhouette. The figure is an original skin of the same named identity."
+    },
+    {
+      "family": "aliens",
+      "id": "09-adam",
+      "name": "Adam",
+      "initial": "A",
+      "role": "smaller young adult automation specialist, focused and dependable",
+      "prompt": "Use case: stylized-concept. One individual Vabes character appearance for a small app/game hero skin selector. Generate a single original original friendly space alien, the Adam visual skin. Character acting: smaller young adult automation specialist, focused and dependable. Distinct silhouette, costume and comic detail: smaller young-adult indigo mushroom-capped alien with a tan chin, striped turquoise collar, neatly aligned finger pads and a quietly proud smile. Stylized high-end 3D collectible figure, clean sculptural forms and soft studio materials; big expressive face and compact short limbs, restrained visual humor, readable at 64 px, playful but with crisp sophisticated materials. Center one full-body character in a square frame, neutral almost-front relaxed A-pose, both arms and both feet separately visible, exactly three digits including thumb on each visible hand, no grounded shadow, safe 12% empty margin all sides, perfectly isolated genuine transparent alpha. One clearly readable uppercase Latin \"A\" on the chest as an identity badge, exactly that one letter. Exclude all other typography, extra subjects, backgrounds, frames, floating props, weapons, copied franchise designs, glow haze outside the silhouette. The figure is an original skin of the same named identity."
+    },
+    {
+      "family": "aliens",
+      "id": "07-pip",
+      "name": "Pip",
+      "initial": "P",
+      "role": "energetic young twin, eager tester",
+      "prompt": "Use case: stylized-concept. One individual Vabes character appearance for a small app/game hero skin selector. Generate a single original original friendly space alien, the Pip visual skin. Character acting: energetic young twin, eager tester. Distinct silhouette, costume and comic detail: small twin pear-shaped alien with two wide oval ears, three-finger hands and stubby boots; peach skin, lemon bib and left-leaning coiled antenna, delighted wide eyes. Stylized high-end 3D collectible figure, clean sculptural forms and soft studio materials; big expressive face and compact short limbs, restrained visual humor, readable at 64 px, playful but with crisp sophisticated materials. Center one full-body character in a square frame, neutral almost-front relaxed A-pose, both arms and both feet separately visible, exactly three digits including thumb on each visible hand, no grounded shadow, safe 12% empty margin all sides, perfectly isolated genuine transparent alpha. One clearly readable uppercase Latin \"P\" on the chest as an identity badge, exactly that one letter. Exclude all other typography, extra subjects, backgrounds, frames, floating props, weapons, copied franchise designs, glow haze outside the silhouette. The figure is an original skin of the same named identity."
+    },
+    {
+      "family": "aliens",
+      "id": "08-patch",
+      "name": "Patch",
+      "initial": "P",
+      "role": "resourceful young twin, resourceful debugger",
+      "prompt": "Use case: stylized-concept. One individual Vabes character appearance for a small app/game hero skin selector. Generate a single original original friendly space alien, the Patch visual skin. Character acting: resourceful young twin, resourceful debugger. Distinct silhouette, costume and comic detail: small twin pear-shaped alien with two wide oval ears, three-finger hands and stubby boots; dusty blue skin, lilac bib and right-leaning coiled antenna, mischievous closed-mouth grin. Stylized high-end 3D collectible figure, clean sculptural forms and soft studio materials; big expressive face and compact short limbs, restrained visual humor, readable at 64 px, playful but with crisp sophisticated materials. Center one full-body character in a square frame, neutral almost-front relaxed A-pose, both arms and both feet separately visible, exactly three digits including thumb on each visible hand, no grounded shadow, safe 12% empty margin all sides, perfectly isolated genuine transparent alpha. One clearly readable uppercase Latin \"P\" on the chest as an identity badge, exactly that one letter. Exclude all other typography, extra subjects, backgrounds, frames, floating props, weapons, copied franchise designs, glow haze outside the silhouette. The figure is an original skin of the same named identity."
+    },
+    {
+      "family": "robots",
+      "id": "01-vabes",
+      "name": "Vabes",
+      "initial": "V",
+      "role": "chief architect, calm deadpan leader",
+      "prompt": "Use case: stylized-concept. One individual Vabes character appearance for a small app/game hero skin selector. Generate a single original original friendly biped robot/android, the Vabes visual skin. Character acting: chief architect, calm deadpan leader. Distinct silhouette, costume and comic detail: broad-shouldered ivory-and-navy android, folding desk-lamp head with expressive rectangular eyes, immaculate teal waistcoat plating and one hilariously tiny ruler tucked into belt. Stylized high-end 3D collectible figure, clean sculptural forms and soft studio materials; big expressive face and compact short limbs, restrained visual humor, readable at 64 px, playful but with crisp sophisticated materials. Center one full-body character in a square frame, neutral almost-front relaxed A-pose, both arms and both feet separately visible, exactly three digits including thumb on each visible hand, no grounded shadow, safe 12% empty margin all sides, perfectly isolated genuine transparent alpha. One clearly readable uppercase Latin \"V\" on the chest as an identity badge, exactly that one letter. Exclude all other typography, extra subjects, backgrounds, frames, floating props, weapons, copied franchise designs, glow haze outside the silhouette. The figure is an original skin of the same named identity."
+    },
+    {
+      "family": "robots",
+      "id": "03-ada",
+      "name": "Ada",
+      "initial": "A",
+      "role": "inventive developer, impatiently clever",
+      "prompt": "Use case: stylized-concept. One individual Vabes character appearance for a small app/game hero skin selector. Generate a single original original friendly biped robot/android, the Ada visual skin. Character acting: inventive developer, impatiently clever. Distinct silhouette, costume and comic detail: cobalt-and-copper precision android with a translucent orange screw-top dome, spring eyebrows and a magnetic belt with one neat wrench, visibly bipedal. Stylized high-end 3D collectible figure, clean sculptural forms and soft studio materials; big expressive face and compact short limbs, restrained visual humor, readable at 64 px, playful but with crisp sophisticated materials. Center one full-body character in a square frame, neutral almost-front relaxed A-pose, both arms and both feet separately visible, exactly three digits including thumb on each visible hand, no grounded shadow, safe 12% empty margin all sides, perfectly isolated genuine transparent alpha. One clearly readable uppercase Latin \"A\" on the chest as an identity badge, exactly that one letter. Exclude all other typography, extra subjects, backgrounds, frames, floating props, weapons, copied franchise designs, glow haze outside the silhouette. The figure is an original skin of the same named identity."
+    },
+    {
+      "family": "robots",
+      "id": "02-bid",
+      "name": "Bik",
+      "initial": "B",
+      "role": "methodical DevOps engineer, stoic amid mishaps",
+      "prompt": "Use case: stylized-concept. One individual Vabes character appearance for a small app/game hero skin selector. Generate a single original original friendly biped robot/android, the Bik visual skin. Character acting: methodical DevOps engineer, stoic amid mishaps. Distinct silhouette, costume and comic detail: squat sturdy industrial biped with yellow powder-coated rounded chassis, wide teal visor and a hilariously serious safety-striped shoulder; real jointed legs, not tracks. Stylized high-end 3D collectible figure, clean sculptural forms and soft studio materials; big expressive face and compact short limbs, restrained visual humor, readable at 64 px, playful but with crisp sophisticated materials. Center one full-body character in a square frame, neutral almost-front relaxed A-pose, both arms and both feet separately visible, exactly three digits including thumb on each visible hand, no grounded shadow, safe 12% empty margin all sides, perfectly isolated genuine transparent alpha. One clearly readable uppercase Latin \"B\" on the chest as an identity badge, exactly that one letter. Exclude all other typography, extra subjects, backgrounds, frames, floating props, weapons, copied franchise designs, glow haze outside the silhouette. The figure is an original skin of the same named identity."
+    },
+    {
+      "family": "robots",
+      "id": "05-evi",
+      "name": "Evi",
+      "initial": "E",
+      "role": "sharp reviewer and security specialist, kind but skeptical",
+      "prompt": "Use case: stylized-concept. One individual Vabes character appearance for a small app/game hero skin selector. Generate a single original original friendly biped robot/android, the Evi visual skin. Character acting: sharp reviewer and security specialist, kind but skeptical. Distinct silhouette, costume and comic detail: slim graphite security android with emerald accents, angular shield-shaped head and tall friendly eyes, rolled sleeves in brushed metal, one eyebrow raised at a tiny dent. Stylized high-end 3D collectible figure, clean sculptural forms and soft studio materials; big expressive face and compact short limbs, restrained visual humor, readable at 64 px, playful but with crisp sophisticated materials. Center one full-body character in a square frame, neutral almost-front relaxed A-pose, both arms and both feet separately visible, exactly three digits including thumb on each visible hand, no grounded shadow, safe 12% empty margin all sides, perfectly isolated genuine transparent alpha. One clearly readable uppercase Latin \"E\" on the chest as an identity badge, exactly that one letter. Exclude all other typography, extra subjects, backgrounds, frames, floating props, weapons, copied franchise designs, glow haze outside the silhouette. The figure is an original skin of the same named identity."
+    },
+    {
+      "family": "robots",
+      "id": "06-sofa",
+      "name": "Sofa",
+      "initial": "S",
+      "role": "warm librarian and keeper of knowledge",
+      "prompt": "Use case: stylized-concept. One individual Vabes character appearance for a small app/game hero skin selector. Generate a single original original friendly biped robot/android, the Sofa visual skin. Character acting: warm librarian and keeper of knowledge. Distinct silhouette, costume and comic detail: rounded pastel-mint archivist android with a soft rice-cooker silhouette, ivory desk-drawer torso, tiny brass reader glasses and short jointed legs. Stylized high-end 3D collectible figure, clean sculptural forms and soft studio materials; big expressive face and compact short limbs, restrained visual humor, readable at 64 px, playful but with crisp sophisticated materials. Center one full-body character in a square frame, neutral almost-front relaxed A-pose, both arms and both feet separately visible, exactly three digits including thumb on each visible hand, no grounded shadow, safe 12% empty margin all sides, perfectly isolated genuine transparent alpha. One clearly readable uppercase Latin \"S\" on the chest as an identity badge, exactly that one letter. Exclude all other typography, extra subjects, backgrounds, frames, floating props, weapons, copied franchise designs, glow haze outside the silhouette. The figure is an original skin of the same named identity."
+    },
+    {
+      "family": "robots",
+      "id": "04-ori",
+      "name": "Ori",
+      "initial": "O",
+      "role": "playful operations planner and orchestrator",
+      "prompt": "Use case: stylized-concept. One individual Vabes character appearance for a small app/game hero skin selector. Generate a single original original friendly biped robot/android, the Ori visual skin. Character acting: playful operations planner and orchestrator. Distinct silhouette, costume and comic detail: lanky white-and-orange service android with a circular bicycle-lamp head, expressive arc eyes, visible ring joints, padded tangerine shoes and asymmetrical antenna. Stylized high-end 3D collectible figure, clean sculptural forms and soft studio materials; big expressive face and compact short limbs, restrained visual humor, readable at 64 px, playful but with crisp sophisticated materials. Center one full-body character in a square frame, neutral almost-front relaxed A-pose, both arms and both feet separately visible, exactly three digits including thumb on each visible hand, no grounded shadow, safe 12% empty margin all sides, perfectly isolated genuine transparent alpha. One clearly readable uppercase Latin \"O\" on the chest as an identity badge, exactly that one letter. Exclude all other typography, extra subjects, backgrounds, frames, floating props, weapons, copied franchise designs, glow haze outside the silhouette. The figure is an original skin of the same named identity."
+    },
+    {
+      "family": "robots",
+      "id": "09-adam",
+      "name": "Adam",
+      "initial": "A",
+      "role": "smaller young adult automation specialist, focused and dependable",
+      "prompt": "Use case: stylized-concept. One individual Vabes character appearance for a small app/game hero skin selector. Generate a single original original friendly biped robot/android, the Adam visual skin. Character acting: smaller young adult automation specialist, focused and dependable. Distinct silhouette, costume and comic detail: smaller young-adult mint-and-slate android with a top-mounted radio fin, practical chunky sneakers, small chest badge, short strong legs and a very serious tiny smirk. Stylized high-end 3D collectible figure, clean sculptural forms and soft studio materials; big expressive face and compact short limbs, restrained visual humor, readable at 64 px, playful but with crisp sophisticated materials. Center one full-body character in a square frame, neutral almost-front relaxed A-pose, both arms and both feet separately visible, exactly three digits including thumb on each visible hand, no grounded shadow, safe 12% empty margin all sides, perfectly isolated genuine transparent alpha. One clearly readable uppercase Latin \"A\" on the chest as an identity badge, exactly that one letter. Exclude all other typography, extra subjects, backgrounds, frames, floating props, weapons, copied franchise designs, glow haze outside the silhouette. The figure is an original skin of the same named identity."
+    },
+    {
+      "family": "robots",
+      "id": "07-pip",
+      "name": "Pip",
+      "initial": "P",
+      "role": "energetic young twin, eager tester",
+      "prompt": "Use case: stylized-concept. One individual Vabes character appearance for a small app/game hero skin selector. Generate a single original original friendly biped robot/android, the Pip visual skin. Character acting: energetic young twin, eager tester. Distinct silhouette, costume and comic detail: small identical twin pear-bodied biped robot with round earpieces and rounded feet, ivory shell and lemon-orange bib panels, left-leaning coil antenna and delighted eyes. Stylized high-end 3D collectible figure, clean sculptural forms and soft studio materials; big expressive face and compact short limbs, restrained visual humor, readable at 64 px, playful but with crisp sophisticated materials. Center one full-body character in a square frame, neutral almost-front relaxed A-pose, both arms and both feet separately visible, exactly three digits including thumb on each visible hand, no grounded shadow, safe 12% empty margin all sides, perfectly isolated genuine transparent alpha. One clearly readable uppercase Latin \"P\" on the chest as an identity badge, exactly that one letter. Exclude all other typography, extra subjects, backgrounds, frames, floating props, weapons, copied franchise designs, glow haze outside the silhouette. The figure is an original skin of the same named identity."
+    },
+    {
+      "family": "robots",
+      "id": "08-patch",
+      "name": "Patch",
+      "initial": "P",
+      "role": "resourceful young twin, resourceful debugger",
+      "prompt": "Use case: stylized-concept. One individual Vabes character appearance for a small app/game hero skin selector. Generate a single original original friendly biped robot/android, the Patch visual skin. Character acting: resourceful young twin, resourceful debugger. Distinct silhouette, costume and comic detail: small identical twin pear-bodied biped robot with round earpieces and rounded feet, ivory shell and lilac-teal bib panels, right-leaning coil antenna and mischievous eyes. Stylized high-end 3D collectible figure, clean sculptural forms and soft studio materials; big expressive face and compact short limbs, restrained visual humor, readable at 64 px, playful but with crisp sophisticated materials. Center one full-body character in a square frame, neutral almost-front relaxed A-pose, both arms and both feet separately visible, exactly three digits including thumb on each visible hand, no grounded shadow, safe 12% empty margin all sides, perfectly isolated genuine transparent alpha. One clearly readable uppercase Latin \"P\" on the chest as an identity badge, exactly that one letter. Exclude all other typography, extra subjects, backgrounds, frames, floating props, weapons, copied franchise designs, glow haze outside the silhouette. The figure is an original skin of the same named identity."
+    },
+    {
+      "family": "monsters",
+      "id": "01-vabes",
+      "name": "Vabes",
+      "initial": "V",
+      "role": "chief architect, calm deadpan leader",
+      "prompt": "Use case: stylized-concept. One individual Vabes character appearance for a small app/game hero skin selector. Generate a single original original friendly whimsical monster, the Vabes visual skin. Character acting: chief architect, calm deadpan leader. Distinct silhouette, costume and comic detail: broad round shaggy aubergine monster with velvety bat ears, two tiny tusks, tidy little plum suit and a deeply serious raised eyebrow. Stylized high-end 3D collectible figure, clean sculptural forms and soft studio materials; big expressive face and compact short limbs, restrained visual humor, readable at 64 px, playful but with crisp sophisticated materials. Center one full-body character in a square frame, neutral almost-front relaxed A-pose, both arms and both feet separately visible, exactly three digits including thumb on each visible hand, no grounded shadow, safe 12% empty margin all sides, perfectly isolated genuine transparent alpha. One clearly readable uppercase Latin \"V\" on the chest as an identity badge, exactly that one letter. Exclude all other typography, extra subjects, backgrounds, frames, floating props, weapons, copied franchise designs, glow haze outside the silhouette. The figure is an original skin of the same named identity."
+    },
+    {
+      "family": "monsters",
+      "id": "03-ada",
+      "name": "Ada",
+      "initial": "A",
+      "role": "inventive developer, impatiently clever",
+      "prompt": "Use case: stylized-concept. One individual Vabes character appearance for a small app/game hero skin selector. Generate a single original original friendly whimsical monster, the Ada visual skin. Character acting: inventive developer, impatiently clever. Distinct silhouette, costume and comic detail: orange mochi-shaped imp with white shaggy forearms and corkscrew ears, tool apron and one proudly too-large front tooth. Stylized high-end 3D collectible figure, clean sculptural forms and soft studio materials; big expressive face and compact short limbs, restrained visual humor, readable at 64 px, playful but with crisp sophisticated materials. Center one full-body character in a square frame, neutral almost-front relaxed A-pose, both arms and both feet separately visible, exactly three digits including thumb on each visible hand, no grounded shadow, safe 12% empty margin all sides, perfectly isolated genuine transparent alpha. One clearly readable uppercase Latin \"A\" on the chest as an identity badge, exactly that one letter. Exclude all other typography, extra subjects, backgrounds, frames, floating props, weapons, copied franchise designs, glow haze outside the silhouette. The figure is an original skin of the same named identity."
+    },
+    {
+      "family": "monsters",
+      "id": "02-bid",
+      "name": "Bik",
+      "initial": "B",
+      "role": "methodical DevOps engineer, stoic amid mishaps",
+      "prompt": "Use case: stylized-concept. One individual Vabes character appearance for a small app/game hero skin selector. Generate a single original original friendly whimsical monster, the Bik visual skin. Character acting: methodical DevOps engineer, stoic amid mishaps. Distinct silhouette, costume and comic detail: squat forest-green rhinoceros blob with a tiny blunt horn, strong calves, canary work vest and comically undersized reading goggles. Stylized high-end 3D collectible figure, clean sculptural forms and soft studio materials; big expressive face and compact short limbs, restrained visual humor, readable at 64 px, playful but with crisp sophisticated materials. Center one full-body character in a square frame, neutral almost-front relaxed A-pose, both arms and both feet separately visible, exactly three digits including thumb on each visible hand, no grounded shadow, safe 12% empty margin all sides, perfectly isolated genuine transparent alpha. One clearly readable uppercase Latin \"B\" on the chest as an identity badge, exactly that one letter. Exclude all other typography, extra subjects, backgrounds, frames, floating props, weapons, copied franchise designs, glow haze outside the silhouette. The figure is an original skin of the same named identity."
+    },
+    {
+      "family": "monsters",
+      "id": "05-evi",
+      "name": "Evi",
+      "initial": "E",
+      "role": "sharp reviewer and security specialist, kind but skeptical",
+      "prompt": "Use case: stylized-concept. One individual Vabes character appearance for a small app/game hero skin selector. Generate a single original original friendly whimsical monster, the Evi visual skin. Character acting: sharp reviewer and security specialist, kind but skeptical. Distinct silhouette, costume and comic detail: periwinkle velvet gargoyle with rounded wings tucked behind, rose horns, short round feet and a skeptical squint softened by a small smile. Stylized high-end 3D collectible figure, clean sculptural forms and soft studio materials; big expressive face and compact short limbs, restrained visual humor, readable at 64 px, playful but with crisp sophisticated materials. Center one full-body character in a square frame, neutral almost-front relaxed A-pose, both arms and both feet separately visible, exactly three digits including thumb on each visible hand, no grounded shadow, safe 12% empty margin all sides, perfectly isolated genuine transparent alpha. One clearly readable uppercase Latin \"E\" on the chest as an identity badge, exactly that one letter. Exclude all other typography, extra subjects, backgrounds, frames, floating props, weapons, copied franchise designs, glow haze outside the silhouette. The figure is an original skin of the same named identity."
+    },
+    {
+      "family": "monsters",
+      "id": "06-sofa",
+      "name": "Sofa",
+      "initial": "S",
+      "role": "warm librarian and keeper of knowledge",
+      "prompt": "Use case: stylized-concept. One individual Vabes character appearance for a small app/game hero skin selector. Generate a single original original friendly whimsical monster, the Sofa visual skin. Character acting: warm librarian and keeper of knowledge. Distinct silhouette, costume and comic detail: warm cream fuzzy cloud monster with floppy ears, short biped legs, tiny book tucked in a patchwork cardigan pocket, a sheepish smile. Stylized high-end 3D collectible figure, clean sculptural forms and soft studio materials; big expressive face and compact short limbs, restrained visual humor, readable at 64 px, playful but with crisp sophisticated materials. Center one full-body character in a square frame, neutral almost-front relaxed A-pose, both arms and both feet separately visible, exactly three digits including thumb on each visible hand, no grounded shadow, safe 12% empty margin all sides, perfectly isolated genuine transparent alpha. One clearly readable uppercase Latin \"S\" on the chest as an identity badge, exactly that one letter. Exclude all other typography, extra subjects, backgrounds, frames, floating props, weapons, copied franchise designs, glow haze outside the silhouette. The figure is an original skin of the same named identity."
+    },
+    {
+      "family": "monsters",
+      "id": "04-ori",
+      "name": "Ori",
+      "initial": "O",
+      "role": "playful operations planner and orchestrator",
+      "prompt": "Use case: stylized-concept. One individual Vabes character appearance for a small app/game hero skin selector. Generate a single original original friendly whimsical monster, the Ori visual skin. Character acting: playful operations planner and orchestrator. Distinct silhouette, costume and comic detail: round russet cyclops with an enormous friendly eye, two short antennae, long purple socks and a mock-confused crooked smile. Stylized high-end 3D collectible figure, clean sculptural forms and soft studio materials; big expressive face and compact short limbs, restrained visual humor, readable at 64 px, playful but with crisp sophisticated materials. Center one full-body character in a square frame, neutral almost-front relaxed A-pose, both arms and both feet separately visible, exactly three digits including thumb on each visible hand, no grounded shadow, safe 12% empty margin all sides, perfectly isolated genuine transparent alpha. One clearly readable uppercase Latin \"O\" on the chest as an identity badge, exactly that one letter. Exclude all other typography, extra subjects, backgrounds, frames, floating props, weapons, copied franchise designs, glow haze outside the silhouette. The figure is an original skin of the same named identity."
+    },
+    {
+      "family": "monsters",
+      "id": "09-adam",
+      "name": "Adam",
+      "initial": "A",
+      "role": "smaller young adult automation specialist, focused and dependable",
+      "prompt": "Use case: stylized-concept. One individual Vabes character appearance for a small app/game hero skin selector. Generate a single original original friendly whimsical monster, the Adam visual skin. Character acting: smaller young adult automation specialist, focused and dependable. Distinct silhouette, costume and comic detail: smaller young-adult blue shaggy monster with a broad mushroom-shaped head, matching tiny rounded horns and a buttoned teal work vest, quiet determined smile. Stylized high-end 3D collectible figure, clean sculptural forms and soft studio materials; big expressive face and compact short limbs, restrained visual humor, readable at 64 px, playful but with crisp sophisticated materials. Center one full-body character in a square frame, neutral almost-front relaxed A-pose, both arms and both feet separately visible, exactly three digits including thumb on each visible hand, no grounded shadow, safe 12% empty margin all sides, perfectly isolated genuine transparent alpha. One clearly readable uppercase Latin \"A\" on the chest as an identity badge, exactly that one letter. Exclude all other typography, extra subjects, backgrounds, frames, floating props, weapons, copied franchise designs, glow haze outside the silhouette. The figure is an original skin of the same named identity."
+    },
+    {
+      "family": "monsters",
+      "id": "07-pip",
+      "name": "Pip",
+      "initial": "P",
+      "role": "energetic young twin, eager tester",
+      "prompt": "Use case: stylized-concept. One individual Vabes character appearance for a small app/game hero skin selector. Generate a single original original friendly whimsical monster, the Pip visual skin. Character acting: energetic young twin, eager tester. Distinct silhouette, costume and comic detail: small identical twin pear-bodied fuzzy monster with two rounded ears and three-finger paws, bright peach fleece with lemon patch, left-leaning curl and delighted eyes. Stylized high-end 3D collectible figure, clean sculptural forms and soft studio materials; big expressive face and compact short limbs, restrained visual humor, readable at 64 px, playful but with crisp sophisticated materials. Center one full-body character in a square frame, neutral almost-front relaxed A-pose, both arms and both feet separately visible, exactly three digits including thumb on each visible hand, no grounded shadow, safe 12% empty margin all sides, perfectly isolated genuine transparent alpha. One clearly readable uppercase Latin \"P\" on the chest as an identity badge, exactly that one letter. Exclude all other typography, extra subjects, backgrounds, frames, floating props, weapons, copied franchise designs, glow haze outside the silhouette. The figure is an original skin of the same named identity."
+    },
+    {
+      "family": "monsters",
+      "id": "08-patch",
+      "name": "Patch",
+      "initial": "P",
+      "role": "resourceful young twin, resourceful debugger",
+      "prompt": "Use case: stylized-concept. One individual Vabes character appearance for a small app/game hero skin selector. Generate a single original original friendly whimsical monster, the Patch visual skin. Character acting: resourceful young twin, resourceful debugger. Distinct silhouette, costume and comic detail: small identical twin pear-bodied fuzzy monster with two rounded ears and three-finger paws, dusty blue fleece with lilac patch, right-leaning curl and a mischievous smile. Stylized high-end 3D collectible figure, clean sculptural forms and soft studio materials; big expressive face and compact short limbs, restrained visual humor, readable at 64 px, playful but with crisp sophisticated materials. Center one full-body character in a square frame, neutral almost-front relaxed A-pose, both arms and both feet separately visible, exactly three digits including thumb on each visible hand, no grounded shadow, safe 12% empty margin all sides, perfectly isolated genuine transparent alpha. One clearly readable uppercase Latin \"P\" on the chest as an identity badge, exactly that one letter. Exclude all other typography, extra subjects, backgrounds, frames, floating props, weapons, copied franchise designs, glow haze outside the silhouette. The figure is an original skin of the same named identity."
+    }
+  ],
+  "patchColorwayEdits": [
+    {
+      "family": "aliens",
+      "id": "08-patch",
+      "prompt": "Precise object edit for Vabes twin Patch. Recolor the reference aliens Pip to create the twin colorway: recolor warm peach skin to dusty periwinkle blue and the yellow neckerchief and orange trim to muted violet/lilac. This is a color-only edit. Keep the exact same silhouette, size, pose, anatomy, antenna/curl shape and orientation, eyes and expression, legs, hands, details, garment construction, visible single capital P and its exact position, composition and empty margin. Retain true transparent alpha. No text beyond P, no ground shadow and no other changes."
+    },
+    {
+      "family": "robots",
+      "id": "08-patch",
+      "prompt": "Precise object edit for Vabes twin Patch. Recolor the reference robots Pip to create the twin colorway: recolor orange and yellow plastic panels to lavender and teal, keeping warm ivory plating. This is a color-only edit. Keep the exact same silhouette, size, pose, anatomy, antenna/curl shape and orientation, eyes and expression, legs, hands, details, garment construction, visible single capital P and its exact position, composition and empty margin. Retain true transparent alpha. No text beyond P, no ground shadow and no other changes."
+    },
+    {
+      "family": "monsters",
+      "id": "08-patch",
+      "prompt": "Precise object edit for Vabes twin Patch. Recolor the reference monsters Pip to create the twin colorway: recolor peach fleece to dusty blue and the yellow garment to lilac, with teal replacing green trim. This is a color-only edit. Keep the exact same silhouette, size, pose, anatomy, antenna/curl shape and orientation, eyes and expression, legs, hands, details, garment construction, visible single capital P and its exact position, composition and empty margin. Retain true transparent alpha. No text beyond P, no ground shadow and no other changes."
+    }
+  ]
+}

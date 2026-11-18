@@ -1,34 +1,10 @@
 [
   {
     "id": "vibes-app",
-    "label": "MCP vibes.app",
+    "label": "MCP Vabes",
     "command": "node",
     "args": ["vabes-mcp-builtin-entry"],
     "locality": "builtin",
     "secretNames": []
-  },
-  {
-    "id": "cursor",
-    "label": "Cursor (subscription CLI)",
-    "command": "agent",
-    "args": ["vabes-mcp-subscription-cli", "cursor"],
-    "locality": "external",
-    "secretNames": ["CURSOR_API_KEY"]
-  },
-  {
-    "id": "codex",
-    "label": "Codex (subscription CLI)",
-    "command": "codex",
-    "args": ["vabes-mcp-subscription-cli", "codex"],
-    "locality": "external",
-    "secretNames": ["OPENAI_API_KEY"]
-  },
-  {
-    "id": "github",
-    "label": "GitHub (read-only)",
-    "command": "github-mcp-server",
-    "args": ["stdio", "--read-only", "--toolsets", "repos,pull_requests,actions"],
-    "locality": "external",
-    "secretNames": ["GITHUB_MCP_TOKEN"]
   }
 ]

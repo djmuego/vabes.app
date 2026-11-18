@@ -1,0 +1,51 @@
+{
+  "manifest_version": "0.3",
+  "name": "vabes-mcp",
+  "display_name": "Vabes — Projects and Knowledge",
+  "version": "1.2.0",
+  "description": "Local access to Vabes project facts, cycle status, documentation, and bounded workspace text.",
+  "long_description": "Connect an AI assistant to a running local Vabes board. Read project tasks, cycle status, documentation, and visible workspace text; save a bounded architect note. This bundle does not start or stop cycles.",
+  "author": { "name": "WebMoon Pro" },
+  "homepage": "https://vabes.app",
+  "icon": "assets/icon.png",
+  "keywords": ["vabes", "projects", "knowledge", "mcp"],
+  "compatibility": { "platforms": ["win32"], "runtimes": { "node": ">=22.0.0" } },
+  "user_config": {
+    "vabes_root": {
+      "type": "directory",
+      "title": "Vabes project folder",
+      "description": "Choose the Vabes installation folder containing the .business and app directories.",
+      "required": true
+    },
+    "allowed_projects": {
+      "type": "string",
+      "title": "Allowed project keys",
+      "description": "Comma-separated project keys visible to this connector.",
+      "default": "vabes",
+      "required": false
+    }
+  },
+  "server": {
+    "type": "node",
+    "entry_point": "server/index.mjs",
+    "mcp_config": {
+      "command": "node",
+      "args": ["${__dirname}/server/index.mjs"],
+      "env": {
+        "VABES_MCP_KNOWLEDGE_ROOT": "${user_config.vabes_root}",
+        "VABES_MCP_ALLOWED_PROJECTS": "${user_config.allowed_projects}"
+      }
+    }
+  },
+  "tools": [
+    { "name": "vabes_connection_check", "description": "Check the local connector." },
+    { "name": "vabes_board_status", "description": "Read the live Vabes board and project status." },
+    { "name": "vabes_project_tasks", "description": "Read documented tasks for one project." },
+    { "name": "vabes_cycle_status", "description": "Read one cycle's current state and last result." },
+    { "name": "vabes_search_knowledge", "description": "Search documented Vabes knowledge." },
+    { "name": "vabes_read_knowledge", "description": "Read a matching Markdown document." },
+    { "name": "vabes_workspace_list", "description": "List visible files in the bound project workspace." },
+    { "name": "vabes_workspace_read_text", "description": "Read a bounded text prefix from the bound project workspace." },
+    { "name": "vabes_project_note", "description": "Save one bounded, non-executable architect note." }
+  ]
+}

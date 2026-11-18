@@ -1,0 +1,15 @@
+{
+  "text": "Приступаю.",
+  "prompt": "[playful] Приступаю.",
+  "voiceSettings": {
+    "stability": 0.45,
+    "similarity_boost": 0.8,
+    "style": 0.15,
+    "use_speaker_boost": true,
+    "speed": 1
+  },
+  "generatedAt": "2026-11-10T00:07:38.788Z",
+  "voiceId": "fDeOZu1sNd7qahm2fV4k",
+  "modelId": "eleven_v3",
+  "sourceSha256": "fe42413e10e85261e0da9de036065c8bb463abe76a3089efa2f612956e86557f"
+}

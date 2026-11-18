@@ -4,14 +4,12 @@
  * Local licenseActive in owl.json (Settings) or WebMoon tier: pass licenseActive === false to block.
  */
 import { isCliArchitectChannel, isApiArchitectChannel, PLANNING_DEFAULT_ARCHITECT_CHANNEL } from './planning-compose-options.mjs';
-import { normalizeReasoningSettings, reasoningPrefersMcpPrimary } from './owl-reasoning-route.mjs';
+import { normalizeReasoningSettings } from './owl-reasoning-route.mjs';
 import { probePlanningArchitectCli } from './planning-architect-cli.mjs';
 import { resolveVabesConnectorRoute, VABES_CONNECTOR_ROUTE } from './vabes-connector-route.mjs';
 import {
   isMcpPlanningConnector,
-  mcpConnectorReadyFor,
   resolveCliChannelForPlanningConnector,
-  resolveMcpServerId,
 } from './vabes-mcp-connector-id.mjs';
 
 export const ARCHITECT_SUBSCRIPTION_GATE = Object.freeze({
@@ -81,23 +79,7 @@ export function gateArchitectSubscriptionRoute(input = {}) {
   }
 
   if (isMcpPlanningConnector(channel)) {
-    const serverId = resolveMcpServerId(channel);
-  const cliChannel = resolveCliChannelForPlanningConnector(channel);
-    if (
-      reasoningPrefersMcpPrimary(reasoning) &&
-      connector.primary &&
-      mcpConnectorReadyFor(input.mcpSnapshot, serverId)
-    ) {
-      return {
-        allowed: true,
-        code: ARCHITECT_SUBSCRIPTION_GATE.MCP_PRIMARY,
-        channel,
-        route: VABES_CONNECTOR_ROUTE.MCP,
-        probe: { ok: true },
-        connector: { ...connector, mcpReady: true, planningConnector: channel },
-        message: '',
-      };
-    }
+    const cliChannel = resolveCliChannelForPlanningConnector(channel);
     if (reasoning.enabled[cliChannel] === false) {
       return {
         allowed: false,
@@ -167,26 +149,6 @@ export function gateArchitectSubscriptionRoute(input = {}) {
     ? input.probeResult || { ok: true }
     : input.probeResult || probePlanningArchitectCli(channel, lang);
 
-  if (reasoningPrefersMcpPrimary(reasoning) && connector.primary && connector.mcpHost && connector.mcpReady) {
-    const msg = connector.mcpReady
-      ? (lang === 'en'
-          ? 'Primary connector: MCP host (stdio). CLI is fallback.'
-          : 'Основной коннектор: MCP (stdio). CLI — запасной.')
-      : (lang === 'en'
-          ? 'MCP primary — refresh servers in Connections; CLI used if MCP drops.'
-          : 'Коннектор MCP основной — обнови серверы в «Подключения»; при сбое MCP — CLI.');
-    return {
-      allowed: true,
-      code: ARCHITECT_SUBSCRIPTION_GATE.MCP_PRIMARY,
-      channel,
-      route: VABES_CONNECTOR_ROUTE.MCP,
-      probe,
-      connector,
-      mcpPending: !connector.mcpReady,
-      message: msg,
-    };
-  }
-
   if (!probe.ok) {
     return {
       allowed: false,
@@ -205,7 +167,7 @@ export function gateArchitectSubscriptionRoute(input = {}) {
     allowed: true,
     code: ARCHITECT_SUBSCRIPTION_GATE.OK,
     channel,
-    route: connector.route === VABES_CONNECTOR_ROUTE.MCP ? VABES_CONNECTOR_ROUTE.MCP : 'subscription-cli',
+    route: VABES_CONNECTOR_ROUTE.CLI,
     probe,
     connector,
     message: '',

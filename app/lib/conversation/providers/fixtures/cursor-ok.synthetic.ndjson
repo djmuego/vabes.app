@@ -1,0 +1,5 @@
+{"type":"system","subtype":"init","chat_id":"chat-synthetic-001"}
+{"type":"thinking","delta":"...","completed":true}
+{"type":"assistant","text":"O"}
+{"type":"assistant","text":"K"}
+{"type":"result","result":"OK","usage":{"total_tokens":4}}
