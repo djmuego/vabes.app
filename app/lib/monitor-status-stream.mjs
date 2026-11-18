@@ -4,23 +4,24 @@ export function createStatusVersionStream({
   heartbeatMs = 15_000,
   minIntervalMs = 500,
   onHeartbeat,
+  onClientCount,
 } = {}) {
   const clients = new Set();
   let lastPayload = '';
   let lastEmitAt = 0;
   let heartbeatTimer = null;
+  let pendingVersions = null;
+  let flushTimer = null;
 
   function formatEvent(data) {
     return `data: ${JSON.stringify(data)}\n\n`;
   }
 
-  function broadcast(versions) {
+  function emitNow(versions) {
     const payload = JSON.stringify({ versions });
     if (payload === lastPayload) return;
-    const now = Date.now();
-    if (now - lastEmitAt < minIntervalMs) return;
     lastPayload = payload;
-    lastEmitAt = now;
+    lastEmitAt = Date.now();
     const chunk = formatEvent({ versions });
     for (const res of clients) {
       try {
@@ -29,6 +30,32 @@ export function createStatusVersionStream({
         clients.delete(res);
       }
     }
+  }
+
+  function broadcast(versions) {
+    const payload = JSON.stringify({ versions });
+    if (payload === lastPayload) return;
+    const now = Date.now();
+    if (now - lastEmitAt < minIntervalMs) {
+      pendingVersions = versions;
+      if (!flushTimer) {
+        const delay = Math.max(0, minIntervalMs - (now - lastEmitAt));
+        flushTimer = setTimeout(() => {
+          flushTimer = null;
+          const pending = pendingVersions;
+          pendingVersions = null;
+          if (pending) emitNow(pending);
+        }, delay);
+        if (flushTimer.unref) flushTimer.unref();
+      }
+      return;
+    }
+    pendingVersions = null;
+    if (flushTimer) {
+      clearTimeout(flushTimer);
+      flushTimer = null;
+    }
+    emitNow(versions);
   }
 
   function attachHeartbeat() {
@@ -51,7 +78,11 @@ export function createStatusVersionStream({
     subscribe(res) {
       clients.add(res);
       attachHeartbeat();
-      res.on('close', () => clients.delete(res));
+      onClientCount?.(clients.size);
+      res.on('close', () => {
+        clients.delete(res);
+        onClientCount?.(clients.size);
+      });
     },
     notify(versions) {
       broadcast(versions);
@@ -65,6 +96,9 @@ export function createStatusVersionStream({
       clients.clear();
       if (heartbeatTimer) clearInterval(heartbeatTimer);
       heartbeatTimer = null;
+      if (flushTimer) clearTimeout(flushTimer);
+      flushTimer = null;
+      pendingVersions = null;
     },
     clientCount() {
       return clients.size;

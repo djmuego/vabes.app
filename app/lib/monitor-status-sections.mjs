@@ -16,7 +16,7 @@ const SECTION_FIELDS = {
   lanes: ['lanes', 'summary', 'feed', 'caps', 'guard'],
   events: ['releasesToday', 'blockedToday', 'systemEvents', 'bottlenecks', 'attention', 'apps'],
   connectors: ['mcp', 'connectorStatus', 'owl', 'telegram'],
-  diagnostics: ['diagnostics', 'machine', 'logs', 'runtime', 'node', 'clientBuild', 'started', 'now'],
+  diagnostics: ['diagnostics', 'machine', 'logs', 'runtime', 'node', 'clientBuild'],
   ownerQuestions: ['decisions'],
   tokensSummary: ['tokens', 'attentionPolicy'],
 };
@@ -31,8 +31,46 @@ function sectionSlice(body, name) {
   return slice;
 }
 
+function stabilizeSliceValue(key, value) {
+  if (key === 'machine' && value && typeof value === 'object') {
+    const m = { ...value };
+    if (typeof m.ramFreeGB === 'number') m.ramFreeGB = Math.floor(m.ramFreeGB);
+    if (m.disk && typeof m.disk.freeGB === 'number') {
+      m.disk = { ...m.disk, freeGB: Math.floor(m.disk.freeGB) };
+    }
+    return m;
+  }
+  if (key === 'logs' && value && typeof value === 'object') {
+    const { at, ...rest } = value;
+    return rest;
+  }
+  if (key === 'projects' && Array.isArray(value)) {
+    return value.map((p) => {
+      if (!p || typeof p !== 'object') return p;
+      const { ageMin, ...rest } = p;
+      return rest;
+    });
+  }
+  if (key === 'lanes' && Array.isArray(value)) {
+    return value.map((l) => {
+      if (!l || typeof l !== 'object') return l;
+      const { recent, ...rest } = l;
+      return rest;
+    });
+  }
+  return value;
+}
+
+function sectionSliceForFingerprint(body, name) {
+  const slice = sectionSlice(body, name);
+  for (const key of Object.keys(slice)) {
+    slice[key] = stabilizeSliceValue(key, slice[key]);
+  }
+  return slice;
+}
+
 function sectionFingerprint(body, name) {
-  return crypto.createHash('sha256').update(JSON.stringify(sectionSlice(body, name))).digest('hex').slice(0, 16);
+  return crypto.createHash('sha256').update(JSON.stringify(sectionSliceForFingerprint(body, name))).digest('hex').slice(0, 16);
 }
 
 export function createSectionedStatus({ compute }) {

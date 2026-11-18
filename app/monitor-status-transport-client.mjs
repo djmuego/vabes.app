@@ -52,9 +52,10 @@ export function startBoardStatusTransport({ onApply, onError, pollMs = 5000 }) {
     poll = setInterval(pollTick, pollMs);
   }
 
-  function startStream() {
+  async function startStream() {
     if (typeof EventSource === 'undefined') return startPoll();
     try {
+      await applyFull(await fetchFull());
       es = new EventSource('/api/status/events');
       es.onmessage = (ev) => {
         try {
@@ -67,13 +68,12 @@ export function startBoardStatusTransport({ onApply, onError, pollMs = 5000 }) {
         es = null;
         startPoll();
       };
-      void fetchFull().then(applyFull).catch(onError);
     } catch {
       startPoll();
     }
   }
 
-  startStream();
+  void startStream();
   return () => {
     es?.close();
     if (poll) clearInterval(poll);

@@ -648,7 +648,25 @@ function buildStatus() {
   };
 }
 
-const statusVersionStream = createStatusVersionStream({ heartbeatMs: 15_000, minIntervalMs: 500 });
+let statusStreamRefreshTimer = null;
+function setStatusStreamRefresh(active) {
+  if (statusStreamRefreshTimer) {
+    clearInterval(statusStreamRefreshTimer);
+    statusStreamRefreshTimer = null;
+  }
+  if (!active) return;
+  statusStreamRefreshTimer = setInterval(() => {
+    if (statusVersionStream.clientCount() > 0) statusCache.get();
+  }, 1000);
+  if (statusStreamRefreshTimer.unref) statusStreamRefreshTimer.unref();
+}
+const statusVersionStream = createStatusVersionStream({
+  heartbeatMs: 15_000,
+  minIntervalMs: 500,
+  onClientCount(count) {
+    setStatusStreamRefresh(count > 0);
+  },
+});
 const statusSectioned = createSectionedStatus({ compute: buildStatus });
 let lastStreamVersions = '';
 const statusCache = createMonitorStatusCache({
@@ -2011,6 +2029,7 @@ function scheduleMcpHealthCheck() {
 }
 server.on('close', () => {
   void dashboardMessageTts.close();
+  setStatusStreamRefresh(false);
   statusVersionStream.closeAll();
   accountRuntime.close();
   mcpHealthStopped = true;

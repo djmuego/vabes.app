@@ -38,11 +38,29 @@ const FIXTURE_BODY = {
 
 test('section versions bump only when slice content changes', () => {
   const sectioned = createSectionedStatus({
-    compute: () => ({ ...FIXTURE_BODY, now: FIXTURE_BODY.now }),
+    compute: () => ({ ...FIXTURE_BODY }),
   });
   const a = sectioned.refresh();
   const b = sectioned.refresh();
   assert.deepEqual(a.body.versions, b.body.versions);
+});
+
+test('advancing now and machine samples do not bump diagnostics alone', () => {
+  let t = 100;
+  let ram = 8.2;
+  const sectioned = createSectionedStatus({
+    compute: () => ({
+      ...FIXTURE_BODY,
+      now: t++,
+      machine: { ramFreeGB: ram, ramTotalGB: 32 },
+      started: 1,
+    }),
+  });
+  const a = sectioned.refresh();
+  ram = 8.4;
+  const b = sectioned.refresh();
+  assert.equal(b.body.versions.diagnostics, a.body.versions.diagnostics);
+  assert.ok(b.body.now > a.body.now);
 });
 
 test('section versions bump only when slice content changes (touch one section)', () => {
@@ -81,7 +99,7 @@ test('full /api/status keeps legacy top-level keys when versions attached', () =
   assert.deepEqual(keys, baseline);
 });
 
-test('status stream coalesces to two notices per second', () => {
+test('status stream coalesces with trailing edge delivery', async () => {
   const stream = createStatusVersionStream({ heartbeatMs: 0, minIntervalMs: 500 });
   const chunks = [];
   const res = {
@@ -94,6 +112,9 @@ test('status stream coalesces to two notices per second', () => {
   stream.notify({ lanes: 1 });
   stream.notify({ lanes: 2 });
   assert.equal(chunks.length, 1);
+  await new Promise((r) => setTimeout(r, 520));
+  assert.equal(chunks.length, 2);
+  assert.ok(String(chunks[1]).includes('"lanes":2'));
 });
 
 test('viewsForSections skips unaffected views', () => {
@@ -183,4 +204,32 @@ test('cache integration exposes versions on computed body', () => {
   assert.ok(first.versions);
   const second = cache.get().body;
   assert.equal(second.versions.diagnostics, first.versions.diagnostics);
+});
+
+test('cache refresh notifies stream subscribers without an HTTP poll', () => {
+  let laneN = 1;
+  const sectioned = createSectionedStatus({
+    compute: () => ({ ...FIXTURE_BODY, lanes: [{ n: laneN }], now: Date.now() }),
+  });
+  const stream = createStatusVersionStream({ heartbeatMs: 0, minIntervalMs: 0 });
+  const chunks = [];
+  stream.subscribe({ write: (c) => chunks.push(c), on() {} });
+  let lastStreamVersions = '';
+  const cache = createMonitorStatusCache({
+    ttlMs: 0,
+    compute() {
+      const { body } = sectioned.refresh();
+      const payload = JSON.stringify(body.versions || {});
+      if (payload !== lastStreamVersions) {
+        lastStreamVersions = payload;
+        stream.notify(body.versions || {});
+      }
+      return body;
+    },
+  });
+  cache.get();
+  chunks.length = 0;
+  laneN = 2;
+  cache.get();
+  assert.ok(chunks.some((c) => String(c).includes('"lanes"')));
 });
