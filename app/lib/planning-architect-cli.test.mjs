@@ -433,6 +433,32 @@ test('prompt with shell metacharacters reaches Claude stdin unchanged', () => {
   } finally { setPlanningArchitectCliSpawnForTests(null); }
 });
 
+test('architectModel is passed as argv and echoed in reply metadata', () => {
+  const tmp = path.join(os.tmpdir(), `vabes-journal-${Date.now()}.log`);
+  setArchitectChannelJournalPathForTests(tmp);
+  setPlanningArchitectCliSpawnForTests((cmd, args, opts) => {
+    if (String(cmd).toLowerCase().includes('where')) return { status: 0, stdout: 'C:\\bin\\codex.exe', stderr: '' };
+    if (args?.[0] === '--version' || args?.[0] === '-V') return { status: 0, stdout: '1', stderr: '' };
+    assert.equal(args.includes('-m'), true);
+    assert.equal(args[args.indexOf('-m') + 1], 'gpt-6-astra');
+    assert.notEqual(opts.shell, true);
+    return { status: 0, stdout: 'done', stderr: '' };
+  });
+  try {
+    const r = runPlanningArchitectCli({ channel: 'codex', text: 'ping', architectModel: 'gpt-6-astra' });
+    assert.equal(r.ok, true);
+    assert.equal(r.model, 'gpt-6-astra');
+    assert.equal(r.answeredBy, 'codex');
+    const line = JSON.parse(fs.readFileSync(tmp, 'utf8').trim().split('\n').pop());
+    assert.equal(line.model, 'gpt-6-astra');
+    assert.equal(line.answeredBy, 'codex');
+  } finally {
+    setPlanningArchitectCliSpawnForTests(null);
+    setArchitectChannelJournalPathForTests(null);
+    try { fs.unlinkSync(tmp); } catch {}
+  }
+});
+
 test('cursor .cmd without native entry is not-installed', () => {
   setPlanningArchitectCliSpawnForTests((cmd) => {
     if (String(cmd).toLowerCase().includes('where')) return { status: 0, stdout: 'C:\\bin\\agent.cmd', stderr: '' };

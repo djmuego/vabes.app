@@ -108,10 +108,20 @@ async function runCli(input) {
     claudeBound,
     claudeSessionId: claudeBound ? input.claudeSessionId : undefined,
     projectKey: input.projectKey,
+    architectModel: input.architectModel,
   });
   const reply = typeof run.reply === 'string' ? run.reply : String(run.message || '');
   return run.ok
-    ? { ok: true, source: run.source || channel, reply, sessionId: run.sessionId, route: 'subscription-cli', failoverFrom: input.failoverFrom || null }
+  ? {
+      ok: true,
+      source: run.source || channel,
+      reply,
+      sessionId: run.sessionId,
+      route: 'subscription-cli',
+      failoverFrom: input.failoverFrom || null,
+      answeredBy: run.answeredBy || channel,
+      model: run.model || 'default',
+    }
     : {
       ok: false,
       source: run.source || channel,
@@ -157,6 +167,7 @@ export async function runArchitectWithFailover(input, deps = {}) {
     return {
       ...run,
       answeredBy: run.ok ? single : null,
+      model: run.model || 'default',
       failoverFrom: null,
       attempts: [{ provider: single, class: run.class || (run.ok ? 'ok' : 'unknown'), retryAt: run.retryAt || null }],
     };
@@ -209,6 +220,7 @@ export async function runArchitectWithFailover(input, deps = {}) {
       return {
         ...run,
         answeredBy,
+        model: run.model || 'default',
         failoverFrom,
         attempts,
         failoverWarning: buildFailoverWarning({ answeredBy, attempts: [...attempts.slice(0, -1), ...skippedBlocked], lang }),

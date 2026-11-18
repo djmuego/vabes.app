@@ -15,6 +15,20 @@ test('unknown mode defaults to advice args', () => {
   assert.ok(work.includes('--auto-review'));
 });
 
+test('model flag is a separate argv pair', () => {
+  const codex = buildArchitectChannelArgs({ channel: 'codex', mode: 'advice', architectModel: 'gpt-6-astra' });
+  const idx = codex.indexOf('-m');
+  assert.ok(idx >= 0);
+  assert.equal(codex[idx + 1], 'gpt-6-astra');
+  const joined = codex.join(' ');
+  assert.doesNotMatch(joined, /gpt-6-astra.*gpt-6-astra/);
+  const claude = buildArchitectChannelArgs({ channel: 'claude', mode: 'advice', architectModel: 'opus' });
+  assert.ok(claude.includes('--model'));
+  assert.ok(claude.includes('opus'));
+  const cursor = buildArchitectChannelArgs({ channel: 'cursor', mode: 'advice', architectModel: 'auto' });
+  assert.equal(cursor[cursor.indexOf('--model') + 1], 'auto');
+});
+
 test('built arguments per provider and mode', () => {
   const claudeAdvice = buildArchitectChannelArgs({ channel: 'claude', mode: 'advice', mcpConfigPath: 'C:\\cfg.json' });
   assert.ok(claudeAdvice.includes('--restricted'));

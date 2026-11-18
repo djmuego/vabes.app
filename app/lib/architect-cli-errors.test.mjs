@@ -62,6 +62,24 @@ test('parseArchitectLimitRetryAt parses spec sample', () => {
   assert.match(String(iso), /^2026-11-17T06:15:00/);
 });
 
+test('classifier: Claude session limit with resets time', () => {
+  const text = "You've hit your session limit · resets 7:10pm (Asia/Singapore)";
+  const r = classifyCliFailure({ channel: 'claude', exitCode: 1, stderr: text });
+  assert.equal(r.class, 'limit');
+  assert.match(String(r.retryAt), /T19:10:00\+08:00$/);
+});
+
+test('parseArchitectLimitRetryAt: resets with damaged separator', () => {
+  const fixed = new Date('2026-11-19T10:00:00+08:00').getTime();
+  const iso = parseArchitectLimitRetryAt("hit your session limit\uFF65 resets 7:10pm (Asia/Singapore)", fixed);
+  assert.match(String(iso), /T19:10:00\+08:00$/);
+});
+
+test('DEFAULT failover order is claude codex cursor', async () => {
+  const { DEFAULT_FAILOVER_ORDER } = await import('./architect-provider-health.mjs');
+  assert.deepEqual([...DEFAULT_FAILOVER_ORDER], ['claude', 'codex', 'cursor']);
+});
+
 test('failure messages name the cause', () => {
   const msg = architectCliFailureMessage({
     channel: 'codex',

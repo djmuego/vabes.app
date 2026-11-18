@@ -26,22 +26,95 @@ function extractCliFailureDetail(stderr, stdout, spawnError) {
   return capDetail(maskArchitectCliSecrets(raw));
 }
 
-const LIMIT_RX = /usage limit|rate limit|quota|try again at/i;
+const LIMIT_RX = /usage limit|rate limit|quota|try again at|hit your [\w\s]*limit|limit reached/i;
 const AUTH_RX = /not logged in|login required|unauthorized/i;
 
-/** @param {string} text */
-export function parseArchitectLimitRetryAt(text) {
-  const m = String(text || '').match(/try again at\s+(.+?)(?:\.(?:\s|$)|$)/i);
+function parseClock12Token(s) {
+  const m = String(s || '').trim().match(/^(\d{1,2})(?::(\d{2}))?\s*(am|pm)$/i);
   if (!m) return null;
-  const normalized = m[1].trim().replace(/(\d+)(st|nd|rd|th)/gi, '$1');
-  const d = new Date(normalized);
-  if (Number.isNaN(d.getTime())) return null;
+  let h = Number(m[1]);
+  const min = m[2] != null ? Number(m[2]) : 0;
+  const ap = m[3].toLowerCase();
+  if (h === 12) h = ap === 'am' ? 0 : 12;
+  else if (ap === 'pm') h += 12;
+  return { hour: h, minute: min };
+}
+
+function isoFromParts({ year, month, day, hour, minute, offsetMin }) {
   const pad = (n) => String(n).padStart(2, '0');
-  const offMin = -d.getTimezoneOffset();
-  const sign = offMin >= 0 ? '+' : '-';
-  const oh = pad(Math.floor(Math.abs(offMin) / 60));
-  const om = pad(Math.abs(offMin) % 60);
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}${sign}${oh}:${om}`;
+  const sign = offsetMin >= 0 ? '+' : '-';
+  const oh = pad(Math.floor(Math.abs(offsetMin) / 60));
+  const om = pad(Math.abs(offsetMin) % 60);
+  return `${year}-${pad(month)}-${pad(day)}T${pad(hour)}:${pad(minute)}:00${sign}${oh}:${om}`;
+}
+
+const ZONE_OFFSET_MIN = {
+  'asia/singapore': 8 * 60,
+  'utc': 0,
+  'europe/moscow': 3 * 60,
+};
+
+function parseResetsClause(clause, nowMs) {
+  const text = String(clause || '').replace(/[\u00b7\u2022\uFF65]/g, ' ').trim();
+  const zoneM = text.match(/\(([A-Za-z0-9_/+-]+)\)\s*$/);
+  const zoneName = zoneM ? zoneM[1] : '';
+  const body = zoneM ? text.slice(0, zoneM.index).trim() : text;
+  const offsetMin = zoneName
+    ? (ZONE_OFFSET_MIN[zoneName.toLowerCase()] ?? null)
+    : -new Date(nowMs).getTimezoneOffset();
+  if (offsetMin == null) return null;
+
+  const monthNames = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, oct: 10, nov: 11, dec: 12 };
+  let year = new Date(nowMs).getUTCFullYear();
+  let month = new Date(nowMs).getUTCMonth() + 1;
+  let day = new Date(nowMs).getUTCDate();
+  let clockPart = body;
+  const dateM = body.match(/^([A-Za-z]{3,9})\s+(\d{1,2}),\s*(.+)$/i);
+  if (dateM) {
+    const mon = monthNames[dateM[1].slice(0, 3).toLowerCase()];
+    if (!mon) return null;
+    month = mon;
+    day = Number(dateM[2]);
+    clockPart = dateM[3].trim();
+    year = new Date(nowMs).getUTCFullYear();
+    if (mon < new Date(nowMs).getUTCMonth() + 1) year += 1;
+  }
+  const clock = parseClock12Token(clockPart);
+  if (!clock) return null;
+  const utcMs = Date.UTC(year, month - 1, day, clock.hour, clock.minute) - offsetMin * 60_000;
+  if (utcMs <= nowMs) {
+    const nextDay = new Date(utcMs + 86_400_000);
+    return isoFromParts({
+      year: nextDay.getUTCFullYear(),
+      month: nextDay.getUTCMonth() + 1,
+      day: nextDay.getUTCDate(),
+      hour: clock.hour,
+      minute: clock.minute,
+      offsetMin,
+    });
+  }
+  return isoFromParts({ year, month, day, hour: clock.hour, minute: clock.minute, offsetMin });
+}
+
+/** @param {string} text @param {number} [nowMs] */
+export function parseArchitectLimitRetryAt(text, nowMs = Date.now()) {
+  const raw = String(text || '');
+  const m = raw.match(/try again at\s+(.+?)(?:\.(?:\s|$)|$)/i);
+  if (m) {
+    const normalized = m[1].trim().replace(/(\d+)(st|nd|rd|th)/gi, '$1');
+    const d = new Date(normalized);
+    if (!Number.isNaN(d.getTime())) {
+      const pad = (n) => String(n).padStart(2, '0');
+      const offMin = -d.getTimezoneOffset();
+      const sign = offMin >= 0 ? '+' : '-';
+      const oh = pad(Math.floor(Math.abs(offMin) / 60));
+      const om = pad(Math.abs(offMin) % 60);
+      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}${sign}${oh}:${om}`;
+    }
+  }
+  const resets = raw.match(/resets\s+(.+?)(?:\s*$|[\n\r])/i);
+  if (resets) return parseResetsClause(resets[1], nowMs);
+  return null;
 }
 
 const CHANNEL_LABEL = Object.freeze({

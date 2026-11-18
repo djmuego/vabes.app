@@ -46,6 +46,8 @@ export function appendArchitectChannelJournal(entry = {}) {
     ms: typeof entry.ms === 'number' ? entry.ms : null,
     detail: maskArchitectCliSecrets(String(entry.detail || '').slice(0, 600)),
     projectKey: entry.projectKey ? String(entry.projectKey) : null,
+    answeredBy: entry.answeredBy ? String(entry.answeredBy) : null,
+    model: entry.model ? String(entry.model) : null,
   };
   fs.appendFileSync(filePath, `${JSON.stringify(row)}\n`, 'utf8');
   return row;

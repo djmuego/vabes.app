@@ -3,7 +3,7 @@ import path from 'node:path';
 import { probePlanningArchitectCli } from './planning-architect-cli.mjs';
 
 export const ARCHITECT_FAILOVER_PROVIDERS = Object.freeze(['claude', 'cursor', 'codex']);
-export const DEFAULT_FAILOVER_ORDER = Object.freeze(['claude', 'cursor', 'codex']);
+export const DEFAULT_FAILOVER_ORDER = Object.freeze(['claude', 'codex', 'cursor']);
 
 const TEN_MIN_MS = 10 * 60 * 1000;
 const THIRTY_MIN_MS = 30 * 60 * 1000;
