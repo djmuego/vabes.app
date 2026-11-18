@@ -98,8 +98,11 @@ export function snapshotManagedCycleFolder(folder) {
 }
 
 export function restoreManagedCycleFolder(folder, snap) {
-  for (const [name, data] of Object.entries(snap || {})) {
-    fs.writeFileSync(path.join(folder, name), data);
+  const managed = [...MANAGED_ARTIFACTS, ...Object.values(PROMPT_FILES)];
+  for (const name of managed) {
+    const file = path.join(folder, name);
+    if (snap && Object.hasOwn(snap, name)) fs.writeFileSync(file, snap[name]);
+    else if (fs.existsSync(file)) fs.unlinkSync(file);
   }
 }
 

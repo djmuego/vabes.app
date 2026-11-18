@@ -3,7 +3,14 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { materializeManagedCycle, buildCycleConfigFromTemplate, readManagedCyclePrompt, rematerializeManagedCycle } from './project-cycle-templates.mjs';
+import {
+  materializeManagedCycle,
+  buildCycleConfigFromTemplate,
+  readManagedCyclePrompt,
+  rematerializeManagedCycle,
+  snapshotManagedCycleFolder,
+  restoreManagedCycleFolder,
+} from './project-cycle-templates.mjs';
 
 test('template config keeps project workdir and drops template machine path from args', () => {
   const cfg = buildCycleConfigFromTemplate({
@@ -90,5 +97,28 @@ test('rematerializeManagedCycle keeps custom prompt and recreates STOP when miss
   });
   assert.equal(readManagedCyclePrompt(cycle, 'codex'), 'MY CUSTOM PROMPT');
   assert.ok(fs.existsSync(path.join(cycle, 'STOP')));
+  fs.rmSync(root, { recursive: true, force: true });
+});
+
+test('restoreManagedCycleFolder removes prompt files created during a failed switch', () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'cycle-rollback-'));
+  const project = path.join(root, 'proj');
+  const cycle = path.join(root, 'cycle');
+  fs.mkdirSync(project);
+  materializeManagedCycle({
+    directory: cycle,
+    projectFolder: project,
+    provider: 'codex',
+    role: 'coder',
+    model: 'm1',
+    prompt: 'KEEP',
+    appRoot: path.resolve(process.cwd(), '..'),
+    findExecutable: () => 'C:\\fake\\codex.exe',
+  });
+  const snap = snapshotManagedCycleFolder(cycle);
+  fs.writeFileSync(path.join(cycle, 'iteration-prompt.md'), 'partial claude prompt\n');
+  restoreManagedCycleFolder(cycle, snap);
+  assert.ok(!fs.existsSync(path.join(cycle, 'iteration-prompt.md')));
+  assert.equal(readManagedCyclePrompt(cycle, 'codex'), 'KEEP');
   fs.rmSync(root, { recursive: true, force: true });
 });

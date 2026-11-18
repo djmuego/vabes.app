@@ -20,6 +20,86 @@ function projectSettingsFunctions() {
   return html.slice(start, end);
 }
 
+function projectWizardRendererChunk() {
+  const start = html.indexOf('function projectWizardSteps');
+  const end = html.indexOf('async function openProjectWizard', start);
+  assert.ok(start >= 0 && end > start, 'project wizard renderer exists');
+  return html.slice(html.indexOf('const PROJECT_EDITOR'), end);
+}
+
+function runWizardRenderer(initial = {}) {
+  const nodes = new Map();
+  const makeEl = (tag) => {
+    const el = {
+      tagName: tag.toUpperCase(),
+      children: [],
+      dataset: {},
+      value: '',
+      textContent: '',
+      disabled: false,
+      hidden: false,
+      readOnly: false,
+      replaceChildren() { this.children.length = 0; },
+      append(...kids) { this.children.push(...kids); },
+      setAttribute() {},
+      removeAttribute() {},
+      querySelector() { return null; },
+      querySelectorAll() { return []; },
+      nextElementSibling: null,
+    };
+    if (tag === 'option') return el;
+    return el;
+  };
+  const dialog = { open: true, querySelectorAll: () => [], querySelector: () => null };
+  nodes.set('projectWizard', dialog);
+  for (const id of [
+    'projectWizardProvider', 'projectWizardAgentMode', 'projectWizardTitle', 'projectWizardClose',
+    'projectWizardAgentFields', 'projectWizardManaged', 'projectWizardImport', 'projectWizardAgentHint',
+    'projectWizardBack', 'projectWizardNext', 'projectWizardCancelPick', 'projectWizardFeedback',
+    'projectWizardIconLegend', 'projectWizardIconHint', 'projectWizardIconFieldset',
+    'projectWizardPlanningHero', 'projectWizardReview', 'projectWizardName', 'projectWizardFolder',
+    'projectWizardRepository', 'projectWizardRole', 'projectWizardAgentName', 'projectWizardModel',
+    'projectWizardIcon', 'projectWizardSystemPrompt', 'projectWizardPrompt', 'projectWizardCycleFolder',
+    'projectWizardLauncher',
+  ]) {
+    nodes.set(id, makeEl(id === 'projectWizardProvider' ? 'select' : 'div'));
+  }
+  const agentMode = nodes.get('projectWizardAgentMode');
+  agentMode.querySelector = (sel) => (sel.includes('managed') ? makeEl('option') : sel.includes('import') ? makeEl('option') : makeEl('option'));
+  const ctx = vm.createContext({
+    LANG: 'en',
+    document: {
+      createElement: (tag) => makeEl(tag),
+      querySelector: () => null,
+    },
+    VabesProjectPlanLaunch: { PLANNING_SUPERHEROES: [], resolveProjectPlanningHeroId: () => '' },
+    VabesProjectIcons: { renderPicker() {}, entries: [] },
+    PROJECT_TEXT: {
+      title: ['', 'Add a project'],
+      editTitle: ['', 'Project settings'],
+      cycleTitle: ['', 'Add an agent'],
+      cycleEditTitle: ['', 'Agent settings'],
+      roleArchitect: ['', 'Architect'],
+      roleCoder: ['', 'Coder'],
+      roleReviewer: ['', 'Reviewer'],
+      planningHeroAuto: ['', 'Default'],
+    },
+    $: (id) => nodes.get(id) || (nodes.set(id, makeEl('div')), nodes.get(id)),
+    projectText: (_ru, en) => en,
+    D: {},
+  });
+  vm.runInContext(projectWizardRendererChunk(), ctx);
+  if (initial.editor) {
+  vm.runInContext(`Object.assign(PROJECT_EDITOR, ${JSON.stringify(initial.editor)})`, ctx);
+  }
+  return {
+    ctx,
+    providerSelect: () => nodes.get('projectWizardProvider'),
+    setRegistry: (registry) => vm.runInContext(`PROJECT_EDITOR.registry = ${JSON.stringify(registry)}`, ctx),
+    patchEditor: (patch) => vm.runInContext(`Object.assign(PROJECT_EDITOR, ${JSON.stringify(patch)})`, ctx),
+  };
+}
+
 test('formatProjectFolderChangeWarning lists empty and detailed warnings', () => {
   const LANG = 'ru';
   const projectText = (ru) => ru;
@@ -37,20 +117,23 @@ test('formatProjectFolderChangeWarning lists empty and detailed warnings', () =>
   assert.match(text, /D:\\old\\agent\\go\.cmd/);
 });
 
-test('managed provider select disables missing connection options', () => {
-  const agentMode = 'managed';
-  const providers = [
-    { id: 'codex', name: 'Codex', managed: true, connection: 'configured' },
-    { id: 'claude', name: 'Claude', managed: true, connection: 'missing', connectionReason: 'CLI missing' },
-  ];
-  const options = providers.map(provider => ({
-    id: provider.id,
-    disabled: agentMode === 'managed' && (!provider.managed || provider.connection === 'missing'),
-    reason: agentMode === 'managed' && provider.connection === 'missing' && provider.connectionReason ? provider.connectionReason : null,
-  }));
-  assert.equal(options[0].disabled, false);
-  assert.equal(options[1].disabled, true);
-  assert.equal(options[1].reason, 'CLI missing');
+test('renderProjectWizard disables missing managed providers in the real select', () => {
+  const { ctx, providerSelect, setRegistry, patchEditor } = runWizardRenderer();
+  ctx.$('projectWizardAgentMode').value = 'managed';
+  patchEditor({ mode: 'cycle', step: 1 });
+  setRegistry({
+    capabilities: { managedCycleCreation: true, importExistingCycle: true, folderPicker: false },
+    providers: [
+      { id: 'cursor', name: 'Cursor', managed: true, available: true, connection: 'configured' },
+      { id: 'claude', name: 'Claude', managed: true, available: false, connection: 'missing', connectionReason: 'CLI missing' },
+    ],
+  });
+  ctx.renderProjectWizard();
+  const select = providerSelect();
+  const claude = select.children.find((o) => o.value === 'claude');
+  assert.ok(claude);
+  assert.equal(claude.disabled, true);
+  assert.match(claude.textContent, /unavailable|CLI missing/);
 });
 
 test('cycle edit click opens cycle-edit wizard on a stopped managed agent', () => {
@@ -79,4 +162,35 @@ test('project edit click opens the wizard without opening the workspace', () => 
   const t = { closest(sel) { return sel === '[data-project-edit]' ? target : null; } };
   vm.runInContext(`(function (e, t) { ${handler[0]} })`, context).call(context, e, t);
   assert.deepEqual(calls, [{ mode: 'edit', key: 'vabes' }]);
+});
+
+test('saveProjectWizard cycle-edit posts project-cycle-update payload', () => {
+  const posted = [];
+  const start = html.indexOf('async function saveProjectWizard');
+  const end = html.indexOf('function cancelProjectFolderPick', start);
+  const saveFn = html.slice(start, end);
+  const ctx = vm.createContext({
+    LANG: 'en',
+    PROJECT_EDITOR: { busy: false, loading: false, picking: false, ready: true, mode: 'cycle-edit', cycleId: 'cid', savedKey: 'user', feedback: null },
+    projectWizardData: () => ({ provider: 'claude', role: 'coder', model: 'm1', agentName: 'Agent' }),
+    validateProjectWizard: () => true,
+    projectRequest: async (action, body) => { posted.push({ action, body }); return {}; },
+    renderProjectWizard() {},
+    closeProjectWizard() {},
+    renderProjectRegistry() {},
+    toast() {},
+    tick() {},
+    projectText: (_r, e) => e,
+  });
+  vm.runInContext(`${saveFn}\nthis.save = saveProjectWizard;`, ctx);
+  return ctx.save().then((ok) => {
+    assert.equal(ok, true);
+    assert.equal(posted.length, 1);
+    assert.equal(posted[0].action, 'project-cycle-update');
+    assert.equal(posted[0].body.id, 'cid');
+    assert.equal(posted[0].body.provider, 'claude');
+    assert.equal(posted[0].body.role, 'coder');
+    assert.equal(posted[0].body.model, 'm1');
+    assert.equal(posted[0].body.name, 'Agent');
+  });
 });

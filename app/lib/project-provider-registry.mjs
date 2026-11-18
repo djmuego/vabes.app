@@ -19,7 +19,8 @@ export function projectRegistryProviderDetails(health = {}, lang = 'ru') {
     const blockedUntil = row.blockedUntil ? Date.parse(row.blockedUntil) : null;
     const blocked = Number.isFinite(blockedUntil) && blockedUntil > Date.now();
     const missing = installed === false;
-    const connection = missing ? 'missing' : 'configured';
+    const unknown = !missing && installed !== true;
+    const connection = missing ? 'missing' : unknown ? 'unknown' : 'configured';
     let connectionReason = null;
     if (missing) connectionReason = MISSING_REASON[id]?.[pick] || MISSING_REASON[id]?.ru;
     else if (blocked) {
@@ -40,4 +41,9 @@ export function projectRegistryProviderDetails(health = {}, lang = 'ru') {
 
 export function isManagedTaskProvider(id) {
   return MANAGED_TASK_PROVIDERS.includes(String(id || '').toLowerCase());
+}
+
+/** Providers eligible for managed create/update (missing CLI only). */
+export function managedProviderIdsFromDetails(details = []) {
+  return details.filter((p) => p.connection !== 'missing').map((p) => p.id);
 }

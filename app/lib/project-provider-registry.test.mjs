@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { projectRegistryProviderDetails } from './project-provider-registry.mjs';
+import { projectRegistryProviderDetails, managedProviderIdsFromDetails } from './project-provider-registry.mjs';
 
 test('missing installed flag marks connection missing, quota block is not missing', () => {
   const rows = projectRegistryProviderDetails({
@@ -14,4 +14,13 @@ test('missing installed flag marks connection missing, quota block is not missin
   assert.equal(codex.connection, 'configured');
   assert.equal(codex.available, false);
   assert.equal(rows.find(r => r.id === 'claude').available, true);
+  assert.deepEqual(managedProviderIdsFromDetails(rows), ['codex', 'claude']);
+});
+
+test('unknown installation is not labeled configured', () => {
+  const rows = projectRegistryProviderDetails({ codex: {} }, 'en');
+  const codex = rows.find((r) => r.id === 'codex');
+  assert.equal(codex.connection, 'unknown');
+  assert.equal(codex.installed, null);
+  assert.ok(managedProviderIdsFromDetails(rows).includes('codex'));
 });

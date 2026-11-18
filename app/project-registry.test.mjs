@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { projectRegistryProviderDetails, managedProviderIdsFromDetails } from './lib/project-provider-registry.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { EventEmitter } from 'node:events';
@@ -225,16 +226,19 @@ test('updateCycle keeps prompt, rejects missing provider on update, and allows c
   const id = created.cycle.id;
   const cycleDir = JSON.parse(fs.readFileSync(f.file, 'utf8')).cycles.find(c => c.id === id).folder;
   assert.match(fs.readFileSync(path.join(cycleDir, 'lane-c-prompt.md'), 'utf8'), /KEEP ME/);
+  const providerHealth = {
+    codex: { installed: true, blockedUntil: new Date(Date.now() + 60_000).toISOString() },
+    claude: { installed: true },
+    cursor: { installed: true },
+  };
+  const providerDetails = () => projectRegistryProviderDetails(providerHealth);
   const cooldown = createProjectRegistry({
     file: f.file,
     legacyProjects: f.legacyProjects,
     legacyLanes: f.legacyLanes,
     isRunning: () => false,
-    managedProviders: () => ['codex', 'claude'],
-    providerDetails: () => [
-      { id: 'codex', managed: true, available: false, connection: 'configured', connectionReason: 'quota cooldown' },
-      { id: 'claude', managed: true, available: true, connection: 'configured' },
-    ],
+    managedProviders: () => managedProviderIdsFromDetails(providerDetails()),
+    providerDetails,
     createManagedCycle: input => createManagedCycleFiles({ ...input, findExecutable: id2 => (id2 === 'codex' || id2 === 'claude' ? 'fake.exe' : null) }),
   });
   assert.equal(cooldown.updateCycle({ id, model: 'm2' }).ok, true);

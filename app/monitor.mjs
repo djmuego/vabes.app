@@ -23,7 +23,7 @@ import { scheduledSilenceThresholdMinutes } from './lib/monitor-lane-silence.mjs
 import { enrichMonitorOwlStatus } from './lib/monitor-owl-voice-module.mjs';
 import { createProjectRegistry, pickProjectFolder, cancelProjectFolder } from './project-registry.mjs';
 import { createManagedCycleFiles } from './managed-loop.mjs';
-import { projectRegistryProviderDetails } from './lib/project-provider-registry.mjs';
+import { projectRegistryProviderDetails, managedProviderIdsFromDetails } from './lib/project-provider-registry.mjs';
 import { handlePlanApiGet } from './lib/monitor-plan-api.mjs';
 import { handleChatApi } from './lib/monitor-chat-api.mjs';
 import { createChatExternalOpenRegistry } from './lib/chat-external-session.mjs';
@@ -108,7 +108,7 @@ function registryProviderDetails() {
   }
 }
 function registryManagedProviders() {
-  return registryProviderDetails().filter(p => p.available).map(p => p.id);
+  return managedProviderIdsFromDetails(registryProviderDetails());
 }
 function managedCycleUsesPs1(l) {
   return !!l?.managed && fs.existsSync(path.join(l.dir, 'cursor-loop.ps1'));
