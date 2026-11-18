@@ -399,6 +399,7 @@ import {
 } from './architect-cli-mode.mjs';
 import { architectModelRejectedMessage } from './architect-provider-models.mjs';
 import { ensureArchitectMcpConfig } from './architect-mcp-config.mjs';
+import { architectMcpEnv } from './architect-mcp-env.mjs';
 
 /**
  * @param {{ channel: string, text: string, lang?: string, workdir?: string, projectLabel?: string, variant?: 'planning'|'owl'|'meta-architect', boardDigest?: string, projectSystemPrompt?: string, architectScope?: { mode: string, keys: string[], labels: string[] } }} input
@@ -517,8 +518,13 @@ export function runPlanningArchitectCli(input = {}) {
     ? input.architectScope.keys.filter((key) => /^[a-z0-9_-]{1,64}$/i.test(key))
     : [];
   const owlDir = input.owlDir || process.env.VABES_OWL_DIR || path.join(process.env.LOCALAPPDATA || '', 'Vabes');
-  const mcpConfigPath = channel === 'claude' && variant !== 'owl'
-    ? ensureArchitectMcpConfig(owlDir, { nodePath: process.execPath })
+  // The scope is decided here, on the server, and written into the MCP config itself; no scope
+  // means no MCP server for this call.
+  const mcpEnv = variant === 'owl' ? null : architectMcpEnv({
+    thread: input.architectThread, scopeKeys: scopedKeys, projectKey, workdir: cwd, repoRoot: REPO_ROOT,
+  });
+  const mcpConfigPath = channel === 'claude' && mcpEnv
+    ? ensureArchitectMcpConfig(owlDir, { nodePath: process.execPath, env: mcpEnv })
     : '';
   if (channel === 'claude' && mcpConfigPath) {
     const statusPrompt = architectMcpStatusPromptLines(lang).join('\n');
@@ -532,11 +538,7 @@ export function runPlanningArchitectCli(input = {}) {
     prompt = [...modePrompt, '', prompt].join('\n');
   }
   let historyTrimmed = false;
-  const childEnv = safeChildEnv({
-    VABES_MCP_ALLOWED_PROJECTS: scopedKeys.length ? scopedKeys.join(',') : 'vabes',
-    VABES_MCP_STATUS_PROJECTS: '*',
-    VABES_MCP_KNOWLEDGE_ROOT: cwd,
-  });
+  const childEnv = safeChildEnv(mcpEnv || {});
   const cursorNative = channel === 'cursor' && process.platform === 'win32' && /\.cmd$/i.test(exe)
     && spawnImpl === spawnSync ? resolveCursorNative(exe) : null;
   if (channel === 'cursor' && process.platform === 'win32' && /\.cmd$/i.test(exe)

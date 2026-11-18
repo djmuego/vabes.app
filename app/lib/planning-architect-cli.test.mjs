@@ -167,7 +167,7 @@ test('planning CLI passes project MCP scope in child environment', () => {
     return { status: 0, stdout: 'OK', stderr: '' };
   });
   try {
-    const r = runPlanningArchitectCli({ channel: 'codex', text: 'ping', lang: 'ru', architectMode: 'work',
+    const r = runPlanningArchitectCli({ channel: 'codex', text: 'ping', lang: 'ru', architectMode: 'work', architectThread: 'architect',
       architectScope: { mode: 'multi', keys: ['vabes', 'luna'], labels: ['Vabes', 'Луна'] } });
     assert.equal(r.ok, true);
   } finally { setPlanningArchitectCliSpawnForTests(null); }
@@ -214,6 +214,7 @@ test('Claude prompt injects MCP status guidance; Cursor and Codex do not', () =>
         architectMode: row.architectMode,
         variant: row.variant,
         owlDir,
+        architectThread: 'architect',
         architectScope: scope,
       });
       assert.equal(r.ok, true, row.channel);
@@ -237,7 +238,7 @@ test('Claude prompt injects MCP status guidance; Cursor and Codex do not', () =>
   }
 });
 
-test('architect child env keeps status star across scope modes and CLI modes', () => {
+test('chief architect child env keeps status star across scope modes and CLI modes', () => {
   const table = [
     { mode: 'single', keys: ['vabes'], work: 'vabes', architectMode: 'advice', channel: 'codex' },
     { mode: 'single', keys: ['vabes'], work: 'vabes', architectMode: 'work', channel: 'claude' },
@@ -267,11 +268,47 @@ test('architect child env keeps status star across scope modes and CLI modes', (
         text: 'ping',
         lang: 'ru',
         architectMode: row.architectMode,
+        architectThread: 'architect',
         architectScope: { mode: row.mode, keys: row.keys, labels: row.keys },
         owlDir: fs.mkdtempSync(path.join(os.tmpdir(), 'vabes-architect-owl-')),
       });
       assert.equal(r.ok, true, row.mode);
     } finally { setPlanningArchitectCliSpawnForTests(null); }
+  }
+});
+
+test('a project architect child is bound to its own project; without a project there is no MCP at all', () => {
+  const owlDir = fs.mkdtempSync(path.join(os.tmpdir(), 'vabes-architect-owl-'));
+  const workdir = fs.mkdtempSync(path.join(os.tmpdir(), 'vabes-architect-project-'));
+  const seen = [];
+  setPlanningArchitectCliSpawnForTests((cmd, args, opts) => {
+    if (cmd === 'where.exe' || String(cmd).toLowerCase().includes('where')) return { status: 0, stdout: 'C:\bin\claude.exe', stderr: '' };
+    if (args?.[0] === '--version' || args?.[0] === '-V') return { status: 0, stdout: '1', stderr: '' };
+    seen.push({ args, env: opts.env });
+    return { status: 0, stdout: 'ok', stderr: '' };
+  });
+  try {
+    // Several keys selected and no chief thread: only the chat's own project counts.
+    const scope = { mode: 'multi', keys: ['luna', 'vabes'], labels: ['Луна', 'Vabes'] };
+    for (const architectThread of ['project-architect', 'lane-3', undefined]) {
+      runPlanningArchitectCli({ channel: 'claude', text: 'ping', owlDir, workdir, projectKey: 'luna', architectThread, architectScope: scope });
+    }
+    runPlanningArchitectCli({ channel: 'claude', text: 'ping', owlDir, workdir, architectThread: 'project-architect', architectScope: scope });
+    for (const run of seen.slice(0, 3)) {
+      assert.equal(run.env.VABES_MCP_ALLOWED_PROJECTS, 'luna');
+      assert.equal(run.env.VABES_MCP_STATUS_PROJECTS, 'luna');
+      assert.equal(run.env.VABES_MCP_WORKSPACE_PROJECT, 'luna');
+      assert.equal(run.env.VABES_MCP_KNOWLEDGE_ROOT, workdir);
+      const config = JSON.parse(fs.readFileSync(run.args[run.args.indexOf('--mcp-config') + 1], 'utf8'));
+      assert.equal(config.mcpServers.vabes.env.VABES_MCP_STATUS_PROJECTS, 'luna');
+    }
+    assert.equal(seen[3].args.includes('--mcp-config'), false);
+    assert.equal(seen[3].env.VABES_MCP_ALLOWED_PROJECTS, process.env.VABES_MCP_ALLOWED_PROJECTS);
+    assert.equal(seen[3].env.VABES_MCP_STATUS_PROJECTS, process.env.VABES_MCP_STATUS_PROJECTS);
+  } finally {
+    setPlanningArchitectCliSpawnForTests(null);
+    fs.rmSync(owlDir, { recursive: true, force: true });
+    fs.rmSync(workdir, { recursive: true, force: true });
   }
 });
 

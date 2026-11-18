@@ -1,4 +1,4 @@
-// End-to-end read path of the architect chat through the Claude route, without a provider:
+/// End-to-end read path of the architect chat through the Claude route, without a provider:
 // owl-brain chat -> planning-architect-cli (real arguments, MCP config and child environment)
 // -> fake Claude CLI (a real MCP client) -> the real Vabes MCP stdio server -> an isolated
 // stand-in for the monitor's /api/status. Every assertion is on a tool call that really ran.
@@ -7,53 +7,23 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { spawn, spawnSync } from 'node:child_process';
+import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { createOwlBrain } from '../owl-brain.mjs';
 import { setPlanningArchitectCliSpawnForTests } from './planning-architect-cli.mjs';
+import { FAKE_CLAUDE, PROJECTS, READ_TOOLS, SNAPSHOT, projectFolders, startStandin } from './fixtures/mcp-read-path/board-fixture.mjs';
 
-const here = path.dirname(fileURLToPath(import.meta.url));
-const REPO_ROOT = path.resolve(here, '..', '..');
-const FAKE_CLAUDE = path.join(here, 'fixtures', 'mcp-read-path', 'fake-claude.mjs');
-const STANDIN = path.join(here, 'fixtures', 'mcp-read-path', 'status-standin.mjs');
+const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 
-// Katusha Help keeps its stable registry key `pulsatoria`; the name comes from the board.
-const PROJECTS = [
-  { key: 'vabes', name: 'Vabes' },
-  { key: 'pulsatoria', name: 'Катюша Help' },
-  { key: 'webmoon', name: 'WebMoon' },
-];
-const SNAPSHOT = {
-  version: '7.9.9-fixture',
-  mcp: { enabled: true },
-  projects: [
-    { key: 'vabes', name: 'Vabes', status: { goal: 'Ship the architect chat', blocker: '', nextStep: 'Review', pipeline: null, tasks: { 'V-1': { title: 'Read path', status: 'ready' } }, queue: null } },
-    { key: 'pulsatoria', name: 'Катюша Help', status: { goal: 'Help desk pilot', blocker: 'Waiting for review', nextStep: 'Module 2', pipeline: null, tasks: { 'KH-1': { title: 'Ticket intake', status: 'done' }, 'KH-2': { title: 'Reply drafts', status: 'ready' } }, queue: { ready: 1 } } },
-    { key: 'webmoon', name: 'WebMoon', status: { goal: 'Billing', blocker: '', nextStep: '', pipeline: null, tasks: { 'WM-1': 'Invoices' }, queue: null } },
-  ],
-  lanes: [
-    { n: 16, key: 'vabes', lane: 'Lane-K', role: 'implement', vendor: 'cursor', state: 'working', model: 'composer', power: 'on', inIteration: true, waiting: '', lastResult: { type: 'READY', item: 'V-1', text: 'done' }, dir: 'X:\\never\\shown', launcher: 'never-shown.ps1' },
-    { n: 1003, key: 'pulsatoria', lane: 'Eva', role: 'architect', vendor: 'claude', state: 'idle', model: 'opus', power: 'on', inIteration: false, waiting: 'review', lastResult: { type: 'PLAN', item: 'KH-2', text: 'plan written' }, dir: 'X:\\never\\shown', launcher: 'never-shown.ps1' },
-    { n: 8, key: 'webmoon', lane: 'Codex', role: 'implement', vendor: 'codex', state: 'stopped', model: 'gpt', power: 'off', inIteration: false, waiting: '', lastResult: null },
-  ],
-};
-
-let standin;
+let board;
 let port;
-let snapshotFile;
 let savedPort;
 
 before(async () => {
-  snapshotFile = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'vabes-mcp-read-')), 'status.json');
-  fs.writeFileSync(snapshotFile, JSON.stringify(SNAPSHOT));
-  standin = spawn(process.execPath, [STANDIN, snapshotFile], { stdio: ['ignore', 'pipe', 'inherit'], windowsHide: true });
-  port = await new Promise((resolve, reject) => {
-    standin.once('error', reject);
-    standin.stdout.once('data', (chunk) => resolve(Number(String(chunk).match(/PORT (\d+)/)?.[1])));
-  });
-  assert.ok(port > 0);
+  board = await startStandin();
+  port = board.port;
   savedPort = process.env.LOOPS_MONITOR_PORT;
-  // The adapter copies the monitor's environment to the CLI child; the isolated board lives here.
+  // The adapter takes the board port from the monitor's own environment; the isolated board lives here.
   process.env.LOOPS_MONITOR_PORT = String(port);
 });
 
@@ -61,20 +31,13 @@ after(() => {
   setPlanningArchitectCliSpawnForTests(null);
   if (savedPort === undefined) delete process.env.LOOPS_MONITOR_PORT; else process.env.LOOPS_MONITOR_PORT = savedPort;
   delete process.env.FAKE_CLAUDE_SERVER_ENV;
-  standin?.kill();
-  fs.rmSync(path.dirname(snapshotFile), { recursive: true, force: true });
+  board?.stop();
 });
 
 /** A brain with its own settings folder and project folders; nothing of the live installation. */
 function chatFixture() {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'vabes-mcp-chat-'));
-  const folders = PROJECTS.map((project) => {
-    const folder = path.join(dir, 'repos', project.key);
-    fs.mkdirSync(path.join(folder, 'docs'), { recursive: true });
-    fs.writeFileSync(path.join(folder, 'README.md'), `# ${project.key} fixture workspace\n`);
-    fs.writeFileSync(path.join(folder, 'docs', `${project.key}-plan.md`), `# Plan of ${project.key}\n\nfixturemarker-${project.key}\n`);
-    return { key: project.key, folder };
-  });
+  const folders = projectFolders(dir);
   fs.writeFileSync(path.join(dir, 'owl.json'), JSON.stringify({
     licenseActive: true,
     planning: { architectChannel: 'claude' },
@@ -119,15 +82,11 @@ async function ask(f, body, calls) {
   }
 }
 
-const READ_TOOLS = [
-  'vabes_connection_check', 'vabes_board_status', 'vabes_project_tasks', 'vabes_cycle_status',
-  'vabes_workspace_list', 'vabes_workspace_read_text', 'vabes_search_knowledge', 'vabes_read_knowledge',
-];
 const scopeEnv = (env) => Object.fromEntries(Object.entries(env).filter(([key]) => /^VABES_MCP_|^LOOPS_MONITOR_PORT$/.test(key)));
-const servedByStandin = async () => (await (await fetch(`http://127.0.0.1:${port}/__served`)).json()).served;
+const servedByStandin = () => board.served();
 const withSnapshot = async (snapshot, run) => {
-  fs.writeFileSync(snapshotFile, snapshot === null ? '' : JSON.stringify(snapshot));
-  try { return await run(); } finally { fs.writeFileSync(snapshotFile, JSON.stringify(SNAPSHOT)); }
+  board.setSnapshot(snapshot);
+  try { return await run(); } finally { board.setSnapshot(SNAPSHOT); }
 };
 const MAIN = { project: 'vabes', thread: 'architect' };
 const KATUSHA = { project: 'pulsatoria', thread: 'project-architect' };
@@ -148,21 +107,28 @@ test('main chat reads Vabes and Katusha Help through one scoped MCP call path; a
     ]);
 
     // What the chat handed to the CLI: only the Vabes server, only read tools, the selected scope.
-    const config = path.join(f.dir, 'config', 'architect-mcp.json');
+    const config = run.spawn.args[run.spawn.args.indexOf('--mcp-config') + 1];
+    assert.equal(path.dirname(config), path.join(f.dir, 'config'));
+    assert.match(path.basename(config), /^architect-mcp-[0-9a-f]{16}\.json$/);
     assert.deepEqual(run.spawn.args, [
       '--restricted', '--permission-prompts', 'none', '--strict-mcp-config', '--mcp-config', config,
       '--allowedTools', READ_TOOLS.map((name) => 'mcp__vabes__' + name).join(','),
     ]);
-    assert.deepEqual(JSON.parse(fs.readFileSync(config, 'utf8')), {
-      mcpServers: { vabes: { command: process.execPath, args: [path.join(REPO_ROOT, 'app', 'lib', 'vabes-mcp-builtin-server.mjs')] } },
-    });
-    assert.equal(run.spawn.cwd, REPO_ROOT);
-    assert.deepEqual(scopeEnv(run.spawn.env), {
+    // Chief architect: the whole board for status, the selected projects for work, and the
+    // file tools bound to the Vabes repository under the key `vabes`.
+    const chiefScope = {
       LOOPS_MONITOR_PORT: String(port),
       VABES_MCP_ALLOWED_PROJECTS: 'vabes,pulsatoria',
       VABES_MCP_STATUS_PROJECTS: '*',
+      VABES_MCP_WORKSPACE_PROJECT: 'vabes',
       VABES_MCP_KNOWLEDGE_ROOT: REPO_ROOT,
+    };
+    // The scope is in the MCP config's own env block and, the same, in the CLI environment.
+    assert.deepEqual(JSON.parse(fs.readFileSync(config, 'utf8')), {
+      mcpServers: { vabes: { command: process.execPath, args: [path.join(REPO_ROOT, 'app', 'lib', 'vabes-mcp-builtin-server.mjs')], env: chiefScope } },
     });
+    assert.equal(run.spawn.cwd, REPO_ROOT);
+    assert.deepEqual(scopeEnv(run.spawn.env), chiefScope);
 
     // What really ran: the one configured server, its tools, and each call's own result.
     assert.deepEqual(Object.keys(run.transcript.servers), ['vabes']);
@@ -237,37 +203,6 @@ test('files stay inside the selected work scope while status covers the board', 
   } finally { f.cleanup(); }
 });
 
-test('the Katusha Help project architect reads its own status, tasks and cycle from its own folder', async () => {
-  const f = chatFixture();
-  try {
-    const run = await ask(f, KATUSHA, [
-      { tool: 'vabes_board_status', arguments: { project: 'pulsatoria' } },
-      { tool: 'vabes_project_tasks', arguments: { project: 'pulsatoria' } },
-      { tool: 'vabes_cycle_status', arguments: { project: 'pulsatoria', cycle: 1003 } },
-      { tool: 'vabes_workspace_list', arguments: { project: 'vabes' } },
-      { tool: 'vabes_workspace_read_text', arguments: { project: 'webmoon', path: 'README.md' } },
-      { tool: 'vabes_search_knowledge', arguments: { query: 'fixturemarker' } },
-    ]);
-    // The working folder comes from the registry record of the key, not from a name or the model.
-    assert.equal(run.spawn.cwd, f.folderOf('pulsatoria'));
-    assert.deepEqual(scopeEnv(run.spawn.env), {
-      LOOPS_MONITOR_PORT: String(port),
-      VABES_MCP_ALLOWED_PROJECTS: 'pulsatoria',
-      VABES_MCP_STATUS_PROJECTS: '*',
-      VABES_MCP_KNOWLEDGE_ROOT: f.folderOf('pulsatoria'),
-    });
-    assert.equal(run.result(0).json.project.name, 'Катюша Help');
-    assert.equal(run.result(1).json.tasks.length, 2);
-    assert.equal(run.result(2).json.state, 'idle');
-    // Files of other projects are refused.
-    for (const index of [3, 4]) assert.deepEqual([run.result(index).isError, run.result(index).text], [true, 'project-not-allowed']);
-    // Knowledge search runs in its own folder only.
-    const found = JSON.stringify(run.result(5).json ?? run.result(5).text);
-    assert.match(found, /pulsatoria-plan\.md/);
-    assert.doesNotMatch(found, /vabes-plan\.md|webmoon-plan\.md/);
-  } finally { f.cleanup(); }
-});
-
 test('a board that cannot answer, or does not list the project, gives a clear error and no invented data', async () => {
   const f = chatFixture();
   try {
@@ -299,74 +234,174 @@ test('a board that cannot answer, or does not list the project, gives a clear er
   } finally { f.cleanup(); }
 });
 
-// --- Contracts the assignment requires that the adapter at this revision does not meet.
-// They are `todo`: each one runs, shows the present behaviour in its failure, and does not fail the suite.
+/// --- Owner ruling 2026-11-19: a project architect reads status, tasks, cycles and files of its
+// own project only, and the server enforces it; the chief architect keeps the whole board.
 
-test('contract: a project architect reads the status of its own project only',
-  { todo: 'VABES_MCP_STATUS_PROJECTS is "*" for every architect chat (ARCH-SCOPE-1, wish W206); owner decision needed' }, async () => {
-    const f = chatFixture();
-    try {
-      const run = await ask(f, KATUSHA, [
-        { tool: 'vabes_project_tasks', arguments: { project: 'webmoon' } },
-        { tool: 'vabes_board_status' },
-      ]);
-      assert.equal(run.result(0).isError, true);
-      assert.deepEqual(run.result(1).json.projects.map((p) => p.key), ['pulsatoria']);
-    } finally { f.cleanup(); }
-  });
+const KATUSHA_SCOPE = (f) => ({
+  LOOPS_MONITOR_PORT: String(port),
+  VABES_MCP_ALLOWED_PROJECTS: 'pulsatoria',
+  VABES_MCP_STATUS_PROJECTS: 'pulsatoria',
+  VABES_MCP_WORKSPACE_PROJECT: 'pulsatoria',
+  VABES_MCP_KNOWLEDGE_ROOT: f.folderOf('pulsatoria'),
+});
+const NOT_IN_SCOPE = 'Project is not available in this connector scope';
 
-test('contract: a project architect can list and read the files of its own project',
-  { todo: 'the adapter never sets VABES_MCP_WORKSPACE_PROJECT, so the file tools stay bound to the key "vabes"' }, async () => {
-    const f = chatFixture();
-    try {
-      const run = await ask(f, KATUSHA, [
-        { tool: 'vabes_workspace_list', arguments: { project: 'pulsatoria' } },
-        { tool: 'vabes_workspace_read_text', arguments: { project: 'pulsatoria', path: 'README.md' } },
-      ]);
-      assert.equal(run.result(0).isError, false, run.result(0).text);
-      assert.match(run.result(1).json.text, /pulsatoria fixture workspace/);
-    } finally { f.cleanup(); }
-  });
+test('the Katusha Help project architect reads its own status, tasks, cycle and files, bound to its registry folder', async () => {
+  const f = chatFixture();
+  try {
+    const run = await ask(f, KATUSHA, [
+      { tool: 'vabes_board_status' },
+      { tool: 'vabes_board_status', arguments: { project: 'pulsatoria' } },
+      { tool: 'vabes_project_tasks', arguments: { project: 'pulsatoria' } },
+      { tool: 'vabes_cycle_status', arguments: { project: 'pulsatoria', cycle: 1003 } },
+      { tool: 'vabes_workspace_list', arguments: { project: 'pulsatoria' } },
+      { tool: 'vabes_workspace_read_text', arguments: { project: 'pulsatoria', path: 'README.md' } },
+      { tool: 'vabes_search_knowledge', arguments: { query: 'fixturemarker' } },
+    ]);
+    // Key and folder come from the same registry record; nothing else names the folder.
+    assert.equal(run.spawn.cwd, f.folderOf('pulsatoria'));
+    assert.deepEqual(scopeEnv(run.spawn.env), KATUSHA_SCOPE(f));
+    const config = JSON.parse(fs.readFileSync(run.spawn.args[run.spawn.args.indexOf('--mcp-config') + 1], 'utf8'));
+    assert.deepEqual(config.mcpServers.vabes.env, KATUSHA_SCOPE(f));
 
-test('contract: a project key never serves the folder of another project',
-  { todo: 'with several projects selected in a project chat the folder is the first key\'s and the file tools answer for "vabes"' }, async () => {
-    const f = chatFixture();
-    try {
-      const run = await ask(f, { ...KATUSHA, architectProjectKeys: ['pulsatoria', 'vabes'] }, [
-        { tool: 'vabes_workspace_read_text', arguments: { project: 'vabes', path: 'README.md' } },
-      ]);
-      // Either the Vabes folder is read under the key "vabes", or the call is refused.
-      if (!run.result(0).isError) assert.doesNotMatch(run.result(0).json.text, /pulsatoria fixture workspace/);
-    } finally { f.cleanup(); }
-  });
+    // The summary itself holds its own project and its own cycle, and no other.
+    assert.deepEqual(run.result(0).json.projects, [{ key: 'pulsatoria', name: 'Катюша Help' }]);
+    assert.deepEqual(run.result(0).json.cycles.map((cycle) => [cycle.project, cycle.number]), [['pulsatoria', 1003]]);
+    assert.deepEqual(run.result(0).json.lanes, { running: 0, hold: 0, stopped: 0 });
+    assert.equal(run.result(1).json.project.name, 'Катюша Help');
+    assert.equal(run.result(2).json.tasks.length, 2);
+    assert.equal(run.result(3).json.state, 'idle');
+    assert.deepEqual(run.result(4).json.entries.map((entry) => entry.name), ['docs', 'README.md']);
+    assert.match(run.result(5).json.text, /pulsatoria fixture workspace/);
+    const found = JSON.stringify(run.result(6).json ?? run.result(6).text);
+    assert.match(found, /pulsatoria-plan\.md/);
+    assert.doesNotMatch(found, /vabes-plan\.md|webmoon-plan\.md/);
+  } finally { f.cleanup(); }
+});
 
-test('contract: a stale or invalid project selection never moves the chat to another project',
-  { todo: 'resolveArchitectProjectScope falls back to the first project of the list when no selected key is known' }, async () => {
-    const f = chatFixture();
-    try {
-      const run = await ask(f, { ...KATUSHA, architectProjectKeys: ['ghost', '../vabes', 'PULSATORIA'] }, [
-        { tool: 'vabes_connection_check' },
-      ]);
-      assert.equal(scopeEnv(run.spawn.env).VABES_MCP_ALLOWED_PROJECTS, 'pulsatoria');
-      assert.equal(run.spawn.cwd, f.folderOf('pulsatoria'));
-    } finally { f.cleanup(); }
-  });
-
-test('contract: the scope reaches the server even when the client passes only the env block of the MCP config',
-  { todo: 'scope and board port travel in the CLI process environment; whether Claude Code hands that to a stdio server is not documented' }, async () => {
-    const f = chatFixture();
-    process.env.FAKE_CLAUDE_SERVER_ENV = 'declared-only';
-    try {
-      // File tools only: with no port in its environment the server would look for the live board.
-      const run = await ask(f, KATUSHA, [{ tool: 'vabes_workspace_list', arguments: { project: 'vabes' } }]);
-      assert.equal(run.transcript.envMode, 'declared-only');
-      assert.deepEqual([run.result(0).isError, run.result(0).text], [true, 'project-not-allowed']);
-    } finally {
-      delete process.env.FAKE_CLAUDE_SERVER_ENV;
-      f.cleanup();
+test('the server refuses a project architect every other project: status, tasks, cycles, files', async () => {
+  const f = chatFixture();
+  try {
+    const run = await ask(f, KATUSHA, [
+      { tool: 'vabes_board_status', arguments: { project: 'vabes' } },
+      { tool: 'vabes_board_status', arguments: { project: 'webmoon' } },
+      { tool: 'vabes_project_tasks', arguments: { project: 'webmoon' } },
+      { tool: 'vabes_project_tasks', arguments: { project: 'Vabes' } },
+      { tool: 'vabes_cycle_status', arguments: { cycle: 8 } },
+      { tool: 'vabes_cycle_status', arguments: { project: 'pulsatoria', cycle: 16 } },
+      { tool: 'vabes_workspace_list', arguments: { project: 'vabes' } },
+      { tool: 'vabes_workspace_read_text', arguments: { project: 'webmoon', path: 'README.md' } },
+      { tool: 'vabes_workspace_read_text', arguments: { project: 'pulsatoria', path: '../vabes/README.md' } },
+    ]);
+    for (const index of [0, 1]) {
+      assert.equal(run.result(index).json.project, null);
+      assert.equal(run.result(index).json.error, NOT_IN_SCOPE);
+      assert.deepEqual(run.result(index).json.projects, [{ key: 'pulsatoria', name: 'Катюша Help' }]);
     }
-  });
+    for (const index of [2, 3]) {
+      assert.equal(run.result(index).isError, true);
+      assert.equal(run.result(index).json.error, NOT_IN_SCOPE);
+      assert.equal(run.result(index).json.tasks, undefined);
+    }
+    // A cycle of another project is indistinguishable from a cycle that does not exist.
+    for (const index of [4, 5]) {
+      assert.equal(run.result(index).isError, true);
+      assert.deepEqual(run.result(index).json, { error: 'No cycle with this number', cycles: { pulsatoria: [1003] } });
+    }
+    for (const index of [6, 7]) assert.deepEqual([run.result(index).isError, run.result(index).text], [true, 'project-not-allowed']);
+    assert.deepEqual([run.result(8).isError, run.result(8).text], [true, 'invalid-path']);
+    // Nothing of another project appears anywhere in what the server returned.
+    const everything = run.transcript.calls.map((row) => row.text || '').join('\n');
+    assert.doesNotMatch(everything, /Billing|Invoices|WM-1|V-1|Ship the architect chat|Lane-K|vabes fixture|webmoon fixture/);
+  } finally { f.cleanup(); }
+});
 
+test('a project chat stays its own project whatever is selected: no other key, no other folder', async () => {
+  const f = chatFixture();
+  try {
+    const selections = [['pulsatoria', 'vabes'], ['vabes'], ['ghost', '../vabes', 'PULSATORIA'], []];
+    for (const architectProjectKeys of selections) {
+      const run = await ask(f, { ...KATUSHA, architectProjectKeys }, [
+        { tool: 'vabes_workspace_read_text', arguments: { project: 'vabes', path: 'README.md' } },
+        { tool: 'vabes_workspace_read_text', arguments: { project: 'pulsatoria', path: 'README.md' } },
+        { tool: 'vabes_project_tasks', arguments: { project: 'vabes' } },
+      ]);
+      const label = JSON.stringify(architectProjectKeys);
+      assert.deepEqual(scopeEnv(run.spawn.env), KATUSHA_SCOPE(f), label);
+      assert.equal(run.spawn.cwd, f.folderOf('pulsatoria'), label);
+      assert.deepEqual([run.result(0).isError, run.result(0).text], [true, 'project-not-allowed'], label);
+      assert.match(run.result(1).json.text, /pulsatoria fixture workspace/, label);
+      assert.equal(run.result(2).json.error, NOT_IN_SCOPE, label);
+    }
+  } finally { f.cleanup(); }
+});
+
+test('a project chat whose project is not an exact registry key is refused before any CLI starts', async () => {
+  const f = chatFixture();
+  const started = [];
+  setPlanningArchitectCliSpawnForTests((cmd, args) => {
+    if (cmd === 'where.exe') return { status: 0, stdout: 'C:\\bin\\claude.exe', stderr: '' };
+    if (args?.[0] === '--version') return { status: 0, stdout: '1', stderr: '' };
+    started.push(args);
+    return { status: 0, stdout: 'must not run', stderr: '' };
+  });
+  try {
+    // A display name, another letter case, a path and an unknown key are not keys.
+    for (const project of ['Катюша Help', 'PULSATORIA', '../pulsatoria', 'ghost']) {
+      const answer = (await f.brain.handle({
+        op: 'chat', context: 'planning', architectProvider: 'claude', lang: 'en', text: 'Check the board.',
+        thread: 'project-architect', project, architectProjectKeys: ['vabes', 'pulsatoria'],
+      })).data;
+      assert.equal(answer.ok, false, project);
+      assert.equal(answer.error, 'project-not-available', project);
+    }
+    assert.deepEqual(started, []);
+  } finally {
+    setPlanningArchitectCliSpawnForTests(null);
+    f.cleanup();
+  }
+});
+
+test('the chief architect with a stale selection falls back to its home project and keeps the board', async () => {
+  const f = chatFixture();
+  try {
+    const run = await ask(f, { ...MAIN, architectProjectKeys: ['ghost', 'PULSATORIA', '../webmoon'] }, [
+      { tool: 'vabes_project_tasks', arguments: { project: 'pulsatoria' } },
+      { tool: 'vabes_workspace_list', arguments: { project: 'pulsatoria' } },
+      { tool: 'vabes_workspace_read_text', arguments: { project: 'vabes', path: 'README.md' } },
+    ]);
+    assert.equal(scopeEnv(run.spawn.env).VABES_MCP_ALLOWED_PROJECTS, 'vabes');
+    assert.equal(scopeEnv(run.spawn.env).VABES_MCP_STATUS_PROJECTS, '*');
+    assert.equal(run.spawn.cwd, REPO_ROOT);
+    assert.equal(run.result(0).json.tasks.length, 2);
+    assert.deepEqual([run.result(1).isError, run.result(1).text], [true, 'project-not-allowed']);
+    assert.equal(run.result(2).isError, false);
+  } finally { f.cleanup(); }
+});
+
+test('the scope holds when the client gives the server only the env block of the MCP config', async () => {
+  const f = chatFixture();
+  process.env.FAKE_CLAUDE_SERVER_ENV = 'declared-only';
+  try {
+    const servedBefore = await servedByStandin();
+    const run = await ask(f, KATUSHA, [
+      { tool: 'vabes_board_status' },
+      { tool: 'vabes_project_tasks', arguments: { project: 'webmoon' } },
+      { tool: 'vabes_workspace_list', arguments: { project: 'vabes' } },
+      { tool: 'vabes_workspace_list', arguments: { project: 'pulsatoria' } },
+    ]);
+    assert.equal(run.transcript.envMode, 'declared-only');
+    // The board port travelled in the config too: the isolated board answered, not port 7090.
+    assert.equal(await servedByStandin(), servedBefore + 2);
+    assert.deepEqual(run.result(0).json.projects, [{ key: 'pulsatoria', name: 'Катюша Help' }]);
+    assert.equal(run.result(1).json.error, NOT_IN_SCOPE);
+    assert.deepEqual([run.result(2).isError, run.result(2).text], [true, 'project-not-allowed']);
+    assert.deepEqual(run.result(3).json.entries.map((entry) => entry.name), ['docs', 'README.md']);
+  } finally {
+    delete process.env.FAKE_CLAUDE_SERVER_ENV;
+    f.cleanup();
+  }
+});
 
 test('Codex and Cursor routes start without any MCP server at this revision: the read path is Claude-only', async () => {
   const f = chatFixture();

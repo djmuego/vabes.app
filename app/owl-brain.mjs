@@ -31,6 +31,7 @@ import {
   normalizeLicenseEnforcement,
 } from './lib/license/license-observe.mjs';
 import { architectScopePromptLines, resolveArchitectProjectScope } from './lib/planning-architect-scope.mjs';
+import { architectChatProjects } from './lib/architect-mcp-env.mjs';
 import {
   PLANNING_ROUTE_NOT_CONFIGURED,
   probePlanningArchitectCli,
@@ -747,15 +748,27 @@ export function createOwlBrain(options) {
     const cmds = commands(8); const projs = projectList(); const s = settings();
     const uiProject = resolveProject(body.project, projs, s.forwardDefault);
     const projectLabel = projs.find((p) => p.key === uiProject)?.name || uiProject;
-    const architectScope =
-      planning && Array.isArray(body.architectProjectKeys)
-        ? resolveArchitectProjectScope(body.architectProjectKeys, projs)
-        : planning
-          ? resolveArchitectProjectScope(
-              body.context === 'meta-architect' ? projs.map((p) => p.key) : [uiProject],
-              projs,
-            )
-          : null;
+    // Owner ruling 2026-11-19: only the chief chat (thread `architect`) spans projects; any other
+    // architect chat is its own project. Keys are exact registry keys; a selection that names
+    // nothing known never moves the chat to another project.
+    const chatProjects = planning
+      ? architectChatProjects({
+          thread: body.thread,
+          project: body.project == null || body.project === '' ? uiProject : String(body.project),
+          selectedKeys: Array.isArray(body.architectProjectKeys)
+            ? body.architectProjectKeys
+            : body.context === 'meta-architect' ? projs.map((p) => p.key) : [uiProject],
+          registryKeys: projs.map((p) => p.key),
+        })
+      : null;
+    if (chatProjects && !chatProjects.ok) {
+      return {
+        ok: false,
+        error: chatProjects.error,
+        message: lang === 'en' ? 'This project is not available to this chat.' : 'Этот проект недоступен этому чату.',
+      };
+    }
+    const architectScope = chatProjects ? resolveArchitectProjectScope(chatProjects.keys, projs) : null;
     const scopeLines =
       architectScope && planning ? architectScopePromptLines(lang, architectScope) : [];
     const focusForGemini = architectScope?.mode === 'single' ? architectScope.keys[0] : null;
@@ -918,6 +931,7 @@ export function createOwlBrain(options) {
         boardDigest: digest,
         projectSystemPrompt,
         architectScope: architectScope || undefined,
+        architectThread: body.thread,
         architectMode: normalizeArchitectMode(body.architectMode),
         architectModel: modelResolve.modelId || undefined,
         owlDir: options.dir,
