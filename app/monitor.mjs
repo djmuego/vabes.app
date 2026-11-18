@@ -644,6 +644,7 @@ function findPult(name) { for (const d of ['Циклы', 'Приложения',
 function launcherOf(l) { if (l.launcher && fs.existsSync(l.launcher)) return l.launcher; return l.launcher ? findPult(path.basename(l.launcher)) : null; }
 function laneRunning(l) { const pid = Number((readText(path.join(l.dir, 'loop.pid')) || '').trim()) || 0; const last = tail(path.join(l.dir, 'logs', 'loop.log'), 4096).lines.filter(Boolean).pop() || ''; return alive(pid) && !/loop finished|exiting/.test(last); }
 const launchingLanes = new Map();
+let licenseObserveAction = () => {};
 const terminalStartPreparations = new Map();
 function launch(l, { once = false, onLaunch, terminal } = {}) {
   if ((launchingLanes.get(l.n)?.until || 0) > Date.now() || laneProcs(l).length) return 'уже запущен (процесс найден) — второй раз не запускаю';
@@ -1013,11 +1014,11 @@ const licenseObserve = createLicenseObserveRuntime({
 function licenseActiveEffective() {
   try { return effectiveLicenseActive(owlBrain.settings()); } catch { return false; }
 }
-function licenseObserveAction(action, extra) {
+licenseObserveAction = (action, extra) => {
   try {
     licenseObserve.beforeEntitlementAction(action, owlBrain.settings(), extra);
   } catch (e) { slog('license observe: ' + e.message); }
-}
+};
 
 // ---------- история работ (архив) ----------
 function history(days, options = {}) {
