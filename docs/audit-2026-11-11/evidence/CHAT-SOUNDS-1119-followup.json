@@ -1,0 +1,152 @@
+{
+  "candidate": "f3834c3cbf0146ceff97352f63c1ebefdd8784f9",
+  "verifiedAt": "2026-11-18T21:17:56.291Z",
+  "unchangedCandidateFiles": [
+    {
+      "file": "app/lib/chat-interaction-sounds.mjs",
+      "sha256": "c190c5918841e92b53a2e0c4741e1727880cbd4b34e3a61301e22c113d43fa7e"
+    },
+    {
+      "file": "app/lib/chat-interaction-sounds.test.mjs",
+      "sha256": "8ec2a56a5a245ba28c7656d4ed6844f167cb0a20d4bef2e72c0fb89c22831833"
+    },
+    {
+      "file": "brand/agents/chat-sounds-1119/README.md",
+      "sha256": "4bc830d245c99decdf6acdb53019dc88555bc67d06ce6312b6b30afb50b56dfa"
+    },
+    {
+      "file": "brand/agents/chat-sounds-1119/demo.html",
+      "sha256": "5504e30bae1b800451cd7a1f2df460a224933c4450a36c55308a456d9e7320d2"
+    },
+    {
+      "file": "brand/agents/chat-sounds-1119/demo.mjs",
+      "sha256": "bfba482e3ed0a17e59aa2dcd757580c53e1848c83b2573b780acfe917ac330e6"
+    },
+    {
+      "file": "brand/agents/chat-sounds-1119/measurements.json",
+      "sha256": "5aa7f2ce7764bad748949c06e3b1182973b79f5edd0441b089dcd3be296f73d0"
+    },
+    {
+      "file": "brand/agents/chat-sounds-1119/message-sent-soft.wav",
+      "sha256": "a5573cb22392fdecb8f5aaa6943e8c02c279a2dd99fb164e32247503be149668"
+    },
+    {
+      "file": "brand/agents/chat-sounds-1119/mic-ready-soft.wav",
+      "sha256": "b9816e5f619b6168459c5158920df827680c292369820f03c65a431a638bf5e4"
+    },
+    {
+      "file": "brand/agents/chat-sounds-1119/notification-soft.wav",
+      "sha256": "97bf9354c54093fd71e64d04a2679040ea52e1bd0727b5c60057851d0632789d"
+    },
+    {
+      "file": "plans/chat-sounds-1119-integration.en.md",
+      "sha256": "cfaff8bdf3932271f86e772ff7aa08d387f7ec1761c072546361edc310896b27"
+    },
+    {
+      "file": "tools/build-chat-sounds-1119.mjs",
+      "sha256": "28eee244ddfac1283660ef892b51897c5cad298203d8c71c260604d61d7f0432"
+    }
+  ],
+  "focusedTests": {
+    "tests": 21,
+    "pass": 21,
+    "fail": 0,
+    "skipped": 0
+  },
+  "browser": {
+    "name": "headless Edge",
+    "version": "157.0.4341.60",
+    "hostAudioMuted": true,
+    "userGestureAutoplayPolicy": true,
+    "initialStarts": 0,
+    "pointerPreviews": 3,
+    "keyboardPreviews": 1,
+    "volumeCheck": {
+      "initialGain": 0.25,
+      "reducedGain": 0.10000000149011612,
+      "stoppedAtZero": 1,
+      "disabledAtZero": 3
+    },
+    "muteCheck": {
+      "stopped": 1,
+      "disabled": 3
+    },
+    "noHorizontalOverflowAt360px": true,
+    "browserErrors": [],
+    "failedRequests": [],
+    "externalRequests": []
+  },
+  "syntheticAdapterContracts": {
+    "beforeGesture": {
+      "denied": false,
+      "failed": false,
+      "optimistic": false,
+      "syntheticUnlock": false,
+      "sources": 0
+    },
+    "confirmedMic": [
+      {
+        "played": true,
+        "reason": "played"
+      },
+      {
+        "played": false,
+        "reason": "duplicate"
+      }
+    ],
+    "confirmedSend": [
+      {
+        "played": true,
+        "reason": "played"
+      },
+      {
+        "played": false,
+        "reason": "duplicate"
+      }
+    ],
+    "notifications": {
+      "baseline": {
+        "played": false,
+        "reason": "not-new-or-suppressed"
+      },
+      "baselineRepeat": {
+        "played": false,
+        "reason": "duplicate"
+      },
+      "suppressed": {
+        "played": false,
+        "reason": "not-new-or-suppressed"
+      },
+      "fresh": {
+        "played": true,
+        "reason": "played"
+      },
+      "duplicate": {
+        "played": false,
+        "reason": "duplicate"
+      },
+      "sources": 3
+    }
+  },
+  "decoded": [
+    {
+      "file": "mic-ready-soft.wav",
+      "durationMs": 132,
+      "peakDbFS": -21.999250574229485,
+      "rmsDbFS": -33.52192044542389
+    },
+    {
+      "file": "message-sent-soft.wav",
+      "durationMs": 96,
+      "peakDbFS": -22.999239001376367,
+      "rmsDbFS": -34.392243454104644
+    },
+    {
+      "file": "notification-soft.wav",
+      "durationMs": 224,
+      "peakDbFS": -24.00218916664859,
+      "rmsDbFS": -36.51289762034891
+    }
+  ],
+  "scope": "Isolated source/demo only. Confirmation flags are synthetic. Actual microphone, provider acceptance, live notifications and runtime hook integration were not exercised."
+}
