@@ -13,10 +13,12 @@ import { createLicenseStore } from './license-store.mjs';
 import { signEntitlementCompact } from './test-signing.mjs';
 import { fakeChatExecutor, handleChatSend } from '../monitor-chat-api.mjs';
 import {
+  buildMonitorChatApiEntitlementDeps,
   createChatApiBeforeEntitlementAction,
   licenseObserveBeforeMonitorAct,
 } from '../monitor-entitlement-act.mjs';
 import { createOwlBrain } from '../../owl-brain.mjs';
+import { setPlanningArchitectCliSpawnForTests } from '../planning-architect-cli.mjs';
 import { fileURLToPath } from 'node:url';
 
 const licenseHere = path.dirname(fileURLToPath(import.meta.url));
@@ -233,7 +235,7 @@ test('architect.send observe writes one journal line via monitor chat wiring', a
     projects,
     {
       executor: fakeChatExecutor,
-      beforeEntitlementAction: createChatApiBeforeEntitlementAction(licenseObserveAction),
+      ...buildMonitorChatApiEntitlementDeps(licenseObserveAction),
     },
   );
   assert.equal(journal.length, 1);
@@ -245,15 +247,48 @@ test('architect.send observe writes one journal line via monitor chat wiring', a
 
 test('owl-brain does not call architect.send observe (chat api owns the hook)', async () => {
   const owlDir = fs.mkdtempSync(path.join(os.tmpdir(), 'vabes-lic-owl-'));
+  const repo = path.join(owlDir, 'repos', 'vabes');
+  fs.mkdirSync(repo, { recursive: true });
+  fs.writeFileSync(
+    path.join(owlDir, 'owl.json'),
+    JSON.stringify({
+      licenseActive: true,
+      planning: { architectChannel: 'codex' },
+      reasoning: {
+        channel: 'codex',
+        enabled: { cursor: true, codex: true, claude: true, gemini: false, deepseek: false },
+      },
+    }),
+  );
   let calls = 0;
-  const brain = createOwlBrain({
-    dir: owlDir,
-    beforeEntitlementAction: () => { calls += 1; },
-    projects: () => [],
+  setPlanningArchitectCliSpawnForTests((cmd, args) => {
+    if (cmd === 'where.exe') return { status: 0, stdout: 'C:\\bin\\codex.exe', stderr: '' };
+    if (args?.[0] === '--version') return { status: 0, stdout: '1', stderr: '' };
+    return { status: 0, stdout: 'codex reply', stderr: '' };
   });
-  assert.equal(typeof brain.publicStatus, 'function');
-  assert.equal(calls, 0);
-  const src = fs.readFileSync(path.join(licenseHere, '..', '..', 'owl-brain.mjs'), 'utf8');
-  assert.doesNotMatch(src, /beforeEntitlementAction\s*\(\s*['"]architect\.send['"]/);
-  fs.rmSync(owlDir, { recursive: true, force: true });
+  try {
+    const brain = createOwlBrain({
+      dir: owlDir,
+      env: {},
+      getStatus: () => ({ lanes: [], projects: [] }),
+      projects: () => [{ key: 'vabes', name: 'Vabes' }],
+      projectFolders: () => [{ key: 'vabes', folder: repo }],
+      forward: () => null,
+      readCommands: () => [],
+      beforeEntitlementAction: () => { calls += 1; },
+    });
+    const out = await brain.handle({
+      op: 'chat',
+      context: 'planning',
+      architectProvider: 'codex',
+      text: 'ping',
+      project: 'vabes',
+      lang: 'ru',
+    });
+    assert.equal(out.data.ok, true);
+    assert.equal(calls, 0);
+  } finally {
+    setPlanningArchitectCliSpawnForTests(null);
+    fs.rmSync(owlDir, { recursive: true, force: true });
+  }
 });

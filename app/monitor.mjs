@@ -35,8 +35,8 @@ import {
 import { createDeviceIdentity } from './lib/license/device-identity.mjs';
 import { createWindowsDeviceIdentityDeps } from './lib/license/device-identity-windows.mjs';
 import {
-  createChatApiBeforeEntitlementAction,
-  licenseObserveBeforeMonitorAct,
+  applyMonitorActEntitlementObserve,
+  buildMonitorChatApiEntitlementDeps,
 } from './lib/monitor-entitlement-act.mjs';
 import { handlePlanningChatState } from './lib/planning-chat-state.mjs';
 import { createPlanningPassportRuntime } from './lib/monitor-planning-passport-api.mjs';
@@ -827,15 +827,16 @@ function scheduleMonitorShutdown() {
 
 function act(body) {
   const l = body.lane ? cfg.lanes.find((x) => x.n === Number(body.lane)) : null;
+  applyMonitorActEntitlementObserve(body, licenseObserveAction);
   switch (body.action) {
     case 'project-status': return [{ ok: true, projectRegistry: projectRegistry.status() }];
     case 'project-pick-folder': return [{ async: true, run: () => pickProjectFolder() }];
     case 'project-pick-cancel': return [cancelProjectFolder()];
-    case 'project-create': licenseObserveBeforeMonitorAct('project-create', licenseObserveAction); return [projectMutation(projectRegistry.create(body))];
+    case 'project-create': return [projectMutation(projectRegistry.create(body))];
     case 'project-update': return [projectMutation(projectRegistry.update(body))];
     case 'project-delete': return [projectMutation(projectRegistry.remove(body))];
     case 'project-cycle-import': return [projectMutation(projectRegistry.importCycle(body))];
-    case 'project-cycle-create': licenseObserveBeforeMonitorAct('project-cycle-create', licenseObserveAction); return [projectMutation(projectRegistry.createCycle(body))];
+    case 'project-cycle-create': return [projectMutation(projectRegistry.createCycle(body))];
     case 'project-cycle-remove': return [projectMutation(projectRegistry.removeCycle(body))];
     case 'project-priority': return [updateProjectPriority(body)];
     case 'open-log': return [openPath(l && path.join(l.dir, 'logs', 'loop.log'))];
@@ -1712,7 +1713,7 @@ const server = http.createServer((req, res) => {
         mcpSettings: () => owlBrain.settings().mcp,
         mcpSnapshot: () => (vabesMcpHost ? vabesMcpHost.list() : null),
         mcpHost: vabesMcpHost,
-        beforeEntitlementAction: createChatApiBeforeEntitlementAction(licenseObserveAction),
+        ...buildMonitorChatApiEntitlementDeps(licenseObserveAction),
       }).catch((e) => {
         slog('chat api error ' + (e && e.message));
         try { if (!res.headersSent) sendJson(res, { ok: false, error: 'internal' }, 500); } catch {}

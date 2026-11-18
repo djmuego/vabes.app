@@ -12,6 +12,17 @@ export function licenseObserveBeforeMonitorAct(bodyAction, licenseObserveAction)
   }
 }
 
+/** Single monitor `act` hook — the only call site for project-create / project-cycle-create observe. */
+export function applyMonitorActEntitlementObserve(body, licenseObserveAction) {
+  licenseObserveBeforeMonitorAct(body?.action, licenseObserveAction);
+}
+
+export function buildMonitorChatApiEntitlementDeps(licenseObserveAction) {
+  return {
+    beforeEntitlementAction: createChatApiBeforeEntitlementAction(licenseObserveAction),
+  };
+}
+
 /** Same callback shape as `handleChatApi` / `handleChatSend` in production `monitor.mjs`. */
 export function createChatApiBeforeEntitlementAction(licenseObserveAction) {
   return (action, extra) => licenseObserveAction(action ?? 'architect.send', extra);
