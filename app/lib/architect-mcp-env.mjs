@@ -11,7 +11,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-const KEY =/^[a-z0-9_-]{1,64}$/i;
+const KEY = /^[a-z0-9_-]{1,64}$/i;
 export const CHIEF_ARCHITECT_THREAD = 'architect';
 export const CHIEF_HOME_PROJECT = 'vabes';
 
