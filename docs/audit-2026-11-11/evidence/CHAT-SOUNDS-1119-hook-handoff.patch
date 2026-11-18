@@ -1,0 +1,91 @@
+diff --git a/app/index.html b/app/index.html
+index 321a397..f141b68 100644
+--- a/app/index.html
++++ b/app/index.html
+@@ -24097,6 +24097,7 @@ function getChatsVoiceController(){
+  const factory=globalThis.VabesChatsHub?.createChatsVoiceController;
+  if(typeof factory!=='function')return null;
+  const audio=getChatsTtsBridge();if(!audio)return null;
++ const soundScope=globalThis.crypto?.randomUUID?.();
+  CHATS_VOICE=factory({
+   Recognition:globalThis.VabesChatsHub?.createLocalRecognitionClass?.({token:TOKEN,nativeRecognition:globalThis.SpeechRecognition||globalThis.webkitSpeechRecognition})||globalThis.SpeechRecognition||globalThis.webkitSpeechRecognition,
+   synthesis:audio.synthesis,
+@@ -24115,6 +24116,7 @@ function getChatsVoiceController(){
+    startChatsCallTimer();
+    syncChatsVoiceUi();
+   },
++  onMicrophoneReady:({generation})=>{if(soundScope)globalThis.VabesChatSounds?.microphoneReady({sessionId:soundScope+':'+generation,ready:true});},
+   onTranscript:async spoken=>{
+    const key=chatsHubProjectKey();
+    const mode=CHATS_VOICE_MODE;
+@@ -25444,6 +25446,7 @@ async function submitProjectPlanningMessage(key,bundle,{projectOnly=false}={}){
+   let r;
+   try{r=await requestPlanningOwlChat({op:'chat',text:outbound,history,project:key,thread:threadId,chatId:chatIdentity.chatId,passportReady,geminiModel,architectProvider:activeProvider,architectMode:loadPlanningArchitectMode(key,threadId),executorPower,planningHero,architectProjectKeys,context:planContext,fromPlanning:planContext==='planning',orchestrator:threadId==='architect'});}
+   catch{r={ok:false,message:LANG==='en'?'The architect request failed. Try again.':'Запрос к архитектору прервался. Повтори отправку.'};}
++  if(r?.ok===true&&messageId)try{globalThis.VabesChatSounds?.messageAccepted({messageId:chatIdentity.chatId+':'+messageId,accepted:true});}catch{}
+   if(!dialogStillOpen()){
+    toast(LANG==='en'?'The chat changed while the architect was replying.':'Чат сменился, пока архитектор отвечал.');
+    return true;
+diff --git a/app/lib/chats-local-recognition.mjs b/app/lib/chats-local-recognition.mjs
+index 47c1f9c..f0355d6 100644
+--- a/app/lib/chats-local-recognition.mjs
++++ b/app/lib/chats-local-recognition.mjs
+@@ -33,6 +33,7 @@ export function createLocalRecognitionClass({
+     continuous = false;
+     interimResults = false;
+     maxAlternatives = 1;
++    onstart = null;
+     onresult = null;
+     onerror = null;
+     onend = null;
+@@ -105,6 +106,9 @@ export function createLocalRecognitionClass({
+       const result = await this.post({ op: 'start', language: this.lang.startsWith('en') ? 'en' : 'ru' });
+       if (!this.active) { void this.post({ op: 'stop', sessionId: result.sessionId }).catch(() => {}); return; }
+       this.sessionId = result.sessionId;
++      if (this.context?.state === 'running' && typeof this.sessionId === 'string' && this.sessionId) {
++        try { this.onstart?.(); } catch {}
++      }
+       for (const frame of this.frames.splice(0)) this.sendFrame(frame);
+     }
+
+@@ -139,6 +143,9 @@ export function createLocalRecognitionClass({
+         native.continuous = this.continuous;
+         native.interimResults = this.interimResults;
+         native.maxAlternatives = this.maxAlternatives;
++        native.onstart = () => {
++          if (this.active && this.native === native) try { this.onstart?.(); } catch {}
++        };
+         native.onresult = (event) => this.onresult?.(event);
+         native.onerror = (event) => this.onerror?.(event);
+         native.onend = () => this.onend?.();
+diff --git a/app/lib/chats-voice-controller.mjs b/app/lib/chats-voice-controller.mjs
+index 1aaea57..9475c94 100644
+--- a/app/lib/chats-voice-controller.mjs
++++ b/app/lib/chats-voice-controller.mjs
+@@ -31,6 +31,7 @@ let activeMicrophoneOwner = null;
+  *   wakeNames?: string[] | (() => string[]),
+  *   onWake?: (match: { wakeName: string, command: string }) => void,
+  *   onState?: (state: string, detail?: string) => void,
++ *   onMicrophoneReady?: (event: { generation: number }) => void,
+  *   setTimer?: (callback: () => void, delay: number) => any,
+  *   clearTimer?: (timer: any) => void,
+  * }} options
+@@ -95,6 +96,7 @@ export function createChatsVoiceController(options) {
+     const current = recognition;
+     recognition = null;
+     if (!current) return;
++    current.onstart = null;
+     current.onresult = null;
+     current.onerror = null;
+     current.onend = null;
+@@ -123,6 +125,10 @@ export function createChatsVoiceController(options) {
+     rec.interimResults = false;
+     rec.maxAlternatives = 1;
+     let captured = false;
++    rec.onstart = () => {
++      if (!active || disposed || epoch !== generation || recognition !== rec || micMuted || document?.hidden) return;
++      try { options.onMicrophoneReady?.({ generation: epoch }); } catch {}
++    };
+     rec.onresult = (event) => {
+       if (captured || !active || epoch !== generation || recognition !== rec) return;
+       let transcript = '';
