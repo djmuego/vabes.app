@@ -1,10 +1,17 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 import {
+  VABES_MCP_READ_TOOL_NAMES,
+  VABES_MCP_SERVER_RULE,
+  VABES_MCP_TOOL_PREFIX,
   buildArchitectChannelArgs,
   normalizeArchitectMode,
   rejectsShellWithPromptArgv,
 } from './architect-cli-mode.mjs';
+import { ensureArchitectMcpConfig } from './architect-mcp-config.mjs';
 
 test('unknown mode defaults to advice args', () => {
   assert.equal(normalizeArchitectMode('bogus'), 'advice');
@@ -28,6 +35,36 @@ test('built arguments per provider and mode', () => {
   const cursorAdvice = buildArchitectChannelArgs({ channel: 'cursor', mode: 'advice' });
   assert.ok(cursorAdvice.includes('--mode'));
   assert.ok(cursorAdvice.includes('ask'));
+});
+
+test('Claude MCP allowlist uses mcp__vabes__ tool prefix (hotfix 2026-11-18)', () => {
+  const mcpPath = 'C:\\cfg\\architect-mcp.json';
+  const advice = buildArchitectChannelArgs({ channel: 'claude', mode: 'advice', mcpConfigPath: mcpPath });
+  const work = buildArchitectChannelArgs({ channel: 'claude', mode: 'work', mcpConfigPath: mcpPath });
+  const adviceIdx = advice.indexOf('--allowedTools');
+  assert.ok(adviceIdx >= 0);
+  const adviceRule = advice[adviceIdx + 1];
+  const adviceTools = adviceRule.split(',');
+  assert.equal(adviceTools.length, VABES_MCP_READ_TOOL_NAMES.length);
+  for (const name of adviceTools) {
+    assert.ok(name.startsWith(VABES_MCP_TOOL_PREFIX), `bare or wrong prefix: ${name}`);
+    assert.ok(!VABES_MCP_READ_TOOL_NAMES.includes(name), `bare tool name slipped through: ${name}`);
+  }
+  const workIdx = work.indexOf('--allowedTools');
+  assert.ok(workIdx >= 0);
+  assert.equal(work[workIdx + 1], VABES_MCP_SERVER_RULE);
+  assert.ok(VABES_MCP_SERVER_RULE.startsWith('mcp__vabes'));
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'vabes-mcp-key-'));
+  try {
+    ensureArchitectMcpConfig(tmp, { nodePath: process.execPath });
+    const cfg = JSON.parse(fs.readFileSync(path.join(tmp, 'config', 'architect-mcp.json'), 'utf8'));
+    const serverKey = Object.keys(cfg.mcpServers || {})[0];
+    assert.equal(serverKey, 'vabes');
+    assert.equal(VABES_MCP_SERVER_RULE, `mcp__${serverKey}`);
+    assert.equal(VABES_MCP_TOOL_PREFIX, `mcp__${serverKey}__`);
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
 });
 
 test('shell true with prompt argv is rejected', () => {

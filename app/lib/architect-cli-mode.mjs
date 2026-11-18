@@ -14,6 +14,12 @@ export const VABES_MCP_READ_TOOL_NAMES = Object.freeze([
   'vabes_read_knowledge',
 ]);
 
+// HOTFIX 2026-11-18 (owner order via chief architect): Claude Code names MCP tools `mcp__<server>__<tool>`.
+// The bare names never matched, so with prompts disabled every Vabes MCP call was denied.
+// Server key `vabes` comes from architect-mcp-config.mjs.
+export const VABES_MCP_TOOL_PREFIX = 'mcp__vabes__';
+export const VABES_MCP_SERVER_RULE = 'mcp__vabes';
+
 /** @param {unknown} mode */
 export function normalizeArchitectMode(mode) {
   const id = String(mode || 'advice').toLowerCase();
@@ -35,6 +41,7 @@ export function buildArchitectChannelArgs(input = {}) {
         '--strict-mcp-config',
         ...(mcpConfig ? ['--mcp-config', mcpConfig] : []),
         '--setting-sources', 'project,local',
+        '--allowedTools', VABES_MCP_SERVER_RULE,
       ];
     }
     return [
@@ -42,7 +49,7 @@ export function buildArchitectChannelArgs(input = {}) {
       '--permission-prompts', 'none',
       '--strict-mcp-config',
       ...(mcpConfig ? ['--mcp-config', mcpConfig] : []),
-      '--allowedTools', VABES_MCP_READ_TOOL_NAMES.join(','),
+      '--allowedTools', VABES_MCP_READ_TOOL_NAMES.map((name) => VABES_MCP_TOOL_PREFIX + name).join(','),
     ];
   }
   if (channel === 'codex') {
