@@ -12,6 +12,14 @@ const EVENTS = [
   { key: 'owner', type: 'OWNER', t: NOW - 240_000, text: 'PRIVATE-OWNER-NOTE' },
 ];
 
+test('compact report uses current registry display name after rename', () => {
+  const renamed = [{ key: 'pulsatoria', name: 'Катюша Help (edited)' }];
+  const events = [{ key: 'pulsatoria', n: 1, lane: 'Lane', type: 'RELEASE', t: NOW - 60_000 }];
+  const markdown = compactReportMarkdown({ start: '2026-11-09', end: '2026-11-10', projects: renamed, events });
+  assert.match(markdown, /Катюша Help \(edited\)/);
+  assert.doesNotMatch(markdown, /PULSATORIA/i);
+});
+
 test('compact seven-day summary shows project and cycle counts without owner notes or task text', () => {
   const report = { start: '2026-11-04', end: '2026-11-10', projects: PROJECTS, events: EVENTS };
   const groups = compactReportGroups(report);

@@ -371,6 +371,7 @@ test('hub scope lists registered project lanes and refuses cycle launches except
     const list = await request(terminal, { project: 'all' });
     assert.equal(list.data.lanes.length, 2);
     assert.ok(list.data.lanes.every(row => row.project && row.projectName));
+    assert.equal(list.data.lanes.find(row => row.project === 'other').projectName, 'Other');
     assert.equal((await request(terminal, { project: 'all' }, { action: 'run-cycle', lane: 1, mode: 'cycle' })).status, 400);
     assert.equal((await request(terminal, { project: 'all' }, { action: 'run-cycle', lane: 1, mode: 'once' })).status, 400);
     assert.equal((await request(terminal, { project: 'all' }, { action: 'run-cycle', lane: 1, mode: 'attach', project: 'demo' })).status, 201);

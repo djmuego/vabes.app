@@ -37,6 +37,15 @@ test('renderChatsProjectPickerHTML marks selection', () => {
   assert.match(html, /value="b" selected/);
 });
 
+test('renderChatsProjectPickerHTML shows overlay display name from registry', () => {
+  const html = renderChatsProjectPickerHTML(esc, 'ru', [
+    { key: 'pulsatoria', name: 'Катюша Help (edited)' },
+    { key: 'vabes', name: 'Vabes' },
+  ], 'pulsatoria');
+  assert.match(html, />Катюша Help \(edited\)</);
+  assert.match(html, /value="pulsatoria" selected/);
+});
+
 test('CLI sphere highlights active channel', () => {
   const html = renderChatsCliSphereHTML(esc, 'ru', 'codex');
   assert.match(html, /data-chats-cli-channel="codex"/);
