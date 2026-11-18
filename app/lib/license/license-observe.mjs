@@ -46,7 +46,7 @@ export function licenseDevMarkVisible(settings, env = process.env) {
 export function createLicenseObserveRuntime(deps) {
   const env = deps.env ?? process.env;
   const nowSec = deps.nowSec ?? (() => Math.floor(Date.now() / 1000));
-  const store = createLicenseStore(deps.owlDir);
+  const store = deps.store ?? createLicenseStore(deps.owlDir);
   const countProjects = deps.countProjects ?? (() => 0);
   const countAgents = deps.countAgents ?? (() => 0);
 

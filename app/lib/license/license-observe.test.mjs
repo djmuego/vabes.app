@@ -9,7 +9,9 @@ import {
   effectiveLicenseActive,
   normalizeLicenseEnforcement,
 } from './license-observe.mjs';
+import { createLicenseStore } from './license-store.mjs';
 import { signEntitlementCompact } from './test-signing.mjs';
+import { fakeChatExecutor, handleChatSend } from '../monitor-chat-api.mjs';
 
 function thumb(key) {
   return `sha256:${createHash('sha256').update(key.export({ format: 'der', type: 'spki' })).digest('hex')}`;
@@ -94,14 +96,25 @@ test('off mode skips journal even with token on disk', () => {
   fs.mkdirSync(path.join(owlDir, 'license'), { recursive: true });
   fs.writeFileSync(path.join(owlDir, 'license', 'entitlement.jwt'), JSON.stringify({ compact }));
   const journal = [];
+  const store = createLicenseStore(owlDir);
+  let loadCalls = 0;
+  const origLoad = store.load.bind(store);
+  store.load = () => {
+    loadCalls += 1;
+    return origLoad();
+  };
   const rt = createLicenseObserveRuntime({
     owlDir,
     repoRoot,
+    store,
     appendJournal: (t) => journal.push(t),
     countProjects: () => 99,
   });
-  rt.beforeEntitlementAction('project.create', { license: { enforcement: 'off' } });
+  const out = rt.beforeEntitlementAction('project.create', { license: { enforcement: 'off' } });
+  assert.equal(out.allowed, true);
+  assert.equal(out.mode, 'off');
   assert.equal(journal.length, 0);
+  assert.equal(loadCalls, 0);
   fs.rmSync(owlDir, { recursive: true, force: true });
   fs.rmSync(repoRoot, { recursive: true, force: true });
 });
@@ -143,7 +156,8 @@ test('token without device binding does not report full', () => {
   fs.rmSync(repoRoot, { recursive: true, force: true });
 });
 
-test('monitor act path journals project.create on observe', () => {
+test('monitor entitlement act dispatcher journals project.create on observe', async () => {
+  const { licenseObserveBeforeMonitorAct } = await import('../monitor-entitlement-act.mjs');
   const pair = generateKeyPairSync('ed25519');
   const now = Math.floor(Date.now() / 1000);
   const dfp = 'sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd';
@@ -180,12 +194,37 @@ test('monitor act path journals project.create on observe', () => {
     appendJournal: (t) => journal.push(t),
   });
   const settings = { license: { enforcement: 'observe' } };
-  const licenseObserveAction = (action) => {
+  licenseObserveBeforeMonitorAct('project-create', (action) => {
     rt.beforeEntitlementAction(action, settings);
-  };
-  licenseObserveAction('project.create');
+  });
   assert.equal(journal.length, 1);
   assert.match(journal[0], /было бы запрещено/);
   fs.rmSync(owlDir, { recursive: true, force: true });
   fs.rmSync(repoRoot, { recursive: true, force: true });
+});
+
+test('architect.send observe writes one journal line via chat send', async () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'vabes-lic-arch-'));
+  const dispatch = path.join(root, '.dispatch');
+  fs.mkdirSync(path.join(dispatch, 'chats'), { recursive: true });
+  const projects = { demo: { name: 'Demo', statusFile: path.join(dispatch, 'status.json') } };
+  const journal = [];
+  const rt = createLicenseObserveRuntime({
+    owlDir: fs.mkdtempSync(path.join(os.tmpdir(), 'vabes-lic-arch-o-')),
+    repoRoot: fs.mkdtempSync(path.join(os.tmpdir(), 'vabes-lic-arch-r-')),
+    countProjects: () => 0,
+    appendJournal: (t) => journal.push(t),
+  });
+  const settings = { license: { enforcement: 'observe' } };
+  await handleChatSend(
+    { project: 'demo', thread: 'architect', text: 'ping', intent: 'question' },
+    projects,
+    {
+      executor: fakeChatExecutor,
+      beforeEntitlementAction: () => rt.beforeEntitlementAction('architect.send', settings),
+    },
+  );
+  assert.equal(journal.length, 1);
+  assert.match(journal[0], /architect\.send/);
+  fs.rmSync(root, { recursive: true, force: true });
 });

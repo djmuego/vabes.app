@@ -1,3 +1,5 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import { createHash, createPrivateKey, createPublicKey, generateKeyPairSync, sign } from 'node:crypto';
 
 function canonicalFingerprintParts(parts) {
@@ -51,10 +53,11 @@ export function createDeviceIdentity(deps = {}) {
   let cachedPublicKey = null;
   let cachedFingerprint = null;
 
-  async function readPart(fn, fallback) {
-    if (typeof fn !== 'function') return fallback;
+  async function readPart(fn) {
+    if (typeof fn !== 'function') return { ok: false, reason: 'identity-unconfigured' };
     const v = await fn();
-    return typeof v === 'string' ? v : fallback;
+    if (typeof v !== 'string' || !v.trim()) return { ok: false, reason: 'identity-read-failed' };
+    return { ok: true, value: v };
   }
 
   async function fingerprintHash() {
@@ -62,10 +65,17 @@ export function createDeviceIdentity(deps = {}) {
     if (platform !== 'win32') {
       return { ok: false, reason: 'unsupported' };
     }
-    const machineGuid = await readPart(deps.readMachineGuid, 'fixture-guid');
-    const diskSerial = await readPart(deps.readDiskSerial, 'fixture-disk');
-    const installSalt = await readPart(deps.readOrCreateInstallSalt, 'fixture-salt');
-    cachedFingerprint = hashDeviceFingerprint({ machineGuid, diskSerial, installSalt });
+    const machineGuid = await readPart(deps.readMachineGuid);
+    const diskSerial = await readPart(deps.readDiskSerial);
+    const installSalt = await readPart(deps.readOrCreateInstallSalt);
+    if (!machineGuid.ok || !diskSerial.ok || !installSalt.ok) {
+      return { ok: false, reason: machineGuid.reason || diskSerial.reason || installSalt.reason };
+    }
+    cachedFingerprint = hashDeviceFingerprint({
+      machineGuid: machineGuid.value,
+      diskSerial: diskSerial.value,
+      installSalt: installSalt.value,
+    });
     return { ok: true, hash: cachedFingerprint };
   }
 
@@ -74,12 +84,25 @@ export function createDeviceIdentity(deps = {}) {
       return { ok: true, privateKey: cachedPrivateKey, publicKey: cachedPublicKey };
     }
     if (platform !== 'win32') return { ok: false, reason: 'unsupported' };
+    const keyPath = deps.keyDir ? path.join(deps.keyDir, 'device-key.dpapi') : null;
+    if (keyPath && typeof deps.runDpapi === 'function' && fs.existsSync(keyPath)) {
+      try {
+        const b64 = await deps.runDpapi({ action: 'unprotect', path: keyPath });
+        if (typeof b64 === 'string' && b64.length > 0) {
+          const der = Buffer.from(b64, 'base64');
+          cachedPrivateKey = createPrivateKey({ key: der, format: 'der', type: 'pkcs8' });
+          cachedPublicKey = createPublicKey(cachedPrivateKey);
+          return { ok: true, privateKey: cachedPrivateKey, publicKey: cachedPublicKey };
+        }
+      } catch (e) {
+        log('device-key-load: ' + e.message);
+      }
+    }
     const { publicKey, privateKey } = generateKeyPair('ed25519');
-    if (typeof deps.runDpapi === 'function' && deps.keyDir) {
+    if (typeof deps.runDpapi === 'function' && keyPath) {
       const der = privateKey.export({ format: 'der', type: 'pkcs8' });
       const payloadB64 = der.toString('base64');
-      const path = `${deps.keyDir}/device-key.dpapi`;
-      await deps.runDpapi({ action: 'protect', path, payloadB64 });
+      await deps.runDpapi({ action: 'protect', path: keyPath, payloadB64 });
     }
     cachedPrivateKey = privateKey;
     cachedPublicKey = publicKey;

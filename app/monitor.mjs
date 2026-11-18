@@ -33,6 +33,8 @@ import {
   effectiveLicenseActive,
 } from './lib/license/license-observe.mjs';
 import { createDeviceIdentity } from './lib/license/device-identity.mjs';
+import { createWindowsDeviceIdentityDeps } from './lib/license/device-identity-windows.mjs';
+import { licenseObserveBeforeMonitorAct } from './lib/monitor-entitlement-act.mjs';
 import { handlePlanningChatState } from './lib/planning-chat-state.mjs';
 import { createPlanningPassportRuntime } from './lib/monitor-planning-passport-api.mjs';
 import { chatTerminalAsset, createChatTerminal } from './lib/chats-terminal.mjs';
@@ -826,11 +828,11 @@ function act(body) {
     case 'project-status': return [{ ok: true, projectRegistry: projectRegistry.status() }];
     case 'project-pick-folder': return [{ async: true, run: () => pickProjectFolder() }];
     case 'project-pick-cancel': return [cancelProjectFolder()];
-    case 'project-create': licenseObserveAction('project.create'); return [projectMutation(projectRegistry.create(body))];
+    case 'project-create': licenseObserveBeforeMonitorAct('project-create', licenseObserveAction); return [projectMutation(projectRegistry.create(body))];
     case 'project-update': return [projectMutation(projectRegistry.update(body))];
     case 'project-delete': return [projectMutation(projectRegistry.remove(body))];
     case 'project-cycle-import': return [projectMutation(projectRegistry.importCycle(body))];
-    case 'project-cycle-create': licenseObserveAction('agent.add'); return [projectMutation(projectRegistry.createCycle(body))];
+    case 'project-cycle-create': licenseObserveBeforeMonitorAct('project-cycle-create', licenseObserveAction); return [projectMutation(projectRegistry.createCycle(body))];
     case 'project-cycle-remove': return [projectMutation(projectRegistry.removeCycle(body))];
     case 'project-priority': return [updateProjectPriority(body)];
     case 'open-log': return [openPath(l && path.join(l.dir, 'logs', 'loop.log'))];
@@ -1275,7 +1277,12 @@ function denyUnlessTokenRoute(req, res) {
 const OWLDIR = process.env.VABES_OWL_DIR || path.join(process.env.LOCALAPPDATA || path.join(os.homedir(), '.local', 'share'), 'Vabes');
 let licenseDeviceDfp = null;
 let licenseDeviceDkt = null;
-const licenseDeviceIdentity = createDeviceIdentity({ keyDir: path.join(OWLDIR, 'license') });
+const licenseKeyDir = path.join(OWLDIR, 'license');
+const licenseDeviceIdentity = createDeviceIdentity(
+  process.platform === 'win32'
+    ? { keyDir: licenseKeyDir, ...createWindowsDeviceIdentityDeps({ keyDir: licenseKeyDir }) }
+    : { platform: process.platform },
+);
 void (async () => {
   try {
     const fp = await licenseDeviceIdentity.getFingerprintHash();
