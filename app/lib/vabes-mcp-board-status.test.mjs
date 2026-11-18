@@ -73,14 +73,21 @@ test('status scope star lists all fixture projects; default work scope stays nar
   assert.equal(legacy.cycles[0].number, 17);
 });
 
+const portfolioCycleRows = [
+  { project: 'pulsatoria', number: 1000, name: 'P-1000', role: 'plan', vendor: 'claude', state: 'idle' },
+  { project: 'vabes', number: 17, name: 'V-17', role: 'review', vendor: 'codex', state: 'stopped' },
+  { project: 'webmoon', number: 8, name: 'WM-8', role: 'code', vendor: 'cursor', state: 'working' },
+];
+
 test('cycle catalog uses project names, omits paths, and sorts', () => {
   const view = summarizeBoardStatus(portfolio, '', { VABES_MCP_STATUS_PROJECTS: '*' });
   assert.deepEqual(view.cycles.map((c) => [c.project, c.number]), [
     ['pulsatoria', 1000], ['vabes', 17], ['webmoon', 8],
   ]);
+  assert.deepEqual(view.cycles, portfolioCycleRows);
   assert.equal(view.projects.find((p) => p.key === 'pulsatoria').name, 'Катюша Help');
   const blob = JSON.stringify(view);
-  assert.doesNotMatch(blob, /launcher|\\\\|\/home\//i);
+  assert.doesNotMatch(blob, /launcher|\\\\|\/home\/|do-not-return|secret-log/i);
 });
 
 test('cycle catalog sorts same-project rows by cycle number', () => {
@@ -117,8 +124,12 @@ test('unknown cycle returns catalog; case-insensitive project keys', () => {
 });
 
 test('status list scope hides foreign cycles like missing numbers', () => {
-  const narrow = summarizeCycleStatus(portfolio, '', 8, { VABES_MCP_STATUS_PROJECTS: 'vabes' });
-  assert.equal(narrow.error, 'No cycle with this number');
+  const env = { VABES_MCP_STATUS_PROJECTS: 'vabes' };
+  const hidden = summarizeCycleStatus(portfolio, '', 8, env);
+  const missing = summarizeCycleStatus(portfolio, '', 99, env);
+  assert.equal(hidden.error, 'No cycle with this number');
+  assert.deepEqual(hidden, missing);
+  assert.deepEqual(hidden.cycles, { vabes: [17] });
 });
 
 test('work scope helpers ignore status scope variable', () => {
@@ -141,6 +152,19 @@ test('board status fetches only loopback and reports HTTP failures', async () =>
   await assert.rejects(readBoardStatus('', {
     fetchImpl: async () => ({ ok: false, status: 503 }),
   }), /503/);
+});
+
+test('project tasks answer uses the board project name, not the key', () => {
+  const withTasks = {
+    ...portfolio,
+    projects: portfolio.projects.map((p) => (p.key === 'pulsatoria'
+      ? { ...p, status: { tasks: { 'T-1': 'Help task' } } }
+      : { ...p, status: {} })),
+  };
+  const env = { VABES_MCP_STATUS_PROJECTS: '*' };
+  const result = summarizeProjectTasks(withTasks, 'pulsatoria', env);
+  assert.deepEqual(result.project, { key: 'pulsatoria', name: 'Катюша Help' });
+  assert.equal(result.tasks[0].title, 'Help task');
 });
 
 test('project tasks are bounded, scoped, and exclude raw status', async () => {

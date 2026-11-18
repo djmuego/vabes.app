@@ -189,7 +189,9 @@ test('Claude prompt injects MCP status guidance; Cursor and Codex do not', () =>
   try {
     for (const row of cases) {
       let seenPrompt = '';
+      let seenArgs = [];
       setPlanningArchitectCliSpawnForTests((cmd, args, opts) => {
+        seenArgs = args || [];
         const name = String(cmd).toLowerCase();
         if (cmd === 'where.exe' || name.includes('where')) {
           const exe = row.channel === 'claude' ? 'C:\\bin\\claude.exe' : row.channel === 'codex' ? 'C:\\bin\\codex.exe' : 'C:\\bin\\agent.exe';
@@ -224,6 +226,9 @@ test('Claude prompt injects MCP status guidance; Cursor and Codex do not', () =>
         assert.match(seenPrompt.slice(statusAt), /\nping\s*$/);
       } else {
         assert.doesNotMatch(seenPrompt, /vabes_board_status/);
+        if (row.channel === 'claude' && row.variant === 'owl') {
+          assert.ok(!seenArgs.includes('--mcp-config'), 'owl voice must not receive architect MCP config');
+        }
       }
     }
   } finally {

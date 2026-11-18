@@ -509,10 +509,10 @@ export function runPlanningArchitectCli(input = {}) {
     ? input.architectScope.keys.filter((key) => /^[a-z0-9_-]{1,64}$/i.test(key))
     : [];
   const owlDir = input.owlDir || process.env.VABES_OWL_DIR || path.join(process.env.LOCALAPPDATA || '', 'Vabes');
-  const mcpConfigPath = channel === 'claude'
+  const mcpConfigPath = channel === 'claude' && variant !== 'owl'
     ? ensureArchitectMcpConfig(owlDir, { nodePath: process.execPath })
     : '';
-  if (channel === 'claude' && mcpConfigPath && variant !== 'owl') {
+  if (channel === 'claude' && mcpConfigPath) {
     const statusPrompt = architectMcpStatusPromptLines(lang).join('\n');
     const statusBlock = '\n' + statusPrompt + '\n\n' + userText;
     prompt = prompt.endsWith(userText)
