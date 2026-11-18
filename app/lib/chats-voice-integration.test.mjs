@@ -35,6 +35,7 @@ function fixture({ provider = 'elevenlabs', fetchOverride, transcript = async ()
   });
   const controller = createChatsVoiceController({
     Recognition, synthesis: bridge.synthesis, Utterance: bridge.Utterance,
+    bargeIn: 'off',
     onTranscript: transcript, onState: (state, detail) => states.push({ state, detail }),
   });
   return { bridge, controller, requests, audio, microphones, events, states, revoked, timers,

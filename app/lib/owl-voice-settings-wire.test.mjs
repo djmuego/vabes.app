@@ -16,6 +16,7 @@ test('voice settings panel is non-empty with fixture owl status', () => {
   assert.equal(doc.empty, false);
   assert.match(doc.html, /мозг Gemini|Gemini/);
   assert.match(doc.html, /Звуки|Sounds/);
+  assert.match(doc.html, /settingChatsCallBargeVoice/);
   assert.ok(doc.html.length > 80);
 });
 

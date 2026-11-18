@@ -370,6 +370,7 @@ export function createChatsVoiceController(options) {
     if (micMuted) {
       clearRetry();
       endRecognition();
+      // Preserve the playback/thinking phase while toggling the microphone.
       if (!utterance && state !== 'thinking') notify('mic-off');
     } else if (!utterance && state !== 'thinking') {
       armRecognition(generation);

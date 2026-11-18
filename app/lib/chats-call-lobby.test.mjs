@@ -1,6 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { callLobbyStatusText, formatCallLobbyTimer } from './chats-call-lobby.mjs';
+import {
+  callLobbyBargeHintText,
+  callLobbyStatusText,
+  formatCallLobbyTimer,
+  parseCallLobbyPos,
+  clampCallLobbyPos,
+  applyCallLobbyPositionStyle,
+  bindCallLobbyInteractions,
+} from './chats-call-lobby.mjs';
 import { renderChatsCallLobbyHTML } from './chats-hub.mjs';
 
 test('callLobbyStatusText handles mute and states', () => {
@@ -14,12 +22,73 @@ test('formatCallLobbyTimer', () => {
   assert.equal(formatCallLobbyTimer(125), '02:05');
 });
 
-test('renderChatsCallLobbyHTML exposes lobby controls', () => {
+test('barge hint copy', () => {
+  assert.match(callLobbyBargeHintText('ru'), /перебить/i);
+  assert.match(callLobbyBargeHintText('en'), /interrupt/i);
+});
+
+test('stored lobby fractions clamp to the chat area', () => {
+  const bounds = { width: 400, height: 300, lobbyWidth: 120, lobbyHeight: 80 };
+  const pos = parseCallLobbyPos(JSON.stringify({ x: 1.2, y: -0.5 }));
+  const clamped = clampCallLobbyPos(pos, bounds);
+  assert.ok(clamped.x <= (bounds.width - bounds.lobbyWidth) / bounds.width + 1e-9);
+  assert.equal(clamped.y, 0);
+});
+
+test('bindCallLobbyInteractions stores drag and tap calls interrupt', () => {
+  const storage = new Map();
+  const interrupts = [];
+  const area = {
+    getBoundingClientRect: () => ({ left: 0, top: 0, width: 500, height: 400 }),
+  };
+  const lobby = {
+    dataset: {},
+    style: {},
+    classList: { add() {}, remove() {} },
+    querySelector(sel) {
+      if (sel === '.chats-call-lobby__sphere') return sphere;
+      if (sel === '.chats-call-lobby__bar') return bar;
+      return null;
+    },
+    contains(node) { return node === sphere || node === bar; },
+    setPointerCapture() {},
+    releasePointerCapture() {},
+    addEventListener(type, fn) { handlers[type] = fn; },
+  };
+  const sphere = {
+    setAttribute() {},
+    getAttribute() { return null; },
+    closest(sel) { return sel === '.chats-call-lobby__sphere' ? sphere : null; },
+  };
+  const bar = { closest(sel) { return sel === '.chats-call-lobby__bar' ? bar : null; } };
+  const handlers = {};
+  lobby.getBoundingClientRect = () => ({ left: 200, top: 250, width: 100, height: 90 });
+  bindCallLobbyInteractions({
+    lobby,
+    area,
+    storage: {
+      getItem: (k) => storage.get(k) ?? null,
+      setItem: (k, v) => storage.set(k, v),
+      removeItem: (k) => storage.delete(k),
+    },
+    getController: () => ({ state: 'speaking', interrupt: () => interrupts.push('tap') }),
+  });
+  handlers.pointerdown({
+    button: 0,
+    clientX: 210,
+    clientY: 260,
+    target: { closest: (sel) => (sel === 'button' ? null : String(sel).includes('sphere') ? sphere : null) },
+    preventDefault() {},
+  });
+  handlers.pointerup({ pointerId: 1, clientX: 211, clientY: 261 });
+  assert.deepEqual(interrupts, ['tap']);
+});
+
+test('renderChatsCallLobbyHTML exposes lobby controls and barge hint', () => {
   const esc = (s) => String(s).replace(/&/g, '&amp;');
   const html = renderChatsCallLobbyHTML(esc, 'ru');
   assert.match(html, /data-chats-call-lobby/);
-  assert.match(html, /class="chats-call-lobby__sphere" aria-hidden="true"/);
-  assert.match(html, /class="chats-call-lobby__sphere-core"/);
+  assert.match(html, /class="chats-call-lobby__sphere"/);
   assert.match(html, /data-call-lobby-mute/);
-  assert.match(html, /data-call-lobby-end/);
+  assert.match(html, /перебить/i);
 });

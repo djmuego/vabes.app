@@ -49,7 +49,7 @@ function fixture() {
     SpeechRecognition: Recognition, SpeechSynthesisUtterance: Utterance,
     speechSynthesis: { speak(value) { spoken.push(value); }, cancel() {} },
     // MAIN-CHATS-TTS fixture bridge: ticket tests use immediate fake playback; integration tests cover real MP3 lifecycle.
-    VabesChatsHub: { createChatsVoiceController, ensureActiveChatId: () => ({ ok: true, chatId: 'fixture-chat' }), createChatsVoiceIntegration: () => ({
+    VabesChatsHub: { createChatsVoiceController, chatsCallBargeInFromVoiceSetting: () => 'off', ensureActiveChatId: () => ({ ok: true, chatId: 'fixture-chat' }), createChatsVoiceIntegration: () => ({
       synthesis: { speak(value) { spoken.push(value); }, cancel() {} }, Utterance, cancel() {},
     }) },
     localStorage: { getItem: key => storage.get(key) ?? null, setItem: (key, value) => storage.set(key, value) },

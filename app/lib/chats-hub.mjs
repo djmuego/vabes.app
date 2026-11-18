@@ -17,7 +17,7 @@ import {
 import { customAgentThreadShortId } from './planning-agent-networks.mjs';
 import { PLANNING_DEFAULT_HERO_ID } from './planning-compose-options.mjs';
 import { renderPlanningAddAgentButtonHTML } from './planning-agent-networks.mjs';
-import { callLobbyStatusText, formatCallLobbyTimer } from './chats-call-lobby.mjs';
+import { callLobbyBargeHintText, callLobbyStatusText, formatCallLobbyTimer } from './chats-call-lobby.mjs';
 import { renderChatsMessageBlockHTML } from './chats-message-template.mjs';
 import {
   CHATS_CONV_VISIBLE_LIMIT,
@@ -578,15 +578,9 @@ export function renderChatsCallLobbyHTML(esc, language) {
   const unmute = esc(tr(language, 'Включить микрофон', 'Unmute microphone'));
   const chat = esc(tr(language, 'Перейти в чат', 'Open chat'));
   const end = esc(tr(language, 'Завершить звонок', 'End call'));
-  const hint = esc(
-    tr(
-      language,
-      'Голос идёт здесь; текст можно писать в поле ниже — диалог один.',
-      'Voice runs here; you can still type below — one conversation.',
-    ),
-  );
+  const hint = esc(callLobbyBargeHintText(language));
   return `<div class="chats-call-lobby chats-call-lobby--collapsed" data-chats-call-lobby hidden>
-    <div class="chats-call-lobby__sphere" aria-hidden="true">
+    <div class="chats-call-lobby__sphere" tabindex="0" role="presentation">
       <span class="chats-call-lobby__sphere-ring"></span>
       <span class="chats-call-lobby__sphere-core"></span>
     </div>

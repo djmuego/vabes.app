@@ -1609,6 +1609,9 @@ body.dashboard-sec-chats .chats-vsc-orchestrator-call{display:grid;place-items:c
 body.dashboard-sec-chats .chats-vsc-orchestrator-call:hover,body.dashboard-sec-chats .chats-vsc-orchestrator-call[aria-pressed="true"]{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 18%,var(--card2));color:var(--ink)}
 body.dashboard-sec-chats .chats-vsc{position:relative}
 .chats-call-lobby{position:absolute;left:50%;bottom:92px;transform:translateX(-50%);z-index:14;width:min(460px,calc(100% - 28px));pointer-events:none}
+.chats-call-lobby--placed{bottom:auto;transform:none}
+.chats-call-lobby__sphere{cursor:pointer;touch-action:none}
+.chats-call-lobby__bar:not(:has(button:active)){cursor:grab}
 .chats-call-lobby:not([hidden]){pointer-events:auto}
 .chats-call-lobby__sphere{position:relative;display:grid;place-items:center;width:104px;height:104px;margin:0 auto 10px;border-radius:50%;isolation:isolate;filter:drop-shadow(0 0 19px color-mix(in srgb,var(--brand) 24%,transparent));animation:chats-call-sphere-breathe 2.8s ease-in-out infinite}
 .chats-call-lobby__sphere-ring{position:absolute;inset:0;border-radius:50%;border:1px solid color-mix(in srgb,var(--brand) 46%,transparent);background:radial-gradient(circle at 38% 33%,color-mix(in srgb,var(--brand) 13%,transparent),transparent 58%);box-shadow:inset 0 0 17px color-mix(in srgb,var(--brand) 16%,transparent),0 0 18px color-mix(in srgb,var(--brand) 16%,transparent)}
@@ -22237,7 +22240,10 @@ function renderPlanningChatContextMenuHTML(esc, language) {
   </div>`;
 }
 
-/** In-call lobby copy (Chats). Pure strings for embed + tests. */
+/** In-call lobby copy and draggable placement (Chats). Pure helpers + optional DOM bind. */
+
+const CHATS_CALL_LOBBY_POS_LS_KEY = 'chats.call.lobby.pos';
+const CHATS_CALL_BARGE_VOICE_LS_KEY = 'chats.call.barge.voice';
 
 function callLobbyStatusText(language, state, muted) {
   const en = language === 'en';
@@ -22263,6 +22269,205 @@ function formatCallLobbyTimer(totalSeconds) {
   return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
 }
 
+function callLobbyBargeHintText(language) {
+  return language === 'en'
+    ? 'You can interrupt: start talking or touch the sphere'
+    : 'Можно перебить: начни говорить или коснись сферы';
+}
+
+function chatsCallBargeInFromVoiceSetting(voiceBargeEnabled) {
+  return voiceBargeEnabled === false ? 'tap' : 'voice';
+}
+
+function parseCallLobbyPos(raw) {
+  try {
+    const value = typeof raw === 'string' ? JSON.parse(raw) : raw;
+    const x = Number(value?.x);
+    const y = Number(value?.y);
+    if (!Number.isFinite(x) || !Number.isFinite(y)) return null;
+    return { x, y };
+  } catch {
+    return null;
+  }
+}
+
+function clampCallLobbyPos(pos, bounds) {
+  const width = Math.max(0, Number(bounds?.width) || 0);
+  const height = Math.max(0, Number(bounds?.height) || 0);
+  const lobbyWidth = Math.max(0, Number(bounds?.lobbyWidth) || 0);
+  const lobbyHeight = Math.max(0, Number(bounds?.lobbyHeight) || 0);
+  const maxX = width > lobbyWidth ? (width - lobbyWidth) / width : 0;
+  const maxY = height > lobbyHeight ? (height - lobbyHeight) / height : 0;
+  return {
+    x: Math.max(0, Math.min(maxX, Number(pos?.x) || 0)),
+    y: Math.max(0, Math.min(maxY, Number(pos?.y) || 0)),
+  };
+}
+
+function callLobbyPixelsFromPos(pos, bounds) {
+  const clamped = clampCallLobbyPos(pos, bounds);
+  return {
+    left: clamped.x * bounds.width,
+    top: clamped.y * bounds.height,
+    fractions: clamped,
+  };
+}
+
+function applyCallLobbyPositionStyle(lobby, pos, bounds, { reducedMotion = false } = {}) {
+  if (!lobby) return null;
+  if (!pos) {
+    lobby.style.left = '50%';
+    lobby.style.top = '';
+    lobby.style.bottom = '92px';
+    lobby.style.transform = 'translateX(-50%)';
+    lobby.classList.remove('chats-call-lobby--placed');
+    return null;
+  }
+  const px = callLobbyPixelsFromPos(pos, bounds);
+  lobby.classList.add('chats-call-lobby--placed');
+  lobby.style.left = `${px.left}px`;
+  lobby.style.top = `${px.top}px`;
+  lobby.style.bottom = '';
+  lobby.style.transform = reducedMotion ? 'none' : 'none';
+  return px.fractions;
+}
+
+function measureCallLobbyBounds(area, lobby) {
+  const ar = area.getBoundingClientRect();
+  const lr = lobby.getBoundingClientRect();
+  return {
+    width: ar.width,
+    height: ar.height,
+    lobbyWidth: lr.width,
+    lobbyHeight: lr.height,
+    areaLeft: ar.left,
+    areaTop: ar.top,
+  };
+}
+
+function fractionsFromLobbyPoint(bounds, leftPx, topPx) {
+  const width = Math.max(1, bounds.width);
+  const height = Math.max(1, bounds.height);
+  return clampCallLobbyPos({ x: leftPx / width, y: topPx / height }, bounds);
+}
+
+function refreshCallLobbyLayout(lobby, area, storage, { reducedMotion = false } = {}) {
+  if (!lobby || !area) return null;
+  const raw = storage?.getItem?.(`tb6.${CHATS_CALL_LOBBY_POS_LS_KEY}`);
+  const pos = parseCallLobbyPos(raw);
+  const bounds = measureCallLobbyBounds(area, lobby);
+  return applyCallLobbyPositionStyle(lobby, pos, bounds, { reducedMotion });
+}
+
+function pointerDistance(a, b) {
+  const dx = a.x - b.x;
+  const dy = a.y - b.y;
+  return Math.hypot(dx, dy);
+}
+
+function bindCallLobbyInteractions({
+  lobby,
+  area,
+  storage,
+  getController = () => null,
+  getReducedMotion = () => false,
+  tapDistancePx = 5,
+}) {
+  if (!lobby || !area || lobby.dataset.callLobbyBound === '1') return;
+  lobby.dataset.callLobbyBound = '1';
+  const sphere = lobby.querySelector('.chats-call-lobby__sphere');
+  const bar = lobby.querySelector('.chats-call-lobby__bar');
+  if (sphere && !sphere.getAttribute?.('tabindex')) sphere.setAttribute?.('tabindex', '0');
+
+  const posKey = `tb6.${CHATS_CALL_LOBBY_POS_LS_KEY}`;
+  const readPos = () => parseCallLobbyPos(storage?.getItem?.(posKey));
+  const writePos = (pos) => storage?.setItem?.(posKey, JSON.stringify(pos));
+  const clearPos = () => storage?.removeItem?.(posKey);
+
+  const layout = () => refreshCallLobbyLayout(lobby, area, storage, { reducedMotion: getReducedMotion() });
+
+  let drag = null;
+
+  const maybeInterrupt = () => {
+    const ctrl = getController();
+    const state = ctrl?.state;
+    if (state === 'speaking' || state === 'thinking') ctrl?.interrupt?.();
+  };
+
+  const onPointerDown = (event) => {
+    if (event.button !== 0) return;
+    const handle = event.target?.closest?.('.chats-call-lobby__sphere, .chats-call-lobby__bar');
+    if (!handle || !lobby.contains(handle)) return;
+    if (event.target?.closest?.('button')) return;
+    const bounds = measureCallLobbyBounds(area, lobby);
+    const lobbyRect = lobby.getBoundingClientRect();
+    drag = {
+      start: { x: event.clientX, y: event.clientY },
+      origin: { left: lobbyRect.left - bounds.areaLeft, top: lobbyRect.top - bounds.areaTop },
+      bounds,
+      moved: false,
+    };
+    lobby.setPointerCapture?.(event.pointerId);
+    event.preventDefault();
+  };
+
+  const onPointerMove = (event) => {
+    if (!drag) return;
+    const dx = event.clientX - drag.start.x;
+    const dy = event.clientY - drag.start.y;
+    drag.moved = drag.moved || pointerDistance(drag.start, { x: event.clientX, y: event.clientY }) >= tapDistancePx;
+    const left = drag.origin.left + dx;
+    const top = drag.origin.top + dy;
+    const fractions = fractionsFromLobbyPoint(drag.bounds, left, top);
+    applyCallLobbyPositionStyle(lobby, fractions, drag.bounds, { reducedMotion: true });
+    event.preventDefault();
+  };
+
+  const onPointerUp = (event) => {
+    if (!drag) return;
+    try { lobby.releasePointerCapture?.(event.pointerId); } catch {}
+    const moved = drag.moved;
+    const bounds = measureCallLobbyBounds(area, lobby);
+    if (!moved) {
+      maybeInterrupt();
+    } else {
+      const lobbyRect = lobby.getBoundingClientRect();
+      const fractions = fractionsFromLobbyPoint(
+        bounds,
+        lobbyRect.left - bounds.areaLeft,
+        lobbyRect.top - bounds.areaTop,
+      );
+      writePos(fractions);
+      layout();
+    }
+    drag = null;
+  };
+
+  const onDblClick = (event) => {
+    if (!event.target?.closest?.('.chats-call-lobby__sphere')) return;
+    clearPos();
+    layout();
+    event.preventDefault();
+  };
+
+  const onKeyDown = (event) => {
+    if (!event.target?.closest?.('.chats-call-lobby__sphere')) return;
+    if (event.key !== ' ' && event.key !== 'Escape') return;
+    event.preventDefault();
+    maybeInterrupt();
+  };
+
+  lobby.addEventListener('pointerdown', onPointerDown);
+  lobby.addEventListener('pointermove', onPointerMove);
+  lobby.addEventListener('pointerup', onPointerUp);
+  lobby.addEventListener('pointercancel', onPointerUp);
+  lobby.addEventListener('dblclick', onDblClick);
+  lobby.addEventListener('keydown', onKeyDown);
+  if (typeof globalThis?.addEventListener === 'function') {
+    globalThis.addEventListener('resize', layout);
+  }
+  layout();
+}
 /** Shared chat message footer: time and message actions (planning + owl chat). */
 
 const CHAT_MSG_ICONS = Object.freeze({
@@ -23068,15 +23273,9 @@ function renderChatsCallLobbyHTML(esc, language) {
   const unmute = esc(tr(language, 'Включить микрофон', 'Unmute microphone'));
   const chat = esc(tr(language, 'Перейти в чат', 'Open chat'));
   const end = esc(tr(language, 'Завершить звонок', 'End call'));
-  const hint = esc(
-    tr(
-      language,
-      'Голос идёт здесь; текст можно писать в поле ниже — диалог один.',
-      'Voice runs here; you can still type below — one conversation.',
-    ),
-  );
+  const hint = esc(callLobbyBargeHintText(language));
   return `<div class="chats-call-lobby chats-call-lobby--collapsed" data-chats-call-lobby hidden>
-    <div class="chats-call-lobby__sphere" aria-hidden="true">
+    <div class="chats-call-lobby__sphere" tabindex="0" role="presentation">
       <span class="chats-call-lobby__sphere-ring"></span>
       <span class="chats-call-lobby__sphere-core"></span>
     </div>
@@ -23711,6 +23910,7 @@ function createChatsVoiceController(options) {
     if (micMuted) {
       clearRetry();
       endRecognition();
+      // Preserve the playback/thinking phase while toggling the microphone.
       if (!utterance && state !== 'thinking') notify('mic-off');
     } else if (!utterance && state !== 'thinking') {
       armRecognition(generation);
@@ -24829,6 +25029,11 @@ globalThis.VabesChatsHub = Object.freeze({
   renderChatsCallLobbyHTML,
   callLobbyStatusText,
   formatCallLobbyTimer,
+  callLobbyBargeHintText,
+  bindCallLobbyInteractions,
+  refreshCallLobbyLayout,
+  parseCallLobbyPos,
+  chatsCallBargeInFromVoiceSetting,
   createChatsVoiceController,
   createChatsVoiceIntegration,
   chatsVoiceErrorText,
@@ -26159,6 +26364,22 @@ function speakChatsVoiceTurn(ticket,text){
 let CHATS_CALL_AT=0;
 let CHATS_CALL_TIMER=null;
 let CHATS_CALL_LOBBY_COLLAPSED=true;
+function ensureChatsCallLobbyWire(){
+ const lobby=document.querySelector('[data-chats-call-lobby]');
+ const area=document.querySelector('[data-chats-hub]');
+ if(!lobby||!area||!globalThis.VabesChatsHub?.bindCallLobbyInteractions)return;
+ globalThis.VabesChatsHub.bindCallLobbyInteractions({
+  lobby,area,storage:localStorage,
+  getController:getChatsVoiceController,
+  getReducedMotion:()=>!!window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches,
+ });
+}
+function refreshChatsCallLobbyLayout(){
+ const lobby=document.querySelector('[data-chats-call-lobby]');
+ const area=document.querySelector('[data-chats-hub]');
+ if(!lobby||!area||!globalThis.VabesChatsHub?.refreshCallLobbyLayout)return;
+ globalThis.VabesChatsHub.refreshCallLobbyLayout(lobby,area,localStorage,{reducedMotion:!!window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches});
+}
 function chatsCallPeerLabel(){
  const hub=document.querySelector('[data-chats-hub]');
  if(!hub)return LANG==='en'?'Agent':'Агент';
@@ -26197,6 +26418,8 @@ function syncChatsVoiceUi(){
    lobby.querySelector('[data-call-lobby-peer]')&&(lobby.querySelector('[data-call-lobby-peer]').textContent=chatsCallPeerLabel());
    lobby.querySelector('[data-call-lobby-status]')&&(lobby.querySelector('[data-call-lobby-status]').textContent=statusLine);
    const hint=lobby.querySelector('[data-call-lobby-hint]');if(hint)hint.hidden=CHATS_CALL_LOBBY_COLLAPSED;
+   ensureChatsCallLobbyWire();
+   refreshChatsCallLobbyLayout();
    const toggle=lobby.querySelector('[data-call-lobby-toggle]');
    if(toggle){toggle.setAttribute('aria-expanded',String(!CHATS_CALL_LOBBY_COLLAPSED));toggle.title=CHATS_CALL_LOBBY_COLLAPSED?(LANG==='en'?'Expand panel':'Развернуть панель'):(LANG==='en'?'Collapse panel':'Свернуть панель');toggle.setAttribute('aria-label',toggle.title);}
    const mute=lobby.querySelector('[data-call-lobby-mute]');
@@ -26217,6 +26440,7 @@ function getChatsVoiceController(){
   Utterance:audio.Utterance,
   document,
   language:()=>LANG,
+  bargeIn:()=>globalThis.VabesChatsHub?.chatsCallBargeInFromVoiceSetting?.(ls('chats.call.barge.voice','1')!=='0')||(ls('chats.call.barge.voice','1')!=='0'?'voice':'tap'),
   wakeNames:()=>((globalThis.VabesOwlWakeNames?.buildOwlChatWakeNames?.(LANG)||[]).filter(name=>!['сова','совушка','owl','hey owl'].includes(name))),
   onWake:()=>{
    CHATS_VOICE_CALL=Object.freeze({});CHATS_VOICE_TURN=null;CHATS_VOICE_CHAT=null;
@@ -30844,7 +31068,8 @@ document.addEventListener('vabes-owl-behavior',()=>{if(SEC==='settings')renderSe
 document.addEventListener('vabes-owl-opacity',()=>{if(SEC==='settings')renderSettings();});
 document.addEventListener('vabes-owl-motion',()=>{if(SEC==='settings')renderSettings();});
 document.addEventListener('vabes-owl-attention',()=>{if(SEC==='settings')renderSettings();});
-document.addEventListener('click',async event=>{const button=event.target.closest('[data-settings-action]');if(!button)return;if(button.dataset.settingsAction==='owl-sounds')openSettingsPage('sounds');if(button.dataset.settingsAction==='owl-sound-controls')window.VabesDashboard?.openSettings();if(button.dataset.settingsAction==='telegram'&&D)openPop('tg',button);if(button.dataset.settingsAction==='attention-save'){const tx=(ru,en)=>LANG==='en'?en:ru;try{const result=await window.VabesDashboard?.setAttention({attentionIdleSeconds:Number($('settingAttentionIdle').value),attentionRepeatSeconds:Number($('settingAttentionRepeat').value),attentionMaxCalls:Number($('settingAttentionMaxCalls').value)});if(result){OWL_ATTENTION_EDITOR.dirty=false;renderSettings();}$('settingAttentionFeedback').textContent=!result?tx('Не удалось сохранить интервалы. Проверь Windows-виджет.','Could not save intervals. Check the Windows widget.'):window.VabesDashboard?.status.nativeConnected?tx('Настройки оповещений переданы Windows-сове.','Attention settings sent to the Windows owl.'):tx('Сохранено локально. После подключения используются настройки Windows-виджета.','Saved locally. Connecting the Windows widget uses its saved settings.');}catch{$('settingAttentionFeedback').textContent=tx('Бездействие: 30–600 секунд. Повтор: 0 или 60–3600 секунд. Серии: 0–10.','Idle time: 30–600 seconds. Repeat: 0 or 60–3600 seconds. Series: 0–10.');}}});
+document.addEventListener('click',async event=>{const button=event.target.closest('[data-settings-action]');if(!button)return;if(button.dataset.settingsAction==='owl-sounds')openSettingsPage('sounds');
+if(event.target?.id==='settingChatsCallBargeVoice'){lsSet('chats.call.barge.voice',event.target.checked?'1':'0');return;}if(button.dataset.settingsAction==='owl-sound-controls')window.VabesDashboard?.openSettings();if(button.dataset.settingsAction==='telegram'&&D)openPop('tg',button);if(button.dataset.settingsAction==='attention-save'){const tx=(ru,en)=>LANG==='en'?en:ru;try{const result=await window.VabesDashboard?.setAttention({attentionIdleSeconds:Number($('settingAttentionIdle').value),attentionRepeatSeconds:Number($('settingAttentionRepeat').value),attentionMaxCalls:Number($('settingAttentionMaxCalls').value)});if(result){OWL_ATTENTION_EDITOR.dirty=false;renderSettings();}$('settingAttentionFeedback').textContent=!result?tx('Не удалось сохранить интервалы. Проверь Windows-виджет.','Could not save intervals. Check the Windows widget.'):window.VabesDashboard?.status.nativeConnected?tx('Настройки оповещений переданы Windows-сове.','Attention settings sent to the Windows owl.'):tx('Сохранено локально. После подключения используются настройки Windows-виджета.','Saved locally. Connecting the Windows widget uses its saved settings.');}catch{$('settingAttentionFeedback').textContent=tx('Бездействие: 30–600 секунд. Повтор: 0 или 60–3600 секунд. Серии: 0–10.','Idle time: 30–600 seconds. Repeat: 0 or 60–3600 seconds. Series: 0–10.');}}});
 document.addEventListener('click',async event=>{const button=event.target.closest('[data-settings-sound]');if(!button)return;const tx=(ru,en)=>LANG==='en'?en:ru,action=button.dataset.settingsSound;try{const result=await window.VabesDashboard?.soundAction(action,button.dataset.soundKind);$('settingCustomSoundFeedback').textContent=!result?tx('Действие недоступно. Проверь звук и подключение Windows-виджета.','Action unavailable. Check sound settings and the Windows widget.'):action==='import'?tx('Выбери WAV в открывшемся окне Windows.','Choose a WAV in the Windows file picker.'):action==='reset'?tx('Запрос на возврат фирменного звука передан.','Reset to the original sound requested.'):tx('Запрос на прослушивание передан.','Sound preview requested.');}catch{$('settingCustomSoundFeedback').textContent=tx('Не удалось выполнить действие со звуком.','Could not perform the sound action.');}});
 function setLanguage(lang){LANG=lang==='en'?'en':'ru';lsSet('lang',LANG);renderSettings();applyLanguage();if(D){render();if(H)renderArchive();if(TKD)renderTokens();if(MD)renderModal()}applyLanguage()}
 document.addEventListener('click',event=>{const button=event.target.closest('[data-lang]');if(button){event.stopPropagation();setLanguage(button.dataset.lang)}});
