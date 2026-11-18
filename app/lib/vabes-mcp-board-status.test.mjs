@@ -1,6 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readBoardStatus, summarizeBoardStatus, readProjectTasks, summarizeProjectTasks, summarizeCycleStatus } from './vabes-mcp-board-status.mjs';
+import {
+  readBoardStatus, summarizeBoardStatus, readProjectTasks, summarizeProjectTasks, summarizeCycleStatus,
+  workProjectAllowed, statusProjectAllowed,
+} from './vabes-mcp-board-status.mjs';
 
 const sample = {
   version: '7.3.1',
@@ -42,6 +45,71 @@ test('project scope hides other projects unless explicitly included', () => {
   assert.equal(broadView.project.key, 'luna');
 });
 
+const portfolio = {
+  projects: [
+    { key: 'vabes', name: 'Vabes', status: {} },
+    { key: 'webmoon', name: 'WebMoon', status: {} },
+    { key: 'pulsatoria', name: 'Катюша Help', status: {} },
+    { key: 'luna', name: 'Луна', status: {} },
+    { key: 'redhub', name: 'Red Hub', status: {} },
+  ],
+  lanes: [
+    { n: 8, key: 'webmoon', lane: 'WM-8', role: 'code', vendor: 'cursor', state: 'working' },
+    { n: 17, key: 'vabes', lane: 'V-17', role: 'review', vendor: 'codex', state: 'stopped' },
+    { n: 1000, key: 'pulsatoria', lane: 'P-1000', role: 'plan', vendor: 'claude', state: 'idle' },
+  ],
+};
+
+test('status scope star lists all fixture projects; default work scope stays narrow', () => {
+  const star = summarizeBoardStatus(portfolio, '', {
+    VABES_MCP_STATUS_PROJECTS: '*',
+    VABES_MCP_ALLOWED_PROJECTS: 'vabes',
+  });
+  assert.equal(star.projects.length, 5);
+  assert.equal(star.cycles.length, 3);
+  const legacy = summarizeBoardStatus(portfolio, '', { VABES_MCP_ALLOWED_PROJECTS: 'vabes' });
+  assert.equal(legacy.projects.length, 1);
+  assert.equal(legacy.cycles.length, 1);
+  assert.equal(legacy.cycles[0].number, 17);
+});
+
+test('cycle catalog uses project names, omits paths, and sorts', () => {
+  const view = summarizeBoardStatus(portfolio, '', { VABES_MCP_STATUS_PROJECTS: '*' });
+  assert.deepEqual(view.cycles.map((c) => c.number), [1000, 17, 8]);
+  assert.equal(view.projects.find((p) => p.key === 'pulsatoria').name, 'Катюша Help');
+  const blob = JSON.stringify(view);
+  assert.doesNotMatch(blob, /launcher|\\\\|\/home\//i);
+});
+
+test('cycle by number without project; wrong project hint adds note', () => {
+  const ok = summarizeCycleStatus(portfolio, '', 8, { VABES_MCP_STATUS_PROJECTS: '*' });
+  assert.equal(ok.project, 'webmoon');
+  assert.equal(ok.number, 8);
+  assert.equal(ok.note, undefined);
+  const hint = summarizeCycleStatus(portfolio, 'vabes', 8, { VABES_MCP_STATUS_PROJECTS: '*' });
+  assert.equal(hint.note, 'Cycle belongs to project webmoon');
+  assert.equal(hint.project, 'webmoon');
+});
+
+test('unknown cycle returns catalog; case-insensitive project keys', () => {
+  const miss = summarizeCycleStatus(portfolio, '', 99, { VABES_MCP_STATUS_PROJECTS: '*' });
+  assert.equal(miss.error, 'No cycle with this number');
+  assert.deepEqual(miss.cycles.webmoon, [8]);
+  const byCase = summarizeBoardStatus(portfolio, 'WebMoon', { VABES_MCP_STATUS_PROJECTS: '*' });
+  assert.equal(byCase.project.key, 'webmoon');
+});
+
+test('status list scope hides foreign cycles like missing numbers', () => {
+  const narrow = summarizeCycleStatus(portfolio, '', 8, { VABES_MCP_STATUS_PROJECTS: 'vabes' });
+  assert.equal(narrow.error, 'No cycle with this number');
+});
+
+test('work scope helpers ignore status scope variable', () => {
+  const env = { VABES_MCP_STATUS_PROJECTS: '*', VABES_MCP_ALLOWED_PROJECTS: 'vabes' };
+  assert.equal(statusProjectAllowed('webmoon', env), true);
+  assert.equal(workProjectAllowed('webmoon', env), false);
+});
+
 test('board status fetches only loopback and reports HTTP failures', async () => {
   let url = '';
   const ok = await readBoardStatus('vabes', {
@@ -81,6 +149,8 @@ test('cycle detail is scoped and excludes raw logs and recent history', () => {
   assert.equal(result.model, 'codex');
   assert.equal(result.lastResult.item, 'TASK-1');
   assert.doesNotMatch(JSON.stringify(result), /do-not-return|private/);
-  assert.match(summarizeCycleStatus(fixture, 'vabes', 99).error, /not available/);
-  assert.match(summarizeCycleStatus(fixture, 'luna', 17).error, /not available/);
+  assert.equal(summarizeCycleStatus(fixture, 'vabes', 99).error, 'No cycle with this number');
+  const wrongProject = summarizeCycleStatus(fixture, 'luna', 17);
+  assert.equal(wrongProject.project, 'vabes');
+  assert.match(wrongProject.note, /belongs to project/);
 });

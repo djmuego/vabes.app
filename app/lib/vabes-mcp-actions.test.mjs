@@ -24,6 +24,22 @@ test('project note writes once and labels MCP text as untrusted', async () => {
   }
 });
 
+test('project note uses work scope even when status scope is star', async () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'vabes-mcp-note-'));
+  try {
+    await assert.rejects(writeProjectNote(
+      { project: 'webmoon', text: 'hello', requestId: 'mcp-note-test-0004' },
+      {
+        root,
+        env: { VABES_MCP_STATUS_PROJECTS: '*', VABES_MCP_ALLOWED_PROJECTS: 'vabes' },
+        readStatus: async () => ({ project: { key: 'webmoon' } }),
+      },
+    ), /not available/);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
 test('project note refuses out-of-scope project and path-shaped request ID', async () => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'vabes-mcp-note-'));
   try {

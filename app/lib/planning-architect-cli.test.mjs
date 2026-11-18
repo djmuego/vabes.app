@@ -162,6 +162,7 @@ test('planning CLI passes project MCP scope in child environment', () => {
     if (name.includes('where')) return { status: 0, stdout: 'C:\\bin\\codex.exe', stderr: '' };
     if (args?.[0] === '--version') return { status: 0, stdout: '1', stderr: '' };
     assert.equal(opts.env.VABES_MCP_ALLOWED_PROJECTS, 'vabes,luna');
+    assert.equal(opts.env.VABES_MCP_STATUS_PROJECTS, '*');
     assert.equal(opts.env.VABES_MCP_KNOWLEDGE_ROOT, opts.cwd);
     return { status: 0, stdout: 'OK', stderr: '' };
   });

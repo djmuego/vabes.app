@@ -53,14 +53,14 @@ server.setRequestHandler(ListToolsRequestSchema, async () => ({
     annotations: { readOnlyHint: true, destructiveHint: false },
   }, {
     name: 'vabes_cycle_status',
-    description: 'Read the state, model, and last result of one cycle in an allowed project. Read-only.',
+    description: 'Read the state, model, and last result of one cycle on the board (optional project hint). Read-only.',
     inputSchema: {
       type: 'object',
       properties: {
         project: { type: 'string', minLength: 1, maxLength: 64 },
         cycle: { type: 'integer', minimum: 1, maximum: 10000 },
       },
-      required: ['project', 'cycle'], additionalProperties: false,
+      required: ['cycle'], additionalProperties: false,
     },
     annotations: { readOnlyHint: true, destructiveHint: false },
   }, {
@@ -143,10 +143,15 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
     }
   }
   if (request.params.name === 'vabes_project_tasks' || request.params.name === 'vabes_cycle_status') {
-    const project = request.params.arguments?.project;
+    const project = request.params.arguments?.project ?? '';
     const cycle = request.params.arguments?.cycle;
-    if (typeof project !== 'string' || !/^[a-z0-9_-]{1,64}$/i.test(project)
-      || (request.params.name === 'vabes_cycle_status' && (!Number.isInteger(cycle) || cycle < 1 || cycle > 10000))) {
+    if (request.params.name === 'vabes_project_tasks') {
+      if (typeof project !== 'string' || !/^[a-z0-9_-]{1,64}$/i.test(project)) {
+        return { isError: true, content: [{ type: 'text', text: 'Invalid project or cycle' }] };
+      }
+    } else if (!Number.isInteger(cycle) || cycle < 1 || cycle > 10000) {
+      return { isError: true, content: [{ type: 'text', text: 'Invalid project or cycle' }] };
+    } else if (project !== '' && (typeof project !== 'string' || !/^[a-z0-9_-]{1,64}$/i.test(project))) {
       return { isError: true, content: [{ type: 'text', text: 'Invalid project or cycle' }] };
     }
     try {

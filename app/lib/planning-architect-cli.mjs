@@ -385,6 +385,7 @@ export function probePlanningArchitectCli(channel, lang = 'ru') {
   return { ok: true, configured: true, channel: id, executable: exe };
 }
 
+import { architectMcpStatusPromptLines } from './planning-architect-mcp-status.mjs';
 import { architectScopePromptLines } from './planning-architect-scope.mjs';
 import { metaArchitectAuthorityPromptLines } from './meta-architect-authority.mjs';
 import { architectCliFailureMessage, classifyCliFailure } from './architect-cli-errors.mjs';
@@ -511,6 +512,12 @@ export function runPlanningArchitectCli(input = {}) {
   const mcpConfigPath = channel === 'claude'
     ? ensureArchitectMcpConfig(owlDir, { nodePath: process.execPath })
     : '';
+  if (channel === 'claude' && mcpConfigPath && variant !== 'owl') {
+    const statusPrompt = architectMcpStatusPromptLines(lang).join('\n');
+    const tail = '\n\n' + userText;
+    const idx = prompt.lastIndexOf(tail);
+    prompt = idx >= 0 ? prompt.slice(0, idx) + '\n' + statusPrompt + tail : statusPrompt + '\n\n' + prompt;
+  }
   const modePrompt = variant === 'planning' ? architectModePromptLines(lang, architectMode) : [];
   if (modePrompt.length) {
     prompt = [...modePrompt, '', prompt].join('\n');
@@ -518,6 +525,7 @@ export function runPlanningArchitectCli(input = {}) {
   let historyTrimmed = false;
   const childEnv = safeChildEnv({
     VABES_MCP_ALLOWED_PROJECTS: scopedKeys.length ? scopedKeys.join(',') : 'vabes',
+    VABES_MCP_STATUS_PROJECTS: '*',
     VABES_MCP_KNOWLEDGE_ROOT: cwd,
   });
   const cursorNative = channel === 'cursor' && process.platform === 'win32' && /\.cmd$/i.test(exe)
