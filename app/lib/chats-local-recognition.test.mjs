@@ -112,20 +112,14 @@ test('partial worker events become non-final results only with interimResults, r
   let clock = 0;
   const now = () => { clock += 100; return clock; };
   const partials = [];
+  let chunk = 0;
   const fetchImpl = async (_url, init) => {
     const body = JSON.parse(init.body);
     if (body.op === 'start') return { json: async () => ({ ok: true, sessionId: 'p-1' }) };
     if (body.op === 'chunk') {
-      return {
-        json: async () => ({
-          ok: true,
-          events: [
-            { type: 'partial', text: 'часть' },
-            { type: 'partial', text: 'часть два' },
-            { type: 'final', text: 'часть два финал' },
-          ],
-        }),
-      };
+      chunk += 1;
+      if (chunk === 1) return { json: async () => ({ ok: true, events: [{ type: 'partial', text: 'часть' }] }) };
+      return { json: async () => ({ ok: true, events: [{ type: 'final', text: 'часть финал' }] }) };
     }
     return { json: async () => ({ ok: true }) };
   };
@@ -141,6 +135,11 @@ test('partial worker events become non-final results only with interimResults, r
   recognition.interimResults = true;
   recognition.onresult = (event) => partials.push(!!event.results[0].isFinal);
   recognition.start();
+  await tick();
+  f.context.processor.onaudioprocess({
+    inputBuffer: { getChannelData: () => new Float32Array(320).fill(0.2) },
+    outputBuffer: { getChannelData: () => new Float32Array(320) },
+  });
   await tick();
   f.context.processor.onaudioprocess({
     inputBuffer: { getChannelData: () => new Float32Array(320).fill(0.2) },
