@@ -20,6 +20,7 @@ import {
 } from './monitor-status-transport-page.mjs';
 import { createMonitorStatusCache } from './monitor-status-cache.mjs';
 import { createAsyncLogsSnapshot } from './monitor-status-async-logs.mjs';
+import { createIncrementalSectionedStatus } from './monitor-status-build.mjs';
 
 const FIXTURE_BODY = {
   version: '1',
@@ -212,6 +213,45 @@ test('fixture file touch changes only matching section version', async () => {
   const changed = sectionVersionDelta(before.body.versions, after.body.versions);
   assert.deepEqual(changed, ['ownerQuestions']);
   fs.rmSync(dir, { recursive: true, force: true });
+});
+
+test('incremental status builder reuses unchanged section caches', () => {
+  let laneBuilds = 0;
+  let projectBuilds = 0;
+  const sectioned = createIncrementalSectionedStatus({
+    core: () => ({ version: '1', started: 1, now: Date.now() }),
+    slices: {
+      projects: {
+        signature: () => 'p1',
+        build: () => {
+          projectBuilds += 1;
+          return { projects: [{ key: 'a' }] };
+        },
+      },
+      lanes: {
+        signature: () => 'l1',
+        build: () => {
+          laneBuilds += 1;
+          return { lanes: [{ n: 1 }], summary: { working: 0 } };
+        },
+      },
+      events: {
+        signature: () => 'l1',
+        build(_now, ctx) {
+          const lanes = ctx.sectionSlice('lanes')?.lanes;
+          return { feed: lanes ? [...lanes] : [] };
+        },
+      },
+      connectors: { signature: (now) => String(Math.floor(now / 60_000)), build: () => ({ mcp: {} }) },
+      diagnostics: { signature: (now) => String(Math.floor(now / 60_000)), build: () => ({ diagnostics: { loopLag: { maxMs: 0 } }, machine: { ramFreeGB: 8 } }) },
+      ownerQuestions: { signature: () => 'p1', build: () => ({ decisions: [] }) },
+      tokensSummary: { signature: () => 'l1', build: () => ({ tokens: {} }) },
+    },
+  });
+  sectioned.refresh();
+  sectioned.refresh();
+  assert.equal(laneBuilds, 1);
+  assert.equal(projectBuilds, 1);
 });
 
 test('async logs snapshot serves cached value during refresh', async () => {

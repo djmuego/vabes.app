@@ -82,7 +82,7 @@ function sectionSliceForFingerprint(body, name) {
   return slice;
 }
 
-function sectionFingerprint(body, name) {
+export function sectionFingerprint(body, name) {
   return crypto.createHash('sha256').update(JSON.stringify(sectionSliceForFingerprint(body, name))).digest('hex').slice(0, 16);
 }
 
