@@ -28,6 +28,8 @@ test('chief architect: selected projects for work, the whole board for status, f
     VABES_MCP_KNOWLEDGE_ROOT: REPO_ROOT,
     LOOPS_MONITOR_PORT: '7093',
   });
+  // The file tools stay bound to the home key whichever project was selected first.
+  assert.equal(architectMcpEnv({ thread: 'architect', scopeKeys: ['pulsatoria', 'vabes'], repoRoot: REPO_ROOT, env: {} }).VABES_MCP_WORKSPACE_PROJECT, 'vabes');
   // No valid project, or no repository root: no scope, so no MCP server.
   assert.equal(architectMcpEnv({ thread: 'architect', scopeKeys: [], repoRoot: REPO_ROOT, env: {} }), null);
   assert.equal(architectMcpEnv({ thread: 'architect', scopeKeys: ['../x'], repoRoot: REPO_ROOT, env: {} }), null);
@@ -192,6 +194,14 @@ test('server: the chief architect reads status, tasks and cycles across projects
   assert.deepEqual([result(3).json.project, result(4).json.project], ['pulsatoria', 'webmoon']);
   assert.equal(result(5).isError, false);
   assert.deepEqual([result(6).isError, result(6).text], [true, 'project-not-allowed']);
+
+  // With Katusha Help selected first, the Vabes repository is still never served under its key.
+  const mixed = callServer(architectMcpEnv({ thread: 'architect', scopeKeys: ['pulsatoria', 'vabes'], repoRoot: REPO_ROOT, env: boardEnv() }), [
+    { tool: 'vabes_workspace_list', arguments: { project: 'pulsatoria' } },
+    { tool: 'vabes_workspace_read_text', arguments: { project: 'vabes', path: 'README.md' } },
+  ]);
+  assert.deepEqual([mixed(0).isError, mixed(0).text], [true, 'project-not-allowed']);
+  assert.equal(mixed(1).isError, false);
 });
 
 test('server: key and folder are one binding; the folder of one project is never served under another key', () => {
