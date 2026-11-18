@@ -28913,7 +28913,9 @@ document.addEventListener('change',event=>{const allToggle=event.target.matches?
 let HOME_FLOW=null;
 function renderHome(){/* Legacy ship map (VabesFlowHome) retired — canonical hub: /galaxy/ */}
 window.addEventListener('pagehide',()=>{HOME_FLOW?.destroy();HOME_FLOW=null;});
-function render(){
+function statusView(changedSections,view){return!changedSections?.length||window.__vabesShouldRepaintView?.(view,changedSections,SEC)!==false;}
+function partialStatusSkip(changedSections){return changedSections?.length&&window.__vabesPlanStatusRenders&&!window.__vabesPlanStatusRenders(changedSections,SEC).size;}
+function render(changedSections){
   if(CARD_DRAG)return;
   UI_OBSERVER?.disconnect();
   try{
@@ -28922,19 +28924,21 @@ function render(){
     return;
   }
   syncChatsOrchestratorClock();
+  if(partialStatusSkip(changedSections))return;
   const s=D.summary; document.title='Vabes.app';
   const offN=D.lanes.filter(l=>l.power==='down'||l.power==='off'||l.state==='stuck').length, onN=D.lanes.filter(l=>l.power==='on').length;
   $('startAll').disabled=false; const startLabel=$('startAll').querySelector('.top-cycle-label');if(startLabel)startLabel.textContent=LANG==='en'?'Start':'Запустить'; $('stopAll').disabled=false; const stopLabel=$('stopAll').querySelector('.top-cycle-label');if(stopLabel)stopLabel.textContent=LANG==='en'?'Stop':'Остановить'; $('startAll').title=LANG==='en'?'Choose agent runs':'Выбрать циклы для запуска'; $('stopAll').title=LANG==='en'?'Choose agent runs':'Выбрать циклы для мягкой остановки';
   syncHeaderSoundToggle(); syncNotifyBadge();
   if(HEADER_NOTIFY_OPEN&&!document.activeElement?.closest?.('#headerNotifyPop'))renderHeaderNotifyPop();
   const cnt=k=>D.lanes.filter(FILT[k]).length;
+  if(statusView(changedSections,'header')){
   $('filters').innerHTML=[['all','все'],['working','работают'],['idle','ждут'],['cap','лимит'],['stopped','остановлены'],['stuck','зависли'],['attention','внимание']].map(([k,t])=>{const v=cnt(k);const bad=(k==='stuck'||k==='attention')&&v;return `<button class="pill ${FILTER===k?'on':''} ${bad?'bad':''}" data-flt="${k}">${t} <b>${v}</b></button>`}).join('');
   $('metrics').innerHTML=[['work','сейчас в работе',s.working],['iter','итераций сегодня',s.unitsToday],['rel','выпусков сегодня',s.releasesToday],['blk','блоков сегодня',s.blockedToday]].map(([k,t,v])=>`<button class="pill met ${POP===k?'open':''}" data-pop="${k}">${t} <b>${v}</b><span class="car">▼</span></button>`).join('');
   const ds=D.decisions||[], openDs=ds.filter(x=>!x.answered).length, reds=(D.attention||[]).filter(a=>a.level==='red').length, ors=(D.attention||[]).filter(a=>a.level==='orange').length;
   const badge=(id,v,cls)=>{const e=$(id);if(!e)return;e.hidden=!v;e.textContent=v;e.className='bd '+(cls||'')};
   badge('b-lanes',s.working,'ok');
   const [lc0]=logsLamp(D.logs); badge('b-logs',lc0==='red'?'!':'',lc0==='red'?'red':'');
-  renderNeck(); renderTiles(); renderHeaderSystemSensors(); refreshHeaderPowerMetrics(); syncChatsSidebarSensors(); renderOverview(); renderOwn(); renderAlerts(); renderProjects(); renderDock(); if(SEC==='logs')renderLogsBox(); refreshProjectWorkspaceFromStatus(); if(SEC==='chats'&&!MODAL)maybeRefreshChatsHubFromStatus(); if(POP)renderPop(); notify(); syncHeaderSettingsToggle(); if(SEC==='settings')renderSettings(); renderHome();
+  }\r\n  if(statusView(changedSections,'neck'))renderNeck();\r\n  if(statusView(changedSections,'tiles'))renderTiles();\r\n  if(statusView(changedSections,'header')){renderHeaderSystemSensors(); refreshHeaderPowerMetrics(); syncChatsSidebarSensors(); syncHeaderSettingsToggle(); if(POP)renderPop(); notify();}\r\n  if(statusView(changedSections,'overview'))renderOverview();\r\n  if(statusView(changedSections,'own'))renderOwn();\r\n  if(statusView(changedSections,'alerts'))renderAlerts();\r\n  if(statusView(changedSections,'projects'))renderProjects();\r\n  if(statusView(changedSections,'dock'))renderDock();\r\n  if(SEC==='logs'&&statusView(changedSections,'logs'))renderLogsBox();\r\n  if(!changedSections?.length||statusView(changedSections,'project'))refreshProjectWorkspaceFromStatus();\r\n  if(SEC==='project'&&!MODAL&&(!PROJECT_FOCUS_KEY||PROJECT_PLAN_LOADING)&&statusView(changedSections,'project'))renderProjectPage();\r\n  if(SEC==='chats'&&!MODAL&&statusView(changedSections,'chats'))maybeRefreshChatsHubFromStatus();\r\n  if(SEC==='settings'&&statusView(changedSections,'settings'))renderSettings();\r\n  renderHome();
   }finally{UI_OBSERVER?.observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['title','placeholder','aria-label']});}
 }
 document.addEventListener('focusout',event=>{
@@ -31128,25 +31132,7 @@ document.querySelectorAll('#own,#ovProjects,#projects,#alBody,#guardBox,#logsBox
 parseRouteHash(location.hash);
 if(SEC==='project'&&!PROJECT_FOCUS_KEY&&!(location.hash||'').replace('#','').startsWith('project'))restoreProjectFocusFromStore();
 
-const REPORT_VIEW=VabesReportView.mount({
- language:()=>LANG,
- captureContext:()=>({settingsPage:SETTINGS_PAGE,projectKey:PROJECT_FOCUS_KEY,projectSub:PROJECT_SUB,
-   moduleId:PROJECT_MODULE_ID,taskFilter:PROJECT_PLAN_FILTER,planningMenuPinned:PROJECT_PLANNING_MENU_PIN}),
- restoreContext(view){
-  if(!view)return;
-  if(SEC==='settings'&&SETTINGS_PAGES.includes(view.settingsPage))setSettingsPage(view.settingsPage);
-  if(SEC==='project'&&PROJECT_FOCUS_KEY&&PROJECT_FOCUS_KEY===view.projectKey){
-   PROJECT_SUB=loadUiProjectNavV2()?projectNavPanel(view.projectSub):normalizeProjectSubId(view.projectSub);
-   PROJECT_MODULE_ID=view.moduleId;
-   PROJECT_PLAN_FILTER=view.taskFilter;
-   PROJECT_PLANNING_MENU_PIN=!!view.planningMenuPinned;
-  }
- }
-});
-const [initialSection,initialChatRouteKey]=decodeWorkspaceHash(location.hash);
-const initialChat=projectChatFromAddress(initialSection,initialChatRouteKey);
-applyDashboardResolution();renderSettings();setSec(SEC,initialChat?.project,initialChat?.thread,initialChat?initialChatRouteKey||'':'');
-window.__vabesStartStatusTransport=async()=>{const{startBoardStatusTransport}=await import('/monitor-status-transport-client.mjs');const{mergePartialStatus,planStatusRenders,shouldRepaintView}=await import('/lib/monitor-status-transport-page.mjs');window.__vabesPlanStatusRenders=planStatusRenders;window.__vabesShouldRepaintView=shouldRepaintView;
+const REPORT_VIEW=VabesReportView.mount({\r\n language:()=>LANG,\r\n captureContext:()=>({settingsPage:SETTINGS_PAGE,projectKey:PROJECT_FOCUS_KEY,projectSub:PROJECT_SUB,\r\n   moduleId:PROJECT_MODULE_ID,taskFilter:PROJECT_PLAN_FILTER,planningMenuPinned:PROJECT_PLANNING_MENU_PIN}),\r\n restoreContext(view){\r\n  if(!view)return;\r\n  if(SEC==='settings'&&SETTINGS_PAGES.includes(view.settingsPage))setSettingsPage(view.settingsPage);\r\n  if(SEC==='project'&&PROJECT_FOCUS_KEY&&PROJECT_FOCUS_KEY===view.projectKey){\r\n   PROJECT_SUB=loadUiProjectNavV2()?projectNavPanel(view.projectSub):normalizeProjectSubId(view.projectSub);\r\n   PROJECT_MODULE_ID=view.moduleId;\r\n   PROJECT_PLAN_FILTER=view.taskFilter;\r\n   PROJECT_PLANNING_MENU_PIN=!!view.planningMenuPinned;\r\n  }\r\n }\r\n});\r\nconst [initialSection,initialChatRouteKey]=decodeWorkspaceHash(location.hash);\r\nconst initialChat=projectChatFromAddress(initialSection,initialChatRouteKey);\r\napplyDashboardResolution();renderSettings();setSec(SEC,initialChat?.project,initialChat?.thread,initialChat?initialChatRouteKey||'':'');\r\nwindow.__vabesStartStatusTransport=async()=>{const{startBoardStatusTransport}=await import('/monitor-status-transport-client.mjs');const{mergePartialStatus,planStatusRenders,shouldRepaintView}=await import('/lib/monitor-status-transport-page.mjs');window.__vabesPlanStatusRenders=planStatusRenders;window.__vabesShouldRepaintView=shouldRepaintView;
 const applyStatus=async(payload,changedSections)=>{const next=changedSections?.length?mergePartialStatus(D,payload):payload;const rt=VabesPageRuntime.afterStatus(window.__SV,next);if(rt.stop)return;D=next;window.__SV=rt.snap||{v:next.version,s:next.started,b:next.runtime?.clientBuild||next.clientBuild};$('err').hidden=true;$('conn').classList.remove('off');try{render(changedSections)}catch(re){console.error('render after status',re);$('err').hidden=false;$('conn').classList.add('off');window.VabesDashboard?.offline(LANG)}};
 startBoardStatusTransport({onApply:applyStatus,onError:()=>{$('err').hidden=false;$('conn').classList.add('off');window.VabesDashboard?.offline(LANG)}});};
 window.__vabesStartStatusTransport().catch(()=>{tick();setInterval(tick,5000)});

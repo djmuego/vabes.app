@@ -49,3 +49,37 @@ export function diffSectionVersions(prev, next) {
   }
   return changed;
 }
+
+const CHROME_SECS = new Set(['overview', 'lanes', 'project', 'chats', 'decisions', 'alerts', 'tokens', 'logs', 'settings']);
+
+const VIEW_PRIMARY_SEC = {
+  overview: 'overview',
+  own: 'decisions',
+  alerts: 'alerts',
+  lanes: 'lanes',
+  tokens: 'tokens',
+  logs: 'logs',
+  settings: 'settings',
+  project: 'project',
+  chats: 'chats',
+};
+
+/** Which dashboard views to repaint after a partial status update (section + current page). */
+export function planStatusRenders(changedSections, sec) {
+  const views = viewsForSections(changedSections);
+  const out = new Set();
+  for (const view of views) {
+    const primary = VIEW_PRIMARY_SEC[view];
+    if (primary) {
+      if (sec === primary) out.add(view);
+      continue;
+    }
+    if (CHROME_SECS.has(sec)) out.add(view);
+  }
+  return out;
+}
+
+export function shouldRepaintView(view, changedSections, sec) {
+  if (!changedSections?.length) return true;
+  return planStatusRenders(changedSections, sec).has(view);
+}

@@ -12,7 +12,12 @@ import {
   sectionVersionDelta,
 } from './monitor-status-sections.mjs';
 import { createStatusVersionStream } from './monitor-status-stream.mjs';
-import { viewsForSections, mergePartialStatus } from './monitor-status-transport-page.mjs';
+import {
+  viewsForSections,
+  mergePartialStatus,
+  planStatusRenders,
+  shouldRepaintView,
+} from './monitor-status-transport-page.mjs';
 import { createMonitorStatusCache } from './monitor-status-cache.mjs';
 
 const FIXTURE_BODY = {
@@ -94,6 +99,36 @@ test('viewsForSections skips unaffected views', () => {
   const views = viewsForSections(['tokensSummary']);
   assert.ok(views.has('tokens'));
   assert.equal(views.has('neck'), false);
+});
+
+test('planStatusRenders skips views hidden on the current page', () => {
+  const plan = planStatusRenders(['tokensSummary'], 'overview');
+  assert.equal(plan.has('tokens'), false);
+  assert.equal(plan.has('neck'), false);
+  const tokensPage = planStatusRenders(['tokensSummary'], 'tokens');
+  assert.ok(tokensPage.has('tokens'));
+});
+
+test('shouldRepaintView acts as partial-render spy gate', () => {
+  const spy = { neck: 0, tokens: 0 };
+  const changed = ['tokensSummary'];
+  const sec = 'overview';
+  if (shouldRepaintView('neck', changed, sec)) spy.neck++;
+  if (shouldRepaintView('tokens', changed, sec)) spy.tokens++;
+  assert.deepEqual(spy, { neck: 0, tokens: 0 });
+  if (shouldRepaintView('tokens', changed, 'tokens')) spy.tokens++;
+  assert.equal(spy.tokens, 1);
+});
+
+test('status stream heartbeat and closeAll', async () => {
+  const stream = createStatusVersionStream({ heartbeatMs: 20, minIntervalMs: 0 });
+  const chunks = [];
+  const res = { write: (c) => chunks.push(c), on() {} };
+  stream.subscribe(res);
+  await new Promise((r) => setTimeout(r, 35));
+  assert.ok(chunks.some((c) => String(c).includes('heartbeat')));
+  stream.closeAll();
+  assert.equal(stream.clientCount(), 0);
 });
 
 test('mergePartialStatus preserves prior sections', () => {
