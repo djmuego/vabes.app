@@ -8,7 +8,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { architectChatProjects, architectMcpEnv } from './architect-mcp-env.mjs';
+import { architectChatProjects, architectMcpEnv, projectFolderUnavailable } from './architect-mcp-env.mjs';
 import { ensureArchitectMcpConfig } from './architect-mcp-config.mjs';
 import { FAKE_CLAUDE, READ_TOOLS, SNAPSHOT, projectFolders, startStandin } from './fixtures/mcp-read-path/board-fixture.mjs';
 
@@ -62,6 +62,34 @@ test('every other chat is bound to one project: status, work, files and knowledg
     assert.equal(architectMcpEnv({ thread: 'project-architect', ...input, repoRoot: REPO_ROOT, env: {} }), null, JSON.stringify(input));
   }
   assert.equal(architectMcpEnv(), null);
+});
+
+test('a project-bound call needs its requested folder to be a directory right now', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'vabes-bound-folder-'));
+  const file = path.join(dir, 'a-file');
+  fs.writeFileSync(file, 'x');
+  try {
+    const bound = { thread: 'project-architect', projectKey: 'pulsatoria' };
+    assert.equal(projectFolderUnavailable({ ...bound, workdir: dir }), false);
+    for (const workdir of [path.join(dir, 'gone'), file, 'relative/folder', 7, {}]) {
+      assert.equal(projectFolderUnavailable({ ...bound, workdir }), true, String(workdir));
+    }
+    // A missing or unknown thread is bound like any other project chat.
+    for (const thread of [undefined, null, '', 'lane-3', 'Architect']) {
+      assert.equal(projectFolderUnavailable({ thread, projectKey: 'pulsatoria', workdir: path.join(dir, 'gone') }), true, String(thread));
+    }
+    // Not bound, so never refused here: the chief chat, and calls with no project key.
+    assert.equal(projectFolderUnavailable({ thread: 'architect', projectKey: 'pulsatoria', workdir: path.join(dir, 'gone') }), false);
+    for (const projectKey of [undefined, null, '', '../x']) {
+      assert.equal(projectFolderUnavailable({ thread: 'project-architect', projectKey, workdir: path.join(dir, 'gone') }), false, String(projectKey));
+    }
+    // No folder requested at all: not refused, and no scope either, so no MCP server.
+    for (const workdir of [undefined, null, '']) {
+      assert.equal(projectFolderUnavailable({ ...bound, workdir }), false);
+      assert.equal(architectMcpEnv({ ...bound, workdir, repoRoot: REPO_ROOT, env: {} }), null);
+    }
+    assert.equal(projectFolderUnavailable(), false);
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
 
 test('chat projects are exact registry keys; a stale selection never moves a chat to another project', () => {

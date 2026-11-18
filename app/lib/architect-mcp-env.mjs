@@ -8,9 +8,10 @@
  * - Every other architect chat is bound to one project: status, tasks, cycles, files, notes and
  *   knowledge all belong to that key and to that key's registry folder, and to nothing else.
  */
+import fs from 'node:fs';
 import path from 'node:path';
 
-const KEY = /^[a-z0-9_-]{1,64}$/i;
+const KEY =/^[a-z0-9_-]{1,64}$/i;
 export const CHIEF_ARCHITECT_THREAD = 'architect';
 export const CHIEF_HOME_PROJECT = 'vabes';
 
@@ -48,6 +49,23 @@ export function architectMcpEnv({ thread, scopeKeys, projectKey, workdir, repoRo
     VABES_MCP_KNOWLEDGE_ROOT: workdir,
     ...boardPort(env),
   };
+}
+
+/**
+ * True when a call is bound to one project and the folder requested for it is not a usable
+ * directory right now. Such a call must not start: any other folder under that project's key
+ * would serve somebody else's files as the project's own. The chief chat and calls with no
+ * project key are not bound; a call that requests no folder at all is not refused either, and
+ * gets no scope from architectMcpEnv, so no MCP server.
+ *
+ * @param {{ thread?: string, projectKey?: string | null, workdir?: string, fsImpl?: typeof fs }} input
+ */
+export function projectFolderUnavailable({ thread, projectKey, workdir, fsImpl = fs } = {}) {
+  if (thread === CHIEF_ARCHITECT_THREAD) return false;
+  if (typeof projectKey !== 'string' || !KEY.test(projectKey)) return false;
+  if (workdir === undefined || workdir === null || workdir === '') return false;
+  if (typeof workdir !== 'string' || !path.isAbsolute(workdir)) return true;
+  try { return !fsImpl.statSync(workdir).isDirectory(); } catch { return true; }
 }
 
 /**
