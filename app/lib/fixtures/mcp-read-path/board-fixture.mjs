@@ -54,7 +54,9 @@ export async function startStandin() {
   return {
     port,
     setSnapshot,
-    served: async () => (await (await fetch(`http://127.0.0.1:${port}/__served`)).json()).served,
+    // One connection per count: the test process blocks while the CLI runs, and a pooled
+    // keep-alive socket the stand-in has meanwhile closed failed this request under load.
+    served: async () => (await (await fetch(`http://127.0.0.1:${port}/__served`, { headers: { connection: 'close' } })).json()).served,
     stop: () => { child.kill(); fs.rmSync(dir, { recursive: true, force: true }); },
   };
 }
