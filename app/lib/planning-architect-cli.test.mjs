@@ -176,12 +176,15 @@ test('planning CLI passes project MCP scope in child environment', () => {
 test('Claude prompt injects MCP status guidance; Cursor and Codex do not', () => {
   const owlDir = fs.mkdtempSync(path.join(os.tmpdir(), 'vabes-architect-owl-'));
   const statusRu = 'Не спрашивай у владельца ключи и номера';
+  const statusEn = 'Do not ask the owner for keys or numbers';
+  const scopeRu = 'Контекст: ТОЛЬКО проект';
+  const scopeEn = 'Scope: ONLY project';
   const cases = [
-    { channel: 'claude', architectMode: 'advice', expectStatus: true },
-    { channel: 'claude', architectMode: 'work', expectStatus: true },
-    { channel: 'cursor', architectMode: 'advice', expectStatus: false },
-    { channel: 'codex', architectMode: 'work', expectStatus: false },
-    { channel: 'claude', architectMode: 'work', variant: 'owl', expectStatus: false },
+    { channel: 'claude', lang: 'ru', architectMode: 'advice', expectStatus: true, scopeMark: scopeRu },
+    { channel: 'claude', lang: 'en', architectMode: 'work', expectStatus: true, scopeMark: scopeEn, statusMark: statusEn },
+    { channel: 'cursor', lang: 'ru', architectMode: 'advice', expectStatus: false },
+    { channel: 'codex', lang: 'ru', architectMode: 'work', expectStatus: false },
+    { channel: 'claude', lang: 'ru', architectMode: 'work', variant: 'owl', expectStatus: false },
   ];
   try {
     for (const row of cases) {
@@ -199,19 +202,26 @@ test('Claude prompt injects MCP status guidance; Cursor and Codex do not', () =>
         }
         return { status: 0, stdout: 'ok', stderr: '' };
       });
+      const scope = row.expectStatus
+        ? { mode: 'single', keys: ['vabes'], labels: ['Vabes'] }
+        : undefined;
       const r = runPlanningArchitectCli({
         channel: row.channel,
         text: 'ping',
-        lang: 'ru',
+        lang: row.lang || 'ru',
         architectMode: row.architectMode,
         variant: row.variant,
         owlDir,
-        architectScope: row.channel === 'claude' ? { mode: 'single', keys: ['vabes'], labels: ['Vabes'] } : undefined,
+        architectScope: scope,
       });
       assert.equal(r.ok, true, row.channel);
       if (row.expectStatus) {
         assert.match(seenPrompt, /vabes_board_status/);
-        assert.match(seenPrompt, new RegExp(statusRu));
+        assert.match(seenPrompt, new RegExp(row.statusMark || statusRu));
+        const scopeAt = seenPrompt.indexOf(row.scopeMark);
+        const statusAt = seenPrompt.lastIndexOf('vabes_board_status');
+        assert.ok(scopeAt >= 0 && statusAt > scopeAt, 'status guidance follows scope lines');
+        assert.match(seenPrompt.slice(statusAt), /\nping\s*$/);
       } else {
         assert.doesNotMatch(seenPrompt, /vabes_board_status/);
       }
@@ -227,7 +237,9 @@ test('architect child env keeps status star across scope modes and CLI modes', (
     { mode: 'single', keys: ['vabes'], work: 'vabes', architectMode: 'advice', channel: 'codex' },
     { mode: 'single', keys: ['vabes'], work: 'vabes', architectMode: 'work', channel: 'claude' },
     { mode: 'multi', keys: ['vabes', 'luna'], work: 'vabes,luna', architectMode: 'work', channel: 'codex' },
+    { mode: 'multi', keys: ['vabes', 'luna'], work: 'vabes,luna', architectMode: 'advice', channel: 'cursor' },
     { mode: 'all', keys: ['vabes', 'luna', 'webmoon'], work: 'vabes,luna,webmoon', architectMode: 'advice', channel: 'cursor' },
+    { mode: 'all', keys: ['vabes', 'luna', 'webmoon'], work: 'vabes,luna,webmoon', architectMode: 'work', channel: 'claude' },
   ];
   for (const row of table) {
     setPlanningArchitectCliSpawnForTests((cmd, args, opts) => {

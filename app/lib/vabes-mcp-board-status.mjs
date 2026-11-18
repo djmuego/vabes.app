@@ -15,6 +15,16 @@ export function normalizeMcpProjectKey(key) {
   return typeof key === 'string' ? key.trim().toLowerCase() : '';
 }
 
+/** MCP status-tool project argument: trim, lowercase, then syntax check. */
+export function parseMcpStatusProjectArg(raw, { optional = false } = {}) {
+  if (raw === undefined || raw === null || raw === '') return optional ? '' : null;
+  if (typeof raw !== 'string') return null;
+  const norm = normalizeMcpProjectKey(raw);
+  if (!norm) return optional ? '' : null;
+  if (!/^[a-z0-9_-]{1,64}$/.test(norm)) return null;
+  return norm;
+}
+
 function projectListAllowed(key, listRaw) {
   const norm = normalizeMcpProjectKey(key);
   if (!norm) return false;

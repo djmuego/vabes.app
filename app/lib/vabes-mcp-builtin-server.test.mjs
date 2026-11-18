@@ -6,7 +6,6 @@ import os from 'node:os';
 import { spawn } from 'node:child_process';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
-
 test('builtin MCP child exits after parent process ends', async () => {
   const server = path.join(import.meta.dirname, 'vabes-mcp-builtin-server.mjs');
   const pidFile = path.join(os.tmpdir(), `vabes-mcp-child-${process.pid}.pid`);

@@ -3,7 +3,7 @@ import process from 'node:process';
 import { Server } from '@modelcontextprotocol/sdk/server/index.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import { CallToolRequestSchema, ListToolsRequestSchema } from '@modelcontextprotocol/sdk/types.js';
-import { readBoardStatus, readProjectTasks, readCycleStatus } from './vabes-mcp-board-status.mjs';
+import { readBoardStatus, readProjectTasks, readCycleStatus, parseMcpStatusProjectArg } from './vabes-mcp-board-status.mjs';
 import { readKnowledge, searchKnowledge } from './vabes-mcp-knowledge.mjs';
 import { writeProjectNote } from './vabes-mcp-actions.mjs';
 import { listMcpWorkspaceFiles, readMcpWorkspaceText } from './project-workspace-file-guard.mjs';
@@ -143,16 +143,21 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
     }
   }
   if (request.params.name === 'vabes_project_tasks' || request.params.name === 'vabes_cycle_status') {
-    const project = request.params.arguments?.project ?? '';
+    const rawProject = request.params.arguments?.project ?? '';
     const cycle = request.params.arguments?.cycle;
-    if (request.params.name === 'vabes_project_tasks') {
-      if (typeof project !== 'string' || !/^[a-z0-9_-]{1,64}$/i.test(project)) {
+    const project = request.params.name === 'vabes_project_tasks'
+      ? parseMcpStatusProjectArg(rawProject)
+      : parseMcpStatusProjectArg(rawProject, { optional: true });
+    if (request.params.name === 'vabes_project_tasks' && project === null) {
+      return { isError: true, content: [{ type: 'text', text: 'Invalid project or cycle' }] };
+    }
+    if (request.params.name === 'vabes_cycle_status') {
+      if (!Number.isInteger(cycle) || cycle < 1 || cycle > 10000) {
         return { isError: true, content: [{ type: 'text', text: 'Invalid project or cycle' }] };
       }
-    } else if (!Number.isInteger(cycle) || cycle < 1 || cycle > 10000) {
-      return { isError: true, content: [{ type: 'text', text: 'Invalid project or cycle' }] };
-    } else if (project !== '' && (typeof project !== 'string' || !/^[a-z0-9_-]{1,64}$/i.test(project))) {
-      return { isError: true, content: [{ type: 'text', text: 'Invalid project or cycle' }] };
+      if (project === null) {
+        return { isError: true, content: [{ type: 'text', text: 'Invalid project or cycle' }] };
+      }
     }
     try {
       const result = request.params.name === 'vabes_project_tasks'
@@ -164,8 +169,8 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
     }
   }
   if (request.params.name === 'vabes_board_status') {
-    const project = request.params.arguments?.project ?? '';
-    if (typeof project !== 'string' || (project && !/^[a-z0-9_-]{1,64}$/i.test(project))) {
+    const project = parseMcpStatusProjectArg(request.params.arguments?.project ?? '', { optional: true });
+    if (project === null) {
       return { isError: true, content: [{ type: 'text', text: 'Invalid project key' }] };
     }
     try {

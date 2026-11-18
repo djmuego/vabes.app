@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   readBoardStatus, summarizeBoardStatus, readProjectTasks, summarizeProjectTasks, summarizeCycleStatus,
-  workProjectAllowed, statusProjectAllowed,
+  workProjectAllowed, statusProjectAllowed, parseMcpStatusProjectArg,
 } from './vabes-mcp-board-status.mjs';
 
 const sample = {
@@ -75,10 +75,27 @@ test('status scope star lists all fixture projects; default work scope stays nar
 
 test('cycle catalog uses project names, omits paths, and sorts', () => {
   const view = summarizeBoardStatus(portfolio, '', { VABES_MCP_STATUS_PROJECTS: '*' });
-  assert.deepEqual(view.cycles.map((c) => c.number), [1000, 17, 8]);
+  assert.deepEqual(view.cycles.map((c) => [c.project, c.number]), [
+    ['pulsatoria', 1000], ['vabes', 17], ['webmoon', 8],
+  ]);
   assert.equal(view.projects.find((p) => p.key === 'pulsatoria').name, 'Катюша Help');
   const blob = JSON.stringify(view);
   assert.doesNotMatch(blob, /launcher|\\\\|\/home\//i);
+});
+
+test('cycle catalog sorts same-project rows by cycle number', () => {
+  const messy = {
+    projects: [{ key: 'webmoon', name: 'WebMoon', status: {} }],
+    lanes: [
+      { n: 3, key: 'webmoon', lane: 'WM-3', role: 'code', vendor: 'cursor', state: 'idle' },
+      { n: 1, key: 'webmoon', lane: 'WM-1', role: 'code', vendor: 'cursor', state: 'idle' },
+      { n: 2, key: 'webmoon', lane: 'WM-2', role: 'code', vendor: 'cursor', state: 'idle' },
+    ],
+  };
+  const view = summarizeBoardStatus(messy, '', { VABES_MCP_STATUS_PROJECTS: '*' });
+  assert.deepEqual(view.cycles.map((c) => c.number), [1, 2, 3]);
+  const miss = summarizeCycleStatus(messy, '', 99, { VABES_MCP_STATUS_PROJECTS: '*' });
+  assert.deepEqual(miss.cycles.webmoon, [1, 2, 3]);
 });
 
 test('cycle by number without project; wrong project hint adds note', () => {
@@ -196,7 +213,9 @@ test('multi-cycle portfolio lists every scoped cycle and forbids stray fields', 
   };
   const view = summarizeBoardStatus(rich, '', { VABES_MCP_STATUS_PROJECTS: '*' });
   assert.equal(view.cycles.length, 5);
-  assert.deepEqual(view.cycles.map((c) => c.number).sort((a, b) => a - b), [2, 3, 8, 17, 1000]);
+  assert.deepEqual(view.cycles.map((c) => [c.project, c.number]), [
+    ['luna', 3], ['pulsatoria', 1000], ['vabes', 17], ['webmoon', 2], ['webmoon', 8],
+  ]);
   for (const row of view.cycles) {
     assert.deepEqual(new Set(Object.keys(row)), CYCLE_ROW_KEYS);
   }
@@ -207,7 +226,7 @@ test('out-of-scope errors include project keys and names; keys are trimmed', () 
   const boardErr = summarizeBoardStatus(portfolio, 'webmoon', env);
   assert.match(boardErr.error, /not available/);
   assert.equal(boardErr.projects.length, 1);
-  assert.equal(boardErr.projects[0].key, 'vabes');
+  assert.deepEqual(boardErr.projects[0], { key: 'vabes', name: 'Vabes' });
   const taskErr = summarizeProjectTasks(portfolio, 'webmoon', env);
   assert.deepEqual(taskErr.projects, [{ key: 'vabes', name: 'Vabes' }]);
   const paddedBoard = summarizeBoardStatus(portfolio, '  WebMoon  ', { VABES_MCP_STATUS_PROJECTS: '*' });
@@ -215,4 +234,11 @@ test('out-of-scope errors include project keys and names; keys are trimmed', () 
   assert.ok(summarizeProjectTasks(portfolio, '  webmoon  ', { VABES_MCP_STATUS_PROJECTS: '*' }).project);
   const paddedCycle = summarizeCycleStatus(portfolio, '  WebMoon  ', 8, { VABES_MCP_STATUS_PROJECTS: '*' });
   assert.equal(paddedCycle.project, 'webmoon');
+});
+
+test('MCP status project arg trims padding and rejects malformed keys', () => {
+  assert.equal(parseMcpStatusProjectArg('  WebMoon  '), 'webmoon');
+  assert.equal(parseMcpStatusProjectArg('', { optional: true }), '');
+  assert.equal(parseMcpStatusProjectArg('../escape'), null);
+  assert.equal(parseMcpStatusProjectArg('   '), null);
 });

@@ -514,9 +514,10 @@ export function runPlanningArchitectCli(input = {}) {
     : '';
   if (channel === 'claude' && mcpConfigPath && variant !== 'owl') {
     const statusPrompt = architectMcpStatusPromptLines(lang).join('\n');
-    const tail = '\n\n' + userText;
-    const idx = prompt.lastIndexOf(tail);
-    prompt = idx >= 0 ? prompt.slice(0, idx) + '\n' + statusPrompt + tail : statusPrompt + '\n\n' + prompt;
+    const statusBlock = '\n' + statusPrompt + '\n\n' + userText;
+    prompt = prompt.endsWith(userText)
+      ? prompt.slice(0, -userText.length) + statusBlock
+      : prompt + '\n' + statusPrompt + '\n\n' + userText;
   }
   const modePrompt = variant === 'planning' ? architectModePromptLines(lang, architectMode) : [];
   if (modePrompt.length) {
