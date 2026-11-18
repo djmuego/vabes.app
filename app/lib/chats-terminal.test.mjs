@@ -62,6 +62,44 @@ test('terminal assets are served by an exact allowlist', () => {
   assert.equal(chatTerminalAsset('/chat-terminal/../package.json'), null);
 });
 
+test('external-open shell session invokes onSessionClose on close, action close and shell exit', async () => {
+  const exitListeners = new Set();
+  const pty = {
+    pid: 999998,
+    write() {},
+    resize() {},
+    onData: () => ({ dispose() {} }),
+    onExit(fn) { exitListeners.add(fn); return { dispose: () => exitListeners.delete(fn) }; },
+  };
+  const closed = [];
+  const terminal = createChatTerminal({
+    token: 'fixture',
+    projects: () => ({ demo: { folder: path.resolve('.') } }),
+    spawn: () => pty,
+    onSessionClose: (session, reason) => closed.push({ id: session.id, reason: reason || 'user-close', key: session.externalOpenKey }),
+  });
+  try {
+    const viaApi = terminal.createShellSession('demo', { externalOpenKey: 'vabes|architect|chat-a' });
+    assert.equal(viaApi.ok, true);
+    const id = viaApi.session.id;
+    assert.equal(terminal.closeShellSession(id), true);
+    assert.equal(closed.length, 1);
+    assert.equal(closed[0].key, 'vabes|architect|chat-a');
+    const viaHttp = await request(terminal, { project: 'demo' }, {
+      action: 'create', cols: 80, rows: 24, externalOpenKey: 'vabes|architect|chat-b',
+    });
+    assert.equal(viaHttp.status, 201);
+    assert.equal((await request(terminal, { project: 'demo', session: viaHttp.data.session.id }, { action: 'close' })).status, 200);
+    assert.equal(closed.length, 2);
+    const viaExit = terminal.createShellSession('demo', { externalOpenKey: 'vabes|architect|chat-c' });
+    const exitId = viaExit.session.id;
+    for (const listener of exitListeners) listener({ exitCode: 0 });
+    assert.ok(closed.some((row) => row.id === exitId && row.reason === 'shell-exit'));
+  } finally {
+    terminal.dispose();
+  }
+});
+
 test('interactive terminal output wakes a waiting read without a polling delay', async () => {
   const dataListeners = new Set();
   const exitListeners = new Set();

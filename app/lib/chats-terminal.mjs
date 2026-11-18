@@ -159,6 +159,13 @@ export function createChatTerminal({
     return finished.find(row => row.project === project) || finished[0];
   }
 
+  function closeShellSession(sessionId) {
+    const session = sessions.get(sessionId);
+    if (!session) return false;
+    close(session);
+    return true;
+  }
+
   function startShellSession(project, cwd, input = {}) {
     const shells = [...sessions.values()].filter(row => row.pty);
     const replace = shells.length >= SESSIONS_PER_KIND ? finishedTab(shells, project) : null;
@@ -396,7 +403,7 @@ export function createChatTerminal({
 
     if (!session) { send(res, 400, { ok: false, error: 'missing-session' }); return; }
     if (input.action === 'close') {
-      close(session);
+      closeShellSession(session.id);
     } else if (session.cycle) {
       send(res, 409, { ok: false, error: 'cycle-read-only' }); return;
     } else if (input.action === 'write' && typeof input.data === 'string' && input.data.length <= INPUT_LIMIT) {
@@ -415,7 +422,11 @@ export function createChatTerminal({
     createShellSession(project, input = {}) {
       const resolved = resolveChatDispatchDir(project, typeof projects === 'function' ? projects() : {});
       if (!resolved.ok) return { ok: false, status: resolved.httpStatus || 404, error: resolved.error || 'unknown-project' };
-      const cwd = path.dirname(resolved.dispatchDir);
+      let cwd = path.dirname(resolved.dispatchDir);
+      const override = typeof input.cwd === 'string' ? path.resolve(input.cwd) : '';
+      if (override && path.isAbsolute(override) && fs.statSync(override, { throwIfNoEntry: false })?.isDirectory()) {
+        cwd = override;
+      }
       if (!path.isAbsolute(cwd) || !fs.statSync(cwd, { throwIfNoEntry: false })?.isDirectory()) {
         return { ok: false, status: 404, error: 'workspace-unavailable' };
       }
@@ -424,12 +435,7 @@ export function createChatTerminal({
         ? { ok: true, session: sessionView(created.session) }
         : { ok: false, status: created.status, error: created.error };
     },
-    closeShellSession(sessionId) {
-      const session = sessions.get(sessionId);
-      if (!session) return false;
-      close(session);
-      return true;
-    },
+    closeShellSession,
     dispose() {
       for (const session of [...sessions.values()]) {
         try {

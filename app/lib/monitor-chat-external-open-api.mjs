@@ -122,6 +122,16 @@ export async function handleChatExternalOpenApi(req, res, ctx) {
     json(res, 503, { ok: false, error: 'cli-unavailable' });
     return true;
   }
+  if (bridge.isBusy(identity) || ctx.externalOpen?.isOpen?.(identity)) {
+    json(res, 409, {
+      ok: false,
+      error: bridge.isBusy(identity) ? 'vabes-turn-active' : 'already-open-outside',
+      message: bridge.isBusy(identity)
+        ? 'Архитектор сейчас отвечает в Vabes — дождитесь ответа'
+        : 'Беседа уже открыта в Claude Code',
+    });
+    return true;
+  }
   let built;
   try {
     built = buildExternalOpen({
@@ -136,13 +146,13 @@ export async function handleChatExternalOpenApi(req, res, ctx) {
     json(res, 400, { ok: false, error: e.code || 'build-failed' });
     return true;
   }
-  appendArchitectChannelJournal({
-    channel: 'claude-external-open',
-    ok: true,
-    projectKey: project,
-    detail: `${thread}:${target}`,
-  });
   if (target === 'copy') {
+    appendArchitectChannelJournal({
+      channel: 'claude-external-open',
+      ok: true,
+      projectKey: project,
+      detail: `${thread}:${target}`,
+    });
     json(res, 200, { ok: true, command: built.command });
     return true;
   }
@@ -157,12 +167,25 @@ export async function handleChatExternalOpenApi(req, res, ctx) {
     name: `Claude Code · ${title}`,
     bootstrap: built.command,
     externalOpenKey: openKey,
+    cwd: folder,
   });
   if (!created.ok) {
+    appendArchitectChannelJournal({
+      channel: 'claude-external-open',
+      ok: false,
+      projectKey: project,
+      detail: `${thread}:${target}:${created.error || 'terminal-failed'}`,
+    });
     json(res, created.status || 409, { ok: false, error: created.error || 'terminal-failed' });
     return true;
   }
   ctx.externalOpen?.register(identity, created.session.id);
+  appendArchitectChannelJournal({
+    channel: 'claude-external-open',
+    ok: true,
+    projectKey: project,
+    detail: `${thread}:${target}`,
+  });
   json(res, 200, { ok: true, terminalSessionId: created.session.id, command: built.command });
   return true;
 }

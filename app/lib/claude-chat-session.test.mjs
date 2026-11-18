@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -59,6 +60,30 @@ test('Claude bridge lookup and external-open guard', async () => {
     const blocked = await bridge.run(identity, {}, async () => { throw new Error('called'); });
     assert.match(blocked.message, /Claude Code — пишите там/);
     assert.equal(bridge.isBusy(identity), false);
+  } finally { f.close(); }
+});
+
+test('Claude bridge lookup reads legacy file and conversation meta when serviceV2 is on', async () => {
+  const f = fixture();
+  const identity = { project: 'vabes', thread: 'architect', chatId: CHAT_A };
+  const dispatchDir = path.join(f.dir, 'dispatch', 'vabes');
+  fs.mkdirSync(dispatchDir, { recursive: true });
+  try {
+    const bridge = createClaudeChatSessionBridge(f.dir);
+    const none = await bridge.lookup(identity, { serviceV2: true, dispatchDir, conversationId: CHAT_A });
+    assert.equal(none.status, 'none');
+    await bridge.run(identity, {}, async () => ({ ok: true, sessionId: SESSION_A, reply: 'x' }));
+    const legacy = await bridge.lookup(identity, { serviceV2: false });
+    assert.equal(legacy.status, 'ok');
+    const corruptPath = path.join(f.dir, 'claude-chat-sessions');
+    fs.mkdirSync(corruptPath, { recursive: true });
+    const key = crypto.createHash('sha256').update(`vabes|architect|${CHAT_B}`).digest('hex');
+    fs.writeFileSync(path.join(corruptPath, `${key}.json`), '{not json');
+    const corrupt = await bridge.lookup(
+      { project: 'vabes', thread: 'architect', chatId: CHAT_B },
+      { serviceV2: false },
+    );
+    assert.equal(corrupt.status, 'corrupt');
   } finally { f.close(); }
 });
 

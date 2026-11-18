@@ -6,8 +6,14 @@ import { isClaudeChatIdentity } from './claude-chat-session.mjs';
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const FORBIDDEN = /--(?:permission-prompts|restricted|dangerously-|force|yolo)\b/i;
 
+const PS_SINGLE_QUOTE = /['\u2018\u2019\u201a\u201b]/g;
+
 function psSingleQuoted(value) {
-  return `'${String(value).replace(/'/g, "''")}'`;
+  const text = String(value);
+  if (/[\r\n]/.test(text)) {
+    throw Object.assign(new Error('value-contains-newline'), { code: 'value-contains-newline' });
+  }
+  return `'${text.replace(PS_SINGLE_QUOTE, (ch) => ch + ch)}'`;
 }
 
 function assertAbsoluteExisting(filePath) {

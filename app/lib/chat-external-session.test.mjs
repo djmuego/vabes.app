@@ -32,6 +32,67 @@ test('buildExternalOpen builds advice PowerShell line without forbidden flags', 
   fs.rmSync(dir, { recursive: true, force: true });
 });
 
+const TYPO_QUOTES = ["'", '\u2018', '\u2019', '\u201a', '\u201b'];
+
+test('buildExternalOpen doubles every PowerShell single-quote character in values', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'vabes-ext-open-q-'));
+  const exe = path.join(dir, 'claude.exe');
+  const mcp = path.join(dir, 'architect-mcp.json');
+  fs.writeFileSync(exe, '');
+  fs.writeFileSync(mcp, '{}');
+  try {
+    for (const q of TYPO_QUOTES) {
+      const folder = path.join(dir, `work${q}x`);
+      fs.mkdirSync(folder, { recursive: true });
+      const { command } = buildExternalOpen({
+        exe,
+        sessionId: SESSION,
+        folder,
+        mode: 'work',
+        mcpConfigPath: mcp,
+      });
+      assert.match(command, new RegExp(`${q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}${q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`));
+    }
+    const fancy = '\u2019';
+    const folder = path.join(dir, `a${fancy}x`);
+    fs.mkdirSync(folder, { recursive: true });
+    const { command } = buildExternalOpen({
+      exe,
+      sessionId: SESSION,
+      folder,
+      mcpConfigPath: mcp,
+    });
+    assert.match(command, new RegExp(`a${fancy}${fancy}x`));
+    assert.doesNotMatch(command, /; calc;/);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('buildExternalOpen refuses newline inside quoted values', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'vabes-ext-open-nl-'));
+  const exe = path.join(dir, 'claude.exe');
+  const mcp = path.join(dir, 'architect-mcp.json');
+  const folder = path.join(dir, 'work');
+  fs.writeFileSync(exe, '');
+  fs.writeFileSync(mcp, '{}');
+  fs.mkdirSync(folder);
+  try {
+    assert.throws(
+      () => buildExternalOpen({
+        exe,
+        sessionId: SESSION,
+        folder,
+        mcpConfigPath: mcp,
+        allowedProjects: 'vabes\ninjected',
+      }),
+      (e) => e.code === 'value-contains-newline',
+    );
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 test('buildExternalOpen rejects bad session id and paths with spaces', () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'vabes-ext-open-'));
   const exe = path.join(dir, 'cl aude.exe');
