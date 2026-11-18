@@ -70,16 +70,30 @@ function buildCycleCatalog(lanes, env) {
   return { cycles, cyclesTruncated: truncated ? true : undefined };
 }
 
+const CYCLE_NUMBER_CAP = 200;
+
 function cyclesByProject(lanes) {
   const grouped = {};
-  for (const lane of lanes) {
+  let count = 0;
+  let truncated = false;
+  const sorted = [...lanes].sort((a, b) => {
+    const ka = normalizeMcpProjectKey(a?.key);
+    const kb = normalizeMcpProjectKey(b?.key);
+    if (ka !== kb) return ka.localeCompare(kb);
+    return (Number(a?.n) || 0) - (Number(b?.n) || 0);
+  });
+  for (const lane of sorted) {
     const key = normalizeMcpProjectKey(lane?.key);
     if (!key) continue;
+    if (count >= CYCLE_NUMBER_CAP) {
+      truncated = true;
+      break;
+    }
     if (!grouped[key]) grouped[key] = [];
     grouped[key].push(Number(lane.n) || 0);
+    count += 1;
   }
-  for (const key of Object.keys(grouped)) grouped[key].sort((a, b) => a - b);
-  return grouped;
+  return { cycles: grouped, ...(truncated ? { cyclesTruncated: true } : {}) };
 }
 
 /** Keep the MCP result focused on operational facts; never expose raw logs or configuration. */
@@ -171,12 +185,12 @@ export function summarizeCycleStatus(status, projectKey, laneNumber, env = proce
   const lanes = lanesInStatusScope(status, env);
   const lane = lanes.find((row) => row?.n === laneNumber);
   if (!lane) {
-    return { error: 'No cycle with this number', cycles: cyclesByProject(lanes) };
+    return { error: 'No cycle with this number', ...cyclesByProject(lanes) };
   }
   const trueKey = normalizeMcpProjectKey(lane.key);
   const project = projects.find((row) => normalizeMcpProjectKey(row?.key) === trueKey);
   if (!project) {
-    return { error: 'No cycle with this number', cycles: cyclesByProject(lanes) };
+    return { error: 'No cycle with this number', ...cyclesByProject(lanes) };
   }
   const givenKey = normalizeMcpProjectKey(projectKey);
   const result = {

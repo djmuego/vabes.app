@@ -42,6 +42,26 @@ test('MCP workspace reading is project-bound, path-guarded and output-bounded', 
   }
 });
 
+test('workspace list stays in work scope when status scope is star', async () => {
+  const fixture = await fs.mkdtemp(path.join(os.tmpdir(), 'vabes-mcp-workspace-'));
+  const root = path.join(fixture, 'repo');
+  const env = {
+    VABES_MCP_KNOWLEDGE_ROOT: root,
+    VABES_MCP_STATUS_PROJECTS: '*',
+    VABES_MCP_ALLOWED_PROJECTS: 'vabes',
+    VABES_MCP_WORKSPACE_PROJECT: 'webmoon',
+  };
+  await fs.mkdir(root, { recursive: true });
+  await fs.writeFile(path.join(root, 'README.md'), 'visible');
+  try {
+    await assert.rejects(listMcpWorkspaceFiles({ project: 'webmoon' }, { env }), { code: 'project-not-allowed' });
+  } finally {
+    if (path.dirname(fixture) === os.tmpdir() && path.basename(fixture).startsWith('vabes-mcp-workspace-')) {
+      await fs.rm(fixture, { recursive: true, force: true });
+    }
+  }
+});
+
 test('MCP workspace listing is limited to 200 visible entries', async () => {
   const fixture = await fs.mkdtemp(path.join(os.tmpdir(), 'vabes-mcp-workspace-'));
   const env = { VABES_MCP_KNOWLEDGE_ROOT: fixture, VABES_MCP_ALLOWED_PROJECTS: 'demo', VABES_MCP_WORKSPACE_PROJECT: 'demo' };

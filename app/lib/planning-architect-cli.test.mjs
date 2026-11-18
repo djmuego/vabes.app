@@ -173,6 +173,91 @@ test('planning CLI passes project MCP scope in child environment', () => {
   } finally { setPlanningArchitectCliSpawnForTests(null); }
 });
 
+test('Claude prompt injects MCP status guidance; Cursor and Codex do not', () => {
+  const owlDir = fs.mkdtempSync(path.join(os.tmpdir(), 'vabes-architect-owl-'));
+  const statusRu = 'Не спрашивай у владельца ключи и номера';
+  const cases = [
+    { channel: 'claude', architectMode: 'advice', expectStatus: true },
+    { channel: 'claude', architectMode: 'work', expectStatus: true },
+    { channel: 'cursor', architectMode: 'advice', expectStatus: false },
+    { channel: 'codex', architectMode: 'work', expectStatus: false },
+    { channel: 'claude', architectMode: 'work', variant: 'owl', expectStatus: false },
+  ];
+  try {
+    for (const row of cases) {
+      let seenPrompt = '';
+      setPlanningArchitectCliSpawnForTests((cmd, args, opts) => {
+        const name = String(cmd).toLowerCase();
+        if (cmd === 'where.exe' || name.includes('where')) {
+          const exe = row.channel === 'claude' ? 'C:\\bin\\claude.exe' : row.channel === 'codex' ? 'C:\\bin\\codex.exe' : 'C:\\bin\\agent.exe';
+          return { status: 0, stdout: exe, stderr: '' };
+        }
+        if (args?.[0] === '--version' || args?.[0] === '-V') return { status: 0, stdout: '1', stderr: '' };
+        seenPrompt = String(opts?.input || args?.at(-1) || '');
+        if (row.channel === 'claude' && !row.variant) {
+          return { status: 0, stdout: JSON.stringify({ type: 'result', result: 'ok', session_id: 's', apiKeySource: 'none' }), stderr: '' };
+        }
+        return { status: 0, stdout: 'ok', stderr: '' };
+      });
+      const r = runPlanningArchitectCli({
+        channel: row.channel,
+        text: 'ping',
+        lang: 'ru',
+        architectMode: row.architectMode,
+        variant: row.variant,
+        owlDir,
+        architectScope: row.channel === 'claude' ? { mode: 'single', keys: ['vabes'], labels: ['Vabes'] } : undefined,
+      });
+      assert.equal(r.ok, true, row.channel);
+      if (row.expectStatus) {
+        assert.match(seenPrompt, /vabes_board_status/);
+        assert.match(seenPrompt, new RegExp(statusRu));
+      } else {
+        assert.doesNotMatch(seenPrompt, /vabes_board_status/);
+      }
+    }
+  } finally {
+    fs.rmSync(owlDir, { recursive: true, force: true });
+    setPlanningArchitectCliSpawnForTests(null);
+  }
+});
+
+test('architect child env keeps status star across scope modes and CLI modes', () => {
+  const table = [
+    { mode: 'single', keys: ['vabes'], work: 'vabes', architectMode: 'advice', channel: 'codex' },
+    { mode: 'single', keys: ['vabes'], work: 'vabes', architectMode: 'work', channel: 'claude' },
+    { mode: 'multi', keys: ['vabes', 'luna'], work: 'vabes,luna', architectMode: 'work', channel: 'codex' },
+    { mode: 'all', keys: ['vabes', 'luna', 'webmoon'], work: 'vabes,luna,webmoon', architectMode: 'advice', channel: 'cursor' },
+  ];
+  for (const row of table) {
+    setPlanningArchitectCliSpawnForTests((cmd, args, opts) => {
+      const name = String(cmd).toLowerCase();
+      if (cmd === 'where.exe' || name.includes('where')) {
+        const exe = row.channel === 'claude' ? 'C:\\bin\\claude.exe' : row.channel === 'codex' ? 'C:\\bin\\codex.exe' : 'C:\\bin\\agent.exe';
+        return { status: 0, stdout: exe, stderr: '' };
+      }
+      if (args?.[0] === '--version' || args?.[0] === '-V') return { status: 0, stdout: '1', stderr: '' };
+      assert.equal(opts.env.VABES_MCP_STATUS_PROJECTS, '*', row.mode);
+      assert.equal(opts.env.VABES_MCP_ALLOWED_PROJECTS, row.work, row.mode);
+      if (row.channel === 'claude') {
+        return { status: 0, stdout: JSON.stringify({ type: 'result', result: 'ok', session_id: 's', apiKeySource: 'none' }), stderr: '' };
+      }
+      return { status: 0, stdout: 'ok', stderr: '' };
+    });
+    try {
+      const r = runPlanningArchitectCli({
+        channel: row.channel,
+        text: 'ping',
+        lang: 'ru',
+        architectMode: row.architectMode,
+        architectScope: { mode: row.mode, keys: row.keys, labels: row.keys },
+        owlDir: fs.mkdtempSync(path.join(os.tmpdir(), 'vabes-architect-owl-')),
+      });
+      assert.equal(r.ok, true, row.mode);
+    } finally { setPlanningArchitectCliSpawnForTests(null); }
+  }
+});
+
 test('cursor channel: success stdout', () => {
   setPlanningArchitectCliSpawnForTests((cmd, args) => {
     const name = String(cmd).toLowerCase();

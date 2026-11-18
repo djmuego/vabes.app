@@ -154,3 +154,65 @@ test('cycle detail is scoped and excludes raw logs and recent history', () => {
   assert.equal(wrongProject.project, 'vabes');
   assert.match(wrongProject.note, /belongs to project/);
 });
+
+const CYCLE_ROW_KEYS = new Set(['project', 'number', 'name', 'role', 'vendor', 'state']);
+
+test('unknown-cycle suggestions cap at 200 numbers total', () => {
+  const many = {
+    projects: [{ key: 'vabes', name: 'Vabes', status: {} }],
+    lanes: Array.from({ length: 201 }, (_, i) => ({ n: i + 1, key: 'vabes', lane: `V-${i + 1}`, state: 'idle' })),
+  };
+  const miss = summarizeCycleStatus(many, '', 999, { VABES_MCP_STATUS_PROJECTS: '*' });
+  const listed = Object.values(miss.cycles).flat();
+  assert.equal(listed.length, 200);
+  assert.equal(miss.cyclesTruncated, true);
+});
+
+test('cycle catalog caps at 200 rows with truncation flag and exact allowed fields', () => {
+  const many = {
+    projects: [{ key: 'vabes', name: 'Vabes', status: {} }],
+    lanes: Array.from({ length: 205 }, (_, i) => ({
+      n: i + 1, key: 'vabes', lane: `V-${i + 1}`, role: 'r', vendor: 'v', state: 'idle',
+    })),
+  };
+  const view = summarizeBoardStatus(many, '', { VABES_MCP_STATUS_PROJECTS: '*' });
+  assert.equal(view.cycles.length, 200);
+  assert.equal(view.cyclesTruncated, true);
+  for (const row of view.cycles) {
+    assert.deepEqual(new Set(Object.keys(row)), CYCLE_ROW_KEYS);
+  }
+  const blob = JSON.stringify(view);
+  assert.doesNotMatch(blob, /launcher|configuration|\\\\scripts/i);
+});
+
+test('multi-cycle portfolio lists every scoped cycle and forbids stray fields', () => {
+  const rich = {
+    ...portfolio,
+    lanes: [
+      ...portfolio.lanes,
+      { n: 2, key: 'webmoon', lane: 'WM-2', role: 'code', vendor: 'cursor', state: 'working' },
+      { n: 3, key: 'luna', lane: 'L-3', role: 'plan', vendor: 'claude', state: 'idle' },
+    ],
+  };
+  const view = summarizeBoardStatus(rich, '', { VABES_MCP_STATUS_PROJECTS: '*' });
+  assert.equal(view.cycles.length, 5);
+  assert.deepEqual(view.cycles.map((c) => c.number).sort((a, b) => a - b), [2, 3, 8, 17, 1000]);
+  for (const row of view.cycles) {
+    assert.deepEqual(new Set(Object.keys(row)), CYCLE_ROW_KEYS);
+  }
+});
+
+test('out-of-scope errors include project keys and names; keys are trimmed', () => {
+  const env = { VABES_MCP_STATUS_PROJECTS: 'vabes' };
+  const boardErr = summarizeBoardStatus(portfolio, 'webmoon', env);
+  assert.match(boardErr.error, /not available/);
+  assert.equal(boardErr.projects.length, 1);
+  assert.equal(boardErr.projects[0].key, 'vabes');
+  const taskErr = summarizeProjectTasks(portfolio, 'webmoon', env);
+  assert.deepEqual(taskErr.projects, [{ key: 'vabes', name: 'Vabes' }]);
+  const paddedBoard = summarizeBoardStatus(portfolio, '  WebMoon  ', { VABES_MCP_STATUS_PROJECTS: '*' });
+  assert.equal(paddedBoard.project.key, 'webmoon');
+  assert.ok(summarizeProjectTasks(portfolio, '  webmoon  ', { VABES_MCP_STATUS_PROJECTS: '*' }).project);
+  const paddedCycle = summarizeCycleStatus(portfolio, '  WebMoon  ', 8, { VABES_MCP_STATUS_PROJECTS: '*' });
+  assert.equal(paddedCycle.project, 'webmoon');
+});
