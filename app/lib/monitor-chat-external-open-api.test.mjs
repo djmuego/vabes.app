@@ -79,14 +79,30 @@ test('external-open route auth, binding and copy target', async () => {
     method: 'POST',
     path: '/api/chat/external-open',
   };
-  assert.equal((await request(server, { ...base, headers: { ...base.headers, 'x-loops-token': '' } })).status, 403);
+  const ownerHeaders = { ...base.headers, 'x-vabes-owner-action': 'external-open' };
+  const validBody = JSON.stringify({
+    project: 'vabes', thread: 'architect', chatId: CHAT, mode: 'advice', target: 'copy',
+  });
   assert.equal((await request(server, {
     ...base,
-    headers: { host: 'evil.example:7090', 'x-loops-token': TOKEN, origin: 'http://127.0.0.1:7090', 'content-type': 'application/json' },
+    headers: { ...ownerHeaders, 'x-loops-token': '' },
+    body: validBody,
   })).status, 403);
   assert.equal((await request(server, {
     ...base,
-    headers: { ...base.headers, origin: 'http://evil.example:7090' },
+    headers: {
+      host: 'evil.example:7090',
+      'x-loops-token': TOKEN,
+      origin: 'http://127.0.0.1:7090',
+      'content-type': 'application/json',
+      'x-vabes-owner-action': 'external-open',
+    },
+    body: validBody,
+  })).status, 403);
+  assert.equal((await request(server, {
+    ...base,
+    headers: { ...ownerHeaders, origin: 'http://evil.example:7090' },
+    body: validBody,
   })).status, 403);
   assert.equal((await request(server, base)).status, 403);
   const unknown = await request(server, {
@@ -178,6 +194,68 @@ test('external-open route auth, binding and copy target', async () => {
   } finally {
     server?.close();
     busyServer?.close();
+    fs.rmSync(owlDir, { recursive: true, force: true });
+    fs.rmSync(exeDir, { recursive: true, force: true });
+  }
+});
+
+test('external-open rejects open race after resolveCli await', async () => {
+  const owlDir = fs.mkdtempSync(path.join(os.tmpdir(), 'vabes-ext-race-'));
+  const bridge = createClaudeChatSessionBridge(owlDir);
+  const identity = { project: 'vabes', thread: 'architect', chatId: CHAT };
+  await bridge.run(identity, {}, async () => ({ ok: true, sessionId: SESSION, reply: 'hi' }));
+  const externalOpen = createChatExternalOpenRegistry();
+  const exeDir = fs.mkdtempSync(path.join(os.tmpdir(), 'vabes-cli-race-'));
+  const exe = path.join(exeDir, 'claude.exe');
+  fs.writeFileSync(exe, '');
+  const repoRoot = path.resolve(exeDir);
+  const projects = { vabes: { name: 'Vabes', dispatch: path.join(owlDir, 'dispatch') } };
+  fs.mkdirSync(projects.vabes.dispatch, { recursive: true });
+  const terminalCreates = [];
+  let server;
+  try {
+    server = http.createServer((req, res) => {
+      void handleChatExternalOpenApi(req, res, {
+        token: TOKEN,
+        port: 7090,
+        projects,
+        owlDir,
+        repoRoot,
+        settings: () => ({ chat: { serviceV2: false } }),
+        bridge,
+        externalOpen,
+        resolveCli: async () => {
+          externalOpen.register(identity, 'race-term');
+          return exe;
+        },
+        terminal: {
+          createShellSession: (...args) => {
+            terminalCreates.push(args);
+            return { ok: true, session: { id: 'term-race' } };
+          },
+        },
+      });
+    });
+    await new Promise((r) => server.listen(0, r));
+    const resp = await request(server, {
+      method: 'POST',
+      path: '/api/chat/external-open',
+      headers: {
+        host: '127.0.0.1:7090',
+        'x-loops-token': TOKEN,
+        origin: 'http://127.0.0.1:7090',
+        'content-type': 'application/json',
+        'x-vabes-owner-action': 'external-open',
+      },
+      body: JSON.stringify({
+        project: 'vabes', thread: 'architect', chatId: CHAT, mode: 'advice', target: 'terminal', title: 'Race',
+      }),
+    });
+    assert.equal(resp.status, 409);
+    assert.equal(resp.body.error, 'already-open-outside');
+    assert.equal(terminalCreates.length, 0);
+  } finally {
+    server?.close();
     fs.rmSync(owlDir, { recursive: true, force: true });
     fs.rmSync(exeDir, { recursive: true, force: true });
   }
