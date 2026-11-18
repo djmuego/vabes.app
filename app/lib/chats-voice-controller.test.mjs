@@ -239,12 +239,13 @@ test('voice barge during speaking cancels synthesis once and keeps the same reco
   await new Promise((resolve) => setImmediate(resolve));
   assert.equal(f.controller.speak('Длинный ответ про цикл восемь и девять.').ok, true);
   await new Promise((resolve) => setImmediate(resolve));
-  assert.ok(f.recognitions[1]);
+  const bargeRec = f.recognitions[f.recognitions.length - 1];
+  assert.ok(bargeRec);
   const canceledBefore = f.synthesis.canceled || 0;
-  f.recognitions[1].interim('подожди новый вопрос');
+  bargeRec.interim('подожди новый вопрос');
   assert.equal(f.synthesis.canceled, canceledBefore + 1);
   assert.equal(f.controller.state, 'listening');
-  f.recognitions[1].final('подожди новый вопрос');
+  bargeRec.final('подожди новый вопрос');
   await new Promise((resolve) => setImmediate(resolve));
   assert.deepEqual(heard, ['вопрос', 'подожди новый вопрос']);
   f.controller.dispose();
@@ -264,6 +265,85 @@ test('thinking stop word silences the late reply but keeps it in the chat flow',
   await new Promise((resolve) => setImmediate(resolve));
   assert.equal(f.spoken.length, 0);
   assert.equal(f.controller.state, 'listening');
+  f.controller.dispose();
+});
+
+test('thinking stop on interim then final does not send stop to the architect', async () => {
+  const heard = [];
+  let resolveReply;
+  const pending = new Promise((resolve) => { resolveReply = resolve; });
+  const f = fixture({ bargeIn: 'voice', onTranscript: async (text) => { heard.push(text); return pending; } });
+  f.controller.start();
+  f.recognitions[0].final('длинный запрос');
+  await new Promise((resolve) => setImmediate(resolve));
+  f.recognitions[1].interim('стоп');
+  f.recognitions[1].final('стоп');
+  resolveReply('ok');
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.deepEqual(heard, ['длинный запрос']);
+  assert.equal(f.spoken.length, 0);
+  f.controller.dispose();
+});
+
+test('other speech during thinking is ignored', async () => {
+  const heard = [];
+  let resolveReply;
+  const pending = new Promise((resolve) => { resolveReply = resolve; });
+  const f = fixture({ bargeIn: 'voice', onTranscript: async (text) => { heard.push(text); return pending; } });
+  f.controller.start();
+  f.recognitions[0].final('длинный запрос');
+  await new Promise((resolve) => setImmediate(resolve));
+  f.recognitions[1].final('просто болтовня');
+  resolveReply('ok');
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.deepEqual(heard, ['длинный запрос']);
+  f.controller.dispose();
+});
+
+test('tap interrupt in thinking ends recognition and accepts a new phrase', async () => {
+  const heard = [];
+  let resolveReply;
+  const pending = new Promise((resolve) => { resolveReply = resolve; });
+  const f = fixture({ bargeIn: 'voice', onTranscript: async (text) => { heard.push(text); return pending; } });
+  f.controller.start();
+  f.recognitions[0].final('один');
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.equal(f.controller.interrupt().ok, true);
+  resolveReply('late');
+  await new Promise((resolve) => setImmediate(resolve));
+  const n = f.recognitions.length;
+  f.recognitions[n - 1].final('два');
+  resolveReply('ok');
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.deepEqual(heard, ['один', 'два']);
+  f.controller.dispose();
+});
+
+test('voice barge ignores a substring of the spoken reply at controller level', async () => {
+  const heard = [];
+  const f = fixture({
+    bargeIn: 'voice',
+    onTranscript: async (text) => { heard.push(text); return 'Цикл восемь уже запущен.'; },
+  });
+  f.controller.start();
+  f.recognitions[0].final('вопрос');
+  await new Promise((resolve) => setImmediate(resolve));
+  f.controller.speak('Цикл восемь уже запущен и работает.');
+  await new Promise((resolve) => setImmediate(resolve));
+  const idx = f.recognitions.length - 1;
+  f.recognitions[idx].interim('цикл восемь');
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.equal(heard.length, 1);
+  f.controller.dispose();
+});
+
+test('barge off keeps single recognition path while speaking', async () => {
+  const f = fixture({ bargeIn: 'off' });
+  f.controller.start();
+  f.recognitions[0].final('вопрос');
+  await new Promise((resolve) => setImmediate(resolve));
+  f.controller.speak('ответ');
+  assert.equal(f.recognitions.length, 1);
   f.controller.dispose();
 });
 

@@ -8,6 +8,7 @@ import {
   clampCallLobbyPos,
   applyCallLobbyPositionStyle,
   bindCallLobbyInteractions,
+  refreshCallLobbyLayout,
 } from './chats-call-lobby.mjs';
 import { renderChatsCallLobbyHTML } from './chats-hub.mjs';
 
@@ -82,6 +83,76 @@ test('bindCallLobbyInteractions stores drag and tap calls interrupt', () => {
   });
   handlers.pointerup({ pointerId: 1, clientX: 211, clientY: 261 });
   assert.deepEqual(interrupts, ['tap']);
+});
+
+test('refreshCallLobbyLayout clamps stored lobby fractions', () => {
+  const storage = { getItem: () => JSON.stringify({ x: 2, y: -0.3 }) };
+  const area = { getBoundingClientRect: () => ({ left: 0, top: 0, width: 500, height: 400 }) };
+  const lobby = {
+    style: {},
+    classList: { add() {}, remove() {} },
+    getBoundingClientRect: () => ({ width: 100, height: 80 }),
+  };
+  const pos = refreshCallLobbyLayout(lobby, area, storage);
+  assert.ok(pos.x <= 1);
+  assert.equal(pos.y, 0);
+});
+
+test('lobby sphere double click clears stored position', () => {
+  const storage = new Map([['tb6.chats.call.lobby.pos', JSON.stringify({ x: 0.5, y: 0.5 })]]);
+  const handlers = {};
+  const lobby = {
+    dataset: {},
+    style: {},
+    classList: { add() {}, remove() {} },
+    querySelector: (sel) => (String(sel).includes('sphere') ? sphere : bar),
+    contains: (n) => n === sphere || n === bar,
+    getBoundingClientRect: () => ({ left: 100, top: 100, width: 100, height: 80 }),
+    addEventListener(type, fn) { handlers[type] = fn; },
+  };
+  const sphere = { closest: (sel) => (String(sel).includes('sphere') ? sphere : null) };
+  const bar = { closest: () => null };
+  const area = { getBoundingClientRect: () => ({ left: 0, top: 0, width: 500, height: 400 }) };
+  bindCallLobbyInteractions({
+    lobby,
+    area,
+    storage: {
+      getItem: (k) => storage.get(k) ?? null,
+      setItem: (k, v) => storage.set(k, v),
+      removeItem: (k) => storage.delete(k),
+    },
+    getController: () => ({ state: 'listening' }),
+  });
+  handlers.dblclick({ target: sphere, preventDefault() {} });
+  assert.equal(storage.has('tb6.chats.call.lobby.pos'), false);
+});
+
+test('lobby sphere Space triggers interrupt while speaking', () => {
+  const interrupts = [];
+  const handlers = {};
+  const sphere = {
+    closest: (sel) => (String(sel).includes('sphere') ? sphere : null),
+    getAttribute: () => '0',
+    setAttribute: () => {},
+  };
+  const bar = { closest: () => null };
+  const lobby = {
+    dataset: {},
+    style: {},
+    classList: { add() {}, remove() {} },
+    querySelector: (sel) => (String(sel).includes('sphere') ? sphere : bar),
+    contains: (n) => n === sphere,
+    getBoundingClientRect: () => ({ left: 0, top: 0, width: 100, height: 80 }),
+    addEventListener(type, fn) { handlers[type] = fn; },
+  };
+  bindCallLobbyInteractions({
+    lobby,
+    area: { getBoundingClientRect: () => ({ left: 0, top: 0, width: 500, height: 400 }) },
+    storage: { getItem: () => null, setItem() {}, removeItem() {} },
+    getController: () => ({ state: 'speaking', interrupt: () => interrupts.push(1) }),
+  });
+  handlers.keydown({ target: sphere, key: ' ', preventDefault() {} });
+  assert.equal(interrupts.length, 1);
 });
 
 test('renderChatsCallLobbyHTML exposes lobby controls and barge hint', () => {

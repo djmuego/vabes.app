@@ -275,9 +275,12 @@ export function createChatsVoiceController(options) {
 
         if (thinkingStop && state === 'thinking') {
           if (!isChatsThinkingStopSpeech(text)) continue;
+          captured = true;
+          endRecognition();
           suppressNextSpeak = true;
           notify('listening');
-          continue;
+          if (!micMuted) armRecognition(epoch);
+          return;
         }
 
         if (state === 'speaking' && mode === 'voice' && isChatsOwnerBargeSpeech(text, currentSpokenText)) {
@@ -391,8 +394,8 @@ export function createChatsVoiceController(options) {
     bargeCancelDone = false;
     const keepListening = bargeInMode() === 'voice' && !micMuted;
     if (keepListening) {
-      if (recognition) recognition.interimResults = true;
-      else armRecognition(generation);
+      if (recognition) endRecognition();
+      armRecognition(generation);
     } else {
       endRecognition();
     }
@@ -430,10 +433,12 @@ export function createChatsVoiceController(options) {
   function interrupt() {
     if (!active) return { ok: false, error: 'not-active' };
     if (state === 'thinking') {
-      suppressNextSpeak = true;
+      endRecognition();
+      clearRetry();
       generation += 1;
+      suppressNextSpeak = true;
       notify('listening');
-      if (!micMuted && bargeInMode() === 'voice') armRecognition(generation);
+      if (!micMuted) armRecognition(generation);
       return { ok: true };
     }
     if (state !== 'speaking') return { ok: false, error: 'not-speaking' };
