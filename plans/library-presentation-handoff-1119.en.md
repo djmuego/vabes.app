@@ -1,24 +1,42 @@
-# Library presentation handoff — 2026-11-19
+# Library presentation — shared-page handoff (2026-11-19)
 
-Status: **prototype only; not ready for integration**. The shared `app/index.html` is actively owned, and this branch does not modify it. This handoff describes the precise integration boundary; no route, entitlement, data or provider changes are proposed.
+Standalone candidate for review only. The shared `app/index.html`, catalog, routes, approval controls and monitor are excluded. Coordinate with the page owner and recheck claims before integration; do not apply this handoff mechanically to a diverged page.
 
-## Proposed hooks in current `app/index.html`
+## Exact mount boundary
 
-1. Import `mountLibraryPresentation`, `matchesLibraryQuery`, and `libraryPresentationCss` from `./lib/library-presentation.mjs` in the existing library bootstrap. Append the CSS once and mount once on `#s-stack-library`, with `lang: () => LANG` and `onQuery: () => renderLibraryCatalogCards(LIBRARY_UI.catalog)`.
-2. At the end of `renderLibraryChrome`, after `VabesLibraryProfessionsStub.onChrome()`, call the mounted adapter's `sync()`. The professions module recreates its tab on every chrome render, so this order matters. Preserve its existing click handler and panel.
-3. In `filterLibraryCards`, after existing tab/chip filters, apply `matchesLibraryQuery(card, adapter.query)` only to the already returned cards. Never bypass the server projection or modify approval/permission behavior.
-4. Replace the current catch-to-empty in `loadLibraryCatalog` with distinct loading/error/empty state rendering, retaining the current API and token. Ensure stale responses cannot overwrite newer requests and make language switches update the adapter. Render honest no-results text when a search has zero matches.
-5. Add the generated artwork only as decorative (`alt=""`) in an actual empty state; use the local file and avoid inventing material cards. The fixture banner is illustrative only, not the proposed production placement.
+In the library script containing `LIBRARY_UI`, `renderLibraryChrome`, `filterLibraryCards`, `renderLibraryCatalogCards` and `renderKnowledgeLibraryPage`:
 
-## Required before review
+1. Define `let libraryPresentation = null, libraryMatches = () => true;` adjacent to `LIBRARY_UI`. At the existing library bootstrap, dynamically import `./lib/library-presentation.mjs`. Once loaded, insert a single `<style>` whose `textContent` is `libraryPresentationCss`, set `libraryMatches = m.matchesLibraryQuery`, and call:
 
-- Build and test an isolated integration against a snapshot of the current shared page; verify actual route, proposal form, professions details/wizard, tab keyboard focus, search and loading/error/empty states. This has not yet been done.
-- Complete the requested coherent set of card artwork and category icons. Only one empty-state illustration exists at present.
-- Verify desktop/tablet screenshots using the real page integration. The four current screenshots are a simplified local fixture with invented, visibly labelled examples and must not be represented as screenshots of the actual application.
-- Review contrast and responsive behavior on the actual shared shell and check current file claims again before any integration. Do not publish the draft links; their audit, immutable refs, hashes, license and age checks are missing.
+```js
+libraryPresentation = m.mountLibraryPresentation({
+  root: document.getElementById('s-stack-library'),
+  lang: () => LANG,
+  onQuery: () => renderLibraryCatalogCards(LIBRARY_UI.catalog),
+});
+renderLibraryChrome();
+renderLibraryCatalogCards(LIBRARY_UI.catalog);
+```
 
-## Evidence so far
+Mount only once; use a stable style ID to prevent duplicate injection. A failed import must leave the existing page intact. Existing module URLs must be served by the same static route as the professions module.
 
-`node --test app/lib/library-presentation.test.mjs`: 1 pass. `node tools/library-presentation-fixture.mjs`: local Edge fixture search, professions entry and horizontal overflow checks pass at 1440 and 1024. These checks do not establish integration correctness or preserve all existing behaviors.
+2. At the end of `renderLibraryChrome`, **after** `VabesLibraryProfessionsStub?.onChrome?.()`, invoke `libraryPresentation?.sync()`. The stub regenerates its navigation; reversing that order leaves professions in the primary tablist. When the existing professions dynamic import resolves, invoke `renderLibraryChrome()` once after registration so the secondary entry is available even if that import resolves after initial rendering. Do not change the stub's panel, click handler, data or feature flag.
 
-Image created using built-in ImageGen; prompt: quiet editorial illustration for a dark knowledge-library empty state, folded paper pages and a bookmark, matte paper, charcoal and muted sand, no text or logos. Converted to 640px WebP for the isolated prototype.
+3. In `filterLibraryCards`, retain the existing tab and chip filters and, before `return list`, append `list = list.filter(c => libraryMatches(c, libraryPresentation?.query || ''));`. This filters only the server's already authorized response and never changes its audience, approval gate, routes, or data. Search is scoped to the selected tab and chip. Distinguish a query with zero matches from a genuinely empty catalog in `renderLibraryCatalogCards`; keep `role="status"`.
+
+4. Current `loadLibraryCatalog` catches errors as `[]`, conflating failure with an empty catalog. The owner should show loading before the existing request, distinguish error from success/empty after it, and protect against stale request completion when switching language/tab. Preserve the API, headers, auth and data. This status wiring is **not implemented by the standalone adapter**, and must be reviewed with the real page.
+
+5. The existing profession navigation and card renderers must remain functional. The adapter moves only the regenerated professions button outside the primary tablist; it preserves the existing delegated `data-library-tab` activation and makes the primary tabs reachable while the profession panel is active. Preserve focus across any other page-owner rerenders and check ArrowLeft/ArrowRight/Home/End, Tab, Enter and Space in the integrated page.
+
+## Assets and draft
+
+- `app/assets/library-ux-1119/empty-library.webp` is decorative empty-state artwork; `cover-guides.webp` and `cover-practice.webp` are optional decorative card covers. Use empty `alt`, intrinsic dimensions and lazy loading; do not imply that a cover confers approval. None is inserted into real catalog data by this branch.
+- `category-icons.svg` contains `guide`, `practice` and `collection` symbols, using `currentColor`; a text label must accompany each icon. Confirm the existing static asset route before use.
+- `plans/library-draft-links-1119.ru.md` is a human review queue, not valid published catalog data. Official source purpose was checked, but pinned bytes, hashes, license terms, child-safety and audit remain unknown. MDN links to partner material. Neither draft may be promoted without the full existing contract and owner decision.
+- The three raster assets were created with built-in ImageGen. Prompts: quiet dark library paper still life; respectively folded pages and bookmark (empty state), an open paper guide and bookmark, and folded paper with overlapping tabs (practice). Charcoal/sand, no text or logos. Converted locally to 640×360 WebP; each is under 4 KiB. Icons are original SVG paths matching the existing 1.6px outline vocabulary.
+
+## Evidence and remaining integration gate
+
+`node --test app/lib/library-presentation.test.mjs app/lib/library-professions-stub.test.mjs`: 5/5 passed. `node tools/library-presentation-fixture.mjs`: Edge, localhost-only, 1440×900 and 1024×900; search, no-match state, primary arrow/Home selection and focus, secondary Enter and focus, actual professions module detail/back/wizard, return to search, no horizontal overflow or page errors passed. Four screenshots in `docs/screenshots/library-ux-1119/` show labelled draft examples, not the actual live page. The test uses real standalone professions and presentation modules but a synthetic shell and synthetic catalog, so it does not prove shared-page routes, fetch states, proposal/admin permissions or runtime CSS compatibility.
+
+Before integration acceptance: run the same keyboard and visual checks against an isolated current-page snapshot, including delayed/failed catalog fetch and actual approved and empty responses, proposal flow, existing permissions, narrow viewport and focus on language changes. Verify source link behavior separately using approved local fixtures, not external browser targets. Do not deploy, restart or modify product data as part of this handoff.

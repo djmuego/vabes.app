@@ -20,6 +20,16 @@ export function mountLibraryPresentation({ root, lang, onQuery }) {
   const secondary = document.createElement('div');
   secondary.className = 'library-discovery__secondary';
   section.append(label, secondary);
+  // The existing chrome recreates the profession entry during activation.
+  secondary.addEventListener('click', event => {
+    if (!event.target.closest('[data-library-tab="professions"]')) return;
+    const activated = event.target.closest('[data-library-tab="professions"]');
+    setTimeout(() => {
+      if (document.activeElement === document.body || document.activeElement === activated) {
+        secondary.querySelector('[data-library-tab="professions"]')?.focus();
+      }
+    }, 0);
+  });
   root.querySelector('#libraryTabList').before(section);
   input.addEventListener('input', () => onQuery(input.value));
   root.querySelector('#libraryTabList').addEventListener('keydown', event => {
@@ -40,6 +50,9 @@ export function mountLibraryPresentation({ root, lang, onQuery }) {
     const tab = root.querySelector('#libraryTabList [data-library-tab="professions"]');
     if (tab) { tab.removeAttribute('role'); tab.removeAttribute('aria-selected'); tab.tabIndex = 0; secondary.replaceChildren(tab); }
     const selected = root.querySelector('#libraryPanelProfessions')?.hidden === false;
+    // The secondary view is not a tab: keep a primary tab reachable from Tab.
+    const primary = [...root.querySelectorAll('#libraryTabList [data-library-tab]')];
+    if (selected && primary.length && !primary.some(button => button.tabIndex === 0)) primary[0].tabIndex = 0;
     secondary.querySelector('button')?.setAttribute('aria-current', selected ? 'page' : 'false');
     section.hidden = selected || root.querySelector('#libraryPanelStacks')?.hidden === false;
     // Professions remains reachable while its panel is open.
