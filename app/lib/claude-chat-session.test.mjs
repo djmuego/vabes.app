@@ -42,6 +42,26 @@ test('Claude chat resumes its own durable session without replaying prior histor
   } finally { f.close(); }
 });
 
+test('Claude bridge lookup and external-open guard', async () => {
+  const f = fixture();
+  let externallyOpen = false;
+  const bridge = createClaudeChatSessionBridge(f.dir, fs, {
+    externalOpen: { isOpen: () => externallyOpen },
+  });
+  const identity = { project: 'vabes', thread: 'architect', chatId: CHAT_A };
+  try {
+    assert.equal((await bridge.lookup(identity)).status, 'none');
+    await bridge.run(identity, {}, async () => ({ ok: true, sessionId: SESSION_A, reply: 'x' }));
+    const bound = await bridge.lookup(identity);
+    assert.equal(bound.status, 'ok');
+    assert.equal(bound.sessionId, SESSION_A);
+    externallyOpen = true;
+    const blocked = await bridge.run(identity, {}, async () => { throw new Error('called'); });
+    assert.match(blocked.message, /Claude Code — пишите там/);
+    assert.equal(bridge.isBusy(identity), false);
+  } finally { f.close(); }
+});
+
 test('Claude chat binding rejects malformed identities and does not replace a session on failure', async () => {
   const f = fixture();
   const bridge = createClaudeChatSessionBridge(f.dir);

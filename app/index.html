@@ -1694,6 +1694,14 @@ body.dashboard-sec-chats .chats-vsc-chat-head-btn{display:grid;place-items:cente
 body.dashboard-sec-chats .chats-vsc-chat-head-btn:hover{color:var(--brand);border-color:color-mix(in srgb,var(--brand) 45%,var(--line));background:var(--card2)}
 body.dashboard-sec-chats .chats-vsc-chat-head-btn--call{border-color:color-mix(in srgb,var(--bad) 38%,var(--line));background:color-mix(in srgb,var(--bad) 9%,var(--card2));color:var(--bad)}
 body.dashboard-sec-chats .chats-vsc-chat-head-btn--call:hover{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 18%,var(--card2));color:var(--ink)}
+body.dashboard-sec-chats .chats-vsc-external-open{position:relative;display:inline-flex}
+body.dashboard-sec-chats .chats-vsc-external-open>summary{list-style:none;cursor:pointer}
+body.dashboard-sec-chats .chats-vsc-external-open>summary::-webkit-details-marker{display:none}
+body.dashboard-sec-chats .chats-vsc-external-open[data-chats-external-state=wrong-route]>summary{opacity:.45;cursor:not-allowed}
+body.dashboard-sec-chats .chats-vsc-external-banner{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:6px 12px;border-bottom:1px solid var(--line);background:color-mix(in srgb,var(--brand) 8%,var(--card));font:12px/1.35 var(--sans);color:var(--ink)}
+body.dashboard-sec-chats .chats-vsc-external-banner[hidden]{display:none!important}
+body.dashboard-sec-chats .chats-vsc-external-banner p{margin:0;flex:1;min-width:12rem}
+body.dashboard-sec-chats .chats-vsc-external-open-hint{margin:4px 0 0;padding:0 8px 6px;font:11px/1.3 var(--sans)}
 body.dashboard-sec-chats .chats-vsc-chat-search-row{flex:none;width:100%;max-height:calc(var(--chats-top-chrome-soft-max,150px) - 44px);padding:0 10px 8px;border-bottom:1px solid var(--line);background:var(--card);overflow:auto}
 body.dashboard-sec-chats .chats-vsc-chat-search{width:100%;min-height:34px;padding:6px 10px;border:1px solid var(--line);border-radius:9px;background:var(--card2);color:var(--ink);font:12px/1.3 var(--sans)}
 body.dashboard-sec-chats .chats-vsc-chat-search::placeholder{color:var(--mut)}
@@ -22938,8 +22946,56 @@ function renderChatsVscStatusBar(esc, language, { projectKey, channel, pct, acti
   </footer>`;
 }
 
+/** Claude Code «open in terminal» menu (AUD-09A). */
+function renderChatsClaudeExternalOpenMenu(esc, language, channel, openOutside = false) {
+  const ch = normalizeChatsChannelId(channel);
+  const label = esc(tr(language, 'Открыть в…', 'Open in…'));
+  const terminal = esc(tr(language, 'Claude Code в терминале', 'Claude Code in terminal'));
+  const copy = esc(tr(language, 'Скопировать команду', 'Copy command'));
+  const hint = esc(tr(
+    language,
+    'На телефоне: в открывшейся сессии наберите /remote-control — беседа появится в приложении Claude и на claude.ai/code',
+    'On your phone: type /remote-control in the opened session — the chat appears in the Claude app and at claude.ai/code',
+  ));
+  const wrongRoute = esc(tr(language, 'Пока только для маршрута Claude', 'Claude route only for now'));
+  if (ch !== 'claude') {
+    return `<details class="chats-vsc-external-open" data-chats-external-open data-chats-external-state="wrong-route">
+    <summary class="chats-vsc-chat-head-btn" title="${wrongRoute}">${label}</summary>
+    <div class="chats-vsc-chat-head-menu" role="menu">
+      <button type="button" role="menuitem" data-chats-external-open-terminal disabled>${terminal}</button>
+      <button type="button" role="menuitem" data-chats-external-open-copy disabled>${copy}</button>
+      <p class="mut chats-vsc-external-open-hint">${wrongRoute}</p>
+    </div>
+  </details>`;
+  }
+  return `<details class="chats-vsc-external-open" data-chats-external-open data-chats-external-state="${openOutside ? 'open' : 'ready'}">
+    <summary class="chats-vsc-chat-head-btn" aria-label="${label}" title="${label}"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 8 5-5 5 5"/><path d="M5 21h14"/></svg></summary>
+    <div class="chats-vsc-chat-head-menu" role="menu">
+      <button type="button" role="menuitem" data-chats-external-open-terminal${openOutside ? ' disabled' : ''}>${terminal}</button>
+      <button type="button" role="menuitem" data-chats-external-open-copy>${copy}</button>
+      <p class="mut chats-vsc-external-open-hint">${hint}</p>
+    </div>
+  </details>`;
+}
+
+function renderChatsClaudeExternalOpenBanner(esc, language, openOutside = false) {
+  if (!openOutside) {
+    return `<div class="chats-vsc-external-banner" data-chats-external-banner hidden></div>`;
+  }
+  const text = esc(tr(
+    language,
+    'Беседа открыта в Claude Code — пишите там. Закройте вкладку терминала или верните управление, чтобы снова писать в Vabes.',
+    'This chat is open in Claude Code — continue there. Close the terminal tab or reclaim control to write in Vabes again.',
+  ));
+  const reclaim = esc(tr(language, 'Вернуть управление', 'Reclaim control'));
+  return `<div class="chats-vsc-external-banner" data-chats-external-banner role="status" aria-live="polite">
+    <p>${text}</p>
+    <button type="button" class="btn btn--ghost" data-chats-external-reclaim>${reclaim}</button>
+  </div>`;
+}
+
 /** Slim chat title row (replaces removed titlebar + VS Code tab). */
-function renderChatsVscChatHead(esc, language, projectKey, projectName, threads, activeThreadId, activeChatName, workspaceOpen = true, orchestratorScope = false) {
+function renderChatsVscChatHead(esc, language, projectKey, projectName, threads, activeThreadId, activeChatName, workspaceOpen = true, orchestratorScope = false, channel = 'cursor', externalOpenOutside = false) {
   if (!projectKey) return '';
   const list = Array.isArray(threads) ? threads : [];
   const thread = list.find((t) => String(t?.id) === String(activeThreadId || ORCHESTRATOR_THREAD_ID));
@@ -22964,6 +23020,7 @@ function renderChatsVscChatHead(esc, language, projectKey, projectName, threads,
     <button type="button" class="chats-vsc-architect-mode" data-architect-mode-chip data-mode="advice" aria-pressed="false">${esc(tr(language, 'Совет', 'Advice'))}</button>
     <div class="chats-vsc-chat-head-actions" data-chats-chat-head-actions>
       <span class="chats-vsc-voice-status" data-chats-voice-status role="status" aria-live="polite" hidden></span>
+      ${renderChatsClaudeExternalOpenMenu(esc, language, channel, externalOpenOutside)}
       <button type="button" class="chats-vsc-chat-head-btn chats-vsc-chat-head-btn--call chats-vsc-chat-head-call" data-planning-voice-call aria-pressed="false" aria-label="${callLabel}" title="${callLabel}"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h3l1.4 4-1.8 1.8a15 15 0 0 0 6.6 6.6L17 13.6l4 1.4v3a3 3 0 0 1-3.3 3A18 18 0 0 1 3 6.3 3 3 0 0 1 6 3Z"/></svg></button>
       <button type="button" class="chats-vsc-workspace-toggle" data-chats-workspace-toggle aria-label="${esc(workspaceOpen ? tr(language, 'Развернуть чат', 'Expand chat') : tr(language, 'Показать рабочую область', 'Show workspace'))}" title="${esc(workspaceOpen ? tr(language, 'Развернуть чат', 'Expand chat') : tr(language, 'Показать рабочую область', 'Show workspace'))}" aria-expanded="${workspaceOpen}"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M14 4v16"/></svg></button>
     </div>
@@ -23252,7 +23309,8 @@ function renderChatsHubPage(ctx) {
   const workbench = projectKey
     ? `${sidebar}
     <div class="chats-vsc-workbench${ctx.workspaceOpen === false ? ' chats-vsc-workbench--chat-only' : ''}">
-      ${renderChatsVscChatHead(esc, language, projectKey, projectName, threads, activeThreadId, ctx.activeChatName, ctx.workspaceOpen !== false, orchestratorScope)}
+      ${renderChatsVscChatHead(esc, language, projectKey, projectName, threads, activeThreadId, ctx.activeChatName, ctx.workspaceOpen !== false, orchestratorScope, channel, ctx.externalOpenOutside === true)}
+      ${renderChatsClaudeExternalOpenBanner(esc, language, ctx.externalOpenOutside === true)}
        <div class="chats-vsc-split"><div class="chats-vsc-dialogue"><div class="chats-vsc-editor" data-chats-hub-body>${editorBody}${meterHidden}</div>
       ${renderChatsVscBottomDock(esc, language, {
         activeChannel: channel,
@@ -24603,6 +24661,8 @@ globalThis.VabesChatsHub = Object.freeze({
   renderChatsCliSphereHTML,
   renderChatsCliRouteStripHTML,
   renderChatsAgentTerminalDockHTML,
+  renderChatsClaudeExternalOpenMenu,
+  renderChatsClaudeExternalOpenBanner,
   renderChatsHubPage,
   CHATS_PROJECT_COLORS,
   loadChatsProjectAppearance,
@@ -26629,7 +26689,8 @@ function renderChatsPage(force){const uiKey=chatsHubProjectKey();if(uiKey)syncAr
  const keepInputFocus=!!oldInput&&document.activeElement===oldInput;
  let savedWorkspaceTab=chatsWsGet('chats.workspace.tab','project');
  if(savedWorkspaceTab==='hub'){savedWorkspaceTab='project';lsSet('chats.workspace.tab','project');lsSet(chatsWsStore('chats.workspace.tab'),'project');}
-  host.innerHTML=VabesChatsHub.renderChatsHubPage({esc,language:LANG,projects,projectKey:key,projectName:name,messages,planningPanelHtml:planningPanel,planningComposeHtml,contextPercent,activeChannel,activeTerminalChannel:activeTerminal,planningChatThreads,projectChatThreadsByKey,planningActiveThreadId:planningActiveThread,navFocus:CHATS_NAV_FOCUS,workspaceScope:orchFocus?'all':'project',workspaceProjectKey:CHATS_WS_KEY,projectsOverview,sidebarCollapsed:ls('chats.sidebar.collapsed','0')==='1',projectsRoot:CHATS_PROJECTS_ROOT&&!CHATS_PROJECTS_ROOT.unsupported?{name:CHATS_PROJECTS_ROOT.name,available:!!CHATS_PROJECTS_ROOT.available,projectsRoot:CHATS_PROJECTS_ROOT.projectsRoot||'',suggested:CHATS_PROJECTS_ROOT.suggested||''}:null,activeChatName,metaLastMessageAt:planningSidebarLastMessageAt(META_ARCHITECT_STORAGE_KEY,'architect'),workspaceTab:savedWorkspaceTab,workspaceOpen:ls('chats.workspace.open','1')!=='0',busyChats:planningBusyChatKeys()});
+  host.innerHTML=VabesChatsHub.renderChatsHubPage({esc,language:LANG,projects,projectKey:key,projectName:name,messages,planningPanelHtml:planningPanel,planningComposeHtml,contextPercent,activeChannel,activeTerminalChannel:activeTerminal,planningChatThreads,projectChatThreadsByKey,planningActiveThreadId:planningActiveThread,navFocus:CHATS_NAV_FOCUS,workspaceScope:orchFocus?'all':'project',workspaceProjectKey:CHATS_WS_KEY,projectsOverview,sidebarCollapsed:ls('chats.sidebar.collapsed','0')==='1',projectsRoot:CHATS_PROJECTS_ROOT&&!CHATS_PROJECTS_ROOT.unsupported?{name:CHATS_PROJECTS_ROOT.name,available:!!CHATS_PROJECTS_ROOT.available,projectsRoot:CHATS_PROJECTS_ROOT.projectsRoot||'',suggested:CHATS_PROJECTS_ROOT.suggested||''}:null,activeChatName,metaLastMessageAt:planningSidebarLastMessageAt(META_ARCHITECT_STORAGE_KEY,'architect'),workspaceTab:savedWorkspaceTab,workspaceOpen:ls('chats.workspace.open','1')!=='0',busyChats:planningBusyChatKeys(),externalOpenOutside:!!loadChatsExternalOpenSession(key,planningActiveThread)});
+  syncChatsExternalOpenUi();
  syncChatsOrchestratorClock();
  syncChatsSidebarBusy();
  syncChatsSidebarSensors();
@@ -26880,6 +26941,78 @@ function planningArchitectModeKey(key,threadId){const tid=String(threadId||getPl
 function loadPlanningArchitectMode(key,threadId){return ls(planningArchitectModeKey(key,threadId),'advice')==='work'?'work':'advice';}
 function architectModeChipLabels(lang,mode){return mode==='work'?(lang==='en'?['Work','Advice']:['Работа','Совет']):(lang==='en'?['Advice','Work']:['Совет','Работа']);}
 function syncArchitectModeChip(key,threadId){const chip=document.querySelector('[data-architect-mode-chip]');if(!chip)return;const mode=loadPlanningArchitectMode(key,threadId);const labels=architectModeChipLabels(LANG,mode);chip.dataset.mode=mode;chip.textContent=labels[0];chip.setAttribute('aria-pressed',mode==='work'?'true':'false');chip.title=mode==='work'?(LANG==='en'?'Work mode: the architect may change files in the project folder.':'Режим «Работа»: архитектор может менять файлы в папке проекта.'):(LANG==='en'?'Advice mode: read-only recommendations.':'Режим «Совет»: только рекомендации без изменений.');}
+const CHATS_EXTERNAL_OPEN_LS='vabes.chats.externalOpen.v1';
+function chatsExternalOpenStorageKey(key,threadId){
+ const scope=planningHistoryScope(key,threadId);
+ const id=globalThis.VabesChatsHub?.ensureActiveChatId?.({storage:localStorage,scope});
+ if(!id?.ok)return '';
+ return CHATS_EXTERNAL_OPEN_LS+'.'+String(key)+'|'+String(threadId)+'|'+id.chatId;
+}
+function loadChatsExternalOpenSession(key,threadId){
+ const raw=ls(chatsExternalOpenStorageKey(key,threadId),'');
+ if(!raw)return null;
+ try{return JSON.parse(raw);}catch{return null;}
+}
+function saveChatsExternalOpenSession(key,threadId,data){
+ const storageKey=chatsExternalOpenStorageKey(key,threadId);
+ if(!storageKey)return;
+ if(data)lsSet(storageKey,JSON.stringify(data));else localStorage.removeItem(storageKey);
+}
+function syncChatsExternalOpenUi(){
+ const hub=document.querySelector('[data-chats-hub]');
+ if(!hub)return;
+ const key=chatsHubProjectKey();
+ const thread=planningMessagesThreadId(key);
+ const stored=!!loadChatsExternalOpenSession(key,thread);
+ hub.querySelector('[data-chats-external-open]')?.setAttribute('data-chats-external-state',stored?'open':'ready');
+ const terminalBtn=hub.querySelector('[data-chats-external-open-terminal]');
+ if(terminalBtn)terminalBtn.disabled=stored||loadPlanningChannel(key)!=='claude';
+ const banner=hub.querySelector('[data-chats-external-banner]');
+ if(banner)banner.hidden=!stored;
+}
+async function requestChatExternalOpen(target){
+ const key=chatsHubProjectKey();
+ const thread=planningMessagesThreadId(key);
+ if(loadPlanningChannel(key)!=='claude'){toast(LANG==='en'?'Open in Claude Code is only for the Claude route.':'«Открыть в Claude Code» пока только для маршрута Claude.');return;}
+ const chatIdentity=globalThis.VabesChatsHub?.ensureActiveChatId?.({storage:localStorage,scope:planningHistoryScope(key,thread)});
+ if(!chatIdentity?.ok){toast(LANG==='en'?'Could not resolve this chat.':'Не удалось определить этот чат.');return;}
+ const title=globalThis.VabesChatsHub?.getActiveChatMetadata?.({storage:localStorage,scope:planningHistoryScope(key,thread)})?.name||'';
+ const response=await fetch('/api/chat/external-open',{method:'POST',headers:{'content-type':'application/json','x-loops-token':TOKEN,'x-vabes-owner-action':'external-open'},body:JSON.stringify({project:key,thread,chatId:chatIdentity.chatId,mode:loadPlanningArchitectMode(key,thread),target,title}),cache:'no-store'});
+ const data=await response.json().catch(()=>({}));
+ if(!response.ok){
+  const msg=data.message||data.error||(LANG==='en'?'Could not open Claude Code.':'Не удалось открыть Claude Code.');
+  toast(String(msg));return null;
+ }
+ if(target==='copy'&&data.command){
+  try{await navigator.clipboard.writeText(data.command);toast(LANG==='en'?'Command copied.':'Команда скопирована.');}catch{toast(data.command);}
+  return data;
+ }
+ if(target==='terminal'&&data.terminalSessionId){
+  saveChatsExternalOpenSession(key,thread,{terminalSessionId:data.terminalSessionId,at:Date.now()});
+  lsSet(chatsWsStore('chats.workspace.tab'),'terminal');
+  lsSet('chats.workspace.open','1');
+  renderChatsPage(true);
+  const host=$('chatsHubHost')?.querySelector('[data-chat-terminal]');
+  if(host){host.dataset.terminalSession=data.terminalSessionId;syncChatsTerminal();}
+  syncChatsExternalOpenUi();
+ }
+ return data;
+}
+async function reclaimChatsExternalOpen(){
+ const key=chatsHubProjectKey();
+ const thread=planningMessagesThreadId(key);
+ const row=loadChatsExternalOpenSession(key,thread);
+ if(!row?.terminalSessionId)return;
+ const ok=confirm(LANG==='en'?'Close the Claude Code terminal tab and return control to Vabes?':'Закрыть вкладку терминала с Claude Code и вернуть управление Vabes?');
+ if(!ok)return;
+ const url=new URL('/api/chat-terminal',location.origin);
+ url.searchParams.set('project',key);
+ url.searchParams.set('session',row.terminalSessionId);
+ await fetch(url,{method:'POST',headers:{'content-type':'application/json','x-loops-token':TOKEN},body:JSON.stringify({action:'close'}),cache:'no-store'});
+ saveChatsExternalOpenSession(key,thread,null);
+ renderChatsPage(true);
+ syncChatsExternalOpenUi();
+}
 async function togglePlanningArchitectMode(key,threadId){
  const cur=loadPlanningArchitectMode(key,threadId);
  const next=cur==='work'?'advice':'work';
@@ -28247,7 +28380,7 @@ document.addEventListener('click',event=>{
  if(trig){event.preventDefault();const wrap=trig.closest('[data-chats-compose-overflow]');const menu=wrap?.querySelector('[data-chats-compose-menu]');if(!menu)return;const willOpen=menu.hasAttribute('hidden');closeChatsComposeOverflowMenus();if(willOpen){CHATS_COMPOSE_MENU_OPEN=true;menu.removeAttribute('hidden');trig.setAttribute('aria-expanded','true');}return;}
  if(!event.target.closest?.('[data-chats-compose-overflow]'))closeChatsComposeOverflowMenus();
 });
-document.addEventListener('click',event=>{const modeChip=event.target.closest?.('[data-architect-mode-chip]');if(modeChip){const key=chatsHubProjectKey();const thread=planningMessagesThreadId(key);void togglePlanningArchitectMode(key,thread);return;}const histBtn=event.target.closest?.('[data-planning-chat-history]');if(histBtn&&!histBtn.disabled){const inChats=!!histBtn.closest('[data-chats-hub]');const key=resolvePlanningProjectKey(inChats?chatsHubProjectKey():PROJECT_FOCUS_KEY);if(!key)return;openPlanningHistory(key,planningMessagesThreadId(key));return;}const newBtn=event.target.closest?.('[data-planning-chat-new]');if(newBtn&&!newBtn.disabled){const inChats=!!newBtn.closest('[data-chats-hub]');const key=resolvePlanningProjectKey(inChats?chatsHubProjectKey():PROJECT_FOCUS_KEY);if(!key)return;void startNamedPlanningChat(key,planningMessagesThreadId(key));return;}const clear=event.target.closest?.('[data-planning-file-clear]');const attachTrig=event.target.closest?.('[data-planning-file-trigger]');if(clear||attachTrig){event.preventDefault();const form=(clear||attachTrig).closest('[data-planning-form]');const scope=form?.dataset.planningDraftScope;if(!scope||scope!==activePlanningDraftScope())return;if(clear||PLANNING_ATTACHMENTS.has(scope)){clearPlanningAttach(scope,form);return;}const input=form.querySelector('[data-planning-file]');if(input&&!input.disabled)input.click();}});
+document.addEventListener('click',event=>{const extTerminal=event.target.closest?.('[data-chats-external-open-terminal]');if(extTerminal&&!extTerminal.disabled){event.preventDefault();extTerminal.closest('details')?.removeAttribute('open');void requestChatExternalOpen('terminal');return;}const extCopy=event.target.closest?.('[data-chats-external-open-copy]');if(extCopy&&!extCopy.disabled){event.preventDefault();extCopy.closest('details')?.removeAttribute('open');void requestChatExternalOpen('copy');return;}const extReclaim=event.target.closest?.('[data-chats-external-reclaim]');if(extReclaim){event.preventDefault();void reclaimChatsExternalOpen();return;}const modeChip=event.target.closest?.('[data-architect-mode-chip]');if(modeChip){const key=chatsHubProjectKey();const thread=planningMessagesThreadId(key);void togglePlanningArchitectMode(key,thread);return;}const histBtn=event.target.closest?.('[data-planning-chat-history]');if(histBtn&&!histBtn.disabled){const inChats=!!histBtn.closest('[data-chats-hub]');const key=resolvePlanningProjectKey(inChats?chatsHubProjectKey():PROJECT_FOCUS_KEY);if(!key)return;openPlanningHistory(key,planningMessagesThreadId(key));return;}const newBtn=event.target.closest?.('[data-planning-chat-new]');if(newBtn&&!newBtn.disabled){const inChats=!!newBtn.closest('[data-chats-hub]');const key=resolvePlanningProjectKey(inChats?chatsHubProjectKey():PROJECT_FOCUS_KEY);if(!key)return;void startNamedPlanningChat(key,planningMessagesThreadId(key));return;}const clear=event.target.closest?.('[data-planning-file-clear]');const attachTrig=event.target.closest?.('[data-planning-file-trigger]');if(clear||attachTrig){event.preventDefault();const form=(clear||attachTrig).closest('[data-planning-form]');const scope=form?.dataset.planningDraftScope;if(!scope||scope!==activePlanningDraftScope())return;if(clear||PLANNING_ATTACHMENTS.has(scope)){clearPlanningAttach(scope,form);return;}const input=form.querySelector('[data-planning-file]');if(input&&!input.disabled)input.click();}});
 function toggleProjectSectionNav(){
  if(document.body.classList.contains('ppl-workspace-focus')){
   PROJECT_PLANNING_MENU_PIN=true;syncProjectPaneFocus();renderProjectPage();return;

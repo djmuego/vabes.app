@@ -456,8 +456,56 @@ function renderChatsVscStatusBar(esc, language, { projectKey, channel, pct, acti
   </footer>`;
 }
 
+/** Claude Code «open in terminal» menu (AUD-09A). */
+export function renderChatsClaudeExternalOpenMenu(esc, language, channel, openOutside = false) {
+  const ch = normalizeChatsChannelId(channel);
+  const label = esc(tr(language, 'Открыть в…', 'Open in…'));
+  const terminal = esc(tr(language, 'Claude Code в терминале', 'Claude Code in terminal'));
+  const copy = esc(tr(language, 'Скопировать команду', 'Copy command'));
+  const hint = esc(tr(
+    language,
+    'На телефоне: в открывшейся сессии наберите /remote-control — беседа появится в приложении Claude и на claude.ai/code',
+    'On your phone: type /remote-control in the opened session — the chat appears in the Claude app and at claude.ai/code',
+  ));
+  const wrongRoute = esc(tr(language, 'Пока только для маршрута Claude', 'Claude route only for now'));
+  if (ch !== 'claude') {
+    return `<details class="chats-vsc-external-open" data-chats-external-open data-chats-external-state="wrong-route">
+    <summary class="chats-vsc-chat-head-btn" title="${wrongRoute}">${label}</summary>
+    <div class="chats-vsc-chat-head-menu" role="menu">
+      <button type="button" role="menuitem" data-chats-external-open-terminal disabled>${terminal}</button>
+      <button type="button" role="menuitem" data-chats-external-open-copy disabled>${copy}</button>
+      <p class="mut chats-vsc-external-open-hint">${wrongRoute}</p>
+    </div>
+  </details>`;
+  }
+  return `<details class="chats-vsc-external-open" data-chats-external-open data-chats-external-state="${openOutside ? 'open' : 'ready'}">
+    <summary class="chats-vsc-chat-head-btn" aria-label="${label}" title="${label}"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 8 5-5 5 5"/><path d="M5 21h14"/></svg></summary>
+    <div class="chats-vsc-chat-head-menu" role="menu">
+      <button type="button" role="menuitem" data-chats-external-open-terminal${openOutside ? ' disabled' : ''}>${terminal}</button>
+      <button type="button" role="menuitem" data-chats-external-open-copy>${copy}</button>
+      <p class="mut chats-vsc-external-open-hint">${hint}</p>
+    </div>
+  </details>`;
+}
+
+export function renderChatsClaudeExternalOpenBanner(esc, language, openOutside = false) {
+  if (!openOutside) {
+    return `<div class="chats-vsc-external-banner" data-chats-external-banner hidden></div>`;
+  }
+  const text = esc(tr(
+    language,
+    'Беседа открыта в Claude Code — пишите там. Закройте вкладку терминала или верните управление, чтобы снова писать в Vabes.',
+    'This chat is open in Claude Code — continue there. Close the terminal tab or reclaim control to write in Vabes again.',
+  ));
+  const reclaim = esc(tr(language, 'Вернуть управление', 'Reclaim control'));
+  return `<div class="chats-vsc-external-banner" data-chats-external-banner role="status" aria-live="polite">
+    <p>${text}</p>
+    <button type="button" class="btn btn--ghost" data-chats-external-reclaim>${reclaim}</button>
+  </div>`;
+}
+
 /** Slim chat title row (replaces removed titlebar + VS Code tab). */
-function renderChatsVscChatHead(esc, language, projectKey, projectName, threads, activeThreadId, activeChatName, workspaceOpen = true, orchestratorScope = false) {
+function renderChatsVscChatHead(esc, language, projectKey, projectName, threads, activeThreadId, activeChatName, workspaceOpen = true, orchestratorScope = false, channel = 'cursor', externalOpenOutside = false) {
   if (!projectKey) return '';
   const list = Array.isArray(threads) ? threads : [];
   const thread = list.find((t) => String(t?.id) === String(activeThreadId || ORCHESTRATOR_THREAD_ID));
@@ -482,6 +530,7 @@ function renderChatsVscChatHead(esc, language, projectKey, projectName, threads,
     <button type="button" class="chats-vsc-architect-mode" data-architect-mode-chip data-mode="advice" aria-pressed="false">${esc(tr(language, 'Совет', 'Advice'))}</button>
     <div class="chats-vsc-chat-head-actions" data-chats-chat-head-actions>
       <span class="chats-vsc-voice-status" data-chats-voice-status role="status" aria-live="polite" hidden></span>
+      ${renderChatsClaudeExternalOpenMenu(esc, language, channel, externalOpenOutside)}
       <button type="button" class="chats-vsc-chat-head-btn chats-vsc-chat-head-btn--call chats-vsc-chat-head-call" data-planning-voice-call aria-pressed="false" aria-label="${callLabel}" title="${callLabel}"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h3l1.4 4-1.8 1.8a15 15 0 0 0 6.6 6.6L17 13.6l4 1.4v3a3 3 0 0 1-3.3 3A18 18 0 0 1 3 6.3 3 3 0 0 1 6 3Z"/></svg></button>
       <button type="button" class="chats-vsc-workspace-toggle" data-chats-workspace-toggle aria-label="${esc(workspaceOpen ? tr(language, 'Развернуть чат', 'Expand chat') : tr(language, 'Показать рабочую область', 'Show workspace'))}" title="${esc(workspaceOpen ? tr(language, 'Развернуть чат', 'Expand chat') : tr(language, 'Показать рабочую область', 'Show workspace'))}" aria-expanded="${workspaceOpen}"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M14 4v16"/></svg></button>
     </div>
@@ -770,7 +819,8 @@ export function renderChatsHubPage(ctx) {
   const workbench = projectKey
     ? `${sidebar}
     <div class="chats-vsc-workbench${ctx.workspaceOpen === false ? ' chats-vsc-workbench--chat-only' : ''}">
-      ${renderChatsVscChatHead(esc, language, projectKey, projectName, threads, activeThreadId, ctx.activeChatName, ctx.workspaceOpen !== false, orchestratorScope)}
+      ${renderChatsVscChatHead(esc, language, projectKey, projectName, threads, activeThreadId, ctx.activeChatName, ctx.workspaceOpen !== false, orchestratorScope, channel, ctx.externalOpenOutside === true)}
+      ${renderChatsClaudeExternalOpenBanner(esc, language, ctx.externalOpenOutside === true)}
        <div class="chats-vsc-split"><div class="chats-vsc-dialogue"><div class="chats-vsc-editor" data-chats-hub-body>${editorBody}${meterHidden}</div>
       ${renderChatsVscBottomDock(esc, language, {
         activeChannel: channel,

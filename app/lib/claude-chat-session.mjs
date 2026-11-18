@@ -2,6 +2,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
+import { mergeLegacyClaudeBinding, readConversationBindings } from './conversation/providers/bindings.mjs';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const PROJECT = /^[a-z0-9_-]{1,64}$/i;
@@ -12,9 +13,10 @@ export function isClaudeChatIdentity(input) {
     && UUID.test(String(input?.chatId || ''));
 }
 
-export function createClaudeChatSessionBridge(root, io = fs) {
+export function createClaudeChatSessionBridge(root, io = fs, opts = {}) {
   const base = path.resolve(String(root || ''), 'claude-chat-sessions');
   const busy = new Set();
+  const externalOpen = opts.externalOpen || null;
 
   function location(input) {
     const key = `${input.project}|${input.thread}|${input.chatId}`.toLowerCase();
@@ -45,9 +47,43 @@ export function createClaudeChatSessionBridge(root, io = fs) {
   }
 
   return {
+    isBusy(identity) {
+      return busy.has(location(identity).key);
+    },
+    lookupLegacy(identity) {
+      if (!isClaudeChatIdentity(identity)) return { status: 'bad-identity' };
+      const parsed = read(location(identity).file);
+      if (parsed?.corrupt) return { status: 'corrupt' };
+      if (!parsed) return { status: 'none' };
+      return { status: 'ok', sessionId: parsed.sessionId };
+    },
+    async lookup(identity, options = {}) {
+      const legacy = this.lookupLegacy(identity);
+      let sessionId = legacy.status === 'ok' ? legacy.sessionId : null;
+      if (options.serviceV2 && options.dispatchDir && options.conversationId) {
+        const bindings = await readConversationBindings(options.dispatchDir, options.conversationId);
+        const merged = mergeLegacyClaudeBinding({
+          legacyRoot: root,
+          provider: 'claude',
+          binding: bindings.claude || {},
+          identity,
+        });
+        if (merged?.sessionId) sessionId = merged.sessionId;
+      }
+      if (legacy.status === 'corrupt') return { status: 'corrupt' };
+      if (!sessionId) return { status: 'none' };
+      return { status: 'ok', sessionId };
+    },
     async run(identity, input, invoke) {
       if (!isClaudeChatIdentity(identity)) {
         return { ok: false, source: 'claude', message: 'Некорректная привязка чата Claude Code.' };
+      }
+      if (externalOpen?.isOpen?.(identity)) {
+        return {
+          ok: false,
+          source: 'claude',
+          message: 'Беседа открыта в Claude Code — пишите там. Закройте вкладку терминала, чтобы вернуться сюда.',
+        };
       }
       const { key, file } = location(identity);
       if (busy.has(key)) {

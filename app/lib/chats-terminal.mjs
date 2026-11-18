@@ -85,6 +85,7 @@ function sessionView(session) {
 export function createChatTerminal({
   token, projects, spawn = defaultSpawn, cycles, workspace,
   now = () => performance.now(), appRoot = '',
+  onSessionClose,
 }) {
   const sessions = new Map();
   const startingCycles = new Set();
@@ -150,11 +151,57 @@ export function createChatTerminal({
     sessions.delete(session.id);
     wake(session);
     for (const listener of session.listeners) listener.dispose();
+    if (typeof onSessionClose === 'function') onSessionClose(session);
   }
 
   function finishedTab(tabs, project) {
     const finished = tabs.filter(row => !row.running && !reservedCycleTabs.has(row));
     return finished.find(row => row.project === project) || finished[0];
+  }
+
+  function startShellSession(project, cwd, input = {}) {
+    const shells = [...sessions.values()].filter(row => row.pty);
+    const replace = shells.length >= SESSIONS_PER_KIND ? finishedTab(shells, project) : null;
+    if (shells.length >= SESSIONS_PER_KIND && !replace) {
+      return { ok: false, status: 409, error: 'session-limit' };
+    }
+    const { cols, rows } = dimensions(input) || { cols: 80, rows: 24 };
+    let pty;
+    try { pty = spawn(cwd, cols, rows); }
+    catch { return { ok: false, status: 503, error: 'shell-unavailable' }; }
+    if (replace) close(replace);
+    const startedAt = new Date().toISOString();
+    const customName = typeof input.name === 'string' ? String(input.name).trim().slice(0, 120) : '';
+    const next = {
+      id: randomUUID(), project,
+      name: customName || (process.platform === 'win32' ? 'PowerShell ' : 'Shell ') + ++sequence,
+      pty, running: true, exitCode: null, output: '', base: 0, listeners: [], waiters: new Set(),
+      cwd, startedAt, lastActivityAt: startedAt,
+      externalOpenKey: typeof input.externalOpenKey === 'string' ? input.externalOpenKey : null,
+    };
+    sessions.set(next.id, next);
+    if (appRoot) {
+      appendTerminalLedger(appRoot, {
+        type: 'open', id: next.id, name: next.name, project, folder: cwd, scope: project,
+      });
+    }
+    next.listeners = [
+      pty.onData(data => append(next, data)),
+      pty.onExit(({ exitCode }) => {
+        next.running = false;
+        next.exitCode = exitCode;
+        wake(next);
+        if (next.externalOpenKey && typeof onSessionClose === 'function') onSessionClose(next, 'shell-exit');
+      }),
+    ];
+    const bootstrap = typeof input.bootstrap === 'string' ? input.bootstrap : '';
+    if (bootstrap.length > 0 && bootstrap.length <= INPUT_LIMIT) {
+      try {
+        pty.write(bootstrap);
+        if (!/[\r\n]$/.test(bootstrap)) pty.write('\r\n');
+      } catch {}
+    }
+    return { ok: true, session: next };
   }
 
   function cycleSlot(project) {
@@ -341,28 +388,9 @@ export function createChatTerminal({
       if (!path.isAbsolute(cwd) || !fs.statSync(cwd, { throwIfNoEntry: false })?.isDirectory()) {
         send(res, 404, { ok: false, error: 'workspace-unavailable' }); return;
       }
-      const { cols, rows } = dimensions(input) || { cols: 80, rows: 24 };
-      let pty;
-      try { pty = spawn(cwd, cols, rows); }
-      catch { send(res, 503, { ok: false, error: 'shell-unavailable' }); return; }
-      if (replace) close(replace);
-      const startedAt = new Date().toISOString();
-      const next = {
-        id: randomUUID(), project, name: (process.platform === 'win32' ? 'PowerShell ' : 'Shell ') + ++sequence,
-        pty, running: true, exitCode: null, output: '', base: 0, listeners: [], waiters: new Set(),
-        cwd, startedAt, lastActivityAt: startedAt,
-      };
-      sessions.set(next.id, next);
-      if (appRoot) {
-        appendTerminalLedger(appRoot, {
-          type: 'open', id: next.id, name: next.name, project, folder: cwd, scope: project,
-        });
-      }
-      next.listeners = [
-        pty.onData(data => append(next, data)),
-        pty.onExit(({ exitCode }) => { next.running = false; next.exitCode = exitCode; wake(next); }),
-      ];
-      send(res, 201, { ok: true, session: sessionView(next) });
+      const created = startShellSession(project, cwd, input);
+      if (!created.ok) { send(res, created.status, { ok: false, error: created.error }); return; }
+      send(res, 201, { ok: true, session: sessionView(created.session) });
       return;
     }
 
@@ -384,6 +412,24 @@ export function createChatTerminal({
 
   return {
     handle,
+    createShellSession(project, input = {}) {
+      const resolved = resolveChatDispatchDir(project, typeof projects === 'function' ? projects() : {});
+      if (!resolved.ok) return { ok: false, status: resolved.httpStatus || 404, error: resolved.error || 'unknown-project' };
+      const cwd = path.dirname(resolved.dispatchDir);
+      if (!path.isAbsolute(cwd) || !fs.statSync(cwd, { throwIfNoEntry: false })?.isDirectory()) {
+        return { ok: false, status: 404, error: 'workspace-unavailable' };
+      }
+      const created = startShellSession(project, cwd, input);
+      return created.ok
+        ? { ok: true, session: sessionView(created.session) }
+        : { ok: false, status: created.status, error: created.error };
+    },
+    closeShellSession(sessionId) {
+      const session = sessions.get(sessionId);
+      if (!session) return false;
+      close(session);
+      return true;
+    },
     dispose() {
       for (const session of [...sessions.values()]) {
         try {
