@@ -166,22 +166,50 @@ test('folder change warns about legacy and user cycle paths without rewriting th
   const newRoot = path.join(f.dir, 'project-new');
   fs.mkdirSync(oldRoot);
   fs.mkdirSync(newRoot);
-  const cycleDir = path.join(oldRoot, 'cycle-a');
-  fs.mkdirSync(cycleDir);
-  const launcher = path.join(cycleDir, 'start.cmd');
-  fs.writeFileSync(launcher, '@echo off');
+  const legacyCycleDir = path.join(oldRoot, 'cycle-legacy');
+  const userCycleDir = path.join(oldRoot, 'cycle-user');
+  fs.mkdirSync(legacyCycleDir);
+  fs.mkdirSync(userCycleDir);
+  const legacyLauncher = path.join(legacyCycleDir, 'start.cmd');
+  const userLauncher = path.join(userCycleDir, 'start.cmd');
+  fs.writeFileSync(legacyLauncher, '@echo off');
+  fs.writeFileSync(userLauncher, '@echo off');
+  fs.writeFileSync(path.join(userCycleDir, 'config.json'), '{}');
+  fs.writeFileSync(path.join(userCycleDir, 'cursor-loop.ps1'), '# fixture');
   const legacyProjects = {
     hub: { name: 'Hub', statusFile: path.join(oldRoot, '.dispatch', 'status.json') },
   };
   fs.mkdirSync(path.join(oldRoot, '.dispatch'));
   fs.writeFileSync(path.join(oldRoot, '.dispatch', 'status.json'), '{}');
-  const legacyLanes = [{ n: 1, key: 'hub', dir: cycleDir, launcher, lane: 'Agent', role: 'coder', vendor: 'codex' }];
+  const legacyLanes = [{ n: 1, key: 'hub', dir: legacyCycleDir, launcher: legacyLauncher, lane: 'Legacy', role: 'coder', vendor: 'codex' }];
   const registry = createProjectRegistry({ file: f.file, legacyProjects, legacyLanes, isRunning: () => false });
+  const imported = registry.importCycle({ project: 'hub', provider: 'claude', role: 'architect', folder: userCycleDir, launcher: userLauncher, name: 'Imported' });
+  assert.equal(imported.ok, true);
+  const lanesBefore = JSON.stringify(legacyLanes);
+  const cyclesBefore = JSON.stringify(JSON.parse(fs.readFileSync(f.file, 'utf8')).cycles);
   const result = registry.update({ key: 'hub', folder: newRoot });
   assert.equal(result.ok, true);
-  assert.ok(Array.isArray(result.folderChangeWarning));
-  assert.ok(result.folderChangeWarning.length >= 1);
+  const warnings = result.folderChangeWarning;
+  assert.equal(warnings.length, 2);
+  const legacyWarn = warnings.find((w) => w.kind === 'legacy-cycle');
+  const userWarn = warnings.find((w) => w.kind === 'user-cycle');
+  assert.ok(legacyWarn);
+  assert.ok(userWarn);
+  assert.equal(legacyWarn.folder, legacyCycleDir);
+  assert.equal(legacyWarn.launcher, legacyLauncher);
+  assert.equal(userWarn.folder, userCycleDir);
+  assert.equal(userWarn.launcher, userLauncher);
+  assert.equal(JSON.stringify(legacyLanes), lanesBefore);
+  assert.equal(JSON.stringify(JSON.parse(fs.readFileSync(f.file, 'utf8')).cycles), cyclesBefore);
   assert.equal(registry.status().projects.find((p) => p.key === 'hub').folder, newRoot);
+});
+
+test('legacy projects stay editable but not removable from the dashboard list model', () => {
+  const f = fixture();
+  const legacy = f.registry.status().projects.find((p) => p.key === 'luna');
+  assert.equal(legacy.source, 'legacy');
+  assert.equal(legacy.editable, true);
+  assert.equal(f.registry.remove({ key: 'luna' }).errorCode, 'legacy-read-only');
 });
 
 test('invalid icon id is rejected without mutating registry file', () => {

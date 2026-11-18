@@ -231,7 +231,7 @@ export function createProjectRegistry({ file, legacyProjects = {}, legacyLanes =
   };
   const update = input => mutate(data => {
     const key = input?.key;
-  if (!key || typeof key !== 'string') fail('project-not-found');
+    if (!key || typeof key !== 'string') fail('project-not-found');
     const project = ensureEditableProject(data, key);
     let folderWarning;
     if (input.name !== undefined) { if (typeof input.name !== 'string' || !input.name.trim() || input.name.trim().length > 80) fail('invalid-project'); project.name = input.name.trim(); }
