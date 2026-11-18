@@ -18488,6 +18488,8 @@ function findPlanModule(plan, moduleId) {
  *   verified?: number | null,
  *   blockers?: string[],
  *   description?: string | null,
+ *   projectKey?: string,
+ *   projectEditable?: boolean,
  *   language?: 'ru' | 'en',
  *   esc: (s: string) => string,
  * }} input
@@ -18509,9 +18511,14 @@ function renderProjectHeader(input) {
   const blockersHtml = blockers.length
     ? `<ul class="ppl-blockers">${blockers.map((b) => `<li data-user-content>${esc(String(b))}</li>`).join('')}</ul>`
     : `<p class="mut">${esc(trProject(language, 'Блокеров в статусе нет', 'No blockers in status'))}</p>`;
+  const editKey = String(input.projectKey || '').trim();
+  const editBtn =
+    input.projectEditable && editKey
+      ? `<button type="button" class="btn ppl-project-edit" data-project-edit="${esc(editKey)}">${esc(trProject(language, 'Изменить проект', 'Edit project'))}</button>`
+      : '';
   return `<header class="ppl-header" data-project-part="header">
     <div class="ppl-header-main">
-      <h2 class="ppl-project-name" data-user-content>${esc(input.projectName)}</h2>
+      <div class="ppl-header-title-row"><h2 class="ppl-project-name" data-user-content>${esc(input.projectName)}</h2>${editBtn}</div>
       ${instructionsHtml}
       ${goal ? `<p class="ppl-goal"><span class="goal-label">${esc(trProject(language, 'Цель', 'Goal'))}</span> <span data-user-content>${esc(goal)}</span></p>` : `<p class="ppl-goal mut">${esc(trProject(language, 'Цель пока не указана', 'Goal not set yet'))}</p>`}
     </div>
@@ -19962,6 +19969,12 @@ function renderProjectHubStopButton(p, language, esc) {
   return `<button type="button" class="ppl-hub-power g-${esc(lamp)}" data-project-hub-stop data-project-key="${esc(p.key)}" aria-label="${esc(label)}" title="${esc(label)}"${off ? ' disabled' : ''}><span class="ppl-hub-power-glyph" aria-hidden="true">■</span></button>`;
 }
 
+function renderProjectHubEditButton(p, language, esc) {
+  if (!p.editable) return '';
+  const label = trProject(language, 'Изменить проект', 'Edit project');
+  return `<button type="button" class="ppl-hub-edit btn" data-project-edit="${esc(p.key)}" aria-label="${esc(label)}" title="${esc(label)}">${esc(trProject(language, 'Изменить', 'Edit'))}</button>`;
+}
+
 /**
  * @param {{ key: string, priorityTier?: string, priorityRank?: number | null, lamp?: string, on?: number, localConnected?: boolean, githubLinked?: boolean }} p
  * @param {'ru'|'en'} language
@@ -19969,6 +19982,7 @@ function renderProjectHubStopButton(p, language, esc) {
  */
 function renderProjectHubCardActions(p, language, esc) {
   return `<div class="ppl-hub-card-actions" onclick="event.stopPropagation()" aria-label="${esc(trProject(language, 'Управление циклами', 'Agent controls'))}">
+    ${renderProjectHubEditButton(p, language, esc)}
     ${renderProjectHubPlayButton(p, language, esc)}
     ${renderProjectHubPauseButton(p, language, esc)}
     ${renderProjectHubStopButton(p, language, esc)}
@@ -21062,6 +21076,8 @@ function renderProjectWorkspace(input) {
     language,
     navV2,
     projectName: input.projectName,
+    projectKey: input.projectKey,
+    projectEditable: !!input.projectEditable,
     goal: input.goal,
     description: input.description,
     target: planTarget,
@@ -27768,7 +27784,7 @@ function buildProjectListRows(){
   const taskCount=status?.tasks?Object.keys(status.tasks).length:0;
   const hubLanes=lanes.filter(l=>l.key===p.key).map(l=>({n:l.n,lane:l.lane,role:l.role,description:l.description,label:l.label,vendor:VN[l.vendor]||l.vendor,state:l.state,stateLabel:ui(ST[l.state]||l.state),power:l.power,taskItem:l.task?.item}));
   const flags={localConnected,githubLinked,inRegistry:!!reg,statusAgeMin:rec?.ageMin??null,planState,lamp:p.lamp,hasStatus};
-  return {key:p.key,name:p.name||p.key,lamp:p.lamp,on:p.on,total:p.total,goal:status?.goal||'',description:projectListDescription(status),verified:plan?.state==='ok'?plan.totals?.verified??null:null,written:plan?.state==='ok'?plan.totals?.written??null:null,planState,openDecisions:openDec,taskCount,lanes:hubLanes,folderPath:folder,repository,localConnected,githubLinked,inRegistry:!!reg,statusAgeMin:rec?.ageMin??null,hasStatus,connectionState:connState?connState(flags):undefined};
+  return {key:p.key,name:p.name||p.key,lamp:p.lamp,on:p.on,total:p.total,editable:!!reg?.editable,goal:status?.goal||'',description:projectListDescription(status),verified:plan?.state==='ok'?plan.totals?.verified??null:null,written:plan?.state==='ok'?plan.totals?.written??null:null,planState,openDecisions:openDec,taskCount,lanes:hubLanes,folderPath:folder,repository,localConnected,githubLinked,inRegistry:!!reg,statusAgeMin:rec?.ageMin??null,hasStatus,connectionState:connState?connState(flags):undefined};
  });
 }
 function projectListPlanFetched(key){
@@ -27903,7 +27919,7 @@ function renderProjectPage(){
  const focused=document.activeElement;
  const railFocus=priorRail?.contains(focused)&&focused.dataset.projectSub;
  const menuFocus=priorShell?.contains(focused)&&focused.matches('[data-ppl-section-menu]');
- host.innerHTML=VabesProjectPlanLaunch.renderProjectWorkspace({esc,language:LANG,navV2,...monitorWire,monitorNavState,projectKey:PROJECT_FOCUS_KEY,projectName:name,activeSub:PROJECT_SUB,navGroupsExpanded:loadProjectNavGroupsExpanded(PROJECT_SUB),plan:PROJECT_PLAN,power,lanes,taskFilter:PROJECT_PLAN_FILTER,projectStatus,goal:status?.goal||null,target:status?.targetDate||status?.target?.date||null,blockers:[status?.blocker,status?.nextStep].filter(Boolean),loading:PROJECT_PLAN_LOADING,moduleId:PROJECT_MODULE_ID,description:projectWorkspaceDescription(status),folderPath:reg?.folder||'',repository:reg?.repository||'',planningMessages:loadProjectPlanningMessages(PROJECT_FOCUS_KEY,planningActiveThread),planningCompanionName:planningCompanionLabel(),planningBusy:isPlanningChatBusy(PROJECT_FOCUS_KEY,planningActiveThread),planningAttachLabel:planningAttachLabel(draftScope),planningFocusPane:projectPlanningFocusActive(),planningModels:PLANNING_MODEL_CACHE?.list||[],planningModelSelected:loadPlanningModel(PROJECT_FOCUS_KEY),planningModelDefault:PLANNING_MODEL_CACHE?.default||'',planningHeroSelected:loadPlanningHero(PROJECT_FOCUS_KEY),planningChannelSelected:loadPlanningChannel(PROJECT_FOCUS_KEY),planningExecutorPowerSelected:loadPlanningExecutorPower(PROJECT_FOCUS_KEY),planningChannelsAdvanced:loadPlanningChannelsAdvanced(),planningActiveThreadId:planningActiveThread,planningChatThreads,planningChatThreadsSaved:loadPlanningThreadsMeta(PROJECT_FOCUS_KEY),integrOutput:PROJECT_INTEGR_OUTPUT,renderCycleCard:renderProjectFullCycleCard});
+ host.innerHTML=VabesProjectPlanLaunch.renderProjectWorkspace({esc,language:LANG,navV2,...monitorWire,monitorNavState,projectKey:PROJECT_FOCUS_KEY,projectName:name,projectEditable:!!reg?.editable,activeSub:PROJECT_SUB,navGroupsExpanded:loadProjectNavGroupsExpanded(PROJECT_SUB),plan:PROJECT_PLAN,power,lanes,taskFilter:PROJECT_PLAN_FILTER,projectStatus,goal:status?.goal||null,target:status?.targetDate||status?.target?.date||null,blockers:[status?.blocker,status?.nextStep].filter(Boolean),loading:PROJECT_PLAN_LOADING,moduleId:PROJECT_MODULE_ID,description:projectWorkspaceDescription(status),folderPath:reg?.folder||'',repository:reg?.repository||'',planningMessages:loadProjectPlanningMessages(PROJECT_FOCUS_KEY,planningActiveThread),planningCompanionName:planningCompanionLabel(),planningBusy:isPlanningChatBusy(PROJECT_FOCUS_KEY,planningActiveThread),planningAttachLabel:planningAttachLabel(draftScope),planningFocusPane:projectPlanningFocusActive(),planningModels:PLANNING_MODEL_CACHE?.list||[],planningModelSelected:loadPlanningModel(PROJECT_FOCUS_KEY),planningModelDefault:PLANNING_MODEL_CACHE?.default||'',planningHeroSelected:loadPlanningHero(PROJECT_FOCUS_KEY),planningChannelSelected:loadPlanningChannel(PROJECT_FOCUS_KEY),planningExecutorPowerSelected:loadPlanningExecutorPower(PROJECT_FOCUS_KEY),planningChannelsAdvanced:loadPlanningChannelsAdvanced(),planningActiveThreadId:planningActiveThread,planningChatThreads,planningChatThreadsSaved:loadPlanningThreadsMeta(PROJECT_FOCUS_KEY),integrOutput:PROJECT_INTEGR_OUTPUT,renderCycleCard:renderProjectFullCycleCard});
  PROJECT_WORKSPACE_COLD=!monitorWire.monitorFeed.connected;
  PROJECT_FEED_VIEW_SIGNATURE=projectFeedViewSignature(monitorWire,navV2);
  const subLabel=projectWorkspaceSubLabel(PROJECT_SUB);if(subLabel)$('projectPageSub').textContent=subLabel;
@@ -29284,6 +29300,7 @@ document.addEventListener('click',e=>{
   const tg=t.closest('[data-tg]'); if(tg){const a=tg.dataset.tg;if(a==='configure'){openSettingsPage('telegram','tgChatId');}else if(a==='open')api({action:'tg-open'});else if(a==='test')api({action:'tg-test'});else if(a==='send')api({action:'tg-send',days:1,language:LANG},'Отправить PDF за сегодня в Telegram?');else if(a==='send7')api({action:'tg-send',days:7,language:LANG},'Отправить PDF за 7 дней в Telegram?');return}
   const ppick=t.closest('[data-project-pick]'); if(ppick){openProjectWorkspace(ppick.dataset.projectPick);return}
   if(t.closest('[data-project-back]')){backToProjectList();return}
+  const pedit=t.closest('[data-project-edit]'); if(pedit){e.stopPropagation();void openProjectWizard('edit',pedit.dataset.projectEdit);return}
   const hubPlay=t.closest('[data-project-hub-play]'); if(hubPlay){e.stopPropagation();projectHubAgents(hubPlay.dataset.projectKey,'play');return}
   const hubPause=t.closest('[data-project-hub-pause]'); if(hubPause){e.stopPropagation();projectHubAgents(hubPause.dataset.projectKey,'pause');return}
   const hubStop=t.closest('[data-project-hub-stop]'); if(hubStop){e.stopPropagation();projectHubAgents(hubStop.dataset.projectKey,'stop');return}
@@ -30308,6 +30325,8 @@ function validateProjectWizard(step){const data=projectWizardData(),invalid=(cod
  if(!validateProjectCycleAssignment(data))return false;}PROJECT_EDITOR.feedback=null;return true;}
 async function saveProjectWizard(){const editor=PROJECT_EDITOR;if(editor.busy||editor.loading||editor.picking||!editor.ready)return false;const data=projectWizardData();if(editor.mode!=='cycle'&&!validateProjectWizard(0)||editor.mode!=='edit'&&!validateProjectWizard(1))return false;editor.busy=true;editor.feedback=null;renderProjectWizard();try{let key=editor.savedKey;if(editor.mode==='edit'){await projectRequest('project-update',{key:editor.projectKey,name:data.name,folder:data.folder,repository:data.repository,icon:data.icon,planningHero:data.planningHero||'',systemPrompt:data.systemPrompt||''});}else{if(!key){const reply=await projectRequest('project-create',{name:data.name,folder:data.folder,repository:data.repository,icon:data.icon,planningHero:data.planningHero||'',systemPrompt:data.systemPrompt||''});key=reply.key;editor.savedKey=key;if(!key)throw{code:'network-error'};}if(data.agentMode!=='none'){const common={project:key,provider:data.provider,role:data.role,name:data.agentName,start:false};await projectRequest(data.agentMode==='managed'?'project-cycle-create':'project-cycle-import',data.agentMode==='managed'?{...common,model:data.model||undefined,prompt:data.prompt||undefined,assignment:projectCycleAssignment()}:{...common,folder:data.cycleFolder,launcher:data.launcher});}}
  editor.busy=false;closeProjectWizard();renderProjectRegistry();toast(projectText('Проект сохранён. Агенты не запускались.','Project saved. No agents were started.'));void tick();return true;}catch(error){editor.feedback={errorCode:error.code||'network-error'};return false;}finally{editor.busy=false;renderProjectWizard();renderProjectRegistry();}}
+function formatProjectFolderChangeWarning(warnings){if(!Array.isArray(warnings)||!warnings.length)return'';const lines=warnings.map(w=>{const kind=w?.kind==='user-cycle'?projectText('Агент','Agent'):projectText('Цикл','Cycle');const n=w?.n!=null?' №'+w.n:'';const name=w?.name?': '+w.name:'';const dir=w?.folder?'\n  '+w.folder:'';const launcher=w?.launcher?'\n  '+w.launcher:'';return kind+n+name+dir+launcher;});return projectText('Папка проекта изменена. Эти пути всё ещё указывают на старую папку — обнови их вручную:\n','Project folder changed. These paths still point at the old folder — update them manually:\n')+lines.join('\n');}
+editor.busy=false;
 function cancelProjectFolderPick(reason='cancelled'){const editor=PROJECT_EDITOR,picker=editor.picker;if(!picker)return false;editor.picker=null;editor.picking=false;editor.pickerGeneration++;clearTimeout(picker.timer);const cancelController=new AbortController(),cancelTimer=setTimeout(()=>cancelController.abort(),2000),cancelPromise=projectRequest('project-pick-cancel',{},cancelController.signal).catch(()=>{}).finally(()=>{clearTimeout(cancelTimer);if(editor.pickerCancellation===cancelPromise)editor.pickerCancellation=null;renderProjectWizard();});editor.pickerCancellation=cancelPromise;picker.controller.abort();editor.feedback=reason==='timeout'?{errorCode:'picker-timeout'}:{kind:'picker-cancelled'};renderProjectWizard();if($('projectWizard').open)$(picker.target)?.focus();return true;}
 async function pickWizardFolder(id){const editor=PROJECT_EDITOR;if(!['projectWizardFolder','projectWizardCycleFolder'].includes(id)||editor.busy||editor.loading||editor.picking||editor.pickerCancellation)return;const picker={target:id,generation:++editor.pickerGeneration,controller:new AbortController(),timer:null};editor.picker=picker;editor.picking=true;editor.feedback=null;renderProjectWizard();picker.timer=setTimeout(()=>{if(editor.picker===picker)cancelProjectFolderPick('timeout');},60000);
  try{const reply=await projectRequest('project-pick-folder',{},picker.controller.signal);if(editor.picker!==picker||picker.generation!==editor.pickerGeneration||!$('projectWizard').open)return;if(reply.cancelled)editor.feedback={kind:'picker-cancelled'};else if(typeof reply.path==='string')$(id).value=reply.path;}

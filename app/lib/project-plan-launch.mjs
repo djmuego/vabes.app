@@ -502,6 +502,8 @@ export function findPlanModule(plan, moduleId) {
  *   verified?: number | null,
  *   blockers?: string[],
  *   description?: string | null,
+ *   projectKey?: string,
+ *   projectEditable?: boolean,
  *   language?: 'ru' | 'en',
  *   esc: (s: string) => string,
  * }} input
@@ -523,9 +525,14 @@ export function renderProjectHeader(input) {
   const blockersHtml = blockers.length
     ? `<ul class="ppl-blockers">${blockers.map((b) => `<li data-user-content>${esc(String(b))}</li>`).join('')}</ul>`
     : `<p class="mut">${esc(trProject(language, 'Блокеров в статусе нет', 'No blockers in status'))}</p>`;
+  const editKey = String(input.projectKey || '').trim();
+  const editBtn =
+    input.projectEditable && editKey
+      ? `<button type="button" class="btn ppl-project-edit" data-project-edit="${esc(editKey)}">${esc(trProject(language, 'Изменить проект', 'Edit project'))}</button>`
+      : '';
   return `<header class="ppl-header" data-project-part="header">
     <div class="ppl-header-main">
-      <h2 class="ppl-project-name" data-user-content>${esc(input.projectName)}</h2>
+      <div class="ppl-header-title-row"><h2 class="ppl-project-name" data-user-content>${esc(input.projectName)}</h2>${editBtn}</div>
       ${instructionsHtml}
       ${goal ? `<p class="ppl-goal"><span class="goal-label">${esc(trProject(language, 'Цель', 'Goal'))}</span> <span data-user-content>${esc(goal)}</span></p>` : `<p class="ppl-goal mut">${esc(trProject(language, 'Цель пока не указана', 'Goal not set yet'))}</p>`}
     </div>
@@ -1976,6 +1983,12 @@ function renderProjectHubStopButton(p, language, esc) {
   return `<button type="button" class="ppl-hub-power g-${esc(lamp)}" data-project-hub-stop data-project-key="${esc(p.key)}" aria-label="${esc(label)}" title="${esc(label)}"${off ? ' disabled' : ''}><span class="ppl-hub-power-glyph" aria-hidden="true">■</span></button>`;
 }
 
+function renderProjectHubEditButton(p, language, esc) {
+  if (!p.editable) return '';
+  const label = trProject(language, 'Изменить проект', 'Edit project');
+  return `<button type="button" class="ppl-hub-edit btn" data-project-edit="${esc(p.key)}" aria-label="${esc(label)}" title="${esc(label)}">${esc(trProject(language, 'Изменить', 'Edit'))}</button>`;
+}
+
 /**
  * @param {{ key: string, priorityTier?: string, priorityRank?: number | null, lamp?: string, on?: number, localConnected?: boolean, githubLinked?: boolean }} p
  * @param {'ru'|'en'} language
@@ -1983,6 +1996,7 @@ function renderProjectHubStopButton(p, language, esc) {
  */
 function renderProjectHubCardActions(p, language, esc) {
   return `<div class="ppl-hub-card-actions" onclick="event.stopPropagation()" aria-label="${esc(trProject(language, 'Управление циклами', 'Agent controls'))}">
+    ${renderProjectHubEditButton(p, language, esc)}
     ${renderProjectHubPlayButton(p, language, esc)}
     ${renderProjectHubPauseButton(p, language, esc)}
     ${renderProjectHubStopButton(p, language, esc)}
@@ -3076,6 +3090,8 @@ export function renderProjectWorkspace(input) {
     language,
     navV2,
     projectName: input.projectName,
+    projectKey: input.projectKey,
+    projectEditable: !!input.projectEditable,
     goal: input.goal,
     description: input.description,
     target: planTarget,
