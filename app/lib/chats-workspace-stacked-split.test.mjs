@@ -30,7 +30,7 @@ function workspaceStackSource(html) {
   const hubEnd = html.indexOf('<!-- VABES_CHATS_HUB_END -->');
   assert.ok(hubEnd >= 0);
   const start = html.indexOf('function chatsSplitStacked(', hubEnd);
-  const end = html.indexOf('document.addEventListener(\'pointerdown\',event=>{', start);
+  const end = html.indexOf('function renderChatsContext(', start);
   assert.ok(start >= 0 && end > start);
   return html.slice(start, end);
 }
@@ -54,7 +54,13 @@ function loadWorkspaceApi(html) {
     setAttribute(k, v) { this.attributes.set(k, String(v)); },
     getAttribute(k) { return this.attributes.get(k) ?? null; },
   };
+  const handlers = {};
   const context = {
+    document: {
+      addEventListener(type, fn) {
+        handlers[type] = fn;
+      },
+    },
     getComputedStyle(target) {
       return { flexDirection: target.__stacked ? 'column' : 'row' };
     },
@@ -65,9 +71,35 @@ function loadWorkspaceApi(html) {
   };
   context.globalThis = context;
   split.__stacked = true;
+  divider.setAttribute('data-chats-workspace-divider', '1');
   const source = workspaceStackSource(html) + '\nthis.api={chatsSplitStacked,syncChatsWorkspaceDividerAria,setChatsWorkspaceWidth,setChatsWorkspaceHeight,setChatsWorkspaceFull};';
   vm.runInNewContext(source, context);
-  return { ...context.api, storage, split, divider, storage };
+  return { ...context.api, handlers, storage, split, divider };
+}
+
+function workspaceHeight(api) {
+  return Number.parseFloat(api.split.style.getPropertyValue('--workspace-pane-height')) || 0;
+}
+
+function workspaceWidth(api) {
+  return Number.parseFloat(api.split.style.getPropertyValue('--workspace-width')) || 0;
+}
+
+function keydownOnDivider(api, key) {
+  assert.ok(api.handlers.keydown, 'workspace keydown handler missing');
+  let prevented = false;
+  const event = {
+    key,
+    preventDefault() { prevented = true; },
+    target: {
+      closest(selector) {
+        if (selector === '[data-chats-workspace-divider]') return api.divider;
+        return null;
+      },
+    },
+  };
+  api.handlers.keydown(event);
+  return prevented;
 }
 
 test('workspace height clamped 18–92 and stored under chats.workspace.height', () => {
@@ -92,8 +124,32 @@ test('divider aria orientation follows stacked layout', () => {
   assert.equal(api.divider.getAttribute('aria-valuemin'), '28');
 });
 
-test('stacked keyboard step uses ArrowUp/Down by 4 and Home/End limits', () => {
-  const html = readIndex();
-  assert.match(html, /ArrowUp.*?4:-4/s);
-  assert.match(html, /event\.key==='Home'\?18:event\.key==='End'\?92/);
+test('stacked keyboard: ArrowUp/Down step by 4, Home/End to 18 and 92', () => {
+  const api = loadWorkspaceApi(readIndex());
+  api.split.__stacked = true;
+  api.setChatsWorkspaceHeight(api.split, 40);
+  assert.equal(Number(api.divider.getAttribute('aria-valuenow')), 40);
+  keydownOnDivider(api, 'ArrowUp');
+  assert.equal(workspaceHeight(api), 44);
+  keydownOnDivider(api, 'ArrowDown');
+  assert.equal(workspaceHeight(api), 40);
+  keydownOnDivider(api, 'Home');
+  assert.equal(workspaceHeight(api), 18);
+  keydownOnDivider(api, 'End');
+  assert.equal(workspaceHeight(api), 92);
+});
+
+test('side-by-side keyboard: ArrowLeft/Right step by 4, Home/End to 28 and 72', () => {
+  const api = loadWorkspaceApi(readIndex());
+  api.split.__stacked = false;
+  api.setChatsWorkspaceWidth(api.split, 40);
+  assert.equal(Number(api.divider.getAttribute('aria-valuenow')), 40);
+  keydownOnDivider(api, 'ArrowLeft');
+  assert.equal(workspaceWidth(api), 44);
+  keydownOnDivider(api, 'ArrowRight');
+  assert.equal(workspaceWidth(api), 40);
+  keydownOnDivider(api, 'Home');
+  assert.equal(workspaceWidth(api), 28);
+  keydownOnDivider(api, 'End');
+  assert.equal(workspaceWidth(api), 72);
 });
