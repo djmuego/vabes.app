@@ -7,9 +7,9 @@ const defaultRoot = path.join(path.dirname(fileURLToPath(import.meta.url)), '..'
 const markerStart = '<!-- VABES_PROJECT_PLAN_LAUNCH_START -->';
 const markerEnd = '<!-- VABES_PROJECT_PLAN_LAUNCH_END -->';
 
-function stripModuleSyntax(source) {
+export function stripModuleSyntax(source) {
   return source
-    .replace(/^import\s[\s\S]*?from\s+['"][^'"]+['"];?\s*\n/gm, '')
+    .replace(/^(?:import\s+(?:[\s\S]*?\sfrom\s+['"][^'"]+['"]|['"][^'"]+['"]);?|export\s+(?:\*|\{[\s\S]*?\})\s+from\s+['"][^'"]+['"];?)\s*\n/gm, '')
     .replace(/^export const PROJECT_SUBSECTIONS = /m, 'const PROJECT_SUBSECTIONS = ')
     .replace(/^export const DEFAULT_PROJECT_SUB = /m, 'const DEFAULT_PROJECT_SUB = ')
     .replace(/^export /gm, '');

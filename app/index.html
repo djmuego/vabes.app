@@ -25607,7 +25607,7 @@ function loadSideRecordsGroupExpanded(activeSec){const stored=ls(SIDE_RECORDS_GR
 function syncSideRecordsGroup(activeSec){const group=$('sideGroupRecords'),toggle=$('sideGroupRecordsToggle'),kids=$('sideGroupRecordsChildren');if(!group||!toggle)return;const expanded=loadSideRecordsGroupExpanded(activeSec);group.classList.toggle('side-group--collapsed',!expanded);group.classList.toggle('side-group--open',SIDE_RECORDS_CHILD_SECS.includes(activeSec));toggle.setAttribute('aria-expanded',String(expanded));if(kids)kids.hidden=!expanded;}
 function normalizeProjectSubId(sub){const norm=globalThis.VabesProjectPlanLaunch?.normalizeProjectSub;return typeof norm==='function'?norm(sub):String(sub||'plan');}
 let ROUTE_HASH_SUPPRESS=0,PROJECT_PLAN_LOAD_SEQ=0,PROJECT_FOCUS_KEY='',PROJECT_SUB=normalizeProjectSubId(ls('project.sub','plan')),PROJECT_PLAN_FILTER=ls('project.pfilter','all'),PROJECT_PLAN=null,PROJECT_PLAN_LOADING=false,PROJECT_MODULE_ID=null,PROJECT_LIST_PLANS={},PROJECT_INTEGR_OUTPUT='';
-function loadUiProjectNavV2(){return ls('ui.projectNavV2','1')==='1';}
+function loadUiProjectNavV2(){return ls('ui.projectNavV2','0')==='1';}
 function projectNavPanel(sub){return VabesProjectPlanLaunch.resolveLegacyProjectSub(sub).panelSub;}
 function decodeWorkspaceHash(raw){
  try{return String(raw||'').replace(/^#/,'').split(':').map(decodeURIComponent);}
