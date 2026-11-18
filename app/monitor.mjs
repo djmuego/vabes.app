@@ -34,7 +34,10 @@ import {
 } from './lib/license/license-observe.mjs';
 import { createDeviceIdentity } from './lib/license/device-identity.mjs';
 import { createWindowsDeviceIdentityDeps } from './lib/license/device-identity-windows.mjs';
-import { licenseObserveBeforeMonitorAct } from './lib/monitor-entitlement-act.mjs';
+import {
+  createChatApiBeforeEntitlementAction,
+  licenseObserveBeforeMonitorAct,
+} from './lib/monitor-entitlement-act.mjs';
 import { handlePlanningChatState } from './lib/planning-chat-state.mjs';
 import { createPlanningPassportRuntime } from './lib/monitor-planning-passport-api.mjs';
 import { chatTerminalAsset, createChatTerminal } from './lib/chats-terminal.mjs';
@@ -1709,7 +1712,7 @@ const server = http.createServer((req, res) => {
         mcpSettings: () => owlBrain.settings().mcp,
         mcpSnapshot: () => (vabesMcpHost ? vabesMcpHost.list() : null),
         mcpHost: vabesMcpHost,
-        beforeEntitlementAction: (action, extra) => licenseObserveAction(action, extra),
+        beforeEntitlementAction: createChatApiBeforeEntitlementAction(licenseObserveAction),
       }).catch((e) => {
         slog('chat api error ' + (e && e.message));
         try { if (!res.headersSent) sendJson(res, { ok: false, error: 'internal' }, 500); } catch {}

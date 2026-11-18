@@ -22,6 +22,7 @@ export function thumbprintPublicKey(publicKey) {
 const DPAPI_SCRIPT = `
 param([string]$Action,[string]$Path,[string]$PayloadB64)
 $ErrorActionPreference = 'Stop'
+Add-Type -AssemblyName System.Security
 if ($Action -eq 'protect') {
   $bytes = [Convert]::FromBase64String($PayloadB64)
   $prot = [Security.Cryptography.ProtectedData]::Protect($bytes, $null, [Security.Cryptography.DataProtectionScope]::CurrentUser)

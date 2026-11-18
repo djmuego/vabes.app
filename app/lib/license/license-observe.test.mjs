@@ -12,6 +12,14 @@ import {
 import { createLicenseStore } from './license-store.mjs';
 import { signEntitlementCompact } from './test-signing.mjs';
 import { fakeChatExecutor, handleChatSend } from '../monitor-chat-api.mjs';
+import {
+  createChatApiBeforeEntitlementAction,
+  licenseObserveBeforeMonitorAct,
+} from '../monitor-entitlement-act.mjs';
+import { createOwlBrain } from '../../owl-brain.mjs';
+import { fileURLToPath } from 'node:url';
+
+const licenseHere = path.dirname(fileURLToPath(import.meta.url));
 
 function thumb(key) {
   return `sha256:${createHash('sha256').update(key.export({ format: 'der', type: 'spki' })).digest('hex')}`;
@@ -157,7 +165,6 @@ test('token without device binding does not report full', () => {
 });
 
 test('monitor entitlement act dispatcher journals project.create on observe', async () => {
-  const { licenseObserveBeforeMonitorAct } = await import('../monitor-entitlement-act.mjs');
   const pair = generateKeyPairSync('ed25519');
   const now = Math.floor(Date.now() / 1000);
   const dfp = 'sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd';
@@ -203,28 +210,50 @@ test('monitor entitlement act dispatcher journals project.create on observe', as
   fs.rmSync(repoRoot, { recursive: true, force: true });
 });
 
-test('architect.send observe writes one journal line via chat send', async () => {
+test('architect.send observe writes one journal line via monitor chat wiring', async () => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'vabes-lic-arch-'));
   const dispatch = path.join(root, '.dispatch');
   fs.mkdirSync(path.join(dispatch, 'chats'), { recursive: true });
   const projects = { demo: { name: 'Demo', statusFile: path.join(dispatch, 'status.json') } };
   const journal = [];
+  const owlDir = fs.mkdtempSync(path.join(os.tmpdir(), 'vabes-lic-arch-o-'));
+  const repoRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'vabes-lic-arch-r-'));
   const rt = createLicenseObserveRuntime({
-    owlDir: fs.mkdtempSync(path.join(os.tmpdir(), 'vabes-lic-arch-o-')),
-    repoRoot: fs.mkdtempSync(path.join(os.tmpdir(), 'vabes-lic-arch-r-')),
+    owlDir,
+    repoRoot,
     countProjects: () => 0,
     appendJournal: (t) => journal.push(t),
   });
   const settings = { license: { enforcement: 'observe' } };
+  const licenseObserveAction = (action, extra) => {
+    rt.beforeEntitlementAction(action, settings, extra);
+  };
   await handleChatSend(
     { project: 'demo', thread: 'architect', text: 'ping', intent: 'question' },
     projects,
     {
       executor: fakeChatExecutor,
-      beforeEntitlementAction: () => rt.beforeEntitlementAction('architect.send', settings),
+      beforeEntitlementAction: createChatApiBeforeEntitlementAction(licenseObserveAction),
     },
   );
   assert.equal(journal.length, 1);
   assert.match(journal[0], /architect\.send/);
   fs.rmSync(root, { recursive: true, force: true });
+  fs.rmSync(owlDir, { recursive: true, force: true });
+  fs.rmSync(repoRoot, { recursive: true, force: true });
+});
+
+test('owl-brain does not call architect.send observe (chat api owns the hook)', async () => {
+  const owlDir = fs.mkdtempSync(path.join(os.tmpdir(), 'vabes-lic-owl-'));
+  let calls = 0;
+  const brain = createOwlBrain({
+    dir: owlDir,
+    beforeEntitlementAction: () => { calls += 1; },
+    projects: () => [],
+  });
+  assert.equal(typeof brain.publicStatus, 'function');
+  assert.equal(calls, 0);
+  const src = fs.readFileSync(path.join(licenseHere, '..', '..', 'owl-brain.mjs'), 'utf8');
+  assert.doesNotMatch(src, /beforeEntitlementAction\s*\(\s*['"]architect\.send['"]/);
+  fs.rmSync(owlDir, { recursive: true, force: true });
 });
