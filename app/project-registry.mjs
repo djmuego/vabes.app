@@ -6,6 +6,7 @@ import { isKnownPlanningHeroId } from './lib/planning-compose-options.mjs';
 import { validateProjectsRoot } from './lib/projects-root.mjs';
 import { parseJsonDocument } from './lib/plan-model.mjs';
 import { matchTaskToModule } from './lib/plan-project-tasks.mjs';
+import { isManagedTaskProvider } from './lib/project-provider-registry.mjs';
 
 const PROVIDERS = [{ id: 'claude', name: 'Claude Code' }, { id: 'codex', name: 'Codex' }, { id: 'cursor', name: 'Cursor' }, { id: 'gemini', name: 'Gemini CLI' }, { id: 'opencode', name: 'OpenCode' }];
 const ROLES = ['architect', 'coder', 'reviewer'];
@@ -122,7 +123,7 @@ export function createProjectRegistry({ file, legacyProjects = {}, legacyLanes =
     if (!data || data.version !== 1 || !Array.isArray(data.projects) || !Array.isArray(data.cycles) || !Number.isSafeInteger(data.nextLane) || data.nextLane < 1) fail('registry-read-error');
     if (data.projects.some(p => !p || typeof p.key !== 'string' || !/^[a-z][a-z0-9-]{0,47}$/.test(p.key) || typeof p.name !== 'string' || typeof p.folder !== 'string' || !path.isAbsolute(p.folder)) || new Set(data.projects.map(p => p.key)).size !== data.projects.length) fail('registry-read-error');
     const keys = new Set([...Object.keys(legacyProjects), ...data.projects.map(p => p.key)]);
-    if (data.cycles.some(c => !c || !keys.has(c.project) || !Number.isSafeInteger(c.n) || c.n < 1 || typeof c.id !== 'string' || typeof c.folder !== 'string' || !path.isAbsolute(c.folder) || !PROVIDERS.some(p => p.id === c.provider) || !ROLES.includes(c.role)) || new Set(data.cycles.map(c => c.n)).size !== data.cycles.length) fail('registry-read-error');
+    if (data.cycles.some(c => !c || !keys.has(c.project) || !Number.isSafeInteger(c.n) || c.n < 1 || typeof c.id !== 'string' || typeof c.folder !== 'string' || !path.isAbsolute(c.folder) || !PROVIDERS.some(p => p.id === c.provider) || !ROLES.includes(c.role) || (c.model != null && typeof c.model !== 'string')) || new Set(data.cycles.map(c => c.n)).size !== data.cycles.length) fail('registry-read-error');
     return data;
   };
   const write = data => {
@@ -149,12 +150,13 @@ export function createProjectRegistry({ file, legacyProjects = {}, legacyLanes =
       base.mapDocs = Array.isArray(legacy.mapDocs) && legacy.mapDocs.length ? legacy.mapDocs : [];
       projects[project.key] = base;
     }
-    const lanes = [...legacyLanes, ...data.cycles.filter(c => projects[c.project]).map(c => ({ n: c.n, key: c.project, project: projects[c.project].name, lane: c.name, role: c.role, vendor: c.provider, letter: c.letter, dir: c.folder, launcher: c.launcher, imported: !c.managed, managed: c.managed === true, registryId: c.id, assignment: c.assignment }))];
+    const lanes = [...legacyLanes, ...data.cycles.filter(c => projects[c.project]).map(c => ({ n: c.n, key: c.project, project: projects[c.project].name, lane: c.name, role: c.role, vendor: c.provider, model: typeof c.model === 'string' ? c.model : '', letter: c.letter, dir: c.folder, launcher: c.launcher, imported: !c.managed, managed: c.managed === true, registryId: c.id, ...(c.assignment ? { assignment: c.assignment } : {}) }))];
     return { projects, lanes };
   };
   const status = () => {
     let data, errorCode = null; try { data = read(); } catch (e) { data = { projects: [], cycles: [] }; errorCode = e.code; }
     const user = new Map(data.projects.map(p => [p.key, p])); const combined = merged(data);
+    const details = providerDetails();
     const projects = Object.entries(combined.projects).map(([key, project]) => {
       const legacy = legacyProjects[key];
       const resolvedFolder = project.folder || legacyProjectFolder(legacy) || '';
@@ -171,27 +173,46 @@ export function createProjectRegistry({ file, legacyProjects = {}, legacyLanes =
         editable: user.has(key) || Object.hasOwn(legacyProjects, key),
         gitDetected: !!project.folder && fs.existsSync(path.join(project.folder, '.git')),
         folderPolicyWarning: folderCheck.ok ? null : folderCheck.error,
-        cycles: combined.lanes.filter(l => l.key === key).map(l => ({
-          id: l.registryId || 'legacy-' + l.n,
-          n: l.n,
-          name: l.lane,
-          provider: l.vendor,
-          role: l.role,
-          folder: l.dir,
-          launcher: l.launcher || '',
-          source: l.registryId ? 'user' : 'legacy',
-          ...(l.assignment ? { assignment: l.assignment } : {}),
-          managed: !!l.managed,
-          stopped: fs.existsSync(path.join(l.dir, 'STOP')),
-          monitoring: true,
-          canStart: l.managed ? fs.existsSync(path.join(l.dir, 'config.json')) : !!l.launcher && fs.existsSync(l.launcher),
-          connection: 'configured',
-        })),
+        cycles: combined.lanes.filter(l => l.key === key).map(l => {
+          const detail = details.find(d => d.id === l.vendor);
+          const connection = l.managed && detail?.connection === 'missing' ? 'missing' : 'configured';
+          return {
+            id: l.registryId || 'legacy-' + l.n,
+            n: l.n,
+            name: l.lane,
+            provider: l.vendor,
+            model: typeof l.model === 'string' ? l.model : '',
+            role: l.role,
+            folder: l.dir,
+            launcher: l.launcher || '',
+            source: l.registryId ? 'user' : 'legacy',
+            ...(l.assignment ? { assignment: l.assignment } : {}),
+            managed: !!l.managed,
+            stopped: fs.existsSync(path.join(l.dir, 'STOP')),
+            monitoring: true,
+            canStart: l.managed ? fs.existsSync(path.join(l.dir, 'config.json')) : !!l.launcher && fs.existsSync(l.launcher),
+            connection,
+            connectionReason: connection === 'missing' ? (detail?.connectionReason || null) : null,
+            editable: !!l.registryId && !!l.managed && !isRunning({ folder: l.dir }),
+          };
+        }),
       };
     });
     const supported = managedProviders();
-    const details = providerDetails();
-    return { projects, providers: PROVIDERS.map(p => ({ ...p, managed: supported.includes(p.id), auth: 'not-checked', ...details.find(d => d.id === p.id) })), roles: ROLES, errorCode, capabilities: { createProject: true, importExistingCycle: true, managedCycleCreation: !!createManagedCycle && supported.length > 0, supportedProviders: supported, folderPicker: process.platform === 'win32' } };
+  const providerRows = PROVIDERS.map(p => {
+      const row = details.find(d => d.id === p.id) || {};
+      const managed = isManagedTaskProvider(p.id);
+      return {
+        ...p,
+        managed: managed && supported.includes(p.id),
+        auth: 'not-checked',
+        available: row.available !== false,
+        connection: row.connection || (managed ? (row.available === false ? 'missing' : 'configured') : null),
+        connectionReason: row.connectionReason || null,
+        installed: row.installed ?? null,
+      };
+    });
+    return { projects, providers: providerRows, roles: ROLES, errorCode, capabilities: { createProject: true, importExistingCycle: true, managedCycleCreation: !!createManagedCycle && supported.length > 0, supportedProviders: supported, folderPicker: process.platform === 'win32' } };
   };
   const result = extra => ({ ok: true, projectRegistry: status(), ...extra });
   const mutate = operation => { try { const data = read(), extra = operation(data); write(data); return result(extra); } catch (e) { return { ok: false, errorCode: FAILURES[e.code] ? e.code : 'invalid-project', message: FAILURES[e.code] || FAILURES['invalid-project'], projectRegistry: status() }; } };
@@ -275,18 +296,64 @@ export function createProjectRegistry({ file, legacyProjects = {}, legacyLanes =
   });
   const createCycle = input => mutate(data => {
     const project = data.projects.find(p => p.key === input?.project) || legacyProjects[input?.project]; if (!project) fail('project-not-found');
-    if (!createManagedCycle || !managedProviders().includes(input.provider)) fail('managed-unavailable'); if (!ROLES.includes(input.role)) fail('invalid-provider');
+    const provider = String(input?.provider || '').toLowerCase();
+    if (!createManagedCycle || !isManagedTaskProvider(provider) || !managedProviders().includes(provider)) fail('managed-unavailable');
+    const detail = providerDetails().find(d => d.id === provider);
+    if (detail?.connection === 'missing' || detail?.available === false) fail('managed-unavailable');
+    if (!ROLES.includes(input.role)) fail('invalid-provider');
     if (input.start !== undefined && typeof input.start !== 'boolean') fail('invalid-cycle');
+    const model = typeof input.model === 'string' ? input.model : '';
+    if (model && !/^[A-Za-z0-9_.:/-]{1,100}$/.test(model)) fail('invalid-provider');
     const projectFolder = project.folder || (project.statusFile ? path.dirname(path.dirname(project.statusFile)) : null); if (!projectFolder) fail('invalid-folder');
-    const id = crypto.randomUUID(), n = data.nextLane++, name = typeof input.name === 'string' && input.name.trim() ? input.name.trim().slice(0, 80) : PROVIDERS.find(p => p.id === input.provider).name + ' · ' + input.role;
+    const id = crypto.randomUUID(), n = data.nextLane++, name = typeof input.name === 'string' && input.name.trim() ? input.name.trim().slice(0, 80) : PROVIDERS.find(p => p.id === provider).name + ' · ' + input.role;
     const { assignment, prompt } = resolveCycleAssignment(input, project, projectFolder);
-    const created = createManagedCycle({ id, directory: path.join(path.dirname(file), 'cycles', id), projectFolder: folder(projectFolder), provider: input.provider, role: input.role, model: input.model, prompt, name });
-    data.cycles.push({ id, n, project: input.project, name, provider: input.provider, role: input.role, letter: input.role === 'architect' ? 'O' : input.role === 'reviewer' ? 'R' : 'C', folder: created.folder || created.directory, launcher: created.launcher || '', managed: true, ...(assignment ? { assignment } : {}), createdAt: new Date(now()).toISOString() });
+    const created = createManagedCycle({ id, directory: path.join(path.dirname(file), 'cycles', id), projectFolder: folder(projectFolder), provider, role: input.role, model, prompt, name });
+    data.cycles.push({ id, n, project: input.project, name, provider, role: input.role, model, letter: input.role === 'architect' ? 'O' : input.role === 'reviewer' ? 'R' : 'C', folder: created.folder || created.directory, launcher: created.launcher || '', managed: true, ...(assignment ? { assignment } : {}), createdAt: new Date(now()).toISOString() });
     return { cycle: { id, n, canStart: true, managed: true, initialStopped: true }, startRequested: input.start === true };
+  });
+  const updateCycle = input => mutate(data => {
+    const cycle = data.cycles.find(c => c.id === input?.id);
+    if (!cycle || cycle.managed !== true) fail('cycle-not-found');
+    if (isRunning(cycle)) fail('cycle-running');
+    const provider = String((input.provider != null ? input.provider : cycle.provider) || '').toLowerCase();
+    if (!createManagedCycle || !isManagedTaskProvider(provider) || !managedProviders().includes(provider)) fail('managed-unavailable');
+    const detail = providerDetails().find(d => d.id === provider);
+    if (detail?.connection === 'missing' || detail?.available === false) fail('managed-unavailable');
+    const role = input.role != null ? input.role : cycle.role;
+    if (!ROLES.includes(role)) fail('invalid-provider');
+    const model = input.model !== undefined ? String(input.model || '') : (cycle.model || '');
+    if (model && !/^[A-Za-z0-9_.:/-]{1,100}$/.test(model)) fail('invalid-provider');
+    const beforeFolder = cycle.folder;
+    const beforeRegistry = JSON.stringify(cycle);
+    const project = data.projects.find(p => p.key === cycle.project) || legacyProjects[cycle.project];
+    const projectFolder = project?.folder || (project?.statusFile ? path.dirname(path.dirname(project.statusFile)) : null);
+    if (!projectFolder) fail('invalid-folder');
+    try {
+      const created = createManagedCycle({
+        directory: cycle.folder,
+        projectFolder: folder(projectFolder),
+        provider,
+        role,
+        model,
+        prompt: typeof input.prompt === 'string' ? input.prompt : '',
+        name: typeof input.name === 'string' && input.name.trim() ? input.name.trim().slice(0, 80) : cycle.name,
+      });
+      if (input.name !== undefined && typeof input.name === 'string' && input.name.trim()) cycle.name = input.name.trim().slice(0, 80);
+      cycle.provider = provider;
+      cycle.role = role;
+      cycle.model = model;
+      cycle.letter = role === 'architect' ? 'O' : role === 'reviewer' ? 'R' : 'C';
+      cycle.launcher = created.launcher || cycle.launcher;
+    } catch (e) {
+      cycle.folder = beforeFolder;
+      Object.assign(cycle, JSON.parse(beforeRegistry));
+      throw e;
+    }
+    return { cycle: { id: cycle.id, n: cycle.n } };
   });
   const removeCycle = input => mutate(data => { const cycle = data.cycles.find(c => c.id === input?.id); if (!cycle) fail('cycle-not-found'); if (isRunning(cycle)) fail('cycle-running'); data.cycles = data.cycles.filter(c => c.id !== input.id); return { removed: input.id, filesDeleted: false }; });
   const apply = config => { try { Object.assign(config, merged(read())); return true; } catch { return false; } };
-  return { status, create, update, remove, importCycle, createCycle, removeCycle, apply };
+  return { status, create, update, remove, importCycle, createCycle, updateCycle, removeCycle, apply };
 }
 
 let pickerBusy = false, pickerCancel = null;

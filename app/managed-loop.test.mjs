@@ -2,12 +2,12 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { createManagedCycleFiles, buildCodexInvocation, cleanProviderEnvironment, managedCompletionGate, runManagedCycle, captureProvider } from './managed-loop.mjs';
+import { createLegacyCodexManagedCycleFiles, buildCodexInvocation, cleanProviderEnvironment, managedCompletionGate, runManagedCycle, captureProvider } from './managed-loop.mjs';
 fs.mkdirSync(path.join(process.cwd(), '.tmp'), { recursive: true });
 
 function fixture(prompt = 'Implement the requested example') {
   const dir = fs.mkdtempSync(path.join(process.cwd(), '.tmp', 'managed-test-')), project = path.join(dir, 'project'), cycle = path.join(dir, 'private', 'cycle'); fs.mkdirSync(project);
-  createManagedCycleFiles({ directory: cycle, projectFolder: project, provider: 'codex', role: 'coder', prompt, findExecutable: () => 'fake-codex.exe' });
+  createLegacyCodexManagedCycleFiles({ directory: cycle, projectFolder: project, provider: 'codex', role: 'coder', prompt, findExecutable: () => 'fake-codex.exe' });
   return { dir, project, cycle, config: JSON.parse(fs.readFileSync(path.join(cycle, 'config.json'))), start() { fs.unlinkSync(path.join(cycle, 'STOP')); } };
 }
 test('creation is stopped, private, and never modifies the selected project', () => {
