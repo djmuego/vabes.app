@@ -109,6 +109,8 @@ async function runCli(input) {
     claudeSessionId: claudeBound ? input.claudeSessionId : undefined,
     projectKey: input.projectKey,
     architectModel: input.architectModel,
+    // The chat's thread decides the MCP scope; without it every chat is bound to one project.
+    architectThread: input.architectThread,
   });
   const reply = typeof run.reply === 'string' ? run.reply : String(run.message || '');
   return run.ok

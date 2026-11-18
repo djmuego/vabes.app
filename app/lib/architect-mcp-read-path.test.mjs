@@ -35,7 +35,7 @@ after(() => {
 });
 
 /** A brain with its own settings folder and project folders; nothing of the live installation. */
-function chatFixture() {
+function chatFixture(extra = {}) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'vabes-mcp-chat-'));
   const folders = projectFolders(dir);
   fs.writeFileSync(path.join(dir, 'owl.json'), JSON.stringify({
@@ -47,6 +47,7 @@ function chatFixture() {
     dir, env: {}, fetch: async (url) => { throw new Error('unexpected fetch ' + url); },
     getStatus: () => SNAPSHOT, projects: () => PROJECTS, projectFolders: () => folders,
     forward: () => null, readCommands: () => [], log: () => {},
+    ...extra,
   });
   const folderOf = (key) => folders.find((row) => row.key === key).folder;
   return { dir, brain, folderOf, cleanup: () => fs.rmSync(dir, { recursive: true, force: true }) };
@@ -358,6 +359,35 @@ test('a project chat whose project is not an exact registry key is refused befor
     assert.deepEqual(started, []);
   } finally {
     setPlanningArchitectCliSpawnForTests(null);
+    f.cleanup();
+  }
+});
+
+test('through the failover executor, the path the live chat takes, the chief keeps the board and a project chat stays bound', async () => {
+  // With an MCP host present the chat calls the CLI through vabes-connector-executor, which
+  // rebuilds the input for every engine it tries. That path does not forward the chat's settings
+  // folder, so the test names it through the environment to stay out of the live installation.
+  const f = chatFixture({ mcpHost: { list: () => ({}), refresh: async () => ({}) } });
+  const savedOwlDir = process.env.VABES_OWL_DIR;
+  process.env.VABES_OWL_DIR = f.dir;
+  try {
+    const chief = await ask(f, { ...MAIN, architectProjectKeys: ['vabes', 'pulsatoria'] }, [
+      { tool: 'vabes_project_tasks', arguments: { project: 'webmoon' } },
+    ]);
+    assert.equal(scopeEnv(chief.spawn.env).VABES_MCP_STATUS_PROJECTS, '*');
+    assert.equal(scopeEnv(chief.spawn.env).VABES_MCP_ALLOWED_PROJECTS, 'vabes,pulsatoria');
+    assert.equal(path.dirname(chief.spawn.args[chief.spawn.args.indexOf('--mcp-config') + 1]), path.join(f.dir, 'config'));
+    assert.deepEqual(chief.result(0).json.tasks, [{ key: 'WM-1', title: 'Invoices' }]);
+
+    const project = await ask(f, KATUSHA, [
+      { tool: 'vabes_project_tasks', arguments: { project: 'pulsatoria' } },
+      { tool: 'vabes_project_tasks', arguments: { project: 'webmoon' } },
+    ]);
+    assert.deepEqual(scopeEnv(project.spawn.env), KATUSHA_SCOPE(f));
+    assert.equal(project.result(0).json.tasks.length, 2);
+    assert.equal(project.result(1).json.error, NOT_IN_SCOPE);
+  } finally {
+    if (savedOwlDir === undefined) delete process.env.VABES_OWL_DIR; else process.env.VABES_OWL_DIR = savedOwlDir;
     f.cleanup();
   }
 });
