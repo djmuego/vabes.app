@@ -1,0 +1,139 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import {
+  STATUS_SECTION_NAMES,
+  createSectionedStatus,
+  parseStatusSectionQuery,
+  pickStatusSections,
+  fullStatusTopLevelKeys,
+  sectionVersionDelta,
+} from './monitor-status-sections.mjs';
+import { createStatusVersionStream } from './monitor-status-stream.mjs';
+import { viewsForSections, mergePartialStatus } from './monitor-status-transport-page.mjs';
+import { createMonitorStatusCache } from './monitor-status-cache.mjs';
+
+const FIXTURE_BODY = {
+  version: '1',
+  started: 1,
+  clientBuild: 'abc',
+  node: '24',
+  now: 100,
+  projects: [{ key: 'a' }],
+  lanes: [{ n: 1 }],
+  summary: { working: 1 },
+  feed: [],
+  decisions: [],
+  tokens: {},
+  diagnostics: { loopLag: { maxMs: 1 } },
+};
+
+test('section versions bump only when slice content changes', () => {
+  const sectioned = createSectionedStatus({
+    compute: () => ({ ...FIXTURE_BODY, now: FIXTURE_BODY.now }),
+  });
+  const a = sectioned.refresh();
+  const b = sectioned.refresh();
+  assert.deepEqual(a.body.versions, b.body.versions);
+});
+
+test('section versions bump only when slice content changes (touch one section)', () => {
+  let lanes = [{ n: 1 }];
+  const sectioned = createSectionedStatus({
+    compute: () => ({ ...FIXTURE_BODY, lanes, decisions: [] }),
+  });
+  const first = sectioned.refresh();
+  lanes = [{ n: 1 }];
+  const second = sectioned.refresh();
+  assert.equal(second.body.versions.lanes, first.body.versions.lanes);
+  lanes = [{ n: 2 }];
+  const third = sectioned.refresh();
+  assert.ok(third.body.versions.lanes > second.body.versions.lanes);
+  assert.equal(third.body.versions.ownerQuestions, second.body.versions.ownerQuestions);
+});
+
+test('?sections= returns only requested slices plus versions', () => {
+  const full = { ...FIXTURE_BODY, versions: Object.fromEntries(STATUS_SECTION_NAMES.map((n) => [n, 1])) };
+  const partial = pickStatusSections(full, new Set(['projects', 'lanes']));
+  assert.deepEqual(Object.keys(partial).sort(), ['clientBuild', 'feed', 'lanes', 'node', 'now', 'projects', 'started', 'summary', 'version', 'versions']);
+  assert.equal(partial.tokens, undefined);
+  assert.ok(partial.versions);
+});
+
+test('parseStatusSectionQuery ignores unknown names', () => {
+  const q = parseStatusSectionQuery('projects,bogus,lanes');
+  assert.deepEqual([...q].sort(), ['lanes', 'projects']);
+});
+
+test('full /api/status keeps legacy top-level keys when versions attached', () => {
+  const sectioned = createSectionedStatus({ compute: () => ({ ...FIXTURE_BODY }) });
+  const { body } = sectioned.refresh();
+  const keys = fullStatusTopLevelKeys(body);
+  const baseline = fullStatusTopLevelKeys({ ...FIXTURE_BODY });
+  assert.deepEqual(keys, baseline);
+});
+
+test('status stream coalesces to two notices per second', () => {
+  const stream = createStatusVersionStream({ heartbeatMs: 0, minIntervalMs: 500 });
+  const chunks = [];
+  const res = {
+    write(c) {
+      chunks.push(c);
+    },
+    on() {},
+  };
+  stream.subscribe(res);
+  stream.notify({ lanes: 1 });
+  stream.notify({ lanes: 2 });
+  assert.equal(chunks.length, 1);
+});
+
+test('viewsForSections skips unaffected views', () => {
+  const views = viewsForSections(['tokensSummary']);
+  assert.ok(views.has('tokens'));
+  assert.equal(views.has('neck'), false);
+});
+
+test('mergePartialStatus preserves prior sections', () => {
+  const merged = mergePartialStatus({ lanes: [1], summary: { working: 0 } }, { summary: { working: 2 }, versions: { lanes: 2 } });
+  assert.deepEqual(merged.lanes, [1]);
+  assert.equal(merged.summary.working, 2);
+});
+
+test('fixture file touch changes only matching section version', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'aud15-status-'));
+  const file = path.join(dir, 'status.json');
+  fs.writeFileSync(file, JSON.stringify({ waiting: [] }), 'utf8');
+  let content = JSON.parse(fs.readFileSync(file, 'utf8'));
+  const sectioned = createSectionedStatus({
+    compute: () => ({
+      ...FIXTURE_BODY,
+      decisions: content.waiting || [],
+    }),
+  });
+  const before = sectioned.refresh();
+  content.waiting.push({ id: 'q1' });
+  fs.writeFileSync(file, JSON.stringify(content), 'utf8');
+  content = JSON.parse(fs.readFileSync(file, 'utf8'));
+  const after = sectioned.refresh();
+  const changed = sectionVersionDelta(before.body.versions, after.body.versions);
+  assert.deepEqual(changed, ['ownerQuestions']);
+  fs.rmSync(dir, { recursive: true, force: true });
+});
+
+test('cache integration exposes versions on computed body', () => {
+  let n = 0;
+  const sectioned = createSectionedStatus({
+    compute: () => ({ ...FIXTURE_BODY, now: ++n }),
+  });
+  const cache = createMonitorStatusCache({
+    ttlMs: 10_000,
+    compute: () => sectioned.refresh().body,
+  });
+  const first = cache.get().body;
+  assert.ok(first.versions);
+  const second = cache.get().body;
+  assert.equal(second.versions.diagnostics, first.versions.diagnostics);
+});

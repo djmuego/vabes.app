@@ -11,6 +11,8 @@ const MODULES = new Map([
   ['/lib/library-presentation.mjs', path.join('lib', 'library-presentation.mjs')],
   ['/voice-cpu-pilot/message-playback.mjs', path.join('voice-cpu-pilot', 'message-playback.mjs')],
   ['/voice-cpu-pilot/client.mjs', path.join('voice-cpu-pilot', 'client.mjs')],
+  ['/lib/monitor-status-transport-page.mjs', path.join('lib', 'monitor-status-transport-page.mjs')],
+  ['/monitor-status-transport-client.mjs', 'monitor-status-transport-client.mjs'],
 ]);
 
 const CUES = new Set([

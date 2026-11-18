@@ -81,6 +81,8 @@ import { appendBoardRestartEntry } from './lib/monitor-board-restart-ledger.mjs'
 import { probeBoardStatus } from './lib/monitor-single-instance.mjs';
 import { writeMonitorPageTokenFile } from './lib/monitor-page-token-file.mjs';
 import { createMonitorStatusCache } from './lib/monitor-status-cache.mjs';
+import { createSectionedStatus, parseStatusSectionQuery, pickStatusSections } from './lib/monitor-status-sections.mjs';
+import { createStatusVersionStream } from './lib/monitor-status-stream.mjs';
 import { createMonitorLoopLag } from './lib/monitor-loop-lag.mjs';
 import { handleDiagnosticsApi } from './lib/monitor-diagnostics-api.mjs';
 import { resolveMonitorLanesFile } from './lib/monitor-lanes-path.mjs';
@@ -644,7 +646,21 @@ function buildStatus() {
   };
 }
 
-const statusCache = createMonitorStatusCache({ compute: buildStatus, ttlMs: 1000 });
+const statusVersionStream = createStatusVersionStream({ heartbeatMs: 15_000, minIntervalMs: 500 });
+const statusSectioned = createSectionedStatus({ compute: buildStatus });
+let lastStreamVersions = '';
+const statusCache = createMonitorStatusCache({
+  ttlMs: 1000,
+  compute() {
+    const { body } = statusSectioned.refresh();
+    const payload = JSON.stringify(body.versions || {});
+    if (payload !== lastStreamVersions) {
+      lastStreamVersions = payload;
+      statusVersionStream.notify(body.versions || {});
+    }
+    return body;
+  },
+});
 function status() {
   return statusCache.get().body;
 }
@@ -1862,16 +1878,36 @@ const server = http.createServer((req, res) => {
       loopLag,
       restartLedgerPath: RESTART_LEDGER,
     })) return;
+    if (req.method === 'GET' && req.url.split('?')[0] === '/api/status/events') {
+      cors(req, res);
+      if (!hostAllowed(req, PORT)) {
+        res.writeHead(403);
+        return res.end('forbidden');
+      }
+      res.writeHead(200, {
+        'content-type': 'text/event-stream; charset=utf-8',
+        'cache-control': 'no-store',
+        connection: 'keep-alive',
+      });
+      statusVersionStream.subscribe(res);
+      const versions = statusSectioned.versions();
+      if (Object.values(versions).some((n) => n > 0)) {
+        res.write(`data: ${JSON.stringify({ versions })}\n\n`);
+      }
+      return;
+    }
     if (req.method === 'GET' && req.url.startsWith('/api/status')) {
       cors(req, res);
       const inm = req.headers['if-none-match'];
-      const { body, etag } = statusCache.get();
-      if (inm && etag && inm === etag) {
+      const { body: full, etag } = statusCache.get();
+      const wanted = parseStatusSectionQuery(new URL(req.url, 'http://x').searchParams.get('sections'));
+      const body = wanted ? pickStatusSections(full, wanted) : full;
+      if (!wanted && inm && etag && inm === etag) {
         res.writeHead(304, { etag, 'cache-control': 'no-store' });
         return res.end();
       }
       const json = JSON.stringify(body);
-      res.writeHead(200, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', etag });
+      res.writeHead(200, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', etag: wanted ? undefined : etag });
       return res.end(json);
     }
     if (req.method === 'GET' && req.url.startsWith('/api/lane')) { cors(req, res); const n = Number(new URL(req.url, 'http://x').searchParams.get('n')); const d = laneDetail(n); return d ? sendJson(res, d) : sendJson(res, { error: 'нет такого цикла' }, 404); }
@@ -1973,6 +2009,7 @@ function scheduleMcpHealthCheck() {
 }
 server.on('close', () => {
   void dashboardMessageTts.close();
+  statusVersionStream.closeAll();
   accountRuntime.close();
   mcpHealthStopped = true;
   clearTimeout(mcpHealthTimer);

@@ -31145,7 +31145,12 @@ const REPORT_VIEW=VabesReportView.mount({
 });
 const [initialSection,initialChatRouteKey]=decodeWorkspaceHash(location.hash);
 const initialChat=projectChatFromAddress(initialSection,initialChatRouteKey);
-applyDashboardResolution();renderSettings();setSec(SEC,initialChat?.project,initialChat?.thread,initialChat?initialChatRouteKey||'':'');tick();setInterval(tick,5000);setInterval(()=>{if(MODAL)loadModal()},5000);setInterval(()=>{if(SEC==='archive'&&!POP&&!document.activeElement.matches('input')){H=null;loadHistory()}if(SEC==='tokens'&&!POP){TKD=null;loadTokens()}},120000);
+applyDashboardResolution();renderSettings();setSec(SEC,initialChat?.project,initialChat?.thread,initialChat?initialChatRouteKey||'':'');
+window.__vabesStartStatusTransport=async()=>{const{startBoardStatusTransport}=await import('/monitor-status-transport-client.mjs');const{mergePartialStatus,planStatusRenders,shouldRepaintView}=await import('/lib/monitor-status-transport-page.mjs');window.__vabesPlanStatusRenders=planStatusRenders;window.__vabesShouldRepaintView=shouldRepaintView;
+const applyStatus=async(payload,changedSections)=>{const next=changedSections?.length?mergePartialStatus(D,payload):payload;const rt=VabesPageRuntime.afterStatus(window.__SV,next);if(rt.stop)return;D=next;window.__SV=rt.snap||{v:next.version,s:next.started,b:next.runtime?.clientBuild||next.clientBuild};$('err').hidden=true;$('conn').classList.remove('off');try{render(changedSections)}catch(re){console.error('render after status',re);$('err').hidden=false;$('conn').classList.add('off');window.VabesDashboard?.offline(LANG)}};
+startBoardStatusTransport({onApply:applyStatus,onError:()=>{$('err').hidden=false;$('conn').classList.add('off');window.VabesDashboard?.offline(LANG)}});};
+window.__vabesStartStatusTransport().catch(()=>{tick();setInterval(tick,5000)});
+setInterval(()=>{if(MODAL)loadModal()},5000);setInterval(()=>{if(SEC==='archive'&&!POP&&!document.activeElement.matches('input')){H=null;loadHistory()}if(SEC==='tokens'&&!POP){TKD=null;loadTokens()}},120000);
 window.addEventListener('hashchange',()=>{if(ROUTE_HASH_SUPPRESS>0)return;
  const previousSec=SEC,previousKey=PROJECT_FOCUS_KEY;
  parseRouteHash(location.hash);

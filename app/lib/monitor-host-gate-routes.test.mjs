@@ -6,6 +6,7 @@ import { hostAllowed, authorizeLocalRequest, applyReadOnlyCors } from './local-r
 import { sessionTokenRouteAllowed } from './monitor-session-token-route.mjs';
 import { conversationApiEnabled, CONV_API_PATHS } from './monitor-conversation-api.mjs';
 import { handleDiagnosticsApi } from './monitor-diagnostics-api.mjs';
+import { parseStatusSectionQuery, pickStatusSections } from './monitor-status-sections.mjs';
 
 const PORT = 7090;
 const TOKEN = 'host-gate-fixture-token';
@@ -30,7 +31,11 @@ function loadMonitorRequestHandler() {
     handleDiagnosticsApi,
     owlBrain: { settings: () => ({}) },
     vabesMcpHost: null,
-    statusCache: { get: () => ({ body: { fixture: true, port: PORT }, etag: '"fixture-etag"' }) },
+    statusCache: { get: () => ({ body: { fixture: true, port: PORT, versions: { lanes: 1 } }, etag: '"fixture-etag"' }) },
+    statusSectioned: { versions: () => ({ lanes: 1 }) },
+    statusVersionStream: { subscribe: () => {}, closeAll: () => {} },
+    parseStatusSectionQuery,
+    pickStatusSections,
     loopLag: () => ({ label: 'fixture' }),
     RESTART_LEDGER: '/fixture/restart-ledger.json',
     handleMonitorProjectCleanupApi: noopAsync,
