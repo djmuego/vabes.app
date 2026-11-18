@@ -8,6 +8,7 @@ import {
   resolveCursorNative,
   runPlanningArchitectCli,
   runPlanningArchitectCliAsync,
+  setPlanningArchitectCliExecFileForTests,
   setPlanningArchitectCliSpawnForTests,
 } from './planning-architect-cli.mjs';
 import { setArchitectChannelJournalPathForTests } from './architect-channel-journal.mjs';
@@ -356,6 +357,48 @@ test('a project-bound call whose requested folder is gone or is not a folder sta
   } finally {
     setPlanningArchitectCliSpawnForTests(null);
     fs.rmSync(owlDir, { recursive: true, force: true });
+  }
+});
+
+test('a bound folder that goes away while the CLI is being resolved stops the call before the CLI starts', () => {
+  const owlDir = fs.mkdtempSync(path.join(os.tmpdir(), 'vabes-architect-owl-'));
+  const workdir = fs.mkdtempSync(path.join(os.tmpdir(), 'vabes-architect-project-'));
+  const started = [];
+  setPlanningArchitectCliSpawnForTests((cmd, args, opts) => {
+    if (cmd === 'where.exe' || String(cmd).toLowerCase().includes('where')) {
+      // The folder is there at the first check and gone by the time the executable is known.
+      fs.rmSync(workdir, { recursive: true, force: true });
+      return { status: 0, stdout: 'C:\\bin\\claude.exe', stderr: '' };
+    }
+    if (args?.[0] === '--version' || args?.[0] === '-V') return { status: 0, stdout: '1', stderr: '' };
+    started.push({ cmd, cwd: opts?.cwd });
+    return { status: 0, stdout: 'must not run', stderr: '' };
+  });
+  try {
+    const r = runPlanningArchitectCli({ channel: 'claude', text: 'ping', lang: 'en', owlDir, workdir, projectKey: 'luna', architectThread: 'project-architect' });
+    assert.deepEqual([r.ok, r.class], [false, 'missing-folder']);
+    assert.deepEqual(started, []);
+  } finally {
+    setPlanningArchitectCliSpawnForTests(null);
+    fs.rmSync(owlDir, { recursive: true, force: true });
+    fs.rmSync(workdir, { recursive: true, force: true });
+  }
+});
+
+test('the worker path refuses a bound call with a missing folder before it resolves any CLI', async () => {
+  const gone = path.join(os.tmpdir(), 'vabes-no-such-project-folder-' + process.pid);
+  const probes = [];
+  setPlanningArchitectCliSpawnForTests(null);
+  setPlanningArchitectCliExecFileForTests((file, args, options, callback) => {
+    probes.push(file);
+    callback(Object.assign(new Error('not resolved in this test'), { code: 'ENOENT' }), '', '');
+  });
+  try {
+    const r = await runPlanningArchitectCliAsync({ channel: 'claude', text: 'ping', lang: 'en', workdir: gone, projectKey: 'luna', architectThread: 'project-architect' });
+    assert.deepEqual([r.ok, r.class], [false, 'missing-folder']);
+    assert.deepEqual(probes, []);
+  } finally {
+    setPlanningArchitectCliExecFileForTests(null);
   }
 });
 

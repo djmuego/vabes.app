@@ -418,7 +418,8 @@ test('a project folder that disappears after the chat checked it stops the call:
       })).data;
       const label = viaExecutor ? 'executor path' : 'direct path';
       assert.equal(fs.existsSync(f.folderOf('pulsatoria')), false, label);
-      assert.notEqual(answer.ok, true, label + ': ' + JSON.stringify(answer).slice(0, 300));
+      // The chat itself answers, with the folder as the reason: no engine is tried and blamed.
+      assert.deepEqual([answer.ok, answer.error], [false, 'missing-folder'], label + ': ' + JSON.stringify(answer).slice(0, 300));
       assert.deepEqual(launched, [], label);
       // No MCP configuration was written for a scope that must not exist.
       assert.equal(fs.existsSync(path.join(f.dir, 'config')), false, label);
@@ -444,6 +445,65 @@ test('the chief architect with a stale selection falls back to its home project 
     assert.equal(run.result(0).json.tasks.length, 2);
     assert.deepEqual([run.result(1).isError, run.result(1).text], [true, 'project-not-allowed']);
     assert.equal(run.result(2).isError, false);
+  } finally { f.cleanup(); }
+});
+
+test('the shape of a request cannot make a project chat the chief or slip past the project checks', async () => {
+  const f = chatFixture();
+  try {
+    // A thread that only looks like the chief's once it is turned into a string is a project chat:
+    // its own key, its own folder, never the repository.
+    for (const thread of [['architect'], { toString: () => 'architect' }, ' architect', 'Architect']) {
+      const run = await ask(f, { project: 'pulsatoria', thread, architectProjectKeys: ['vabes', 'pulsatoria'] }, [
+        { tool: 'vabes_workspace_read_text', arguments: { project: 'pulsatoria', path: 'README.md' } },
+        { tool: 'vabes_project_tasks', arguments: { project: 'vabes' } },
+      ]);
+      const label = JSON.stringify(thread) || String(thread);
+      assert.deepEqual(scopeEnv(run.spawn.env), KATUSHA_SCOPE(f), label);
+      assert.equal(run.spawn.cwd, f.folderOf('pulsatoria'), label);
+      assert.match(run.result(0).json.text, /pulsatoria fixture workspace/, label);
+      assert.equal(run.result(1).json.error, NOT_IN_SCOPE, label);
+    }
+
+    // A context that is not exactly a planning context is not a planning chat: whatever it
+    // starts gets no MCP server and no project scope at all.
+    for (const context of [' meta-architect', ['meta-architect'], 'meta-architect ', ['planning']]) {
+      const launched = [];
+      setPlanningArchitectCliSpawnForTests((cmd, args, opts) => {
+        if (cmd === 'where.exe') return { status: 0, stdout: 'C:\\bin\\claude.exe', stderr: '' };
+        if (args?.[0] === '--version') return { status: 0, stdout: '1', stderr: '' };
+        launched.push({ args, env: opts.env });
+        return { status: 0, stdout: 'plain reply', stderr: '' };
+      });
+      try {
+        for (const body of [{}, { project: 'pulsatoria', thread: 'project-architect' }, { thread: 'architect' }]) {
+          await f.brain.handle({ op: 'chat', context, architectProvider: 'claude', lang: 'en', text: 'передай архитектору проверить табло и ответить', ...body });
+          await f.brain.handle({ op: 'chat', context, architectProvider: 'claude', lang: 'en', text: 'What is on the board?', ...body });
+        }
+      } finally { setPlanningArchitectCliSpawnForTests(null); }
+      for (const run of launched) {
+        assert.equal(run.args.includes('--mcp-config'), false, JSON.stringify(context));
+        assert.deepEqual(scopeEnv(run.env), { LOOPS_MONITOR_PORT: String(port) }, JSON.stringify(context));
+      }
+    }
+  } finally { f.cleanup(); }
+});
+
+test('a project that is named and is not a registry key is refused on every route; no identity keeps the prompt-only fallback off the CLI routes', async () => {
+  const f = chatFixture();
+  try {
+    for (const project of ['ghost', 'PULSATORIA', 'Катюша Help']) {
+      const answer = (await f.brain.handle({
+        op: 'chat', context: 'planning', architectProvider: 'gemini', lang: 'en', text: 'Check the board.', thread: 'project-architect', project,
+      })).data;
+      assert.deepEqual([answer.ok, answer.error], [false, 'project-not-available'], project);
+    }
+    // No project at all on a route that starts no CLI: the old local answer, no refusal, no fetch.
+    const local = (await f.brain.handle({
+      op: 'chat', context: 'planning', architectProvider: 'gemini', lang: 'ru', text: 'Проверь табло.', thread: 'project-architect',
+    })).data;
+    assert.equal(local.source, 'local');
+    assert.notEqual(local.error, 'project-not-available');
   } finally { f.cleanup(); }
 });
 

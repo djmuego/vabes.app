@@ -420,7 +420,7 @@ import {
 } from './architect-cli-mode.mjs';
 import { architectModelRejectedMessage } from './architect-provider-models.mjs';
 import { ensureArchitectMcpConfig } from './architect-mcp-config.mjs';
-import { architectMcpEnv, projectFolderUnavailable } from './architect-mcp-env.mjs';
+import { CHIEF_ARCHITECT_THREAD, architectMcpEnv, projectFolderUnavailable } from './architect-mcp-env.mjs';
 
 /**
  * @param {{ channel: string, text: string, lang?: string, workdir?: string, projectLabel?: string, variant?: 'planning'|'owl'|'meta-architect', boardDigest?: string, projectSystemPrompt?: string, architectScope?: { mode: string, keys: string[], labels: string[] } }} input
@@ -535,7 +535,6 @@ export function runPlanningArchitectCli(input = {}) {
         .filter(Boolean)
         .join('\n');
   let prompt = buildPrompt();
-  const cwd = input.workdir && fs.existsSync(input.workdir) ? input.workdir : spec.defaultWorkdir || REPO_ROOT;
   const architectMode = normalizeArchitectMode(input.architectMode);
   const scopedKeys = Array.isArray(input.architectScope?.keys)
     ? input.architectScope.keys.filter((key) => /^[a-z0-9_-]{1,64}$/i.test(key))
@@ -547,6 +546,12 @@ export function runPlanningArchitectCli(input = {}) {
   const mcpEnv = variant === 'owl' ? null : architectMcpEnv({
     thread: input.architectThread, scopeKeys: scopedKeys, projectKey, workdir: input.workdir, repoRoot: REPO_ROOT,
   });
+  // A call bound to one project runs in the folder requested for that project and nowhere else:
+  // if the folder goes away the spawn fails instead of moving to the repository.
+  const boundToProject = Boolean(mcpEnv) && input.architectThread !== CHIEF_ARCHITECT_THREAD;
+  const cwd = boundToProject
+    ? input.workdir
+    : input.workdir && fs.existsSync(input.workdir) ? input.workdir : spec.defaultWorkdir || REPO_ROOT;
   const mcpConfigPath = channel === 'claude' && mcpEnv
     ? ensureArchitectMcpConfig(owlDir, { nodePath: process.execPath, env: mcpEnv })
     : '';
@@ -643,6 +648,9 @@ export function runPlanningArchitectCli(input = {}) {
     });
   }
   const stdinPayload = spec.promptInArgv ? undefined : prompt;
+  // The folder is looked at once more, last thing before the CLI starts.
+  const lateRefusal = projectFolderRefusal(input);
+  if (lateRefusal) return lateRefusal;
   const run = spawnImpl(command, args, {
     cwd,
     env: childEnv,
