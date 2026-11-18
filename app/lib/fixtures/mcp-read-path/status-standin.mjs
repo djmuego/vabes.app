@@ -9,7 +9,7 @@ let served = 0;
 
 const server = http.createServer((request, response) => {
   if (request.method === 'GET' && request.url === '/__served') {
-    response.writeHead(200, { 'content-type': 'application/json' });
+    response.writeHead(200, { 'content-type': 'application/json', connection: 'close' });
     response.end(JSON.stringify({ served }));
     return;
   }

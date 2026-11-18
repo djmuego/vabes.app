@@ -46,18 +46,34 @@ export async function startStandin() {
   const setSnapshot = (snapshot) => fs.writeFileSync(snapshotFile, snapshot === null ? '' : JSON.stringify(snapshot));
   setSnapshot(SNAPSHOT);
   const child = spawn(process.execPath, [STANDIN, snapshotFile], { stdio: ['ignore', 'pipe', 'inherit'], windowsHide: true });
-  const port = await new Promise((resolve, reject) => {
-    child.once('error', reject);
-    child.stdout.once('data', (chunk) => resolve(Number(String(chunk).match(/PORT (\d+)/)?.[1])));
-  });
-  if (!(port > 0)) throw new Error('status stand-in did not start');
+  const stop = () => { child.kill(); fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }); };
+  let port;
+  try {
+    port = await new Promise((resolve, reject) => {
+      const timer = setTimeout(() => reject(new Error('status stand-in printed no port within 15 s')), 15000);
+      timer.unref();
+      child.once('error', reject);
+      child.once('exit', (code) => reject(new Error(`status stand-in exited with code ${code} before it printed its port`)));
+      child.stdout.once('data', (chunk) => { clearTimeout(timer); resolve(Number(String(chunk).match(/PORT (\d+)/)?.[1])); });
+    });
+    if (!(port > 0)) throw new Error('status stand-in did not print a port');
+  } catch (error) {
+    stop();
+    throw error;
+  }
   return {
     port,
     setSnapshot,
-    // One connection per count: the test process blocks while the CLI runs, and a pooled
-    // keep-alive socket the stand-in has meanwhile closed failed this request under load.
-    served: async () => (await (await fetch(`http://127.0.0.1:${port}/__served`, { headers: { connection: 'close' } })).json()).served,
-    stop: () => { child.kill(); fs.rmSync(dir, { recursive: true, force: true }); },
+    // One connection per count. An independent review saw this request fail on Windows inside
+    // a larger test group and pass with `Connection: close`; the cause was not reproduced.
+    served: async () => {
+      let response;
+      try { response = await fetch(`http://127.0.0.1:${port}/__served`, { headers: { connection: 'close' } }); }
+      catch (error) { throw new Error(`stand-in counter request failed: ${error.cause?.code || error.cause?.message || error.message}`); }
+      if (!response.ok) throw new Error(`stand-in counter answered HTTP ${response.status}`);
+      return (await response.json()).served;
+    },
+    stop,
   };
 }
 
