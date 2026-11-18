@@ -32,6 +32,7 @@ import {
   runPlanningArchitectCliAsync,
 } from './lib/planning-architect-cli.mjs';
 import { normalizeArchitectMode } from './lib/architect-cli-mode.mjs';
+import { resolveOwnerChatMessage } from './lib/owner-command-router.mjs';
 import {
   DEFAULT_REASONING,
   normalizeReasoningSettings,
@@ -78,6 +79,7 @@ const DEFAULTS = Object.freeze({
     providerProfiles: {},
   },
   reasoning: { ...DEFAULT_REASONING, enabled: { ...DEFAULT_REASONING.enabled } },
+  ownerCommands: true,
 });
 const SECRET_RX = /\b\d{8,10}:[A-Za-z0-9_-]{30,}\b|\bsk-[A-Za-z0-9_-]{20,}\b|\bsk_[A-Za-z0-9]{30,}\b|\bAIza[0-9A-Za-z_-]{30,}\b|\bgh[pousr]_[A-Za-z0-9]{30,}\b|\bAKIA[0-9A-Z]{16}\b|\bxox[baprs]-[A-Za-z0-9-]{20,}\b|-----BEGIN [A-Z ]*PRIVATE KEY-----/g;
 export const maskOwlSecrets = (s) => String(s ?? '').replace(SECRET_RX, '[SECRET]');
@@ -389,6 +391,7 @@ export function createOwlBrain(options) {
     deepseek: path.join(SECDIR, 'deepseek.key'),
   };
   const cache = new Map(); let cacheBytes = 0;
+  const ownerCommandPending = new Map();
   let voicesCache = null; let modelsCache = null; let deepseekBalanceCache = null;
   let resolvedModel = null; let lastError = { gemini: null, eleven: null, deepseek: null };
 
@@ -432,6 +435,7 @@ export function createOwlBrain(options) {
       reasoning,
       workspace: normalizeWorkspaceSettings(raw.workspace),
       chat: { serviceV2: raw.chat?.serviceV2 === true },
+      ownerCommands: raw.ownerCommands !== false,
     };
   }
   function keyOf(kind) {
@@ -758,6 +762,21 @@ export function createOwlBrain(options) {
       const fwd = forward(uiProject, direct, 'сова');
       const reply = lang === 'en' ? `Sent to the architect (${fwd.name}): «${oneLine(direct, 160)}». The reply will appear here.` : `Передала архитектору (${fwd.name}): «${oneLine(direct, 160)}». Ответ появится здесь.`;
       return { ok: true, source: 'local', reply, speak: lang === 'en' ? 'Sent to the architect.' : 'Передала архитектору.', mood: 'happy', forwarded: fwd };
+    }
+    if (s.ownerCommands !== false && typeof options.runCycleControl === 'function') {
+      const ownerHandled = resolveOwnerChatMessage({
+        text,
+        lang,
+        body,
+        cycles: (S && S.lanes) || [],
+        projects: projs,
+        now,
+        pending: ownerCommandPending,
+        runCycleControl: options.runCycleControl,
+        logOwnerCycleAction: options.logOwnerCycleAction,
+        source: body.voice === true || body.via === 'voice' ? 'voice' : 'chat',
+      });
+      if (ownerHandled && !ownerHandled.proceed) return ownerHandled;
     }
     const settingsChannel = s.planning.architectChannel || PLANNING_DEFAULT_ARCHITECT_CHANNEL;
     const routeExplicit = body.architectProvider != null && String(body.architectProvider).trim() !== '';

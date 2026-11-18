@@ -1316,6 +1316,8 @@ owlBrain = createOwlBrain({
   getMcpHost: () => vabesMcpHost,
   mcpSnapshot: () => (vabesMcpHost ? vabesMcpHost.list() : null),
   loadPlanningPassport: (identity, options) => planningPassport.handoff(identity, options),
+  runCycleControl: (payload) => control(payload),
+  logOwnerCycleAction: (key, text) => appendOwnerLog(key, text),
 });
 if (VABES_MCP_STACK_ALLOWED) {
   vabesMcpHost = createVabesMcpStack({
