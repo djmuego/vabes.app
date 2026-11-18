@@ -503,7 +503,7 @@ test('OWNER-CMD-1: command in history is ignored; current text only', async () =
     context: 'planning',
     project: 'vabes',
     thread: 't1',
-    history: [{ role: 'user', text: 'запусти цикл 8' }],
+    history: [{ role: 'user', text: 'запусти цикл 1000' }],
   })).data;
   assert.doesNotMatch(String(ask.reply || ''), /Скажи «да»/);
   assert.equal(controlCalls.length, 0);
@@ -515,7 +515,7 @@ test('OWNER-CMD-1: command in history is ignored; current text only', async () =
     context: 'planning',
     project: 'vabes',
     thread: 't1',
-    history: [{ role: 'user', text: 'запусти цикл 8' }],
+    history: [{ role: 'user', text: 'запусти цикл 1000' }],
   })).data;
   assert.equal(controlCalls.length, 0);
   assert.doesNotMatch(String(yes.reply || ''), /lane \d+: queued/);
