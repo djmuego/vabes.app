@@ -15,6 +15,19 @@ const KEY = /^[a-z0-9_-]{1,64}$/i;
 export const CHIEF_ARCHITECT_THREAD = 'architect';
 export const CHIEF_HOME_PROJECT = 'vabes';
 
+// The thread ids a chat can have, exactly as stored: lower case, no surrounding space.
+const CHAT_THREAD = /^(?:architect|project-architect|lane-\d{1,4}|task-[a-z0-9][a-z0-9._-]{0,47}|agent-[a-z0-9][a-z0-9-]{3,64})$/;
+
+/**
+ * True for a missing thread or one in its exact stored form. Anything that only becomes a
+ * thread id after trimming, case folding or string conversion is not a thread: code further
+ * down the chat does such conversions, and a request must not reach another chat's session
+ * or scope through them.
+ */
+export function chatThreadIsCanonical(thread) {
+  return thread === undefined || thread === null || (typeof thread === 'string' && CHAT_THREAD.test(thread));
+}
+
 function boardPort(env) {
   const port = Number(env?.LOOPS_MONITOR_PORT);
   return Number.isInteger(port) && port > 0 && port <= 65535 ? { LOOPS_MONITOR_PORT: String(port) } : {};

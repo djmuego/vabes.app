@@ -8,7 +8,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { architectChatProjects, architectMcpEnv, projectFolderUnavailable } from './architect-mcp-env.mjs';
+import { architectChatProjects, architectMcpEnv, chatThreadIsCanonical, projectFolderUnavailable } from './architect-mcp-env.mjs';
 import { ensureArchitectMcpConfig } from './architect-mcp-config.mjs';
 import { FAKE_CLAUDE, READ_TOOLS, SNAPSHOT, projectFolders, startStandin } from './fixtures/mcp-read-path/board-fixture.mjs';
 
@@ -62,6 +62,16 @@ test('every other chat is bound to one project: status, work, files and knowledg
     assert.equal(architectMcpEnv({ thread: 'project-architect', ...input, repoRoot: REPO_ROOT, env: {} }), null, JSON.stringify(input));
   }
   assert.equal(architectMcpEnv(), null);
+});
+
+test('a chat thread is accepted only in its exact stored form', () => {
+  for (const thread of [undefined, null, 'architect', 'project-architect', 'lane-3', 'lane-1000', 'task-t1', 'task-kh.2_a', 'agent-review-1']) {
+    assert.equal(chatThreadIsCanonical(thread), true, String(thread));
+  }
+  for (const thread of ['', ' architect', 'architect ', 'Architect', 'ARCHITECT', ['architect'], [['architect']], { toString: () => 'architect' },
+    0, true, 'lane-', 'lane-12345', 'task-', 'agent-x', '../architect', 'architect/..', 'project_architect']) {
+    assert.equal(chatThreadIsCanonical(thread), false, JSON.stringify(thread) ?? String(thread));
+  }
 });
 
 test('a project-bound call needs its requested folder to be a directory right now', () => {
