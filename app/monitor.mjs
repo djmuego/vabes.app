@@ -82,6 +82,7 @@ import { probeBoardStatus } from './lib/monitor-single-instance.mjs';
 import { writeMonitorPageTokenFile } from './lib/monitor-page-token-file.mjs';
 import { createMonitorStatusCache } from './lib/monitor-status-cache.mjs';
 import { createSectionedStatus, parseStatusSectionQuery, pickStatusSections } from './lib/monitor-status-sections.mjs';
+import { createAsyncLogsSnapshot } from './lib/monitor-status-async-logs.mjs';
 import { createStatusVersionStream } from './lib/monitor-status-stream.mjs';
 import { createMonitorLoopLag } from './lib/monitor-loop-lag.mjs';
 import { handleDiagnosticsApi } from './lib/monitor-diagnostics-api.mjs';
@@ -537,6 +538,7 @@ function logsState() {
   let running = false; const lm = mtimeOf(path.join(LT, '.sync.lock')); if (lm && Date.now() - lm < 30 * 60000) running = true;
   return { root: LOGS, sync: readJson(path.join(LT, 'last-sync.json')), running, export: readJson(path.join(LT, 'last-export.json')), exports: readJson(path.join(LT, 'exports.json')) };
 }
+const logsStateAsync = createAsyncLogsSnapshot({ read: logsState });
 
 // ---------- сводка ----------
 const PROJ = [['luna', 'Луна'], ['webmoon', 'WebMoon'], ['redhub', 'Red Hub']];
@@ -594,7 +596,7 @@ function buildStatus() {
   const power = Object.entries(cfg.projects || {}).map(([key, project]) => ({ key, name: project.name || key, ...lamp(lanes.filter((l) => l.key === key)) }));
   power.push({ key: 'all', name: 'Все', ...lamp(lanes) });
   const count = (f) => lanes.filter(f).length;
-  const L2 = logsState(); m.logs = L2.sync ? { at: L2.sync.at, sizeGB: L2.sync.sizeGB } : null;
+  const L2 = logsStateAsync.get(); m.logs = L2.sync ? { at: L2.sync.at, sizeGB: L2.sync.sizeGB } : null;
   const busy2h = lanes.reduce((a, l) => a + l.recent.filter((r) => r.t > now - 2 * 3600000 && /машина занята/.test(r.text)).length, 0);
   const neck = [];
   const down = lanes.filter((l) => l.power === 'down' || l.state === 'stuck');

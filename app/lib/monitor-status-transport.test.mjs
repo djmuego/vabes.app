@@ -19,6 +19,7 @@ import {
   shouldRepaintView,
 } from './monitor-status-transport-page.mjs';
 import { createMonitorStatusCache } from './monitor-status-cache.mjs';
+import { createAsyncLogsSnapshot } from './monitor-status-async-logs.mjs';
 
 const FIXTURE_BODY = {
   version: '1',
@@ -156,6 +157,17 @@ test('fixture file touch changes only matching section version', async () => {
   const changed = sectionVersionDelta(before.body.versions, after.body.versions);
   assert.deepEqual(changed, ['ownerQuestions']);
   fs.rmSync(dir, { recursive: true, force: true });
+});
+
+test('async logs snapshot serves cached value during refresh', async () => {
+  let n = 0;
+  const slot = createAsyncLogsSnapshot({
+    read: () => ({ sync: { at: String(++n) } }),
+    intervalMs: 60_000,
+  });
+  assert.equal(slot.get().sync.at, '1');
+  await new Promise((r) => setImmediate(r));
+  assert.equal(slot.get().sync.at, '2');
 });
 
 test('cache integration exposes versions on computed body', () => {
