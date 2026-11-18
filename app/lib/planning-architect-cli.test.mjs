@@ -325,7 +325,8 @@ test('a project-bound call whose requested folder is gone or is not a folder sta
     return { status: 0, stdout: 'ok', stderr: '' };
   });
   try {
-    for (const workdir of [gone, aFile, 'relative/folder']) {
+    // `.` exists as a directory for this process; a relative path is still not a registered folder.
+    for (const workdir of [gone, aFile, 'relative/folder', '.']) {
       for (const architectThread of ['project-architect', 'lane-3', undefined]) {
         const r = runPlanningArchitectCli({ channel: 'claude', text: 'ping', lang: 'en', owlDir, workdir, projectKey: 'luna', architectThread });
         assert.deepEqual([r.ok, r.class], [false, 'missing-folder'], workdir);
@@ -335,6 +336,14 @@ test('a project-bound call whose requested folder is gone or is not a folder sta
     // Nothing was resolved or started, not even a version probe, and no MCP config was written.
     assert.deepEqual(calls, []);
     assert.equal(fs.existsSync(path.join(owlDir, 'config')), false);
+
+    // A bound call that requests no folder keeps the old fallback directory and gets no MCP scope:
+    // the fallback directory is never bound to the project's key.
+    const noFolder = runPlanningArchitectCli({ channel: 'claude', text: 'ping', owlDir, projectKey: 'luna', architectThread: 'project-architect' });
+    assert.equal(noFolder.ok, true);
+    assert.equal(calls.at(-1).args.includes('--mcp-config'), false);
+    assert.equal(calls.at(-1).env.VABES_MCP_WORKSPACE_PROJECT, process.env.VABES_MCP_WORKSPACE_PROJECT);
+    assert.equal(calls.at(-1).env.VABES_MCP_KNOWLEDGE_ROOT, process.env.VABES_MCP_KNOWLEDGE_ROOT);
 
     // The chief keeps its repository binding whatever folder was passed.
     const chief = runPlanningArchitectCli({ channel: 'claude', text: 'ping', owlDir, workdir: gone, projectKey: 'luna', architectThread: 'architect',
