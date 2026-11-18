@@ -18,9 +18,11 @@ function thumb(key) {
 test('enforcement normalize and licenseActive item 8', () => {
   assert.equal(normalizeLicenseEnforcement('off'), 'off');
   assert.equal(normalizeLicenseEnforcement('observe'), 'observe');
+  assert.equal(normalizeLicenseEnforcement('enforce'), 'observe');
   assert.equal(effectiveLicenseActive({ licenseActive: true, license: { enforcement: 'off' } }), true);
   assert.equal(effectiveLicenseActive({ licenseActive: true, license: { enforcement: 'enforce' } }, { VABES_DEV_LICENSE: '0' }), false);
   assert.equal(effectiveLicenseActive({ licenseActive: true, license: { enforcement: 'enforce' } }, { VABES_DEV_LICENSE: '1' }), true);
+  assert.equal(effectiveLicenseActive({ licenseActive: true, license: { enforcement: 'observe' } }), true);
 });
 
 test('observe mode logs and still allows denied gate', () => {
@@ -69,14 +71,121 @@ test('observe mode logs and still allows denied gate', () => {
   fs.rmSync(repoRoot, { recursive: true, force: true });
 });
 
-test('off mode skips journal', () => {
+test('off mode skips journal even with token on disk', () => {
+  const pair = generateKeyPairSync('ed25519');
+  const now = Math.floor(Date.now() / 1000);
+  const payload = {
+    iss: 'webmoon',
+    prd: 'vabes',
+    edition: 'basic',
+    basis: 'purchase',
+    caps: { projects_max: 99, agents_max: 5, archive_days: 7, features: [] },
+    iat: now,
+    trial_until: now + 86_400,
+    offline_until: now + 2_000_000,
+    updates_until: now + 2_000_000,
+    refresh_after: now + 3600,
+    dfp: 'sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb',
+    dkt: thumb(pair.publicKey),
+  };
+  const compact = signEntitlementCompact(payload, pair.privateKey, 'dev-local');
+  const owlDir = fs.mkdtempSync(path.join(os.tmpdir(), 'vabes-lic-off-'));
+  const repoRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'vabes-lic-r2-'));
+  fs.mkdirSync(path.join(owlDir, 'license'), { recursive: true });
+  fs.writeFileSync(path.join(owlDir, 'license', 'entitlement.jwt'), JSON.stringify({ compact }));
   const journal = [];
   const rt = createLicenseObserveRuntime({
-    owlDir: fs.mkdtempSync(path.join(os.tmpdir(), 'vabes-lic-off-')),
-    repoRoot: fs.mkdtempSync(path.join(os.tmpdir(), 'vabes-lic-r2-')),
+    owlDir,
+    repoRoot,
     appendJournal: (t) => journal.push(t),
     countProjects: () => 99,
   });
   rt.beforeEntitlementAction('project.create', { license: { enforcement: 'off' } });
   assert.equal(journal.length, 0);
+  fs.rmSync(owlDir, { recursive: true, force: true });
+  fs.rmSync(repoRoot, { recursive: true, force: true });
+});
+
+test('token without device binding does not report full', () => {
+  const pair = generateKeyPairSync('ed25519');
+  const now = Math.floor(Date.now() / 1000);
+  const payload = {
+    iss: 'webmoon',
+    prd: 'vabes',
+    edition: 'basic',
+    basis: 'purchase',
+    caps: { projects_max: 3, agents_max: 5, archive_days: 7, features: [] },
+    iat: now,
+    trial_until: now + 86_400,
+    offline_until: now + 2_000_000,
+    updates_until: now + 2_000_000,
+    refresh_after: now + 3600,
+    dfp: 'sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc',
+    dkt: thumb(pair.publicKey),
+  };
+  const compact = signEntitlementCompact(payload, pair.privateKey, 'dev-local');
+  const owlDir = fs.mkdtempSync(path.join(os.tmpdir(), 'vabes-lic-nodev-'));
+  const repoRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'vabes-lic-nodev-r-'));
+  fs.mkdirSync(path.join(repoRoot, '.tmp', 'license-dev'), { recursive: true });
+  fs.writeFileSync(path.join(repoRoot, '.tmp', 'license-dev', 'public.pem'), pair.publicKey.export({ type: 'spki', format: 'pem' }));
+  fs.writeFileSync(path.join(repoRoot, '.tmp', 'license-dev', 'kid.txt'), 'dev-local\n');
+  fs.mkdirSync(path.join(owlDir, 'license'), { recursive: true });
+  fs.writeFileSync(path.join(owlDir, 'license', 'entitlement.jwt'), JSON.stringify({ compact }));
+  const rt = createLicenseObserveRuntime({
+    owlDir,
+    repoRoot,
+    env: { VABES_DEV_LICENSE: '1' },
+    countProjects: () => 0,
+  });
+  assert.notEqual(rt.resolveRow().mode, 'full');
+  assert.equal(rt.resolveRow().state, 'error');
+  fs.rmSync(owlDir, { recursive: true, force: true });
+  fs.rmSync(repoRoot, { recursive: true, force: true });
+});
+
+test('monitor act path journals project.create on observe', () => {
+  const pair = generateKeyPairSync('ed25519');
+  const now = Math.floor(Date.now() / 1000);
+  const dfp = 'sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd';
+  const payload = {
+    iss: 'webmoon',
+    prd: 'vabes',
+    edition: 'basic',
+    basis: 'purchase',
+    caps: { projects_max: 1, agents_max: 5, archive_days: 7, features: [] },
+    iat: now,
+    trial_until: now + 86_400,
+    offline_until: now + 2_000_000,
+    updates_until: now + 2_000_000,
+    refresh_after: now + 3600,
+    dfp,
+    dkt: thumb(pair.publicKey),
+  };
+  const compact = signEntitlementCompact(payload, pair.privateKey, 'dev-local');
+  const owlDir = fs.mkdtempSync(path.join(os.tmpdir(), 'vabes-lic-act-'));
+  const repoRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'vabes-lic-act-r-'));
+  fs.mkdirSync(path.join(repoRoot, '.tmp', 'license-dev'), { recursive: true });
+  fs.writeFileSync(path.join(repoRoot, '.tmp', 'license-dev', 'public.pem'), pair.publicKey.export({ type: 'spki', format: 'pem' }));
+  fs.writeFileSync(path.join(repoRoot, '.tmp', 'license-dev', 'kid.txt'), 'dev-local\n');
+  fs.mkdirSync(path.join(owlDir, 'license'), { recursive: true });
+  fs.writeFileSync(path.join(owlDir, 'license', 'entitlement.jwt'), JSON.stringify({ compact }));
+  const journal = [];
+  const rt = createLicenseObserveRuntime({
+    owlDir,
+    repoRoot,
+    env: { VABES_DEV_LICENSE: '1' },
+    deviceFingerprintHash: dfp,
+    deviceKeyThumbprint: payload.dkt,
+    countProjects: () => 2,
+    appendJournal: (t) => journal.push(t),
+  });
+  const settings = { license: { enforcement: 'observe' } };
+  const licenseObserveAction = (action) => {
+    rt.beforeEntitlementAction(action, settings);
+  };
+  licenseObserveAction('project.create');
+  assert.equal(journal.length, 1);
+  assert.match(journal[0], /было бы запрещено/);
+  fs.rmSync(owlDir, { recursive: true, force: true });
+  fs.rmSync(repoRoot, { recursive: true, force: true });
 });

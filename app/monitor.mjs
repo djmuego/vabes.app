@@ -32,6 +32,7 @@ import {
   createLicenseObserveRuntime,
   effectiveLicenseActive,
 } from './lib/license/license-observe.mjs';
+import { createDeviceIdentity } from './lib/license/device-identity.mjs';
 import { handlePlanningChatState } from './lib/planning-chat-state.mjs';
 import { createPlanningPassportRuntime } from './lib/monitor-planning-passport-api.mjs';
 import { chatTerminalAsset, createChatTerminal } from './lib/chats-terminal.mjs';
@@ -996,29 +997,9 @@ function addJournal(text) {
 }
 function readJournal(fromT) { const t = readText(JOURNAL); if (!t) return []; return t.split(/\r?\n/).filter(Boolean).map((x) => { try { return JSON.parse(x); } catch { return null; } }).filter((j) => j && new Date(j.at).getTime() >= fromT); }
 
-const licenseObserve = createLicenseObserveRuntime({
-  owlDir: OWLDIR,
-  repoRoot: path.join(here, '..'),
-  appendJournal: (text) => { addJournal(text); },
-  countProjects: () => {
-    try {
-      return (projectRegistry.status().projects || []).filter((p) => p.editable !== false).length;
-    } catch { return 0; }
-  },
-  countAgents: () => {
-    try {
-      return (projectRegistry.status().projects || []).reduce((n, p) => n + (p.cycles?.length || 0), 0);
-    } catch { return 0; }
-  },
-});
 function licenseActiveEffective() {
   try { return effectiveLicenseActive(owlBrain.settings()); } catch { return false; }
 }
-licenseObserveAction = (action, extra) => {
-  try {
-    licenseObserve.beforeEntitlementAction(action, owlBrain.settings(), extra);
-  } catch (e) { slog('license observe: ' + e.message); }
-};
 
 // ---------- история работ (архив) ----------
 function history(days, options = {}) {
@@ -1292,6 +1273,39 @@ function denyUnlessTokenRoute(req, res) {
 // ---------- сова: мозг (Gemini) и голос (ElevenLabs) — W77/W78; команды владельца архитектору — W70 ----------
 // Ключи — только в %LOCALAPPDATA%\Vabes\secrets (вводит владелец в Настройках), в ответы/логи/доски не попадают.
 const OWLDIR = process.env.VABES_OWL_DIR || path.join(process.env.LOCALAPPDATA || path.join(os.homedir(), '.local', 'share'), 'Vabes');
+let licenseDeviceDfp = null;
+let licenseDeviceDkt = null;
+const licenseDeviceIdentity = createDeviceIdentity({ keyDir: path.join(OWLDIR, 'license') });
+void (async () => {
+  try {
+    const fp = await licenseDeviceIdentity.getFingerprintHash();
+    const dkt = await licenseDeviceIdentity.getDeviceKeyThumbprint();
+    if (fp?.ok) licenseDeviceDfp = fp.hash;
+    if (dkt?.ok) licenseDeviceDkt = dkt.thumbprint;
+  } catch (e) { slog('license device: ' + e.message); }
+})();
+const licenseObserve = createLicenseObserveRuntime({
+  owlDir: OWLDIR,
+  repoRoot: path.join(here, '..'),
+  get deviceFingerprintHash() { return licenseDeviceDfp; },
+  get deviceKeyThumbprint() { return licenseDeviceDkt; },
+  appendJournal: (text) => { addJournal(text); },
+  countProjects: () => {
+    try {
+      return (projectRegistry.status().projects || []).filter((p) => p.editable !== false).length;
+    } catch { return 0; }
+  },
+  countAgents: () => {
+    try {
+      return (projectRegistry.status().projects || []).reduce((n, p) => n + (p.cycles?.length || 0), 0);
+    } catch { return 0; }
+  },
+});
+licenseObserveAction = (action, extra) => {
+  try {
+    licenseObserve.beforeEntitlementAction(action, owlBrain.settings(), extra);
+  } catch (e) { slog('license observe: ' + e.message); }
+};
 const planningPassport = createPlanningPassportRuntime({
   rootDir: path.join(OWLDIR, 'conversation-passports'),
   accountId: 'local-' + crypto.createHash('sha256').update(path.resolve(OWLDIR)).digest('hex').slice(0, 24),
@@ -1352,6 +1366,7 @@ owlBrain = createOwlBrain({
   loadPlanningPassport: (identity, options) => planningPassport.handoff(identity, options),
 });
 if (VABES_MCP_STACK_ALLOWED) {
+  licenseObserveAction('mcp.host');
   vabesMcpHost = createVabesMcpStack({
     owlDir: OWLDIR,
     licenseActive: licenseActiveEffective,

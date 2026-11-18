@@ -7,7 +7,8 @@ import { projectLicenseView } from './license-projection.mjs';
 
 export function normalizeLicenseEnforcement(value) {
   const v = typeof value === 'string' ? value.trim().toLowerCase() : '';
-  if (v === 'observe' || v === 'enforce') return v;
+  if (v === 'enforce') return 'observe';
+  if (v === 'observe') return v;
   return 'off';
 }
 
@@ -17,9 +18,10 @@ export function normalizeLicenseEnforcement(value) {
  */
 export function effectiveLicenseActive(settings, env = process.env) {
   const on = settings?.licenseActive === true;
+  const raw = typeof settings?.license?.enforcement === 'string' ? settings.license.enforcement.trim().toLowerCase() : '';
+  if (raw === 'enforce') return on && env.VABES_DEV_LICENSE === '1';
   const mode = normalizeLicenseEnforcement(settings?.license?.enforcement);
   if (mode === 'off' || mode === 'observe') return on;
-  if (mode === 'enforce') return on && env.VABES_DEV_LICENSE === '1';
   return on;
 }
 
@@ -54,14 +56,20 @@ export function createLicenseObserveRuntime(deps) {
     const hasToken = Boolean(compact);
     let verification = { ok: false, reason: 'no-token' };
     if (hasToken) {
-      const devMat = loadDevPublicKeyFromTmp(deps.repoRoot);
-      const keys = buildVerificationKeySet(devMat, env);
-      verification = verifyEntitlementToken(compact, {
-        publicKeys: keys,
-        deviceFingerprintHash: deps.deviceFingerprintHash ?? null,
-        deviceKeyThumbprint: deps.deviceKeyThumbprint ?? null,
-        nowSec: nowSec(),
-      });
+      const dfp = deps.deviceFingerprintHash ?? null;
+      const dkt = deps.deviceKeyThumbprint ?? null;
+      if (!dfp || !dkt) {
+        verification = { ok: false, reason: 'device-unavailable' };
+      } else {
+        const devMat = loadDevPublicKeyFromTmp(deps.repoRoot);
+        const keys = buildVerificationKeySet(devMat, env);
+        verification = verifyEntitlementToken(compact, {
+          publicKeys: keys,
+          deviceFingerprintHash: dfp,
+          deviceKeyThumbprint: dkt,
+          nowSec: nowSec(),
+        });
+      }
     }
     const row = reduceLicenseState({
       hasToken,

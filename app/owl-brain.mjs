@@ -797,9 +797,6 @@ export function createOwlBrain(options) {
     if (isCliArchitectChannel(requestedChannel) || isMcpPlanningConnector(requestedChannel)) {
       const mcpSnapshot =
         typeof options.mcpSnapshot === 'function' ? options.mcpSnapshot() : options.mcpSnapshot || null;
-      if (typeof options.beforeEntitlementAction === 'function') {
-        options.beforeEntitlementAction('architect.send', s);
-      }
       const gate = gateArchitectSubscriptionRoute({
         channel: requestedChannel,
         lang,
