@@ -4,7 +4,6 @@
  * names the offending input when there is one. Nothing here queues a task or starts a cycle.
  */
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { loadChatSession, maskChatSecrets, sanitizeThreadId } from './chat-sessions.mjs';
@@ -19,7 +18,8 @@ const MAX_ACCEPTANCE_ITEMS = 8;
 const MAX_ACCEPTANCE_ITEM = 300;
 const MAX_RECORD_BYTES = 16384;
 const MAX_LIST = 50;
-const CLAIM_STALE_MS = 60_000;
+const MAX_LEDGER_BYTES = 1024;
+const DIGEST = /^[0-9a-f]{64}$/;
 /** Chats that may hand work to a project architect; lane, task and agent chats may not. */
 const HANDOFF_THREADS = new Set(['architect', 'project-architect']);
 
@@ -216,16 +216,12 @@ function ensureDirectory(dir, io) {
   if (!stat.isDirectory() || stat.isSymbolicLink()) throw new Error('invalid-proposal-directory');
 }
 
-/** A request ID names one proposal across every registered project, not one per project. */
+/** Records stored before the request ledger existed have no entry in it; they still hold their ID. */
 function usedInAnotherProject(requestId, project, projects, io) {
   return Object.keys(projects).some(key => {
     if (key === project) return false;
     try { return io.existsSync(path.join(proposalDir(key, projects, io), `${requestId}.json`)); } catch { return false; }
   });
-}
-
-function defaultClaimDir() {
-  return path.join(os.tmpdir(), 'vabes-assignment-proposal-claims');
 }
 
 function unlinkIfPresent(file, io) {
@@ -243,96 +239,76 @@ function publishOnce(file, body, io) {
   }
 }
 
-/** The claim another request holds, or null when it is gone. An unreadable claim has no owner fields. */
-function heldClaim(file, io) {
-  try {
-    const stale = Date.now() - io.statSync(file).mtimeMs > CLAIM_STALE_MS;
-    let claim = null;
-    try { claim = JSON.parse(io.readFileSync(file, 'utf8')); } catch (error) { if (error?.code === 'ENOENT') return null; }
-    return { token: claim?.token, project: claim?.project, digest: claim?.digest, stale };
-  } catch (error) {
-    if (error?.code === 'ENOENT') return null;
-    throw error;
+function readLedgerEntry(file, io) {
+  const stat = io.lstatSync(file);
+  if (!stat.isFile() || stat.isSymbolicLink() || stat.size < 2 || stat.size > MAX_LEDGER_BYTES) {
+    throw new Error('invalid-request-ledger-entry');
   }
+  const entry = JSON.parse(io.readFileSync(file, 'utf8'));
+  if (entry?.v !== 1 || entry?.type !== 'assignment-request'
+    || typeof entry.requestId !== 'string' || !REQUEST_ID.test(entry.requestId)
+    || typeof entry.project !== 'string' || !PROJECT_ID.test(entry.project)
+    || typeof entry.digest !== 'string' || !DIGEST.test(entry.digest)
+    || typeof entry.createdAt !== 'string') {
+    throw new Error('invalid-request-ledger-entry');
+  }
+  return entry;
 }
 
-/** Remove a claim left by a request that died. A live claim taken by mistake is put back. */
-function discardStaleClaim(file, token, io) {
-  const aside = `${file}.${crypto.randomUUID()}.stale`;
-  try { io.renameSync(file, aside); } catch (error) { if (error?.code === 'ENOENT') return; throw error; }
-  try {
-    if (heldClaim(aside, io)?.token !== token) {
-      try { io.linkSync(aside, file); } catch (error) { if (error?.code !== 'EEXIST') throw error; }
-    }
-  } finally {
-    unlinkIfPresent(aside, io);
+/** Whatever already sits under the request ID must be this very request. */
+function sameRequest(existing, record) {
+  if (existing.requestId !== record.requestId || existing.project !== record.project || existing.digest !== record.digest) {
+    throw fail('request-id-conflict', 'requestId');
   }
+  return existing;
 }
 
 /**
- * Take the one in-flight claim for a request ID. Per-project files cannot order two requests
- * that aim the same ID at different projects, so the claim lives outside every project and only
- * its holder may publish. A different request that meets a live claim is a conflict; the same
- * request is told to retry. A claim older than CLAIM_STALE_MS belongs to a dead request.
+ * Put the published record into its project folder, where project lists read it. Idempotent:
+ * an existing copy is compared and kept, and a copy lost to a failed write is written again.
  */
-function acquireClaim(record, claimDir, io) {
-  io.mkdirSync(claimDir, { recursive: true });
-  const file = path.join(claimDir, `${record.requestId}.claim`);
-  const token = crypto.randomUUID();
-  const body = JSON.stringify({ token, project: record.project, digest: record.digest }) + '\n';
-  for (let attempt = 0; attempt < 3; attempt += 1) {
-    try {
-      publishOnce(file, body, io);
-      return { file, token };
-    } catch (error) {
-      if (error?.code !== 'EEXIST') throw error;
-    }
-    const held = heldClaim(file, io);
-    if (!held) continue;
-    if (held.stale) { discardStaleClaim(file, held.token, io); continue; }
-    const same = held.project === record.project && held.digest === record.digest;
-    throw fail(same || held.token === undefined ? 'request-in-progress' : 'request-id-conflict', 'requestId');
-  }
-  throw fail('request-in-progress', 'requestId');
-}
-
-function releaseClaim(claim, io) {
-  if (heldClaim(claim.file, io)?.token === claim.token) unlinkIfPresent(claim.file, io);
-}
-
-/** Publish a record exactly once. An existing file is compared and returned, never rewritten. */
-function storeOnce(dir, record, { projects, io, claimDir = defaultClaimDir() }) {
-  const body = JSON.stringify(record) + '\n';
-  if (Buffer.byteLength(body) > MAX_RECORD_BYTES) throw new Error('proposal-too-large');
+function projectRecord(dir, record, io) {
   const file = path.join(dir, `${record.requestId}.json`);
-  const stored = () => {
-    const existing = readRecord(file, io);
-    if (existing.requestId !== record.requestId || existing.project !== record.project || existing.digest !== record.digest) {
-      throw fail('request-id-conflict', 'requestId');
-    }
-    return receipt(existing, true);
-  };
-  const refuseIfElsewhere = () => {
-    if (usedInAnotherProject(record.requestId, record.project, projects, io)) throw fail('request-id-conflict', 'requestId');
-  };
-  // Settled cases answer without writing anything, anywhere.
-  if (io.existsSync(file)) return stored();
-  refuseIfElsewhere();
-  const claim = acquireClaim(record, claimDir, io);
-  try {
-    // Checked again under the claim: another request may have published and released since.
-    refuseIfElsewhere();
+  if (!io.existsSync(file)) {
     ensureDirectory(dir, io);
-    try {
-      publishOnce(file, body, io);
-      return receipt(record);
-    } catch (error) {
-      if (error?.code !== 'EEXIST') throw error;
-      return stored();
-    }
-  } finally {
-    releaseClaim(claim, io);
+    try { publishOnce(file, JSON.stringify(record) + '\n', io); } catch (error) { if (error?.code !== 'EEXIST') throw error; }
   }
+  return sameRequest(readRecord(file, io), record);
+}
+
+/**
+ * Publish a record exactly once. Per-project files cannot order two requests that aim one ID at
+ * different projects, so the ID is owned through one small entry `<ledgerDir>/<requestId>.json`
+ * (project, digest, time; no proposal text), created whole by a single exclusive link. That step
+ * alone decides the owner, however requests overlap, stall or resume; nothing is ever released or
+ * timed out. The file in the project folder is a projection of the owned request and is restored
+ * by the next identical call if a write failed in between.
+ */
+function storeOnce(dir, record, { projects, io, ledgerDir }) {
+  if (typeof ledgerDir !== 'string' || !path.isAbsolute(ledgerDir)) throw new Error('missing-request-ledger');
+  if (Buffer.byteLength(JSON.stringify(record) + '\n') > MAX_RECORD_BYTES) throw new Error('proposal-too-large');
+  const entry = path.join(ledgerDir, `${record.requestId}.json`);
+  const file = path.join(dir, `${record.requestId}.json`);
+  const owned = duplicate => {
+    const owner = sameRequest(readLedgerEntry(entry, io), record);
+    return receipt(projectRecord(dir, { ...record, createdAt: owner.createdAt }, io), duplicate);
+  };
+  // Settled cases are answered first; a refusal here writes nothing.
+  if (io.existsSync(entry)) return owned(true);
+  if (io.existsSync(file)) return receipt(sameRequest(readRecord(file, io), record), true);
+  if (usedInAnotherProject(record.requestId, record.project, projects, io)) throw fail('request-id-conflict', 'requestId');
+  ensureDirectory(ledgerDir, io);
+  const body = JSON.stringify({
+    v: 1, type: 'assignment-request', requestId: record.requestId, project: record.project,
+    digest: record.digest, createdAt: record.createdAt,
+  }) + '\n';
+  try {
+    publishOnce(entry, body, io);
+  } catch (error) {
+    if (error?.code !== 'EEXIST') throw error;
+    return owned(true);
+  }
+  return owned(false);
 }
 
 /**
@@ -345,7 +321,7 @@ export function createAssignmentProposal(input, {
   lanes,
   io = fs,
   now = () => new Date().toISOString(),
-  claimDir,
+  ledgerDir,
 } = {}) {
   const project = input?.project;
   const dir = proposalDir(project, projects, io);
@@ -364,7 +340,7 @@ export function createAssignmentProposal(input, {
     ...payload,
     digest: digestOf(payload),
     createdAt: now(),
-  }, { projects, io, claimDir });
+  }, { projects, io, ledgerDir });
 }
 
 /**
@@ -383,9 +359,9 @@ export function createAssignmentProposal(input, {
  * @param {{ projects: Record<string, { statusFile?: string }>,
  *   modules: Array<{ id: string, projectKey: string }>, io?: typeof fs, now?: () => string,
  *   findMessage?: (ref: { project: string, thread: string, messageId: string, dispatchDir: string }) => boolean,
- *   claimDir?: string }} deps
- *   `claimDir` holds short-lived request-ID claims; every process that creates proposals must
- *   use the same one. The default is a fixed folder under the OS temp directory.
+ *   ledgerDir: string }} deps
+ *   `ledgerDir` is the one durable folder, outside every project, that owns request IDs; every
+ *   process that creates proposals must be given the same one. There is no default.
  */
 export function createHandoffProposal(input, origin, {
   projects,
@@ -393,7 +369,7 @@ export function createHandoffProposal(input, origin, {
   io = fs,
   now = () => new Date().toISOString(),
   findMessage = storedChatMessage,
-  claimDir,
+  ledgerDir,
 } = {}) {
   const project = input?.project;
   const dir = proposalDir(project, projects, io);
@@ -418,7 +394,7 @@ export function createHandoffProposal(input, origin, {
     assignee: 'project-architect',
     digest: digestOf(payload),
     createdAt: now(),
-  }, { projects, io, claimDir });
+  }, { projects, io, ledgerDir });
 }
 
 /** Read one bounded proposal receipt for the exact project and ID. */

@@ -26,7 +26,7 @@ function fixture() {
     { n: 1, key: 'vabes', lane: 'architect' },
     { n: 2, key: 'luna', lane: 'architect' },
   ];
-  const deps = { projects, lanes, now: () => '2026-11-10T00:00:00.000Z' };
+  const deps = { projects, lanes, now: () => '2026-11-10T00:00:00.000Z', ledgerDir: path.join(root, 'ledger') };
   const input = {
     project: 'vabes', lane: 1, thread: 'architect', requestId: 'assignment-test-0001',
     brief: 'Prepare a reviewable module assignment plan.',
@@ -165,7 +165,7 @@ function handoffFixture() {
       { id: 'voice', projectKey: 'luna' },
     ],
     now: () => `2026-11-19T00:00:${String(tick++).padStart(2, '0')}.000Z`,
-    claimDir: path.join(root, 'claims'),
+    ledgerDir: path.join(root, 'ledger'),
   };
   const input = {
     project: 'luna', requestId: 'handoff-test-00000001', module: 'memory',
@@ -213,15 +213,22 @@ test('main chat hands one module to a registered project; the receipt names proj
     assert.deepEqual(listAssignmentProposals({ project: 'vabes' }, f.deps), []);
     assert.equal(readAssignmentProposal({ project: 'vabes', requestId: f.input.requestId }, f.deps), null);
 
-    // The only change on disk is the one record: no queue, owner answer, chat or cycle file moved.
+    // The only changes on disk are the ledger entry and the one record: no queue, owner answer,
+    // chat or cycle file moved, and nothing was written into the asking project.
     const after = snapshot(f.root);
-    const added = `luna/.dispatch/assignment-proposals/${f.input.requestId}.json`;
-    assert.deepEqual(Object.keys(after).filter(name => after[name] !== before[name]), [added]);
+    const added = [`ledger/${f.input.requestId}.json`, `luna/.dispatch/assignment-proposals/${f.input.requestId}.json`];
+    assert.deepEqual(Object.keys(after).filter(name => after[name] !== before[name]).sort(), added);
     assert.deepEqual(Object.keys(before).filter(name => !(name in after)), []);
     const record = JSON.parse(fs.readFileSync(f.file('luna', f.input.requestId), 'utf8'));
     assert.equal(record.v, 2);
     assert.equal(record.source, 'architect-untrusted');
     assert.equal(record.status, 'pending-owner-review');
+    // The ledger entry owns the ID and carries no proposal text.
+    const entry = JSON.parse(fs.readFileSync(path.join(f.deps.ledgerDir, `${f.input.requestId}.json`), 'utf8'));
+    assert.deepEqual(entry, {
+      v: 1, type: 'assignment-request', requestId: f.input.requestId, project: 'luna',
+      digest: record.digest, createdAt: record.createdAt,
+    });
   } finally { f.cleanup(); }
 });
 
@@ -357,6 +364,11 @@ test('wrong project or role, missing module or acceptance and malformed input ar
     // Without a module catalog from the server nothing is accepted.
     assert.throws(() => createHandoffProposal(f.input, main, { ...f.deps, modules: undefined }), refused('unknown-module', 'module'));
     assert.throws(() => createHandoffProposal(f.input, main), refused('unknown-project', 'project'));
+    // Without the one shared ledger an ID cannot be owned, so nothing is published.
+    for (const ledgerDir of [undefined, '', 'relative/ledger', 7]) {
+      assert.throws(() => createHandoffProposal(f.input, main, { ...f.deps, ledgerDir, io: recorded.io }), /missing-request-ledger/);
+    }
+    assert.deepEqual(recorded.writes(), []);
     assert.deepEqual(snapshot(f.root), before);
   } finally { f.cleanup(); }
 });
@@ -399,6 +411,9 @@ test('legacy records still load beside new ones and are never rewritten', () => 
     // Reusing an old or damaged ID for a new handoff is a conflict or an error, never an overwrite.
     assert.throws(() => createHandoffProposal({ ...f.input, requestId: legacyId }, f.actors.eva, f.deps), refused('request-id-conflict', 'requestId'));
     assert.throws(() => createHandoffProposal({ ...f.input, requestId: tamperedId }, f.actors.eva, f.deps), /invalid-proposal-record/);
+    // An old record has no ledger entry, yet its ID cannot be reused for another project.
+    assert.throws(() => createHandoffProposal({ ...f.input, project: 'vabes', module: 'engine', requestId: legacyId }, f.actors.main, f.deps),
+      refused('request-id-conflict', 'requestId'));
     assert.deepEqual(snapshot(f.root), before);
   } finally { f.cleanup(); }
 });
@@ -457,7 +472,7 @@ function sweepRivals(rivalOf, check) {
       assert.equal(won.receipt.duplicate, false);
       assert.equal(lost.error.message, 'request-id-conflict', `position ${k}`);
       assert.deepEqual(fs.readdirSync(path.dirname(f.file(won.receipt.project, id))), [`${id}.json`], `position ${k}`);
-      assert.deepEqual(fs.readdirSync(f.deps.claimDir), [], `position ${k}: a claim was left behind`);
+      assert.deepEqual(fs.readdirSync(f.deps.ledgerDir), [`${id}.json`], `position ${k}: the ledger holds one entry and no leftovers`);
       check(f, won.receipt, inputs[1 - winner], k);
 
       // Afterwards the winner's retry returns the original receipt and the other stays a conflict.
@@ -467,7 +482,7 @@ function sweepRivals(rivalOf, check) {
       winners.add(winner);
     } finally { f.cleanup(); }
   }
-  // The sweep crossed the critical window: early overlaps let the rival win, late ones do not.
+  // The sweep crossed the publication point: early overlaps let the rival win, late ones do not.
   assert.deepEqual([...winners].sort(), [0, 1]);
 }
 
@@ -485,7 +500,7 @@ test('overlapping requests with one ID and different content for one project: on
   });
 });
 
-test('overlapping identical requests never create a second record or a conflict', () => {
+test('overlapping identical requests share one record: one creates it, the other gets it back', () => {
   const total = callsOfOneRequest();
   const outcomes = new Set();
   for (let k = 0; k < total; k += 1) {
@@ -495,34 +510,32 @@ test('overlapping identical requests never create a second record or a conflict'
       let second;
       const overlap = overlapAt(k, () => { second = attempt(f, f.input, f.deps); });
       const first = attempt(f, f.input, { ...f.deps, io: overlap.io });
-      assert.ok(first.receipt, `position ${k}: ${first.error?.message}`);
-      if (second.error) {
-        // The twin met the first request mid-flight: it is told to retry and wrote nothing.
-        assert.equal(second.error.message, 'request-in-progress', `position ${k}`);
-        assert.equal(first.receipt.duplicate, false);
-      } else {
-        assert.deepEqual({ ...second.receipt, duplicate: false }, { ...first.receipt, duplicate: false }, `position ${k}`);
-        assert.equal([first, second].filter(row => !row.receipt.duplicate).length, 1, `position ${k}`);
-      }
+      assert.ok(first.receipt && second.receipt, `position ${k}: ${first.error?.message} ${second.error?.message}`);
+      assert.deepEqual({ ...second.receipt, duplicate: false }, { ...first.receipt, duplicate: false }, `position ${k}`);
+      assert.equal([first, second].filter(row => !row.receipt.duplicate).length, 1, `position ${k}`);
       assert.deepEqual(fs.readdirSync(path.dirname(f.file('luna', id))), [`${id}.json`], `position ${k}`);
-      assert.deepEqual(fs.readdirSync(f.deps.claimDir), [], `position ${k}`);
+      assert.deepEqual(fs.readdirSync(f.deps.ledgerDir), [`${id}.json`], `position ${k}`);
       assert.deepEqual(createHandoffProposal(f.input, f.actors.main, f.deps), { ...first.receipt, duplicate: true });
-      outcomes.add(second.error ? 'retry' : second.receipt.duplicate ? 'duplicate' : 'created');
+      outcomes.add(second.receipt.duplicate ? 'duplicate' : 'created');
     } finally { f.cleanup(); }
   }
-  assert.deepEqual([...outcomes].sort(), ['created', 'duplicate', 'retry']);
+  assert.deepEqual([...outcomes].sort(), ['created', 'duplicate']);
 });
 
-/** fs whose listed calls fail when their target path ends with `suffix`; everything else is real. */
-function failingIo(failures) {
+// --- A writer that stalls. Ownership of an ID is decided by one exclusive link into the ledger
+// and by nothing else, so no amount of waiting lets a second request publish under the same ID.
+
+/** fs that, just before the link whose target ends with `suffix`, lets `meanwhile` happen. */
+function stallBeforeLink(suffix, meanwhile) {
+  let stalled = false;
   return new Proxy(fs, {
     get(target, name) {
       const real = target[name];
       if (typeof real !== 'function') return real;
       return (...args) => {
-        const rule = failures[name];
-        if (rule && String(args.at(name === 'linkSync' ? 1 : 0)).endsWith(rule.suffix)) {
-          throw Object.assign(new Error(`simulated ${rule.code}`), { code: rule.code });
+        if (name === 'linkSync' && !stalled && String(args[1]).endsWith(suffix)) {
+          stalled = true;
+          meanwhile();
         }
         return real.apply(target, args);
       };
@@ -530,16 +543,90 @@ function failingIo(failures) {
   });
 }
 
-test('a failed write leaves no record and no claim; the same request then succeeds', () => {
+/** Make every file the stalled writer has left so far look an hour old. */
+function ageEverything(root) {
+  const longAgo = new Date(Date.now() - 60 * 60_000);
+  for (const name of Object.keys(snapshot(root))) fs.utimesSync(path.join(root, name), longAgo, longAgo);
+}
+
+const ledgerFile = id => path.join('ledger', `${id}.json`);
+const recordFile = id => path.join('assignment-proposals', `${id}.json`);
+
+test('a writer stalled just before it publishes loses the ID to the request that publishes meanwhile', () => {
+  const f = handoffFixture();
+  try {
+    const id = f.input.requestId;
+    const toVabes = { ...f.input, project: 'vabes', module: 'engine' };
+    let rival;
+    const io = stallBeforeLink(ledgerFile(id), () => {
+      ageEverything(f.root); // an hour passes: time gives the stalled writer nothing and takes nothing
+      rival = attempt(f, toVabes, f.deps);
+    });
+    const slow = attempt(f, f.input, { ...f.deps, io });
+
+    assert.equal(rival.receipt.duplicate, false);
+    assert.equal(rival.receipt.project, 'vabes');
+    assert.equal(slow.error?.message, 'request-id-conflict');
+    assert.equal(fs.existsSync(f.file('luna', id)), false);
+    assert.equal(fs.existsSync(path.dirname(f.file('luna', id))), false);
+    assert.deepEqual(fs.readdirSync(path.dirname(f.file('vabes', id))), [`${id}.json`]);
+    assert.deepEqual(fs.readdirSync(f.deps.ledgerDir), [`${id}.json`]);
+    assert.deepEqual(createHandoffProposal(toVabes, f.actors.main, f.deps), { ...rival.receipt, duplicate: true });
+    assert.throws(() => createHandoffProposal(f.input, f.actors.main, f.deps), refused('request-id-conflict', 'requestId'));
+  } finally { f.cleanup(); }
+});
+
+test('a writer stalled after it published keeps the ID; the request that arrives meanwhile is a conflict', () => {
+  const f = handoffFixture();
+  try {
+    const id = f.input.requestId;
+    const toVabes = { ...f.input, project: 'vabes', module: 'engine' };
+    let rival;
+    let twin;
+    const io = stallBeforeLink(recordFile(id), () => {
+      ageEverything(f.root);
+      rival = attempt(f, toVabes, f.deps);
+      // The identical request arriving now completes the record and is answered as a replay.
+      twin = attempt(f, f.input, f.deps);
+    });
+    const slow = attempt(f, f.input, { ...f.deps, io });
+
+    assert.equal(rival.error?.message, 'request-id-conflict');
+    assert.equal(fs.existsSync(path.dirname(f.file('vabes', id))), false);
+    assert.equal(slow.receipt.duplicate, false);
+    assert.deepEqual(twin.receipt, { ...slow.receipt, duplicate: true });
+    assert.deepEqual(fs.readdirSync(path.dirname(f.file('luna', id))), [`${id}.json`]);
+    assert.deepEqual(fs.readdirSync(f.deps.ledgerDir), [`${id}.json`]);
+    assert.deepEqual(readAssignmentProposal({ project: 'luna', requestId: id }, f.deps), slow.receipt);
+  } finally { f.cleanup(); }
+});
+
+/** fs whose link fails when its target path ends with `suffix`; everything else is real. */
+function failingLink(suffix) {
+  return new Proxy(fs, {
+    get(target, name) {
+      const real = target[name];
+      if (typeof real !== 'function') return real;
+      return (...args) => {
+        if (name === 'linkSync' && String(args[1]).endsWith(suffix)) {
+          throw Object.assign(new Error('simulated EIO'), { code: 'EIO' });
+        }
+        return real.apply(target, args);
+      };
+    },
+  });
+}
+
+test('a write that fails before publication leaves nothing behind; the same request then succeeds', () => {
   const f = handoffFixture();
   try {
     const id = f.input.requestId;
     const before = snapshot(f.root);
-    const io = failingIo({ linkSync: { suffix: `${id}.json`, code: 'EIO' } });
-    assert.throws(() => createHandoffProposal(f.input, f.actors.main, { ...f.deps, io }), /simulated EIO/);
+    assert.throws(() => createHandoffProposal(f.input, f.actors.main, { ...f.deps, io: failingLink(ledgerFile(id)) }), /simulated EIO/);
     assert.deepEqual(snapshot(f.root), before);
-    assert.deepEqual(fs.readdirSync(f.deps.claimDir), []);
+    assert.equal(fs.existsSync(path.dirname(f.file('luna', id))), false);
 
+    // The ID is still free: the retry creates the record, and so could any other request have.
     const retried = createHandoffProposal(f.input, f.actors.main, f.deps);
     assert.equal(retried.duplicate, false);
     assert.deepEqual(readAssignmentProposal({ project: 'luna', requestId: id }, f.deps), retried);
@@ -548,29 +635,47 @@ test('a failed write leaves no record and no claim; the same request then succee
   } finally { f.cleanup(); }
 });
 
-test('a claim left by a dead request holds the ID only until it is stale', () => {
+test('a write that fails after publication keeps the ID owned; the same request restores the record', () => {
   const f = handoffFixture();
   try {
     const id = f.input.requestId;
-    const claim = path.join(f.deps.claimDir, `${id}.claim`);
-    const toVabes = { ...f.input, project: 'vabes', module: 'engine' };
-    // The request dies after taking its claim: the record is not written and the claim is not released.
-    const io = failingIo({ linkSync: { suffix: `${id}.json`, code: 'EIO' }, unlinkSync: { suffix: `${id}.claim`, code: 'EPERM' } });
-    assert.throws(() => createHandoffProposal(f.input, f.actors.main, { ...f.deps, io }));
-    assert.deepEqual(fs.readdirSync(f.deps.claimDir), [`${id}.claim`]);
+    assert.throws(() => createHandoffProposal(f.input, f.actors.main, { ...f.deps, io: failingLink(recordFile(id)) }), /simulated EIO/);
+    // Published in the ledger, not yet visible in the project.
+    assert.deepEqual(fs.readdirSync(f.deps.ledgerDir), [`${id}.json`]);
+    assert.deepEqual(fs.readdirSync(path.dirname(f.file('luna', id))), []);
+    assert.equal(readAssignmentProposal({ project: 'luna', requestId: id }, f.deps), null);
+    assert.deepEqual(listAssignmentProposals({ project: 'luna' }, f.deps), []);
     const before = snapshot(f.root);
 
-    // While the claim is fresh the ID is held: the same request retries later, another one conflicts.
-    assert.throws(() => createHandoffProposal(f.input, f.actors.main, f.deps), refused('request-in-progress', 'requestId'));
-    assert.throws(() => createHandoffProposal(toVabes, f.actors.main, f.deps), refused('request-id-conflict', 'requestId'));
+    // The ID is owned for good: another project or changed content is refused without a write.
+    const recorded = recordingIo();
+    assert.throws(() => createHandoffProposal({ ...f.input, project: 'vabes', module: 'engine' }, f.actors.main, { ...f.deps, io: recorded.io }),
+      refused('request-id-conflict', 'requestId'));
+    assert.throws(() => createHandoffProposal({ ...f.input, outcome: 'A different result is requested.' }, f.actors.main, { ...f.deps, io: recorded.io }),
+      refused('request-id-conflict', 'requestId'));
+    assert.deepEqual(recorded.writes(), []);
     assert.deepEqual(snapshot(f.root), before);
 
-    const longAgo = new Date(Date.now() - 5 * 60_000);
-    fs.utimesSync(claim, longAgo, longAgo);
-    const retried = createHandoffProposal(f.input, f.actors.main, f.deps);
-    assert.equal(retried.duplicate, false);
-    assert.deepEqual(fs.readdirSync(f.deps.claimDir), []);
+    // The same request, any time later, restores the project record with the original time.
+    const restored = createHandoffProposal(f.input, f.actors.main, f.deps);
+    assert.equal(restored.duplicate, true);
+    assert.equal(restored.createdAt, '2026-11-19T00:00:00.000Z');
+    assert.deepEqual(readAssignmentProposal({ project: 'luna', requestId: id }, f.deps), { ...restored, duplicate: false });
+    assert.deepEqual(listAssignmentProposals({ project: 'luna' }, f.deps), [{ ...restored, duplicate: false }]);
     assert.deepEqual(fs.readdirSync(path.dirname(f.file('luna', id))), [`${id}.json`]);
-    assert.throws(() => createHandoffProposal(toVabes, f.actors.main, f.deps), refused('request-id-conflict', 'requestId'));
+    assert.deepEqual(createHandoffProposal(f.input, f.actors.main, f.deps), restored);
+  } finally { f.cleanup(); }
+});
+
+test('a damaged ledger entry blocks its ID and is never overwritten', () => {
+  const f = handoffFixture();
+  try {
+    const id = f.input.requestId;
+    fs.mkdirSync(f.deps.ledgerDir);
+    fs.writeFileSync(path.join(f.deps.ledgerDir, `${id}.json`), '{"v":1,"type":"assignment-request"}\n');
+    const before = snapshot(f.root);
+    assert.throws(() => createHandoffProposal(f.input, f.actors.main, f.deps), /invalid-request-ledger-entry/);
+    assert.deepEqual(snapshot(f.root), before);
+    assert.equal(fs.existsSync(path.dirname(f.file('luna', id))), false);
   } finally { f.cleanup(); }
 });
