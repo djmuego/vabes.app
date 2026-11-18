@@ -161,6 +161,7 @@ export async function handleChatSend(body, projects, deps = {}) {
   const executor = pickExecutor(deps);
   let run;
   try {
+  if (typeof deps.beforeEntitlementAction === 'function') deps.beforeEntitlementAction('architect.send');
     const licenseActive =
       typeof deps.licenseActive === 'function' ? deps.licenseActive() : deps.licenseActive;
     const reasoning = typeof deps.reasoning === 'function' ? deps.reasoning() : deps.reasoning;

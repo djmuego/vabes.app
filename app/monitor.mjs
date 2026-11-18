@@ -27,6 +27,11 @@ import { handleChatApi } from './lib/monitor-chat-api.mjs';
 import { CONV_API_PATHS, conversationApiEnabled, handleConversationApi } from './lib/monitor-conversation-api.mjs';
 import { createLocalSttApi } from './lib/monitor-local-stt-api.mjs';
 import { createMonitorAccountRuntime } from './lib/monitor-account-runtime.mjs';
+import { createWebmoonLicenseBridge } from './lib/webmoon-license-bridge.mjs';
+import {
+  createLicenseObserveRuntime,
+  effectiveLicenseActive,
+} from './lib/license/license-observe.mjs';
 import { handlePlanningChatState } from './lib/planning-chat-state.mjs';
 import { createPlanningPassportRuntime } from './lib/monitor-planning-passport-api.mjs';
 import { chatTerminalAsset, createChatTerminal } from './lib/chats-terminal.mjs';
@@ -684,6 +689,7 @@ function launch(l, { once = false, onLaunch, terminal } = {}) {
   return l.managed ? 'управляемый цикл запущен' : 'запущен';
 }
 function startLane(l, options) {
+  licenseObserveAction('cycle.start');
   const sf = path.join(l.dir, 'STOP'); const st = readText(sf);
   if (st && (options?.terminal ? /HOLD|AUTO-STOP/i : /HOLD/).test(st)) return 'HOLD — ждёт решения владельца, не запускаю';
   if (st) { try { fs.unlinkSync(sf); } catch { return 'не удалось снять STOP'; } }
@@ -818,11 +824,11 @@ function act(body) {
     case 'project-status': return [{ ok: true, projectRegistry: projectRegistry.status() }];
     case 'project-pick-folder': return [{ async: true, run: () => pickProjectFolder() }];
     case 'project-pick-cancel': return [cancelProjectFolder()];
-    case 'project-create': return [projectMutation(projectRegistry.create(body))];
+    case 'project-create': licenseObserveAction('project.create'); return [projectMutation(projectRegistry.create(body))];
     case 'project-update': return [projectMutation(projectRegistry.update(body))];
     case 'project-delete': return [projectMutation(projectRegistry.remove(body))];
     case 'project-cycle-import': return [projectMutation(projectRegistry.importCycle(body))];
-    case 'project-cycle-create': return [projectMutation(projectRegistry.createCycle(body))];
+    case 'project-cycle-create': licenseObserveAction('agent.add'); return [projectMutation(projectRegistry.createCycle(body))];
     case 'project-cycle-remove': return [projectMutation(projectRegistry.removeCycle(body))];
     case 'project-priority': return [updateProjectPriority(body)];
     case 'open-log': return [openPath(l && path.join(l.dir, 'logs', 'loop.log'))];
@@ -988,6 +994,30 @@ function addJournal(text) {
   fs.mkdirSync(path.dirname(JOURNAL), { recursive: true }); fs.appendFileSync(JOURNAL, JSON.stringify({ at: new Date().toISOString(), text: t }) + '\n'); return 'записано в журнал';
 }
 function readJournal(fromT) { const t = readText(JOURNAL); if (!t) return []; return t.split(/\r?\n/).filter(Boolean).map((x) => { try { return JSON.parse(x); } catch { return null; } }).filter((j) => j && new Date(j.at).getTime() >= fromT); }
+
+const licenseObserve = createLicenseObserveRuntime({
+  owlDir: OWLDIR,
+  repoRoot: path.join(here, '..'),
+  appendJournal: (text) => { addJournal(text); },
+  countProjects: () => {
+    try {
+      return (projectRegistry.status().projects || []).filter((p) => p.editable !== false).length;
+    } catch { return 0; }
+  },
+  countAgents: () => {
+    try {
+      return (projectRegistry.status().projects || []).reduce((n, p) => n + (p.cycles?.length || 0), 0);
+    } catch { return 0; }
+  },
+});
+function licenseActiveEffective() {
+  try { return effectiveLicenseActive(owlBrain.settings()); } catch { return false; }
+}
+function licenseObserveAction(action, extra) {
+  try {
+    licenseObserve.beforeEntitlementAction(action, owlBrain.settings(), extra);
+  } catch (e) { slog('license observe: ' + e.message); }
+}
 
 // ---------- история работ (архив) ----------
 function history(days, options = {}) {
@@ -1303,6 +1333,9 @@ owlBrain = createOwlBrain({
   dir: OWLDIR,
   projectFolders: chatProjectFolders,
   getStatus: () => status(),
+  beforeEntitlementAction: (action, settings, extra) => {
+    licenseObserve.beforeEntitlementAction(action, settings ?? owlBrain.settings(), extra);
+  },
   projects: () => Object.entries(cfg.projects || {}).map(([key, p]) => ({
     key,
     name: p.name || key,
@@ -1320,7 +1353,7 @@ owlBrain = createOwlBrain({
 if (VABES_MCP_STACK_ALLOWED) {
   vabesMcpHost = createVabesMcpStack({
     owlDir: OWLDIR,
-    licenseActive: () => owlBrain.settings().licenseActive === true,
+    licenseActive: licenseActiveEffective,
     mcpSettings: () => owlBrain.settings().mcp,
     log: (message, fields) => slog(`mcp ${message}${fields ? ' ' + JSON.stringify(fields) : ''}`),
   });
@@ -1516,10 +1549,20 @@ const chatTerminal = createChatTerminal({
 });
 const localSttApi = createLocalSttApi({ token: TOKEN });
 process.once('exit', () => localSttApi.close());
+const webmoonLicenseBridge = createWebmoonLicenseBridge();
+const accountLicense = {
+  ...webmoonLicenseBridge,
+  localEntitlement: () => licenseObserve.projection(),
+  async status(accountId) {
+    const base = await webmoonLicenseBridge.status(accountId);
+    return { ...base, entitlement: licenseObserve.projection() };
+  },
+};
 const accountRuntime = await createMonitorAccountRuntime({
   dataDir: path.join(OWLDIR, 'account'),
   baseURL: `http://127.0.0.1:${PORT}`,
   log: slog,
+  license: accountLicense,
 });
 const chatImageRuntime = createMonitorChatImageRuntime({ token: TOKEN, projects: () => cfg.projects || {}, settings: () => owlBrain.settings(), appDir: here, port: PORT });
 chatImageRuntime.start();
@@ -1638,11 +1681,12 @@ const server = http.createServer((req, res) => {
         port: PORT,
         projects: cfg.projects || {},
         log: slog,
-        licenseActive: () => owlBrain.settings().licenseActive === true,
+        licenseActive: licenseActiveEffective,
         reasoning: () => owlBrain.settings().reasoning,
         mcpSettings: () => owlBrain.settings().mcp,
         mcpSnapshot: () => (vabesMcpHost ? vabesMcpHost.list() : null),
         mcpHost: vabesMcpHost,
+        beforeEntitlementAction: (action, extra) => licenseObserveAction(action, extra),
       }).catch((e) => {
         slog('chat api error ' + (e && e.message));
         try { if (!res.headersSent) sendJson(res, { ok: false, error: 'internal' }, 500); } catch {}
@@ -1666,7 +1710,7 @@ const server = http.createServer((req, res) => {
       return void handleStackLibraryApi(req, res, {
         token: TOKEN,
         configDir: path.join(OWLDIR, 'config'),
-        licenseActive: () => owlBrain.settings().licenseActive === true,
+        licenseActive: licenseActiveEffective,
         log: slog,
       }).catch((e) => {
         slog('stack-library api error ' + (e && e.message));
@@ -1784,7 +1828,10 @@ function scheduleMcpHealthCheck() {
   if (!vabesMcpHost || mcpHealthStopped) return;
   mcpHealthTimer = setTimeout(async () => {
     try {
-      if (owlBrain.settings().licenseActive && owlBrain.settings().mcp.enabled) await vabesMcpHost.refresh();
+      if (licenseActiveEffective() && owlBrain.settings().mcp.enabled) {
+        licenseObserveAction('mcp.host');
+        await vabesMcpHost.refresh();
+      }
     } catch (error) {
       slog(`mcp health error ${error?.message || error}`);
     } finally {
@@ -1816,7 +1863,8 @@ server.listen(PORT, '127.0.0.1', () => {
   slog(`started v${VERSION} on ${PORT}`);
   console.log(`Табло циклов v${VERSION}: http://127.0.0.1:${PORT}`);
   // Restore authorized connectors from the persisted owl.json + mcp.local.json after every dashboard restart.
-  if (vabesMcpHost && owlBrain.settings().licenseActive && owlBrain.settings().mcp.enabled) {
+  if (vabesMcpHost && licenseActiveEffective() && owlBrain.settings().mcp.enabled) {
+    licenseObserveAction('mcp.host');
     void vabesMcpHost.refresh().then((snapshot) => {
       slog(`mcp restored ${snapshot.servers.filter((s) => s.state === 'running').length}/${snapshot.servers.length}`);
     }).catch((error) => slog(`mcp restore error ${error?.message || error}`));

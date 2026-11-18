@@ -1,0 +1,82 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { createHash, generateKeyPairSync } from 'node:crypto';
+import {
+  createLicenseObserveRuntime,
+  effectiveLicenseActive,
+  normalizeLicenseEnforcement,
+} from './license-observe.mjs';
+import { signEntitlementCompact } from './test-signing.mjs';
+
+function thumb(key) {
+  return `sha256:${createHash('sha256').update(key.export({ format: 'der', type: 'spki' })).digest('hex')}`;
+}
+
+test('enforcement normalize and licenseActive item 8', () => {
+  assert.equal(normalizeLicenseEnforcement('off'), 'off');
+  assert.equal(normalizeLicenseEnforcement('observe'), 'observe');
+  assert.equal(effectiveLicenseActive({ licenseActive: true, license: { enforcement: 'off' } }), true);
+  assert.equal(effectiveLicenseActive({ licenseActive: true, license: { enforcement: 'enforce' } }, { VABES_DEV_LICENSE: '0' }), false);
+  assert.equal(effectiveLicenseActive({ licenseActive: true, license: { enforcement: 'enforce' } }, { VABES_DEV_LICENSE: '1' }), true);
+});
+
+test('observe mode logs and still allows denied gate', () => {
+  const pair = generateKeyPairSync('ed25519');
+  const now = Math.floor(Date.now() / 1000);
+  const payload = {
+    iss: 'webmoon',
+    prd: 'vabes',
+    edition: 'basic',
+    basis: 'purchase',
+    caps: { projects_max: 1, agents_max: 5, archive_days: 7, features: [] },
+    iat: now,
+    trial_until: now + 86_400,
+    offline_until: now + 2_000_000,
+    updates_until: now + 2_000_000,
+    refresh_after: now + 3600,
+    dfp: 'sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',
+    dkt: thumb(pair.publicKey),
+  };
+  const compact = signEntitlementCompact(payload, pair.privateKey, 'dev-local');
+  const owlDir = fs.mkdtempSync(path.join(os.tmpdir(), 'vabes-lic-observe-'));
+  const repoRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'vabes-lic-repo-'));
+  fs.mkdirSync(path.join(repoRoot, '.tmp', 'license-dev'), { recursive: true });
+  fs.writeFileSync(path.join(repoRoot, '.tmp', 'license-dev', 'public.pem'), pair.publicKey.export({ type: 'spki', format: 'pem' }));
+  fs.writeFileSync(path.join(repoRoot, '.tmp', 'license-dev', 'kid.txt'), 'dev-local\n');
+  fs.mkdirSync(path.join(owlDir, 'license'), { recursive: true });
+  fs.writeFileSync(path.join(owlDir, 'license', 'entitlement.jwt'), JSON.stringify({ compact }));
+
+  const journal = [];
+  const rt = createLicenseObserveRuntime({
+    owlDir,
+    repoRoot,
+    env: { VABES_DEV_LICENSE: '1' },
+    deviceFingerprintHash: payload.dfp,
+    deviceKeyThumbprint: payload.dkt,
+    countProjects: () => 1,
+    appendJournal: (t) => journal.push(t),
+  });
+  const settings = { license: { enforcement: 'observe' } };
+  const out = rt.beforeEntitlementAction('project.create', settings);
+  assert.equal(out.allowed, true);
+  assert.equal(journal.length, 1);
+  assert.match(journal[0], /было бы запрещено/);
+  assert.match(journal[0], /project\.create/);
+  fs.rmSync(owlDir, { recursive: true, force: true });
+  fs.rmSync(repoRoot, { recursive: true, force: true });
+});
+
+test('off mode skips journal', () => {
+  const journal = [];
+  const rt = createLicenseObserveRuntime({
+    owlDir: fs.mkdtempSync(path.join(os.tmpdir(), 'vabes-lic-off-')),
+    repoRoot: fs.mkdtempSync(path.join(os.tmpdir(), 'vabes-lic-r2-')),
+    appendJournal: (t) => journal.push(t),
+    countProjects: () => 99,
+  });
+  rt.beforeEntitlementAction('project.create', { license: { enforcement: 'off' } });
+  assert.equal(journal.length, 0);
+});
