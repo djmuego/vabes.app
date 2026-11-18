@@ -4,6 +4,7 @@
  * names the offending input when there is one. Nothing here queues a task or starts a cycle.
  */
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { loadChatSession, maskChatSecrets, sanitizeThreadId } from './chat-sessions.mjs';
@@ -18,6 +19,7 @@ const MAX_ACCEPTANCE_ITEMS = 8;
 const MAX_ACCEPTANCE_ITEM = 300;
 const MAX_RECORD_BYTES = 16384;
 const MAX_LIST = 50;
+const CLAIM_STALE_MS = 60_000;
 /** Chats that may hand work to a project architect; lane, task and agent chats may not. */
 const HANDOFF_THREADS = new Set(['architect', 'project-architect']);
 
@@ -222,8 +224,84 @@ function usedInAnotherProject(requestId, project, projects, io) {
   });
 }
 
+function defaultClaimDir() {
+  return path.join(os.tmpdir(), 'vabes-assignment-proposal-claims');
+}
+
+function unlinkIfPresent(file, io) {
+  try { io.unlinkSync(file); } catch (error) { if (error?.code !== 'ENOENT') throw error; }
+}
+
+/** Create `file` with its whole body in one step, or throw EEXIST and leave the existing file alone. */
+function publishOnce(file, body, io) {
+  const staged = path.join(path.dirname(file), `.${path.basename(file)}.${crypto.randomUUID()}.tmp`);
+  try {
+    io.writeFileSync(staged, body, { encoding: 'utf8', flag: 'wx', mode: 0o600 });
+    io.linkSync(staged, file);
+  } finally {
+    unlinkIfPresent(staged, io);
+  }
+}
+
+/** The claim another request holds, or null when it is gone. An unreadable claim has no owner fields. */
+function heldClaim(file, io) {
+  try {
+    const stale = Date.now() - io.statSync(file).mtimeMs > CLAIM_STALE_MS;
+    let claim = null;
+    try { claim = JSON.parse(io.readFileSync(file, 'utf8')); } catch (error) { if (error?.code === 'ENOENT') return null; }
+    return { token: claim?.token, project: claim?.project, digest: claim?.digest, stale };
+  } catch (error) {
+    if (error?.code === 'ENOENT') return null;
+    throw error;
+  }
+}
+
+/** Remove a claim left by a request that died. A live claim taken by mistake is put back. */
+function discardStaleClaim(file, token, io) {
+  const aside = `${file}.${crypto.randomUUID()}.stale`;
+  try { io.renameSync(file, aside); } catch (error) { if (error?.code === 'ENOENT') return; throw error; }
+  try {
+    if (heldClaim(aside, io)?.token !== token) {
+      try { io.linkSync(aside, file); } catch (error) { if (error?.code !== 'EEXIST') throw error; }
+    }
+  } finally {
+    unlinkIfPresent(aside, io);
+  }
+}
+
+/**
+ * Take the one in-flight claim for a request ID. Per-project files cannot order two requests
+ * that aim the same ID at different projects, so the claim lives outside every project and only
+ * its holder may publish. A different request that meets a live claim is a conflict; the same
+ * request is told to retry. A claim older than CLAIM_STALE_MS belongs to a dead request.
+ */
+function acquireClaim(record, claimDir, io) {
+  io.mkdirSync(claimDir, { recursive: true });
+  const file = path.join(claimDir, `${record.requestId}.claim`);
+  const token = crypto.randomUUID();
+  const body = JSON.stringify({ token, project: record.project, digest: record.digest }) + '\n';
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    try {
+      publishOnce(file, body, io);
+      return { file, token };
+    } catch (error) {
+      if (error?.code !== 'EEXIST') throw error;
+    }
+    const held = heldClaim(file, io);
+    if (!held) continue;
+    if (held.stale) { discardStaleClaim(file, held.token, io); continue; }
+    const same = held.project === record.project && held.digest === record.digest;
+    throw fail(same || held.token === undefined ? 'request-in-progress' : 'request-id-conflict', 'requestId');
+  }
+  throw fail('request-in-progress', 'requestId');
+}
+
+function releaseClaim(claim, io) {
+  if (heldClaim(claim.file, io)?.token === claim.token) unlinkIfPresent(claim.file, io);
+}
+
 /** Publish a record exactly once. An existing file is compared and returned, never rewritten. */
-function storeOnce(dir, record, projects, io) {
+function storeOnce(dir, record, { projects, io, claimDir = defaultClaimDir() }) {
   const body = JSON.stringify(record) + '\n';
   if (Buffer.byteLength(body) > MAX_RECORD_BYTES) throw new Error('proposal-too-large');
   const file = path.join(dir, `${record.requestId}.json`);
@@ -234,19 +312,26 @@ function storeOnce(dir, record, projects, io) {
     }
     return receipt(existing, true);
   };
+  const refuseIfElsewhere = () => {
+    if (usedInAnotherProject(record.requestId, record.project, projects, io)) throw fail('request-id-conflict', 'requestId');
+  };
+  // Settled cases answer without writing anything, anywhere.
   if (io.existsSync(file)) return stored();
-  if (usedInAnotherProject(record.requestId, record.project, projects, io)) throw fail('request-id-conflict', 'requestId');
-  ensureDirectory(dir, io);
-  const staged = path.join(dir, `.${record.requestId}.${crypto.randomUUID()}.tmp`);
+  refuseIfElsewhere();
+  const claim = acquireClaim(record, claimDir, io);
   try {
-    io.writeFileSync(staged, body, { encoding: 'utf8', flag: 'wx', mode: 0o600 });
-    io.linkSync(staged, file);
-    return receipt(record);
-  } catch (error) {
-    if (error?.code !== 'EEXIST') throw error;
-    return stored();
+    // Checked again under the claim: another request may have published and released since.
+    refuseIfElsewhere();
+    ensureDirectory(dir, io);
+    try {
+      publishOnce(file, body, io);
+      return receipt(record);
+    } catch (error) {
+      if (error?.code !== 'EEXIST') throw error;
+      return stored();
+    }
   } finally {
-    try { io.unlinkSync(staged); } catch (error) { if (error?.code !== 'ENOENT') throw error; }
+    releaseClaim(claim, io);
   }
 }
 
@@ -260,6 +345,7 @@ export function createAssignmentProposal(input, {
   lanes,
   io = fs,
   now = () => new Date().toISOString(),
+  claimDir,
 } = {}) {
   const project = input?.project;
   const dir = proposalDir(project, projects, io);
@@ -278,7 +364,7 @@ export function createAssignmentProposal(input, {
     ...payload,
     digest: digestOf(payload),
     createdAt: now(),
-  }, projects, io);
+  }, { projects, io, claimDir });
 }
 
 /**
@@ -296,7 +382,10 @@ export function createAssignmentProposal(input, {
  *   the main architect chat.
  * @param {{ projects: Record<string, { statusFile?: string }>,
  *   modules: Array<{ id: string, projectKey: string }>, io?: typeof fs, now?: () => string,
- *   findMessage?: (ref: { project: string, thread: string, messageId: string, dispatchDir: string }) => boolean }} deps
+ *   findMessage?: (ref: { project: string, thread: string, messageId: string, dispatchDir: string }) => boolean,
+ *   claimDir?: string }} deps
+ *   `claimDir` holds short-lived request-ID claims; every process that creates proposals must
+ *   use the same one. The default is a fixed folder under the OS temp directory.
  */
 export function createHandoffProposal(input, origin, {
   projects,
@@ -304,6 +393,7 @@ export function createHandoffProposal(input, origin, {
   io = fs,
   now = () => new Date().toISOString(),
   findMessage = storedChatMessage,
+  claimDir,
 } = {}) {
   const project = input?.project;
   const dir = proposalDir(project, projects, io);
@@ -328,7 +418,7 @@ export function createHandoffProposal(input, origin, {
     assignee: 'project-architect',
     digest: digestOf(payload),
     createdAt: now(),
-  }, projects, io);
+  }, { projects, io, claimDir });
 }
 
 /** Read one bounded proposal receipt for the exact project and ID. */

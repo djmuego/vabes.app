@@ -165,6 +165,7 @@ function handoffFixture() {
       { id: 'voice', projectKey: 'luna' },
     ],
     now: () => `2026-11-19T00:00:${String(tick++).padStart(2, '0')}.000Z`,
+    claimDir: path.join(root, 'claims'),
   };
   const input = {
     project: 'luna', requestId: 'handoff-test-00000001', module: 'memory',
@@ -173,6 +174,20 @@ function handoffFixture() {
   };
   const file = (project, requestId) => path.join(dispatch[project], 'assignment-proposals', `${requestId}.json`);
   return { root, dispatch, deps, input, actors, say, file, cleanup: () => fs.rmSync(root, { recursive: true, force: true }) };
+}
+
+/** An fs stand-in that records which calls were made, to prove a refusal attempted no write. */
+function recordingIo() {
+  const made = [];
+  const io = new Proxy(fs, {
+    get(target, name) {
+      const real = target[name];
+      if (typeof real !== 'function') return real;
+      return (...args) => { made.push(name); return real.apply(target, args); };
+    },
+  });
+  const reads = ['statSync', 'lstatSync', 'existsSync', 'readFileSync', 'readdirSync'];
+  return { io, writes: () => made.filter(name => !reads.includes(name)) };
 }
 
 const refused = (reason, field) => error => {
@@ -268,9 +283,11 @@ test('same request ID and input return the stored record; any changed input conf
       // The same ID aimed at another project must not open a second record there.
       [{ ...f.input, project: 'vabes', module: 'engine' }, f.actors.main],
     ];
+    const recorded = recordingIo();
     for (const [input, origin] of changed) {
-      assert.throws(() => createHandoffProposal(input, origin, f.deps), refused('request-id-conflict', 'requestId'));
+      assert.throws(() => createHandoffProposal(input, origin, { ...f.deps, io: recorded.io }), refused('request-id-conflict', 'requestId'));
     }
+    assert.deepEqual(recorded.writes(), []); // not even a temporary file or a claim
     assert.deepEqual(snapshot(f.root), before);
     assert.deepEqual(fs.readFileSync(f.file('luna', f.input.requestId)), bytes);
     assert.equal(fs.existsSync(path.join(f.dispatch.vabes, 'assignment-proposals')), false);
@@ -332,9 +349,11 @@ test('wrong project or role, missing module or acceptance and malformed input ar
       [f.input, { ...main, messageId: eva.messageId }, 'unknown-origin-message', 'origin.messageId'],
     ];
     const before = snapshot(f.root);
+    const recorded = recordingIo();
     for (const [input, origin, reason, field] of cases) {
-      assert.throws(() => createHandoffProposal(input, origin, f.deps), refused(reason, field), `${reason} ${JSON.stringify(input)}`);
+      assert.throws(() => createHandoffProposal(input, origin, { ...f.deps, io: recorded.io }), refused(reason, field), `${reason} ${JSON.stringify(input)}`);
     }
+    assert.deepEqual(recorded.writes(), []);
     // Without a module catalog from the server nothing is accepted.
     assert.throws(() => createHandoffProposal(f.input, main, { ...f.deps, modules: undefined }), refused('unknown-module', 'module'));
     assert.throws(() => createHandoffProposal(f.input, main), refused('unknown-project', 'project'));
@@ -381,5 +400,177 @@ test('legacy records still load beside new ones and are never rewritten', () => 
     assert.throws(() => createHandoffProposal({ ...f.input, requestId: legacyId }, f.actors.eva, f.deps), refused('request-id-conflict', 'requestId'));
     assert.throws(() => createHandoffProposal({ ...f.input, requestId: tamperedId }, f.actors.eva, f.deps), /invalid-proposal-record/);
     assert.deepEqual(snapshot(f.root), before);
+  } finally { f.cleanup(); }
+});
+
+// --- Overlapping requests. The module is synchronous, so a second process is modelled by running
+// its whole request inside one file-system call of the first; every such position is tried.
+
+/** An fs stand-in that runs `intrude` once, just before the k-th call made through it. */
+function overlapAt(k, intrude) {
+  let calls = 0;
+  const io = new Proxy(fs, {
+    get(target, name) {
+      const real = target[name];
+      if (typeof real !== 'function') return real;
+      return (...args) => {
+        if (calls++ === k) intrude();
+        return real.apply(target, args);
+      };
+    },
+  });
+  return { io, calls: () => calls };
+}
+
+/** How many file-system calls one successful request makes: the positions an overlap can take. */
+function callsOfOneRequest() {
+  const f = handoffFixture();
+  try {
+    const counter = overlapAt(-1, () => {});
+    createHandoffProposal(f.input, f.actors.main, { ...f.deps, io: counter.io });
+    return counter.calls();
+  } finally { f.cleanup(); }
+}
+
+const attempt = (f, input, deps) => {
+  try { return { receipt: createHandoffProposal(input, f.actors.main, deps) }; } catch (error) { return { error }; }
+};
+
+/** Run request A with rival request B placed whole at every position inside it. */
+function sweepRivals(rivalOf, check) {
+  const total = callsOfOneRequest();
+  assert.ok(total > 10, `only ${total} overlap positions`);
+  const winners = new Set();
+  for (let k = 0; k < total; k += 1) {
+    const f = handoffFixture();
+    try {
+      const id = f.input.requestId;
+      const inputs = [f.input, rivalOf(f.input)];
+      let second;
+      const overlap = overlapAt(k, () => { second = attempt(f, inputs[1], f.deps); });
+      const first = attempt(f, inputs[0], { ...f.deps, io: overlap.io });
+      assert.ok(second, `no overlap happened at position ${k}`);
+
+      const winner = first.receipt ? 0 : 1;
+      const [won, lost] = winner === 0 ? [first, second] : [second, first];
+      assert.ok(won.receipt && !lost.receipt, `position ${k}: exactly one request must succeed`);
+      assert.equal(won.receipt.duplicate, false);
+      assert.equal(lost.error.message, 'request-id-conflict', `position ${k}`);
+      assert.deepEqual(fs.readdirSync(path.dirname(f.file(won.receipt.project, id))), [`${id}.json`], `position ${k}`);
+      assert.deepEqual(fs.readdirSync(f.deps.claimDir), [], `position ${k}: a claim was left behind`);
+      check(f, won.receipt, inputs[1 - winner], k);
+
+      // Afterwards the winner's retry returns the original receipt and the other stays a conflict.
+      assert.deepEqual(createHandoffProposal(inputs[winner], f.actors.main, f.deps), { ...won.receipt, duplicate: true });
+      assert.throws(() => createHandoffProposal(inputs[1 - winner], f.actors.main, f.deps), refused('request-id-conflict', 'requestId'));
+      check(f, won.receipt, inputs[1 - winner], k);
+      winners.add(winner);
+    } finally { f.cleanup(); }
+  }
+  // The sweep crossed the critical window: early overlaps let the rival win, late ones do not.
+  assert.deepEqual([...winners].sort(), [0, 1]);
+}
+
+test('overlapping requests with one ID for two projects: one proposal persists, the other is a conflict', () => {
+  sweepRivals(input => ({ ...input, project: 'vabes', module: 'engine' }), (f, receipt, refusedInput, k) => {
+    assert.equal(fs.existsSync(path.dirname(f.file(refusedInput.project, receipt.requestId))), false,
+      `position ${k}: the refused project was written to`);
+  });
+});
+
+test('overlapping requests with one ID and different content for one project: one persists, the other is a conflict', () => {
+  sweepRivals(input => ({ ...input, outcome: 'A different result is requested.' }), (f, receipt, refusedInput, k) => {
+    assert.notEqual(receipt.outcome, refusedInput.outcome, `position ${k}`);
+    assert.deepEqual(readAssignmentProposal({ project: 'luna', requestId: receipt.requestId }, f.deps), receipt);
+  });
+});
+
+test('overlapping identical requests never create a second record or a conflict', () => {
+  const total = callsOfOneRequest();
+  const outcomes = new Set();
+  for (let k = 0; k < total; k += 1) {
+    const f = handoffFixture();
+    try {
+      const id = f.input.requestId;
+      let second;
+      const overlap = overlapAt(k, () => { second = attempt(f, f.input, f.deps); });
+      const first = attempt(f, f.input, { ...f.deps, io: overlap.io });
+      assert.ok(first.receipt, `position ${k}: ${first.error?.message}`);
+      if (second.error) {
+        // The twin met the first request mid-flight: it is told to retry and wrote nothing.
+        assert.equal(second.error.message, 'request-in-progress', `position ${k}`);
+        assert.equal(first.receipt.duplicate, false);
+      } else {
+        assert.deepEqual({ ...second.receipt, duplicate: false }, { ...first.receipt, duplicate: false }, `position ${k}`);
+        assert.equal([first, second].filter(row => !row.receipt.duplicate).length, 1, `position ${k}`);
+      }
+      assert.deepEqual(fs.readdirSync(path.dirname(f.file('luna', id))), [`${id}.json`], `position ${k}`);
+      assert.deepEqual(fs.readdirSync(f.deps.claimDir), [], `position ${k}`);
+      assert.deepEqual(createHandoffProposal(f.input, f.actors.main, f.deps), { ...first.receipt, duplicate: true });
+      outcomes.add(second.error ? 'retry' : second.receipt.duplicate ? 'duplicate' : 'created');
+    } finally { f.cleanup(); }
+  }
+  assert.deepEqual([...outcomes].sort(), ['created', 'duplicate', 'retry']);
+});
+
+/** fs whose listed calls fail when their target path ends with `suffix`; everything else is real. */
+function failingIo(failures) {
+  return new Proxy(fs, {
+    get(target, name) {
+      const real = target[name];
+      if (typeof real !== 'function') return real;
+      return (...args) => {
+        const rule = failures[name];
+        if (rule && String(args.at(name === 'linkSync' ? 1 : 0)).endsWith(rule.suffix)) {
+          throw Object.assign(new Error(`simulated ${rule.code}`), { code: rule.code });
+        }
+        return real.apply(target, args);
+      };
+    },
+  });
+}
+
+test('a failed write leaves no record and no claim; the same request then succeeds', () => {
+  const f = handoffFixture();
+  try {
+    const id = f.input.requestId;
+    const before = snapshot(f.root);
+    const io = failingIo({ linkSync: { suffix: `${id}.json`, code: 'EIO' } });
+    assert.throws(() => createHandoffProposal(f.input, f.actors.main, { ...f.deps, io }), /simulated EIO/);
+    assert.deepEqual(snapshot(f.root), before);
+    assert.deepEqual(fs.readdirSync(f.deps.claimDir), []);
+
+    const retried = createHandoffProposal(f.input, f.actors.main, f.deps);
+    assert.equal(retried.duplicate, false);
+    assert.deepEqual(readAssignmentProposal({ project: 'luna', requestId: id }, f.deps), retried);
+    assert.throws(() => createHandoffProposal({ ...f.input, project: 'vabes', module: 'engine' }, f.actors.main, f.deps),
+      refused('request-id-conflict', 'requestId'));
+  } finally { f.cleanup(); }
+});
+
+test('a claim left by a dead request holds the ID only until it is stale', () => {
+  const f = handoffFixture();
+  try {
+    const id = f.input.requestId;
+    const claim = path.join(f.deps.claimDir, `${id}.claim`);
+    const toVabes = { ...f.input, project: 'vabes', module: 'engine' };
+    // The request dies after taking its claim: the record is not written and the claim is not released.
+    const io = failingIo({ linkSync: { suffix: `${id}.json`, code: 'EIO' }, unlinkSync: { suffix: `${id}.claim`, code: 'EPERM' } });
+    assert.throws(() => createHandoffProposal(f.input, f.actors.main, { ...f.deps, io }));
+    assert.deepEqual(fs.readdirSync(f.deps.claimDir), [`${id}.claim`]);
+    const before = snapshot(f.root);
+
+    // While the claim is fresh the ID is held: the same request retries later, another one conflicts.
+    assert.throws(() => createHandoffProposal(f.input, f.actors.main, f.deps), refused('request-in-progress', 'requestId'));
+    assert.throws(() => createHandoffProposal(toVabes, f.actors.main, f.deps), refused('request-id-conflict', 'requestId'));
+    assert.deepEqual(snapshot(f.root), before);
+
+    const longAgo = new Date(Date.now() - 5 * 60_000);
+    fs.utimesSync(claim, longAgo, longAgo);
+    const retried = createHandoffProposal(f.input, f.actors.main, f.deps);
+    assert.equal(retried.duplicate, false);
+    assert.deepEqual(fs.readdirSync(f.deps.claimDir), []);
+    assert.deepEqual(fs.readdirSync(path.dirname(f.file('luna', id))), [`${id}.json`]);
+    assert.throws(() => createHandoffProposal(toVabes, f.actors.main, f.deps), refused('request-id-conflict', 'requestId'));
   } finally { f.cleanup(); }
 });
