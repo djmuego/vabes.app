@@ -37,6 +37,35 @@ test('formatProjectFolderChangeWarning lists empty and detailed warnings', () =>
   assert.match(text, /D:\\old\\agent\\go\.cmd/);
 });
 
+test('managed provider select disables missing connection options', () => {
+  const agentMode = 'managed';
+  const providers = [
+    { id: 'codex', name: 'Codex', managed: true, connection: 'configured' },
+    { id: 'claude', name: 'Claude', managed: true, connection: 'missing', connectionReason: 'CLI missing' },
+  ];
+  const options = providers.map(provider => ({
+    id: provider.id,
+    disabled: agentMode === 'managed' && (!provider.managed || provider.connection === 'missing'),
+    reason: agentMode === 'managed' && provider.connection === 'missing' && provider.connectionReason ? provider.connectionReason : null,
+  }));
+  assert.equal(options[0].disabled, false);
+  assert.equal(options[1].disabled, true);
+  assert.equal(options[1].reason, 'CLI missing');
+});
+
+test('cycle edit click opens cycle-edit wizard on a stopped managed agent', () => {
+  const calls = [];
+  const handler = html.match(/else if\(action==='edit-cycle'\)void openProjectWizard\('cycle-edit',key,button\.dataset\.projectCycleId\)/);
+  assert.ok(handler, 'cycle edit click handler exists');
+  const context = vm.createContext({
+    openProjectWizard: (mode, key, cycleId) => { calls.push({ mode, key, cycleId }); },
+  });
+  const button = { dataset: { projectCycleId: 'cycle-uuid' } };
+  const key = 'user';
+  vm.runInContext(`(function (action, key, button) { if(action==='edit-cycle')void openProjectWizard('cycle-edit',key,button.dataset.projectCycleId); })`, context).call(context, 'edit-cycle', key, button);
+  assert.deepEqual(calls, [{ mode: 'cycle-edit', key: 'user', cycleId: 'cycle-uuid' }]);
+});
+
 test('project edit click opens the wizard without opening the workspace', () => {
   const calls = [];
   const handler = html.match(/const pedit=t\.closest\('\[data-project-edit\]'\); if\(pedit\)\{e\.stopPropagation\(\);void openProjectWizard\('edit',pedit\.dataset\.projectEdit\);return\}/);

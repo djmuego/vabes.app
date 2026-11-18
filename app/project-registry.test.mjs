@@ -218,6 +218,41 @@ test('legacy projects stay editable but not removable from the dashboard list mo
   assert.equal(f.registry.remove({ key: 'luna' }).errorCode, 'legacy-read-only');
 });
 
+test('updateCycle keeps prompt, rejects missing provider on update, and allows cooldown', () => {
+  const f = fixture();
+  f.registry.create({ name: 'User', key: 'user', folder: f.project });
+  const created = f.registry.createCycle({ project: 'user', provider: 'codex', role: 'coder', model: 'gpt-6-luna', prompt: 'KEEP ME' });
+  const id = created.cycle.id;
+  const cycleDir = JSON.parse(fs.readFileSync(f.file, 'utf8')).cycles.find(c => c.id === id).folder;
+  assert.match(fs.readFileSync(path.join(cycleDir, 'lane-c-prompt.md'), 'utf8'), /KEEP ME/);
+  const cooldown = createProjectRegistry({
+    file: f.file,
+    legacyProjects: f.legacyProjects,
+    legacyLanes: f.legacyLanes,
+    isRunning: () => false,
+    managedProviders: () => ['codex', 'claude'],
+    providerDetails: () => [
+      { id: 'codex', managed: true, available: false, connection: 'configured', connectionReason: 'quota cooldown' },
+      { id: 'claude', managed: true, available: true, connection: 'configured' },
+    ],
+    createManagedCycle: input => createManagedCycleFiles({ ...input, findExecutable: id2 => (id2 === 'codex' || id2 === 'claude' ? 'fake.exe' : null) }),
+  });
+  assert.equal(cooldown.updateCycle({ id, model: 'm2' }).ok, true);
+  assert.match(fs.readFileSync(path.join(cycleDir, 'lane-c-prompt.md'), 'utf8'), /KEEP ME/);
+  const missing = createProjectRegistry({
+    file: f.file,
+    legacyProjects: f.legacyProjects,
+    legacyLanes: f.legacyLanes,
+    isRunning: () => false,
+    managedProviders: () => ['claude'],
+    providerDetails: () => [{ id: 'claude', managed: true, available: true, connection: 'missing' }],
+    createManagedCycle: input => createManagedCycleFiles({ ...input, findExecutable: () => 'fake.exe' }),
+  });
+  const before = fs.readFileSync(path.join(cycleDir, 'config.json'), 'utf8');
+  assert.equal(missing.updateCycle({ id, provider: 'claude' }).errorCode, 'managed-unavailable');
+  assert.equal(fs.readFileSync(path.join(cycleDir, 'config.json'), 'utf8'), before);
+});
+
 test('managed creation rejects missing provider and updateCycle only when stopped', () => {
   const f = fixture();
   f.registry.create({ name: 'User', key: 'user', folder: f.project });

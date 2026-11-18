@@ -299,11 +299,11 @@ export function createProjectRegistry({ file, legacyProjects = {}, legacyLanes =
     const provider = String(input?.provider || '').toLowerCase();
     if (!createManagedCycle || !isManagedTaskProvider(provider) || !managedProviders().includes(provider)) fail('managed-unavailable');
     const detail = providerDetails().find(d => d.id === provider);
-    if (detail?.connection === 'missing' || detail?.available === false) fail('managed-unavailable');
+    if (detail?.connection === 'missing') fail('managed-unavailable');
     if (!ROLES.includes(input.role)) fail('invalid-provider');
     if (input.start !== undefined && typeof input.start !== 'boolean') fail('invalid-cycle');
     const model = typeof input.model === 'string' ? input.model : '';
-    if (model && !/^[A-Za-z0-9_.:/-]{1,100}$/.test(model)) fail('invalid-provider');
+    if (model && !/^[A-Za-z0-9][A-Za-z0-9_.:/-]{0,99}$/.test(model)) fail('invalid-provider');
     const projectFolder = project.folder || (project.statusFile ? path.dirname(path.dirname(project.statusFile)) : null); if (!projectFolder) fail('invalid-folder');
     const id = crypto.randomUUID(), n = data.nextLane++, name = typeof input.name === 'string' && input.name.trim() ? input.name.trim().slice(0, 80) : PROVIDERS.find(p => p.id === provider).name + ' · ' + input.role;
     const { assignment, prompt } = resolveCycleAssignment(input, project, projectFolder);
@@ -318,11 +318,11 @@ export function createProjectRegistry({ file, legacyProjects = {}, legacyLanes =
     const provider = String((input.provider != null ? input.provider : cycle.provider) || '').toLowerCase();
     if (!createManagedCycle || !isManagedTaskProvider(provider) || !managedProviders().includes(provider)) fail('managed-unavailable');
     const detail = providerDetails().find(d => d.id === provider);
-    if (detail?.connection === 'missing' || detail?.available === false) fail('managed-unavailable');
+    if (detail?.connection === 'missing') fail('managed-unavailable');
     const role = input.role != null ? input.role : cycle.role;
     if (!ROLES.includes(role)) fail('invalid-provider');
     const model = input.model !== undefined ? String(input.model || '') : (cycle.model || '');
-    if (model && !/^[A-Za-z0-9_.:/-]{1,100}$/.test(model)) fail('invalid-provider');
+    if (model && !/^[A-Za-z0-9][A-Za-z0-9_.:/-]{0,99}$/.test(model)) fail('invalid-provider');
     const beforeFolder = cycle.folder;
     const beforeRegistry = JSON.stringify(cycle);
     const project = data.projects.find(p => p.key === cycle.project) || legacyProjects[cycle.project];
@@ -335,7 +335,7 @@ export function createProjectRegistry({ file, legacyProjects = {}, legacyLanes =
         provider,
         role,
         model,
-        prompt: typeof input.prompt === 'string' ? input.prompt : '',
+        prompt: typeof input.prompt === 'string' ? input.prompt : undefined,
         name: typeof input.name === 'string' && input.name.trim() ? input.name.trim().slice(0, 80) : cycle.name,
       });
       if (input.name !== undefined && typeof input.name === 'string' && input.name.trim()) cycle.name = input.name.trim().slice(0, 80);

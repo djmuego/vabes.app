@@ -4,9 +4,12 @@ import { fileURLToPath } from 'node:url';
 import { MANAGED_TASK_PROVIDERS, isManagedTaskProvider } from './project-provider-registry.mjs';
 
 const TOOL_DIRS = { cursor: 'cursor-loop', codex: 'codex-loop', claude: 'claude-sonnet-loop' };
-const PROMPT_FILES = { cursor: 'lane-k-prompt.md', codex: 'lane-c-prompt.md', claude: 'iteration-prompt.md' };
+export const PROMPT_FILES = { cursor: 'lane-k-prompt.md', codex: 'lane-c-prompt.md', claude: 'iteration-prompt.md' };
+const MANAGED_ARTIFACTS = ['config.json', 'cursor-loop.ps1', 'start-cycle.cmd', 'STOP'];
 const ROLES = new Set(['architect', 'coder', 'reviewer']);
+const MODEL_RX = /^[A-Za-z0-9][A-Za-z0-9_.:/-]{0,99}$/;
 const error = code => Object.assign(new Error(code), { code });
+const PLACEHOLDER_RX = /^# Cycle prompt[\s\S]*Work in the registered project folder only\.\s*$/;
 
 export function defaultAppRoot(fromMeta = import.meta.url) {
   return path.resolve(path.dirname(fileURLToPath(fromMeta)), '..', '..');
@@ -27,7 +30,7 @@ function replaceWorkdirInArgs(args, templateWorkdir, projectFolder) {
     } catch { /* not a path */ }
     if (arg === templateWorkdir) return to;
     if (templateWorkdir && arg.includes(templateWorkdir)) return arg.split(templateWorkdir).join(to);
-    return arg.replace(/D:\\project\\vabes\.app/gi, to);
+    return arg.split(/D:\\project\\vabes\.app/gi).join(to);
   };
   return args.map(mapArg);
 }
@@ -60,8 +63,48 @@ export function buildCycleConfigFromTemplate(template, { projectFolder, provider
   return config;
 }
 
+function mergePreservedConfig(config, previous) {
+  if (!previous || typeof previous !== 'object') return config;
+  const out = { ...config };
+  for (const [key, value] of Object.entries(previous)) {
+    if (!(key in out)) out[key] = value;
+  }
+  return out;
+}
+
+export function readManagedCyclePrompt(folder, provider) {
+  const ordered = provider && PROMPT_FILES[provider]
+    ? [PROMPT_FILES[provider], ...Object.values(PROMPT_FILES).filter(name => name !== PROMPT_FILES[provider])]
+    : Object.values(PROMPT_FILES);
+  for (const name of ordered) {
+    const file = path.join(folder, name);
+    try {
+      if (!fs.existsSync(file)) continue;
+      const text = fs.readFileSync(file, 'utf8').trim();
+      if (!text || PLACEHOLDER_RX.test(text)) continue;
+      return text;
+    } catch { /* unreadable */ }
+  }
+  return '';
+}
+
+export function snapshotManagedCycleFolder(folder) {
+  const snap = {};
+  for (const name of [...MANAGED_ARTIFACTS, ...Object.values(PROMPT_FILES)]) {
+    const file = path.join(folder, name);
+    if (fs.existsSync(file)) snap[name] = fs.readFileSync(file);
+  }
+  return snap;
+}
+
+export function restoreManagedCycleFolder(folder, snap) {
+  for (const [name, data] of Object.entries(snap || {})) {
+    fs.writeFileSync(path.join(folder, name), data);
+  }
+}
+
 /**
- * @param {{ directory: string, projectFolder: string, provider: string, role: string, model?: string, prompt?: string, name?: string, appRoot?: string, findExecutable?: (provider: string) => string|null }} input
+ * @param {{ directory: string, projectFolder: string, provider: string, role: string, model?: string, prompt?: string, name?: string, appRoot?: string, findExecutable?: (provider: string) => string|null, mergeConfig?: object }} input
  */
 export function materializeManagedCycle(input) {
   const provider = String(input.provider || '').toLowerCase();
@@ -71,7 +114,7 @@ export function materializeManagedCycle(input) {
   const projectFolder = path.resolve(input.projectFolder);
   const model = typeof input.model === 'string' ? input.model : '';
   const prompt = typeof input.prompt === 'string' ? input.prompt : '';
-  if (model && !/^[A-Za-z0-9_.:/-]{0,100}$/.test(model)) throw error('invalid-cycle');
+  if (model && !MODEL_RX.test(model)) throw error('invalid-cycle');
   if (prompt.length > 2000) throw error('invalid-cycle');
   if (!path.isAbsolute(directory) || !path.isAbsolute(projectFolder) || !fs.statSync(projectFolder).isDirectory()) throw error('invalid-cycle');
 
@@ -87,13 +130,15 @@ export function materializeManagedCycle(input) {
   }
   fs.mkdirSync(path.join(directory, 'logs'), { recursive: true });
 
-  const config = buildCycleConfigFromTemplate(template, {
+  let config = buildCycleConfigFromTemplate(template, {
     projectFolder,
     provider,
     role: input.role,
     model,
     name: input.name || '',
   });
+  config = mergePreservedConfig(config, input.mergeConfig);
+
   fs.writeFileSync(path.join(directory, 'config.json'), `${JSON.stringify(config, null, 2)}\n`, { mode: 0o600 });
   fs.writeFileSync(path.join(directory, 'cursor-loop.ps1'), loopScript, { mode: 0o600 });
   const promptBody = prompt.trim()
@@ -113,11 +158,20 @@ export function rematerializeManagedCycle(input) {
   const folder = path.resolve(input.directory || input.folder);
   const configPath = path.join(folder, 'config.json');
   const previous = fs.existsSync(configPath) ? readJson(configPath) : {};
-  const backup = fs.existsSync(configPath) ? fs.readFileSync(configPath) : null;
+  const snap = snapshotManagedCycleFolder(folder);
+  const prompt = typeof input.prompt === 'string'
+    ? input.prompt
+    : readManagedCyclePrompt(folder, previous.provider || input.provider);
   try {
-    return materializeManagedCycle({ ...input, directory: folder, name: input.name || previous.name || '' });
+    return materializeManagedCycle({
+      ...input,
+      directory: folder,
+      name: input.name ?? previous.name ?? '',
+      prompt,
+      mergeConfig: previous,
+    });
   } catch (e) {
-    if (backup) fs.writeFileSync(configPath, backup);
+    restoreManagedCycleFolder(folder, snap);
     throw e;
   }
 }

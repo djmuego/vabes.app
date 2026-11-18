@@ -34,13 +34,17 @@ export function discoverManagedProviderExecutable(provider) {
 export function managedProviderStatus({ findExecutable = discoverManagedProviderExecutable } = {}) {
   return MANAGED_TASK_PROVIDERS.map(id => ({ id, managed: true, available: !!findExecutable(id), auth: 'not-checked' }));
 }
-export function createManagedCycleFiles({ directory, projectFolder, provider, role, model = '', prompt = '', name = '', findExecutable = discoverManagedProviderExecutable, appRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..') }) {
+export function createManagedCycleFiles({ directory, projectFolder, provider, role, model = '', prompt, name = '', findExecutable = discoverManagedProviderExecutable, appRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..') }) {
+  const folder = path.resolve(directory);
+  if (fs.existsSync(path.join(folder, 'config.json'))) {
+    return rematerializeManagedCycle({ directory: folder, projectFolder, provider, role, model, prompt, name, appRoot, findExecutable });
+  }
   return materializeManagedCycle({ directory, projectFolder, provider, role, model, prompt, name, appRoot, findExecutable });
 }
 /** Legacy Codex-only folders consumed by runManagedCycle.mjs (pre-PROJ-PROVIDER-1 registry cycles). */
 export function createLegacyCodexManagedCycleFiles({ directory, projectFolder, provider, role, model = '', prompt = '', name = '', findExecutable = discoverCodexExecutable }) {
   if (provider !== 'codex' || !ROLES.has(role) || !findExecutable()) throw error('managed-unavailable');
-  if (typeof model !== 'string' || model && !/^[A-Za-z0-9_.:/-]{1,100}$/.test(model) || typeof prompt !== 'string' || prompt.length > 2000 || !path.isAbsolute(directory) || !path.isAbsolute(projectFolder) || !fs.statSync(projectFolder).isDirectory()) throw error('invalid-cycle');
+  if (typeof model !== 'string' || model && !/^[A-Za-z0-9][A-Za-z0-9_.:/-]{0,99}$/.test(model) || typeof prompt !== 'string' || prompt.length > 2000 || !path.isAbsolute(directory) || !path.isAbsolute(projectFolder) || !fs.statSync(projectFolder).isDirectory()) throw error('invalid-cycle');
   fs.mkdirSync(path.dirname(directory), { recursive: true, mode: 0o700 }); fs.mkdirSync(directory, { recursive: false, mode: 0o700 }); fs.mkdirSync(path.join(directory, 'logs'));
   const config = { version: 1, managed: true, provider, role, projectFolder, model, name, dailyMaxIterations: 20, pauseBetweenIterationsSeconds: 60, iterationTimeoutMinutes: 30, sandbox: 'workspace-write', command: 'codex exec (ChatGPT subscription, workspace sandbox)' };
   fs.writeFileSync(path.join(directory, 'config.json'), JSON.stringify(config, null, 2) + '\n', { mode: 0o600 });
@@ -53,7 +57,7 @@ export function cleanProviderEnvironment(env) { const copy = { ...env }; for (co
 export function buildCodexInvocation(config, outputFile) {
   if (config.provider !== 'codex' || !ROLES.has(config.role) || config.sandbox !== 'workspace-write') throw error('invalid-cycle');
   const args = ['exec', '--sandbox', 'workspace-write', '--cd', config.projectFolder, '--color', 'never', '--config', 'model_provider="openai"', '--config', 'forced_login_method="chatgpt"', '--output-last-message', outputFile];
-  if (config.model) { if (!/^[A-Za-z0-9_.:/-]{1,100}$/.test(config.model)) throw error('invalid-cycle'); args.push('--model', config.model); }
+  if (config.model) { if (!/^[A-Za-z0-9][A-Za-z0-9_.:/-]{0,99}$/.test(config.model)) throw error('invalid-cycle'); args.push('--model', config.model); }
   if (!fs.existsSync(path.join(config.projectFolder, '.git'))) args.push('--skip-git-repo-check');
   args.push('-'); return args;
 }

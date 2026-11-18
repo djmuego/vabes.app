@@ -1,8 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
-import { materializeManagedCycle, buildCycleConfigFromTemplate } from './project-cycle-templates.mjs';
+import { materializeManagedCycle, buildCycleConfigFromTemplate, readManagedCyclePrompt, rematerializeManagedCycle } from './project-cycle-templates.mjs';
 
 test('template config keeps project workdir and drops template machine path from args', () => {
   const cfg = buildCycleConfigFromTemplate({
@@ -18,8 +19,17 @@ test('template config keeps project workdir and drops template machine path from
   assert.ok(!JSON.stringify(cfg).includes('vabes.app'));
 });
 
+test('replaceWorkdirInArgs keeps project paths that contain replacement specials', () => {
+  const cfg = buildCycleConfigFromTemplate({
+    command: 'codex',
+    args: ['-C', 'D:\\project\\vabes.app'],
+    workdir: 'D:\\project\\vabes.app',
+  }, { projectFolder: 'D:\\work\\$& folder', provider: 'codex', role: 'coder', model: '', name: '' });
+  assert.equal(cfg.args[1], 'D:\\work\\$& folder');
+});
+
 test('materializeManagedCycle writes ps1 launcher and STOP without starting', () => {
-  const root = fs.mkdtempSync(path.join(process.cwd(), '.tmp', 'cycle-template-'));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'cycle-template-'));
   const project = path.join(root, 'proj with spaces');
   const cycle = path.join(root, 'cycles', 'abc');
   fs.mkdirSync(project);
@@ -49,4 +59,36 @@ test('materializeManagedCycle writes ps1 launcher and STOP without starting', ()
     assert.ok(!config.args?.some(a => typeof a === 'string' && a.replace(/\\/g, '/').toLowerCase() === 'd:/project/vabes.app'));
     assert.equal(config.workdir, project);
   }
+  fs.rmSync(root, { recursive: true, force: true });
+});
+
+test('rematerializeManagedCycle keeps custom prompt and recreates STOP when missing', () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'cycle-remat-'));
+  const project = path.join(root, 'proj');
+  const cycle = path.join(root, 'cycle');
+  fs.mkdirSync(project);
+  const fake = id => 'C:\\fake\\' + id + '.exe';
+  materializeManagedCycle({
+    directory: cycle,
+    projectFolder: project,
+    provider: 'codex',
+    role: 'coder',
+    model: 'm1',
+    prompt: 'MY CUSTOM PROMPT',
+    appRoot: path.resolve(process.cwd(), '..'),
+    findExecutable: fake,
+  });
+  fs.unlinkSync(path.join(cycle, 'STOP'));
+  rematerializeManagedCycle({
+    directory: cycle,
+    projectFolder: project,
+    provider: 'codex',
+    role: 'coder',
+    model: 'm2',
+    appRoot: path.resolve(process.cwd(), '..'),
+    findExecutable: fake,
+  });
+  assert.equal(readManagedCyclePrompt(cycle, 'codex'), 'MY CUSTOM PROMPT');
+  assert.ok(fs.existsSync(path.join(cycle, 'STOP')));
+  fs.rmSync(root, { recursive: true, force: true });
 });
