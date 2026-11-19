@@ -126,12 +126,49 @@ test('parseStatusSectionQuery ignores unknown names', () => {
   assert.deepEqual([...q].sort(), ['lanes', 'projects']);
 });
 
-test('full /api/status keeps legacy top-level keys when versions attached', () => {
-  const sectioned = createSectionedStatus({ compute: () => ({ ...FIXTURE_BODY }) });
+/** Pinned from GET /api/status on base 1e7ab83 (AUD-15 FIX 1). */
+const LEGACY_STATUS_TOP_LEVEL_KEYS = [
+  'apps', 'attention', 'attentionPolicy', 'blockedToday', 'bottlenecks', 'caps', 'clientBuild',
+  'connectorStatus', 'decisions', 'diagnostics', 'feed', 'guard', 'lanes', 'logs', 'machine', 'mcp',
+  'node', 'now', 'owl', 'power', 'projectRegistry', 'projects', 'releasesToday', 'restartPending',
+  'runtime', 'started', 'summary', 'systemEvents', 'telegram', 'tokens', 'version',
+].sort();
+
+test('incremental status body keeps legacy top-level keys from rc-aud-4 base', () => {
+  const sectioned = createIncrementalSectionedStatus({
+    core: () => ({
+      version: '1',
+      started: 1,
+      clientBuild: 'abc',
+      node: '24',
+      now: 1_700_000_000_000,
+    }),
+    slices: {
+      projects: { signature: () => 'p', build: () => ({ projects: [], projectRegistry: {} }) },
+      lanes: { signature: () => 'l', build: () => ({ lanes: [], power: [], caps: {}, guard: {} }) },
+      events: {
+        signature: () => 'e',
+        build: () => ({
+          feed: [], releasesToday: [], blockedToday: [], systemEvents: [], bottlenecks: [],
+          attention: [], apps: [], summary: {},
+        }),
+      },
+      connectors: {
+        signature: () => 'c',
+        build: () => ({ mcp: {}, owl: {}, telegram: {}, connectorStatus: {} }),
+      },
+      diagnostics: {
+        signature: () => 'd',
+        build: () => ({
+          machine: {}, logs: {}, runtime: {}, diagnostics: { loopLag: { maxMs: 0 } }, restartPending: null,
+        }),
+      },
+      ownerQuestions: { signature: () => 'o', build: () => ({ decisions: [] }) },
+      tokensSummary: { signature: () => 't', build: () => ({ tokens: {}, attentionPolicy: {} }) },
+    },
+  });
   const { body } = sectioned.refresh();
-  const keys = fullStatusTopLevelKeys(body);
-  const baseline = fullStatusTopLevelKeys({ ...FIXTURE_BODY });
-  assert.deepEqual(keys, baseline);
+  assert.deepEqual(fullStatusTopLevelKeys(body), LEGACY_STATUS_TOP_LEVEL_KEYS);
 });
 
 test('status stream coalesces with trailing edge delivery', async () => {

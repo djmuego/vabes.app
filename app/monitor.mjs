@@ -83,6 +83,7 @@ import { writeMonitorPageTokenFile } from './lib/monitor-page-token-file.mjs';
 import { createMonitorStatusCache } from './lib/monitor-status-cache.mjs';
 import { parseStatusSectionQuery, pickStatusSections } from './lib/monitor-status-sections.mjs';
 import { createIncrementalSectionedStatus } from './lib/monitor-status-build.mjs';
+import { laneSectionSignature as computeLaneSectionSignature } from './lib/monitor-lane-section-signature.mjs';
 import { createAsyncLogsSnapshot } from './lib/monitor-status-async-logs.mjs';
 import { createStatusVersionStream } from './lib/monitor-status-stream.mjs';
 import { createMonitorLoopLag } from './lib/monitor-loop-lag.mjs';
@@ -577,6 +578,15 @@ function laneInputsSignature() {
     .join('|');
 }
 
+function laneSectionSignature(now) {
+  return computeLaneSectionSignature(cfg.lanes, now, {
+    pathJoin: path.join,
+    mtimeOf,
+    readText,
+    alive,
+  });
+}
+
 // ---------- сводка ----------
 const PROJ = [['luna', 'Луна'], ['webmoon', 'WebMoon'], ['redhub', 'Red Hub']];
 function lamp(ls) {
@@ -636,7 +646,7 @@ const statusSectioned = createIncrementalSectionedStatus({
       },
     },
     lanes: {
-      signature: () => laneInputsSignature(),
+      signature: (now) => laneSectionSignature(now),
       build(now) {
         const lanes = cfg.lanes.map((l) => laneStatus(l, now));
         const power = Object.entries(cfg.projects || {}).map(([key, project]) => ({ key, name: project.name || key, ...lamp(lanes.filter((l) => l.key === key)) }));
@@ -650,7 +660,7 @@ const statusSectioned = createIncrementalSectionedStatus({
       },
     },
     events: {
-      signature: () => `${laneInputsSignature()}|${projectInputsSignature()}`,
+      signature: (now) => `${laneSectionSignature(now)}|${projectInputsSignature()}`,
       build(now, ctx) {
         const lanes = lanesFromCtx(now, ctx).map((l) => ({ ...l, _today: l._today ? [...l._today] : [] }));
         const feed = lanes.flatMap((l) => l.recent.map((r) => ({ ...r, n: l.n, project: l.project, lane: l.lane, vendor: l.vendor }))).sort((a, b) => b.t - a.t).slice(0, 60);
@@ -743,7 +753,7 @@ const statusSectioned = createIncrementalSectionedStatus({
       },
     },
     tokensSummary: {
-      signature: (now) => `${laneInputsSignature()}:${Math.floor(now / 30_000)}`,
+      signature: (now) => `${laneSectionSignature(now)}:${Math.floor(now / 30_000)}`,
       build(now, ctx) {
         let TOKS = {}; try { TOKS = tokensToday(); } catch (e) { slog('tokens error ' + e.message); }
         const lanes = lanesFromCtx(now, ctx).map((l) => ({ ...l, tokensToday: TOKS[l.n] || null }));
@@ -763,6 +773,7 @@ const statusSectioned = createIncrementalSectionedStatus({
 });
 
 const STATUS_STREAM_REBUILD_MS = 5000;
+const STATUS_STREAM_STALE_GUARD_MS = STATUS_STREAM_REBUILD_MS - 250;
 let statusStreamRefreshTimer = null;
 let statusStreamRebuildInFlight = false;
 let lastStatusStreamFullBuildAt = 0;
@@ -799,7 +810,7 @@ const statusCache = createMonitorStatusCache({
     if (
       statusStreamRebuildInFlight
       && lastStatusFullBody
-      && now - lastStatusStreamFullBuildAt < STATUS_STREAM_REBUILD_MS
+      && now - lastStatusStreamFullBuildAt <= STATUS_STREAM_STALE_GUARD_MS
     ) {
       return { ...lastStatusFullBody, now };
     }
