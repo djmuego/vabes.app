@@ -25442,7 +25442,7 @@ async function submitProjectPlanningMessage(key,bundle,{projectOnly=false}={}){
   const history=planningOwlHistory(loadProjectPlanningMessages(key,threadId).slice(0,-1),key,threadId);
   const planContext=threadId==='architect'?'meta-architect':'planning';
   let r;
-  try{r=await requestPlanningOwlChat({op:'chat',text:outbound,history,project:key,thread:threadId,chatId:chatIdentity.chatId,passportReady,geminiModel,architectProvider:activeProvider,architectMode:loadPlanningArchitectMode(key,threadId),executorPower,planningHero,architectProjectKeys,context:planContext,fromPlanning:planContext==='planning',orchestrator:threadId==='architect'});}
+  try{r=await requestPlanningOwlChat({op:'chat',text:outbound,history,project:key,thread:threadId,chatId:chatIdentity.chatId,passportReady,geminiModel,architectProvider:activeProvider,architectMode:loadPlanningArchitectMode(key,threadId),executorPower,planningHero,architectProjectKeys,context:planContext,fromPlanning:planContext==='planning',orchestrator:threadId==='architect',via:voiceTurn?'voice':'chat',voice:!!voiceTurn});}
   catch{r={ok:false,message:LANG==='en'?'The architect request failed. Try again.':'Запрос к архитектору прервался. Повтори отправку.'};}
   if(!dialogStillOpen()){
    toast(LANG==='en'?'The chat changed while the architect was replying.':'Чат сменился, пока архитектор отвечал.');

@@ -32,7 +32,7 @@ import {
   runPlanningArchitectCliAsync,
 } from './lib/planning-architect-cli.mjs';
 import { normalizeArchitectMode } from './lib/architect-cli-mode.mjs';
-import { resolveOwnerChatMessage } from './lib/owner-command-router.mjs';
+import { clearOwnerCommandPending, resolveOwnerChatMessage } from './lib/owner-command-router.mjs';
 import {
   DEFAULT_REASONING,
   normalizeReasoningSettings,
@@ -759,6 +759,7 @@ export function createOwlBrain(options) {
   // Явное «передай архитектору: …» уходит без нейросети, слово в слово.
     const direct = explicitForward(text);
     if (direct) {
+      if (s.ownerCommands !== false) clearOwnerCommandPending(body, ownerCommandPending);
       const fwd = forward(uiProject, direct, 'сова');
       const reply = lang === 'en' ? `Sent to the architect (${fwd.name}): «${oneLine(direct, 160)}». The reply will appear here.` : `Передала архитектору (${fwd.name}): «${oneLine(direct, 160)}». Ответ появится здесь.`;
       return { ok: true, source: 'local', reply, speak: lang === 'en' ? 'Sent to the architect.' : 'Передала архитектору.', mood: 'happy', forwarded: fwd };

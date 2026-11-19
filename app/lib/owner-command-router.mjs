@@ -238,6 +238,11 @@ export function pendingKey(body) {
   return [body.project || '', body.thread || '', body.chatId || body.sessionId || ''].join('|');
 }
 
+export function clearOwnerCommandPending(body, pending) {
+  const key = pendingKey(body);
+  if (key != null) pending.delete(key);
+}
+
 export function resolveOwnerChatMessage(ctx) {
   const {
     text,

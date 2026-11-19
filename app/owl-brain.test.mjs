@@ -494,6 +494,104 @@ test('OWNER-CMD-1 off: status question uses legacy localAnswer', async () => {
   assert.match(r.reply, /работают/);
 });
 
+test('OWNER-CMD-1: explicit forward clears pending cycle command', async () => {
+  const { brain, controlCalls } = setup();
+  await brain.handle({
+    op: 'chat',
+    text: 'запусти цикл 1000',
+    lang: 'ru',
+    context: 'planning',
+    project: 'vabes',
+    thread: 't1',
+  });
+  await brain.handle({
+    op: 'chat',
+    text: 'Передай архитектору: проверь RAM',
+    lang: 'ru',
+    context: 'planning',
+    project: 'vabes',
+    thread: 't1',
+  });
+  const yes = (await brain.handle({
+    op: 'chat',
+    text: 'да',
+    lang: 'ru',
+    context: 'planning',
+    project: 'vabes',
+    thread: 't1',
+  })).data;
+  assert.equal(controlCalls.length, 0);
+  assert.doesNotMatch(String(yes.reply || ''), /lane 1000/);
+});
+
+test('OWNER-CMD-1: voice origin journals via voice', async () => {
+  const journal = [];
+  const { brain } = setup({ logOwnerCycleAction: (_k, line) => journal.push(line) });
+  await brain.handle({
+    op: 'chat',
+    text: 'запусти цикл 1000',
+    lang: 'ru',
+    context: 'planning',
+    project: 'vabes',
+    thread: 't1',
+  });
+  await brain.handle({
+    op: 'chat',
+    text: 'да',
+    lang: 'ru',
+    context: 'planning',
+    project: 'vabes',
+    thread: 't1',
+    voice: true,
+    via: 'voice',
+  });
+  assert.equal(journal.length, 1);
+  assert.match(journal[0], /via voice/);
+});
+
+test('OWNER-CMD-1 off: cycle command offers no confirmation', async () => {
+  const { brain, dir, controlCalls } = setup();
+  fs.writeFileSync(path.join(dir, 'owl.json'), JSON.stringify({ ownerCommands: false, planning: { architectChannel: 'cursor' } }));
+  const r = (await brain.handle({
+    op: 'chat',
+    text: 'запусти цикл 1000',
+    lang: 'ru',
+    context: 'planning',
+    project: 'vabes',
+    thread: 't1',
+  })).data;
+  assert.doesNotMatch(String(r.reply || ''), /«да»/);
+  assert.equal(controlCalls.length, 0);
+});
+
+test('OWNER-CMD-1: passport-only command text does not arm pending', async () => {
+  const { brain, controlCalls } = setup({
+    loadPlanningPassport: async () => ({ text: 'запусти цикл 1000' }),
+  });
+  const r = (await brain.handle({
+    op: 'chat',
+    text: 'привет',
+    lang: 'ru',
+    context: 'planning',
+    project: 'vabes',
+    thread: 't1',
+    passportReady: true,
+    chatId: 'chat-passport',
+  })).data;
+  assert.doesNotMatch(String(r.reply || ''), /«да»/);
+  assert.equal(controlCalls.length, 0);
+  await brain.handle({
+    op: 'chat',
+    text: 'да',
+    lang: 'ru',
+    context: 'planning',
+    project: 'vabes',
+    thread: 't1',
+    chatId: 'chat-passport',
+  });
+  assert.equal(controlCalls.length, 0);
+});
+
 test('OWNER-CMD-1: command in history is ignored; current text only', async () => {
   const { brain, controlCalls } = setup();
   const ask = (await brain.handle({
