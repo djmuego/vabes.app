@@ -110,6 +110,18 @@ test('parseArchitectLimitRetryAt: IANA America/Los_Angeles rolls to next day whe
   assert.match(String(iso), /^2026-01-16T10:00:00-08:00$/);
 });
 
+test('parseArchitectLimitRetryAt: IANA America/Los_Angeles same-day evening reset', () => {
+  const fixed = Date.UTC(2026, 0, 16, 4, 0);
+  const iso = parseArchitectLimitRetryAt("resets 10pm (America/Los_Angeles)", fixed);
+  assert.match(String(iso), /^2026-01-15T22:00:00-08:00$/);
+});
+
+test('parseArchitectLimitRetryAt: IANA America/Los_Angeles DST offset at reset instant', () => {
+  const fixed = Date.UTC(2026, 2, 7, 20, 0);
+  const iso = parseArchitectLimitRetryAt("resets Mar 9, 9am (America/Los_Angeles)", fixed);
+  assert.match(String(iso), /^2026-03-09T09:00:00-07:00$/);
+});
+
 test('DEFAULT failover order is claude codex cursor', async () => {
   const { DEFAULT_FAILOVER_ORDER } = await import('./architect-provider-health.mjs');
   assert.deepEqual([...DEFAULT_FAILOVER_ORDER], ['claude', 'codex', 'cursor']);

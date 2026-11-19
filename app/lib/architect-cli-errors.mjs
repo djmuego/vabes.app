@@ -81,18 +81,57 @@ function zoneOffsetMinutesAt(zoneName, utcMs) {
   return sign * (Number(m[2]) * 60 + (m[3] != null ? Number(m[3]) : 0));
 }
 
+function calendarYmdInZone(utcMs, zoneName) {
+  if (!zoneName) {
+    const d = new Date(utcMs);
+    return { year: d.getFullYear(), month: d.getMonth() + 1, day: d.getDate() };
+  }
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone: zoneName,
+    year: 'numeric',
+    month: 'numeric',
+    day: 'numeric',
+  }).formatToParts(new Date(utcMs));
+  const pick = (type) => Number(parts.find((p) => p.type === type)?.value);
+  return { year: pick('year'), month: pick('month'), day: pick('day') };
+}
+
+function incrementYmd({ year, month, day }) {
+  const t = Date.UTC(year, month - 1, day + 1);
+  const d = new Date(t);
+  return { year: d.getUTCFullYear(), month: d.getUTCMonth() + 1, day: d.getUTCDate() };
+}
+
+function zonedWallToUtc({ year, month, day, hour, minute, zoneName }) {
+  let roughUtc = Date.UTC(year, month - 1, day, hour, minute);
+  let offsetMin = zoneName
+    ? zoneOffsetMinutesAt(zoneName, roughUtc)
+    : -new Date(roughUtc).getTimezoneOffset();
+  if (offsetMin == null) return null;
+  let utcMs = roughUtc - offsetMin * 60_000;
+  for (let i = 0; i < 4; i++) {
+    const atInstant = zoneName
+      ? zoneOffsetMinutesAt(zoneName, utcMs)
+      : -new Date(utcMs).getTimezoneOffset();
+    if (atInstant == null) return null;
+    if (atInstant === offsetMin) break;
+    offsetMin = atInstant;
+    utcMs = Date.UTC(year, month - 1, day, hour, minute) - offsetMin * 60_000;
+  }
+  return { utcMs, offsetMin };
+}
+
 function parseResetsClause(clause, nowMs) {
   const text = String(clause || '').replace(/[\u00b7\u2022\uFF65]/g, ' ').trim();
   const zoneM = text.match(/\(([A-Za-z0-9_/+-]+)\)\s*$/);
   const zoneName = zoneM ? zoneM[1] : '';
   const body = zoneM ? text.slice(0, zoneM.index).trim() : text;
-  const offsetMin = zoneName ? zoneOffsetMinutesAt(zoneName, nowMs) : -new Date(nowMs).getTimezoneOffset();
-  if (offsetMin == null) return null;
+  const today = calendarYmdInZone(nowMs, zoneName);
 
   const monthNames = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, oct: 10, nov: 11, dec: 12 };
-  let year = new Date(nowMs).getUTCFullYear();
-  let month = new Date(nowMs).getUTCMonth() + 1;
-  let day = new Date(nowMs).getUTCDate();
+  let year = today.year;
+  let month = today.month;
+  let day = today.day;
   let clockPart = body;
   const dateM = body.match(/^([A-Za-z]{3,9})\s+(\d{1,2}),\s*(.+)$/i);
   if (dateM) {
@@ -101,42 +140,34 @@ function parseResetsClause(clause, nowMs) {
     month = mon;
     day = Number(dateM[2]);
     clockPart = dateM[3].trim();
-    year = new Date(nowMs).getUTCFullYear();
-    if (mon < new Date(nowMs).getUTCMonth() + 1) year += 1;
+    year = today.year;
+    if (mon < today.month || (mon === today.month && day < today.day)) year += 1;
   }
   const clock = parseClockToken(clockPart);
   if (!clock) return null;
-  let utcMs = Date.UTC(year, month - 1, day, clock.hour, clock.minute) - offsetMin * 60_000;
-  if (utcMs <= nowMs) {
+
+  const wall = { year, month, day, hour: clock.hour, minute: clock.minute, zoneName };
+  let built = zonedWallToUtc(wall);
+  if (!built) return null;
+  if (built.utcMs <= nowMs) {
     if (dateM) {
       let bumpYear = year + 1;
-      let nextMs = Date.UTC(bumpYear, month - 1, day, clock.hour, clock.minute) - offsetMin * 60_000;
-      while (nextMs <= nowMs && bumpYear < year + 8) {
+      for (;;) {
+        built = zonedWallToUtc({ ...wall, year: bumpYear });
+        if (!built) return null;
+        if (built.utcMs > nowMs) {
+          return isoFromParts({ ...wall, year: bumpYear, offsetMin: built.offsetMin });
+        }
         bumpYear += 1;
-        nextMs = Date.UTC(bumpYear, month - 1, day, clock.hour, clock.minute) - offsetMin * 60_000;
+        if (bumpYear > year + 8) return null;
       }
-      if (nextMs <= nowMs) return null;
-      return isoFromParts({
-        year: bumpYear,
-        month,
-        day,
-        hour: clock.hour,
-        minute: clock.minute,
-        offsetMin,
-      });
     }
-    utcMs += 86_400_000;
-    const nextDay = new Date(utcMs);
-    return isoFromParts({
-      year: nextDay.getUTCFullYear(),
-      month: nextDay.getUTCMonth() + 1,
-      day: nextDay.getUTCDate(),
-      hour: clock.hour,
-      minute: clock.minute,
-      offsetMin,
-    });
+    const next = incrementYmd({ year, month, day });
+    built = zonedWallToUtc({ ...wall, ...next });
+    if (!built) return null;
+    return isoFromParts({ ...wall, ...next, offsetMin: built.offsetMin });
   }
-  return isoFromParts({ year, month, day, hour: clock.hour, minute: clock.minute, offsetMin });
+  return isoFromParts({ ...wall, offsetMin: built.offsetMin });
 }
 
 /** @param {string} text @param {number} [nowMs] */
