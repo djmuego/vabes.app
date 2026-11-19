@@ -342,6 +342,40 @@ test('voice barge ignores a substring of the spoken reply at controller level', 
   f.controller.dispose();
 });
 
+test('thinking stop does not suppress the next request when replies resolve out of order', async () => {
+  const heard = [];
+  let resolveFirst;
+  let resolveSecond;
+  let turn = 0;
+  const f = fixture({
+    bargeIn: 'voice',
+    onTranscript: async (text) => {
+      heard.push(text);
+      if (turn === 0) { turn += 1; return new Promise((resolve) => { resolveFirst = resolve; }); }
+      return new Promise((resolve) => { resolveSecond = resolve; });
+    },
+  });
+  try {
+    f.controller.start();
+    f.recognitions[0].final('запрос A');
+    await new Promise((resolve) => setImmediate(resolve));
+    f.recognitions[1].final('стоп');
+    await new Promise((resolve) => setImmediate(resolve));
+    f.recognitions[f.recognitions.length - 1].final('запрос B');
+    await new Promise((resolve) => setImmediate(resolve));
+    resolveSecond('reply B');
+    await new Promise((resolve) => setImmediate(resolve));
+    assert.deepEqual(heard, ['запрос A', 'запрос B']);
+    assert.equal(f.spoken.length, 1);
+    assert.equal(f.spoken[0].text, 'reply B');
+    resolveFirst('reply A');
+    await new Promise((resolve) => setImmediate(resolve));
+    assert.equal(f.spoken.length, 1);
+  } finally {
+    f.controller.dispose();
+  }
+});
+
 test('thinking tap does not suppress the next spoken reply', async () => {
   const heard = [];
   let resolveFirst;

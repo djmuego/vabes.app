@@ -118,7 +118,7 @@ export function createChatsVoiceController(options) {
   let wakeOnly = false;
   let continueAfterTranscript = false;
   let currentSpokenText = '';
-  let suppressNextSpeak = false;
+  let suppressSpeakForEpoch = null;
   let bargeCancelDone = false;
 
   function bargeInMode() {
@@ -144,8 +144,8 @@ export function createChatsVoiceController(options) {
   };
 
   function takeReplySpeechAllowed() {
-    if (!suppressNextSpeak) return true;
-    suppressNextSpeak = false;
+    if (suppressSpeakForEpoch == null) return true;
+    suppressSpeakForEpoch = null;
     return false;
   }
 
@@ -188,7 +188,7 @@ export function createChatsVoiceController(options) {
     try { synthesis?.cancel(); } catch {}
     utterance = null;
     currentSpokenText = '';
-    suppressNextSpeak = false;
+    suppressSpeakForEpoch = null;
     releaseMicrophone();
     notify('error', String(code || 'voice-error'));
   }
@@ -240,11 +240,11 @@ export function createChatsVoiceController(options) {
       .then(() => options.onTranscript(request))
       .then((reply) => {
         if (!active || replyEpoch !== generation) {
-          if (replyEpoch !== generation && suppressNextSpeak) suppressNextSpeak = false;
+          if (replyEpoch !== generation && suppressSpeakForEpoch === replyEpoch) suppressSpeakForEpoch = null;
           return;
         }
-        if (suppressNextSpeak) {
-          suppressNextSpeak = false;
+        if (suppressSpeakForEpoch === replyEpoch) {
+          suppressSpeakForEpoch = null;
           notify('listening');
           if (!micMuted) armRecognition(generation);
           return;
@@ -288,9 +288,10 @@ export function createChatsVoiceController(options) {
           if (!isChatsThinkingStopSpeech(text)) continue;
           captured = true;
           endRecognition();
-          suppressNextSpeak = true;
+          suppressSpeakForEpoch = epoch;
+          generation += 1;
           notify('listening');
-          if (!micMuted) armRecognition(epoch);
+          if (!micMuted) armRecognition(generation);
           return;
         }
 
@@ -352,7 +353,7 @@ export function createChatsVoiceController(options) {
     micMuted = false;
     wakeOnly = !!startWakeOnly;
     continueAfterTranscript = !!repeat;
-    suppressNextSpeak = false;
+    suppressSpeakForEpoch = null;
     currentSpokenText = '';
     generation += 1;
     armRecognition(generation);
@@ -372,7 +373,7 @@ export function createChatsVoiceController(options) {
     try { synthesis?.cancel(); } catch {}
     utterance = null;
     currentSpokenText = '';
-    suppressNextSpeak = false;
+    suppressSpeakForEpoch = null;
     releaseMicrophone();
     notify(supported ? 'idle' : 'unsupported');
     return { ok: true };

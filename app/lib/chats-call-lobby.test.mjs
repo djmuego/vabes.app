@@ -85,6 +85,71 @@ test('bindCallLobbyInteractions stores drag and tap calls interrupt', () => {
   assert.deepEqual(interrupts, ['tap']);
 });
 
+test('bindCallLobbyInteractions stores drag fractions and restores layout', () => {
+  const storage = new Map();
+  const posKey = 'tb6.chats.call.lobby.pos';
+  const area = {
+    getBoundingClientRect: () => ({ left: 0, top: 0, width: 500, height: 400 }),
+  };
+  const handlers = {};
+  const lobby = {
+    dataset: {},
+    style: {},
+    classList: { add() {}, remove() {} },
+    querySelector(sel) {
+      if (sel === '.chats-call-lobby__sphere') return sphere;
+      if (sel === '.chats-call-lobby__bar') return bar;
+      return null;
+    },
+    contains(node) { return node === sphere || node === bar; },
+    setPointerCapture() {},
+    releasePointerCapture() {},
+    addEventListener(type, fn) { handlers[type] = fn; },
+    getBoundingClientRect: () => ({ left: 120, top: 180, width: 100, height: 80 }),
+  };
+  const sphere = {
+    setAttribute() {},
+    getAttribute() { return null; },
+    closest(sel) { return sel === '.chats-call-lobby__sphere' ? sphere : null; },
+  };
+  const bar = { closest(sel) { return sel === '.chats-call-lobby__bar' ? bar : null; } };
+  bindCallLobbyInteractions({
+    lobby,
+    area,
+    storage: {
+      getItem: (k) => storage.get(k) ?? null,
+      setItem: (k, v) => storage.set(k, v),
+      removeItem: (k) => storage.delete(k),
+    },
+    getController: () => null,
+    tapDistancePx: 5,
+  });
+  handlers.pointerdown({
+    button: 0,
+    pointerId: 1,
+    clientX: 200,
+    clientY: 250,
+    target: { closest: (sel) => (String(sel).includes('sphere') ? sphere : null) },
+    preventDefault() {},
+  });
+  handlers.pointermove({
+    pointerId: 1,
+    clientX: 260,
+    clientY: 300,
+    preventDefault() {},
+  });
+  handlers.pointerup({ pointerId: 1, clientX: 260, clientY: 300 });
+  assert.ok(storage.has(posKey), 'drag stores lobby fractions');
+  const stored = JSON.parse(storage.get(posKey));
+  assert.ok(stored.x >= 0 && stored.y >= 0);
+  assert.ok(stored.x <= 0.76 && stored.y <= 0.8);
+  const restored = refreshCallLobbyLayout(lobby, area, {
+    getItem: (k) => storage.get(k) ?? null,
+  });
+  assert.equal(restored.x, stored.x);
+  assert.equal(restored.y, stored.y);
+});
+
 test('refreshCallLobbyLayout clamps stored lobby fractions', () => {
   const storage = { getItem: () => JSON.stringify({ x: 2, y: -0.3 }) };
   const area = { getBoundingClientRect: () => ({ left: 0, top: 0, width: 500, height: 400 }) };
