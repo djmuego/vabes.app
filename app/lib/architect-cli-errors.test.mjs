@@ -63,8 +63,9 @@ test('parseArchitectLimitRetryAt parses spec sample', () => {
 });
 
 test('classifier: Claude session limit with resets time', () => {
+  const fixed = new Date('2026-11-19T10:00:00+08:00').getTime();
   const text = "You've hit your session limit · resets 7:10pm (Asia/Singapore)";
-  const r = classifyCliFailure({ channel: 'claude', exitCode: 1, stderr: text });
+  const r = classifyCliFailure({ channel: 'claude', exitCode: 1, stderr: text, nowMs: fixed });
   assert.equal(r.class, 'limit');
   assert.match(String(r.retryAt), /T19:10:00\+08:00$/);
 });
@@ -84,6 +85,29 @@ test('parseArchitectLimitRetryAt: resets 24-hour clock', () => {
 test('parseArchitectLimitRetryAt: rejects unreadable resets clock', () => {
   const fixed = new Date('2026-11-19T10:00:00+08:00').getTime();
   assert.equal(parseArchitectLimitRetryAt("resets not-a-time (Asia/Singapore)", fixed), null);
+});
+
+test('parseArchitectLimitRetryAt: rejects invalid 12-hour values', () => {
+  const fixed = new Date('2026-11-19T10:00:00+08:00').getTime();
+  assert.equal(parseArchitectLimitRetryAt("resets 25pm (Asia/Singapore)", fixed), null);
+});
+
+test('parseArchitectLimitRetryAt: past dated reset rolls to next year', () => {
+  const fixed = new Date('2026-11-19T10:00:00+08:00').getTime();
+  const iso = parseArchitectLimitRetryAt("resets Nov 18, 9am (Asia/Singapore)", fixed);
+  assert.match(String(iso), /^2027-11-18T09:00:00\+08:00$/);
+});
+
+test('parseArchitectLimitRetryAt: IANA Europe/London summer offset', () => {
+  const fixed = Date.UTC(2026, 6, 15, 12, 0);
+  const iso = parseArchitectLimitRetryAt("resets 3pm (Europe/London)", fixed);
+  assert.match(String(iso), /^2026-07-15T15:00:00\+01:00$/);
+});
+
+test('parseArchitectLimitRetryAt: IANA America/Los_Angeles rolls to next day when past', () => {
+  const fixed = Date.UTC(2026, 0, 15, 20, 0);
+  const iso = parseArchitectLimitRetryAt("resets 10am (America/Los_Angeles)", fixed);
+  assert.match(String(iso), /^2026-01-16T10:00:00-08:00$/);
 });
 
 test('DEFAULT failover order is claude codex cursor', async () => {

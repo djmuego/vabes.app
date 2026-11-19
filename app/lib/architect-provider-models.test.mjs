@@ -1,11 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
   ARCHITECT_MODEL_ID_RX,
   mergeArchitectProviderProfiles,
   modelIdsForProvider,
+  projectProviderProfilesPublic,
   resolveArchitectModelRequest,
   sanitizeProviderProfilesPatch,
   seedArchitectProviderProfiles,
@@ -16,8 +18,32 @@ const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '.
 test('seed lists and codex models from config', () => {
   const seed = seedArchitectProviderProfiles(REPO);
   assert.deepEqual(modelIdsForProvider(seed, 'claude'), ['sonnet', 'opus', 'haiku']);
-  assert.ok(modelIdsForProvider(seed, 'codex').includes('gpt-6-luna'));
+  const codexCfg = JSON.parse(fs.readFileSync(path.join(REPO, 'tools', 'codex-loop', 'config.json'), 'utf8'));
+  const codexIds = modelIdsForProvider(seed, 'codex');
+  assert.ok(codexIds.includes(String(codexCfg.model || 'gpt-6-luna').trim()));
+  assert.ok(codexIds.includes(String(codexCfg.strongModel || codexCfg.model || 'gpt-6-luna').trim()));
   assert.deepEqual(modelIdsForProvider(seed, 'cursor'), ['composer-2.5', 'auto']);
+});
+
+test('sanitize caps models at twelve per provider', () => {
+  const models = Array.from({ length: 14 }, (_, i) => ({ id: `m${i}`, label: `M${i}` }));
+  const r = sanitizeProviderProfilesPatch({ claude: { default: 'm0', models } }, 'en', REPO);
+  assert.equal(r.ok, true);
+  assert.equal(r.profiles.claude.models.length, 12);
+});
+
+test('public provider projection exposes lists only', () => {
+  const seed = seedArchitectProviderProfiles(REPO);
+  const pub = projectProviderProfilesPublic(seed, REPO);
+  for (const provider of ['claude', 'codex', 'cursor']) {
+    assert.ok(pub[provider].default);
+    assert.ok(pub[provider].models.length <= 12);
+    for (const row of pub[provider].models) {
+      assert.ok(row.id);
+      assert.ok(row.label);
+      assert.equal(Object.keys(row).sort().join(','), 'id,label');
+    }
+  }
 });
 
 test('resolve rejects forbidden char and unknown id', () => {

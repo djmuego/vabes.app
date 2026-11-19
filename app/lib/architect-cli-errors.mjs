@@ -34,6 +34,7 @@ function parseClock12Token(s) {
   if (!m) return null;
   let h = Number(m[1]);
   const min = m[2] != null ? Number(m[2]) : 0;
+  if (h < 1 || h > 12 || min < 0 || min > 59) return null;
   const ap = m[3].toLowerCase();
   if (h === 12) h = ap === 'am' ? 0 : 12;
   else if (ap === 'pm') h += 12;
@@ -61,20 +62,31 @@ function isoFromParts({ year, month, day, hour, minute, offsetMin }) {
   return `${year}-${pad(month)}-${pad(day)}T${pad(hour)}:${pad(minute)}:00${sign}${oh}:${om}`;
 }
 
-const ZONE_OFFSET_MIN = {
-  'asia/singapore': 8 * 60,
-  'utc': 0,
-  'europe/moscow': 3 * 60,
-};
+function zoneOffsetMinutesAt(zoneName, utcMs) {
+  if (!zoneName) return null;
+  try {
+    new Intl.DateTimeFormat('en-US', { timeZone: zoneName }).format(new Date(utcMs));
+  } catch {
+    return null;
+  }
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone: zoneName,
+    timeZoneName: 'longOffset',
+    hour: 'numeric',
+  }).formatToParts(new Date(utcMs));
+  const label = parts.find((p) => p.type === 'timeZoneName')?.value || '';
+  const m = label.match(/GMT([+-])(\d{1,2})(?::(\d{2}))?/);
+  if (!m) return null;
+  const sign = m[1] === '+' ? 1 : -1;
+  return sign * (Number(m[2]) * 60 + (m[3] != null ? Number(m[3]) : 0));
+}
 
 function parseResetsClause(clause, nowMs) {
   const text = String(clause || '').replace(/[\u00b7\u2022\uFF65]/g, ' ').trim();
   const zoneM = text.match(/\(([A-Za-z0-9_/+-]+)\)\s*$/);
   const zoneName = zoneM ? zoneM[1] : '';
   const body = zoneM ? text.slice(0, zoneM.index).trim() : text;
-  const offsetMin = zoneName
-    ? (ZONE_OFFSET_MIN[zoneName.toLowerCase()] ?? null)
-    : -new Date(nowMs).getTimezoneOffset();
+  const offsetMin = zoneName ? zoneOffsetMinutesAt(zoneName, nowMs) : -new Date(nowMs).getTimezoneOffset();
   if (offsetMin == null) return null;
 
   const monthNames = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, oct: 10, nov: 11, dec: 12 };
@@ -94,9 +106,27 @@ function parseResetsClause(clause, nowMs) {
   }
   const clock = parseClockToken(clockPart);
   if (!clock) return null;
-  const utcMs = Date.UTC(year, month - 1, day, clock.hour, clock.minute) - offsetMin * 60_000;
+  let utcMs = Date.UTC(year, month - 1, day, clock.hour, clock.minute) - offsetMin * 60_000;
   if (utcMs <= nowMs) {
-    const nextDay = new Date(utcMs + 86_400_000);
+    if (dateM) {
+      let bumpYear = year + 1;
+      let nextMs = Date.UTC(bumpYear, month - 1, day, clock.hour, clock.minute) - offsetMin * 60_000;
+      while (nextMs <= nowMs && bumpYear < year + 8) {
+        bumpYear += 1;
+        nextMs = Date.UTC(bumpYear, month - 1, day, clock.hour, clock.minute) - offsetMin * 60_000;
+      }
+      if (nextMs <= nowMs) return null;
+      return isoFromParts({
+        year: bumpYear,
+        month,
+        day,
+        hour: clock.hour,
+        minute: clock.minute,
+        offsetMin,
+      });
+    }
+    utcMs += 86_400_000;
+    const nextDay = new Date(utcMs);
     return isoFromParts({
       year: nextDay.getUTCFullYear(),
       month: nextDay.getUTCMonth() + 1,
@@ -158,6 +188,7 @@ export function classifyCliFailure(input = {}) {
   const spawnError = input.spawnError || null;
   const signal = input.signal || null;
   const exitCode = input.exitCode ?? null;
+  const nowMs = typeof input.nowMs === 'number' ? input.nowMs : Date.now();
   const stdout = String(input.stdout || '');
   const stderr = String(input.stderr || '');
   const combined = [stderr, stdout].filter(Boolean).join('\n');
@@ -173,7 +204,7 @@ export function classifyCliFailure(input = {}) {
     return { class: 'usage', retryAt: null, detail };
   }
   if (LIMIT_RX.test(combined)) {
-    return { class: 'limit', retryAt: parseArchitectLimitRetryAt(combined), detail };
+    return { class: 'limit', retryAt: parseArchitectLimitRetryAt(combined, nowMs), detail };
   }
   if (AUTH_RX.test(combined)) {
     return { class: 'auth', retryAt: null, detail };
