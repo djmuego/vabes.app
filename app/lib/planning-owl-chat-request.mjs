@@ -16,6 +16,22 @@ export function buildPlanningOwlChatPack(body, lang = 'ru') {
 }
 
 /**
+ * Attach journal source fields for planning chat calls (OWNER-CMD-1 voice origin).
+ * @param {Record<string, unknown>|null|undefined} body
+ * @param {(body: Record<string, unknown>) => unknown} [resolveVoiceTurn]
+ */
+export function applyPlanningOwlChatCallOrigin(body, resolveVoiceTurn) {
+  if (!body || body.op !== 'chat') return body;
+  if ('via' in body && body.via != null) return body;
+  const voiceTurn = typeof resolveVoiceTurn === 'function' ? resolveVoiceTurn(body) : null;
+  return {
+    ...body,
+    via: voiceTurn ? 'voice' : 'chat',
+    voice: !!voiceTurn,
+  };
+}
+
+/**
  * @param {{
  *   pack: Record<string, unknown>,
  *   token: string,

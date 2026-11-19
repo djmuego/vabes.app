@@ -1,7 +1,17 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { buildPlanningOwlChatPack, requestPlanningOwlChatHttp } from './planning-owl-chat-request.mjs';
+import {
+  applyPlanningOwlChatCallOrigin,
+  buildPlanningOwlChatPack,
+  requestPlanningOwlChatHttp,
+} from './planning-owl-chat-request.mjs';
 import { OWL_API_BODY_LIMIT_BYTES } from './owl-api-transport.mjs';
+
+test('applyPlanningOwlChatCallOrigin defaults chat when no voice turn', () => {
+  const out = applyPlanningOwlChatCallOrigin({ op: 'chat', text: 'hi' }, () => null);
+  assert.equal(out.via, 'chat');
+  assert.equal(out.voice, false);
+});
 
 test('requestPlanningOwlChatHttp rejects oversized packs before fetch', async () => {
   const pack = buildPlanningOwlChatPack({ op: 'chat', text: 'ю'.repeat(600_000) }, 'ru');

@@ -1,21 +1,33 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import test from 'node:test';
+import { applyPlanningOwlChatCallOrigin } from './planning-owl-chat-request.mjs';
 
-const html = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+test('applyPlanningOwlChatCallOrigin passes via voice when resolver returns a turn', () => {
+  const out = applyPlanningOwlChatCallOrigin(
+    { op: 'chat', project: 'vabes', thread: 'architect' },
+    () => ({ id: 't1' }),
+  );
+  assert.equal(out.via, 'voice');
+  assert.equal(out.voice, true);
+});
 
-function submitProjectPlanningSection() {
-  const start = html.indexOf('async function submitProjectPlanningMessage(');
-  const end = html.indexOf('function parseRouteHash(', start);
-  assert.ok(start >= 0 && end > start, 'submitProjectPlanningMessage');
-  return html.slice(start, end);
-}
+test('applyPlanningOwlChatCallOrigin keeps explicit via and rejects mutation dropping voice', () => {
+  const explicit = applyPlanningOwlChatCallOrigin({ op: 'chat', via: 'chat', voice: false }, () => ({ id: 't1' }));
+  assert.equal(explicit.via, 'chat');
+  assert.equal(explicit.voice, false);
+});
 
-test('submitProjectPlanningMessage passes call origin via and voice from voiceTurn to /api/owl', () => {
-  const section = submitProjectPlanningSection();
-  assert.match(section, /const voiceTurn=voiceRequestCall&&voiceRequestCall===CHATS_VOICE_CALL\?captureChatsVoiceTurn/);
-  const requestLine = section.match(/requestPlanningOwlChat\(\{[^}]+\}\)/s);
-  assert.ok(requestLine, 'requestPlanningOwlChat body');
-  assert.match(requestLine[0], /via:voiceTurn\?'voice':'chat'/);
-  assert.match(requestLine[0], /voice:!!voiceTurn/);
+test('embedded planning owl request adds call origin inside the generated block only', () => {
+  const html = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  const start = html.indexOf('<!-- VABES_PLANNING_OWL_REQUEST_START -->');
+  const end = html.indexOf('<!-- VABES_PLANNING_OWL_REQUEST_END -->');
+  assert.ok(start >= 0 && end > start, 'planning owl marker block');
+  const block = html.slice(start, end);
+  assert.match(block, /applyPlanningOwlChatCallOrigin/);
+  assert.match(block, /resolvePlanningVoiceTurn/);
+  const submit = html.indexOf('async function submitProjectPlanningMessage(');
+  const submitEnd = html.indexOf('function parseRouteHash(', submit);
+  const section = html.slice(submit, submitEnd);
+  assert.doesNotMatch(section, /via:voiceTurn/);
 });
