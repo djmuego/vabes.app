@@ -1,5 +1,6 @@
 # ARCH-EQUAL-1C — Cursor MCP runtime blocker (queue N03)
 
+<<<<<<< HEAD
 Adapter status after N03: **offline fixture path only**. The planning CLI attaches an isolated `USERPROFILE`/`HOME` and a per-call workspace `.cursor/mcp.json` with the Vabes stdio server and scoped env (`VABES_MCP_TOOLSET=read-only`). Contract tests use `fake-cursor.mjs`, not the installed agent.
 
 Live runtime remains **unverified** per `MCP-READ-CURSOR-ACP-probe.en.md`: unauthenticated ACP stops before any MCP server starts; authenticated ACP/session isolation was not exercised in the loop environment.
@@ -28,3 +29,10 @@ Run one real `agent -p --mode ask` with the same isolated layout the planning ro
 6. **Toolset:** only read tools are exposed (no write/note tools).
 
 Until this checklist is done, treat live Cursor MCP as **unproven**, not as guaranteed unavailable.
+=======
+Adapter status after N03: **offline fixture path only**. The planning CLI attaches an isolated `USERPROFILE` and a per-call workspace `.cursor/mcp.json` with the Vabes stdio server and scoped env (`VABES_MCP_TOOLSET=read-only`). Contract tests use `fake-cursor.mjs`, not the installed agent.
+
+Live runtime remains **unverified** per `MCP-READ-CURSOR-ACP-probe.en.md`: unauthenticated ACP stops before any MCP server starts; authenticated ACP/session isolation was not exercised in the loop environment. Owner-present acceptance: one real `agent -p --mode ask` call with the same isolated layout after apply.
+
+Supported alternative until live proof: Cursor architect **advice** chats use the isolated workspace adapter; if the installed client cannot honor it, the route reports MCP unavailable (fail closed) without mutating owner `~/.cursor/mcp.json`.
+>>>>>>> 1ae5ea22 (ARCH-EQUAL-1C N03: Cursor MCP isolated workspace adapter and fixture contracts.)

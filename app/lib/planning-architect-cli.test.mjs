@@ -256,8 +256,21 @@ test('chief architect child env keeps status star across scope modes and CLI mod
         return { status: 0, stdout: exe, stderr: '' };
       }
       if (args?.[0] === '--version' || args?.[0] === '-V') return { status: 0, stdout: '1', stderr: '' };
-      assert.equal(opts.env.VABES_MCP_STATUS_PROJECTS, '*', row.mode);
-      assert.equal(opts.env.VABES_MCP_ALLOWED_PROJECTS, row.work, row.mode);
+      if (row.channel === 'codex' && row.architectMode === 'advice') {
+        const joined = (args || []).join('\n');
+        assert.ok(joined.includes("mcp_servers.vabes.env.VABES_MCP_STATUS_PROJECTS='*'"), row.mode);
+        assert.ok(joined.includes(`mcp_servers.vabes.env.VABES_MCP_ALLOWED_PROJECTS='${row.work}'`), row.mode);
+        assert.ok(joined.includes("mcp_servers.vabes.env.VABES_MCP_TOOLSET='read-only'"), row.mode);
+        assert.equal(opts.env.VABES_MCP_ALLOWED_PROJECTS, undefined, row.mode);
+      } else if (row.channel === 'cursor' && row.architectMode === 'advice') {
+        assert.ok((args || []).includes('--workspace'), row.mode);
+        assert.ok((args || []).includes('--add-dir'), row.mode);
+        assert.equal(opts.env.VABES_MCP_ALLOWED_PROJECTS, undefined, row.mode);
+        assert.notEqual(opts.env.USERPROFILE, process.env.USERPROFILE);
+      } else {
+        assert.equal(opts.env.VABES_MCP_STATUS_PROJECTS, '*', row.mode);
+        assert.equal(opts.env.VABES_MCP_ALLOWED_PROJECTS, row.work, row.mode);
+      }
       if (row.channel === 'claude') {
         return { status: 0, stdout: JSON.stringify({ type: 'result', result: 'ok', session_id: 's', apiKeySource: 'none' }), stderr: '' };
       }
