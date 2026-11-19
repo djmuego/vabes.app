@@ -18,3 +18,10 @@ test('resolveMonitorLanesFile honors VABES_LANES_FILE', () => {
   fs.writeFileSync(custom, '{"lanes":[],"projects":{}}');
   assert.equal(resolveMonitorLanesFile(appDir, { VABES_LANES_FILE: custom }), custom);
 });
+
+test('monitor.mjs loads lanes through resolveMonitorLanesFile', () => {
+  const monitorPath = path.join(path.dirname(import.meta.dirname), 'monitor.mjs');
+  const src = fs.readFileSync(monitorPath, 'utf8');
+  assert.match(src, /resolveMonitorLanesFile\s*\(\s*here\s*\)/);
+  assert.doesNotMatch(src, /path\.join\s*\(\s*here\s*,\s*['"]lanes\.json['"]\s*\)/);
+});

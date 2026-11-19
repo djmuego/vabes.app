@@ -50,6 +50,20 @@ test('assertDarwin rejects non-mac launch', () => {
   assert.doesNotThrow(() => assertDarwin('darwin'));
 });
 
+test('launchMonitorForeground rejects win32 before spawn', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'vabes-mac-win32-'));
+  const layout = prepareSmokeLayout(dir, 17096);
+  await assert.rejects(
+    launchMonitorForeground({
+      layout,
+      platform: 'win32',
+      probe: async () => null,
+      spawnImpl: () => { throw new Error('should not spawn'); },
+    }),
+    /macOS/,
+  );
+});
+
 test('launchMonitorForeground refuses a busy healthy port', async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'vabes-mac-busy-'));
   const layout = prepareSmokeLayout(dir, 17094);
