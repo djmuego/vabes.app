@@ -122,6 +122,29 @@ test('parseArchitectLimitRetryAt: IANA America/Los_Angeles DST offset at reset i
   assert.match(String(iso), /^2026-03-09T09:00:00-07:00$/);
 });
 
+test('parseArchitectLimitRetryAt: IANA America/Los_Angeles same-day 9am on spring-forward Sunday', () => {
+  const fixed = Date.UTC(2026, 2, 8, 12, 0);
+  const iso = parseArchitectLimitRetryAt("resets 9am (America/Los_Angeles)", fixed);
+  assert.match(String(iso), /^2026-03-08T09:00:00-07:00$/);
+});
+
+test('parseArchitectLimitRetryAt: unknown IANA zone returns null without throwing', () => {
+  const fixed = Date.UTC(2026, 2, 8, 12, 0);
+  assert.equal(parseArchitectLimitRetryAt("resets 9am (Bogus/Zone)", fixed), null);
+});
+
+test('classifier: limit with bogus zone does not throw', () => {
+  const fixed = Date.UTC(2026, 2, 8, 12, 0);
+  const r = classifyCliFailure({
+    channel: 'claude',
+    exitCode: 1,
+    stderr: "You've hit your session limit · resets 9am (Bogus/Zone)",
+    nowMs: fixed,
+  });
+  assert.equal(r.class, 'limit');
+  assert.equal(r.retryAt, null);
+});
+
 test('DEFAULT failover order is claude codex cursor', async () => {
   const { DEFAULT_FAILOVER_ORDER } = await import('./architect-provider-health.mjs');
   assert.deepEqual([...DEFAULT_FAILOVER_ORDER], ['claude', 'codex', 'cursor']);

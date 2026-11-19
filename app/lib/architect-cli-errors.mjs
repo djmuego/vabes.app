@@ -86,14 +86,18 @@ function calendarYmdInZone(utcMs, zoneName) {
     const d = new Date(utcMs);
     return { year: d.getFullYear(), month: d.getMonth() + 1, day: d.getDate() };
   }
-  const parts = new Intl.DateTimeFormat('en-US', {
-    timeZone: zoneName,
-    year: 'numeric',
-    month: 'numeric',
-    day: 'numeric',
-  }).formatToParts(new Date(utcMs));
-  const pick = (type) => Number(parts.find((p) => p.type === type)?.value);
-  return { year: pick('year'), month: pick('month'), day: pick('day') };
+  try {
+    const parts = new Intl.DateTimeFormat('en-US', {
+      timeZone: zoneName,
+      year: 'numeric',
+      month: 'numeric',
+      day: 'numeric',
+    }).formatToParts(new Date(utcMs));
+    const pick = (type) => Number(parts.find((p) => p.type === type)?.value);
+    return { year: pick('year'), month: pick('month'), day: pick('day') };
+  } catch {
+    return null;
+  }
 }
 
 function incrementYmd({ year, month, day }) {
@@ -127,6 +131,7 @@ function parseResetsClause(clause, nowMs) {
   const zoneName = zoneM ? zoneM[1] : '';
   const body = zoneM ? text.slice(0, zoneM.index).trim() : text;
   const today = calendarYmdInZone(nowMs, zoneName);
+  if (!today) return null;
 
   const monthNames = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, oct: 10, nov: 11, dec: 12 };
   let year = today.year;
