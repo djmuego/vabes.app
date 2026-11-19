@@ -79,12 +79,13 @@ import { writeMonitorPageTokenFile } from './lib/monitor-page-token-file.mjs';
 import { createMonitorStatusCache } from './lib/monitor-status-cache.mjs';
 import { createMonitorLoopLag } from './lib/monitor-loop-lag.mjs';
 import { handleDiagnosticsApi } from './lib/monitor-diagnostics-api.mjs';
+import { resolveMonitorLanesFile } from './lib/monitor-lanes-path.mjs';
 function spawn(cmd, args, opts) { const c = rawSpawn(cmd, args, opts); c.on('error', (e) => { console.error('spawn error', cmd, e.message); slog(`spawn error ${cmd}: ${e.message}`); }); return c; }
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const annotateStatic = createMonitorAnnotateStatic(here);
 const audioGallery = createAudioGallery({appDir:here,soundDir:path.join(here,'..','widget','sounds')});
-const cfg = JSON.parse(fs.readFileSync(path.join(here, 'lanes.json'), 'utf8'));
+const cfg = JSON.parse(fs.readFileSync(resolveMonitorLanesFile(here), 'utf8'));
 const env = (s) => s.replace(/%([^%]+)%/g, (_, k) => process.env[k] ?? '');
 const PORT = Number(process.env.LOOPS_MONITOR_PORT || cfg.port || 7090);
 const LOGS = process.env.LOGS_ROOT || 'D:\\project\\logs';
