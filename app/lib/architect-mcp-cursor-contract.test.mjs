@@ -147,6 +147,69 @@ test('contract N03: cursor advice route uses isolated home, workspace vabes only
   assert.deepEqual([...run.transcript.servers.vabes.tools].sort(), [...READ_TOOLS].sort());
 });
 
+function captureCursorSpawnDirs(slot, args, opts) {
+  const wi = args.indexOf('--workspace');
+  slot.workspace = wi >= 0 ? args[wi + 1] : null;
+  slot.home = opts.env?.USERPROFILE || null;
+}
+
+function assertTempDirsRemoved(captured) {
+  assert.ok(captured.workspace, 'workspace path captured');
+  assert.ok(captured.home, 'isolated home captured');
+  assert.equal(fs.existsSync(captured.workspace), false, 'workspace temp dir leaked');
+  assert.equal(fs.existsSync(captured.home), false, 'isolated home leaked');
+}
+
+test('contract N03: cursor advice removes workspace and isolated home after success', async () => {
+  const f = chatFixture();
+  const captured = {};
+  setPlanningArchitectCliSpawnForTests((cmd, args, opts) => {
+    if (cmd === 'where.exe') return { status: 0, stdout: 'C:\\bin\\agent.exe', stderr: '' };
+    if (args?.[0] === '--version') return { status: 0, stdout: '1', stderr: '' };
+    captureCursorSpawnDirs(captured, args, opts);
+    return spawnSync(process.execPath, [FAKE_CURSOR, ...args], {
+      ...opts,
+      input: 'MCP-FIXTURE-CALLS ' + JSON.stringify([{ tool: 'vabes_connection_check' }]),
+    });
+  });
+  try {
+    await f.brain.handle({
+      op: 'chat', context: 'planning', architectProvider: 'cursor', lang: 'en',
+      text: 'Check.\nMCP-FIXTURE-CALLS ' + JSON.stringify([{ tool: 'vabes_connection_check' }]),
+      project: 'pulsatoria', thread: 'project-architect', architectMode: 'advice',
+    });
+    assertTempDirsRemoved(captured);
+  } finally {
+    setPlanningArchitectCliSpawnForTests(null);
+    f.cleanup();
+  }
+});
+
+test('contract N03: cursor advice removes temp dirs when spawn throws', async () => {
+  const f = chatFixture();
+  const captured = {};
+  setPlanningArchitectCliSpawnForTests((cmd, args, opts) => {
+    if (cmd === 'where.exe') return { status: 0, stdout: 'C:\\bin\\agent.exe', stderr: '' };
+    if (args?.[0] === '--version') return { status: 0, stdout: '1', stderr: '' };
+    captureCursorSpawnDirs(captured, args, opts);
+    throw new Error('spawn-fail-fixture');
+  });
+  try {
+    await f.brain.handle({
+      op: 'chat', context: 'planning', architectProvider: 'cursor', lang: 'en',
+      text: 'Check.', project: 'pulsatoria', thread: 'project-architect', architectMode: 'advice',
+    });
+  } catch {
+    // planning may surface spawn errors through the brain reply; either way cleanup must run
+  }
+  try {
+    assertTempDirsRemoved(captured);
+  } finally {
+    setPlanningArchitectCliSpawnForTests(null);
+    f.cleanup();
+  }
+});
+
 test('contract N03: cursor work mode does not attach MCP workspace', async () => {
   const f = chatFixture();
   const spawned = [];
