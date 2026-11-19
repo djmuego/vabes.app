@@ -241,6 +241,7 @@ test('voice barge during speaking cancels synthesis once and keeps the same reco
   await new Promise((resolve) => setImmediate(resolve));
   const bargeRec = f.recognitions[f.recognitions.length - 1];
   assert.ok(bargeRec);
+  assert.equal(bargeRec.interimResults, true);
   const canceledBefore = f.synthesis.canceled || 0;
   bargeRec.interim('подожди новый вопрос');
   assert.equal(f.synthesis.canceled, canceledBefore + 1);
@@ -331,10 +332,47 @@ test('voice barge ignores a substring of the spoken reply at controller level', 
   f.controller.speak('Цикл восемь уже запущен и работает.');
   await new Promise((resolve) => setImmediate(resolve));
   const idx = f.recognitions.length - 1;
+  const canceledBefore = f.synthesis.canceled || 0;
   f.recognitions[idx].interim('цикл восемь');
+  f.recognitions[idx].interim('Цикл, Восемь!');
   await new Promise((resolve) => setImmediate(resolve));
   assert.equal(heard.length, 1);
+  assert.equal(f.controller.state, 'speaking');
+  assert.equal(f.synthesis.canceled || 0, canceledBefore);
   f.controller.dispose();
+});
+
+test('thinking tap does not suppress the next spoken reply', async () => {
+  const heard = [];
+  let resolveFirst;
+  let resolveSecond;
+  let turn = 0;
+  const f = fixture({
+    bargeIn: 'voice',
+    onTranscript: async (text) => {
+      heard.push(text);
+      if (turn === 0) { turn += 1; return new Promise((resolve) => { resolveFirst = resolve; }); }
+      return new Promise((resolve) => { resolveSecond = resolve; });
+    },
+  });
+  try {
+    f.controller.start();
+    f.recognitions[0].final('один');
+    await new Promise((resolve) => setImmediate(resolve));
+    assert.equal(f.controller.interrupt().ok, true);
+    await new Promise((resolve) => setImmediate(resolve));
+    resolveFirst('late');
+    await new Promise((resolve) => setImmediate(resolve));
+    f.recognitions[f.recognitions.length - 1].final('два');
+    await new Promise((resolve) => setImmediate(resolve));
+    assert.equal(typeof resolveSecond, 'function');
+    resolveSecond('ok');
+    await new Promise((resolve) => setImmediate(resolve));
+    assert.deepEqual(heard, ['один', 'два']);
+    assert.equal(f.spoken.length, 1);
+  } finally {
+    f.controller.dispose();
+  }
 });
 
 test('barge off keeps single recognition path while speaking', async () => {

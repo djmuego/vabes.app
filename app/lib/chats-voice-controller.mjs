@@ -133,13 +133,21 @@ export function createChatsVoiceController(options) {
     get micMuted() { return micMuted; },
     get wakeOnly() { return wakeOnly; },
     get bargeIn() { return bargeInMode(); },
+    get generation() { return generation; },
     start,
     stop,
     speak,
     interrupt,
+    takeReplySpeechAllowed,
     setMicMuted,
     dispose,
   };
+
+  function takeReplySpeechAllowed() {
+    if (!suppressNextSpeak) return true;
+    suppressNextSpeak = false;
+    return false;
+  }
 
   function notify(next, detail) {
     state = next;
@@ -231,7 +239,10 @@ export function createChatsVoiceController(options) {
     Promise.resolve()
       .then(() => options.onTranscript(request))
       .then((reply) => {
-        if (!active || replyEpoch !== generation) return;
+        if (!active || replyEpoch !== generation) {
+          if (replyEpoch !== generation && suppressNextSpeak) suppressNextSpeak = false;
+          return;
+        }
         if (suppressNextSpeak) {
           suppressNextSpeak = false;
           notify('listening');
@@ -393,12 +404,7 @@ export function createChatsVoiceController(options) {
     currentSpokenText = message;
     bargeCancelDone = false;
     const keepListening = bargeInMode() === 'voice' && !micMuted;
-    if (keepListening) {
-      if (recognition) endRecognition();
-      armRecognition(generation);
-    } else {
-      endRecognition();
-    }
+    if (!keepListening) endRecognition();
     speechGeneration += 1;
     const currentSpeech = speechGeneration;
     try { synthesis.cancel(); } catch {}
@@ -420,6 +426,10 @@ export function createChatsVoiceController(options) {
     };
     try {
       notify('speaking');
+      if (keepListening) {
+        if (recognition) endRecognition();
+        armRecognition(generation);
+      }
       if (!active || utterance !== next || currentSpeech !== speechGeneration) return { ok: false, error: 'session-off' };
       synthesis.speak(next);
       return { ok: true, spoken: true };
@@ -436,7 +446,6 @@ export function createChatsVoiceController(options) {
       endRecognition();
       clearRetry();
       generation += 1;
-      suppressNextSpeak = true;
       notify('listening');
       if (!micMuted) armRecognition(generation);
       return { ok: true };

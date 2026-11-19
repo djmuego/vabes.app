@@ -94,7 +94,7 @@ test('refreshCallLobbyLayout clamps stored lobby fractions', () => {
     getBoundingClientRect: () => ({ width: 100, height: 80 }),
   };
   const pos = refreshCallLobbyLayout(lobby, area, storage);
-  assert.ok(pos.x <= 1);
+  assert.equal(pos.x, 0.8);
   assert.equal(pos.y, 0);
 });
 
@@ -125,6 +125,65 @@ test('lobby sphere double click clears stored position', () => {
   });
   handlers.dblclick({ target: sphere, preventDefault() {} });
   assert.equal(storage.has('tb6.chats.call.lobby.pos'), false);
+});
+
+test('lobby sphere Escape triggers interrupt while speaking', () => {
+  const interrupts = [];
+  const handlers = {};
+  const sphere = {
+    closest: (sel) => (String(sel).includes('sphere') ? sphere : null),
+    getAttribute: () => '0',
+    setAttribute: () => {},
+  };
+  const bar = { closest: () => null };
+  const lobby = {
+    dataset: {},
+    style: {},
+    classList: { add() {}, remove() {} },
+    querySelector: (sel) => (String(sel).includes('sphere') ? sphere : bar),
+    contains: (n) => n === sphere,
+    getBoundingClientRect: () => ({ left: 0, top: 0, width: 100, height: 80 }),
+    addEventListener(type, fn) { handlers[type] = fn; },
+  };
+  bindCallLobbyInteractions({
+    lobby,
+    area: { getBoundingClientRect: () => ({ left: 0, top: 0, width: 500, height: 400 }) },
+    storage: { getItem: () => null, setItem() {}, removeItem() {} },
+    getController: () => ({ state: 'speaking', interrupt: () => interrupts.push(1) }),
+  });
+  handlers.keydown({ target: sphere, key: 'Escape', preventDefault() {} });
+  assert.equal(interrupts.length, 1);
+});
+
+test('short bar tap does not interrupt speaking', () => {
+  const interrupts = [];
+  const handlers = {};
+  const sphere = { setAttribute() {}, getAttribute() { return null; }, closest: (sel) => (String(sel).includes('sphere') ? sphere : null) };
+  const bar = { closest: (sel) => (String(sel).includes('bar') ? bar : null) };
+  const lobby = {
+    dataset: {},
+    style: {},
+    classList: { add() {}, remove() {} },
+    querySelector(sel) { if (sel === '.chats-call-lobby__sphere') return sphere; if (sel === '.chats-call-lobby__bar') return bar; return null; },
+    contains: (n) => n === sphere || n === bar,
+    setPointerCapture() {},
+    releasePointerCapture() {},
+    getBoundingClientRect: () => ({ left: 200, top: 250, width: 100, height: 90 }),
+    addEventListener(type, fn) { handlers[type] = fn; },
+  };
+  bindCallLobbyInteractions({
+    lobby,
+    area: { getBoundingClientRect: () => ({ left: 0, top: 0, width: 500, height: 400 }) },
+    storage: { getItem: () => null, setItem() {}, removeItem() {} },
+    getController: () => ({ state: 'speaking', interrupt: () => interrupts.push(1) }),
+  });
+  handlers.pointerdown({
+    button: 0, clientX: 210, clientY: 260,
+    target: { closest: (sel) => (sel === 'button' ? null : String(sel).includes('bar') ? bar : sphere) },
+    preventDefault() {},
+  });
+  handlers.pointerup({ pointerId: 1, clientX: 211, clientY: 261, target: bar });
+  assert.equal(interrupts.length, 0);
 });
 
 test('lobby sphere Space triggers interrupt while speaking', () => {

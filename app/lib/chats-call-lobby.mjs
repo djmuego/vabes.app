@@ -164,6 +164,7 @@ export function bindCallLobbyInteractions({
       origin: { left: lobbyRect.left - bounds.areaLeft, top: lobbyRect.top - bounds.areaTop },
       bounds,
       moved: false,
+      tapSphere: !!handle?.closest?.('.chats-call-lobby__sphere'),
     };
     lobby.setPointerCapture?.(event.pointerId);
     event.preventDefault();
@@ -187,7 +188,7 @@ export function bindCallLobbyInteractions({
     const moved = drag.moved;
     const bounds = measureCallLobbyBounds(area, lobby);
     if (!moved) {
-      maybeInterrupt();
+      if (drag.tapSphere) maybeInterrupt();
     } else {
       const lobbyRect = lobby.getBoundingClientRect();
       const fractions = fractionsFromLobbyPoint(

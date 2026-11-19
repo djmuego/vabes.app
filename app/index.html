@@ -22406,6 +22406,7 @@ function bindCallLobbyInteractions({
       origin: { left: lobbyRect.left - bounds.areaLeft, top: lobbyRect.top - bounds.areaTop },
       bounds,
       moved: false,
+      tapSphere: !!handle?.closest?.('.chats-call-lobby__sphere'),
     };
     lobby.setPointerCapture?.(event.pointerId);
     event.preventDefault();
@@ -22429,7 +22430,7 @@ function bindCallLobbyInteractions({
     const moved = drag.moved;
     const bounds = measureCallLobbyBounds(area, lobby);
     if (!moved) {
-      maybeInterrupt();
+      if (drag.tapSphere) maybeInterrupt();
     } else {
       const lobbyRect = lobby.getBoundingClientRect();
       const fractions = fractionsFromLobbyPoint(
@@ -23673,13 +23674,21 @@ function createChatsVoiceController(options) {
     get micMuted() { return micMuted; },
     get wakeOnly() { return wakeOnly; },
     get bargeIn() { return bargeInMode(); },
+    get generation() { return generation; },
     start,
     stop,
     speak,
     interrupt,
+    takeReplySpeechAllowed,
     setMicMuted,
     dispose,
   };
+
+  function takeReplySpeechAllowed() {
+    if (!suppressNextSpeak) return true;
+    suppressNextSpeak = false;
+    return false;
+  }
 
   function notify(next, detail) {
     state = next;
@@ -23771,7 +23780,10 @@ function createChatsVoiceController(options) {
     Promise.resolve()
       .then(() => options.onTranscript(request))
       .then((reply) => {
-        if (!active || replyEpoch !== generation) return;
+        if (!active || replyEpoch !== generation) {
+          if (replyEpoch !== generation && suppressNextSpeak) suppressNextSpeak = false;
+          return;
+        }
         if (suppressNextSpeak) {
           suppressNextSpeak = false;
           notify('listening');
@@ -23933,12 +23945,7 @@ function createChatsVoiceController(options) {
     currentSpokenText = message;
     bargeCancelDone = false;
     const keepListening = bargeInMode() === 'voice' && !micMuted;
-    if (keepListening) {
-      if (recognition) endRecognition();
-      armRecognition(generation);
-    } else {
-      endRecognition();
-    }
+    if (!keepListening) endRecognition();
     speechGeneration += 1;
     const currentSpeech = speechGeneration;
     try { synthesis.cancel(); } catch {}
@@ -23960,6 +23967,10 @@ function createChatsVoiceController(options) {
     };
     try {
       notify('speaking');
+      if (keepListening) {
+        if (recognition) endRecognition();
+        armRecognition(generation);
+      }
       if (!active || utterance !== next || currentSpeech !== speechGeneration) return { ok: false, error: 'session-off' };
       synthesis.speak(next);
       return { ok: true, spoken: true };
@@ -23976,7 +23987,6 @@ function createChatsVoiceController(options) {
       endRecognition();
       clearRetry();
       generation += 1;
-      suppressNextSpeak = true;
       notify('listening');
       if (!micMuted) armRecognition(generation);
       return { ok: true };
@@ -26358,12 +26368,14 @@ function captureChatsVoiceTurn(key,threadId){
  if(SEC!=='chats'||CHATS_VOICE_MODE!=='call'||!CHATS_VOICE?.active||!CHATS_VOICE_CALL)return null;
  const chat=chatsVoiceChatIdentity(key,threadId);
  if(!chat)return null;
- return CHATS_VOICE_TURN=Object.freeze({call:CHATS_VOICE_CALL,controller:CHATS_VOICE,chat});
+ return CHATS_VOICE_TURN=Object.freeze({call:CHATS_VOICE_CALL,controller:CHATS_VOICE,chat,replyAt:CHATS_VOICE.generation});
 }
 function speakChatsVoiceTurn(ticket,text){
  syncChatsVoiceTurn();
  if(!ticket||ticket!==CHATS_VOICE_TURN)return false;
  CHATS_VOICE_TURN=null;
+ if(ticket.replyAt!==ticket.controller.generation)return false;
+ if(ticket.controller.takeReplySpeechAllowed?.()===false)return false;
  return ticket.controller.speak(text)?.ok===true;
 }
 let CHATS_CALL_AT=0;

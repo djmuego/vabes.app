@@ -90,8 +90,8 @@ test('unconfigured local STT falls back to the existing native recognizer', asyn
 });
 
 test('partial worker events become non-final results only with interimResults, rate-limited', async () => {
-  let clock = 0;
-  const now = () => { clock += 300; return clock; };
+  let clock = 250;
+  const now = () => clock;
   const partials = [];
   let chunk = 0;
   const fetchImpl = async (_url, init) => {
@@ -99,7 +99,14 @@ test('partial worker events become non-final results only with interimResults, r
     if (body.op === 'start') return { json: async () => ({ ok: true, sessionId: 'p-1' }) };
     if (body.op === 'chunk') {
       chunk += 1;
-      if (chunk === 1) return { json: async () => ({ ok: true, events: [{ type: 'partial', text: 'часть' }] }) };
+      if (chunk === 1) {
+        return {
+          json: async () => ({
+            ok: true,
+            events: [{ type: 'partial', text: 'часть а' }, { type: 'partial', text: 'часть б' }],
+          }),
+        };
+      }
       return { json: async () => ({ ok: true, events: [{ type: 'final', text: 'часть финал' }] }) };
     }
     return { json: async () => ({ ok: true }) };
@@ -122,12 +129,41 @@ test('partial worker events become non-final results only with interimResults, r
     outputBuffer: { getChannelData: () => new Float32Array(320) },
   });
   await tick();
+  assert.equal(partials.length, 1);
+  assert.equal(partials[0], false);
+  clock = 300;
   f.context.processor.onaudioprocess({
     inputBuffer: { getChannelData: () => new Float32Array(320).fill(0.2) },
     outputBuffer: { getChannelData: () => new Float32Array(320) },
   });
   await tick();
   assert.deepEqual(partials, [false, true]);
+  recognition.abort();
+});
+
+test('partial worker events are omitted when interimResults is false', async () => {
+  const fetchImpl = async (_url, init) => {
+    const body = JSON.parse(init.body);
+    if (body.op === 'start') return { json: async () => ({ ok: true, sessionId: 'p-2' }) };
+    if (body.op === 'chunk') return { json: async () => ({ ok: true, events: [{ type: 'partial', text: 'x' }, { type: 'final', text: 'финал' }] }) };
+    return { json: async () => ({ ok: true }) };
+  };
+  const f = browserFixture();
+  const Recognition = createLocalRecognitionClass({
+    token: 'owner-token', fetchImpl, mediaDevices: f.mediaDevices, AudioContextClass: f.AudioContext,
+  });
+  const partials = [];
+  const recognition = new Recognition();
+  recognition.interimResults = false;
+  recognition.onresult = (event) => partials.push(!!event.results[0].isFinal);
+  recognition.start();
+  await tick();
+  f.context.processor.onaudioprocess({
+    inputBuffer: { getChannelData: () => new Float32Array(320).fill(0.2) },
+    outputBuffer: { getChannelData: () => new Float32Array(320) },
+  });
+  await tick();
+  assert.deepEqual(partials, [true]);
   recognition.abort();
 });
 
