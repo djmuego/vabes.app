@@ -92,10 +92,16 @@ test('bindCallLobbyInteractions stores drag fractions and restores layout', () =
     getBoundingClientRect: () => ({ left: 0, top: 0, width: 500, height: 400 }),
   };
   const handlers = {};
+  const placed = new Set();
+  const style = { left: '120px', top: '180px', bottom: '', transform: '' };
   const lobby = {
     dataset: {},
-    style: {},
-    classList: { add() {}, remove() {} },
+    style,
+    classList: {
+      add(name) { placed.add(name); },
+      remove(name) { placed.delete(name); },
+      has(name) { return placed.has(name); },
+    },
     querySelector(sel) {
       if (sel === '.chats-call-lobby__sphere') return sphere;
       if (sel === '.chats-call-lobby__bar') return bar;
@@ -105,7 +111,17 @@ test('bindCallLobbyInteractions stores drag fractions and restores layout', () =
     setPointerCapture() {},
     releasePointerCapture() {},
     addEventListener(type, fn) { handlers[type] = fn; },
-    getBoundingClientRect: () => ({ left: 120, top: 180, width: 100, height: 80 }),
+    getBoundingClientRect() {
+      if (placed.has('chats-call-lobby--placed')) {
+        return {
+          left: parseFloat(style.left),
+          top: parseFloat(style.top),
+          width: 100,
+          height: 80,
+        };
+      }
+      return { left: 120, top: 180, width: 100, height: 80 };
+    },
   };
   const sphere = {
     setAttribute() {},
@@ -138,6 +154,8 @@ test('bindCallLobbyInteractions stores drag fractions and restores layout', () =
     clientY: 300,
     preventDefault() {},
   });
+  assert.ok(Math.abs(parseFloat(style.left) - 180) < 0.02);
+  assert.ok(Math.abs(parseFloat(style.top) - 230) < 0.02);
   handlers.pointerup({ pointerId: 1, clientX: 260, clientY: 300 });
   assert.ok(storage.has(posKey), 'drag stores lobby fractions');
   const stored = JSON.parse(storage.get(posKey));
@@ -148,6 +166,8 @@ test('bindCallLobbyInteractions stores drag fractions and restores layout', () =
   });
   assert.equal(restored.x, stored.x);
   assert.equal(restored.y, stored.y);
+  assert.ok(Math.abs(parseFloat(style.left) - 180) < 0.02);
+  assert.ok(Math.abs(parseFloat(style.top) - 230) < 0.02);
 });
 
 test('refreshCallLobbyLayout clamps stored lobby fractions', () => {

@@ -9,7 +9,15 @@ import { chatsCallBargeInFromVoiceSetting } from './chats-call-lobby.mjs';
 import { createChatsVoiceController } from './chats-voice-controller.mjs';
 
 const html = fs.readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'index.html'), 'utf8');
-const BARGE_CHANGE_BRANCH = "if(event.target.id==='settingChatsCallBargeVoice'){lsSet('chats.call.barge.voice',event.target.checked?'1':'0');return;}";
+
+function extractProductionSettingsChangeListener(source) {
+  const needle = "document.addEventListener('change',event=>{if(event.target.id==='settingChatsCallBargeVoice')";
+  const start = source.indexOf(needle);
+  assert.ok(start >= 0, 'production settings change listener');
+  const end = source.indexOf('});', start);
+  assert.ok(end > start);
+  return source.slice(start, end + 3);
+}
 
 test('voice barge setting persistence toggles saved mode and settings markup', () => {
   const storage = new Map();
@@ -36,7 +44,7 @@ test('voice barge setting persistence toggles saved mode and settings markup', (
 });
 
 test('settings checkbox change persists tap mode for the live voice controller', () => {
-  assert.ok(html.includes(BARGE_CHANGE_BRANCH), 'index change handler branch');
+  const productionListener = extractProductionSettingsChangeListener(html);
   const storage = new Map();
   const localStorage = {
     getItem: (key) => (storage.has(key) ? storage.get(key) : null),
@@ -44,6 +52,9 @@ test('settings checkbox change persists tap mode for the live voice controller',
   };
   const ctx = {
     localStorage,
+    DASH_RESOLUTION_LS_KEY: 'dashboard.resolution',
+    DASH_RESOLUTION_VALUES: ['auto'],
+    HEADER_SENSOR_LS: { all: 'header.sensors', cpu: 'header.sensor.cpu', ram: 'header.sensor.ram', disk: 'header.sensor.disk' },
     ls(k, d) {
       try {
         const v = localStorage.getItem(`tb6.${k}`);
@@ -55,6 +66,11 @@ test('settings checkbox change persists tap mode for the live voice controller',
     lsSet(k, v) {
       try { localStorage.setItem(`tb6.${k}`, v); } catch {}
     },
+    applyDashboardResolution() {},
+    renderHeaderSystemSensors() {},
+    syncChatsSidebarSensors() {},
+    renderSettings() {},
+    window: { VabesDashboard: { setMotion() {}, setBehavior() {}, setOpacity() {} } },
     document: {
       addEventListener(type, fn) {
         if (type === 'change') this._onChange = fn;
@@ -90,11 +106,11 @@ test('settings checkbox change persists tap mode for the live voice controller',
     },
   };
   vm.createContext(ctx);
-  vm.runInContext(`document.addEventListener('change',event=>{${BARGE_CHANGE_BRANCH}});`, ctx);
+  vm.runInContext(productionListener, ctx);
   const ctrl = ctx.getChatsVoiceController();
   assert.equal(ctrl.bargeIn, 'voice');
   const checkbox = { id: 'settingChatsCallBargeVoice', checked: false };
-  ctx.document._onChange({ target: checkbox });
+  ctx.document._onChange({ target: checkbox, preventDefault() {} });
   assert.equal(localStorage.getItem('tb6.chats.call.barge.voice'), '0');
   assert.equal(ctrl.bargeIn, 'tap');
   const doc = buildVoiceSettingsDocument({
