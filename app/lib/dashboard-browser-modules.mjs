@@ -8,6 +8,7 @@ const MODULES = new Map([
   ['/lib/library-professions-stub-ui.mjs', path.join('lib', 'library-professions-stub-ui.mjs')],
   ['/lib/library-professions-stub-envelope.mjs', path.join('lib', 'library-professions-stub-envelope.mjs')],
   ['/lib/knowledge-catalog-phase01.mjs', path.join('lib', 'knowledge-catalog-phase01.mjs')],
+  ['/lib/library-presentation.mjs', path.join('lib', 'library-presentation.mjs')],
 ]);
 
 export function serveDashboardBrowserModule(req, res, appDir) {
