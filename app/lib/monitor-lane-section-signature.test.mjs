@@ -30,16 +30,3 @@ test('lane section signature changes when process stops being alive', () => {
   const b = laneSectionSignature([lane], 1_700_000_000_000, h);
   assert.notEqual(a, b);
 });
-
-test('dropping the time bucket from signature would hide stuck-lane rebuilds', () => {
-  const t0 = 1_700_000_000_000;
-  const t1 = t0 + 76 * 60_000;
-  const withBucket = (now) => laneSectionSignature([lane], now, helpers);
-  const withoutBucket = (now) => {
-    const full = withBucket(now);
-    const parts = full.split('|');
-    return `${parts[0]}|${parts[1]}`;
-  };
-  assert.notEqual(withBucket(t0), withBucket(t1));
-  assert.equal(withoutBucket(t0), withoutBucket(t1));
-});

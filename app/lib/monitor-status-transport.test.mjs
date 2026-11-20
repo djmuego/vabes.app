@@ -134,41 +134,85 @@ const LEGACY_STATUS_TOP_LEVEL_KEYS = [
   'runtime', 'started', 'summary', 'systemEvents', 'telegram', 'tokens', 'version',
 ].sort();
 
-test('incremental status body keeps legacy top-level keys from rc-aud-4 base', () => {
-  const sectioned = createIncrementalSectionedStatus({
-    core: () => ({
-      version: '1',
-      started: 1,
-      clientBuild: 'abc',
-      node: '24',
-      now: 1_700_000_000_000,
-    }),
-    slices: {
-      projects: { signature: () => 'p', build: () => ({ projects: [], projectRegistry: {} }) },
-      lanes: { signature: () => 'l', build: () => ({ lanes: [], power: [], caps: {}, guard: {} }) },
-      events: {
-        signature: () => 'e',
-        build: () => ({
-          feed: [], releasesToday: [], blockedToday: [], systemEvents: [], bottlenecks: [],
-          attention: [], apps: [], summary: {},
-        }),
-      },
-      connectors: {
-        signature: () => 'c',
-        build: () => ({ mcp: {}, owl: {}, telegram: {}, connectorStatus: {} }),
-      },
-      diagnostics: {
-        signature: () => 'd',
-        build: () => ({
-          machine: {}, logs: {}, runtime: {}, diagnostics: { loopLag: { maxMs: 0 } }, restartPending: null,
-        }),
-      },
-      ownerQuestions: { signature: () => 'o', build: () => ({ decisions: [] }) },
-      tokensSummary: { signature: () => 't', build: () => ({ tokens: {}, attentionPolicy: {} }) },
-    },
-  });
-  const { body } = sectioned.refresh();
-  assert.deepEqual(fullStatusTopLevelKeys(body), LEGACY_STATUS_TOP_LEVEL_KEYS);
+const MONITOR_SLICE_LEGACY_KEYS = {
+  projects: ['projects', 'projectRegistry'],
+  lanes: ['lanes', 'power', 'caps', 'guard'],
+  events: [
+    'feed', 'releasesToday', 'blockedToday', 'systemEvents', 'bottlenecks', 'attention', 'apps', 'summary',
+  ],
+  connectors: ['mcp', 'owl', 'telegram', 'connectorStatus'],
+  diagnostics: ['machine', 'logs', 'runtime', 'diagnostics', 'restartPending'],
+  ownerQuestions: ['decisions'],
+  tokensSummary: ['tokens', 'attentionPolicy'],
+};
+
+const MONITOR_SLICE_ORDER = [
+  'projects', 'lanes', 'events', 'connectors', 'diagnostics', 'ownerQuestions', 'tokensSummary',
+];
+
+function readMonitorSource() {
+  const monitorPath = path.join(path.dirname(import.meta.dirname), 'monitor.mjs');
+  return fs.readFileSync(monitorPath, 'utf8');
+}
+
+function monitorSliceBlock(src, slice, nextSlice) {
+  const start = src.indexOf(`    ${slice}: {`);
+  assert.ok(start >= 0, `missing slice ${slice}`);
+  let end;
+  if (nextSlice) {
+    end = src.indexOf(`    ${nextSlice}: {`, start);
+  } else {
+    end = src.indexOf('\n});\n\nconst STATUS_STREAM', start);
+    if (end < 0) end = src.length;
+  }
+  assert.ok(end > start, `missing slice boundary after ${slice}`);
+  return src.slice(start, end);
+}
+
+function monitorSliceBuildReturn(src, slice, nextSlice) {
+  const block = monitorSliceBlock(src, slice, nextSlice);
+  const buildStart = block.indexOf('build(');
+  assert.ok(buildStart >= 0, `${slice} build missing`);
+  const afterBuild = block.slice(buildStart);
+  const retStart = afterBuild.lastIndexOf('return {');
+  assert.ok(retStart >= 0, `${slice} return missing`);
+  const retEnd = afterBuild.indexOf('};', retStart);
+  return afterBuild.slice(retStart, retEnd);
+}
+
+test('monitor.mjs lanes-related slices wire laneSectionSignature not laneInputsSignature', () => {
+  const src = readMonitorSource();
+  for (const slice of ['lanes', 'events', 'tokensSummary']) {
+    const next = MONITOR_SLICE_ORDER[MONITOR_SLICE_ORDER.indexOf(slice) + 1];
+    const block = monitorSliceBlock(src, slice, next);
+    assert.match(block, /signature:\s*\(now\)\s*=>\s*[^;]*laneSectionSignature\(now\)/);
+    assert.doesNotMatch(block, /signature:\s*\(now\)\s*=>\s*laneInputsSignature\(\)/);
+    assert.doesNotMatch(block, /signature:\s*\(\)\s*=>\s*laneInputsSignature\(\)/);
+  }
+});
+
+test('monitor.mjs slice builds expose legacy status keys from rc-aud-4 base', () => {
+  const src = readMonitorSource();
+  const fromSlices = [];
+  for (let i = 0; i < MONITOR_SLICE_ORDER.length; i += 1) {
+    const slice = MONITOR_SLICE_ORDER[i];
+    const next = MONITOR_SLICE_ORDER[i + 1];
+    const block = monitorSliceBlock(src, slice, next);
+    const ret = monitorSliceBuildReturn(src, slice, next);
+    for (const key of MONITOR_SLICE_LEGACY_KEYS[slice]) {
+      if (slice === 'diagnostics' && key === 'restartPending') {
+        assert.match(block, /\.\.\.gateView/);
+        const gatePath = path.join(path.dirname(import.meta.dirname), 'lib', 'monitor-restart-gate.mjs');
+        assert.match(fs.readFileSync(gatePath, 'utf8'), /\brestartPending\b/);
+      } else {
+        assert.match(ret, new RegExp(`\\b${key}\\b`), `${slice} build must surface ${key}`);
+      }
+      fromSlices.push(key);
+    }
+  }
+  const coreKeys = ['version', 'started', 'clientBuild', 'node', 'now'];
+  const merged = [...coreKeys, ...fromSlices].sort();
+  assert.deepEqual(merged, LEGACY_STATUS_TOP_LEVEL_KEYS);
 });
 
 test('status stream coalesces with trailing edge delivery', async () => {
