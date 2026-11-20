@@ -33,6 +33,43 @@ test('peekPlanningVoiceTurn reuses the active ticket without minting', () => {
   assert.equal(runtime.CHATS_VOICE_TURN, ticket);
 });
 
+test('peekPlanningVoiceTurn rejects ticket for another chat', () => {
+  const call = { id: 'call-1' };
+  const runtime = {
+    voiceRequestCall: call,
+    CHATS_VOICE_CALL: call,
+    CHATS_VOICE_TURN: Object.freeze({ call, chat: 'other|thread' }),
+    chatsVoiceChatIdentity: (key, threadId) => `${key}|${threadId}`,
+  };
+  const peeked = peekPlanningVoiceTurn({ op: 'chat', project: 'vabes', thread: 'architect' }, runtime);
+  assert.equal(peeked, null);
+  const pack = applyPlanningOwlChatCallOrigin(
+    { op: 'chat', project: 'vabes', thread: 'architect' },
+    (body) => peekPlanningVoiceTurn(body, runtime),
+  );
+  assert.equal(pack.via, 'chat');
+  assert.equal(pack.voice, false);
+});
+
+test('peekPlanningVoiceTurn rejects request outside the active call', () => {
+  const call = { id: 'call-1' };
+  const otherCall = { id: 'call-2' };
+  const runtime = {
+    voiceRequestCall: otherCall,
+    CHATS_VOICE_CALL: call,
+    CHATS_VOICE_TURN: Object.freeze({ call, chat: 'vabes|architect' }),
+    chatsVoiceChatIdentity: (key, threadId) => `${key}|${threadId}`,
+  };
+  const peeked = peekPlanningVoiceTurn({ op: 'chat', project: 'vabes', thread: 'architect' }, runtime);
+  assert.equal(peeked, null);
+  const pack = applyPlanningOwlChatCallOrigin(
+    { op: 'chat', project: 'vabes', thread: 'architect' },
+    (body) => peekPlanningVoiceTurn(body, runtime),
+  );
+  assert.equal(pack.via, 'chat');
+  assert.equal(pack.voice, false);
+});
+
 test('requestPlanningOwlChatHttp rejects oversized packs before fetch', async () => {
   const pack = buildPlanningOwlChatPack({ op: 'chat', text: 'ю'.repeat(600_000) }, 'ru');
   const out = await requestPlanningOwlChatHttp({ pack, token: 't' });

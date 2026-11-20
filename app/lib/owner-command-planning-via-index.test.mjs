@@ -97,3 +97,72 @@ globalThis.probe=(key,threadId)=>{
   assert.equal(ctx.CHATS_VOICE_TURN, null);
   assert.deepEqual(spoke, ['reply']);
 });
+
+function vmPlanningVoiceProbe(setupLines, key, threadId, { captureFirst = false } = {}) {
+  const html = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  const block = html.slice(
+    html.indexOf('<!-- VABES_PLANNING_OWL_REQUEST_START -->'),
+    html.indexOf('<!-- VABES_PLANNING_OWL_REQUEST_END -->'),
+  );
+  const helpers = [
+    'function buildPlanningOwlChatPack',
+    'function applyPlanningOwlChatCallOrigin',
+    'function resolvePlanningVoiceTurn',
+  ].map((needle) => {
+    const start = block.indexOf(needle);
+    const end = block.indexOf('\n}', start) + 2;
+    return block.slice(start, end);
+  }).join('\n');
+  const ctx = {
+    console,
+    SEC: 'chats',
+    CHATS_VOICE_MODE: 'call',
+    CHATS_VOICE: { active: true, speak: () => ({ ok: true }) },
+    CHATS_VOICE_CALL: 'call-fixture',
+    voiceRequestCall: 'call-fixture',
+    CHATS_VOICE_TURN: null,
+    globalThis: {},
+  };
+  ctx.globalThis = ctx;
+  vm.createContext(ctx);
+  vm.runInContext(`function chatsVoiceChatIdentity(key,threadId){return key+'|'+threadId;}
+function captureChatsVoiceTurn(key,threadId){
+ if(SEC!=='chats'||CHATS_VOICE_MODE!=='call'||!CHATS_VOICE?.active||!CHATS_VOICE_CALL)return null;
+ const chat=chatsVoiceChatIdentity(key,threadId); if(!chat)return null;
+ return CHATS_VOICE_TURN=Object.freeze({call:CHATS_VOICE_CALL,controller:CHATS_VOICE,chat});
+}
+function speakChatsVoiceTurn(ticket,text){
+ if(!ticket||ticket!==CHATS_VOICE_TURN)return false;
+ CHATS_VOICE_TURN=null;
+ return ticket.controller.speak(text)?.ok===true;
+}
+${helpers}
+${setupLines}
+globalThis.probe=(key,threadId)=>{
+ ${captureFirst ? 'captureChatsVoiceTurn(key,threadId);' : ''}
+ const pack=buildPlanningOwlChatPack(applyPlanningOwlChatCallOrigin({op:'chat',project:key,thread:threadId,text:'hi'},resolvePlanningVoiceTurn),'ru');
+ return {pack};
+};`, ctx);
+  return ctx.probe(key, threadId);
+}
+
+test('resolvePlanningVoiceTurn does not treat another chat ticket as voice', () => {
+  const out = vmPlanningVoiceProbe(
+    `CHATS_VOICE_TURN=Object.freeze({call:CHATS_VOICE_CALL,controller:CHATS_VOICE,chat:'other|thread'});`,
+    'vabes',
+    'architect',
+  );
+  assert.equal(out.pack.via, 'chat');
+  assert.equal(out.pack.voice, false);
+});
+
+test('resolvePlanningVoiceTurn does not treat voice outside the active call as voice', () => {
+  const out = vmPlanningVoiceProbe(
+    `voiceRequestCall='other-call';
+CHATS_VOICE_TURN=Object.freeze({call:CHATS_VOICE_CALL,controller:CHATS_VOICE,chat:'vabes|architect'});`,
+    'vabes',
+    'architect',
+  );
+  assert.equal(out.pack.via, 'chat');
+  assert.equal(out.pack.voice, false);
+});
