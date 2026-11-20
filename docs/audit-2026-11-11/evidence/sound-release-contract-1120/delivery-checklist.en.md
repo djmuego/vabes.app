@@ -1,6 +1,6 @@
 # Three-cue source-to-package checklist
 
-`SOUND-CUE-DELIVERY-EVIDENCE-1120`, 20 November 2026, Asia/Singapore. Evidence consolidation on sound contract revision `475e47b7cf408e2d9aeacec19a38c36df6d1b863`; **no new replay, runtime request or source change**. Checked items describe recorded isolated staging only.
+`SOUND-CUE-DELIVERY-EVIDENCE-1120`, 20 November 2026, Asia/Singapore. The original evidence consolidation on sound contract revision `475e47b7cf408e2d9aeacec19a38c36df6d1b863` performed **no new replay, runtime request or source change**. Checked items describe isolated staging only. The separately authorized actual-generation follow-up is recorded at the end.
 
 - [x] Accepted combined HTML: composer `665f860e`, SHA-256 `d48976faf88a6acf5a2ff480f6e8c78b6f43accb5b5968bf3984644401a711ad`.
 - [x] Asset manifest: SHA-256 `e3773f5511a588b9a48cc39ff60cebca922ff0901ec9f68d1f6ae6a488081e5a`; cue source revision `a610867d10660bca78514707c09ab5dd4ab0553a`.
@@ -48,4 +48,12 @@ The 11/11 installer-contract and independent 11/11 results are recorded in adjac
 - [ ] The installer/release owner must identify the authoritative main-app package target, promote the reviewed dispatcher and include the three exact files at the app-relative destinations above; then obtain installed URL and acoustic acceptance under its authorized release procedure.
 - [ ] Before generated rebuilds, reconcile minimal sound hooks into `app/owl-dashboard.js`, `app/lib/chats-voice-controller.mjs` and `app/lib/chats-local-recognition.mjs`; retain the approved sound module closure/generator. Dashboard also has unrelated idle-walk/desktop-hero drift, so choose its baseline explicitly. See adjacent `inventory.json` and the existing release-wire `report.en.md` for the exact source/build inventory. No wholesale source replacement or new competing sound implementation is proposed.
 
-Evidence integrity: `inventory.json` SHA-256 `9fbb56b2f7d658bfb3948b16c7150554a1c885b8f0efa276d63da04237949011`; `results.json` `48dc13a42cab3a70c0eb908c08b1a252998c64f84c6396e28811ff9ef3bf3866`; existing release browser JSON `9aa1e32605e39717fceb8702cc5ad4489c873ad46599e116015b23658fa0eb3e`; historical installed-preflight JSON `3c3e0719a8ee7f756f6e332286cb8887be8adf157f408fbd1f679896f649c0a1`. This task only read those records. Shared UI, adapter, Cursor K cycle/queue/other claims, providers and runtime were untouched.
+Evidence integrity: `inventory.json` SHA-256 `9fbb56b2f7d658bfb3948b16c7150554a1c885b8f0efa276d63da04237949011`; `results.json` `48dc13a42cab3a70c0eb908c08b1a252998c64f84c6396e28811ff9ef3bf3866`; existing release browser JSON `9aa1e32605e39717fceb8702cc5ad4489c873ad46599e116015b23658fa0eb3e`; historical installed-preflight JSON `3c3e0719a8ee7f756f6e332286cb8887be8adf157f408fbd1f679896f649c0a1`. The initial consolidation task only read those records. Shared UI, adapter, Cursor K cycle/queue/other claims, providers and runtime were untouched.
+
+## Actual-generation follow-up: SOUND-SOURCE-GENERATION-PARITY-1120
+
+- [x] The pinned 25-file package manifest `83794f3c…` already includes the three source overlays. A new competing source patch is unnecessary.
+- [x] Both unchanged generators from Git `665f860e…` ran in an isolated 45-file source copy. Without overlays, readiness/publisher disappear; with the packaged overlays, **9/9 focused checks pass**. The actual generated Hub equals the released block; confirmed-send, one mount and runtime are retained byte-for-byte. Regenerated source confirms send once and actual native/local readiness; notification deduplication/mute remains correct. Repeated generation is identical; all 25 package entries remain unchanged.
+- [ ] Full dashboard parity remains the generator owner's blocker: generated source `800bec39…` differs from accepted embedded `a0b17d72…` because of the existing broader idle-walk/desktop-hero baseline. Reconcile that baseline before full source/page acceptance. This is separate from the proven sound-hook retention.
+
+Exact fixture, pins, scope limits and results: `../sound-source-generation-parity-1120/report.en.md`. No package/shared HTML/runtime change or new installed-route observation was made.
