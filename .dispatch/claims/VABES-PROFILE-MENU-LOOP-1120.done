@@ -1,0 +1,14 @@
+{
+  "unit": "VABES-PROFILE-MENU-LOOP-1120",
+  "timestamp": "2026-11-20T12:27:47.6220779+08:00",
+  "worktree": ".worktrees/codex-project-interior-1119",
+  "files": [
+    "tools/profile-menu-loop-fixture.py",
+    "docs/audit-2026-11-11/reviews/VABES-PROFILE-MENU-LOOP-1120.en.md",
+    ".tmp/profile-menu-1120/"
+  ],
+  "scope": "New browser fixture and evidence only. Shared HTML and cabinet/server remain read-only. Separate from N13 GO.",
+  "status": "REVIEW_EVIDENCE",
+  "result": "899f71d50a878ba4ff8147f26c51081315c51835",
+  "review": "docs/audit-2026-11-11/reviews/VABES-PROFILE-MENU-LOOP-1120.en.md"
+}

@@ -1,0 +1,13 @@
+{
+  "task": "VOICE-ACP-PAGE-CONTRACT-1121",
+  "status": "RELEASED_DONE_SCOPED",
+  "owner": "Codex local voice",
+  "base": "5f1408a7238424bfe3c5c226ee18f98cbd16376d",
+  "at": "2026-11-21T02:52:05.0042862+08:00",
+  "files": [
+    "tools/voice-cpu-pilot/acp-page-voice-boundary.mjs",
+    "docs/audit-2026-11-11/evidence/VOICE-ACP-PAGE-CONTRACT-1121.en.md"
+  ],
+  "revision": "3941508f4d443e294a90d4314b98bb032a2143da",
+  "completedAt": "2026-11-21T02:53:24.9333137+08:00"
+}

@@ -1,0 +1,10 @@
+{
+  "task": "LIBRARY-MAC-ORI-ADMISSION-1121",
+  "worktree": ".worktrees/codex-materials-e2e-1120",
+  "files": [
+    "plans/library-mac-acceptance-1121.en.md"
+  ],
+  "base": "0986ff0766a68f86111a8cf95f4b7f6e93986631",
+  "status": "ACTIVE",
+  "at": "2026-11-21T02:05:53.5538353+08:00"
+}

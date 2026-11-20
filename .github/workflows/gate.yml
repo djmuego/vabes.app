@@ -1,0 +1,21 @@
+# AUD-18C prepared workflow — disabled until owner GO (ruling 7 / task item 5).
+name: gate
+on:
+  workflow_dispatch:
+    inputs:
+      reason:
+        description: 'Manual gate run after owner GO'
+        required: false
+jobs:
+  gate:
+    if: false
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci
+      - run: node tools/check-embeds.mjs
+      - run: cd app && node --test lib/index-main-script-parse.test.mjs
+      - run: cd app && node --test --test-reporter=tap

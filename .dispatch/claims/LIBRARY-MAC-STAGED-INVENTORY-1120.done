@@ -1,0 +1,12 @@
+{
+  "at": "2026-11-20T22:48:15.4985646+08:00",
+  "status": "ACTIVE",
+  "task": "LIBRARY-MAC-STAGED-INVENTORY-1120",
+  "scope": "Read-only comparison of existing library manifest and fixed staged release inventory, evidence report only; no installer/shared code, provider, registry, cycle or runtime changes.",
+  "worktree": ".worktrees/codex-materials-e2e-1120",
+  "base": "36ebcde96b29a12a3db756e3e7abe6e09a000742",
+  "files": [
+    "plans/library-mac-staged-inventory-1120.en.md"
+  ],
+  "owner": "Codex library packaging evidence"
+}

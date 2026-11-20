@@ -1,0 +1,16 @@
+{
+  "unit": "PROJECT-MATERIALS-ROUTE-CANDIDATE-1120",
+  "branch": "codex/project-materials-viewer-1120",
+  "worktree": ".worktrees/codex-project-materials-viewer-1120",
+  "base": "d392c9516d879cff37bd61baa1d1d0a2e52184f2",
+  "files": [
+    "app/lib/project-materials-open-route.mjs",
+    "app/lib/project-materials-open-route.test.mjs",
+    "docs/audit-2026-11-11/evidence/project-materials-viewer-1120/route-candidate-browser.mjs",
+    "docs/audit-2026-11-11/evidence/project-materials-viewer-1120/route-candidate-report.en.md"
+  ],
+  "scope": "Isolated fail-closed document open route candidate, focused and browser fixtures; source/catalog, monitor, UI, packaging, primary runtime and live data read-only.",
+  "status": "CANDIDATE_READY",
+  "revision": "e69a78936d5646c64b4d67fe92e098c4658a3b78",
+  "completedAt": "2026-11-20T19:10:52.378+08:00"
+}

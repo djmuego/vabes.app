@@ -1,0 +1,17 @@
+{
+  "task": "VOICE-CPU-RECHECK-1119",
+  "at": "2026-11-19T05:13:41.574299+08:00",
+  "owner": "Codex manual evidence recheck",
+  "files": [
+    "docs/audit-2026-11-11/reviews/VOICE-CPU-PLAYBACK-1-recheck-1119.en.md",
+    "docs/audit-2026-11-11/evidence/VOICE-CPU-PLAYBACK-1-recheck-1119.json",
+    "docs/audit-2026-11-11/evidence/VOICE-CPU-PLAYBACK-1-mac-checklist.en.md",
+    "docs/audit-2026-11-11/evidence/VOICE-CPU-PLAYBACK-1-recheck-probe.mjs"
+  ],
+  "candidate": "3d270c8aea151d3527ec6946ef4e18563616db2d",
+  "scope": "Review/evidence only; all pilot implementation and shared product files read-only. Existing installed runtime only; no installs, deployment, providers, settings or cycles.",
+  "worktree": ".worktrees/codex-voice-cpu-playback-1",
+  "status": "RELEASED_EVIDENCE_COMPLETE",
+  "completedAt": "2026-11-19T05:21:01.3849594+08:00",
+  "evidenceCommit": "a9010631aea099d2bcaf4dbd9e8d2584072c05e4"
+}

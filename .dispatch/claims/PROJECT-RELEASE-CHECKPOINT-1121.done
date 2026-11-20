@@ -1,0 +1,20 @@
+{
+  "task": "PROJECT-RELEASE-CHECKPOINT-1121",
+  "owner": "Codex project UI release packaging",
+  "worktree": ".worktrees/codex-project-interior-1119",
+  "base": "201a73e2162bb618b1348e956f4171a4896a5a0e",
+  "files": [
+    "tools/prepare-project-release-checkpoint-1121.mjs",
+    "docs/audit-2026-11-11/evidence/PROJECT-RELEASE-CHECKPOINT-1121.en.md",
+    ".tmp/project-release-checkpoint-1121/"
+  ],
+  "status": "DONE",
+  "at": "2026-11-21T00:22:12.0764129+08:00",
+  "checksSha256": "6f5da4b9ebebc1bf308c95a79a1560c6411af71832ebcf5b7c6f3588209b6b84",
+  "reportFileSha256": "250acd7a8a91e585a585380107580929b7b61850661f9c762d96b3da89302b64",
+  "selectedManifestSha256": "c2c4a9a210352670c857d1f16c60e8680c27ddbec8654fc8da24ee00d49171fb",
+  "report": ".worktrees/codex-project-interior-1119/docs/audit-2026-11-11/evidence/PROJECT-RELEASE-CHECKPOINT-1121.en.md",
+  "guardManifestSha256": "4c12750d42c821a99de1acd5da893a79f3662563cd06735db6f926b1bd88cb56",
+  "completedAt": "2026-11-21T00:25:36.0370058+08:00",
+  "resultRevision": "3246a8c8015b3420741909b4ed7a58582cf4e198"
+}

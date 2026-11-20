@@ -1,0 +1,10 @@
+{
+  "timestamp": "2026-11-21T02:07:50.7511694+08:00",
+  "scope": "No live synchronization or writes under logs",
+  "source": "D:/project/logs/_tools/sync-logs.ps1 (read only, candidate outside installed tree)",
+  "files": [
+    "docs/audit-2026-11-11/evidence/log-sync-null-lanes-path-1121/sync-logs.patch",
+    "docs/audit-2026-11-11/evidence/log-sync-null-lanes-path-1121/regression.ps1"
+  ],
+  "unit": "LOG-SYNC-NULL-LANES-PATH-1121"
+}

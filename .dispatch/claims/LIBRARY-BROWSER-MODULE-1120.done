@@ -1,0 +1,11 @@
+{
+  "base": "efe086f",
+  "unit": "LIBRARY-BROWSER-MODULE-1120",
+  "files": [
+    "app/lib/dashboard-browser-modules.mjs",
+    "app/lib/dashboard-browser-modules.test.mjs",
+    "docs/audit-2026-11-11/evidence/LIBRARY-BROWSER-MODULE-1120.en.md"
+  ],
+  "worktree": ".worktrees/codex-library-ux-1119",
+  "timestamp": "2026-11-20T12:26:58.5321662+08:00"
+}

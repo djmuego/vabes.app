@@ -1,0 +1,24 @@
+{
+  "base": "5f97c9c01271607285f67fd26a45d0251ef41116",
+  "scope": "New adapter and original soft audio samples only. Existing shared HTML, sound events, voice/call, TTS, mascot and settings files excluded. Demo and integration handoff only. No live apply, providers, cycles or restart.",
+  "owner": "Codex isolated chat interaction cues",
+  "files": [
+    "app/lib/chat-interaction-sounds.mjs",
+    "app/lib/chat-interaction-sounds.test.mjs",
+    "tools/build-chat-sounds-1119.mjs",
+    "brand/agents/chat-sounds-1119/mic-ready-soft.wav",
+    "brand/agents/chat-sounds-1119/message-sent-soft.wav",
+    "brand/agents/chat-sounds-1119/notification-soft.wav",
+    "brand/agents/chat-sounds-1119/measurements.json",
+    "brand/agents/chat-sounds-1119/demo.html",
+    "brand/agents/chat-sounds-1119/demo.mjs",
+    "brand/agents/chat-sounds-1119/README.md",
+    "plans/chat-sounds-1119-integration.en.md"
+  ],
+  "status": "RELEASED_FOR_REVIEW",
+  "worktree": ".worktrees/codex-chat-sounds-1119",
+  "at": "2026-11-19T04:23:43.9795392+08:00",
+  "task": "CHAT-SOUNDS-1119",
+  "revision": "f3834c3cbf0146ceff97352f63c1ebefdd8784f9",
+  "result": "21/21 focused; independent adapter review 10/10 no blocker; headless Edge decode and gesture-only demo passed. Primary integration remains with shared owners."
+}

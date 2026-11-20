@@ -1,0 +1,11 @@
+{
+  "files": [
+    "tools/project-library-inclusion-1120.txt",
+    "tools/project-library-installer-dryrun-1120.mjs",
+    "plans/project-library-installer-dryrun-1120.en.md"
+  ],
+  "worktree": ".worktrees/codex-materials-e2e-1120",
+  "unit": "PROJECT-LIBRARY-INSTALLER-DRYRUN-1120",
+  "timestamp": "2026-11-20T19:04:48.8301569+08:00",
+  "base": "288fcce"
+}

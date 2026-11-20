@@ -1,0 +1,18 @@
+{
+  "status": "RELEASED_DONE_SCOPED",
+  "task": "VOICE-RELEASE-ARBITRATION-1120",
+  "owner": "Codex independent voice",
+  "worktree": ".worktrees/codex-voice-cpu-playback-1",
+  "at": "2026-11-20T19:04:24.3105372+08:00",
+  "base": "99fb478ce1bd9f91cf484a13dd931e05c3e7c9c5",
+  "scope": "Independent browser arbitration fixtures/evidence only. Existing 28-case replay unchanged; actual message/conversation bridge ownership, stub audio and synthesis, absent-adapter baseline and exact owner READY replay. Shared sources, sound hookups and other author files read-only.",
+  "files": [
+    "tools/voice-cpu-pilot/release-arbitration-fixture.py",
+    "tools/voice-cpu-pilot/release-arbitration-scenarios.js",
+    "docs/audit-2026-11-11/evidence/VOICE-RELEASE-ARBITRATION-1120.en.md",
+    "docs/audit-2026-11-11/evidence/VOICE-RELEASE-ARBITRATION-1120.json"
+  ],
+  "completedAt": "2026-11-20T19:24:06.7914986+08:00",
+  "revision": "a48ec2b5eac872308060af1d12bb09fe6571a424",
+  "result": "Independent scoped GO 196/196 on d48976fa; history 28/28 unchanged, real message/conversation bridge and event arbitration 168/168. Baseline 92 pass plus 16 expected absent-adapter failures. Fixtures/evidence only, clean worktree."
+}

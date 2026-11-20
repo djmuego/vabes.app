@@ -1,0 +1,11 @@
+{
+  "base": "c9b5abb",
+  "unit": "PROJECT-MATERIALS-SOURCE-1120",
+  "files": [
+    "app/lib/project-materials-source.mjs",
+    "app/lib/project-materials-source.test.mjs",
+    "plans/project-materials-source-1120.en.md"
+  ],
+  "worktree": ".worktrees/codex-library-ux-1119",
+  "timestamp": "2026-11-20T13:48:20.3923310+08:00"
+}

@@ -1,0 +1,16 @@
+{
+  "task": "PROJECT-ACP-WINDOWS-PREFLIGHT-1121",
+  "worktree": ".worktrees/codex-project-interior-1119",
+  "owner": "Codex project release packaging",
+  "status": "DONE",
+  "base": "bb615e0b898e759abd5bd463d0a7adb138f0cbdf",
+  "files": [
+    "docs/audit-2026-11-11/evidence/PROJECT-ACP-WINDOWS-PREFLIGHT-1121.json",
+    "docs/audit-2026-11-11/evidence/PROJECT-ACP-WINDOWS-PREFLIGHT-1121.en.md"
+  ],
+  "at": "2026-11-21T02:49:54.1214328+08:00",
+  "manifestSha256": "5125cbb4e53ca5d460bb7e1d7abd806e43b92e40b5c3c66a5a6bb5bd5ee017f5",
+  "report": ".worktrees/codex-project-interior-1119/docs/audit-2026-11-11/evidence/PROJECT-ACP-WINDOWS-PREFLIGHT-1121.en.md",
+  "completedAt": "2026-11-21T02:52:27.8608407+08:00",
+  "resultRevision": "ef0fcd0db7f27d4cbbc00f84d9d22d908dfcfe04"
+}

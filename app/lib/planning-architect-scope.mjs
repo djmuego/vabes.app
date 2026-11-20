@@ -40,8 +40,8 @@ export function architectScopePromptLines(language, scope) {
   if (scope.mode === 'all') {
     return [
       lang === 'en'
-        ? `Scope: ALL connected projects (${listed}). Treat this as a portfolio-wide / cross-project issue.`
-        : `Контекст: ВСЕ подключённые проекты (${listed}). Считай вопрос общим на уровне всего портфеля.`,
+        ? `Scope: ALL connected projects (${listed}). Portfolio-wide visibility: you may read status, plans, and agent threads across these projects; coordinate agents without asking for routine cross-project checks.`
+        : `Контекст: ВСЕ подключённые проекты (${listed}). Видимость портфеля: статусы, планы и потоки агентов по этим проектам; координируй агентов без лишних запросов на обычную сверку между проектами.`,
     ];
   }
   return [

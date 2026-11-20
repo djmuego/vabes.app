@@ -1,0 +1,11 @@
+{
+  "at": "2026-11-21T03:00:01.4813752+08:00",
+  "task": "LIBRARY-ORI-PREVIEW-1121",
+  "worktree": ".worktrees/codex-materials-e2e-1120",
+  "files": [
+    "tools/library-ori-preview-1121.mjs",
+    "plans/library-ori-preview-1121.en.md"
+  ],
+  "status": "ACTIVE",
+  "base": "80a9bea211e581b28872acfcbe34c7c29de1f019"
+}

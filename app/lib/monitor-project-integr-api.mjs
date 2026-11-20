@@ -25,6 +25,28 @@ export function resolveProjectFolder(projects, projectKey) {
   return { ok: true, folder, name: pr.name || key, key };
 }
 
+function resolveProcessLaunch(argv) {
+  if (process.platform !== 'win32' || argv[0] !== 'npm') return { argv, env: process.env };
+
+  // Windows npm.cmd is a shell shim. Invoke the npm CLI with Node directly.
+  const pathKey = Object.keys(process.env).find((key) => key.toUpperCase() === 'PATH') || 'Path';
+  const inheritedPath = process.env[pathKey] || '';
+  const dirs = new Set([
+    path.dirname(process.execPath),
+    ...inheritedPath.split(path.delimiter).map((dir) => dir.trim().replace(/^"(.*)"$/, '$1')),
+  ]);
+  for (const dir of dirs) {
+    if (!path.isAbsolute(dir)) continue;
+    const npmCli = path.join(dir, 'node_modules', 'npm', 'bin', 'npm-cli.js');
+    if (!fs.existsSync(npmCli)) continue;
+    const adjacentNode = path.join(dir, 'node.exe');
+    const node = fs.existsSync(adjacentNode) ? adjacentNode : process.execPath;
+    const env = { ...process.env, [pathKey]: [path.dirname(node), inheritedPath].filter(Boolean).join(path.delimiter) };
+    return { argv: [node, npmCli, ...argv.slice(1)], env };
+  }
+  return { argv, env: process.env };
+}
+
 /**
  * @param {string} cwd
  * @param {string[]} argv
@@ -32,8 +54,9 @@ export function resolveProjectFolder(projects, projectKey) {
  */
 function runProcess(cwd, argv, timeoutMs = 180_000) {
   return new Promise((resolve) => {
-    const [cmd, ...args] = argv;
-    const child = spawn(cmd, args, { cwd, shell: false, windowsHide: true, env: process.env });
+    const launch = resolveProcessLaunch(argv);
+    const [cmd, ...args] = launch.argv;
+    const child = spawn(cmd, args, { cwd, shell: false, windowsHide: true, env: launch.env });
     let stdout = '';
     let stderr = '';
     const timer = setTimeout(() => {

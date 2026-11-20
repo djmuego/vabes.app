@@ -1,0 +1,15 @@
+{
+  "unit": "PROJECT-MATERIALS-ROUTE-PREFLIGHT-1120",
+  "timestamp": "2026-11-20T18:18:19.0494246+08:00",
+  "branch": "codex/project-materials-viewer-1120",
+  "worktree": ".worktrees/codex-project-materials-viewer-1120",
+  "base": "d28de362e29688efcea5cd7ecd74e541f0bf39ad",
+  "files": [
+    "docs/audit-2026-11-11/evidence/project-materials-viewer-1120/route-preflight.mjs",
+    "docs/audit-2026-11-11/evidence/project-materials-viewer-1120/route-preflight-report.en.md"
+  ],
+  "scope": "Evidence-only project-bound opaque document read route acceptance and wiring contract. Product routes, catalog/source, packaging, shared page/navigation, live monitor and data read-only.",
+  "status": "EVIDENCE_READY",
+  "completedAt": "2026-11-20T18:22:59.8561041+08:00",
+  "revision": "d392c9516d879cff37bd61baa1d1d0a2e52184f2"
+}

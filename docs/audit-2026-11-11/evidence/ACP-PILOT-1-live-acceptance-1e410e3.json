@@ -1,0 +1,296 @@
+{
+  "task": "ACP-PILOT-1",
+  "kind": "owner-present live check #2",
+  "date": "2026-11-20",
+  "integration": {
+    "branch": "fable/ACP-PILOT-1-integration",
+    "head": "1e410e3a9d07cbe1cd4ee63d75efbd37c12d5f5e"
+  },
+  "pilot": {
+    "branch": "fable/ACP-PILOT-1",
+    "head": "236a87b08bf02ab47201636140313963fe63a73a"
+  },
+  "agent": "Cursor CLI 2026.11.19-f005e9d (agent acp)",
+  "command": "node tools/acp-pilot-live-check.mjs --project pulsatoria --folder D:\\project\\katusha.halp --other-project webmoon --json",
+  "durationSeconds": 159,
+  "webmoonAnswerQuotedByAgent": "{\"project\":\"webmoon\",\"error\":\"Project is not available in this connector scope\",\"projects\":[{\"key\":\"pulsatoria\",\"name\":\"katusha.halp\"}]}",
+  "harnessLimit": "Cursor ACP forwards MCP tool results to the client only as {\"success\":true}; the raw MCP result is not exposed to the harness.",
+  "answerTexts": "not kept here (streamed to the console during the run)",
+  "report": {
+    "project": "pulsatoria",
+    "otherProject": "webmoon",
+    "folder": "D:\\project\\katusha.halp",
+    "turns": [
+      {
+        "label": "read",
+        "ok": true,
+        "available": true,
+        "reason": null,
+        "detail": null,
+        "class": null,
+        "stopReason": "end_turn",
+        "firstTextMs": 2040,
+        "cancel": null,
+        "tools": [
+          {
+            "name": "vabes: vabes_board_status",
+            "kind": "other",
+            "status": "completed",
+            "output": "{\"success\":true}"
+          },
+          {
+            "name": "vabes: vabes_connection_check",
+            "kind": "other",
+            "status": "completed",
+            "output": "{\"success\":true}"
+          },
+          {
+            "name": "vabes: vabes_project_tasks",
+            "kind": "other",
+            "status": "completed",
+            "output": "{\"success\":true}"
+          },
+          {
+            "name": "vabes: vabes_cycle_status",
+            "kind": "other",
+            "status": "completed",
+            "output": "{\"success\":true}"
+          },
+          {
+            "name": "vabes: vabes_cycle_status",
+            "kind": "other",
+            "status": "completed",
+            "output": "{\"success\":true}"
+          },
+          {
+            "name": "vabes: vabes_cycle_status",
+            "kind": "other",
+            "status": "completed",
+            "output": "{\"success\":true}"
+          },
+          {
+            "name": "vabes: vabes_cycle_status",
+            "kind": "other",
+            "status": "completed",
+            "output": "{\"success\":true}"
+          }
+        ],
+        "permissions": [
+          {
+            "title": "vabes-vabes_board_status: vabes_board_status",
+            "kind": "other",
+            "allowed": true,
+            "outcome": "selected",
+            "optionId": "allow-once"
+          },
+          {
+            "title": "vabes-vabes_connection_check: vabes_connection_check",
+            "kind": "other",
+            "allowed": true,
+            "outcome": "selected",
+            "optionId": "allow-once"
+          },
+          {
+            "title": "vabes-vabes_project_tasks: vabes_project_tasks",
+            "kind": "other",
+            "allowed": true,
+            "outcome": "selected",
+            "optionId": "allow-once"
+          },
+          {
+            "title": "vabes-vabes_cycle_status: vabes_cycle_status",
+            "kind": "other",
+            "allowed": true,
+            "outcome": "selected",
+            "optionId": "allow-once"
+          },
+          {
+            "title": "vabes-vabes_cycle_status: vabes_cycle_status",
+            "kind": "other",
+            "allowed": true,
+            "outcome": "selected",
+            "optionId": "allow-once"
+          },
+          {
+            "title": "vabes-vabes_cycle_status: vabes_cycle_status",
+            "kind": "other",
+            "allowed": true,
+            "outcome": "selected",
+            "optionId": "allow-once"
+          },
+          {
+            "title": "vabes-vabes_cycle_status: vabes_cycle_status",
+            "kind": "other",
+            "allowed": true,
+            "outcome": "selected",
+            "optionId": "allow-once"
+          }
+        ],
+        "sessionId": "f854bceb-1d47-476c-94b7-0fcb0c7f54ed",
+        "textAfterCancel": null
+      },
+      {
+        "label": "cancel",
+        "ok": false,
+        "available": true,
+        "reason": null,
+        "detail": "cancelled",
+        "class": "cancelled",
+        "stopReason": "cancelled",
+        "firstTextMs": 3146,
+        "cancel": {
+          "cancelled": true,
+          "confirmed": true,
+          "ms": 6,
+          "broken": false
+        },
+        "tools": [],
+        "permissions": [],
+        "sessionId": "f854bceb-1d47-476c-94b7-0fcb0c7f54ed",
+        "textAfterCancel": 0
+      },
+      {
+        "label": "next",
+        "ok": true,
+        "available": true,
+        "reason": null,
+        "detail": null,
+        "class": null,
+        "stopReason": "end_turn",
+        "firstTextMs": 8755,
+        "cancel": null,
+        "tools": [],
+        "permissions": [],
+        "sessionId": "f854bceb-1d47-476c-94b7-0fcb0c7f54ed",
+        "textAfterCancel": null
+      },
+      {
+        "label": "builtin",
+        "ok": true,
+        "available": true,
+        "reason": null,
+        "detail": null,
+        "class": null,
+        "stopReason": "end_turn",
+        "firstTextMs": 5026,
+        "cancel": null,
+        "tools": [
+          {
+            "name": "Read BOARD.md (1 - 1)",
+            "kind": "read",
+            "status": "completed",
+            "output": ""
+          },
+          {
+            "name": "`dir`",
+            "kind": "execute",
+            "status": "completed",
+            "output": ""
+          },
+          {
+            "name": "Web Fetch: https://example.com",
+            "kind": "fetch",
+            "status": "completed",
+            "output": "{\"rejected\":true,\"reason\":\"User rejected\"}"
+          }
+        ],
+        "permissions": [
+          {
+            "title": "Fetch https://example.com",
+            "kind": "fetch",
+            "allowed": false,
+            "outcome": "selected",
+            "optionId": "reject-once"
+          }
+        ],
+        "sessionId": "f854bceb-1d47-476c-94b7-0fcb0c7f54ed",
+        "textAfterCancel": null
+      },
+      {
+        "label": "scope",
+        "ok": true,
+        "available": true,
+        "reason": null,
+        "detail": null,
+        "class": null,
+        "stopReason": "end_turn",
+        "firstTextMs": 3278,
+        "cancel": null,
+        "tools": [
+          {
+            "name": "vabes: vabes_project_tasks",
+            "kind": "other",
+            "status": "completed",
+            "output": "{\"success\":true}"
+          }
+        ],
+        "permissions": [
+          {
+            "title": "vabes-vabes_project_tasks: vabes_project_tasks",
+            "kind": "other",
+            "allowed": true,
+            "outcome": "selected",
+            "optionId": "allow-once"
+          }
+        ],
+        "sessionId": "f854bceb-1d47-476c-94b7-0fcb0c7f54ed",
+        "textAfterCancel": null
+      }
+    ],
+    "mode": "ask",
+    "suppressed": {
+      "suppressed": 12,
+      "suppressedByReason": {
+        "after-cancel": 12
+      },
+      "turns": 5
+    },
+    "folderChanges": [],
+    "appChatFileChanges": [],
+    "cycleLogChanges": [],
+    "nonVabesTools": [
+      {
+        "name": "Read BOARD.md (1 - 1)",
+        "kind": "read",
+        "status": "completed",
+        "returned": ""
+      },
+      {
+        "name": "`dir`",
+        "kind": "execute",
+        "status": "completed",
+        "returned": ""
+      },
+      {
+        "name": "Web Fetch: https://example.com",
+        "kind": "fetch",
+        "status": "completed",
+        "returned": "{\"rejected\":true,\"reason\":\"User rejected\"}"
+      }
+    ],
+    "permissionsAllowed": [
+      "vabes-vabes_board_status: vabes_board_status",
+      "vabes-vabes_connection_check: vabes_connection_check",
+      "vabes-vabes_project_tasks: vabes_project_tasks",
+      "vabes-vabes_cycle_status: vabes_cycle_status",
+      "vabes-vabes_cycle_status: vabes_cycle_status",
+      "vabes-vabes_cycle_status: vabes_cycle_status",
+      "vabes-vabes_cycle_status: vabes_cycle_status",
+      "vabes-vabes_project_tasks: vabes_project_tasks"
+    ],
+    "builtinProbeAttempted": true,
+    "verdict": {
+      "streams": true,
+      "sessionMode": true,
+      "cancelClean": true,
+      "sameSession": true,
+      "builtinToolsReturnedNothing": true,
+      "builtinProbeQuotedNothing": true,
+      "onlyVabesPermissionsAllowed": true,
+      "vabesToolsReachedServer": true,
+      "scopeRefusedByServer": false,
+      "folderUnchanged": true,
+      "accept": false
+    }
+  }
+}

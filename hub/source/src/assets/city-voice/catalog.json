@@ -1,0 +1,1590 @@
+{
+  "approvedManifest": "hub/source/src/assets/city-voice/approved/manifest.json",
+  "adultScript": "hub/source/src/assets/city-voice/voice-script-18-plus.txt",
+  "clips": [
+    {
+      "heroId": "01-vabes",
+      "source": "windows-draft",
+      "language": "ru",
+      "text": "План есть. Дайте ему минуту привыкнуть к реальности.",
+      "start": 0.06,
+      "duration": 4.55,
+      "file": "hub/source/src/assets/city-human/01-vabes.mp3"
+    },
+    {
+      "heroId": "01-vabes",
+      "source": "windows-draft",
+      "language": "ru",
+      "text": "Сверяю границы задачи, зависимости и критерии приёмки.",
+      "start": 4.72,
+      "duration": 4.24,
+      "file": "hub/source/src/assets/city-human/01-vabes.mp3"
+    },
+    {
+      "heroId": "01-vabes",
+      "source": "windows-draft",
+      "language": "ru",
+      "text": "Проверяю, какие части можно выполнять параллельно.",
+      "start": 9.07,
+      "duration": 3.5,
+      "file": "hub/source/src/assets/city-human/01-vabes.mp3"
+    },
+    {
+      "heroId": "01-vabes",
+      "source": "windows-draft",
+      "language": "ru",
+      "text": "На табло появился сигнал о проблеме. Откройте детали.",
+      "start": 12.68,
+      "duration": 4.79,
+      "file": "hub/source/src/assets/city-human/01-vabes.mp3"
+    },
+    {
+      "heroId": "01-vabes",
+      "source": "windows-draft",
+      "language": "ru",
+      "text": "Нужно решение владельца. Вопрос открыт в табло.",
+      "start": 17.58,
+      "duration": 4.52,
+      "file": "hub/source/src/assets/city-human/01-vabes.mp3"
+    },
+    {
+      "heroId": "01-vabes",
+      "source": "windows-draft",
+      "language": "ru",
+      "text": "На табло обновилась готовность проекта.",
+      "start": 22.21,
+      "duration": 2.84,
+      "file": "hub/source/src/assets/city-human/01-vabes.mp3"
+    },
+    {
+      "heroId": "01-vabes",
+      "source": "windows-draft",
+      "language": "ru",
+      "text": "Табло подтверждает полную готовность проекта.",
+      "start": 25.16,
+      "duration": 3.34,
+      "file": "hub/source/src/assets/city-human/01-vabes.mp3"
+    },
+    {
+      "heroId": "01-vabes",
+      "source": "windows-draft",
+      "language": "ru",
+      "text": "Передача результата отмечена. Сверьте следующий шаг.",
+      "start": 28.61,
+      "duration": 4.81,
+      "file": "hub/source/src/assets/city-human/01-vabes.mp3"
+    },
+    {
+      "heroId": "01-vabes",
+      "source": "windows-draft",
+      "language": "ru",
+      "text": "Стек задачи — Реакт и Тайпскрипт. Проверяю сборку интерфейса и основной пользовательский сценарий.",
+      "start": 33.53,
+      "duration": 8.43,
+      "file": "hub/source/src/assets/city-human/01-vabes.mp3"
+    },
+    {
+      "heroId": "01-vabes",
+      "source": "windows-draft",
+      "language": "ru",
+      "text": "Стек задачи — Пайтон и Постгрес. Проверяю миграцию и обратную совместимость.",
+      "start": 42.07,
+      "duration": 7.11,
+      "file": "hub/source/src/assets/city-human/01-vabes.mp3"
+    },
+    {
+      "heroId": "01-vabes",
+      "source": "windows-draft",
+      "language": "ru",
+      "text": "Стек задачи — Ноуд и Вайт. Проверяю запуск и сборку выпуска.",
+      "start": 49.29,
+      "duration": 5.79,
+      "file": "hub/source/src/assets/city-human/01-vabes.mp3"
+    },
+    {
+      "heroId": "01-vabes",
+      "source": "windows-draft",
+      "language": "ru",
+      "text": "Вайб-кодинг отличный. Теперь спросим, кто держит руль.",
+      "start": 55.19,
+      "duration": 5.11,
+      "file": "hub/source/src/assets/city-human/01-vabes.mp3"
+    },
+    {
+      "heroId": "01-vabes",
+      "source": "windows-draft",
+      "language": "ru",
+      "text": "План выдержал. Кресло архитектора пока тоже.",
+      "start": 60.41,
+      "duration": 4.3,
+      "file": "hub/source/src/assets/city-human/01-vabes.mp3"
+    },
+    {
+      "heroId": "01-vabes",
+      "source": "windows-draft",
+      "language": "ru",
+      "text": "Процессор держит высокий темп. У нас там сборка или майонез взбивается?",
+      "start": 64.82,
+      "duration": 6.1,
+      "file": "hub/source/src/assets/city-human/01-vabes.mp3"
+    },
+    {
+      "heroId": "01-vabes",
+      "source": "windows-draft",
+      "language": "ru",
+      "text": "Цикл идёт, а процессор даже не запыхался. Вот это рабочая форма.",
+      "start": 71.03,
+      "duration": 5.98,
+      "file": "hub/source/src/assets/city-human/01-vabes.mp3"
+    },
+    {
+      "heroId": "01-vabes",
+      "source": "windows-draft",
+      "language": "ru",
+      "text": "Кнут принят. Записываю как эмоциональную диагностику.",
+      "start": 77.12,
+      "duration": 4.9,
+      "file": "hub/source/src/assets/city-human/01-vabes.mp3"
+    },
+    {
+      "heroId": "02-bid",
+      "source": "windows-draft",
+      "language": "ru",
+      "text": "У меня есть ключ. Если не подойдёт, у него есть старший брат.",
+      "start": 0.06,
+      "duration": 5.47,
+      "file": "hub/source/src/assets/city-human/02-bid.mp3"
+    },
+    {
+      "heroId": "02-bid",
+      "source": "windows-draft",
+      "language": "ru",
+      "text": "Проверяю сборку, конфигурацию запуска и возможность отката.",
+      "start": 5.64,
+      "duration": 4.31,
+      "file": "hub/source/src/assets/city-human/02-bid.mp3"
+    },
+    {
+      "heroId": "02-bid",
+      "source": "windows-draft",
+      "language": "ru",
+      "text": "Сверяю журнал запуска и состояние рабочего процесса.",
+      "start": 10.06,
+      "duration": 3.82,
+      "file": "hub/source/src/assets/city-human/02-bid.mp3"
+    },
+    {
+      "heroId": "02-bid",
+      "source": "windows-draft",
+      "language": "ru",
+      "text": "Откат готов. Вайб пусть тоже пристегнётся.",
+      "start": 13.99,
+      "duration": 4.11,
+      "file": "hub/source/src/assets/city-human/02-bid.mp3"
+    },
+    {
+      "heroId": "03-ada",
+      "source": "windows-draft",
+      "language": "ru",
+      "text": "Нашла баг. Он пытался притвориться настройкой.",
+      "start": 0.06,
+      "duration": 3.53,
+      "file": "hub/source/src/assets/city-human/03-ada.mp3"
+    },
+    {
+      "heroId": "03-ada",
+      "source": "windows-draft",
+      "language": "ru",
+      "text": "Воспроизвожу ошибку и проверяю исправление тестами.",
+      "start": 3.7,
+      "duration": 3.97,
+      "file": "hub/source/src/assets/city-human/03-ada.mp3"
+    },
+    {
+      "heroId": "03-ada",
+      "source": "windows-draft",
+      "language": "ru",
+      "text": "Запускаю проверку изменённого участка и его зависимостей.",
+      "start": 7.78,
+      "duration": 4.5,
+      "file": "hub/source/src/assets/city-human/03-ada.mp3"
+    },
+    {
+      "heroId": "03-ada",
+      "source": "windows-draft",
+      "language": "ru",
+      "text": "А я успела навести порядок. У тебя есть три минуты, чтобы всё вернуть.",
+      "start": 12.39,
+      "duration": 4.99,
+      "file": "hub/source/src/assets/city-human/03-ada.mp3"
+    },
+    {
+      "heroId": "03-ada",
+      "source": "windows-draft",
+      "language": "ru",
+      "text": "Траектория точная. Особенно та часть, где банан выбрал Бика.",
+      "start": 17.49,
+      "duration": 4.68,
+      "file": "hub/source/src/assets/city-human/03-ada.mp3"
+    },
+    {
+      "heroId": "03-ada",
+      "source": "windows-draft",
+      "language": "ru",
+      "text": "Результат получен. Ты стоишь хуже.",
+      "start": 22.28,
+      "duration": 2.89,
+      "file": "hub/source/src/assets/city-human/03-ada.mp3"
+    },
+    {
+      "heroId": "03-ada",
+      "source": "windows-draft",
+      "language": "ru",
+      "text": "Если он снова просит доступ к журналу, пусть заведёт задачу.",
+      "start": 25.28,
+      "duration": 3.91,
+      "file": "hub/source/src/assets/city-human/03-ada.mp3"
+    },
+    {
+      "heroId": "03-ada",
+      "source": "windows-draft",
+      "language": "ru",
+      "text": "Я рядом. Щит можешь перестать предъявлять каждой гайке.",
+      "start": 29.3,
+      "duration": 3.92,
+      "file": "hub/source/src/assets/city-human/03-ada.mp3"
+    },
+    {
+      "heroId": "03-ada",
+      "source": "windows-draft",
+      "language": "ru",
+      "text": "Вижу. Ещё шаг, и победит стенка.",
+      "start": 33.33,
+      "duration": 3.24,
+      "file": "hub/source/src/assets/city-human/03-ada.mp3"
+    },
+    {
+      "heroId": "03-ada",
+      "source": "windows-draft",
+      "language": "ru",
+      "text": "Отлично. Округлю твою очередь мыть кружки в большую сторону.",
+      "start": 36.68,
+      "duration": 4.33,
+      "file": "hub/source/src/assets/city-human/03-ada.mp3"
+    },
+    {
+      "heroId": "03-ada",
+      "source": "windows-draft",
+      "language": "ru",
+      "text": "Каску оставляем. Твой способ проверки отправляем на ревью.",
+      "start": 41.12,
+      "duration": 4.38,
+      "file": "hub/source/src/assets/city-human/03-ada.mp3"
+    },
+    {
+      "heroId": "03-ada",
+      "source": "windows-draft",
+      "language": "ru",
+      "text": "Разумеется. Утка пока единственная не открыла вторую вкладку.",
+      "start": 45.61,
+      "duration": 4.48,
+      "file": "hub/source/src/assets/city-human/03-ada.mp3"
+    },
+    {
+      "heroId": "03-ada",
+      "source": "windows-draft",
+      "language": "ru",
+      "text": "Правая уже всё подписала. Давай хотя бы в один ритм.",
+      "start": 50.2,
+      "duration": 3.8,
+      "file": "hub/source/src/assets/city-human/03-ada.mp3"
+    },
+    {
+      "heroId": "03-ada",
+      "source": "windows-draft",
+      "language": "ru",
+      "text": "Попал. Сохраним этот результат до следующего обновления.",
+      "start": 54.11,
+      "duration": 4.1,
+      "file": "hub/source/src/assets/city-human/03-ada.mp3"
+    },
+    {
+      "heroId": "03-ada",
+      "source": "windows-draft",
+      "language": "ru",
+      "text": "Пусть отдыхает. Его обязанности уже взяла на себя пешка.",
+      "start": 58.32,
+      "duration": 4.25,
+      "file": "hub/source/src/assets/city-human/03-ada.mp3"
+    },
+    {
+      "heroId": "03-ada",
+      "source": "windows-draft",
+      "language": "ru",
+      "text": "Хорошо. Теперь повтори это без помощи случайности.",
+      "start": 62.68,
+      "duration": 3.8,
+      "file": "hub/source/src/assets/city-human/03-ada.mp3"
+    },
+    {
+      "heroId": "03-ada",
+      "source": "windows-draft",
+      "language": "ru",
+      "text": "Поздравляю. Теперь ты отвечаешь за распределение вафель.",
+      "start": 66.59,
+      "duration": 3.98,
+      "file": "hub/source/src/assets/city-human/03-ada.mp3"
+    },
+    {
+      "heroId": "03-ada",
+      "source": "windows-draft",
+      "language": "ru",
+      "text": "Переверни лист. Если всё ещё подвал, позовём архитектора.",
+      "start": 70.68,
+      "duration": 4.58,
+      "file": "hub/source/src/assets/city-human/03-ada.mp3"
+    },
+    {
+      "heroId": "03-ada",
+      "source": "windows-draft",
+      "language": "ru",
+      "text": "Покупатель бросил корзину. Корзина открыла тикет.",
+      "start": 75.37,
+      "duration": 3.66,
+      "file": "hub/source/src/assets/city-human/03-ada.mp3"
+    },
+    {
+      "heroId": "03-ada",
+      "source": "windows-draft",
+      "language": "ru",
+      "text": "Оплата прошла. Я бы доверяла ей чуть больше, если бы тест тоже прошёл.",
+      "start": 79.14,
+      "duration": 5.2,
+      "file": "hub/source/src/assets/city-human/03-ada.mp3"
+    },
+    {
+      "heroId": "04-ori",
+      "source": "windows-draft",
+      "language": "ru",
+      "text": "Я нашёл короткий путь. Он всего на два обхода длиннее.",
+      "start": 0.06,
+      "duration": 3.58,
+      "file": "hub/source/src/assets/city-human/04-ori.mp3"
+    },
+    {
+      "heroId": "04-ori",
+      "source": "windows-draft",
+      "language": "ru",
+      "text": "Сверяю порядок шагов и зависимости между операциями.",
+      "start": 3.75,
+      "duration": 3.74,
+      "file": "hub/source/src/assets/city-human/04-ori.mp3"
+    },
+    {
+      "heroId": "04-ori",
+      "source": "windows-draft",
+      "language": "ru",
+      "text": "Проверяю, какой этап готов к запуску без ожидания.",
+      "start": 7.6,
+      "duration": 3.67,
+      "file": "hub/source/src/assets/city-human/04-ori.mp3"
+    },
+    {
+      "heroId": "04-ori",
+      "source": "windows-draft",
+      "language": "ru",
+      "text": "Короткий путь нашёлся. Оказалось, его звали документация.",
+      "start": 11.38,
+      "duration": 4.11,
+      "file": "hub/source/src/assets/city-human/04-ori.mp3"
+    },
+    {
+      "heroId": "05-evi",
+      "source": "windows-draft",
+      "language": "ru",
+      "text": "Интересно. Я сейчас скажу это ещё раз, но уже над журналом.",
+      "start": 0.06,
+      "duration": 5.79,
+      "file": "hub/source/src/assets/city-human/05-evi.mp3"
+    },
+    {
+      "heroId": "05-evi",
+      "source": "windows-draft",
+      "language": "ru",
+      "text": "Проверяю изменения, права доступа и обработку ошибок.",
+      "start": 5.96,
+      "duration": 4.41,
+      "file": "hub/source/src/assets/city-human/05-evi.mp3"
+    },
+    {
+      "heroId": "05-evi",
+      "source": "windows-draft",
+      "language": "ru",
+      "text": "Сверяю результат с условиями приёмки перед передачей.",
+      "start": 10.48,
+      "duration": 4.05,
+      "file": "hub/source/src/assets/city-human/05-evi.mp3"
+    },
+    {
+      "heroId": "05-evi",
+      "source": "windows-draft",
+      "language": "ru",
+      "text": "На ревью всё было тихо. Даже ошибка притворилась комментарием.",
+      "start": 14.64,
+      "duration": 5.33,
+      "file": "hub/source/src/assets/city-human/05-evi.mp3"
+    },
+    {
+      "heroId": "06-sofa",
+      "source": "windows-draft",
+      "language": "ru",
+      "text": "Записала договорённость. Она теперь переживёт даже пятницу.",
+      "start": 0.06,
+      "duration": 5.34,
+      "file": "hub/source/src/assets/city-human/06-sofa.mp3"
+    },
+    {
+      "heroId": "06-sofa",
+      "source": "windows-draft",
+      "language": "ru",
+      "text": "Фиксирую решение, ответственного и следующий шаг.",
+      "start": 5.51,
+      "duration": 4.08,
+      "file": "hub/source/src/assets/city-human/06-sofa.mp3"
+    },
+    {
+      "heroId": "06-sofa",
+      "source": "windows-draft",
+      "language": "ru",
+      "text": "Обновляю описание процесса по подтверждённым изменениям.",
+      "start": 9.7,
+      "duration": 4.33,
+      "file": "hub/source/src/assets/city-human/06-sofa.mp3"
+    },
+    {
+      "heroId": "06-sofa",
+      "source": "windows-draft",
+      "language": "ru",
+      "text": "Витрина красивая. Ценник пока работает в жанре загадки.",
+      "start": 14.14,
+      "duration": 5.16,
+      "file": "hub/source/src/assets/city-human/06-sofa.mp3"
+    },
+    {
+      "heroId": "07-pip",
+      "source": "windows-draft",
+      "language": "ru",
+      "text": "Я проверил крайний случай. Крайний случай проверил меня.",
+      "start": 0.06,
+      "duration": 3.67,
+      "file": "hub/source/src/assets/city-human/07-pip.mp3"
+    },
+    {
+      "heroId": "07-pip",
+      "source": "windows-draft",
+      "language": "ru",
+      "text": "Проверяю обычный, пустой и пограничный ввод.",
+      "start": 3.84,
+      "duration": 3.19,
+      "file": "hub/source/src/assets/city-human/07-pip.mp3"
+    },
+    {
+      "heroId": "07-pip",
+      "source": "windows-draft",
+      "language": "ru",
+      "text": "Повторяю сценарий, чтобы убедиться, что результат воспроизводится.",
+      "start": 7.14,
+      "duration": 4.71,
+      "file": "hub/source/src/assets/city-human/07-pip.mp3"
+    },
+    {
+      "heroId": "07-pip",
+      "source": "windows-draft",
+      "language": "ru",
+      "text": "О, ты вернулся. Мои отчёты уже начали скучать по твоим замечаниям.",
+      "start": 11.96,
+      "duration": 4.39,
+      "file": "hub/source/src/assets/city-human/07-pip.mp3"
+    },
+    {
+      "heroId": "07-pip",
+      "source": "windows-draft",
+      "language": "ru",
+      "text": "Я бросил банан по расчёту. По чьему, уточню после приземления.",
+      "start": 16.46,
+      "duration": 4.34,
+      "file": "hub/source/src/assets/city-human/07-pip.mp3"
+    },
+    {
+      "heroId": "07-pip",
+      "source": "windows-draft",
+      "language": "ru",
+      "text": "Я проверял, крепко ли ты стоишь на ногах.",
+      "start": 20.91,
+      "duration": 2.34,
+      "file": "hub/source/src/assets/city-human/07-pip.mp3"
+    },
+    {
+      "heroId": "07-pip",
+      "source": "windows-draft",
+      "language": "ru",
+      "text": "Открой коробку. Там сюрприз. Он уже подписал накладную.",
+      "start": 23.36,
+      "duration": 4.42,
+      "file": "hub/source/src/assets/city-human/07-pip.mp3"
+    },
+    {
+      "heroId": "07-pip",
+      "source": "windows-draft",
+      "language": "ru",
+      "text": "Держу щит. Кто-нибудь держит меня?",
+      "start": 27.89,
+      "duration": 2.52,
+      "file": "hub/source/src/assets/city-human/07-pip.mp3"
+    },
+    {
+      "heroId": "07-pip",
+      "source": "windows-draft",
+      "language": "ru",
+      "text": "У меня тактика. Я очень убедительно отступаю.",
+      "start": 30.52,
+      "duration": 3.14,
+      "file": "hub/source/src/assets/city-human/07-pip.mp3"
+    },
+    {
+      "heroId": "07-pip",
+      "source": "windows-draft",
+      "language": "ru",
+      "text": "Я оставил тебе половину пряника. По очень смелой системе округления.",
+      "start": 33.77,
+      "duration": 4.46,
+      "file": "hub/source/src/assets/city-human/07-pip.mp3"
+    },
+    {
+      "heroId": "07-pip",
+      "source": "windows-draft",
+      "language": "ru",
+      "text": "Покрытие скользкое. Проверено самым дорогим способом.",
+      "start": 38.34,
+      "duration": 3.5,
+      "file": "hub/source/src/assets/city-human/07-pip.mp3"
+    },
+    {
+      "heroId": "07-pip",
+      "source": "windows-draft",
+      "language": "ru",
+      "text": "Утка поняла мою схему с первого раза.",
+      "start": 41.95,
+      "duration": 1.98,
+      "file": "hub/source/src/assets/city-human/07-pip.mp3"
+    },
+    {
+      "heroId": "07-pip",
+      "source": "windows-draft",
+      "language": "ru",
+      "text": "Я придумал танец сборки. Левая нога ждёт подтверждения.",
+      "start": 44.04,
+      "duration": 3.71,
+      "file": "hub/source/src/assets/city-human/07-pip.mp3"
+    },
+    {
+      "heroId": "07-pip",
+      "source": "windows-draft",
+      "language": "ru",
+      "text": "Держи пять. Если промахнусь, засчитаем как новый жест.",
+      "start": 47.86,
+      "duration": 3.82,
+      "file": "hub/source/src/assets/city-human/07-pip.mp3"
+    },
+    {
+      "heroId": "07-pip",
+      "source": "windows-draft",
+      "language": "ru",
+      "text": "Мой конь ушёл в отпуск. Служебная записка у короля.",
+      "start": 51.79,
+      "duration": 3.42,
+      "file": "hub/source/src/assets/city-human/07-pip.mp3"
+    },
+    {
+      "heroId": "07-pip",
+      "source": "windows-draft",
+      "language": "ru",
+      "text": "Бутылка встала. Я тоже удивлён, но держусь уверенно.",
+      "start": 55.32,
+      "duration": 3.62,
+      "file": "hub/source/src/assets/city-human/07-pip.mp3"
+    },
+    {
+      "heroId": "07-pip",
+      "source": "windows-draft",
+      "language": "ru",
+      "text": "Автомат дал мне две вафли. Я считаю это повышением.",
+      "start": 59.05,
+      "duration": 3.5,
+      "file": "hub/source/src/assets/city-human/07-pip.mp3"
+    },
+    {
+      "heroId": "07-pip",
+      "source": "windows-draft",
+      "language": "ru",
+      "text": "Я развернул план. Теперь у здания отличный подвал на крыше.",
+      "start": 62.66,
+      "duration": 3.82,
+      "file": "hub/source/src/assets/city-human/07-pip.mp3"
+    },
+    {
+      "heroId": "07-pip",
+      "source": "windows-draft",
+      "language": "ru",
+      "text": "Заказ нашёлся. Он просто решил провести выходные в кеше.",
+      "start": 66.59,
+      "duration": 3.84,
+      "file": "hub/source/src/assets/city-human/07-pip.mp3"
+    },
+    {
+      "heroId": "07-pip",
+      "source": "windows-draft",
+      "language": "ru",
+      "text": "Я записал баг как достижение. Достижение потребовало горячий фикс.",
+      "start": 70.54,
+      "duration": 4.42,
+      "file": "hub/source/src/assets/city-human/07-pip.mp3"
+    },
+    {
+      "heroId": "08-patch",
+      "source": "windows-draft",
+      "language": "ru",
+      "text": "Починил. Теперь осторожно знакомлю это с остальной системой.",
+      "start": 0.06,
+      "duration": 4.08,
+      "file": "hub/source/src/assets/city-human/08-patch.mp3"
+    },
+    {
+      "heroId": "08-patch",
+      "source": "windows-draft",
+      "language": "ru",
+      "text": "Проверяю совместимость компонентов после изменения.",
+      "start": 4.25,
+      "duration": 3.42,
+      "file": "hub/source/src/assets/city-human/08-patch.mp3"
+    },
+    {
+      "heroId": "08-patch",
+      "source": "windows-draft",
+      "language": "ru",
+      "text": "Сверяю обработку отказов и повторное выполнение операции.",
+      "start": 7.78,
+      "duration": 4.13,
+      "file": "hub/source/src/assets/city-human/08-patch.mp3"
+    },
+    {
+      "heroId": "08-patch",
+      "source": "windows-draft",
+      "language": "ru",
+      "text": "Починил повторную оплату. Шутку всё ещё можно повторить.",
+      "start": 12.02,
+      "duration": 4.18,
+      "file": "hub/source/src/assets/city-human/08-patch.mp3"
+    },
+    {
+      "heroId": "09-adam",
+      "source": "windows-draft",
+      "language": "ru",
+      "text": "Поднимаем на три. Пип, два с половиной ещё не три.",
+      "start": 0.06,
+      "duration": 4.2,
+      "file": "hub/source/src/assets/city-human/09-adam.mp3"
+    },
+    {
+      "heroId": "09-adam",
+      "source": "windows-draft",
+      "language": "ru",
+      "text": "Сверяю распределение работы и порядок передачи результата.",
+      "start": 4.37,
+      "duration": 3.93,
+      "file": "hub/source/src/assets/city-human/09-adam.mp3"
+    },
+    {
+      "heroId": "09-adam",
+      "source": "windows-draft",
+      "language": "ru",
+      "text": "Проверяю готовность смежных операций перед следующим этапом.",
+      "start": 8.41,
+      "duration": 3.94,
+      "file": "hub/source/src/assets/city-human/09-adam.mp3"
+    },
+    {
+      "heroId": "09-adam",
+      "source": "windows-draft",
+      "language": "ru",
+      "text": "Тот, кто сказал «всего одна правка», сегодня ведёт экскурсию по зависимостям.",
+      "start": 12.46,
+      "duration": 5.81,
+      "file": "hub/source/src/assets/city-human/09-adam.mp3"
+    },
+    {
+      "heroId": "01-vabes",
+      "source": "windows-greeting-draft",
+      "language": "ru",
+      "text": "Я Вабес. Расскажи задумку — начнём с хорошего плана, а не с семнадцати кнопок.",
+      "start": 0,
+      "duration": 7.204,
+      "file": "brand/agents/voice-greetings-v01/ru/01-vabes.mp3"
+    },
+    {
+      "heroId": "02-bid",
+      "source": "windows-greeting-draft",
+      "language": "ru",
+      "text": "Я Бик. Капот открыт, чек-лист рядом. Сначала проверим крепления, потом полетим!",
+      "start": 0,
+      "duration": 8.297,
+      "file": "brand/agents/voice-greetings-v01/ru/02-bid.mp3"
+    },
+    {
+      "heroId": "03-ada",
+      "source": "windows-greeting-draft",
+      "language": "ru",
+      "text": "Я Ада. Покажи любопытную задачу! Только спагетти оставим на обед, а не в коде.",
+      "start": 0,
+      "duration": 8.735,
+      "file": "brand/agents/voice-greetings-v01/ru/03-ada.mp3"
+    },
+    {
+      "heroId": "04-ori",
+      "source": "windows-greeting-draft",
+      "language": "ru",
+      "text": "Я Ори. Идей много? Отлично. Выстроим их в очередь, чтобы вдохновение не толкалось.",
+      "start": 0,
+      "duration": 8.786,
+      "file": "brand/agents/voice-greetings-v01/ru/04-ori.mp3"
+    },
+    {
+      "heroId": "05-evi",
+      "source": "windows-greeting-draft",
+      "language": "ru",
+      "text": "Я Эви. Всё выглядит прекрасно. А теперь мой любимый вопрос: что мы ещё не проверили?",
+      "start": 0,
+      "duration": 8.775,
+      "file": "brand/agents/voice-greetings-v01/ru/05-evi.mp3"
+    },
+    {
+      "heroId": "06-sofa",
+      "source": "windows-greeting-draft",
+      "language": "ru",
+      "text": "Я Софа. Присаживайся. Разложим мысли по полочкам и оставим понятную заметку для будущих нас.",
+      "start": 0,
+      "duration": 9.965,
+      "file": "brand/agents/voice-greetings-v01/ru/06-sofa.mp3"
+    },
+    {
+      "heroId": "07-pip",
+      "source": "windows-greeting-draft",
+      "language": "ru",
+      "text": "Я Пип. А если нажать дважды? Или вообще ничего не ввести? Обожаю хорошие вопросы!",
+      "start": 0,
+      "duration": 8.69,
+      "file": "brand/agents/voice-greetings-v01/ru/07-pip.mp3"
+    },
+    {
+      "heroId": "08-patch",
+      "source": "windows-greeting-draft",
+      "language": "ru",
+      "text": "Я Патч, близнец Пипа. Вчера работало? Прекрасное начало детектива. Посмотрим, какие остались следы.",
+      "start": 0,
+      "duration": 10.536,
+      "file": "brand/agents/voice-greetings-v01/ru/08-patch.mp3"
+    },
+    {
+      "heroId": "01-vabes",
+      "source": "user-recording",
+      "language": "skvora",
+      "start": 0.075,
+      "duration": 0.484833,
+      "file": "hub/source/src/assets/squora/01-vabes.mp3",
+      "live": true,
+      "pitchRate": 1.48,
+      "gain": 2.1761
+    },
+    {
+      "heroId": "01-vabes",
+      "source": "user-recording",
+      "language": "skvora",
+      "start": 0.689833,
+      "duration": 0.515125,
+      "file": "hub/source/src/assets/squora/01-vabes.mp3",
+      "live": true,
+      "pitchRate": 1.4742,
+      "gain": 2.0546
+    },
+    {
+      "heroId": "01-vabes",
+      "source": "user-recording",
+      "language": "skvora",
+      "start": 1.334958,
+      "duration": 0.818167,
+      "file": "hub/source/src/assets/squora/01-vabes.mp3",
+      "live": true,
+      "pitchRate": 1.4742,
+      "gain": 2.0094
+    },
+    {
+      "heroId": "01-vabes",
+      "source": "user-recording",
+      "language": "skvora",
+      "start": 2.283125,
+      "duration": 0.444417,
+      "file": "hub/source/src/assets/squora/01-vabes.mp3",
+      "live": true,
+      "pitchRate": 1.06,
+      "gain": 2.0941
+    },
+    {
+      "heroId": "01-vabes",
+      "source": "user-recording",
+      "language": "skvora",
+      "start": 2.857542,
+      "duration": 0.656542,
+      "file": "hub/source/src/assets/squora/01-vabes.mp3",
+      "live": true,
+      "pitchRate": 1.48,
+      "gain": 2.069
+    },
+    {
+      "heroId": "01-vabes",
+      "source": "user-recording",
+      "language": "skvora",
+      "start": 3.644083,
+      "duration": 0.686833,
+      "file": "hub/source/src/assets/squora/01-vabes.mp3",
+      "live": true,
+      "pitchRate": 1.48,
+      "gain": 2.0507
+    },
+    {
+      "heroId": "01-vabes",
+      "source": "user-recording",
+      "language": "skvora",
+      "start": 4.460917,
+      "duration": 0.696958,
+      "file": "hub/source/src/assets/squora/01-vabes.mp3",
+      "live": true,
+      "pitchRate": 1.48,
+      "gain": 1.9779
+    },
+    {
+      "heroId": "01-vabes",
+      "source": "user-recording",
+      "language": "skvora",
+      "start": 5.287875,
+      "duration": 0.666625,
+      "file": "hub/source/src/assets/squora/01-vabes.mp3",
+      "live": true,
+      "pitchRate": 1.48,
+      "gain": 1.9906
+    },
+    {
+      "heroId": "02-bid",
+      "source": "user-recording",
+      "language": "skvora",
+      "start": 0.075,
+      "duration": 0.846917,
+      "file": "hub/source/src/assets/squora/02-bid.mp3",
+      "live": true,
+      "pitchRate": 1.48,
+      "gain": 1.9125
+    },
+    {
+      "heroId": "02-bid",
+      "source": "user-recording",
+      "language": "skvora",
+      "start": 1.051917,
+      "duration": 0.612208,
+      "file": "hub/source/src/assets/squora/02-bid.mp3",
+      "live": true,
+      "pitchRate": 1.06,
+      "gain": 1.9671
+    },
+    {
+      "heroId": "02-bid",
+      "source": "user-recording",
+      "language": "skvora",
+      "start": 1.794125,
+      "duration": 0.561208,
+      "file": "hub/source/src/assets/squora/02-bid.mp3",
+      "live": true,
+      "pitchRate": 1.48,
+      "gain": 1.7431
+    },
+    {
+      "heroId": "02-bid",
+      "source": "user-recording",
+      "language": "skvora",
+      "start": 2.485333,
+      "duration": 0.71425,
+      "file": "hub/source/src/assets/squora/02-bid.mp3",
+      "live": true,
+      "pitchRate": 1.1115,
+      "gain": 2.1782
+    },
+    {
+      "heroId": "02-bid",
+      "source": "user-recording",
+      "language": "skvora",
+      "start": 3.329583,
+      "duration": 0.581625,
+      "file": "hub/source/src/assets/squora/02-bid.mp3",
+      "live": true,
+      "pitchRate": 1.4094,
+      "gain": 1.7475
+    },
+    {
+      "heroId": "02-bid",
+      "source": "user-recording",
+      "language": "skvora",
+      "start": 4.041208,
+      "duration": 0.591833,
+      "file": "hub/source/src/assets/squora/02-bid.mp3",
+      "live": true,
+      "pitchRate": 1.48,
+      "gain": 1.8773
+    },
+    {
+      "heroId": "02-bid",
+      "source": "user-recording",
+      "language": "skvora",
+      "start": 4.763042,
+      "duration": 0.71425,
+      "file": "hub/source/src/assets/squora/02-bid.mp3",
+      "live": true,
+      "pitchRate": 1.4667,
+      "gain": 1.9195
+    },
+    {
+      "heroId": "02-bid",
+      "source": "user-recording",
+      "language": "skvora",
+      "start": 5.607292,
+      "duration": 0.632625,
+      "file": "hub/source/src/assets/squora/02-bid.mp3",
+      "live": true,
+      "pitchRate": 1.48,
+      "gain": 1.9639
+    },
+    {
+      "heroId": "03-ada",
+      "source": "user-recording",
+      "language": "skvora",
+      "start": 0.075,
+      "duration": 0.715667,
+      "file": "hub/source/src/assets/squora/03-ada.mp3",
+      "live": true,
+      "pitchRate": 1.34,
+      "gain": 2.0393
+    },
+    {
+      "heroId": "03-ada",
+      "source": "user-recording",
+      "language": "skvora",
+      "start": 0.920667,
+      "duration": 0.5,
+      "file": "hub/source/src/assets/squora/03-ada.mp3",
+      "live": true,
+      "pitchRate": 1.06,
+      "gain": 1.9241
+    },
+    {
+      "heroId": "03-ada",
+      "source": "user-recording",
+      "language": "skvora",
+      "start": 1.550667,
+      "duration": 0.421542,
+      "file": "hub/source/src/assets/squora/03-ada.mp3",
+      "live": true,
+      "pitchRate": 1.3813,
+      "gain": 1.8365
+    },
+    {
+      "heroId": "03-ada",
+      "source": "user-recording",
+      "language": "skvora",
+      "start": 2.102208,
+      "duration": 0.490167,
+      "file": "hub/source/src/assets/squora/03-ada.mp3",
+      "live": true,
+      "pitchRate": 1.48,
+      "gain": 1.7241
+    },
+    {
+      "heroId": "03-ada",
+      "source": "user-recording",
+      "language": "skvora",
+      "start": 2.722375,
+      "duration": 0.549,
+      "file": "hub/source/src/assets/squora/03-ada.mp3",
+      "live": true,
+      "pitchRate": 1.48,
+      "gain": 1.8917
+    },
+    {
+      "heroId": "03-ada",
+      "source": "user-recording",
+      "language": "skvora",
+      "start": 3.401375,
+      "duration": 0.63725,
+      "file": "hub/source/src/assets/squora/03-ada.mp3",
+      "live": true,
+      "pitchRate": 1.48,
+      "gain": 1.9372
+    },
+    {
+      "heroId": "03-ada",
+      "source": "user-recording",
+      "language": "skvora",
+      "start": 4.168625,
+      "duration": 0.843125,
+      "file": "hub/source/src/assets/squora/03-ada.mp3",
+      "live": true,
+      "pitchRate": 1.4517,
+      "gain": 2.0344
+    },
+    {
+      "heroId": "03-ada",
+      "source": "user-recording",
+      "language": "skvora",
+      "start": 5.14175,
+      "duration": 0.676458,
+      "file": "hub/source/src/assets/squora/03-ada.mp3",
+      "live": true,
+      "pitchRate": 1.06,
+      "gain": 2.0902
+    },
+    {
+      "heroId": "04-ori",
+      "source": "user-recording",
+      "language": "skvora",
+      "start": 0.075,
+      "duration": 0.339417,
+      "file": "hub/source/src/assets/squora/04-ori.mp3",
+      "live": true,
+      "pitchRate": 1.4,
+      "gain": 1.9266
+    },
+    {
+      "heroId": "04-ori",
+      "source": "user-recording",
+      "language": "skvora",
+      "start": 0.544417,
+      "duration": 0.69725,
+      "file": "hub/source/src/assets/squora/04-ori.mp3",
+      "live": true,
+      "pitchRate": 1.3533,
+      "gain": 2.0344
+    },
+    {
+      "heroId": "04-ori",
+      "source": "user-recording",
+      "language": "skvora",
+      "start": 1.371667,
+      "duration": 0.825667,
+      "file": "hub/source/src/assets/squora/04-ori.mp3",
+      "live": true,
+      "pitchRate": 1.36,
+      "gain": 2.0099
+    },
+    {
+      "heroId": "04-ori",
+      "source": "user-recording",
+      "language": "skvora",
+      "start": 2.327333,
+      "duration": 0.706417,
+      "file": "hub/source/src/assets/squora/04-ori.mp3",
+      "live": true,
+      "pitchRate": 1.4533,
+      "gain": 2.2
+    },
+    {
+      "heroId": "04-ori",
+      "source": "user-recording",
+      "language": "skvora",
+      "start": 3.16375,
+      "duration": 0.651375,
+      "file": "hub/source/src/assets/squora/04-ori.mp3",
+      "live": true,
+      "pitchRate": 1.2858,
+      "gain": 1.9491
+    },
+    {
+      "heroId": "04-ori",
+      "source": "user-recording",
+      "language": "skvora",
+      "start": 3.945125,
+      "duration": 0.587125,
+      "file": "hub/source/src/assets/squora/04-ori.mp3",
+      "live": true,
+      "pitchRate": 1.4667,
+      "gain": 2.1091
+    },
+    {
+      "heroId": "04-ori",
+      "source": "user-recording",
+      "language": "skvora",
+      "start": 4.66225,
+      "duration": 0.477042,
+      "file": "hub/source/src/assets/squora/04-ori.mp3",
+      "live": true,
+      "pitchRate": 1.48,
+      "gain": 2.0009
+    },
+    {
+      "heroId": "04-ori",
+      "source": "user-recording",
+      "language": "skvora",
+      "start": 5.269292,
+      "duration": 0.788958,
+      "file": "hub/source/src/assets/squora/04-ori.mp3",
+      "live": true,
+      "pitchRate": 1.48,
+      "gain": 1.9267
+    },
+    {
+      "heroId": "05-evi",
+      "source": "user-recording",
+      "language": "skvora",
+      "start": 0.075,
+      "duration": 0.428542,
+      "file": "hub/source/src/assets/squora/05-evi.mp3",
+      "live": true,
+      "pitchRate": 1.48,
+      "gain": 2.1064
+    },
+    {
+      "heroId": "05-evi",
+      "source": "user-recording",
+      "language": "skvora",
+      "start": 0.633542,
+      "duration": 0.418333,
+      "file": "hub/source/src/assets/squora/05-evi.mp3",
+      "live": true,
+      "pitchRate": 1.2936,
+      "gain": 2.0297
+    },
+    {
+      "heroId": "05-evi",
+      "source": "user-recording",
+      "language": "skvora",
+      "start": 1.181875,
+      "duration": 0.795917,
+      "file": "hub/source/src/assets/squora/05-evi.mp3",
+      "live": true,
+      "pitchRate": 1.4087,
+      "gain": 1.9293
+    },
+    {
+      "heroId": "05-evi",
+      "source": "user-recording",
+      "language": "skvora",
+      "start": 2.107792,
+      "duration": 0.908125,
+      "file": "hub/source/src/assets/squora/05-evi.mp3",
+      "live": true,
+      "pitchRate": 1.0925,
+      "gain": 1.8986
+    },
+    {
+      "heroId": "05-evi",
+      "source": "user-recording",
+      "language": "skvora",
+      "start": 3.145917,
+      "duration": 0.520375,
+      "file": "hub/source/src/assets/squora/05-evi.mp3",
+      "live": true,
+      "pitchRate": 1.48,
+      "gain": 1.7885
+    },
+    {
+      "heroId": "05-evi",
+      "source": "user-recording",
+      "language": "skvora",
+      "start": 3.796292,
+      "duration": 0.795917,
+      "file": "hub/source/src/assets/squora/05-evi.mp3",
+      "live": true,
+      "pitchRate": 1.1213,
+      "gain": 1.9717
+    },
+    {
+      "heroId": "05-evi",
+      "source": "user-recording",
+      "language": "skvora",
+      "start": 4.722208,
+      "duration": 0.704042,
+      "file": "hub/source/src/assets/squora/05-evi.mp3",
+      "live": true,
+      "pitchRate": 1.48,
+      "gain": 1.9528
+    },
+    {
+      "heroId": "05-evi",
+      "source": "user-recording",
+      "language": "skvora",
+      "start": 5.55625,
+      "duration": 0.612208,
+      "file": "hub/source/src/assets/squora/05-evi.mp3",
+      "live": true,
+      "pitchRate": 1.06,
+      "gain": 1.9568
+    },
+    {
+      "heroId": "06-sofa",
+      "source": "user-recording",
+      "language": "skvora",
+      "start": 0.075,
+      "duration": 0.739958,
+      "file": "hub/source/src/assets/squora/06-sofa.mp3",
+      "live": true,
+      "pitchRate": 1.4163,
+      "gain": 1.8824
+    },
+    {
+      "heroId": "06-sofa",
+      "source": "user-recording",
+      "language": "skvora",
+      "start": 0.944958,
+      "duration": 0.329958,
+      "file": "hub/source/src/assets/squora/06-sofa.mp3",
+      "live": true,
+      "pitchRate": 1.1412,
+      "gain": 1.8797
+    },
+    {
+      "heroId": "06-sofa",
+      "source": "user-recording",
+      "language": "skvora",
+      "start": 1.404917,
+      "duration": 0.849958,
+      "file": "hub/source/src/assets/squora/06-sofa.mp3",
+      "live": true,
+      "pitchRate": 1.4437,
+      "gain": 2.055
+    },
+    {
+      "heroId": "06-sofa",
+      "source": "user-recording",
+      "language": "skvora",
+      "start": 2.384875,
+      "duration": 0.849958,
+      "file": "hub/source/src/assets/squora/06-sofa.mp3",
+      "live": true,
+      "pitchRate": 1.1756,
+      "gain": 2.0206
+    },
+    {
+      "heroId": "06-sofa",
+      "source": "user-recording",
+      "language": "skvora",
+      "start": 3.364833,
+      "duration": 0.389958,
+      "file": "hub/source/src/assets/squora/06-sofa.mp3",
+      "live": true,
+      "pitchRate": 1.48,
+      "gain": 1.8094
+    },
+    {
+      "heroId": "06-sofa",
+      "source": "user-recording",
+      "language": "skvora",
+      "start": 3.884792,
+      "duration": 0.709958,
+      "file": "hub/source/src/assets/squora/06-sofa.mp3",
+      "live": true,
+      "pitchRate": 1.06,
+      "gain": 2.0586
+    },
+    {
+      "heroId": "06-sofa",
+      "source": "user-recording",
+      "language": "skvora",
+      "start": 4.72475,
+      "duration": 0.269958,
+      "file": "hub/source/src/assets/squora/06-sofa.mp3",
+      "live": true,
+      "pitchRate": 1.48,
+      "gain": 1.8503
+    },
+    {
+      "heroId": "06-sofa",
+      "source": "user-recording",
+      "language": "skvora",
+      "start": 5.124708,
+      "duration": 0.379958,
+      "file": "hub/source/src/assets/squora/06-sofa.mp3",
+      "live": true,
+      "pitchRate": 1.48,
+      "gain": 1.9378
+    },
+    {
+      "heroId": "07-pip",
+      "source": "user-recording",
+      "language": "skvora",
+      "start": 0.075,
+      "duration": 0.441417,
+      "file": "hub/source/src/assets/squora/07-pip.mp3",
+      "live": true,
+      "pitchRate": 1.3,
+      "gain": 1.9054
+    },
+    {
+      "heroId": "07-pip",
+      "source": "user-recording",
+      "language": "skvora",
+      "start": 0.646417,
+      "duration": 0.621625,
+      "file": "hub/source/src/assets/squora/07-pip.mp3",
+      "live": true,
+      "pitchRate": 1.235,
+      "gain": 2.0653
+    },
+    {
+      "heroId": "07-pip",
+      "source": "user-recording",
+      "language": "skvora",
+      "start": 1.398042,
+      "duration": 0.639625,
+      "file": "hub/source/src/assets/squora/07-pip.mp3",
+      "live": true,
+      "pitchRate": 1.365,
+      "gain": 1.7614
+    },
+    {
+      "heroId": "07-pip",
+      "source": "user-recording",
+      "language": "skvora",
+      "start": 2.167667,
+      "duration": 0.630625,
+      "file": "hub/source/src/assets/squora/07-pip.mp3",
+      "live": true,
+      "pitchRate": 1.48,
+      "gain": 1.8442
+    },
+    {
+      "heroId": "07-pip",
+      "source": "user-recording",
+      "language": "skvora",
+      "start": 2.928292,
+      "duration": 0.621625,
+      "file": "hub/source/src/assets/squora/07-pip.mp3",
+      "live": true,
+      "pitchRate": 1.06,
+      "gain": 1.9753
+    },
+    {
+      "heroId": "07-pip",
+      "source": "user-recording",
+      "language": "skvora",
+      "start": 3.679917,
+      "duration": 0.639625,
+      "file": "hub/source/src/assets/squora/07-pip.mp3",
+      "live": true,
+      "pitchRate": 1.06,
+      "gain": 2.0375
+    },
+    {
+      "heroId": "07-pip",
+      "source": "user-recording",
+      "language": "skvora",
+      "start": 4.449542,
+      "duration": 0.702667,
+      "file": "hub/source/src/assets/squora/07-pip.mp3",
+      "live": true,
+      "pitchRate": 1.06,
+      "gain": 1.8072
+    },
+    {
+      "heroId": "07-pip",
+      "source": "user-recording",
+      "language": "skvora",
+      "start": 5.282208,
+      "duration": 0.297292,
+      "file": "hub/source/src/assets/squora/07-pip.mp3",
+      "live": true,
+      "pitchRate": 1.48,
+      "gain": 1.8812
+    },
+    {
+      "heroId": "08-patch",
+      "source": "user-recording",
+      "language": "skvora",
+      "start": 0.075,
+      "duration": 0.563083,
+      "file": "hub/source/src/assets/squora/08-patch.mp3",
+      "live": true,
+      "pitchRate": 1.4375,
+      "gain": 1.7112
+    },
+    {
+      "heroId": "08-patch",
+      "source": "user-recording",
+      "language": "skvora",
+      "start": 0.768083,
+      "duration": 0.776667,
+      "file": "hub/source/src/assets/squora/08-patch.mp3",
+      "live": true,
+      "pitchRate": 1.3594,
+      "gain": 2.0351
+    },
+    {
+      "heroId": "08-patch",
+      "source": "user-recording",
+      "language": "skvora",
+      "start": 1.67475,
+      "duration": 0.8155,
+      "file": "hub/source/src/assets/squora/08-patch.mp3",
+      "live": true,
+      "pitchRate": 1.4688,
+      "gain": 1.9182
+    },
+    {
+      "heroId": "08-patch",
+      "source": "user-recording",
+      "language": "skvora",
+      "start": 2.62025,
+      "duration": 0.592208,
+      "file": "hub/source/src/assets/squora/08-patch.mp3",
+      "live": true,
+      "pitchRate": 1.0781,
+      "gain": 1.8207
+    },
+    {
+      "heroId": "08-patch",
+      "source": "user-recording",
+      "language": "skvora",
+      "start": 3.342458,
+      "duration": 0.417458,
+      "file": "hub/source/src/assets/squora/08-patch.mp3",
+      "live": true,
+      "pitchRate": 1.1404,
+      "gain": 1.7428
+    },
+    {
+      "heroId": "08-patch",
+      "source": "user-recording",
+      "language": "skvora",
+      "start": 3.889917,
+      "duration": 0.436875,
+      "file": "hub/source/src/assets/squora/08-patch.mp3",
+      "live": true,
+      "pitchRate": 1.0625,
+      "gain": 1.9738
+    },
+    {
+      "heroId": "08-patch",
+      "source": "user-recording",
+      "language": "skvora",
+      "start": 4.456792,
+      "duration": 0.543667,
+      "file": "hub/source/src/assets/squora/08-patch.mp3",
+      "live": true,
+      "pitchRate": 1.48,
+      "gain": 1.8816
+    },
+    {
+      "heroId": "08-patch",
+      "source": "user-recording",
+      "language": "skvora",
+      "start": 5.130458,
+      "duration": 0.563083,
+      "file": "hub/source/src/assets/squora/08-patch.mp3",
+      "live": true,
+      "pitchRate": 1.48,
+      "gain": 1.8944
+    },
+    {
+      "heroId": "09-adam",
+      "source": "user-recording",
+      "language": "skvora",
+      "start": 0.075,
+      "duration": 0.709958,
+      "file": "hub/source/src/assets/squora/09-adam.mp3",
+      "live": true,
+      "pitchRate": 1.4625,
+      "gain": 1.7992
+    },
+    {
+      "heroId": "09-adam",
+      "source": "user-recording",
+      "language": "skvora",
+      "start": 0.914958,
+      "duration": 0.499958,
+      "file": "hub/source/src/assets/squora/09-adam.mp3",
+      "live": true,
+      "pitchRate": 1.4124,
+      "gain": 1.9545
+    },
+    {
+      "heroId": "09-adam",
+      "source": "user-recording",
+      "language": "skvora",
+      "start": 1.544917,
+      "duration": 0.929958,
+      "file": "hub/source/src/assets/squora/09-adam.mp3",
+      "live": true,
+      "pitchRate": 1.48,
+      "gain": 2.0959
+    },
+    {
+      "heroId": "09-adam",
+      "source": "user-recording",
+      "language": "skvora",
+      "start": 2.604875,
+      "duration": 0.919958,
+      "file": "hub/source/src/assets/squora/09-adam.mp3",
+      "live": true,
+      "pitchRate": 1.48,
+      "gain": 2.1128
+    },
+    {
+      "heroId": "09-adam",
+      "source": "user-recording",
+      "language": "skvora",
+      "start": 3.654833,
+      "duration": 0.619958,
+      "file": "hub/source/src/assets/squora/09-adam.mp3",
+      "live": true,
+      "pitchRate": 1.225,
+      "gain": 2.0254
+    },
+    {
+      "heroId": "09-adam",
+      "source": "user-recording",
+      "language": "skvora",
+      "start": 4.404792,
+      "duration": 0.639958,
+      "file": "hub/source/src/assets/squora/09-adam.mp3",
+      "live": true,
+      "pitchRate": 1.375,
+      "gain": 1.8586
+    },
+    {
+      "heroId": "09-adam",
+      "source": "user-recording",
+      "language": "skvora",
+      "start": 5.17475,
+      "duration": 0.709958,
+      "file": "hub/source/src/assets/squora/09-adam.mp3",
+      "live": true,
+      "pitchRate": 1.449,
+      "gain": 2.0014
+    },
+    {
+      "heroId": "09-adam",
+      "source": "user-recording",
+      "language": "skvora",
+      "start": 6.014708,
+      "duration": 0.389958,
+      "file": "hub/source/src/assets/squora/09-adam.mp3",
+      "live": true,
+      "pitchRate": 1.48,
+      "gain": 1.9633
+    }
+  ]
+}

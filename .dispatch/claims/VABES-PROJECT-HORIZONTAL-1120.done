@@ -1,0 +1,21 @@
+{
+  "unit": "VABES-PROJECT-HORIZONTAL-1120",
+  "timestamp": "2026-11-20T13:01:33.5070947+08:00",
+  "owner": "Codex manual",
+  "worktree": ".worktrees/codex-project-interior-1119",
+  "files": [
+    "app/lib/project-nav-model.mjs",
+    "app/lib/project-nav-model.test.mjs",
+    "app/lib/project-plan-launch.mjs",
+    "tools/build-project-plan-launch.mjs",
+    "app/project-nav-1120.css",
+    "tools/prepare-project-nav-1120.mjs",
+    "tools/project-nav-1120-fixture.py",
+    "docs/audit-2026-11-11/evidence/VABES-PROJECT-HORIZONTAL-1120.en.md",
+    ".tmp/project-nav-1120/"
+  ],
+  "boundary": "Horizontal project navigation and focused fixtures. Shared app/index.html read-only, staged owner patch only. No monitor, chat/composer, registry, providers, runtime or cycle changes.",
+  "status": "READY_FOR_REVIEW",
+  "result": "980d439a0749b6a5ae2d672b42440e50ead28a7f",
+  "ownerPatch": ".worktrees/codex-project-interior-1119/.tmp/project-nav-1120/verified/owner.patch"
+}

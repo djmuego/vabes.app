@@ -1,0 +1,10 @@
+{
+  "task": "LIBRARY-MAC-BASE-INDEX-1121",
+  "base": "bacfa1b8cb4a8d86085e9254138775adb2cb0f54",
+  "at": "2026-11-21T02:52:50.4903951+08:00",
+  "files": [
+    "plans/library-mac-acceptance-1121.en.md"
+  ],
+  "status": "ACTIVE",
+  "worktree": ".worktrees/codex-materials-e2e-1120"
+}

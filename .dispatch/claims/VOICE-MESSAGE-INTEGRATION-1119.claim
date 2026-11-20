@@ -1,0 +1,20 @@
+{
+  "base": "a9010631aea099d2bcaf4dbd9e8d2584072c05e4",
+  "worktree": ".worktrees/codex-voice-cpu-playback-1",
+  "owner": "Codex manual message playback handoff",
+  "at": "2026-11-19T06:27:47.8272007+08:00",
+  "scope": "New adapter, fixed static handler, reviewable source transforms, focused fixtures and exact handoff. All existing 3d270c8 source and shared index/monitor/call/UI files read-only; no duplicate N08 claim, measurement rerun, providers, live config/cycles/deployment or characters.",
+  "status": "RELEASED_HANDOFF_READY",
+  "task": "VOICE-MESSAGE-INTEGRATION-1119",
+  "files": [
+    "tools/voice-cpu-pilot/message-playback.mjs",
+    "tools/voice-cpu-pilot/message-playback-api.mjs",
+    "tools/voice-cpu-pilot/prepare-message-playback.mjs",
+    "tools/voice-cpu-pilot/message-playback.test.mjs",
+    "docs/audit-2026-11-11/evidence/VOICE-MESSAGE-INTEGRATION-1119.en.md",
+    "docs/audit-2026-11-11/evidence/VOICE-MESSAGE-INTEGRATION-1119.patch",
+    "docs/audit-2026-11-11/evidence/VOICE-MESSAGE-INTEGRATION-1119.json"
+  ],
+  "revision": "c04d3a794f8d4faa7bf05f99c3f3418dda8d4131",
+  "releasedAt": "2026-11-19T06:38:00.0008972+08:00"
+}

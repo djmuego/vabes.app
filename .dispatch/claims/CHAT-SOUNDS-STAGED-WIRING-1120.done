@@ -1,0 +1,16 @@
+{
+  "at": "2026-11-20T13:52:33.4639724+08:00",
+  "scope": "Sound integration fixture and evidence only. Pin exact navigation 980d439 staged combined HTML and speech e5cd789 sources read-only. Verify proposed listener/source lifecycle and missing runtime contracts with fake devices/transport. No shared/runtime/UI, provider, cycle, deployment, Cyber or character changes.",
+  "worktree": ".worktrees/codex-chat-sounds-1119",
+  "status": "RELEASED_EVIDENCE_READY",
+  "task": "CHAT-SOUNDS-STAGED-WIRING-1120",
+  "owner": "Codex isolated staged sound wiring proof",
+  "base": "828b673fabd54538f5cff287a99c70d0405c4772",
+  "files": [
+    "app/lib/fixtures/chat-sound-staged-integration.mjs",
+    "docs/audit-2026-11-11/evidence/CHAT-SOUNDS-1120-staged-integration.probe.mjs",
+    "docs/audit-2026-11-11/evidence/CHAT-SOUNDS-1120-staged-integration.en.md"
+  ],
+  "revision": "7c910388f3e7d5d901db8e96c3ddda7588600f40",
+  "result": "10/10 explicit staged integration checks; independent10/10. Six positive traces/four contract-defect reproductions. Exact staged nav/source and real speech factory/client exercised with fake transport/devices and synthetic Back-refresh. Proposed publisher, exclusive ordinary delegation and onPlayback bridge are missing from pinned runtime. Window pagehide and singleton cleanup verified. Evidence only."
+}

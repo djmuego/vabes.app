@@ -1,12 +1,19 @@
 /**
  * Settings → Подключения: MCP vibes.app + LLM routing (loopback /api/owl + /api/mcp).
  */
-import { MCP_CONNECTOR_CATALOG } from './lib/mcp-connector-catalog.mjs';
 import {
   PLANNING_DEFAULT_ARCHITECT_CHANNEL,
   PLANNING_ARCHITECT_ROUTE_AUTO_ID,
   normalizePlanningRouteSelection,
 } from './lib/planning-compose-options.mjs';
+
+// Display metadata only. The server owns executable presets and secret handling.
+const MCP_CONNECTOR_CATALOG = [
+  { id: 'vibes-app', label: 'MCP Vabes', kind: 'builtin', icon: '/mascot/vabes-mcp.svg' },
+  { id: 'cursor', label: 'Cursor (subscription CLI)', kind: 'subscription-cli' },
+  { id: 'codex', label: 'Codex (subscription CLI)', kind: 'subscription-cli' },
+  { id: 'github', label: 'GitHub (read-only)', kind: 'stdio' },
+];
 
 const HEROES = [
   { id: '01-vabes', ru: 'Vabes', en: 'Vabes' },
@@ -42,7 +49,107 @@ async function owlSave(patch, lang) {
   return j.owl;
 }
 
-function mcpServerSummary(mcp, lang) {
+function connectorProviderLabel(row, lang) {
+  const names = { codex: 'Codex', cursor: 'Cursor', claude: 'Claude Code' };
+  return names[row.id] || row.id;
+}
+
+function connectorStatusPhrase(row, lang) {
+  if (row.available) return tx(lang, 'доступен', 'available');
+  if (row.blockedUntil) return tx(lang, `лимит до ${row.blockedUntil}`, `limit until ${row.blockedUntil}`);
+  if (row.lastFailure?.class) return tx(lang, `ошибка: ${row.lastFailure.class}`, `error: ${row.lastFailure.class}`);
+  return tx(lang, 'неизвестно', 'unknown');
+}
+
+function renderConnectorTruthTables(host, connectorStatus, lang) {
+  let block = host.querySelector('#settingConnectorTruthHost');
+  if (!block) {
+    block = document.createElement('div');
+    block.id = 'settingConnectorTruthHost';
+    block.className = 'connections-status-schema';
+    host.querySelector('#settingMcpStatus')?.insertAdjacentElement('beforebegin', block);
+  }
+  function appendConnectionStatusRow(list, status, label, detail) {
+    const li = document.createElement('li');
+    li.className = 'connections-status-schema__row';
+    li.dataset.status = status;
+    const dot = document.createElement('span');
+    dot.className = 'connections-status-schema__dot';
+    dot.setAttribute('aria-hidden', 'true');
+    const labelEl = document.createElement('span');
+    labelEl.className = 'connections-status-schema__label';
+    labelEl.textContent = label;
+    const detailEl = document.createElement('span');
+    detailEl.className = 'connections-status-schema__detail';
+    detailEl.textContent = detail;
+    li.append(dot, labelEl, detailEl);
+    list.append(li);
+  }
+
+  block.replaceChildren();
+  if (!connectorStatus) {
+    block.hidden = true;
+    return;
+  }
+  block.hidden = false;
+  const providers = Array.isArray(connectorStatus.providerRows) ? connectorStatus.providerRows : [];
+  const mcpRows = Array.isArray(connectorStatus.mcpRows) ? connectorStatus.mcpRows : [];
+  const summary = connectorStatus.mcpSummary?.label || `${connectorStatus.mcpSummary?.connected ?? 0} of ${connectorStatus.mcpSummary?.expected ?? 0}`;
+  const hProviders = document.createElement('h4');
+  hProviders.className = 'connections-status-schema__title';
+  hProviders.textContent = tx(lang, 'Кто отвечает', 'Who answers');
+  block.append(hProviders);
+  const listP = document.createElement('ol');
+  listP.className = 'connections-status-schema__list';
+  if (!providers.length) {
+    const li = document.createElement('li');
+    li.className = 'settings-note';
+    li.textContent = tx(lang, 'Нет данных по провайдерам.', 'No provider telemetry yet.');
+    listP.append(li);
+  } else for (const row of providers) {
+    appendConnectionStatusRow(
+      listP,
+      row.available ? 'ok' : row.lastFailure ? 'bad' : 'warn',
+      connectorProviderLabel(row, lang),
+      connectorStatusPhrase(row, lang),
+    );
+  }
+  block.append(listP);
+  const hMcp = document.createElement('h4');
+  hMcp.className = 'connections-status-schema__title';
+  hMcp.textContent = tx(lang, 'Инструменты (MCP)', 'Tools (MCP)');
+  block.append(hMcp);
+  const summaryEl = document.createElement('p');
+  summaryEl.className = 'settings-note';
+  summaryEl.textContent = tx(lang, `Подключено: ${summary}`, `Connected: ${summary}`);
+  block.append(summaryEl);
+  const listM = document.createElement('ol');
+  listM.className = 'connections-status-schema__list';
+  if (!mcpRows.length) {
+    const li = document.createElement('li');
+    li.className = 'settings-note';
+    li.textContent = tx(lang, 'Нет MCP-серверов в снимке.', 'No MCP servers in snapshot.');
+    listM.append(li);
+  } else for (const row of mcpRows) {
+    const ok = row.state === 'running' && row.discovery === 'yes';
+    const status = row.notInstalled ? 'idle' : ok ? 'ok' : row.state === 'error' ? 'bad' : 'warn';
+    const tools = row.discoveredTools === null ? '—' : String(row.discoveredTools);
+    const detail = row.notInstalled
+      ? tx(lang, 'не установлен', 'not installed')
+      : `${row.state} · ${tools} ${tx(lang, 'инстр.', 'tools')}`;
+    appendConnectionStatusRow(listM, status, row.label || row.id, detail);
+  }
+  block.append(listM);
+}
+
+function mcpServerSummary(mcp, connectorStatus, lang) {
+  if (connectorStatus?.mcpSummary?.label) {
+    return tx(
+      lang,
+      `MCP: ${connectorStatus.mcpSummary.label}; провайдеров в снимке: ${connectorStatus.providerRows?.length ?? 0}.`,
+      `MCP: ${connectorStatus.mcpSummary.label}; providers in snapshot: ${connectorStatus.providerRows?.length ?? 0}.`,
+    );
+  }
   if (!mcp?.runtime) {
     return tx(lang, 'MCP отключён переменной VABES_MCP_HOST=0.', 'MCP disabled by VABES_MCP_HOST=0.');
   }
@@ -51,7 +158,8 @@ function mcpServerSummary(mcp, lang) {
   }
   const servers = mcp.servers || [];
   const running = servers.filter((s) => s.state === 'running');
-  const tools = running.reduce((n, s) => n + (s.toolCount || 0), 0);
+  const cli = running.filter((s) => s.id === 'cursor' || s.id === 'codex');
+  const stdio = running.filter((s) => s.id !== 'cursor' && s.id !== 'codex');
   if (!mcp.enabled) {
     return tx(
       lang,
@@ -62,15 +170,13 @@ function mcpServerSummary(mcp, lang) {
   if (!running.length) {
     return tx(
       lang,
-      'Нет активных серверов — положи mcp.local.json в config и нажми «Обновить».',
-      'No active servers — add mcp.local.json under config and press Refresh.',
+      'MCP включён, но соединений пока нет. Нажми «Обновить сессии» и проверь состояния серверов.',
+      'MCP is enabled but no servers are connected. Refresh sessions and check server states.',
     );
   }
-  return tx(
-    lang,
-    `Stdio: ${running.length} сервер(ов), ${tools} инструмент(ов).`,
-    `Stdio: ${running.length} server(s), ${tools} tool(s).`,
-  );
+  return tx(lang,
+    `CLI: ${cli.map((s) => s.label).join(', ') || '—'}; MCP stdio: ${stdio.length}.`,
+    `CLI: ${cli.map((s) => s.label).join(', ') || '—'}; MCP stdio: ${stdio.length}.`);
 }
 
 function renderMcpConnectorCatalog(host, mcp, lang) {
@@ -79,18 +185,26 @@ function renderMcpConnectorCatalog(host, mcp, lang) {
   el.replaceChildren();
   const byId = new Map((mcp?.servers || []).map((s) => [s.id, s]));
   for (const entry of MCP_CONNECTOR_CATALOG) {
-    const preset = entry.preset();
-    const live = byId.get(preset.id);
+    const live = byId.get(entry.id);
     const state = live?.state || tx(lang, 'не в config', 'not in config');
     const row = document.createElement('div');
-    row.className = 'settings-note';
+    row.className = 'settings-note settings-mcp-catalog-row';
     const kind =
       entry.kind === 'subscription-cli'
         ? tx(lang, 'CLI подписка', 'subscription CLI')
         : entry.kind === 'stdio'
           ? 'stdio'
           : tx(lang, 'встроенный', 'builtin');
-    row.textContent = `${preset.label} · ${kind} · ${state}`;
+    if (entry.icon) {
+      const icon = document.createElement('img');
+      icon.src = entry.icon;
+      icon.alt = '';
+      icon.className = 'settings-mcp-brand-icon';
+      row.append(icon);
+    }
+    const text = document.createElement('span');
+    text.textContent = `${entry.label} · ${kind} · ${state}`;
+    row.append(text);
     el.append(row);
   }
 }
@@ -122,6 +236,267 @@ const ROUTE_LABELS = [
   { id: 'local', ru: 'Локально', en: 'Local' },
 ];
 
+const MCP_STATE_LABELS = {
+  running: { ru: 'работает', en: 'running' },
+  missing: { ru: 'не найден (PATH)', en: 'missing (PATH)' },
+  error: { ru: 'ошибка', en: 'error' },
+  off: { ru: 'выключено', en: 'off' },
+  absent: { ru: 'нет в config', en: 'not in config' },
+};
+
+let connectionSchemaVisible = false;
+let lastMcpApiSnapshot = null;
+
+function serverStateLabel(state, lang) {
+  const bag = MCP_STATE_LABELS[state] || { ru: state || '—', en: state || '—' };
+  return tx(lang, bag.ru, bag.en);
+}
+
+function connectorRowStatus(state, mcpEnabled, privacy, kind) {
+  if (!mcpEnabled) return 'idle';
+  if (state === 'running') return 'ok';
+  if (state === 'missing' || state === 'error' || state === 'absent') return 'bad';
+  if (state === 'off' && kind === 'stdio' && privacy) return 'warn';
+  if (state === 'off') return 'warn';
+  return 'warn';
+}
+
+/**
+ * Honest loopback connection map for Settings → Подключения (no fake success).
+ * @param {{ lang?: string, owl?: object, mcp?: object, api?: { ok?: boolean, error?: string, reason?: string, status?: number } }} input
+ */
+export function buildConnectionsStatusSchema(input = {}) {
+  const lang = input.lang === 'en' ? 'en' : 'ru';
+  const owl = input.owl || {};
+  const mcp = input.mcp || {};
+  const api = input.api || {};
+  const licenseOn = input.licenseOn === true || owl.licenseActive === true;
+  const mcpToggleOn = input.mcpEnabledToggle !== false && (input.mcpEnabledToggle === true || owl.mcp?.enabled !== false);
+  const privacyOn = input.mcpPrivacy === true || owl.mcp?.privacy === true;
+  const servers = Array.isArray(mcp.servers) ? mcp.servers : [];
+  const byId = new Map(servers.map((s) => [s.id, s]));
+  const rows = [];
+
+  if (api.ok === false && api.error === 'mcp-disabled') {
+    rows.push({
+      id: 'api',
+      status: 'bad',
+      label: tx(lang, 'MCP API (loopback)', 'MCP API (loopback)'),
+      detail: tx(lang, 'хост выключен (VABES_MCP_HOST=0)', 'host disabled (VABES_MCP_HOST=0)'),
+    });
+  } else if (api.ok === false) {
+    rows.push({
+      id: 'api',
+      status: 'bad',
+      label: tx(lang, 'MCP API (loopback)', 'MCP API (loopback)'),
+      detail: tx(lang, `нет ответа${api.status ? ` · ${api.status}` : ''}`, `unavailable${api.status ? ` · ${api.status}` : ''}`),
+    });
+  } else {
+    rows.push({
+      id: 'api',
+      status: 'ok',
+      label: tx(lang, 'MCP API (loopback)', 'MCP API (loopback)'),
+      detail: tx(lang, 'отвечает', 'responding'),
+    });
+  }
+
+  rows.push({
+    id: 'license',
+    status: licenseOn ? 'ok' : 'bad',
+    label: tx(lang, 'Локальная лицензия', 'Local license'),
+    detail: licenseOn ? tx(lang, 'включена', 'on') : tx(lang, 'выключена', 'off'),
+  });
+
+  if (mcp.feature === false) {
+    rows.push({
+      id: 'host',
+      status: 'bad',
+      label: tx(lang, 'MCP-хост Vabes', 'Vabes MCP host'),
+      detail: tx(lang, 'не поднят (kill-switch)', 'not started (kill-switch)'),
+    });
+  } else if (mcp.runtime === false) {
+    rows.push({
+      id: 'host',
+      status: 'bad',
+      label: tx(lang, 'MCP-хост Vabes', 'Vabes MCP host'),
+      detail: tx(lang, 'перезапусти табло', 'restart the dashboard'),
+    });
+  } else {
+    rows.push({
+      id: 'host',
+      status: 'ok',
+      label: tx(lang, 'MCP-хост Vabes', 'Vabes MCP host'),
+      detail: tx(lang, 'работает', 'running'),
+    });
+  }
+
+  const hostEnabled = mcp.enabled === true;
+  rows.push({
+    id: 'mcp-switch',
+    status: !licenseOn || !mcpToggleOn ? 'warn' : hostEnabled ? 'ok' : 'warn',
+    label: tx(lang, 'MCP vibes.app', 'MCP vibes.app'),
+    detail: !licenseOn
+      ? tx(lang, 'нужна лицензия', 'license required')
+      : !mcpToggleOn
+        ? tx(lang, 'выключен в настройках', 'off in settings')
+        : hostEnabled
+          ? tx(lang, 'включён на сервере', 'enabled on server')
+          : tx(lang, 'сохрани и обнови сессии', 'save and refresh sessions'),
+  });
+
+  if (privacyOn) {
+    rows.push({
+      id: 'privacy',
+      status: 'warn',
+      label: tx(lang, 'Приватность MCP', 'MCP privacy'),
+      detail: tx(lang, 'внешние stdio отключены', 'external stdio blocked'),
+    });
+  }
+
+  for (const entry of MCP_CONNECTOR_CATALOG) {
+    const live = byId.get(entry.id);
+    const state = live?.state || 'absent';
+    const tools = live?.toolCount ?? 0;
+    let detail = serverStateLabel(state, lang);
+    if (state === 'running' && entry.kind !== 'subscription-cli') {
+      detail = tx(lang, `${detail} · ${tools} инстр.`, `${detail} · ${tools} tools`);
+    }
+    rows.push({
+      id: `srv-${entry.id}`,
+      status:
+        entry.id === 'github' && (state === 'missing' || state === 'absent')
+          ? 'idle'
+          : connectorRowStatus(state, hostEnabled && licenseOn && mcpToggleOn, privacyOn, entry.kind),
+      label: entry.label,
+      detail,
+    });
+  }
+
+  const routeId = input.architectRoute || owlRouteFromSettings(owl);
+  const routeMeta = ROUTE_LABELS.find((r) => r.id === routeId);
+  const routeLabel = tx(lang, routeMeta?.ru || routeId, routeMeta?.en || routeId);
+  let archStatus = 'idle';
+  let archDetail = tx(lang, 'только чтение настроек', 'settings read only');
+  if (!licenseOn) {
+    archStatus = 'bad';
+    archDetail = tx(lang, 'лицензия выключена', 'license off');
+  } else if (routeId === 'gemini' || routeId === 'deepseek') {
+    archStatus = 'warn';
+    archDetail = tx(lang, 'API-канал (не подписка CLI)', 'API channel (not subscription CLI)');
+  } else {
+    const cliId =
+      routeId === PLANNING_ARCHITECT_ROUTE_AUTO_ID || routeId === 'codex'
+        ? 'codex'
+        : routeId === 'cursor'
+          ? 'cursor'
+          : routeId === 'claude'
+            ? 'claude'
+            : null;
+    if (cliId) {
+      const cli = byId.get(cliId);
+      const st = cli?.state || 'absent';
+      archStatus = st === 'running' ? 'ok' : st === 'missing' || st === 'error' ? 'bad' : 'warn';
+      archDetail = `${routeLabel} · ${serverStateLabel(st, lang)}`;
+    } else {
+      archStatus = hostEnabled ? 'warn' : 'idle';
+      archDetail = tx(lang, 'нужен активный MCP/CLI', 'needs active MCP/CLI');
+    }
+  }
+  rows.push({
+    id: 'architect-route',
+    status: archStatus,
+    label: tx(lang, 'Маршрут архитектора', 'Architect route'),
+    detail: archDetail,
+  });
+
+  const actionable = rows.filter((r) => r.status === 'ok').length;
+  const problems = rows.filter((r) => r.status === 'bad').length;
+  const overall =
+    problems > 0 ? 'bad' : rows.some((r) => r.status === 'warn') ? 'warn' : actionable > 0 ? 'ok' : 'idle';
+
+  return { rows, overall, checkedAt: Date.now() };
+}
+
+function renderConnectionsStatusSchema(root, schema, lang) {
+  const host = root.querySelector('#settingMcpConnSchema');
+  const list = root.querySelector('#settingMcpConnSchemaList');
+  if (!host || !list || !schema) return;
+  list.replaceChildren();
+  for (const row of schema.rows) {
+    const li = document.createElement('li');
+    li.className = 'connections-status-schema__row';
+    li.dataset.status = row.status || 'idle';
+    const dot = document.createElement('span');
+    dot.className = 'connections-status-schema__dot';
+    dot.setAttribute('aria-hidden', 'true');
+    const label = document.createElement('span');
+    label.className = 'connections-status-schema__label';
+    label.textContent = row.label;
+    const detail = document.createElement('span');
+    detail.className = 'connections-status-schema__detail';
+    detail.textContent = row.detail;
+    li.append(dot, label, detail);
+    list.append(li);
+  }
+  const title = root.querySelector('#settingMcpConnSchemaTitle');
+  if (title) {
+    const stamp = schema.checkedAt
+      ? new Date(schema.checkedAt).toLocaleTimeString(lang === 'en' ? 'en-GB' : 'ru-RU', {
+          hour: '2-digit',
+          minute: '2-digit',
+          second: '2-digit',
+        })
+      : '';
+    title.textContent =
+      schema.overall === 'ok'
+        ? tx(lang, `Схема соединения · ок${stamp ? ` · ${stamp}` : ''}`, `Connection map · ok${stamp ? ` · ${stamp}` : ''}`)
+        : schema.overall === 'bad'
+          ? tx(lang, `Схема соединения · есть ошибки${stamp ? ` · ${stamp}` : ''}`, `Connection map · errors${stamp ? ` · ${stamp}` : ''}`)
+          : tx(lang, `Схема соединения · проверь предупреждения${stamp ? ` · ${stamp}` : ''}`, `Connection map · check warnings${stamp ? ` · ${stamp}` : ''}`);
+  }
+  host.hidden = false;
+  connectionSchemaVisible = true;
+}
+
+function mergeMcpForUi(dashboardMcp, apiBody) {
+  const dash = dashboardMcp || {};
+  return {
+    feature: dash.feature,
+    runtime: dash.runtime,
+    enabled: apiBody?.enabled ?? dash.enabled,
+    servers: apiBody?.servers ?? dash.servers ?? [],
+    primaryConnector: dash.primaryConnector,
+  };
+}
+
+function applyConnectionCheckUi(root, dashboard, lang, apiResult) {
+  const patch = collectMcpBlockSavePatch();
+  const mcp = mergeMcpForUi(dashboard?.mcp, apiResult?.ok ? apiResult : lastMcpApiSnapshot);
+  const schema = buildConnectionsStatusSchema({
+    lang,
+    owl: dashboard?.owl || {},
+    mcp,
+    api: {
+      ok: apiResult?.ok !== false,
+      error: apiResult?.error,
+      reason: apiResult?.reason,
+      status: apiResult?.status,
+    },
+    licenseOn: patch.licenseActive,
+    mcpEnabledToggle: patch.mcp?.enabled,
+    mcpPrivacy: patch.mcp?.privacy,
+    architectRoute: document.getElementById('settingLlmRoute')?.value,
+  });
+  renderConnectionsStatusSchema(root, schema, lang);
+  renderMcpConnectorCatalog(root, mcp, lang);
+  renderMcpList(root, mcp, lang);
+  const status = root.querySelector('#settingMcpStatus');
+  const connectorStatus = typeof globalThis.D !== 'undefined' ? globalThis.D?.connectorStatus : undefined;
+  if (status) status.textContent = mcpServerSummary(mcp, connectorStatus, lang);
+  renderConnectorTruthTables(root, connectorStatus, lang);
+  return schema;
+}
+
 function ensureLlmRouteUi(root, lang) {
   const mode = root.querySelector('#settingLlmMode');
   const channel = root.querySelector('#settingLlmChannel');
@@ -150,7 +525,7 @@ function ensureLlmRouteUi(root, lang) {
     }
     const more = document.createElement('optgroup');
     more.label = tx(lang, 'Ещё…', 'More…');
-    for (const id of ['gemini', 'deepseek', 'mcp-vibes-app', 'github', 'local']) {
+    for (const id of ['gemini', 'deepseek', 'local']) {
       const meta = ROUTE_LABELS.find((c) => c.id === id);
       const opt = document.createElement('option');
       opt.value = id;
@@ -169,7 +544,7 @@ function ensureLlmRouteUi(root, lang) {
     details.innerHTML = `<summary>${tx(lang, 'Расширенные режимы', 'Advanced modes')}</summary>`;
     const advMode = document.createElement('label');
     advMode.className = 'settings-row';
-    advMode.innerHTML = `<span>${tx(lang, 'Режим MCP-first', 'MCP-first mode')}</span><select id="settingLlmModeAdvanced"><option value="mcp-connector">${tx(lang, 'MCP основной (stdio)', 'MCP primary (stdio)')}</option></select>`;
+    advMode.innerHTML = `<span>${tx(lang, 'MCP-инструменты', 'MCP tools')}</span><select id="settingLlmModeAdvanced"><option value="mcp-connector">${tx(lang, 'Ответы через CLI', 'Replies via CLI')}</option></select>`;
     details.append(advMode);
     route.closest('.settings-card')?.append(details) || root.append(details);
   }
@@ -223,10 +598,6 @@ function syncMvpArchitectRouteSelect(root, lang, owl) {
 function syncMvpSettingsVisibility(root, reasoningMode) {
   const gemRow = root.querySelector('#settingLlmGeminiModel')?.closest('.settings-row');
   if (gemRow) gemRow.hidden = reasoningMode !== 'gemini';
-  const primaryRow = root.querySelector('#settingMcpPrimary')?.closest('label, .settings-toggle');
-  if (primaryRow) {
-    primaryRow.hidden = reasoningMode === 'auto' || reasoningMode === 'subscription';
-  }
   const adv = root.querySelector('#settingLlmAdvanced');
   if (adv) adv.open = reasoningMode === 'mcp-connector';
 }
@@ -234,6 +605,10 @@ function syncMvpSettingsVisibility(root, reasoningMode) {
 export function renderConnectionsSettings(dashboard, lang = 'ru') {
   const root = document.getElementById('settingsConnectionsMcp');
   if (!root) return;
+  const actions = root.querySelector('#settingMcpSave')?.closest('.settings-buttons');
+  const feedback = root.querySelector('#settingMcpFeedback');
+  if (actions && feedback && feedback.previousElementSibling !== actions) actions.after(feedback);
+  if (feedback) feedback.setAttribute('aria-live', 'polite');
   ensureLlmRouteUi(root, lang);
   const owl = dashboard?.owl || {};
   const reasoningMode = owl.reasoning?.mode || 'auto';
@@ -268,10 +643,20 @@ export function renderConnectionsSettings(dashboard, lang = 'ru') {
     gemModel.value = owl.gemini?.model || 'gemini-flash-latest';
   }
 
+  const connectorStatus = dashboard?.connectorStatus;
   const status = root.querySelector('#settingMcpStatus');
-  if (status) status.textContent = mcpServerSummary(mcp, lang);
+  if (status) status.textContent = mcpServerSummary(mcp, connectorStatus, lang);
+  renderConnectorTruthTables(root, connectorStatus, lang);
   renderMcpConnectorCatalog(root, mcp, lang);
   renderMcpList(root, mcp, lang);
+  if (connectionSchemaVisible && lastMcpApiSnapshot) {
+    applyConnectionCheckUi(
+      root,
+      dashboard,
+      lang,
+      lastMcpApiSnapshot.ok === false ? lastMcpApiSnapshot : { ...lastMcpApiSnapshot, ok: true },
+    );
+  }
 
   syncMvpSettingsVisibility(root, reasoningMode);
   const route = root.querySelector('#settingConnectorRoute');
@@ -293,11 +678,11 @@ export function renderConnectionsSettings(dashboard, lang = 'ru') {
     } else if (reasoningMode === 'mcp-connector' && primaryOn && ready) {
       route.textContent = tx(
         lang,
-        'MCP основной (stdio). CLI — запасной.',
-        'MCP primary (stdio). CLI is fallback.',
+        'Ответы через CLI; MCP-инструменты подключены.',
+        'Replies use CLI; MCP tools are connected.',
       );
     } else if (reasoningMode === 'mcp-connector' && primaryOn) {
-      route.textContent = tx(lang, 'MCP основной; обнови stdio-сессии.', 'MCP primary; refresh stdio sessions.');
+      route.textContent = tx(lang, 'Ответы через CLI; проверь MCP-инструменты.', 'Replies use CLI; check MCP tools.');
     } else {
       route.textContent = tx(lang, 'Маршрут: подписка CLI.', 'Route: subscription CLI.');
     }
@@ -323,24 +708,58 @@ async function refreshMcpFromUi(lang) {
   return j;
 }
 
-/** One-shot persist for license + MCP toggles (Settings → Подключения). */
-export function collectMcpBlockSavePatch() {
-  const lic = document.getElementById('settingLicenseActive');
-  const en = document.getElementById('settingMcpEnabled');
-  const priv = document.getElementById('settingMcpPrivacy');
-  const primary = document.getElementById('settingMcpPrimary');
+/** Safe GET /api/mcp — returns structured result (no throw) for honest UI. */
+export async function fetchMcpSnapshotFromApi() {
+  const r = await fetch('/api/mcp', { headers: tokenHeader(), cache: 'no-store' });
+  let j = {};
+  try {
+    j = await r.json();
+  } catch {
+    j = {};
+  }
   return {
-    licenseActive: lic?.checked === true,
-    mcp: {
-      enabled: en?.checked === true,
-      privacy: priv?.checked === true,
-      primaryConnector: primary?.checked === true,
-    },
+    ok: r.ok && j?.ok === true,
+    status: r.status,
+    error: j?.error || (!r.ok ? `http-${r.status}` : undefined),
+    reason: j?.reason,
+    enabled: j?.enabled,
+    servers: j?.servers,
   };
 }
 
-export async function saveMcpBlockFromUi(lang) {
-  return owlSave(collectMcpBlockSavePatch(), lang);
+function mcpCheckMessage(snapshot, lang) {
+  if (!snapshot.enabled) return tx(lang, 'MCP выключен. Проверь лицензию и галочку включения.', 'MCP is off. Check the license and enable switch.');
+  const running = (snapshot.servers || []).filter((server) => server.state === 'running');
+  if (!running.length) return tx(lang, 'Соединения нет. Открой «Серверы и инструменты» для причины.', 'Not connected. Open Servers and tools for the cause.');
+  const cli = running.filter((server) => server.id === 'cursor' || server.id === 'codex');
+  const stdio = running.filter((server) => server.id !== 'cursor' && server.id !== 'codex');
+  return tx(lang,
+    `CLI доступны: ${cli.map((s) => s.label).join(', ') || '—'}; MCP stdio: ${stdio.map((s) => s.label).join(', ') || 'нет'}.`,
+    `CLI available: ${cli.map((s) => s.label).join(', ') || '—'}; MCP stdio: ${stdio.map((s) => s.label).join(', ') || 'none'}.`);
+}
+
+/** Persist only the field the owner changed; other browser tabs may have newer values. */
+export function mcpSavePatchForControl(id, checked) {
+  if (id === 'settingLicenseActive') return { licenseActive: checked === true };
+  const field = {
+    settingMcpEnabled: 'enabled',
+    settingMcpPrivacy: 'privacy',
+    settingMcpPrimary: 'primaryConnector',
+  }[id];
+  return field ? { mcp: { [field]: checked === true } } : null;
+}
+
+let lastMcpSave = Promise.resolve();
+let lastFailedMcpPatch = null;
+export function saveMcpBlockFromUi(lang, patch = lastFailedMcpPatch) {
+  if (!patch) return lastMcpSave;
+  const next = lastMcpSave.catch(() => undefined).then(() => owlSave(patch, lang));
+  next.then(
+    () => { if (lastFailedMcpPatch === patch) lastFailedMcpPatch = null; },
+    () => { lastFailedMcpPatch = patch; },
+  );
+  lastMcpSave = next;
+  return next;
 }
 
 export function bindConnectionsSettings(opts = {}) {
@@ -359,15 +778,21 @@ export function bindConnectionsSettings(opts = {}) {
     box.disabled = true;
     let savedOwl;
     try {
-      if (id === 'settingMcpEnabled') {
-        savedOwl = await owlSave({ mcp: { enabled: box.checked } }, lang());
-        feedback('settingMcpFeedback', 'MCP сохранён. Может понадобиться «Обновить».', 'MCP saved. You may need Refresh.');
-      } else if (id === 'settingMcpPrivacy') {
-        savedOwl = await owlSave({ mcp: { privacy: box.checked } }, lang());
-        feedback('settingMcpFeedback', 'Режим приватности сохранён.', 'Privacy mode saved.');
-      } else if (id === 'settingMcpPrimary') {
-        savedOwl = await owlSave({ mcp: { primaryConnector: box.checked } }, lang());
-        feedback('settingMcpFeedback', 'Приоритет коннектора сохранён.', 'Connector priority saved.');
+      if (['settingLicenseActive', 'settingMcpEnabled', 'settingMcpPrivacy', 'settingMcpPrimary'].includes(id)) {
+        savedOwl = await saveMcpBlockFromUi(lang(), mcpSavePatchForControl(id, box.checked));
+        feedback('settingMcpFeedback', 'Настройки сохранены. Подключаю инструменты…', 'Settings saved. Connecting tools…');
+        try {
+          const snapshot = await refreshMcpFromUi(lang());
+          lastMcpApiSnapshot = { ok: true, ...snapshot };
+          if (connectionSchemaVisible) {
+            const root = document.getElementById('settingsConnectionsMcp');
+            const dashboard = typeof globalThis.D !== 'undefined' ? globalThis.D : { owl: savedOwl || {}, mcp: {} };
+            if (root) applyConnectionCheckUi(root, dashboard, lang(), lastMcpApiSnapshot);
+          }
+          feedback('settingMcpFeedback', mcpCheckMessage(snapshot, 'ru'), mcpCheckMessage(snapshot, 'en'));
+        } catch {
+          feedback('settingMcpFeedback', 'Настройки сохранены, но MCP пока не подключился. Проверь соединение.', 'Settings saved, but MCP did not connect. Check connection.');
+        }
       } else if (id === 'settingLlmRoute') {
         savedOwl = await owlSave(patchFromLlmRoute(box.value), lang());
         feedback('settingLlmFeedback', 'Маршрут архитектора сохранён.', 'Architect route saved.');
@@ -386,7 +811,7 @@ export function bindConnectionsSettings(opts = {}) {
     } catch {
       document.dispatchEvent(new Event('vabes-owl-settings-save-failed'));
       feedback(
-        id.startsWith('settingMcp') ? 'settingMcpFeedback' : 'settingLlmFeedback',
+        id.startsWith('settingMcp') || id === 'settingLicenseActive' ? 'settingMcpFeedback' : 'settingLlmFeedback',
         'Не удалось сохранить.',
         'Could not save.',
       );
@@ -403,9 +828,21 @@ export function bindConnectionsSettings(opts = {}) {
       btn.disabled = true;
       try {
         const savedOwl = await saveMcpBlockFromUi(lang());
-        feedback('settingMcpFeedback', 'Сохранено.', 'Saved.');
+        feedback('settingMcpFeedback', 'Сохранено. Подключаю инструменты…', 'Saved. Connecting tools…');
         document.dispatchEvent(new CustomEvent('vabes-owl-settings-saved', { detail: { owl: savedOwl } }));
         if (typeof opts.onSaved === 'function') opts.onSaved(savedOwl);
+        try {
+          const snapshot = await refreshMcpFromUi(lang());
+          lastMcpApiSnapshot = { ok: true, ...snapshot };
+          if (connectionSchemaVisible) {
+            const root = document.getElementById('settingsConnectionsMcp');
+            const dashboard = typeof globalThis.D !== 'undefined' ? globalThis.D : { owl: savedOwl || {}, mcp: {} };
+            if (root) applyConnectionCheckUi(root, dashboard, lang(), lastMcpApiSnapshot);
+          }
+          feedback('settingMcpFeedback', mcpCheckMessage(snapshot, 'ru'), mcpCheckMessage(snapshot, 'en'));
+        } catch {
+          feedback('settingMcpFeedback', 'Сохранено, но соединение не установлено. Нажми «Проверить соединение».', 'Saved, but not connected. Press Check connection.');
+        }
       } catch {
         document.dispatchEvent(new Event('vabes-owl-settings-save-failed'));
         feedback('settingMcpFeedback', 'Не удалось сохранить.', 'Could not save.');
@@ -415,12 +852,55 @@ export function bindConnectionsSettings(opts = {}) {
       }
       return;
     }
+    if (event.target?.id === 'settingMcpCheck') {
+      const btn = event.target;
+      const root = document.getElementById('settingsConnectionsMcp');
+      btn.disabled = true;
+      feedback('settingMcpFeedback', 'Считываю состояние с сервера…', 'Reading server state…');
+      try {
+        const apiResult = { ok: true, ...(await refreshMcpFromUi(lang())) };
+        lastMcpApiSnapshot = apiResult;
+        if (typeof globalThis.tick === 'function') await globalThis.tick();
+        const dashboard = typeof globalThis.D !== 'undefined' ? globalThis.D : { owl: {}, mcp: {} };
+        if (root) applyConnectionCheckUi(root, dashboard, lang(), apiResult);
+        if (apiResult.ok) {
+          feedback('settingMcpFeedback', mcpCheckMessage(apiResult, 'ru'), mcpCheckMessage(apiResult, 'en'));
+        } else if (apiResult.error === 'mcp-disabled') {
+          feedback(
+            'settingMcpFeedback',
+            'MCP-хост выключен на сервере. См. схему соединения.',
+            'MCP host is off on the server. See the connection map.',
+          );
+        } else {
+          feedback(
+            'settingMcpFeedback',
+            'MCP API не отвечает. См. схему соединения.',
+            'MCP API is unavailable. See the connection map.',
+          );
+        }
+        if (typeof opts.onRender === 'function') opts.onRender();
+      } catch (error) {
+        const hostOff = String(error?.message || '').includes('mcp-disabled');
+        feedback(
+          'settingMcpFeedback',
+          hostOff ? 'MCP-хост выключен на сервере. Проверь лицензию и настройку MCP.' : 'Не удалось проверить MCP. Смотри состояние сервера и повтори проверку.',
+          hostOff ? 'MCP host is off. Check the license and MCP setting.' : 'Could not check MCP. Inspect the server status and retry.',
+        );
+      } finally {
+        btn.disabled = false;
+      }
+      return;
+    }
     if (event.target?.id !== 'settingMcpRefresh') return;
     const btn = event.target;
     btn.disabled = true;
     try {
-      await refreshMcpFromUi(lang());
-      feedback('settingMcpFeedback', 'Обновление stdio завершено.', 'Stdio refresh complete.');
+      const snapshot = await refreshMcpFromUi(lang());
+      lastMcpApiSnapshot = { ok: true, ...snapshot };
+      const root = document.getElementById('settingsConnectionsMcp');
+      const dashboard = typeof globalThis.D !== 'undefined' ? globalThis.D : { owl: {}, mcp: {} };
+      if (connectionSchemaVisible && root) applyConnectionCheckUi(root, dashboard, lang(), lastMcpApiSnapshot);
+      feedback('settingMcpFeedback', mcpCheckMessage(snapshot, 'ru'), mcpCheckMessage(snapshot, 'en'));
       if (typeof opts.onSaved === 'function') opts.onSaved();
     } catch {
       feedback('settingMcpFeedback', 'Нет связи с MCP API или хост выключен.', 'MCP API unreachable or host off.');
@@ -442,4 +922,10 @@ if (typeof document !== 'undefined') {
   });
 }
 
-globalThis.VabesSettingsConnections = { render: renderConnectionsSettings, bind: bindConnectionsSettings, HEROES, CHANNELS };
+globalThis.VabesSettingsConnections = {
+  render: renderConnectionsSettings,
+  bind: bindConnectionsSettings,
+  buildConnectionsStatusSchema,
+  HEROES,
+  CHANNELS,
+};

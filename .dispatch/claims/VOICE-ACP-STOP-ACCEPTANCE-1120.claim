@@ -1,0 +1,17 @@
+{
+  "task": "VOICE-ACP-STOP-ACCEPTANCE-1120",
+  "owner": "Codex local voice acceptance",
+  "status": "RELEASED_DONE_SCOPED",
+  "at": "2026-11-20T23:49:33.6347602+08:00",
+  "base": "41d55fa77ece8afb427bad07f94115236204e968",
+  "worktree": ".worktrees/codex-voice-cpu-playback-1",
+  "files": [
+    "tools/voice-cpu-pilot/acp-stop-acceptance.mjs",
+    "docs/audit-2026-11-11/evidence/VOICE-ACP-STOP-ACCEPTANCE-1120.en.md",
+    "docs/audit-2026-11-11/evidence/VOICE-ACP-STOP-ACCEPTANCE-1120.json"
+  ],
+  "scope": "Isolated Node acceptance fixture using pinned real voice clients and ACP browser client with synthetic transport/recognition/audio. No shared page edit; spoken Stop, late audio suppression and next turn. ACP d5fe1dc separate from staged Piper d09fbad1; no native/background review or live/browser/provider/runtime action.",
+  "completedAt": "2026-11-20T23:53:56.8745150+08:00",
+  "revision": "c52bb3b9eb0cf38974900b4b3899dee4a57690d1",
+  "result": "Acceptance fixture 15/15 offline PASS (11 scenarios, 1 diagnostic, 3 sensitivity controls); production spoken Stop/page wiring pending. Current controller does not recognize during speech; untagged deltas after new job start remain backend/page attribution boundary."
+}

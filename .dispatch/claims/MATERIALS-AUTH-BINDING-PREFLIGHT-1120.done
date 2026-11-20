@@ -1,0 +1,15 @@
+{
+  "unit": "MATERIALS-AUTH-BINDING-PREFLIGHT-1120",
+  "branch": "codex/project-materials-viewer-1120",
+  "worktree": ".worktrees/codex-project-materials-viewer-1120",
+  "base": "e69a78936d5646c64b4d67fe92e098c4658a3b78",
+  "files": [
+    "docs/audit-2026-11-11/evidence/project-materials-viewer-1120/auth-binding-preflight.mjs",
+    "docs/audit-2026-11-11/evidence/project-materials-viewer-1120/route-candidate-report.en.md",
+    ".tmp/project-materials-viewer-1120/auth-binding-preflight/result.json"
+  ],
+  "scope": "Trusted account-session and registered-workspace seam preflight with synthetic account/project grants. Shared route, monitor, account runtime, source/catalog, UI, primary runtime and live data read-only.",
+  "status": "EVIDENCE_READY",
+  "revision": "436882b972962ad77d3006be0fe86feaf0970ed8",
+  "completedAt": "2026-11-20T20:55:46.010+08:00"
+}

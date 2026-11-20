@@ -1,0 +1,88 @@
+﻿diff --git a/app/lib/conversation/job-executor.mjs b/app/lib/conversation/job-executor.mjs
+index d997a58..9671d19 100644
+--- a/app/lib/conversation/job-executor.mjs
++++ b/app/lib/conversation/job-executor.mjs
+@@ -2,6 +2,7 @@ import { maskChatSecrets } from '../chat-sessions.mjs';
+ import { runMcpPrimaryWithFailover } from '../vabes-connector-executor.mjs';
+ import { appendEvent } from './store.mjs';
+ import { createStreamingProviderExecutor } from './streaming-executor.mjs';
++import { withAcpConversationRoute } from '../acp/acp-conversation-executor.mjs';
+ 
+ export function fakeConversationExecutor(input = {}) {
+   const text = String(input.text || '');
+@@ -35,9 +36,13 @@ function pickExecutor(deps) {
+  * @param {{ dispatchDir: string, mcpHost?: object, executor?: Function, recentLimit?: number }} deps
+  */
+ export function createConversationJobExecutor(deps) {
+-  const executor = pickExecutor(deps);
++  const picked = pickExecutor(deps);
++  // ACP pilot: only jobs with provider cursor-acp, only while the setting is on.
++  const executor = deps.acpRegistry
++    ? withAcpConversationRoute(picked, { registry: deps.acpRegistry, enabled: () => deps.acpEnabled?.() === true })
++    : picked;
+   const limit = Math.max(4, Number(deps.recentLimit || 12));
+-  return async function runConversationJob(job, onLive) {
++  return async function runConversationJob(job, onLive, options = {}) {
+     const history = [];
+     if (typeof deps.loadHistory === 'function') {
+       history.push(...(await deps.loadHistory(job, limit)));
+@@ -56,7 +61,7 @@ export function createConversationJobExecutor(deps) {
+         onDelta: (chunk) => {
+           if (typeof onLive === 'function') onLive({ type: 'assistant.delta', text: String(chunk || '') });
+         },
+-      });
++      }, onLive, { signal: options.signal });
+     } catch (error) {
+       const err = new Error(String(error?.message || error));
+       if (error?.class) err.class = error.class;
+diff --git a/app/lib/conversation/service.mjs b/app/lib/conversation/service.mjs
+index 1f8021a..a7111aa 100644
+--- a/app/lib/conversation/service.mjs
++++ b/app/lib/conversation/service.mjs
+@@ -5,7 +5,7 @@ import { isPersistedEventType } from './events.mjs';
+ /**
+  * @param {{
+  *   dispatchDir: string,
+- *   execute?: (job: object, onEvent: (evt: object) => void) => Promise<void>,
++ *   execute?: (job: object, onEvent: (evt: object) => void, options?: { signal: AbortSignal }) => Promise<void>,
+  *   maxConcurrentConversations?: number,
+  *   now?: () => number,
+  *   wait?: (ms: number) => Promise<void>,
+@@ -54,11 +54,14 @@ export function createConversationService(opts) {
+     state.current = job;
+     job.state = 'running';
+     activeConversation.add(conversationId);
++    job.controller = new AbortController();
+     try {
+       await persist(conversationId, 'job.started', { jobId: job.id, clientId: job.clientId });
+       await execute(job, (live) => {
++        // Nothing of a cancelled job is shown any more.
++        if (job.cancelled) return;
+         if (live?.type && !isPersistedEventType(live.type)) emit(conversationId, live);
+-      });
++      }, { signal: job.controller.signal });
+       await persist(conversationId, 'job.finished', { jobId: job.id });
+       job.state = 'finished';
+     } catch (error) {
+@@ -126,6 +129,8 @@ export function createConversationService(opts) {
+       const state = conversations.get(job.conversationId);
+       if (state?.current?.id === job.id) {
+         job.cancelled = true;
++        // Executors that take the signal stop their turn; the others finish as before.
++        job.controller?.abort();
+         return { ok: true, pending: true };
+       }
+       const idx = state?.jobs.findIndex((row) => row.id === job.id) ?? -1;
+diff --git a/app/lib/monitor-conversation-api.mjs b/app/lib/monitor-conversation-api.mjs
+index 2be3e01..f30b557 100644
+--- a/app/lib/monitor-conversation-api.mjs
++++ b/app/lib/monitor-conversation-api.mjs
+@@ -68,6 +68,8 @@ function serviceForDispatch(dispatchDir, deps) {
+         settings: deps.settings,
+         resolveCwd: deps.resolveCwd,
+         adapterDeps: deps.adapterDeps,
++        acpRegistry: deps.acpRegistry,
++        acpEnabled: deps.acpEnabled,
+       }),
+     });
+     services.set(key, svc);

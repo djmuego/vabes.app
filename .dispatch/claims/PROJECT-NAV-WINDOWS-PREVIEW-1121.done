@@ -1,0 +1,17 @@
+{
+  "task": "PROJECT-NAV-WINDOWS-PREVIEW-1121",
+  "files": [
+    "tools/project-nav-preview-1121/serve.mjs",
+    "tools/project-nav-preview-1121/prepare.mjs",
+    "tools/project-nav-preview-1121/check.cjs",
+    "docs/audit-2026-11-11/evidence/PROJECT-NAV-WINDOWS-PREVIEW-1121.en.md",
+    ".tmp/project-nav-windows-preview-1121/"
+  ],
+  "owner": "Codex project release packaging",
+  "base": "ef0fcd0db7f27d4cbbc00f84d9d22d908dfcfe04",
+  "worktree": ".worktrees/codex-project-interior-1119",
+  "status": "DONE",
+  "at": "2026-11-21T02:59:32.5281504+08:00",
+  "completed": "2026-11-21T03:08:40.9007781+08:00",
+  "commit": "8af94e5458e7feda253a0826b443488f8e769b18"
+}

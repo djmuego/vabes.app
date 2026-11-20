@@ -1,0 +1,18 @@
+{
+  "task": "PROJECT-NAV-CONTEXT-1120-R2",
+  "owner": "Codex project navigation",
+  "files": [
+    "app/project-navigation-context.js",
+    "tools/prepare-project-nav-context-1120.mjs",
+    "tools/project-nav-context-1120-fixture.py",
+    "docs/audit-2026-11-11/evidence/PROJECT-NAV-CONTEXT-1120.en.md",
+    ".tmp/project-composition-1120/nav-context/default-off/"
+  ],
+  "at": "2026-11-20T18:31:40.734899+08:00",
+  "worktree": ".worktrees/codex-project-interior-1119",
+  "status": "DONE",
+  "scope": "Default-off named-chat history correction. Reuse independent browser fixtures read-only with output redirected to owned scratch. Voice, Materials, primary and live sources read-only.",
+  "base": "5522d023b3f327620587e720141640d31a683e30",
+  "finished": "2026-11-20T18:36:52.3685210+08:00",
+  "result": "134ba890f4d6f95bbb95b2d46080f173284f5ae0"
+}

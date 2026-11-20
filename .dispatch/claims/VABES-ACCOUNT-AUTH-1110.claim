@@ -1,0 +1,1 @@
+{"task":"VABES-ACCOUNT-AUTH-1110-INTEG","status":"DONE_SOURCE","owner":"Codex desktop account stack","sourceBranch":"codex/account-auth-1110","sourceSha":"ac9e53995c58431fd3bf0e6203ebece89f2eddd5","tests":"8/8 PASS","live":"7090 status 200; account 404 until authorized restart","scope":"canonical monitor account route/init plus new account assets/modules; shared index untouched"}

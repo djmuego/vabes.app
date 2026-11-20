@@ -1,0 +1,20 @@
+{
+  "task": "PROJECT-ACP-PAGE-ENTRY-1121",
+  "files": [
+    "tools/acp-page-1121/entry.js",
+    "tools/acp-page-1121/prepare.mjs",
+    "tools/acp-page-1121/page.test.mjs",
+    "docs/audit-2026-11-11/evidence/PROJECT-ACP-PAGE-ENTRY-1121.en.md",
+    ".tmp/project-acp-page-1121/"
+  ],
+  "owner": "Codex project pages",
+  "worktree": ".worktrees/codex-project-interior-1119",
+  "base": "296e21bda53752791c85bceebd4f6abeb87e0df4",
+  "at": "2026-11-21T02:28:51.4247041+08:00",
+  "status": "DONE",
+  "report": ".worktrees/codex-project-interior-1119/docs/audit-2026-11-11/evidence/PROJECT-ACP-PAGE-ENTRY-1121.en.md",
+  "completedAt": "2026-11-21T02:37:55.3629911+08:00",
+  "pageSha256": "c13a24dd5039740cf963df4423a854fce5c6fae283e71c683b4048f50eb8eee1",
+  "manifestSha256": "c1f58aaf3befefa7f465b993a344c368d54e3ec5c6bdc8f6459ffc98b29461f3",
+  "resultRevision": "bb615e0b898e759abd5bd463d0a7adb138f0cbdf"
+}

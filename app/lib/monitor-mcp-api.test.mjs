@@ -1,6 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { handleMcpApi, MCP_API_PATHS } from './monitor-mcp-api.mjs';
+import { loopbackHeadersWithToken, loopbackHeaders } from './loopback-test-headers.mjs';
+
+const PORT = 7090;
+const TOKEN = 'secret';
 
 function mockRes() {
   let code = 200;
@@ -33,6 +37,7 @@ test('handleMcpApi 503 when host missing', async () => {
   const res = mockRes();
   const handled = await handleMcpApi({ url: '/api/mcp', method: 'GET', headers: {} }, res, {
     token: 'tok',
+    port: PORT,
     host: null,
   });
   assert.equal(handled, true);
@@ -47,10 +52,10 @@ test('handleMcpApi GET list with token', async () => {
     {
       url: '/api/mcp',
       method: 'GET',
-      headers: { 'x-loops-token': 'secret', origin: 'http://127.0.0.1:17888' },
+      headers: loopbackHeadersWithToken(TOKEN, PORT),
     },
     res,
-    { token: 'secret', host },
+    { token: TOKEN, port: PORT, host },
   );
   assert.equal(res.status, 200);
   assert.equal(res.json.ok, true);
@@ -60,9 +65,9 @@ test('handleMcpApi GET list with token', async () => {
 test('handleMcpApi 403 without token', async () => {
   const res = mockRes();
   await handleMcpApi(
-    { url: '/api/mcp', method: 'GET', headers: { origin: 'http://127.0.0.1:1' } },
+    { url: '/api/mcp', method: 'GET', headers: loopbackHeaders(PORT) },
     res,
-    { token: 'secret', host: { list: () => ({ enabled: false, servers: [] }) } },
+    { token: TOKEN, port: PORT, host: { list: () => ({ enabled: false, servers: [] }) } },
   );
   assert.equal(res.status, 403);
 });
@@ -81,10 +86,10 @@ test('handleMcpApi POST refresh', async () => {
     {
       url: '/api/mcp/refresh',
       method: 'POST',
-      headers: { 'x-loops-token': 'secret', origin: 'http://localhost:17888' },
+      headers: loopbackHeadersWithToken(TOKEN, PORT),
     },
     res,
-    { token: 'secret', host },
+    { token: TOKEN, port: PORT, host },
   );
   assert.equal(refreshed, true);
   assert.equal(res.json.servers[0]?.toolCount, 2);
@@ -96,10 +101,10 @@ test('handleMcpApi blocks foreign origin', async () => {
     {
       url: '/api/mcp',
       method: 'GET',
-      headers: { 'x-loops-token': 'secret', origin: 'http://evil.test' },
+      headers: { ...loopbackHeaders(PORT), 'x-loops-token': TOKEN, origin: 'http://evil.test' },
     },
     res,
-    { token: 'secret', host: { list: () => ({ enabled: true, servers: [] }) } },
+    { token: TOKEN, port: PORT, host: { list: () => ({ enabled: true, servers: [] }) } },
   );
   assert.equal(res.status, 403);
 });
@@ -110,18 +115,48 @@ test('handleMcpApi 405 for wrong method', async () => {
     {
       url: '/api/mcp',
       method: 'DELETE',
-      headers: { 'x-loops-token': 'secret', origin: 'http://127.0.0.1:1' },
+      headers: loopbackHeadersWithToken(TOKEN, PORT),
     },
     res,
-    { token: 'secret', host: { list: () => ({}) } },
+    { token: TOKEN, port: PORT, host: { list: () => ({}) } },
   );
   assert.equal(res.status, 405);
+});
+
+test('handleMcpApi GET /api/mcp rejects foreign HTTP Host', async () => {
+  const res = mockRes();
+  const list = { enabled: true, servers: [] };
+  await handleMcpApi(
+    {
+      url: '/api/mcp',
+      method: 'GET',
+      headers: { host: `evil.example:${PORT}`, 'x-loops-token': TOKEN, origin: `http://127.0.0.1:${PORT}` },
+    },
+    res,
+    { token: TOKEN, port: PORT, host: { list: () => list } },
+  );
+  assert.equal(res.status, 403);
+});
+
+test('handleMcpApi GET /api/mcp rejects luna://app read-only origin like base', async () => {
+  const res = mockRes();
+  await handleMcpApi(
+    {
+      url: '/api/mcp',
+      method: 'GET',
+      headers: { ...loopbackHeaders(PORT), 'x-loops-token': TOKEN, origin: 'luna://app' },
+    },
+    res,
+    { token: TOKEN, port: PORT, host: { list: () => ({ enabled: true, servers: [] }) } },
+  );
+  assert.equal(res.status, 403);
 });
 
 test('handleMcpApi unknown path returns false', async () => {
   const res = mockRes();
   const handled = await handleMcpApi({ url: '/api/other', method: 'GET', headers: {} }, res, {
     token: 'x',
+    port: PORT,
     host: { list: () => ({}) },
   });
   assert.equal(handled, false);

@@ -205,23 +205,8 @@ export function moduleRowFromEstimate(module, weights) {
   const slices = Array.isArray(module.slices) ? module.slices : [];
   const docs = Array.isArray(module.docs) ? module.docs.map(String) : [];
   const sliceList = slices.map(String);
-  if (!hasEstimate && slices.length === 0) {
-    return {
-      id: String(module.id ?? ''),
-      title: String(module.title ?? module.id ?? ''),
-      group: String(module.group ?? ''),
-      weight: String(module.weight ?? 'M'),
-      weightUnits: units,
-      hidden: Boolean(module.hidden),
-      slices: sliceList,
-      docs,
-      phase: module.phase ? String(module.phase) : '',
-      dataState: 'no-data',
-      verified: null,
-      written: null,
-      estimateOnly: false,
-    };
-  }
+  const description = typeof module.description === 'string' ? module.description.trim() : '';
+  const nextStep = typeof module.nextStep === 'string' ? module.nextStep.trim() : '';
   const verified = hasEstimate && Number.isFinite(Number(est.pct)) ? Number(est.pct) : null;
   const written = hasEstimate && Number.isFinite(Number(est.written))
     ? Number(est.written)
@@ -236,6 +221,8 @@ export function moduleRowFromEstimate(module, weights) {
     slices: sliceList,
     docs,
     phase: module.phase ? String(module.phase) : '',
+    ...(description && { description }),
+    ...(nextStep && { nextStep }),
     dataState: hasEstimate ? 'estimate' : 'no-data',
     verified,
     written,

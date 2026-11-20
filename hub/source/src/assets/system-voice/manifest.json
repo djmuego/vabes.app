@@ -1,0 +1,24 @@
+{
+  "voiceId": "vpUqfpCIn34tjFW4KHjt",
+  "modelId": "eleven_v3",
+  "clips": [
+    {
+      "id": "system.build.passed",
+      "text": "Сборка готова.",
+      "durationSeconds": 0.914,
+      "sha256": "c44c92378584975cd032bfeda42f139a524db369416b83673d563bcb1428ba76"
+    },
+    {
+      "id": "system.tests.passed",
+      "text": "Проверки пройдены.",
+      "durationSeconds": 1.149,
+      "sha256": "e585421e35df7bbded3d230285c1bc3aca44d2ee0194850f16cca54968e90c14"
+    },
+    {
+      "id": "system.owner.answer_needed",
+      "text": "Нужен ваш ответ.",
+      "durationSeconds": 0.993,
+      "sha256": "eb90aab30d4545b6a31abf43a5f691b1d17d3bd98b520e67980fdd75fccd40c3"
+    }
+  ]
+}

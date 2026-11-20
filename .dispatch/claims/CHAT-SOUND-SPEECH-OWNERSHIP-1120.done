@@ -1,0 +1,19 @@
+{
+  "status": "RELEASED_SOURCE_REVIEW_READY",
+  "worktree": ".worktrees/codex-chat-sounds-1119",
+  "base": "e9a826c26afa854def13715dff8e92c02fc5a9e5",
+  "scope": "Owned adapter and sound fixtures/evidence only. Current-owner getter hardening for synthetic stale callbacks; exact current UI R2/e638 and voice19ac/0d96819 read-only. Shared nav/dashboard/voice sources, runtime/providers/cycles/deploy excluded.",
+  "owner": "Codex owned event sound speech-ownership seam",
+  "files": [
+    "app/lib/chat-event-sound-adapter.mjs",
+    "app/lib/chat-event-sound-adapter.test.mjs",
+    "app/lib/fixtures/chat-event-sound-adapter.fixture.mjs",
+    "app/lib/fixtures/chat-sound-staged-integration.mjs",
+    "docs/audit-2026-11-11/evidence/CHAT-SOUNDS-1120-speech-ownership.probe.mjs",
+    "docs/audit-2026-11-11/evidence/CHAT-SOUNDS-1120-speech-ownership.en.md"
+  ],
+  "task": "CHAT-SOUND-SPEECH-OWNERSHIP-1120",
+  "at": "2026-11-20T17:44:35.156182+08:00",
+  "revision": "5425d197f21c49f2390a5379a2952e60047288f0",
+  "result": "20/20 focused (13 self-contained+7 exact current voice/R2), independent20/20; old composed/staged22/22 retained. RED2/2 ownership regressions before fix. Current speech getter authoritative on callbacks; payload fallback only absent getter. Shared schema and ownership preserved; snapshot/bridge/delegation UI wires remain owner-held."
+}

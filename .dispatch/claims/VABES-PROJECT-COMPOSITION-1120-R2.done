@@ -1,0 +1,22 @@
+{
+  "worktree": ".worktrees/codex-project-interior-1119",
+  "files": [
+    "app/lib/project-nav-model.mjs",
+    "app/lib/project-nav-model.test.mjs",
+    "tools/prepare-project-nav-1120.mjs",
+    "tools/project-nav-1120-fixture.py",
+    "tools/project-composition-1120-stage.py",
+    "tools/project-composition-1120-fixture.py",
+    "docs/audit-2026-11-11/evidence/VABES-PROJECT-COMPOSITION-1120.en.md",
+    ".tmp/project-composition-1120/revised/"
+  ],
+  "task": "VABES-PROJECT-COMPOSITION-1120-R2",
+  "owner": "Codex project composition",
+  "status": "DONE",
+  "scope": "Architect-approved legacy navigation aliases and default-off hash lifecycle. Isolated revisions and offline evidence. Shared app/index.html and monitor/runtime/cycles read-only; Cursor feed and voice claims untouched.",
+  "base": "e071de76fadb009623905498426b0618a9dc1424",
+  "at": "2026-11-20T15:37:46.8171717+08:00",
+  "finished": "2026-11-20T15:48:50.4933230+08:00",
+  "result": "77db910d3abb1c2f0789acbc80c461eaa00b58ef",
+  "evidence": "9f9de2f4016d64ae98d09bc76dd0f949d549af8a"
+}

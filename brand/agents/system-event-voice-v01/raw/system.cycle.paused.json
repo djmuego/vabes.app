@@ -1,0 +1,14 @@
+{
+  "text": "Работа приостановлена.",
+  "voiceSettings": {
+    "stability": 0.45,
+    "similarity_boost": 0.8,
+    "style": 0.15,
+    "use_speaker_boost": true,
+    "speed": 1
+  },
+  "generatedAt": "2026-11-09T23:46:53.404Z",
+  "voiceId": "vpUqfpCIn34tjFW4KHjt",
+  "modelId": "eleven_v3",
+  "sourceSha256": "e255dd2fd45e9f24580542e0baf74bc00dea0a7547dbd2bcff4e0aa53e05bb56"
+}

@@ -19,6 +19,16 @@ test('status is read-only; user project CRUD preserves all legacy projects and r
   assert.equal(f.registry.update({ key: 'user-project', name: 'Renamed' }).ok, true); assert.equal(f.registry.remove({ key: 'luna' }).errorCode, 'legacy-read-only');
   assert.equal(f.registry.remove({ key: 'user-project' }).filesDeleted, false); assert.ok(fs.statSync(f.project).isDirectory()); assert.equal(f.registry.status().projects.length, 3);
 });
+test('registry refuses system and home folders for new records', () => {
+  const f = fixture();
+  const windows = process.platform === 'win32'
+    ? path.join(process.env.SystemRoot || 'C:\\Windows', 'System32')
+    : '/etc';
+  assert.equal(f.registry.create({ name: 'Bad', folder: windows }).ok, false);
+  const home = process.env.USERPROFILE || process.env.HOME;
+  if (home) assert.equal(f.registry.create({ name: 'Home', folder: home }).ok, false);
+});
+
 test('invalid paths, collisions and credential URLs never mutate saved preferences', () => {
   const f = fixture(); f.registry.create({ name: 'User', key: 'user', folder: f.project }); const before = fs.readFileSync(f.file, 'utf8');
   for (const input of [{ name: 'Other', key: 'luna', folder: f.project }, { name: 'Other', key: 'other', folder: f.project }, { name: 'No', folder: 'relative' }, { name: 'No', key: '../escape', folder: f.project }, { name: 'No', key: 'new-project', folder: path.dirname(f.project), repository: 'https://token:secret@example.test/private' }]) assert.equal(f.registry.create(input).ok, false);
@@ -84,6 +94,31 @@ test('user registry overlay keeps lanes.json project metadata for monitor and pl
   assert.equal(cfg.projects.hub.questionsFile, legacyProjects.hub.questionsFile);
   assert.equal(cfg.projects.hub.statusFile, legacyProjects.hub.statusFile);
   assert.equal(cfg.projects.hub.repository, 'https://github.com/example/hub');
+});
+
+test('user project stores icon, planning hero and system prompt', () => {
+  const f = fixture();
+  const created = f.registry.create({
+    name: 'Plan UI',
+    key: 'plan-ui',
+    folder: f.project,
+    icon: 'code',
+    planningHero: '09-adam',
+    systemPrompt: 'Follow Karkas methodology.',
+  });
+  assert.equal(created.ok, true);
+  const row = f.registry.status().projects.find((p) => p.key === 'plan-ui');
+  assert.equal(row.icon, 'code');
+  assert.equal(row.planningHero, '09-adam');
+  assert.equal(row.systemPrompt, 'Follow Karkas methodology.');
+  assert.equal(
+    f.registry.update({ key: 'plan-ui', planningHero: '', systemPrompt: 'Updated rules.' }).ok,
+    true,
+  );
+  const updated = f.registry.status().projects.find((p) => p.key === 'plan-ui');
+  assert.equal(updated.planningHero, '');
+  assert.equal(updated.systemPrompt, 'Updated rules.');
+  assert.equal(f.registry.create({ name: 'Bad', folder: path.join(f.dir, 'bad'), planningHero: 'xx' }).ok, false);
 });
 
 test('picker has an owned topmost dialog and explicit cancellation frees the wizard without a late result', async () => {

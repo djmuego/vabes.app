@@ -1,0 +1,12 @@
+{
+  "owner": "Codex local voice",
+  "files": [
+    "tools/voice-cpu-pilot/acp-ready-replay.mjs",
+    "docs/audit-2026-11-11/evidence/VOICE-ACP-READY-REPLAY-1121.en.md"
+  ],
+  "at": "2026-11-21T04:49:17.4609995+08:00",
+  "base": "792c5a4c",
+  "status": "RELEASED_DONE_SCOPED",
+  "task": "VOICE-ACP-READY-REPLAY-1121",
+  "revision": "72d56772a529039c9a605a0a355a74afb8fd7640"
+}

@@ -1,0 +1,11 @@
+{
+  "unit": "PROJECT-LIBRARY-PACKAGING-1120",
+  "base": "2256b929",
+  "files": [
+    "tools/project-library-package-1120.manifest.json",
+    "tools/project-library-package-1120.smoke.mjs",
+    "plans/project-library-packaging-1120.en.md"
+  ],
+  "worktree": ".worktrees/codex-materials-e2e-1120",
+  "timestamp": "2026-11-20T18:18:36.4854594+08:00"
+}

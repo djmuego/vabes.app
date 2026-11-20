@@ -1,0 +1,11 @@
+{
+  "status": "ACTIVE",
+  "base": "24b024e9560bc362601733793b4df99f4c9c3f52",
+  "task": "LIBRARY-MAC-ACCEPTANCE-1121",
+  "worktree": ".worktrees/codex-materials-e2e-1120",
+  "at": "2026-11-21T00:21:37.6693194+08:00",
+  "files": [
+    "plans/library-mac-acceptance-1121.en.md",
+    ".tmp/library-mac-preflight-fixture-1120/"
+  ]
+}

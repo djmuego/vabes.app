@@ -1,0 +1,14 @@
+{
+  "task": "VOICE-ACP-FINAL-COUPLING-1121",
+  "owner": "Codex local voice",
+  "status": "RELEASED_DONE_SCOPED",
+  "base": "3941508f4d443e294a90d4314b98bb032a2143da",
+  "at": "2026-11-21T02:59:28.9726462+08:00",
+  "files": [
+    "tools/voice-cpu-pilot/acp-voice-submit.mjs",
+    "tools/voice-cpu-pilot/acp-voice-submit.test.mjs",
+    "docs/audit-2026-11-11/evidence/VOICE-ACP-FINAL-COUPLING-1121.en.md"
+  ],
+  "revision": "792c5a4c9d3cbdd1414a4003ec342c8c13319cea",
+  "completedAt": "2026-11-21T03:00:46.3891785+08:00"
+}

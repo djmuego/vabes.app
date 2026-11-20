@@ -1,0 +1,33 @@
+{
+  "name": "vabes-mcp",
+  "title": "Vabes MCP",
+  "description": "Local Vabes MCP tools for project facts, knowledge, and bounded architect notes.",
+  "version": "1.2.0",
+  "publisher": "WebMoon Pro",
+  "homepage": "https://vabes.app",
+  "repository": "https://github.com/webmoon/vabes.app",
+  "icon": "./assets/icon.svg",
+  "tags": [
+    "vabes",
+    "stdio",
+    "projects",
+    "knowledge",
+    "architect"
+  ],
+  "marketplace": {
+    "status": "draft-not-published",
+    "note": "This local manifest is not an official MCP Registry server.json. Publish only after a portable package and clean-machine verification."
+  },
+  "install": {
+    "vabesTablo": {
+      "steps": [
+        "Copy MCP/mcp.local.example.json to %LOCALAPPDATA%\\Vabes\\config\\mcp.local.json",
+        "Settings → Подключения → enable Vabes MCP + local license",
+        "Press «Проверить соединение» and verify the control tool"
+      ]
+    },
+    "cursorIde": {
+      "note": "Cursor, Codex and Claude Code need their own MCP client registration; the Vabes dashboard setting does not write those files."
+    }
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "unit": "PROJECT-MATERIALS-VIEWER-TABLET-1120",
+  "timestamp": "2026-11-20T18:02:53.7260154+08:00",
+  "branch": "codex/project-materials-viewer-1120",
+  "worktree": ".worktrees/codex-project-materials-viewer-1120",
+  "base": "0d6927c7230058699096afec652c42f662887831",
+  "tabletCandidate": "48f3fe07b2e9b1a197fa2aa5d9fb2ddc90ce6fa8",
+  "files": [
+    "app/project-materials-viewer-ui.js",
+    "docs/audit-2026-11-11/evidence/project-materials-viewer-1120/browser-fixture.cjs",
+    "docs/audit-2026-11-11/evidence/project-materials-viewer-1120/tablet-shell-fixture.cjs",
+    "docs/audit-2026-11-11/evidence/project-materials-viewer-1120/tablet-shell-report.en.md"
+  ],
+  "scope": "Narrow actionable missing-file copy and offline tablet shell acceptance with actual authorized source/guard/file preview reference; shared catalog/monitor/index/project UI and live runtime read-only.",
+  "status": "EVIDENCE_WITH_UPSTREAM_BLOCKER",
+  "completedAt": "2026-11-20T18:09:25.0867800+08:00",
+  "revision": "d28de362e29688efcea5cd7ecd74e541f0bf39ad"
+}

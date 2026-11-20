@@ -1,0 +1,16 @@
+{
+  "worktree": ".worktrees/codex-project-materials-viewer-1120",
+  "files": [
+    "app/lib/project-materials-authorizer.mjs",
+    "app/lib/project-materials-open-route.mjs",
+    "app/lib/project-materials-authorizer.test.mjs",
+    "app/lib/project-materials-open-route.test.mjs",
+    "docs/audit-2026-11-11/evidence/project-materials-viewer-1120/route-candidate-browser.mjs",
+    "docs/audit-2026-11-11/evidence/project-materials-viewer-1120/auth-binding-preflight.mjs",
+    "docs/audit-2026-11-11/evidence/project-materials-viewer-1120/registered-record-1121.en.md"
+  ],
+  "base": "6560756689b518ef2260a63f7e25059d17a7ccb3",
+  "unit": "MATERIALS-REGISTERED-RECORD-1121",
+  "status": "READY_FOR_REVIEW",
+  "revision": "9c06e3bf2b56828e4b022aa78dfa5bbf06a437c9"
+}

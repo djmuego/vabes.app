@@ -1,0 +1,19 @@
+{
+  "unit": "LIBRARY-UX-FOLLOWUP-1119",
+  "files": [
+    "app/lib/library-presentation.mjs",
+    "app/lib/library-presentation.test.mjs",
+    "tools/library-presentation-fixture.mjs",
+    "plans/library-presentation-handoff-1119.en.md",
+    "plans/library-draft-links-1119.ru.md",
+    "app/assets/library-ux-1119/cover-guides.webp",
+    "app/assets/library-ux-1119/cover-practice.webp",
+    "app/assets/library-ux-1119/category-icons.svg",
+    "docs/screenshots/library-ux-1119/desktop-before.png",
+    "docs/screenshots/library-ux-1119/desktop-after.png",
+    "docs/screenshots/library-ux-1119/tablet-before.png",
+    "docs/screenshots/library-ux-1119/tablet-after.png"
+  ],
+  "worktree": ".worktrees/codex-library-ux-1119",
+  "timestamp": "2026-11-19T05:11:27.0232589+08:00"
+}

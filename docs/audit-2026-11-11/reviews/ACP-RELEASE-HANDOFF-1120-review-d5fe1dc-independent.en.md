@@ -1,0 +1,11 @@
+# ACP-RELEASE-HANDOFF-1120 — independent final-delta review
+
+**Scoped GO** on exact integration revision `d5fe1dc59cef43cc233c15fb4680df509ce4eb1c`, short-form comparison against previously reviewed GO `dfbed2fa75cbcc86de7a14fd6f704546cbefe5fc`. This is independent validation of the final delta, not a repeat of the prior complete ACP security review or installed one-chat acceptance. Detached review worktree `.worktrees/codex-review-acp-d5fe1dc` verified at the exact HEAD with tracked files unchanged.
+
+The comparison changes four files only: the switch adds UUID-format validation before changing the active session; its test adds warm-session preservation; the integration test now waits for a running fake CLI before cancelling; the service file changes a comment only. `git diff --check` passes. The UUID format matches the existing binding validator (case normalized), while non-pilot requests still fail before validation.
+
+- Author's exact targeted fake-peer tests: **2/2 pass**, including malformed ID against an existing warm agent and CLI cancel only after the fake process has started, with no stored reply.
+- Independent `.tmp/acp-release-review-d5fe1dc/independent.test.mjs`: **2/2 pass** using only synthetic peer, project, switch and executor. Nine malformed/non-string/path/UUID-variant inputs leave the same idle warm agent intact; malformed input during an active turn does not disturb it; uppercase valid ID reuses the same session. Separately, a running injected executor sees abort and resolves a deliberately late reply, which is not persisted.
+- Mutation control: removing the newly added guard in memory only makes the independent invalid-ID test fail, because the warm session disappears; no candidate files were edited. The normal unmutated test was rerun successfully afterward.
+
+No full suite or live provider test was run; author's 1705/1701/0/4 suite is not independently repeated here. Prior GO remains the evidence for unchanged behavior. One-chat switch installation, native owner QA, actual Cursor/MCP behavior, page Stop/fallback integration, spoken cancel, and project release remain separate gates. BOARD notes the C1B/owl-brain merge conflict and `chat.serviceV2` settings-save issue; these remain owned integration dependencies, not resolved by this review. ACP remains off in the installed build.

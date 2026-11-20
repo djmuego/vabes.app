@@ -21,8 +21,23 @@ if ($audioMap.Count -ne 10) { throw 'The sound bank must contain exactly ten WAV
 $defaultMap = [ordered]@{}; foreach ($role in $roles) { $bankId=[string]$catalog.defaultByRole.$role; if ($bankId -notin $expectedIds) { throw 'Invalid default sound assignment.' }; $defaultMap[$role]=$bankId }
 $safeCatalog = [ordered]@{version=[int]$catalog.version;roles=$roles;defaultByRole=$defaultMap;entries=$safeEntries}
 $parts = @('widget\owl-art.js','widget\vabes-owl.js','widget\owl-sounds.js','app\cyber-status-feed-runtime.js','app\owl-dashboard.js','app\home-console-art.js','app\project-icons.js','app\provider-logos.js','app\home-console.js','app\home-assistants.js','app\flow-home.js','app\overview-collapse.js','app\live-speech-volume-runtime.js','app\owl-wake-names-runtime.js','app\voice-live-runtime.js','app\owl-audio-runtime.js','app\owl-voice-chrome-runtime.js','app\owl-event-announce-runtime.js','app\owl-chat.js')
+$homeLegacyParts = @('app\home-console-art.js','app\home-console.js','app\home-assistants.js','app\flow-home.js')
+$preservedHomeConsole = ''
+if (-not $ValidateOnly -and (Test-Path -LiteralPath $htmlPath)) {
+  $htmlPreview = [IO.File]::ReadAllText($htmlPath)
+  if ($htmlPreview -match '(?s)/\* VABES_HOME_CONSOLE_START \*/[\s\S]*?/\* VABES_HOME_CONSOLE_END \*/\r?\n?') {
+    $preservedHomeConsole = $Matches[0]
+  }
+}
 $scripts = @('globalThis.VabesOwlAudioAssets = ' + ($audioMap | ConvertTo-Json -Depth 5 -Compress) + ';','globalThis.VabesSoundCatalog = ' + ($safeCatalog | ConvertTo-Json -Depth 8 -Compress) + ';','for (const [role,id] of Object.entries(globalThis.VabesSoundCatalog.defaultByRole)) globalThis.VabesOwlAudioAssets[role] = globalThis.VabesOwlAudioAssets[id];')
-foreach ($part in $parts) { $scripts += [IO.File]::ReadAllText((Join-Path $projectRoot $part), [Text.UTF8Encoding]::new($false)) }
+foreach ($part in $parts) {
+  if ($preservedHomeConsole -and ($homeLegacyParts -contains $part)) { continue }
+  if ($part -eq 'app\overview-collapse.js' -and $preservedHomeConsole) {
+    $scripts += $preservedHomeConsole
+    $scripts += [IO.File]::ReadAllText((Join-Path $projectRoot 'app\flow-home.js'), [Text.UTF8Encoding]::new($false))
+  }
+  $scripts += [IO.File]::ReadAllText((Join-Path $projectRoot $part), [Text.UTF8Encoding]::new($false))
+}
 $embedSource = $scripts -join "`n"
 $embedTemp = Join-Path ([IO.Path]::GetTempPath()) ("vabes-embed-" + [guid]::NewGuid().ToString("n") + ".js")
 try {

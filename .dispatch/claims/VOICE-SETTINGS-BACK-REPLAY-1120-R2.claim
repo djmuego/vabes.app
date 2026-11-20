@@ -1,0 +1,16 @@
+{
+  "at": "2026-11-20T18:36:27.7183034+08:00",
+  "owner": "Codex independent voice replay",
+  "task": "VOICE-SETTINGS-BACK-REPLAY-1120-R2",
+  "base": "30df7dd9c81ef58d0ffc38ac85df537e71fd9f2e",
+  "worktree": ".worktrees/codex-voice-cpu-playback-1",
+  "status": "RELEASED_DONE_SCOPED",
+  "files": [
+    "docs/audit-2026-11-11/evidence/VOICE-SETTINGS-BACK-REPLAY-1120-R2.en.md",
+    "docs/audit-2026-11-11/evidence/VOICE-SETTINGS-BACK-REPLAY-1120-R2.json"
+  ],
+  "scope": "Evidence only; byte-identical 30df7dd 28-case voice fixture on explicitly requested immutable R2 voice HTML 8a5b413b. No identical completed independent voice review found in BOARD/review/evidence search; author work is separate. No source/fixture/navigation/sound/monitor edits, paid or live TTS, cycles/restart/merge/deploy.",
+  "completedAt": "2026-11-20T18:41:19.7241716+08:00",
+  "revision": "99fb478ce1bd9f91cf484a13dd931e05c3e7c9c5",
+  "result": "Independent scoped PASS 28/28; all outcomes and observed behavior unchanged versus 30df7dd; evidence only, clean worktree."
+}

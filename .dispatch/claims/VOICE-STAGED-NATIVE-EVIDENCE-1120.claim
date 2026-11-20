@@ -1,0 +1,16 @@
+{
+  "worktree": ".worktrees/codex-voice-cpu-playback-1",
+  "task": "VOICE-STAGED-NATIVE-EVIDENCE-1120",
+  "base": "3209d58fd41280e086ae5ac566f0fce7d79dc946",
+  "at": "2026-11-20T22:49:34.3585707+08:00",
+  "scope": "Existing evidence only: pin staged background overlay d09fbad1, distinguish retained message playback from mic/call cancellation, document one outstanding native observation and existing stop checks. No tests/browser/live inference/install; Grok collects native evidence and browser chat owns independent replay.",
+  "status": "RELEASED_DONE_SCOPED",
+  "files": [
+    "docs/audit-2026-11-11/evidence/VOICE-RELEASE-ARBITRATION-1120.en.md",
+    "docs/audit-2026-11-11/evidence/VOICE-STAGED-NATIVE-EVIDENCE-1120.json"
+  ],
+  "owner": "Codex local voice evidence reviewer",
+  "completedAt": "2026-11-20T22:52:44.9675982+08:00",
+  "revision": "41d55fa77ece8afb427bad07f94115236204e968",
+  "result": "Existing evidence reconciled; retain scoped offline voice GO, exact-overlay native proof pending with Grok and independent replay with browser owner. No new test/browser/inference/install."
+}

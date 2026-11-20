@@ -70,8 +70,8 @@ function isControllerCharacter(characterId) {
 }
 
 const CONTROLLER_WAKE_ALIASES = Object.freeze({
-  ru: Object.freeze(['вайбис', 'вайбс', 'вабес']),
-  en: Object.freeze(['vabes', 'vibes']),
+  ru: Object.freeze(['вайбис', 'вайбс', 'вайбес', 'вабес', 'вабс', 'вибес', 'вибис', 'вайб', 'vibe']),
+  en: Object.freeze(['vabes', 'vibes', 'vibe', 'вайб']),
 });
 
 /** Legacy names that must not activate the mic for both old main and new Sofa character. */
@@ -110,8 +110,8 @@ function buildOwlChatWakeNames(language = 'ru', customName = '') {
 /** On-screen wake badge while the mic listens (voice module §d). */
 function formatWakeListeningPill(language = 'ru') {
   return language === 'en'
-    ? 'Listening: say “Vabes, …” or “Owl, …”'
-    : 'Слушаю: скажи «Вабс, …» или «Сова, …»';
+    ? 'Listening: say “Vibe, …”, “Vibes, …” or “Vabes, …”'
+    : 'Слушаю: скажи «Вайб, …», «Вайбис, …» или «Вабес, …»';
 }
 
 function formatWakeListeningPillShort(language = 'ru') {
@@ -127,8 +127,8 @@ function formatWakeOffHint(language = 'ru') {
 
 function formatWakeSettingsLabel(language = 'ru') {
   return language === 'en'
-    ? 'Wake word: listen for “Vabes, …” or “Owl, …” (mic stays on while this tab is open)'
-    : 'Позывной: слушать «Вабс, …» или «Сова, …» (микрофон включён, пока вкладка открыта)';
+    ? 'Wake word: listen for “Vibe, …”, “Vibes, …” or “Vabes, …” (mic stays on while this tab is open)'
+    : 'Позывной: слушать «Вайб, …», «Вайбис, …» или «Вабес, …» (микрофон включён, пока вкладка открыта)';
 }
 
 globalThis.VabesOwlWakeNames = Object.freeze({

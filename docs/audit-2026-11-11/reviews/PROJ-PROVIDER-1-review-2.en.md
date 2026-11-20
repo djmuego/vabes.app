@@ -1,0 +1,38 @@
+# PROJ-PROVIDER-1 review 2 — Lane-C (STRONG)
+
+Head `e3c9d8fa563206d0d7cb051ad35b56d72e2c4a11`, base `4e388ecf0a966ad58e8cd31c2ec573d15cd52fb8`; branch `cursor/PROJ-PROVIDER-1`. Reviewed in `.worktrees\_review-C` with HEAD verified at the requested commit. Diff: 11 in-scope files, 618 insertions / 53 deletions; no `app/lanes.json`, lane-runner, or coordination-file changes. Worktree status is clean after review mutations were reverted.
+
+**VERDICT: NO-GO.** The page script does not parse, the missing-provider UI test does not exercise the renderer, update rollback can leave a new prompt file behind, and production still blocks cooldown providers while treating unknown installation state as configured.
+
+## Scope item → evidence
+
+| Task item | Result | Evidence |
+|---|---|---|
+| (1) Provider/model selection and cycle settings | Partial | Three managed provider IDs and model projection/update are present in `app/project-registry.mjs:122-179, 261-315`; cycle edit UI and the update route are in `app/index.html:28122-28156` and `app/monitor.mjs:855-856`. The page script fails to parse at `app/index.html:28146`. The missing-provider guard test is synthetic, not a test of the rendered select. |
+| (2) Per-provider cycle folder and launcher; no hardcoded project path or secret | Partial | `app/lib/project-cycle-templates.mjs:35-71, 112-154` builds the config, copies the provider runner, writes a launcher and STOP marker. The path replacement mutation is caught by the template test. The whole suite is red because of the page parse error. |
+| (3) Provider change only while stopped | Partial | `app/project-registry.mjs:277-315` checks `isRunning` before update; deleting that guard makes `project-registry.test.mjs` fail. The update rollback is not complete (BLOCKER 3). |
+| (4) Connection status; missing provider disabled with a reason | Partial | `app/lib/project-provider-registry.mjs:11-34` projects status and `app/index.html:28132, 28144` renders/disallows missing providers. The test does not evaluate this code; cooldown and unknown states are also incorrect in production (BLOCKERS 2, 4, 5). |
+| Existing lanes 1–1003 stay unchanged | Done | The diff does not include `app/lanes.json`, existing provider template folders, or any lane runner. |
+| Tests / typecheck | Failed / n.a. | Focused tests: 38 total, 37 pass, 1 fail. Whole app suite: 1605 total, 1596 pass, 5 fail, 4 skip. This repository has no typecheck step. The B1 control list `probe-app-2200-fail.txt` is empty, so all five failing names are new. |
+
+## BLOCKERS
+
+1. **The dashboard script has a syntax error.** At `app/index.html:28146`, the `if` condition in `saveProjectWizard` is missing its closing parenthesis before `return false`. The focused parser test fails with `Unexpected token 'return'`. The full suite fails five tests for that same parse error: `candidate shared-file transformations are idempotent, parse and retain turn tickets`; `candidate shared bundler compiles actual new modules with the complete existing embed`; `main dashboard script block parses (no duplicate const in click handler)`; `shared integration candidate is idempotent, parses and preserves existing message/footer source`; `every embedded classic dashboard script parses and contains the exact generated audio bundle`. **Fix:** close and group the validation condition. **Acceptance:** the index parser test passes and the whole suite has zero net-new failing names against the empty B1 control.
+
+2. **The missing-provider UI test is not connected to the page renderer.** `app/lib/project-wizard-settings.test.mjs:40-54` constructs a local `options` array and repeats the expected predicate. It never evaluates `renderProjectWizard`. A mutation setting the real `option.disabled=false` in `app/index.html:28132` still passes all 5 wizard-settings tests. The cycle-edit test at `app/lib/project-wizard-settings.test.mjs:56-70` likewise checks for source text and runs a copied callback, not the actual page listener/save path. **Fix:** exercise the real renderer and click/save path with a missing provider and a stopped cycle. **Acceptance:** the missing option is disabled with its reason, the actual update payload is asserted, and a mutation removing the production disabled guard fails a test.
+
+3. **A failed provider update can leave a partial cycle folder.** `snapshotManagedCycleFolder` and `restoreManagedCycleFolder` in `app/lib/project-cycle-templates.mjs:91-107` restore files that existed before the update but do not remove newly created files. A probe created a Codex cycle, injected a one-time writer failure at `STOP` while switching to Claude, and observed an extra `iteration-prompt.md` after rollback. The current tests do not inject a mid-write failure or compare the whole folder and registry bytes. **Fix:** stage updates before replacing the current artifacts, or restore the full directory state including removal of files absent from the snapshot. **Acceptance:** injected failures at each write boundary leave the cycle folder and registry byte-identical to their pre-update state.
+
+4. **Production still rejects a provider during quota cooldown.** `projectRegistryProviderDetails` correctly reports a future `blockedUntil` as `connection: 'configured', available: false` (`app/lib/project-provider-registry.mjs:18-29`), but `registryManagedProviders` filters on `available` (`app/monitor.mjs:92-94`). `project-registry.mjs:264, 282` then rejects create/update because the provider is absent from `managedProviders`; the UI also derives `managed` from that list. The test named “allows cooldown” injects a `managedProviders` stub containing Codex, bypassing production wiring. **Fix:** keep installed/configured eligibility separate from temporary availability; only `connection: 'missing'` should block create/update, while cooldown remains a displayed reason. **Acceptance:** an integration-level test using the production projection permits create/update during cooldown and still rejects a missing provider.
+
+5. **Unknown installation state is reported as configured.** `app/lib/project-provider-registry.mjs:20-28` sets `missing` only for `installed === false`, then returns `connection: 'configured'` and `available: true` for `installed: null` or absent. A direct probe confirmed that result. This contradicts the plan's requirement to preserve unknown as unverified. **Fix:** represent unknown separately and do not label it configured. **Acceptance:** tests cover installed, missing, and unknown provider states and assert the UI does not claim unknown is configured.
+
+## Tests and review checks
+
+- Node 24 focused run in the review worktree: 38 tests, 37 pass, 1 fail (the page parser). Output: `.tmp\audit\review-proj-provider-focused.tap`.
+- Node 24 whole app suite in the machine slot: 1605 tests, 1596 pass, 5 fail, 4 skip. All five failures are listed in BLOCKER 1 and share its parse error. Output: `.tmp\audit\review-proj-provider-suite.tap`. The machine slot was released.
+- Mutation checks: removing the stopped-cycle guard fails a registry test; removing the update missing-provider server guard fails a registry test; disabling template path replacement fails three template tests. Setting the actual page option's `disabled` property to `false` still passes all 5 wizard-settings tests.
+- The prior prompt-preservation fix works in a Codex→Claude probe (`CUSTOM PROMPT` preserved); an unrelated config key also survives rematerialization. The rollback probe described in BLOCKER 3 found the extra prompt file.
+- No owner-present live cycle or provider check was performed. No product changes remain in the review worktree.
+
+VERDICT: NO-GO

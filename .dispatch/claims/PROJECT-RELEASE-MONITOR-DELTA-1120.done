@@ -1,0 +1,19 @@
+{
+  "task": "PROJECT-RELEASE-MONITOR-DELTA-1120",
+  "owner": "Codex project UI release packaging",
+  "base": "338608265387828e3a708e4f46bac74806320653",
+  "worktree": ".worktrees/codex-project-interior-1119",
+  "files": [
+    "tools/prepare-project-release-monitor-delta-1120.mjs",
+    "docs/audit-2026-11-11/evidence/PROJECT-RELEASE-MONITOR-DELTA-1120.en.md",
+    ".tmp/project-composition-1120/release-monitor-delta/"
+  ],
+  "status": "DONE",
+  "at": "2026-11-20T23:47:53.7718055+08:00",
+  "scope": "Read-only archived package, primary scheduled-silence preimage and dead-iteration author artifact. Publish an isolated replayable scheduled-silence package delta and a separate optional projection delta, with focused fixture tests. No installed/shared/runtime, provider or cycle operations.",
+  "completedAt": "2026-11-20T23:53:08.5622118+08:00",
+  "resultRevision": "201a73e2162bb618b1348e956f4171a4896a5a0e",
+  "report": ".worktrees/codex-project-interior-1119/docs/audit-2026-11-11/evidence/PROJECT-RELEASE-MONITOR-DELTA-1120.en.md",
+  "scheduledManifestSha256": "a166c552d23d3c380c16ad7321f629abc95aef56d6349df2c752243391a826a5",
+  "optionalManifestSha256": "c71081162bd54c9fcdc6500d8af9b5f4b5d6920175d22284603f900386348ce2"
+}

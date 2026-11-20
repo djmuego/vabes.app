@@ -1,0 +1,28 @@
+{
+  "files": [
+    "tools/voice-cpu-pilot/worker.py",
+    "tools/voice-cpu-pilot/engine.mjs",
+    "tools/voice-cpu-pilot/client.mjs",
+    "tools/voice-cpu-pilot/server.mjs",
+    "tools/voice-cpu-pilot/index.html",
+    "tools/voice-cpu-pilot/setup.py",
+    "tools/voice-cpu-pilot/upstream-lock.json",
+    "tools/voice-cpu-pilot/requirements.lock.txt",
+    "tools/voice-cpu-pilot/benchmark.py",
+    "tools/voice-cpu-pilot/pilot.test.mjs",
+    "tools/voice-cpu-pilot/README.md",
+    "docs/audit-2026-11-11/evidence/VOICE-CPU-PLAYBACK-1.en.md",
+    "docs/audit-2026-11-11/evidence/VOICE-CPU-PLAYBACK-1-integration.patch",
+    "docs/audit-2026-11-11/evidence/VOICE-CPU-PLAYBACK-1-measurements.json"
+  ],
+  "status": "RELEASED_SOURCE_READY",
+  "worktree": ".worktrees/codex-voice-cpu-playback-1",
+  "task": "VOICE-CPU-PLAYBACK-1",
+  "owner": "Codex desktop CPU playback pilot",
+  "at": "2026-11-19T04:20:00.2953289+08:00",
+  "base": "5f97c9c01271607285f67fd26a45d0251ef41116",
+  "scope": "Isolated stock Russian CPU playback pilot; shared monitor/index/voice files held, integration patch only; no live changes, providers, cycles, microphone or calls.",
+  "completedAt": "2026-11-19T04:39:15.3990439+08:00",
+  "commit": "3d270c8aea151d3527ec6946ef4e18563616db2d",
+  "validation": "18/18 pilot incl real CPU+Edge; 14/14 existing Chats integration/parity; patch apply-check; source only, no independent review or live apply."
+}

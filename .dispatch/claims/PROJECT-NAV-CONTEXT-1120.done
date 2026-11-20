@@ -1,0 +1,18 @@
+{
+  "owner": "Codex project navigation",
+  "scope": "Isolated shared-page route/history hunks for named chats and project Materials. Primary, live, voice and viewer owner sources remain read-only.",
+  "at": "2026-11-20T18:19:32.9455158+08:00",
+  "task": "PROJECT-NAV-CONTEXT-1120",
+  "base": "4efa3790901b3d18a1a81b0e621885d5417f1958",
+  "status": "DONE",
+  "files": [
+    "app/project-navigation-context.js",
+    "tools/prepare-project-nav-context-1120.mjs",
+    "tools/project-nav-context-1120-fixture.py",
+    "docs/audit-2026-11-11/evidence/PROJECT-NAV-CONTEXT-1120.en.md",
+    ".tmp/project-composition-1120/nav-context/"
+  ],
+  "worktree": ".worktrees/codex-project-interior-1119",
+  "finished": "2026-11-20T18:27:00.3074597+08:00",
+  "result": "5522d023b3f327620587e720141640d31a683e30"
+}

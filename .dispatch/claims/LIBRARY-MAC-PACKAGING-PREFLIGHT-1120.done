@@ -1,0 +1,15 @@
+{
+  "worktree": ".worktrees/codex-materials-e2e-1120",
+  "base": "31915aead860fdfdc0c75e071a1369eaca5695f2",
+  "task": "LIBRARY-MAC-PACKAGING-PREFLIGHT-1120",
+  "scope": "Portable read-only candidate validation and own fixture evidence only; no installer, production, shared code, registry, provider or cycle changes.",
+  "at": "2026-11-20T23:47:04.2711748+08:00",
+  "files": [
+    "tools/library-mac-packaging-preflight-1120.mjs",
+    "tools/library-mac-packaging-preflight-1120.test.mjs",
+    "plans/library-mac-packaging-preflight-1120.en.md",
+    ".tmp/library-mac-preflight-fixture-1120/"
+  ],
+  "status": "ACTIVE",
+  "owner": "Codex library portability"
+}

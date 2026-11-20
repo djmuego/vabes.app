@@ -1,0 +1,14 @@
+{
+  "task": "SOUND-CUE-DELIVERY-EVIDENCE-1120",
+  "status": "RELEASED_CHECKLIST_DONE",
+  "owner": "Codex sound delivery evidence",
+  "at": "2026-11-20T22:49:39.4028267+08:00",
+  "worktree": ".worktrees/codex-chat-sounds-1119",
+  "base": "475e47b7cf408e2d9aeacec19a38c36df6d1b863",
+  "files": [
+    "docs/audit-2026-11-11/evidence/sound-release-contract-1120/delivery-checklist.en.md"
+  ],
+  "scope": "One minimal source-to-package checklist from existing pinned evidence only; no replay, adapter/shared/author edits, live/browser/HTTP/provider/cycle/install/deploy/restart actions.",
+  "revision": "c4185fc384146e95ac8a596ae20bb766a505a0d1",
+  "result": "One evidence-only minimal cue source/package checklist, final SHA7e39c45a3ed29e5d95f13540f9de53d4b0effbd23201179531a316f7e15fea25. Independent fact check PASS; no tests/replay/runtime calls. Prior11installer+21release assertions mapped, historical20:52:55SGT installed404 distinguished from staging200. Release-owner installer/dispatcher/file/source-parity dependency recorded."
+}

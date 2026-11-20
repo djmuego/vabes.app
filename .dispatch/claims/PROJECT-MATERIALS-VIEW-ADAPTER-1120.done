@@ -1,0 +1,12 @@
+{
+  "timestamp": "2026-11-20T15:46:52.7027238+08:00",
+  "files": [
+    "app/lib/project-materials-view-adapter.mjs",
+    "app/lib/project-materials-view-adapter.test.mjs",
+    "tools/project-materials-view-fixture-1120.mjs",
+    "plans/project-materials-view-adapter-1120.en.md"
+  ],
+  "base": "cf77760",
+  "unit": "PROJECT-MATERIALS-VIEW-ADAPTER-1120",
+  "worktree": ".worktrees/codex-materials-e2e-1120"
+}

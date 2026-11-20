@@ -1,0 +1,65 @@
+{
+  "sha": "0735c1ff889a051563d4f18c8145272d30393a88",
+  "when": "2026-11-20T15:57:34.927Z",
+  "rerunWorktreeHead": "6c04fd0f5be8cf6190e26ddbc5175ba4b325da3b",
+  "method": "EnumWindows+ConsoleWindowClass+IsWindowVisible (PowerShell Add-Type)",
+  "spawnExpectation": "windowsHide,detached,stdio[ignore,launch-startup-fd,launch-startup-fd]",
+  "results": [
+    {
+      "id": "M1-grouped-hidden-spawn",
+      "pass": true,
+      "detail": "batch 3 lanes: windowsHide+detached+stdio[ignore,fd,fd]; cmds=cmd.exe,cmd.exe,cmd.exe"
+    },
+    {
+      "id": "M1-no-new-console-windows",
+      "pass": true,
+      "detail": "enumeration=EnumWindows+ConsoleWindowClass+IsWindowVisible; before=0 after=0 novel=0 owned-novel=0"
+    },
+    {
+      "id": "M2-durable-logs",
+      "pass": true,
+      "detail": "marker+loop.log readable via createCycleFeed after detached launch; child exit=0"
+    },
+    {
+      "id": "M3-no-duplicate-launch",
+      "pass": true,
+      "detail": "startLane×2 spawn=1; second=\"уже запущен (процесс найден) — второй раз не запускаю\""
+    },
+    {
+      "id": "M3-attach-feed",
+      "pass": true,
+      "detail": "attach×2 ok=true/true; extra spawns=0"
+    },
+    {
+      "id": "M5-interrupted-reattach-or-stopped",
+      "pass": true,
+      "detail": "reattach ok after simulated monitor exit; roster active=true"
+    },
+    {
+      "id": "M5-no-duplicate-worker",
+      "pass": true,
+      "detail": "instance-B spawns=0; second start=\"уже работает\"; total workers launched=1"
+    },
+    {
+      "id": "M5-startup-errors-visible",
+      "pass": true,
+      "detail": "attach feed exposes pre-interrupt launch-startup.log (160 chars read)"
+    },
+    {
+      "id": "M5-old-log-not-live-iteration",
+      "pass": true,
+      "detail": "closed archived iteration in loop.log; attach feed shows live worker line without stale iteration body"
+    },
+    {
+      "id": "M4-failure-vs-clean-exit",
+      "pass": true,
+      "detail": "exit 39 annotated in launch-startup.log; exit 0/null leave log unchanged"
+    },
+    {
+      "id": "M4-real-launcher-exit-39",
+      "pass": true,
+      "detail": "live cmd exit=39"
+    }
+  ],
+  "pass": true
+}

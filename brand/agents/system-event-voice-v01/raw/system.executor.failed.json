@@ -1,0 +1,14 @@
+{
+  "text": "Исполнитель завершился с ошибкой.",
+  "voiceSettings": {
+    "stability": 0.45,
+    "similarity_boost": 0.8,
+    "style": 0.15,
+    "use_speaker_boost": true,
+    "speed": 1
+  },
+  "generatedAt": "2026-11-09T23:46:01.490Z",
+  "voiceId": "vpUqfpCIn34tjFW4KHjt",
+  "modelId": "eleven_v3",
+  "sourceSha256": "343961407d519e9deeb0109594d1ca2e5b032c67d8ef33cd2c03d3be318fa8ef"
+}

@@ -1,0 +1,18 @@
+{
+  "at": "2026-11-20T15:38:48.0820053+08:00",
+  "owner": "Codex voice regression",
+  "base": "3ccb6688b24b6ec471ce230117052ee43053fc03",
+  "worktree": ".worktrees/codex-voice-cpu-playback-1",
+  "task": "VOICE-PROJECT-NAV-RECHECK-1120",
+  "files": [
+    "tools/voice-cpu-pilot/message-project-nav-fixture.py",
+    "tools/voice-cpu-pilot/prepare-message-nav-recheck.mjs",
+    "docs/audit-2026-11-11/evidence/VOICE-PROJECT-NAV-1120-regression.en.md",
+    "docs/audit-2026-11-11/evidence/VOICE-PROJECT-NAV-1120-regression.json"
+  ],
+  "status": "RELEASED_RECHECK_COMPLETE",
+  "scope": "Strict fixture-only both-flag lifecycle regression and pinned staging helper; own .tmp/voice-project-nav-recheck-1120. UI owner retains default-off hash lifecycle edit. No navigation/provider/runtime/shared source changes.",
+  "completedAt": "2026-11-20T15:48:10.4093662+08:00",
+  "revision": "19ac6f2e76d960b5f98c237c660808c81b78e4fd",
+  "result": "R2 both flags 12/12 PASS; prior default-off baseline 3 expected failures, exit 1. Existing 3ccb668 voice patch applies byte-exactly. No navigation implementation or live changes."
+}

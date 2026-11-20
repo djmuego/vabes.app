@@ -1,0 +1,10 @@
+{
+  "timestamp": "2026-11-20T15:37:39.6199770+08:00",
+  "worktree": ".worktrees/codex-materials-e2e-1120",
+  "files": [
+    "tools/project-materials-e2e-1120.mjs",
+    "plans/project-materials-e2e-1120.en.md"
+  ],
+  "base": "8d20e27",
+  "unit": "PROJECT-MATERIALS-E2E-1120"
+}

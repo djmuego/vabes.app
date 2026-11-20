@@ -1,0 +1,10 @@
+{
+  "base": "7dcd370",
+  "timestamp": "2026-11-20T17:42:20.4792333+08:00",
+  "files": [
+    "tools/project-materials-delivery-fixture-1120.mjs",
+    "plans/project-materials-delivery-1120.en.md"
+  ],
+  "unit": "PROJECT-MATERIALS-DELIVERY-1120",
+  "worktree": ".worktrees/codex-materials-e2e-1120"
+}
