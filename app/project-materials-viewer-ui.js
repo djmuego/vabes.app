@@ -1,0 +1,139 @@
+(() => {
+  const PROJECT = /^[a-z0-9_-]{1,64}$/i;
+  const HANDLE = /^[a-z0-9][a-z0-9._:-]{0,127}$/i;
+  const IMAGES = new Set(['image/png', 'image/jpeg', 'image/gif', 'image/webp']);
+  let nextEntry = 0;
+
+  function mount({ host, listHost, fetchPreview, captureContext, restoreContext, language = 'ru', win = window }) {
+    if (!(host instanceof HTMLElement) || !(listHost instanceof HTMLElement) ||
+        typeof fetchPreview !== 'function' || typeof captureContext !== 'function' ||
+        typeof restoreContext !== 'function') throw new TypeError('Materials viewer requires its host, list and callbacks');
+    const tr = (ru, en) => language === 'en' ? en : ru;
+    const backButton = document.createElement('button');
+    backButton.type = 'button';
+    backButton.className = 'project-materials-viewer-back';
+    backButton.textContent = tr('← К материалам', '← Back to Materials');
+    const heading = document.createElement('strong');
+    heading.className = 'project-materials-viewer-title';
+    const header = document.createElement('header');
+    header.append(backButton, heading);
+    const body = document.createElement('div');
+    body.className = 'project-materials-viewer-body';
+    body.setAttribute('aria-live', 'polite');
+    host.classList.add('project-materials-viewer');
+    host.setAttribute('role', 'region');
+    host.setAttribute('aria-label', tr('Просмотр документа проекта', 'Project document preview'));
+    host.replaceChildren(header, body);
+    host.hidden = true;
+
+    let active = false;
+    let entry = null;
+    let context = null;
+    let previousFocus = null;
+    let previousScroll = 0;
+    let request = null;
+    let sequence = 0;
+
+    function note(message) {
+      const p = document.createElement('p');
+      p.setAttribute('role', 'status');
+      p.textContent = message;
+      body.replaceChildren(p);
+    }
+    function close() {
+      if (!active) return;
+      sequence++;
+      request?.abort();
+      request = null;
+      active = false;
+      entry = null;
+      host.hidden = true;
+      listHost.hidden = false;
+      const returnTo = context;
+      context = null;
+      restoreContext(returnTo);
+      if (previousFocus?.isConnected) previousFocus.focus({ preventScroll: true });
+      listHost.scrollTop = previousScroll;
+      previousFocus = null;
+    }
+    function onPopState() {
+      if (active && win.history.state?.vabesMaterialsViewer !== entry) close();
+    }
+    function back() {
+      if (!active) return;
+      if (win.history.state?.vabesMaterialsViewer === entry) win.history.back();
+      else close();
+    }
+    function onKeyDown(event) {
+      if (active && event.key === 'Escape') {
+        event.preventDefault();
+        event.stopPropagation();
+        back();
+      }
+    }
+    backButton.addEventListener('click', back);
+    host.addEventListener('keydown', onKeyDown);
+    win.addEventListener('popstate', onPopState);
+
+    async function open({ projectId, item } = {}) {
+      if (active) return false;
+      const captured = captureContext();
+      if (!PROJECT.test(projectId || '') || captured?.projectId !== projectId || captured?.section !== 'materials') return false;
+      context = captured;
+      previousFocus = document.activeElement;
+      previousScroll = listHost.scrollTop;
+      active = true;
+      entry = `materials-${win.crypto?.randomUUID?.() || `${Date.now()}-${++nextEntry}`}`;
+      try { win.history.pushState({ vabesMaterialsViewer: entry }, '', win.location.href); }
+      catch { active = false; entry = null; context = null; previousFocus = null; return false; }
+      listHost.hidden = true;
+      host.hidden = false;
+      heading.textContent = String(item?.title || tr('Документ', 'Document'));
+      note(tr('Открываем документ…', 'Opening document…'));
+      backButton.focus();
+      const handle = item?.open?.kind === 'file' ? item.open.id : null;
+      if ((item?.projectId && item.projectId !== projectId) || typeof handle !== 'string' || !HANDLE.test(handle)) {
+        note(tr('Документ недоступен.', 'Document is unavailable.'));
+        return true;
+      }
+      const current = ++sequence;
+      request = new AbortController();
+      try {
+        const result = await fetchPreview({ projectId, openId: handle, signal: request.signal });
+        if (!active || current !== sequence) return true;
+        if (result?.ok === false || result?.status >= 400) throw Object.assign(new Error(result?.error || 'not-found'), { status: result?.status });
+        if (result?.kind === 'text' && typeof result.text === 'string' && result.text.length <= 512 * 1024) {
+          const pre = document.createElement('pre');
+          pre.textContent = result.text;
+          body.replaceChildren(pre);
+        } else if (result?.kind === 'image' && IMAGES.has(result.mime) &&
+                   typeof result.base64 === 'string' && result.base64.length <= 6 * 1024 * 1024 &&
+                   /^[A-Za-z0-9+/]*={0,2}$/.test(result.base64)) {
+          const img = document.createElement('img');
+          img.src = `data:${result.mime};base64,${result.base64}`;
+          img.alt = heading.textContent;
+          body.replaceChildren(img);
+        } else {
+          note(tr('Предпросмотр этого документа недоступен.', 'This document cannot be previewed.'));
+        }
+      } catch (error) {
+        if (active && current === sequence) note(error?.status === 403
+          ? tr('Нет доступа к документу.', 'Access to this document was denied.')
+          : tr('Документ недоступен.', 'Document is unavailable.'));
+      } finally {
+        if (current === sequence) request = null;
+      }
+      return true;
+    }
+
+    function destroy() {
+      close();
+      win.removeEventListener('popstate', onPopState);
+      backButton.removeEventListener('click', back);
+      host.removeEventListener('keydown', onKeyDown);
+    }
+    return { open, back, destroy, isOpen: () => active };
+  }
+
+  globalThis.VabesProjectMaterialsViewer = { mount };
+})();
