@@ -82,7 +82,17 @@ function resolveCycleAssignment(input, project, projectFolder) {
   const prompt = ['Project module: ' + moduleTitle + ' (' + moduleId + ')', taskText, input.prompt?.trim()]
     .filter(Boolean).join('\n');
   if (prompt.length > 2000) fail('invalid-assignment');
-  return { assignment: { moduleId, moduleTitle, ...(taskId ? { taskId } : {}) }, prompt };
+  const paths = input.assignment.paths ?? [];
+  if (!Array.isArray(paths) || paths.length > 64) fail('invalid-assignment');
+  const owned = [];
+  for (const value of paths) {
+    if (typeof value !== 'string' || value.length > 260) fail('invalid-assignment');
+    const normalized = value.trim().replaceAll('\\', '/').replace(/\/+$/, '');
+    if (!normalized || /[:*?"<>|\x00-\x1f]/.test(normalized) ||
+        normalized.split('/').some(part => !part || part === '.' || part === '..' || /[. ]$/.test(part))) fail('invalid-assignment');
+    if (!owned.some(p => p.toLowerCase() === normalized.toLowerCase())) owned.push(normalized);
+  }
+  return { assignment: { moduleId, moduleTitle, ...(owned.length ? { paths: owned } : {}), ...(taskId ? { taskId } : {}) }, prompt };
 }
 
 export function createProjectRegistry({ file, legacyProjects = {}, legacyLanes = [], now = () => Date.now(), createManagedCycle = null, managedProviders = () => [], providerDetails = () => [], isRunning = cycle => { try { const pid = Number(fs.readFileSync(path.join(cycle.folder, 'loop.pid'), 'utf8').trim()); if (!Number.isSafeInteger(pid) || pid < 1) return false; process.kill(pid, 0); return true; } catch (e) { return e.code === 'EPERM'; } } }) {
@@ -118,7 +128,7 @@ export function createProjectRegistry({ file, legacyProjects = {}, legacyLanes =
       base.mapDocs = Array.isArray(legacy.mapDocs) && legacy.mapDocs.length ? legacy.mapDocs : [];
       projects[project.key] = base;
     }
-    const lanes = [...legacyLanes, ...data.cycles.filter(c => projects[c.project]).map(c => ({ n: c.n, key: c.project, project: projects[c.project].name, lane: c.name, role: c.role, vendor: c.provider, letter: c.letter, dir: c.folder, launcher: c.launcher, imported: !c.managed, managed: c.managed === true, registryId: c.id, assignment: c.assignment }))];
+    const lanes = [...legacyLanes, ...data.cycles.filter(c => projects[c.project]).map(c => ({ n: c.n, key: c.project, project: projects[c.project].name, lane: c.name, role: c.role, vendor: c.provider, letter: c.letter, dir: c.folder, launcher: c.launcher, imported: !c.managed, managed: c.managed === true, registryId: c.id, selectedModel: c.selectedModel, assignment: c.assignment }))];
     return { projects, lanes };
   };
   const status = () => {
@@ -147,6 +157,7 @@ export function createProjectRegistry({ file, legacyProjects = {}, legacyLanes =
           folder: l.dir,
           launcher: l.launcher || '',
           source: l.registryId ? 'user' : 'legacy',
+          ...(l.selectedModel ? { selectedModel: l.selectedModel } : {}),
           ...(l.assignment ? { assignment: l.assignment } : {}),
           managed: !!l.managed,
           stopped: fs.existsSync(path.join(l.dir, 'STOP')),
@@ -222,7 +233,7 @@ export function createProjectRegistry({ file, legacyProjects = {}, legacyLanes =
     const id = crypto.randomUUID(), n = data.nextLane++, name = typeof input.name === 'string' && input.name.trim() ? input.name.trim().slice(0, 80) : PROVIDERS.find(p => p.id === input.provider).name + ' · ' + input.role;
     const { assignment, prompt } = resolveCycleAssignment(input, project, projectFolder);
     const created = createManagedCycle({ id, directory: path.join(path.dirname(file), 'cycles', id), projectFolder: folder(projectFolder), provider: input.provider, role: input.role, model: input.model, prompt, name });
-    data.cycles.push({ id, n, project: input.project, name, provider: input.provider, role: input.role, letter: input.role === 'architect' ? 'O' : input.role === 'reviewer' ? 'R' : 'C', folder: created.folder || created.directory, launcher: created.launcher || '', managed: true, ...(assignment ? { assignment } : {}), createdAt: new Date(now()).toISOString() });
+    data.cycles.push({ id, n, project: input.project, name, provider: input.provider, role: input.role, letter: input.role === 'architect' ? 'O' : input.role === 'reviewer' ? 'R' : 'C', folder: created.folder || created.directory, launcher: created.launcher || '', managed: true, ...(typeof input.model === 'string' && input.model.trim() ? { selectedModel: input.model.trim() } : {}), ...(assignment ? { assignment } : {}), createdAt: new Date(now()).toISOString() });
     return { cycle: { id, n, canStart: true, managed: true, initialStopped: true }, startRequested: input.start === true };
   });
   const removeCycle = input => mutate(data => { const cycle = data.cycles.find(c => c.id === input?.id); if (!cycle) fail('cycle-not-found'); if (isRunning(cycle)) fail('cycle-running'); data.cycles = data.cycles.filter(c => c.id !== input.id); return { removed: input.id, filesDeleted: false }; });

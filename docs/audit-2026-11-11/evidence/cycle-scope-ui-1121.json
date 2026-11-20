@@ -1,0 +1,11 @@
+{
+  "browser": "157.0.4341.60",
+  "htmlSha256": "d100881365eedd4fdc36774d9f36015177b40497ce860b8a9765d3c2cbfb75dd",
+  "afterReload": [
+    "Карта · Агент A · codex · fixture-model · Пути: app/lib",
+    "Карта · Агент B · codex · fixture-model · Пути: APP/lib/map.js",
+    "Карта · Агент C · codex · fixture-model · Пути: app/library"
+  ],
+  "warning": "Пересекаются заявленные пути циклов. Продолжить запуск?\nDemo · №1000 / №1001: app/lib",
+  "controlRequests": []
+}
