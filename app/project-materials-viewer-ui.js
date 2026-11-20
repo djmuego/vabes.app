@@ -31,8 +31,10 @@
     let context = null;
     let previousFocus = null;
     let previousScroll = 0;
+    let previousHistoryState = null;
     let request = null;
     let sequence = 0;
+    let destroyed = false;
 
     function note(message) {
       const p = document.createElement('p');
@@ -47,6 +49,7 @@
       request = null;
       active = false;
       entry = null;
+      previousHistoryState = null;
       host.hidden = true;
       listHost.hidden = false;
       const returnTo = context;
@@ -60,7 +63,7 @@
       if (active && win.history.state?.vabesMaterialsViewer !== entry) close();
     }
     function back() {
-      if (!active) return;
+      if (!active || destroyed) return;
       if (win.history.state?.vabesMaterialsViewer === entry) win.history.back();
       else close();
     }
@@ -71,21 +74,33 @@
         back();
       }
     }
+    function clearOwnedHistoryEntry() {
+      const state = win.history.state;
+      if (!active || !state || typeof state !== 'object' || state.vabesMaterialsViewer !== entry) return;
+      const next = { ...state };
+      delete next.vabesMaterialsViewer;
+      win.history.replaceState(Object.keys(next).length ? next : previousHistoryState, '', win.location.href);
+    }
     backButton.addEventListener('click', back);
     host.addEventListener('keydown', onKeyDown);
     win.addEventListener('popstate', onPopState);
 
     async function open({ projectId, item } = {}) {
-      if (active) return false;
+      if (active || destroyed) return false;
       const captured = captureContext();
       if (!PROJECT.test(projectId || '') || captured?.projectId !== projectId || captured?.section !== 'materials') return false;
+      const priorState = win.history.state;
+      if (priorState && typeof priorState === 'object' && Object.hasOwn(priorState, 'vabesMaterialsViewer')) return false;
       context = captured;
       previousFocus = document.activeElement;
       previousScroll = listHost.scrollTop;
       active = true;
       entry = `materials-${win.crypto?.randomUUID?.() || `${Date.now()}-${++nextEntry}`}`;
-      try { win.history.pushState({ vabesMaterialsViewer: entry }, '', win.location.href); }
-      catch { active = false; entry = null; context = null; previousFocus = null; return false; }
+      previousHistoryState = priorState;
+      const historyState = priorState && typeof priorState === 'object' && !Array.isArray(priorState)
+        ? { ...priorState, vabesMaterialsViewer: entry } : { vabesMaterialsViewer: entry };
+      try { win.history.pushState(historyState, '', win.location.href); }
+      catch { active = false; entry = null; context = null; previousFocus = null; previousHistoryState = null; return false; }
       listHost.hidden = true;
       host.hidden = false;
       heading.textContent = String(item?.title || tr('Документ', 'Document'));
@@ -127,6 +142,9 @@
     }
 
     function destroy() {
+      if (destroyed) return;
+      destroyed = true;
+      clearOwnedHistoryEntry();
       close();
       win.removeEventListener('popstate', onPopState);
       backButton.removeEventListener('click', back);
