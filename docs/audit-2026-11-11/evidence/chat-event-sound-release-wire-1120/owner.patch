@@ -1,0 +1,669 @@
+diff --git a/app/index.html b/app/index.html
+index d2e7346..f618b49 100644
+--- a/app/index.html
++++ b/app/index.html
+@@ -3722,2 +3722,13 @@ globalThis.VabesCyberStatusFeed = Object.freeze({
+   const owlPresenceInputs=()=>{const api=owlAudioApi();let schedule;try{schedule=JSON.parse(storage.get('quietSchedule','null'));if(schedule===null)schedule=undefined;}catch{schedule=undefined;}return {mode:api?api.migratePresenceMode(storage.get('presenceMode','on')):'on',schedule:api?api.migrateQuietSchedule(schedule):undefined,baseChannels:{voice:true,text:true,thought:false,sound:true}};};
++  let lastOrdinaryCueAt=-Infinity;
++  function decideOrdinaryRelease(now){
++    try{
++      const api=owlAudioApi();
++      if(!Number.isFinite(now)||now-lastOrdinaryCueAt<10000||typeof api?.composeNotificationSound!=='function')return {play:null};
++      const result=api.composeNotificationSound({...owlPresenceInputs(),now,eventImportance:3,muted:!enabled,tabVisible:document.hidden!==true,recording:false,automatedValidation:false});
++      if(typeof result?.then==='function'){void Promise.resolve(result).catch(()=>{});return {play:null};}
++      if(result?.play!==true)return {play:null};
++      lastOrdinaryCueAt=now;return {play:'done'};
++    }catch{return {play:null};}
++  }
+   const passiveIncidents=new Map(),importantIncidents=new Map(),decisionIncidents=new Map();
+@@ -4015,2 +4026,3 @@ globalThis.VabesCyberStatusFeed = Object.freeze({
+     if(kind)occurrence++;const eventId=kind==='alert'?'alert:'+freshAlerts.map(item=>item.key).join(';')+':'+occurrence:kind==='attention'?'decision:'+freshDecisions.map(decisionKey).join(';')+':'+occurrence:kind==='event'?'release:'+new Date(data.now||Date.now()).toDateString()+':'+releases:null;
++    document.dispatchEvent(new CustomEvent('vabes-status-snapshot',{detail:{snapshot:data,ordinaryReleaseEligible:kind==='event'&&presentation.owner!=='home',audioOwner:nativeAvailable()?'native':'browser'}}));
+     const state={connected:true,working:Number(data.summary?.working)||0,total:(data.lanes||[]).length,decisions:decisions.length,alerts:important.length,warnings:0,bored:needsHuman&&nativeAvailable()&&!!bridgeState.attentionBored};
+@@ -4020,3 +4032,3 @@ globalThis.VabesCyberStatusFeed = Object.freeze({
+     if(presentation.owner!=='home'&&(kind==='alert'||kind==='attention')){const item=kind==='alert'?freshAlerts[0].item:freshDecisions[0],heading=kind==='alert'?t('Нужна твоя помощь. ','Your help is needed. '):t('Есть вопрос к тебе. ','A quick question for you. '),message=heading+String(item.text||item.what||'');showImportantNotice(kind,message,eventId);}
+-    else if(presentation.owner!=='home'&&kind==='event'){owl.pulse();showComic(t('Есть новый выпуск. Хорошая работа!','A new release is out. Nice work!'));if(!nativeAvailable())void audio.play('success',{eventId});}
++    else if(presentation.owner!=='home'&&kind==='event'){owl.pulse();showComic(t('Есть новый выпуск. Хорошая работа!','A new release is out. Nice work!'));/* Ordinary release audio belongs to the single page adapter. */}
+     else if(presentation.owner!=='home'&&passive.length&&!inAppFlight&&!comicSticky&&document.visibilityState==='visible')showComic(String(passive[0].item.text||t('Агенты ожидают ресурсы.','Agents are waiting for resources.')));
+@@ -4027,3 +4039,3 @@ globalThis.VabesCyberStatusFeed = Object.freeze({
+   owl.addEventListener('vabes-minimize',()=>owl.setAttribute('size','72'));
+-  globalThis.VabesDashboard=Object.freeze({update,setSection(value){section=value==='home'?'home':'header';syncPresentation();},setHome(value){homeSlot=value;syncPresentation();},interactionCue(){if(!nativeAvailable()&&['home','header'].includes(presentation.owner)&&behavior!=='calm'&&!owl.reduced?.matches)return audio.playInteraction?.();return false;},openSettings:showSettings,setBehavior,applyHeaderMotion,setMotion,setDesktopHero,setOpacity,previewOpacity,setAttention,soundAction,setSoundOptions,previewVolume,reassure,offline(nextLang){lang=nextLang==='en'?'en':'ru';update(null,lang);},get status(){return {presentation:{...presentation,audioOwner:nativeAvailable()?'native':'browser'},nativeConnected:nativeAvailable(),nativeMode:nativeAvailable()?bridgeState.mode||null:null,enabled,volume:volumeDraft??volume,behavior,behaviorSaving:pendingBehavior,motion:motionPreference(),motionSaving:pendingMotion,desktopHeroes:nativeAvailable()&&Array.isArray(bridgeState.heroes)?bridgeState.heroes:[],desktopHeroId:bridgeState?.heroId||'',desktopHeroSaving:pendingDesktopHero,opacity:opacityDraft??opacity,opacitySaving:pendingOpacity,attentionIdleSeconds,attentionRepeatSeconds,attentionMaxCalls,attentionSaving:pendingAttention,attentionWaiting:nativeAvailable()&&!!bridgeState.attentionWaiting,attentionBored:nativeAvailable()&&!!bridgeState.attentionBored,attentionAttempts:nativeAvailable()?Number(bridgeState.attentionAttempts)||0:0,soundBusy:pendingSound,soundSettingsSaving:pendingSettings,soundBank:{roles:[...soundKinds],entries:soundBank()},soundAssignments:{...soundAssignments},soundTheme:currentSoundTheme(),flightSound,customSounds:nativeAvailable()?bridgeState.customSounds||{}:{},baseline,clientId};}});
++  globalThis.VabesDashboard=Object.freeze({update,decideOrdinaryRelease,setSection(value){section=value==='home'?'home':'header';syncPresentation();},setHome(value){homeSlot=value;syncPresentation();},interactionCue(){if(!nativeAvailable()&&['home','header'].includes(presentation.owner)&&behavior!=='calm'&&!owl.reduced?.matches)return audio.playInteraction?.();return false;},openSettings:showSettings,setBehavior,applyHeaderMotion,setMotion,setDesktopHero,setOpacity,previewOpacity,setAttention,soundAction,setSoundOptions,previewVolume,reassure,offline(nextLang){lang=nextLang==='en'?'en':'ru';update(null,lang);},get status(){return {presentation:{...presentation,audioOwner:nativeAvailable()?'native':'browser'},nativeConnected:nativeAvailable(),nativeMode:nativeAvailable()?bridgeState.mode||null:null,enabled,volume:volumeDraft??volume,behavior,behaviorSaving:pendingBehavior,motion:motionPreference(),motionSaving:pendingMotion,desktopHeroes:nativeAvailable()&&Array.isArray(bridgeState.heroes)?bridgeState.heroes:[],desktopHeroId:bridgeState?.heroId||'',desktopHeroSaving:pendingDesktopHero,opacity:opacityDraft??opacity,opacitySaving:pendingOpacity,attentionIdleSeconds,attentionRepeatSeconds,attentionMaxCalls,attentionSaving:pendingAttention,attentionWaiting:nativeAvailable()&&!!bridgeState.attentionWaiting,attentionBored:nativeAvailable()&&!!bridgeState.attentionBored,attentionAttempts:nativeAvailable()?Number(bridgeState.attentionAttempts)||0:0,soundBusy:pendingSound,soundSettingsSaving:pendingSettings,soundBank:{roles:[...soundKinds],entries:soundBank()},soundAssignments:{...soundAssignments},soundTheme:currentSoundTheme(),flightSound,customSounds:nativeAvailable()?bridgeState.customSounds||{}:{},baseline,clientId};}});
+   renderOpacity(opacity);syncPresentation();labels();void heartbeat();setInterval(()=>{if(document.visibilityState==='visible'||nativeAvailable())void heartbeat();},4000);
+@@ -23067,2 +23079,3 @@ function createChatsVoiceController(options) {
+     if (!current) return;
++    current.onstart = null;
+     current.onresult = null;
+@@ -23095,2 +23108,6 @@ function createChatsVoiceController(options) {
+     let captured = false;
++    rec.onstart = () => {
++      if (!active || disposed || epoch !== generation || recognition !== rec || micMuted || document?.hidden) return;
++      try { options.onMicrophoneReady?.({ generation: epoch }); } catch {}
++    };
+     rec.onresult = (event) => {
+@@ -23747,2 +23764,3 @@ function createLocalRecognitionClass({
+     maxAlternatives = 1;
++    onstart = null;
+     onresult = null;
+@@ -23819,2 +23837,5 @@ function createLocalRecognitionClass({
+       this.sessionId = result.sessionId;
++      if (this.context?.state === 'running' && typeof this.sessionId === 'string' && this.sessionId) {
++        try { this.onstart?.(); } catch {}
++      }
+       for (const frame of this.frames.splice(0)) this.sendFrame(frame);
+@@ -23853,2 +23874,5 @@ function createLocalRecognitionClass({
+         native.maxAlternatives = this.maxAlternatives;
++        native.onstart = () => {
++          if (this.active && this.native === native) try { this.onstart?.(); } catch {}
++        };
+         native.onresult = (event) => this.onresult?.(event);
+@@ -24224,2 +24248,577 @@ globalThis.VabesChatsHub = Object.freeze({
+ <!-- VABES_CHATS_HUB_END -->
++<!-- VABES_CHAT_EVENT_SOUND_RUNTIME_START -->
++<script>
++/* Generated by tools/prepare-chat-event-sound-release-wire-1120.mjs from a610867d10660bca78514707c09ab5dd4ab0553a. */
++(() => {
++﻿/** W145 SND-1: board/system event → sound class with merge, gaps, quiet hours, project filter, ring log. */
++
++const SOUND_CLASSES = Object.freeze(['done', 'wrong', 'you', 'alarm']);
++
++const DEFAULT_SOUND_SETTINGS = Object.freeze({
++  selectedProjects: null,
++  quietHours: Object.freeze({
++    enabled: true,
++    startHour: 23,
++    startMinute: 0,
++    endHour: 8,
++    endMinute: 0,
++    fullSilence: false,
++  }),
++  muted: false,
++});
++
++const MERGE_MS = 15_000;
++const DONE_GAP_MS = 30_000;
++const WRONG_GAP_MS = 60_000;
++const BLOCKED_STOP_MS = 30 * 60_000;
++const RING_MAX = 20;
++
++const SILENT_LINE =
++  /\b(ENV\s+busy|MEMORY[- ]?HOLD|MEMHOLD|provider[- ]limit|limit[- ]wait|RESOURCE\s+WAIT|PLAN-NEEDED|parked|duplicate\s+claim)\b/i;
++const IDLE_OR_CAP = /\b(\bIDLE\b|daily\s+cap|provider\s+quota|limit\s+signal)\b/i;
++const MANUAL_HOLD = /\b(manual\s+stop|MEMHOLD|(?<!AUTO-)HOLD\b|STOP\s+file|owner-quota)\b/i;
++
++function localMinutes(date) {
++  return date.getHours() * 60 + date.getMinutes();
++}
++
++function inQuietHours(nowMs, schedule) {
++  const q = schedule ?? DEFAULT_SOUND_SETTINGS.quietHours;
++  if (!q.enabled) return false;
++  const date = nowMs instanceof Date ? nowMs : new Date(Number(nowMs));
++  const minutes = localMinutes(date);
++  const start = q.startHour * 60 + (q.startMinute ?? 0);
++  const end = q.endHour * 60 + (q.endMinute ?? 0);
++  if (start === end) return false;
++  if (start < end) return minutes >= start && minutes < end;
++  return minutes >= start || minutes < end;
++}
++
++function quietHoursAllowClass(nowMs, settings) {
++  if (!inQuietHours(nowMs, settings.quietHours)) return true;
++  if (settings.quietHours.fullSilence) return false;
++  return false;
++}
++
++function quietHoursAllowImportantOnly(nowMs, settings) {
++  if (!inQuietHours(nowMs, settings.quietHours)) return true;
++  if (settings.quietHours.fullSilence) return false;
++  return true;
++}
++
++/** @param {unknown} raw */
++function normalizeSoundSettings(raw) {
++  const base = DEFAULT_SOUND_SETTINGS;
++  const r = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
++  const q = r.quietHours && typeof r.quietHours === 'object' ? r.quietHours : {};
++  const hour = (v, fb) => (Number.isInteger(v) && v >= 0 && v <= 23 ? v : fb);
++  const minute = (v, fb) => (Number.isInteger(v) && v >= 0 && v <= 59 ? v : fb);
++  let selectedProjects = null;
++  if (Array.isArray(r.selectedProjects)) {
++    selectedProjects = r.selectedProjects.map((p) => String(p).trim().toLowerCase()).filter(Boolean);
++    if (selectedProjects.length === 0) selectedProjects = null;
++  }
++  return {
++    selectedProjects,
++    quietHours: {
++      enabled: typeof q.enabled === 'boolean' ? q.enabled : base.quietHours.enabled,
++      startHour: hour(q.startHour, base.quietHours.startHour),
++      startMinute: minute(q.startMinute, base.quietHours.startMinute),
++      endHour: hour(q.endHour, base.quietHours.endHour),
++      endMinute: minute(q.endMinute, base.quietHours.endMinute),
++      fullSilence: typeof q.fullSilence === 'boolean' ? q.fullSilence : base.quietHours.fullSilence,
++    },
++    muted: Boolean(r.muted),
++  };
++}
++
++function projectAllowed(settings, project) {
++  if (!settings.selectedProjects) return true;
++  const p = String(project ?? '').trim().toLowerCase();
++  if (!p) return false;
++  return settings.selectedProjects.includes(p);
++}
++
++function lineOf(event) {
++  if (event?.line != null) return String(event.line);
++  if (event?.text != null) return String(event.text);
++  return '';
++}
++
++function extractUnit(event) {
++  if (event?.unit) return String(event.unit);
++  const line = lineOf(event);
++  const claim = line.match(/\bCLAIM\s+\w+\s+([A-Z0-9-]+)/i);
++  if (claim) return claim[1].toUpperCase();
++  const review = line.match(/\bREVIEW\s+([A-Z0-9-]+)/i);
++  if (review) return review[1].toUpperCase();
++  return 'unknown';
++}
++
++function extractLaneKey(event) {
++  const lane = event?.lane ?? event?.laneId;
++  if (lane != null && lane !== '') return String(lane);
++  const line = lineOf(event);
++  const m = line.match(/cycle\s+#(\d+)/i) || line.match(/lane\s+#?(\d+)/i);
++  return m ? m[1] : '0';
++}
++
++function wrongLaneUnitKey(event) {
++  return `${extractLaneKey(event)}::${extractUnit(event)}`;
++}
++
++/**
++ * Raw class from event text/type (no BLOCKED streak, no resource silence beyond line match).
++ * @returns {'done'|'wrong'|'you'|'alarm'|'blocked'|null}
++ */
++function classifySoundEvent(event) {
++  const kind = String(event?.kind ?? event?.type ?? 'board').toLowerCase();
++  const line = lineOf(event);
++
++  if (kind === 'system') {
++    if (event?.alarm === 'disk' || event?.diskFreeGb != null && Number(event.diskFreeGb) < 12) return 'alarm';
++    if (event?.alarm === 'board-down' || event?.boardDownMinutes != null) return 'alarm';
++    if (event?.allLanesStopped === true) return 'alarm';
++  }
++
++  if (line) {
++    if (SILENT_LINE.test(line) || IDLE_OR_CAP.test(line) || MANUAL_HOLD.test(line)) return null;
++    if (/\bBLOCKED\b/i.test(line) && !/\bBLOCKED-SIGNAL\b/i.test(line)) return 'blocked';
++    if (/\bAUTO-STOP\b/i.test(line) || /\bguard\s+stopped\b/i.test(line)) return 'wrong';
++    if (/\bVERDICT:\s*NO-GO\b/i.test(line) || /\bNO-GO\b/i.test(line)) return 'wrong';
++    if (/\bVERDICT:\s*GO(-SEC)?\b/i.test(line) || /\bSCOPED GO\b/i.test(line)) return 'done';
++    if (/\bARCHITECT REVIEW\b/i.test(line) && /\bNO-GO\b/i.test(line)) return 'wrong';
++    if (/\bARCHITECT REVIEW\b.*\b(?<![-/])GO(-SEC)?\b/i.test(line)) return 'done';
++    if (/\bDONE\s+[KC]\b.*\brelease/i.test(line) || /\bRELEASE CLAIM\b/i.test(line)) return 'done';
++    if (/\bPASS\b/i.test(line) && /\brelease|post-release/i.test(line)) return 'done';
++    if (/\b(ОТВЕТ ВЛАДЕЛЬЦА|OWNER-ANSWER|decision answered)\b/i.test(line)) return 'done';
++    if (/\b(recovered|cycle\s+working again)\b/i.test(line)) return 'done';
++    if (/\b(MONEY|ACCESS|PROD|DATA)\b/i.test(line) && /\b(owner|владел|QUESTION)\b/i.test(line)) {
++      return 'you';
++    }
++    if (/\bpermission_prompt|idle_prompt|waiting for permission\b/i.test(line)) return 'you';
++    if (/\bboard\s+down\b/i.test(line) || /\bdisk\s+<\s*12/i.test(line)) return 'alarm';
++  }
++
++  if (event?.verdict === 'GO' || event?.verdict === 'GO-SEC') return 'done';
++  if (event?.verdict === 'NO-GO') return 'wrong';
++  if (event?.ownerOnly === true) return 'you';
++
++  return null;
++}
++
++/** @param {ReturnType<typeof normalizeSoundSettings>} [settings] */
++function createSoundEventState(settings) {
++  return {
++    settings: normalizeSoundSettings(settings),
++    mergeUntil: { done: 0, wrong: 0, you: 0, alarm: 0 },
++    lastDoneAt: 0,
++    lastWrongAtByKey: Object.create(null),
++    blockedStreakByUnit: Object.create(null),
++    laneStoppedAtByKey: Object.create(null),
++    ring: [],
++  };
++}
++
++function pushRing(state, entry, now) {
++  const ring = state.ring.concat([
++    {
++      at: now,
++      class: entry.class,
++      event: entry.event,
++      project: entry.project ?? null,
++    },
++  ]);
++  state.ring = ring.length > RING_MAX ? ring.slice(ring.length - RING_MAX) : ring;
++}
++
++function resolveBlockedClass(state, event, now) {
++  const unit = extractUnit(event);
++  const streak = (state.blockedStreakByUnit[unit] ?? 0) + 1;
++  state.blockedStreakByUnit[unit] = streak;
++  const laneKey = extractLaneKey(event);
++  const stoppedAt = state.laneStoppedAtByKey[laneKey];
++  const stoppedLong =
++    typeof stoppedAt === 'number' && now - stoppedAt >= BLOCKED_STOP_MS;
++  if (streak >= 2 || stoppedLong) return 'wrong';
++  return null;
++}
++
++function noteLaneStop(state, event, now) {
++  if (/\b(stopped|AUTO-STOP|stand down|crash)\b/i.test(lineOf(event))) {
++    const laneKey = extractLaneKey(event);
++    if (!state.laneStoppedAtByKey[laneKey]) state.laneStoppedAtByKey[laneKey] = now;
++  }
++  if (/\b(recovered|working again|RESTART)\b/i.test(lineOf(event))) {
++    const laneKey = extractLaneKey(event);
++    delete state.laneStoppedAtByKey[laneKey];
++    const unit = extractUnit(event);
++    state.blockedStreakByUnit[unit] = 0;
++  }
++}
++
++/**
++ * @param {ReturnType<typeof createSoundEventState>} state
++ * @param {object} event
++ * @param {number} [nowMs]
++ * @returns {{ state: typeof state, play: string|null, reason?: string }}
++ */
++function applySoundEvent(state, event, nowMs = Date.now()) {
++  const now = Number(nowMs);
++  const settings = state.settings;
++  noteLaneStop(state, event, now);
++
++  let soundClass = classifySoundEvent(event);
++  if (soundClass === 'blocked') {
++    soundClass = resolveBlockedClass(state, event, now);
++  } else if (soundClass === 'wrong') {
++    state.blockedStreakByUnit[extractUnit(event)] = 0;
++  }
++
++  if (!soundClass || !SOUND_CLASSES.includes(soundClass)) {
++    return { state, play: null, reason: soundClass === null ? 'silent' : 'unmapped' };
++  }
++
++  if (settings.muted) return { state, play: null, reason: 'muted' };
++  if (!projectAllowed(settings, event?.project)) {
++    return { state, play: null, reason: 'project-filter' };
++  }
++
++  if (soundClass === 'you' || soundClass === 'alarm') {
++    if (!quietHoursAllowImportantOnly(now, settings)) {
++      return { state, play: null, reason: 'quiet-hours' };
++    }
++  } else if (!quietHoursAllowClass(now, settings)) {
++    return { state, play: null, reason: 'quiet-hours' };
++  }
++
++  if (now < state.mergeUntil[soundClass]) {
++    return { state, play: null, reason: 'merge' };
++  }
++
++  if (soundClass === 'done' && now - state.lastDoneAt < DONE_GAP_MS && state.lastDoneAt > 0) {
++    return { state, play: null, reason: 'done-gap' };
++  }
++  if (soundClass === 'wrong') {
++    const key = wrongLaneUnitKey(event);
++    const last = state.lastWrongAtByKey[key] ?? 0;
++    if (now - last < WRONG_GAP_MS && last > 0) {
++      return { state, play: null, reason: 'wrong-gap' };
++    }
++    state.lastWrongAtByKey[key] = now;
++  }
++
++  state.mergeUntil[soundClass] = now + MERGE_MS;
++  if (soundClass === 'done') state.lastDoneAt = now;
++
++  const label = lineOf(event).slice(0, 120) || String(event?.kind ?? 'event');
++  pushRing(state, { class: soundClass, event: label, project: event?.project }, now);
++
++  return { state, play: soundClass };
++}
++
++function getSoundEventRing(state) {
++  return state.ring.slice();
++}
++
++
++const CHAT_CUE_LEVEL = 0.5;
++const CHAT_CUE_FILES = Object.freeze({
++  'mic-ready': 'mic-ready-soft.wav',
++  'message-sent': 'message-sent-soft.wav',
++  notification: 'notification-soft.wav',
++});
++
++const defaultAssetBase = new URL('/brand/agents/chat-sounds-1119/', document.baseURI);
++
++async function decodeClip(url, context) {
++  const response = await fetch(url);
++  if (!response.ok) throw new Error('Chat sound asset unavailable');
++  return context.decodeAudioData(await response.arrayBuffer());
++}
++
++/** One instance per page. Call only from confirmed event hooks, never from rendering. */
++function createChatInteractionSounds({
++  getSettings,
++  assetBase = defaultAssetBase,
++  createContext = () => new (globalThis.AudioContext || globalThis.webkitAudioContext)(),
++  loadBuffer = decodeClip,
++  isHidden = () => globalThis.document?.hidden === true,
++  userActivation = () => globalThis.navigator?.userActivation,
++} = {}) {
++  if (typeof getSettings !== 'function') throw new TypeError('getSettings is required');
++
++  const seen = new Set();
++  const buffers = new Map();
++  let context = null;
++  let unlocking = null;
++  let active = null;
++  let disposed = false;
++
++  function level() {
++    try {
++      const settings = getSettings();
++      return settings?.enabled === true && Number.isFinite(settings.volume)
++        ? Math.max(0, Math.min(1, settings.volume)) * CHAT_CUE_LEVEL : 0;
++    } catch {
++      return 0;
++    }
++  }
++
++  function stop() {
++    const current = active;
++    active = null;
++    if (!current) return;
++    try { current.source.stop(); } catch { /* Already ended. */ }
++    current.source.disconnect();
++    current.gain.disconnect();
++  }
++
++  function syncSettings() {
++    const volume = level();
++    if (volume <= 0 || isHidden()) stop();
++    else if (active) active.gain.gain.setValueAtTime(volume, context.currentTime);
++  }
++
++  async function prepare() {
++    try {
++      context ??= createContext();
++      // Resuming is confined to a trusted user gesture. Event playback never resumes audio.
++      if (context.state !== 'running') await context.resume();
++      if (disposed || context.state !== 'running') return false;
++      await Promise.all(Object.entries(CHAT_CUE_FILES).map(async ([cue, file]) => {
++        if (!buffers.has(cue)) {
++          const buffer = await loadBuffer(new URL(file, assetBase), context);
++          if (!disposed) buffers.set(cue, buffer);
++        }
++      }));
++      return !disposed && context.state === 'running' && level() > 0 && !isHidden();
++    } catch {
++      return false;
++    }
++  }
++
++  function unlockFromGesture(event) {
++    if (disposed || level() <= 0 || isHidden() || event?.isTrusted !== true || event.repeat
++      || !['pointerdown', 'keydown'].includes(event.type) || userActivation()?.isActive === false) {
++      return Promise.resolve(false);
++    }
++    if (!unlocking) unlocking = prepare().finally(() => { unlocking = null; });
++    return unlocking;
++  }
++
++  function playOnce(cue, id) {
++    if (disposed) return { played: false, reason: 'disposed' };
++    if (typeof id !== 'string' || !id.trim()) return { played: false, reason: 'missing-id' };
++    const key = `${cue}:${id}`;
++    if (seen.has(key)) return { played: false, reason: 'duplicate' };
++    // Remember even inaudible events so enabling audio cannot replay history.
++    seen.add(key);
++    const volume = level();
++    if (volume <= 0) return { played: false, reason: 'muted' };
++    if (isHidden()) return { played: false, reason: 'hidden' };
++    if (context?.state !== 'running' || !buffers.has(cue)) return { played: false, reason: 'not-ready' };
++    if (active) return { played: false, reason: 'busy' };
++
++    let source;
++    let gain;
++    try {
++      source = context.createBufferSource();
++      gain = context.createGain();
++      source.buffer = buffers.get(cue);
++      gain.gain.setValueAtTime(volume, context.currentTime);
++      source.connect(gain);
++      gain.connect(context.destination);
++      const current = { source, gain };
++      source.onended = () => {
++        if (active === current) active = null;
++        source.disconnect();
++        gain.disconnect();
++      };
++      active = current;
++      source.start();
++      return { played: true, reason: 'played' };
++    } catch {
++      active = null;
++      source?.disconnect();
++      gain?.disconnect();
++      return { played: false, reason: 'unavailable' };
++    }
++  }
++
++  function microphoneReady({ sessionId, ready } = {}) {
++    if (ready !== true) return { played: false, reason: 'unconfirmed' };
++    return playOnce('mic-ready', sessionId);
++  }
++
++  function messageAccepted({ messageId, accepted } = {}) {
++    if (accepted !== true) return { played: false, reason: 'unconfirmed' };
++    return playOnce('message-sent', messageId);
++  }
++
++  function notification({ eventId, isNew, decision } = {}) {
++    if (disposed) return { played: false, reason: 'disposed' };
++    // The existing sound-events policy owns quiet hours, project filters and cooldowns.
++    if (isNew !== true || !SOUND_CLASSES.includes(decision?.play)) {
++      if (typeof eventId === 'string' && eventId.trim()) seen.add(`notification:${eventId}`);
++      return { played: false, reason: 'not-new-or-suppressed' };
++    }
++    return playOnce('notification', eventId);
++  }
++
++  function dispose() {
++    disposed = true;
++    stop();
++    buffers.clear();
++    seen.clear();
++    try { void context?.close().catch(() => {}); } catch { /* No audio backend. */ }
++  }
++
++  return Object.freeze({ unlockFromGesture, microphoneReady, messageAccepted, notification, syncSettings, dispose });
++}
++
++/** One page-lifetime observer for the global ordinary-release sound source. */
++function createOrdinaryReleaseSoundSource() {
++  const highWaterByDay = new Map();
++  let latestSnapshotAt = -Infinity;
++
++  function observe(snapshot) {
++    const at = snapshot?.now;
++    const count = snapshot?.summary?.releasesToday;
++    if (!Number.isFinite(at) || !Number.isSafeInteger(count) || count < 0) {
++      return { isNew: false, reason: 'invalid-snapshot' };
++    }
++    const date = new Date(at);
++    if (!Number.isFinite(date.getTime())) return { isNew: false, reason: 'invalid-snapshot' };
++    const day = date.toDateString();
++    const eventId = `release:${day}:${count}`;
++    if (at < latestSnapshotAt) return { isNew: false, eventId, reason: 'stale-snapshot' };
++    latestSnapshotAt = at;
++    const previous = highWaterByDay.get(day);
++    if (previous === undefined) {
++      highWaterByDay.set(day, count);
++      return { isNew: false, eventId, reason: 'baseline' };
++    }
++    if (count <= previous) return { isNew: false, eventId, reason: 'seen-count' };
++    highWaterByDay.set(day, count);
++    return { isNew: true, eventId, reason: 'new-release' };
++  }
++
++  return Object.freeze({ observe });
++}
++
++
++const CHAT_SOUND_SNAPSHOT_EVENT = 'vabes-status-snapshot';
++const mountKey = Symbol.for('vabes.chat-event-sounds.adapter');
++
++/** Mount outside route rendering. The page owner supplies source eligibility and sound policy. */
++function mountChatEventSounds({ document = globalThis.document, window = globalThis,
++  getSettings, decideNotification, getSpeechState, soundOptions = {} } = {}) {
++  if (typeof getSettings !== 'function' || typeof decideNotification !== 'function') {
++    throw new TypeError('getSettings and decideNotification are required');
++  }
++  if (!document?.addEventListener || !window?.addEventListener) throw new TypeError('Page event targets are required');
++  if (document[mountKey]) return document[mountKey];
++
++  const source = createOrdinaryReleaseSoundSource();
++  let speechBusy = false, suspended = false, disposed = false;
++  function readSettings() {
++    try { return getSettings() || {}; } catch { return {}; }
++  }
++  function effectiveSettings() {
++    const settings = readSettings();
++    return { ...settings, enabled: settings.enabled === true && !speechBusy && !suspended };
++  }
++  const sounds = createChatInteractionSounds({ ...soundOptions,
++    getSettings: effectiveSettings, isHidden: () => document.hidden === true });
++
++  function onSpeech(event) {
++    if (disposed) return;
++    let playback = event;
++    // A callback can outlive its client. The current page owner is authoritative.
++    if (typeof getSpeechState === 'function') {
++      try { playback = getSpeechState() || { state: 'playing' }; }
++      catch { playback = { state: 'playing' }; }
++    }
++    speechBusy = ['preparing', 'playing'].includes(playback?.state);
++    sounds.syncSettings();
++  }
++  function syncSettings() { if (!disposed) sounds.syncSettings(); }
++  function refreshSpeechState() {
++    if (typeof getSpeechState !== 'function') return;
++    onSpeech();
++  }
++  function observeStatus(detail) {
++    if (disposed) return { played: false, reason: 'disposed' };
++    try {
++      // Always consume source progress before ownership, visibility, mute or speech gates.
++      const observed = source.observe(detail?.snapshot);
++      if (!observed.isNew) return { played: false, reason: observed.reason };
++      if (detail.ordinaryReleaseEligible !== true) return { played: false, reason: 'ineligible' };
++      const settings = readSettings();
++      if (detail.audioOwner !== 'browser' || settings.presentation?.audioOwner === 'native') {
++        return { played: false, reason: 'audio-owner' };
++      }
++      if (suspended || document.hidden || speechBusy || settings.enabled !== true
++        || !Number.isFinite(settings.volume) || settings.volume <= 0) {
++        return { played: false, reason: 'suppressed' };
++      }
++      const decision = decideNotification({ snapshot: detail.snapshot, eventId: observed.eventId });
++      // This contract is synchronous. Drain an accidental async result without queuing audio.
++      if (typeof decision?.then === 'function') {
++        void Promise.resolve(decision).catch(() => {});
++        return { played: false, reason: 'asynchronous-policy' };
++      }
++      return sounds.notification({ eventId: observed.eventId, isNew: true, decision });
++    } catch {
++      return { played: false, reason: 'unavailable' };
++    }
++  }
++  function snapshot(event) { observeStatus(event.detail); }
++  function unlock(event) { void sounds.unlockFromGesture(event); }
++  function pagehide(event) {
++    if (!event.persisted) { dispose(); return; }
++    suspended = true;
++    syncSettings();
++  }
++  function pageshow(event) {
++    if (!event.persisted || disposed) return;
++    suspended = false;
++    refreshSpeechState();
++    syncSettings();
++  }
++  function dispose() {
++    if (disposed) return;
++    disposed = true;
++    document.removeEventListener(CHAT_SOUND_SNAPSHOT_EVENT, snapshot);
++    document.removeEventListener('vabes-audio-setting', syncSettings);
++    document.removeEventListener('visibilitychange', syncSettings);
++    document.removeEventListener('pointerdown', unlock);
++    document.removeEventListener('keydown', unlock);
++    window.removeEventListener('pagehide', pagehide);
++    window.removeEventListener('pageshow', pageshow);
++    delete document[mountKey];
++    sounds.dispose();
++  }
++  const adapter = Object.freeze({ observeStatus, onSpeech, syncSettings, dispose,
++    microphoneReady: sounds.microphoneReady, messageAccepted: sounds.messageAccepted,
++    unlockFromGesture: sounds.unlockFromGesture,
++  });
++  document[mountKey] = adapter;
++  document.addEventListener(CHAT_SOUND_SNAPSHOT_EVENT, snapshot);
++  document.addEventListener('vabes-audio-setting', syncSettings);
++  document.addEventListener('visibilitychange', syncSettings);
++  document.addEventListener('pointerdown', unlock);
++  document.addEventListener('keydown', unlock);
++  window.addEventListener('pagehide', pagehide);
++  window.addEventListener('pageshow', pageshow);
++  refreshSpeechState();
++  return adapter;
++}
++
++globalThis.VabesChatEventSoundRuntime=Object.freeze({mount:mountChatEventSounds});
++})();
++</script>
++<!-- VABES_CHAT_EVENT_SOUND_RUNTIME_END -->
++
+ <script>
+@@ -24910,2 +25509,3 @@ function getChatsTtsBridge(){
+   onPlayback:event=>{
++   try{globalThis.VabesChatSounds?.onSpeech(event);}catch{}
+    if(event.state==='error')CHATS_VOICE_ERROR=event.code||'speech-failed';
+@@ -25005,2 +25605,3 @@ function getChatsVoiceController(){
+  const audio=getChatsTtsBridge();if(!audio)return null;
++ const soundScope=globalThis.crypto?.randomUUID?.();
+  CHATS_VOICE=factory({
+@@ -25023,2 +25624,3 @@ function getChatsVoiceController(){
+   },
++  onMicrophoneReady:({generation})=>{if(soundScope)globalThis.VabesChatSounds?.microphoneReady({sessionId:soundScope+':'+generation,ready:true});},
+   onTranscript:async spoken=>{
+@@ -26369,2 +26971,3 @@ async function submitProjectPlanningMessage(key,bundle,{projectOnly=false}={}){
+   catch{r={ok:false,message:LANG==='en'?'The architect request failed. Try again.':'Запрос к архитектору прервался. Повтори отправку.'};}
++  if(r?.ok===true&&messageId)try{globalThis.VabesChatSounds?.messageAccepted({messageId:chatIdentity.chatId+':'+messageId,accepted:true});}catch{}
+   if(!dialogStillOpen()){
+@@ -26947,2 +27550,3 @@ function restoreChatMessageReturn(){
+    getToken:()=>TOKEN,
++   onPlayback:event=>{try{globalThis.VabesChatSounds?.onSpeech(event);}catch{}},
+    createElevenClient:options=>{
+@@ -29256,2 +29860,11 @@ document.addEventListener('pointerdown',e=>{if(HEADER_NOTIFY_OPEN&&!e.target.clo
+ 
++// One page lifetime, outside route/report rendering and before the first status request.
++globalThis.VabesChatSounds=globalThis.VabesChatEventSoundRuntime.mount({
++ document,window,
++ getSettings:()=>globalThis.VabesDashboard?.status,
++ getSpeechState:()=>[CHAT_MESSAGE_AUDIO?.playback,CHATS_TTS_BRIDGE?.playback].find(state=>['preparing','playing'].includes(state?.state))||{state:'idle'},
++ decideNotification:({snapshot})=>globalThis.VabesDashboard?.decideOrdinaryRelease?.(snapshot.now)||{play:null},
++ soundOptions:{assetBase:new URL('/brand/agents/chat-sounds-1119/',document.baseURI)},
++});
++
+ applySidebar();

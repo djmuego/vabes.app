@@ -1,0 +1,26 @@
+{
+  "task": "CHAT-EVENT-SOUND-RELEASE-WIRE-1120",
+  "base": {
+    "source": "../codex-project-interior-1119/.tmp/project-composition-1120/release-preflight/preimage.html",
+    "sha256": "8a5b413b8d8c5d2620e367e9caf81e76eb129f744d2cb8fa18f4b0c6959d13b6",
+    "assets": "../codex-project-interior-1119/.tmp/project-composition-1120/release-preflight/assets.json",
+    "assetsSha256": "e3773f5511a588b9a48cc39ff60cebca922ff0901ec9f68d1f6ae6a488081e5a",
+    "revision": "a610867d10660bca78514707c09ab5dd4ab0553a"
+  },
+  "resultSha256": "d48976faf88a6acf5a2ff480f6e8c78b6f43accb5b5968bf3984644401a711ad",
+  "patchSha256": "02745c16079dee4b99ab4f890cd0bce4f70be8816c80323af2881194f3e396f0",
+  "patchBytes": 33154,
+  "classicScriptsParsed": 9,
+  "targets": [
+    "app/index.html"
+  ],
+  "assetDeltas": [],
+  "ownerAssetManifestSha256": "e3773f5511a588b9a48cc39ff60cebca922ff0901ec9f68d1f6ae6a488081e5a",
+  "stage": ".tmp/chat-event-sound-release-wire-1120",
+  "policy": "Existing dashboard presence policy; ordinary importance3; existing10s success gap; no invented project",
+  "sourceRebuildDependency": [
+    "app/owl-dashboard.js",
+    "app/lib/chats-voice-controller.mjs",
+    "app/lib/chats-local-recognition.mjs"
+  ]
+}
