@@ -5,6 +5,7 @@ import path from 'node:path';
 import { randomBytes } from 'node:crypto';
 import { pathToFileURL } from 'node:url';
 import { createAccountAuth } from '../../../../app/lib/account-auth.mjs';
+import { createProjectMaterialsAuthorizer } from '../../../../app/lib/project-materials-authorizer.mjs';
 import { createProjectMaterialsOpenRoute } from '../../../../app/lib/project-materials-open-route.mjs';
 import { listMcpWorkspaceFiles } from '../../../../app/lib/project-workspace-file-guard.mjs';
 
@@ -71,14 +72,11 @@ try {
     [foreign.id, new Map([['beta', 'project']])],
   ]);
   const projects = { alpha: { folder: roots.alpha }, beta: { folder: roots.beta } };
-  const authorizeProject = async (req, projectId) => {
-    const session = await account.auth.api.getSession({ headers: new Headers(req.headers) });
-    const actorId = session?.user?.id;
-    const expiresAt = new Date(session?.session?.expiresAt).getTime();
-    const role = grants.get(actorId)?.get(projectId);
-    return actorId && Number.isFinite(expiresAt) && expiresAt > Date.now() && role
-      ? { actorId, projectId, role, expiresAt } : null;
-  };
+  const authorizeProject = createProjectMaterialsAuthorizer({
+    getSession: req => account.auth.api.getSession({ headers: new Headers(req.headers) }),
+    getProjectGrant: ({ actorId, projectId, workspaceRoot }) =>
+      workspaceRoot === roots[projectId] ? grants.get(actorId)?.get(projectId) : null,
+  });
   const route = createProjectMaterialsOpenRoute({ token, port: 7302,
     projects: () => projects, authorizeProject,
     loadMaterials: loadProjectMaterials, listWorkspaceFiles: listMcpWorkspaceFiles,

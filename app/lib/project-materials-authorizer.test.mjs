@@ -67,7 +67,6 @@ before(async () => {
     getSession: req => account.auth.api.getSession({ headers: new Headers(req.headers) }),
     getProjectGrant: ({ actorId, projectId, workspaceRoot }) =>
       projects[projectId]?.folder === workspaceRoot ? grants.get(actorId)?.get(projectId) : null,
-    projects: () => projects,
   });
   route = createProjectMaterialsOpenRoute({ token, port: 7302, projects: () => projects, authorizeProject,
     listWorkspaceFiles: () => [],
@@ -90,40 +89,33 @@ after(async () => {
 
 test('trusted session and synthetic grant resolve only registered project roles', async () => {
   const request = cookie => ({ headers: { cookie } });
-  const owner = await authorizeProject(request(users.owner.cookie), 'alpha');
+  const alpha = { projectId: 'alpha', workspaceRoot: roots.alpha };
+  const owner = await authorizeProject(request(users.owner.cookie), alpha);
   assert.equal(owner.role, 'owner');
   assert.equal(owner.actorId, users.owner.id);
   assert.ok(owner.expiresAt > Date.now());
-  assert.equal((await authorizeProject(request(users.member.cookie), 'alpha')).role, 'project');
-  assert.equal(await authorizeProject(request(users.foreign.cookie), 'alpha'), null);
-  assert.equal(await authorizeProject(request(users.owner.cookie), 'guessed'), null);
-  assert.equal(await authorizeProject(request(users.owner.cookie), 'ALL'), null);
-  assert.equal(await authorizeProject(request(''), 'alpha'), null);
-  assert.equal(await authorizeProject(request('better-auth.session_token=forged'), 'alpha'), null);
-  const noGrant = createProjectMaterialsAuthorizer({ getSession: async () => ({ user: { id: users.owner.id }, session: { expiresAt: new Date(Date.now() + 1000) } }), projects });
-  assert.equal(await noGrant(request(users.owner.cookie), 'alpha'), null);
-  const noSession = createProjectMaterialsAuthorizer({ getProjectGrant: async () => 'owner', projects });
-  assert.equal(await noSession(request(users.owner.cookie), 'alpha'), null);
+  assert.equal((await authorizeProject(request(users.member.cookie), alpha)).role, 'project');
+  assert.equal(await authorizeProject(request(users.foreign.cookie), alpha), null);
+  assert.equal(await authorizeProject(request(users.owner.cookie), { ...alpha, projectId: 'guessed' }), null);
+  assert.equal(await authorizeProject(request(users.owner.cookie), { ...alpha, projectId: 'ALL' }), null);
+  assert.equal(await authorizeProject(request(''), alpha), null);
+  assert.equal(await authorizeProject(request('better-auth.session_token=forged'), alpha), null);
+  const noGrant = createProjectMaterialsAuthorizer({ getSession: async () => ({ user: { id: users.owner.id }, session: { expiresAt: new Date(Date.now() + 1000) } }) });
+  assert.equal(await noGrant(request(users.owner.cookie), alpha), null);
+  const noSession = createProjectMaterialsAuthorizer({ getProjectGrant: async () => 'owner' });
+  assert.equal(await noSession(request(users.owner.cookie), alpha), null);
   const expired = createProjectMaterialsAuthorizer({
     getSession: async () => ({ user: { id: users.owner.id }, session: { expiresAt: new Date(0) } }),
-    getProjectGrant: async () => 'owner', projects,
+    getProjectGrant: async () => 'owner',
   });
-  assert.equal(await expired(request(users.owner.cookie), 'alpha'), null);
+  assert.equal(await expired(request(users.owner.cookie), alpha), null);
   const brokenGrant = createProjectMaterialsAuthorizer({
     getSession: async () => ({ user: { id: users.owner.id }, session: { expiresAt: new Date(Date.now() + 1000) } }),
-    getProjectGrant: async () => { throw Error('grant source unavailable'); }, projects,
+    getProjectGrant: async () => { throw Error('grant source unavailable'); },
   });
-  assert.equal(await brokenGrant(request(users.owner.cookie), 'alpha'), null);
-  const missingRoot = createProjectMaterialsAuthorizer({
-    getSession: async () => ({ user: { id: users.owner.id }, session: { expiresAt: new Date(Date.now() + 1000) } }),
-    getProjectGrant: async () => 'owner', projects: { alpha: { folder: 'relative' } },
-  });
-  assert.equal(await missingRoot(request(users.owner.cookie), 'alpha'), null);
-  const brokenRegistry = createProjectMaterialsAuthorizer({
-    getSession: async () => ({ user: { id: users.owner.id }, session: { expiresAt: new Date(Date.now() + 1000) } }),
-    getProjectGrant: async () => 'owner', projects: () => { throw Error('registry unavailable'); },
-  });
-  assert.equal(await brokenRegistry(request(users.owner.cookie), 'alpha'), null);
+  assert.equal(await brokenGrant(request(users.owner.cookie), alpha), null);
+  assert.equal(await authorizeProject(request(users.owner.cookie), { ...alpha, workspaceRoot: 'relative' }), null);
+  assert.equal(await authorizeProject(request(users.owner.cookie)), null);
   assert.equal((await invoke(openUrl(guideId), users.owner.cookie)).status, 200);
   assert.equal((await invoke(openUrl(guideId), users.member.cookie)).status, 200);
   assert.equal((await invoke(openUrl(guideId), users.foreign.cookie)).status, 403);

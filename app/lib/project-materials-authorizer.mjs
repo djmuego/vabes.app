@@ -12,17 +12,12 @@ function expiryMs(value) {
  * Candidate bridge for server-owned session and project-grant lookups.
  * Neither lookup is implemented here; missing dependencies deny all requests.
  */
-export function createProjectMaterialsAuthorizer({ getSession, getProjectGrant, projects, now = Date.now } = {}) {
-  return async function authorizeProject(req, projectId) {
+export function createProjectMaterialsAuthorizer({ getSession, getProjectGrant, now = Date.now } = {}) {
+  return async function authorizeProject(req, record) {
+    const { projectId, workspaceRoot } = record ?? {};
     if (typeof getSession !== 'function' || typeof getProjectGrant !== 'function' ||
         typeof now !== 'function' || typeof projectId !== 'string' ||
         !PROJECT.test(projectId) || /^all$/i.test(projectId)) return null;
-    let registry, workspaceRoot;
-    try {
-      registry = typeof projects === 'function' ? projects() : projects;
-      if (!registry || !Object.hasOwn(registry, projectId)) return null;
-      workspaceRoot = registry[projectId]?.folder;
-    } catch { return null; }
     if (typeof workspaceRoot !== 'string' || !path.isAbsolute(workspaceRoot)) return null;
     try {
       const session = await getSession(req);
@@ -32,7 +27,7 @@ export function createProjectMaterialsAuthorizer({ getSession, getProjectGrant, 
           actorId.length > 128 || !Number.isFinite(expiresAt) || expiresAt <= now()) return null;
       const role = await getProjectGrant({ actorId, projectId, workspaceRoot });
       if (role !== 'owner' && role !== 'project') return null;
-      return { actorId, projectId, role, expiresAt };
+      return { actorId, projectId, workspaceRoot, role, expiresAt };
     } catch { return null; }
   };
 }

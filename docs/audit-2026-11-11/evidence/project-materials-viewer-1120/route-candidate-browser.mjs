@@ -38,7 +38,7 @@ async function catalogue(project, role) {
 const routeHandler = createProjectMaterialsOpenRoute({
   token:'fixture-token',port:7302,now:()=>now,
   projects:()=>Object.fromEntries(Object.entries(roots).map(([key,folder])=>[key,{folder}])),
-  authorizeProject:async req=>req.actor,
+  authorizeProject:async (req, record)=>req.actor && ({ ...req.actor, workspaceRoot:record.workspaceRoot }),
   loadMaterials:loadProjectMaterials,listWorkspaceFiles:listMcpWorkspaceFiles,
 });
 async function readRoute(req) {

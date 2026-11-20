@@ -1,7 +1,6 @@
 import path from 'node:path';
 import { Readable } from 'node:stream';
 import { authorizeLocalRequest } from './local-request-auth.mjs';
-import { resolveChatDispatchDir } from './chat-sessions.mjs';
 import { handleChatFiles } from './chats-files.mjs';
 
 const PROJECT = /^[a-z0-9_-]{1,64}$/i;
@@ -61,26 +60,29 @@ export function createProjectMaterialsOpenRoute({
         keys[0] !== 'id' || keys[1] !== 'project') return send(res, 400, 'invalid-request');
     const project = url.searchParams.get('project');
     const id = url.searchParams.get('id');
-    if (!PROJECT.test(project || '') || project === 'all' || !HANDLE.test(id || '')) {
+    if (!PROJECT.test(project || '') || /^all$/i.test(project) || !HANDLE.test(id || '')) {
       return send(res, 400, 'invalid-request');
     }
+    // Capture the registered folder before the first asynchronous lookup.
+    let record;
+    try {
+      const registry = typeof projects === 'function' ? projects() : projects;
+      if (!registry || !Object.hasOwn(registry, project)) return send(res, 403, 'forbidden');
+      const folder = registry[project]?.folder;
+      if (typeof folder !== 'string' || !path.isAbsolute(folder)) return send(res, 403, 'forbidden');
+      record = Object.freeze({ projectId: project, workspaceRoot: folder });
+    } catch { return send(res, 503, 'source-unavailable'); }
     let actor;
-    try { actor = await authorizeProject(req, project); }
+    try { actor = await authorizeProject(req, record); }
     catch { return send(res, 403, 'forbidden'); }
     if (!actor || typeof actor.actorId !== 'string' || !actor.actorId ||
-        actor.projectId !== project || !['project', 'owner'].includes(actor.role) ||
+        actor.projectId !== project || actor.workspaceRoot !== record.workspaceRoot ||
+        !['project', 'owner'].includes(actor.role) ||
         !Number.isFinite(actor.expiresAt) || actor.expiresAt <= now()) {
       return send(res, 403, 'forbidden');
     }
-    let resolved;
-    try {
-      const registry = typeof projects === 'function' ? projects() : projects;
-      resolved = resolveChatDispatchDir(project, registry);
-    } catch { return send(res, 503, 'source-unavailable'); }
-    if (!resolved.ok) return send(res, 403, 'forbidden');
-    const root = resolved.pr.folder || path.dirname(resolved.dispatchDir);
-    if (typeof root !== 'string' || !path.isAbsolute(root) ||
-        typeof loadMaterials !== 'function' || typeof listWorkspaceFiles !== 'function') {
+    const root = record.workspaceRoot;
+    if (typeof loadMaterials !== 'function' || typeof listWorkspaceFiles !== 'function') {
       return send(res, 503, 'source-unavailable');
     }
     let current;

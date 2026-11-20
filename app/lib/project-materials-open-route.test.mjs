@@ -4,6 +4,7 @@ import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { createProjectMaterialsOpenRoute } from './project-materials-open-route.mjs';
+import { createProjectMaterialsAuthorizer } from './project-materials-authorizer.mjs';
 
 const token = 'fixture-token';
 const port = 7302;
@@ -14,7 +15,7 @@ const privateId = 'doc:' + 'c'.repeat(64);
 let directory, roots, actor, route, capturedScope;
 const projects = () => ({ alpha: { folder: roots.alpha }, beta: { folder: roots.beta } });
 const actorFor = (projectId = 'alpha', role = 'project', expiresAt = 2_000) =>
-  ({ actorId: 'account-1', projectId, role, expiresAt });
+  ({ actorId: 'account-1', projectId, workspaceRoot: roots[projectId], role, expiresAt });
 const openUrl = (project, id) => '/api/project-materials/open?' + new URLSearchParams({ project, id });
 
 async function invoke(url, { method = 'GET', requestToken = token, origin = base, host = `127.0.0.1:${port}` } = {}, handler = route) {
@@ -82,6 +83,43 @@ test('preview remains bound to the authorized root if the registry changes durin
   assert.equal(result.data.text, '# Alpha guide\n');
 });
 
+test('each open uses one registered folder for the grant, catalogue and preview', async () => {
+  let registeredFolder = roots.alpha;
+  let registryReads = 0;
+  const grantFolders = [], catalogueFolders = [];
+  const authorizeProject = createProjectMaterialsAuthorizer({
+    getSession: async () => ({ user: { id: 'member' }, session: { expiresAt: 2000 } }),
+    getProjectGrant: ({ workspaceRoot }) => {
+      grantFolders.push(workspaceRoot);
+      return workspaceRoot === roots.alpha ? 'project' : null;
+    },
+    now: () => 1000,
+  });
+  const handler = createProjectMaterialsOpenRoute({
+    token, port, authorizeProject, now: () => 1000,
+    projects() {
+      registryReads++;
+      return { alpha: { folder: registeredFolder } };
+    },
+    listWorkspaceFiles: () => [],
+    async loadMaterials({ scope }) {
+      catalogueFolders.push(scope.workspaceRoot);
+      return { snapshot: { state: 'ready' },
+        references: new Map([[guide, { projectId: 'alpha', path: 'knowledge/prompts/guide.md' }]]) };
+    },
+  });
+  const url = openUrl('alpha', guide);
+  const allowed = await invoke(url, {}, handler);
+  assert.equal(allowed.status, 200);
+  assert.equal(allowed.data.text, '# Alpha guide\n');
+  registeredFolder = roots.beta;
+  const denied = await invoke(url, {}, handler);
+  assert.deepEqual([denied.status, denied.data], [403, { ok: false, error: 'forbidden' }]);
+  assert.equal(registryReads, 2);
+  assert.deepEqual(grantFolders, [roots.alpha, roots.beta]);
+  assert.deepEqual(catalogueFolders, [roots.alpha]);
+});
+
 test('missing trusted account/session authorizer fails closed', async () => {
   const closed = createProjectMaterialsOpenRoute({ token, port, projects, loadMaterials: () => { throw Error('must not run'); }, listWorkspaceFiles: () => [] });
   const result = await invoke(openUrl('alpha', guide), {}, closed);
@@ -90,7 +128,8 @@ test('missing trusted account/session authorizer fails closed', async () => {
 });
 
 test('expired, foreign and unbound actors are refused before file access', async () => {
-  for (const denied of [actorFor('alpha', 'project', 1_000), actorFor('beta'), { ...actorFor(), actorId: '' }, actorFor('alpha', 'viewer')]) {
+  for (const denied of [actorFor('alpha', 'project', 1_000), actorFor('beta'), { ...actorFor(), actorId: '' }, actorFor('alpha', 'viewer'),
+    { ...actorFor(), workspaceRoot: roots.beta }, { ...actorFor(), workspaceRoot: undefined }]) {
     actor = denied;
     const result = await invoke(openUrl('alpha', guide));
     assert.equal(result.status, 403);
