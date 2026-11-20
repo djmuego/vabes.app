@@ -108,7 +108,8 @@
       backButton.focus();
       const handle = item?.open?.kind === 'file' ? item.open.id : null;
       if ((item?.projectId && item.projectId !== projectId) || typeof handle !== 'string' || !HANDLE.test(handle)) {
-        note(tr('Документ недоступен.', 'Document is unavailable.'));
+        note(tr('Файл больше недоступен. Вернитесь к материалам и обновите список.',
+          'This file is no longer available. Return to Materials and refresh the list.'));
         return true;
       }
       const current = ++sequence;
@@ -133,8 +134,13 @@
         }
       } catch (error) {
         if (active && current === sequence) note(error?.status === 403
-          ? tr('Нет доступа к документу.', 'Access to this document was denied.')
-          : tr('Документ недоступен.', 'Document is unavailable.'));
+          ? tr('Нет доступа к документу. Вернитесь к материалам и выберите другой файл.',
+            'Access was denied. Return to Materials and choose another file.')
+          : error?.status === 404 || error?.message === 'not-found'
+            ? tr('Файл больше недоступен. Вернитесь к материалам и обновите список.',
+              'This file is no longer available. Return to Materials and refresh the list.')
+            : tr('Не удалось открыть документ. Вернитесь к материалам и попробуйте ещё раз.',
+              'Could not open the document. Return to Materials and try again.'));
       } finally {
         if (current === sequence) request = null;
       }

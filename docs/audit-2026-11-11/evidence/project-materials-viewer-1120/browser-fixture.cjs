@@ -112,7 +112,7 @@ async function run() {
 
   for (const id of ['doc:missing', 'doc:foreign']) {
     await page.locator(`[data-open="${id}"]`).click();
-    await page.locator('#viewer [role="status"]').getByText('Документ недоступен.').waitFor();
+    await page.locator('#viewer [role="status"]').getByText('Файл больше недоступен. Вернитесь к материалам и обновите список.').waitFor();
     assert.equal(await page.evaluate(() => window.fixture.returns.at(-1).projectId), 'alpha');
     await page.locator('.project-materials-viewer-back').click();
     await page.locator('#list').waitFor({ state:'visible' });
@@ -120,7 +120,7 @@ async function run() {
   checks.push('missing and foreign handles fail within alpha and return to its filter');
   const countBefore = requests.length;
   await page.locator('[data-open="doc:beta"]').click();
-  await page.locator('#viewer [role="status"]').getByText('Документ недоступен.').waitFor();
+  await page.locator('#viewer [role="status"]').getByText('Файл больше недоступен. Вернитесь к материалам и обновите список.').waitFor();
   assert.equal(requests.length, countBefore);
   await page.locator('.project-materials-viewer-back').click();
   await page.locator('#list').waitFor({ state:'visible' });
