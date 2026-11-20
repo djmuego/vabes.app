@@ -113,10 +113,11 @@ function replaceOnce(source, before, after) {
 
 /** Real staged nav/update + real speech client; all DOM, transport and devices are disposable. */
 export async function stagedIntegration({ publisher = false, delegateOrdinary = false, speechBridge = false,
-  initialHash = '#chats:vabes' } = {}) {
-  const sink = await audioSink();
+  initialHash = '#chats:vabes', page = stagedPage,
+  createSink = () => audioSink(), createListener = installProposedSoundListener } = {}) {
   const document = new TrackedTarget(), windowEvents = new TrackedTarget();
-  const listener = installProposedSoundListener(document, windowEvents, sink);
+  const sink = await createSink({ document, window: windowEvents });
+  const listener = createListener(document, windowEvents, sink);
   const legacy = [], audios = [], speechCalls = [], speechEvents = [], rendered = [], historyEntries = [initialHash];
   let historyIndex = 0, now = new Date(2026, 10, 20, 12).getTime(), stops = 0, failSpeech = false, native = false;
   class FakeAudio {
@@ -162,7 +163,7 @@ export async function stagedIntegration({ publisher = false, delegateOrdinary = 
     renderChatsPage() { rendered.push(['chats', context.PROJECT_FOCUS_KEY]); },
     setChatsHubProjectKey: noOp, setChatsNavFocus: noOp, setPlanningActiveThread: noOp, openChatsWithMetaArchitect: noOp,
     renderOwn: noOp, renderAlerts: noOp, renderLogsBox: noOp, renderProjects: noOp, renderDock: noOp, renderHome: noOp,
-    openSettingsPage: noOp,
+    openSettingsPage: noOp, rememberChatMessageReturn: noOp, restoreChatMessageReturn: () => false, CHAT_MESSAGE_RETURN: null,
     history: { state: null, replaceState(_state, _title, hash) { location.hash = hash; historyEntries[historyIndex] = hash; } },
     addEventListener: windowEvents.addEventListener.bind(windowEvents), scrollTo: noOp,
     presentation: { owner: 'header' }, labels: noOp, cancelDashboardFlight: noOp, syncAttentionWaiting: noOp,
@@ -171,25 +172,25 @@ export async function stagedIntegration({ publisher = false, delegateOrdinary = 
     audio: { play: (...args) => legacy.push(args) },
   });
   vm.runInContext('window=globalThis;', context);
-  const helpersStart = stagedPage.indexOf('  function normalized(');
-  const freshStart = stagedPage.indexOf('  function freshIncidents(', helpersStart);
-  const notificationHelpers = stagedPage.slice(helpersStart, stagedPage.indexOf('\n', freshStart));
-  let update = section(stagedPage, '  function update(data,nextLang){', "  owl.addEventListener('vabes-hide'");
+  const helpersStart = page.indexOf('  function normalized(');
+  const freshStart = page.indexOf('  function freshIncidents(', helpersStart);
+  const notificationHelpers = page.slice(helpersStart, page.indexOf('\n', freshStart));
+  let update = section(page, '  function update(data,nextLang){', "  owl.addEventListener('vabes-hide'");
   if (publisher) update = replaceOnce(update, '    const state={connected:true,',
     `    document.dispatchEvent(new CustomEvent('${SNAPSHOT_EVENT}',{detail:{snapshot:data,ordinaryReleaseEligible:kind==='event',audioOwner:nativeAvailable()?'native':'browser'}}));\n    const state={connected:true,`);
   if (delegateOrdinary) update = replaceOnce(update, "if(!nativeAvailable())void audio.play('success',{eventId});", '/* Ordinary cue delegated to the page listener in this disposable proposal. */');
   let speech = messageGlue.replaceAll('\r\n', '\n');
   if (speechBridge) speech = replaceOnce(speech, '   getToken:()=>TOKEN,', '   getToken:()=>TOKEN,\n   onPlayback:event=>soundListener.onSpeech(event),');
-  const navigation = section(stagedPage, 'function loadUiProjectNavV2(){', 'function writeProjectNavHash(')
-    + section(stagedPage, 'function writeProjectNavHash(', 'function navigateProjectPanel(')
-    + section(stagedPage, 'function parseRouteHash(', 'function openProjectWorkspace(')
-    + section(stagedPage, 'function setSec(', 'const fmtTok=');
-  const hashStart = stagedPage.indexOf("window.addEventListener('hashchange',()=>{");
-  const hashEnd = stagedPage.indexOf('</script>', hashStart);
+  const navigation = section(page, 'function loadUiProjectNavV2(){', 'function writeProjectNavHash(')
+    + section(page, 'function writeProjectNavHash(', 'function navigateProjectPanel(')
+    + section(page, 'function parseRouteHash(', 'function openProjectWorkspace(')
+    + section(page, 'function setSec(', 'const fmtTok=');
+  const hashStart = page.indexOf("window.addEventListener('hashchange',()=>{");
+  const hashEnd = page.indexOf('</script>', hashStart);
   assert.ok(hashStart > 0 && hashEnd > hashStart);
-  const hashListener = stagedPage.slice(hashStart, hashEnd);
+  const hashListener = page.slice(hashStart, hashEnd);
   const notify = 'function notify(){window.VabesDashboard?.update(D,LANG);}';
-  assert.equal(stagedPage.split(notify).length, 2);
+  assert.equal(page.split(notify).length, 2);
   vm.runInContext(`let lang='en',baseline=false,lastReleases=0,lastData=null,hadDataConnection=false,lastNotice=null,occurrence=0;
     let knownAlerts=new Set(),knownDecisions=new Set(),behavior='calm',bridgeState=null,inAppFlight=null,comicSticky=false;
     const passiveIncidents=new Map(),importantIncidents=new Map(),decisionIncidents=new Map();
@@ -202,7 +203,7 @@ export async function stagedIntegration({ publisher = false, delegateOrdinary = 
   await tick();
   return { document, windowEvents, listener, sink, legacy, audios, speechCalls, speechEvents, rendered,
     get stops() { return stops; }, get hash() { return location.hash; },
-    installAgain: () => installProposedSoundListener(document, windowEvents, sink),
+    installAgain: () => createListener(document, windowEvents, sink),
     status(count) {
       context.D = { now, summary: { releasesToday: count }, attention: [], decisions: [], lanes: [] };
       context.notify();
@@ -214,7 +215,10 @@ export async function stagedIntegration({ publisher = false, delegateOrdinary = 
       windowEvents.dispatchEvent(new Event('hashchange')); await tick(); },
     async back() { assert.ok(historyIndex > 0); location.hash = historyEntries[--historyIndex]; windowEvents.dispatchEvent(new Event('hashchange')); await tick(); },
     advance(ms) { now += ms; },
-    master(enabled, volume = 0.5) { document.dispatchEvent(new FixtureEvent('vabes-audio-setting', { detail: { enabled, volume } })); },
+    master(enabled, volume = 0.5) {
+      sink.settings.enabled = enabled; sink.settings.volume = volume;
+      document.dispatchEvent(new FixtureEvent('vabes-audio-setting', { detail: { enabled, volume } }));
+    },
     activePipelines() { return audios.filter(audio => !audio.paused).length + sink.starts.filter(source => !source.stopped && !source.finished).length; },
     finishCue() { const source = sink.starts.at(-1); if (source) source.finished = true; sink.finish(); },
     close() { vm.runInContext('CHAT_MESSAGE_AUDIO?.dispose();', context); windowEvents.dispatchEvent(new Event('pagehide')); },
