@@ -218,10 +218,21 @@ function ensureDirectory(dir, io) {
 
 /** Records stored before the request ledger existed have no entry in it; they still hold their ID. */
 function usedInAnotherProject(requestId, project, projects, io) {
-  return Object.keys(projects).some(key => {
-    if (key === project) return false;
-    try { return io.existsSync(path.join(proposalDir(key, projects, io), `${requestId}.json`)); } catch { return false; }
-  });
+  for (const key of Object.keys(projects)) {
+    if (key === project) continue;
+    let dir;
+    try {
+      dir = proposalDir(key, projects, io);
+    } catch {
+      throw fail('legacy-proposal-scan-incomplete', 'requestId');
+    }
+    try {
+      if (io.existsSync(path.join(dir, `${requestId}.json`))) return true;
+    } catch {
+      throw fail('legacy-proposal-scan-incomplete', 'requestId');
+    }
+  }
+  return false;
 }
 
 function unlinkIfPresent(file, io) {

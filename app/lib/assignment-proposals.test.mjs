@@ -418,6 +418,48 @@ test('legacy records still load beside new ones and are never rewritten', () => 
   } finally { f.cleanup(); }
 });
 
+test('legacy ID scan fails closed when another project dispatch cannot be inspected', () => {
+  const f = handoffFixture();
+  try {
+    const legacyId = 'assignment-test-0001';
+    const payload = {
+      project: 'vabes', lane: 1, thread: 'architect', brief: 'Prepare a reviewable module assignment plan.',
+    };
+    const legacy = {
+      v: 1, type: 'assignment-proposal', status: 'pending-owner-review', requiresOwnerApproval: true,
+      source: 'architect-untrusted', requestId: legacyId, ...payload,
+      digest: crypto.createHash('sha256').update(JSON.stringify(payload)).digest('hex'),
+      createdAt: '2026-11-10T00:00:00.000Z',
+    };
+    fs.mkdirSync(path.dirname(f.file('vabes', legacyId)), { recursive: true });
+    fs.writeFileSync(f.file('vabes', legacyId), JSON.stringify(legacy) + '\n');
+    const before = snapshot(f.root);
+    const inaccessible = f.dispatch.vabes;
+    const io = new Proxy(fs, {
+      get(target, name) {
+        const real = target[name];
+        if (typeof real !== 'function') return real;
+        return (...args) => {
+          const p = path.resolve(String(args[0] ?? ''));
+          if ((name === 'statSync' || name === 'lstatSync') && p === inaccessible) {
+            const err = new Error('permission denied');
+            err.code = 'EACCES';
+            throw err;
+          }
+          return real.apply(target, args);
+        };
+      },
+    });
+    assert.throws(
+      () => createHandoffProposal({ ...f.input, requestId: legacyId }, f.actors.eva, { ...f.deps, io }),
+      refused('legacy-proposal-scan-incomplete', 'requestId'),
+    );
+    assert.deepEqual(snapshot(f.root), before);
+    assert.equal(fs.existsSync(path.join(f.deps.ledgerDir, `${legacyId}.json`)), false);
+    assert.equal(fs.existsSync(f.file('luna', legacyId)), false);
+  } finally { f.cleanup(); }
+});
+
 // --- Overlapping requests. The module is synchronous, so a second process is modelled by running
 // its whole request inside one file-system call of the first; every such position is tried.
 
