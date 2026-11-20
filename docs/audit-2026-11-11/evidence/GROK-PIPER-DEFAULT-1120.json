@@ -1,0 +1,173 @@
+{
+  "id": "GROK-PIPER-DEFAULT-1120",
+  "base": "91f9a95b14bc2dc0b7c747d003b6a4f76283113e",
+  "preimageSha256": "8a5b413b8d8c5d2620e367e9caf81e76eb129f744d2cb8fa18f4b0c6959d13b6",
+  "indexPatch": "docs/audit-2026-11-11/evidence/GROK-PIPER-DEFAULT-1120.index-html.patch",
+  "indexPatchSha256": "72d95dbe56c1606ffd1409096503d03a279bd7b4e11c151bfaa2a9ac13ae59b0",
+  "expectedIndexSha256": "6411b49db8c1cbe3396c9cbdc66db3b4cea854b7c57bf3f67bc9a70d7dbb33ec",
+  "nodeFocused": {
+    "files": [
+      "message-background.test.mjs",
+      "pilot.test.mjs",
+      "message-playback.test.mjs",
+      "message-control-handoff.test.mjs",
+      "message-project-nav.test.mjs"
+    ],
+    "env": "VABES_PILOT_REAL=1 VABES_PILOT_BROWSER_CHANNEL=msedge VABES_MESSAGE_BROWSER=1",
+    "tests": 50,
+    "pass": 50,
+    "fail": 0,
+    "skip": 0
+  },
+  "newTests": {
+    "tests": 8,
+    "pass": 8,
+    "mutationAgainstUnpatched": {
+      "pass": 3,
+      "fail": 5
+    }
+  },
+  "browserEmulated": {
+    "mode": "emulated-hidden-headless",
+    "origin": "loopback",
+    "startedAt": "2026-11-20T12:15:01.219Z",
+    "preimageSha256": "8a5b413b8d8c5d2620e367e9caf81e76eb129f744d2cb8fa18f4b0c6959d13b6",
+    "scenarios": {
+      "control-before-tab": {
+        "topmost": "n/a",
+        "playing": true,
+        "vis": "hidden",
+        "chunks": 1,
+        "paused": true,
+        "pressed": "false",
+        "playingHidden": [],
+        "endedHidden": [],
+        "visibility": [
+          "hidden"
+        ],
+        "pass": true,
+        "ms": 6630
+      },
+      "tab-switch-full-playback": {
+        "topmost": "n/a",
+        "playing": true,
+        "hidden": {
+          "samples": 10,
+          "hiddenSamples": 10,
+          "hiddenAdvanceSec": 3.67,
+          "advanceSec": 3.67,
+          "wallSec": 3.67,
+          "chunksAtStart": 1,
+          "chunksAtEnd": 1
+        },
+        "done": true,
+        "vis": "hidden",
+        "chunks": 3,
+        "toast": null,
+        "playingHidden": [
+          1,
+          2
+        ],
+        "endedHidden": [
+          0,
+          1,
+          2
+        ],
+        "visibility": [
+          "hidden"
+        ],
+        "browserCalls": 0,
+        "pass": true,
+        "ms": 23713
+      },
+      "switch-away-while-synthesis-pending": {
+        "topmost": "n/a",
+        "toast": null,
+        "chunksWhenHidden": 0,
+        "firstPlayingVis": "hidden",
+        "ttsAtClick": 4,
+        "ttsAtHide": 5,
+        "hidden": {
+          "samples": 8,
+          "hiddenSamples": 8,
+          "hiddenAdvanceSec": 2,
+          "advanceSec": 2,
+          "wallSec": 2.85,
+          "chunksAtStart": 0,
+          "chunksAtEnd": 1
+        },
+        "done": true,
+        "chunks": 3,
+        "playingHidden": [
+          0,
+          1,
+          2
+        ],
+        "endedHidden": [
+          0,
+          1,
+          2
+        ],
+        "visibility": [
+          "hidden"
+        ],
+        "pass": true,
+        "ms": 23608
+      },
+      "manual-stop": {
+        "topmost": "n/a",
+        "playing": true,
+        "hiddenBeforeStop": "hidden",
+        "stopped": true,
+        "stopMs": 7,
+        "pressed": "false",
+        "chunksAfter": 1,
+        "newTtsAfterStop": 0,
+        "liveStops": 0,
+        "bridgeCancels": 0,
+        "pass": true,
+        "ms": 6351
+      },
+      "supersede-then-page-close": {
+        "topmost": "n/a",
+        "superseded": true,
+        "pressedA": "false",
+        "newTtsAfterClose": 0,
+        "pass": true,
+        "ms": 6193
+      }
+    },
+    "requests": {
+      "/fixture": 5,
+      "/voice-cpu-pilot/message-playback.mjs": 5,
+      "/voice-cpu-pilot/client.mjs": 5,
+      "/favicon.ico": 10,
+      "/api/tts": 11
+    },
+    "paid": [],
+    "pageErrors": [],
+    "flags": [
+      "--mute-audio",
+      "--no-first-run",
+      "--no-default-browser-check",
+      "--disable-background-networking",
+      "--disable-component-update",
+      "--disable-sync",
+      "--window-position=40,40",
+      "--window-size=640,480"
+    ],
+    "browser": "Edg/157.0.4341.60",
+    "finishedAt": "2026-11-20T12:16:12.027Z",
+    "ttsRequests": 11,
+    "unexpectedPaths": [],
+    "pass": true
+  },
+  "browserDesktopLatestLog": [
+    "��c\u0000o\u0000n\u0000t\u0000r\u0000o\u0000l\u0000-\u0000b\u0000e\u0000f\u0000o\u0000r\u0000e\u0000-\u0000t\u0000a\u0000b\u0000 \u0000{\u0000\"\u0000t\u0000o\u0000p\u0000m\u0000o\u0000s\u0000t\u0000\"\u0000:\u0000\"\u0000T\u0000r\u0000u\u0000e\u0000\"\u0000,\u0000\"\u0000p\u0000l\u0000a\u0000y\u0000i\u0000n\u0000g\u0000\"\u0000:\u0000f\u0000a\u0000l\u0000s\u0000e\u0000,\u0000\"\u0000v\u0000i\u0000s\u0000\"\u0000:\u0000\"\u0000h\u0000i\u0000d\u0000d\u0000e\u0000n\u0000\"\u0000,\u0000\"\u0000c\u0000h\u0000u\u0000n\u0000k\u0000s\u0000\"\u0000:\u00000\u0000,\u0000\"\u0000p\u0000a\u0000u\u0000s\u0000e\u0000d\u0000\"\u0000:\u0000t\u0000r\u0000u\u0000e\u0000,\u0000\"\u0000p\u0000r\u0000e\u0000s\u0000s\u0000e\u0000d\u0000\"\u0000:\u0000n\u0000u\u0000l\u0000l\u0000,\u0000\"\u0000p\u0000l\u0000a\u0000y\u0000i\u0000n\u0000g\u0000H\u0000i\u0000d\u0000d\u0000e\u0000n\u0000\"\u0000:\u0000[\u0000]\u0000,\u0000\"\u0000e\u0000n\u0000d\u0000e\u0000d\u0000H\u0000i\u0000d\u0000d\u0000e\u0000n\u0000\"\u0000:\u0000[\u0000]\u0000,\u0000\"\u0000v\u0000i\u0000s\u0000i\u0000b\u0000i\u0000l\u0000i\u0000t\u0000y\u0000\"\u0000:\u0000[\u0000]\u0000,\u0000\"\u0000p\u0000a\u0000s\u0000s\u0000\"\u0000:\u0000f\u0000a\u0000l\u0000s\u0000e\u0000,\u0000\"\u0000m\u0000s\u0000\"\u0000:\u00005\u00005\u00004\u00004\u00001\u0000}\u0000\r\u0000",
+    "\u0000t\u0000a\u0000b\u0000-\u0000s\u0000w\u0000i\u0000t\u0000c\u0000h\u0000-\u0000f\u0000u\u0000l\u0000l\u0000-\u0000p\u0000l\u0000a\u0000y\u0000b\u0000a\u0000c\u0000k\u0000 \u0000{\u0000\"\u0000t\u0000o\u0000p\u0000m\u0000o\u0000s\u0000t\u0000\"\u0000:\u0000\"\u0000T\u0000r\u0000u\u0000e\u0000\"\u0000,\u0000\"\u0000p\u0000l\u0000a\u0000y\u0000i\u0000n\u0000g\u0000\"\u0000:\u0000f\u0000a\u0000l\u0000s\u0000e\u0000,\u0000\"\u0000h\u0000i\u0000d\u0000d\u0000e\u0000n\u0000\"\u0000:\u0000{\u0000\"\u0000s\u0000a\u0000m\u0000p\u0000l\u0000e\u0000s\u0000\"\u0000:\u00001\u00000\u0000,\u0000\"\u0000h\u0000i\u0000d\u0000d\u0000e\u0000n\u0000S\u0000a\u0000m\u0000p\u0000l\u0000e\u0000s\u0000\"\u0000:\u00001\u00000\u0000,\u0000\"\u0000h\u0000i\u0000d\u0000d\u0000e\u0000n\u0000A\u0000d\u0000v\u0000a\u0000n\u0000c\u0000e\u0000S\u0000e\u0000c\u0000\"\u0000:\u00000\u0000,\u0000\"\u0000a\u0000d\u0000v\u0000a\u0000n\u0000c\u0000e\u0000S\u0000e\u0000c\u0000\"\u0000:\u00000\u0000,\u0000\"\u0000w\u0000a\u0000l\u0000l\u0000S\u0000e\u0000c\u0000\"\u0000:\u00003\u0000.\u00006\u00008\u0000,\u0000\"\u0000c\u0000h\u0000u\u0000n\u0000k\u0000s\u0000A\u0000t\u0000S\u0000t\u0000a\u0000r\u0000t\u0000\"\u0000:\u00000\u0000,\u0000\"\u0000c\u0000h\u0000u\u0000n\u0000k\u0000s\u0000A\u0000t\u0000E\u0000n\u0000d\u0000\"\u0000:\u00000\u0000}\u0000,\u0000\"\u0000d\u0000o\u0000n\u0000e\u0000\"\u0000:\u0000f\u0000a\u0000l\u0000s\u0000e\u0000,\u0000\"\u0000v\u0000i\u0000s\u0000\"\u0000:\u0000\"\u0000h\u0000i\u0000d\u0000d\u0000e\u0000n\u0000\"\u0000,\u0000\"\u0000c\u0000h\u0000u\u0000n\u0000k\u0000s\u0000\"\u0000:\u00000\u0000,\u0000\"\u0000t\u0000o\u0000a\u0000s\u0000t\u0000\"\u0000:\u0000n\u0000u\u0000l\u0000l\u0000,\u0000\"\u0000p\u0000l\u0000a\u0000y\u0000i\u0000n\u0000g\u0000H\u0000i\u0000d\u0000d\u0000e\u0000n\u0000\"\u0000:\u0000[\u0000]\u0000,\u0000\"\u0000e\u0000n\u0000d\u0000e\u0000d\u0000H\u0000i\u0000d\u0000d\u0000e\u0000n\u0000\"\u0000:\u0000[\u0000]\u0000,\u0000\"\u0000v\u0000i\u0000s\u0000i\u0000b\u0000i\u0000l\u0000i\u0000t\u0000y\u0000\"\u0000:\u0000[\u0000]\u0000,\u0000\"\u0000b\u0000r\u0000o\u0000w\u0000s\u0000e\u0000r\u0000C\u0000a\u0000l\u0000l\u0000s\u0000\"\u0000:\u00000\u0000,\u0000\"\u0000p\u0000a\u0000s\u0000s\u0000\"\u0000:\u0000f\u0000a\u0000l\u0000s\u0000e\u0000,\u0000\"\u0000m\u0000s\u0000\"\u0000:\u00001\u00001\u00007\u00000\u00002\u00003\u0000}\u0000\r\u0000",
+    "\u0000s\u0000w\u0000i\u0000t\u0000c\u0000h\u0000-\u0000a\u0000w\u0000a\u0000y\u0000-\u0000w\u0000h\u0000i\u0000l\u0000e\u0000-\u0000s\u0000y\u0000n\u0000t\u0000h\u0000e\u0000s\u0000i\u0000s\u0000-\u0000p\u0000e\u0000n\u0000d\u0000i\u0000n\u0000g\u0000 \u0000{\u0000\"\u0000t\u0000o\u0000p\u0000m\u0000o\u0000s\u0000t\u0000\"\u0000:\u0000\"\u0000T\u0000r\u0000u\u0000e\u0000\"\u0000,\u0000\"\u0000t\u0000o\u0000a\u0000s\u0000t\u0000\"\u0000:\u0000n\u0000u\u0000l\u0000l\u0000,\u0000\"\u0000c\u0000h\u0000u\u0000n\u0000k\u0000s\u0000W\u0000h\u0000e\u0000n\u0000H\u0000i\u0000d\u0000d\u0000e\u0000n\u0000\"\u0000:\u00000\u0000,\u0000\"\u0000t\u0000t\u0000s\u0000A\u0000t\u0000C\u0000l\u0000i\u0000c\u0000k\u0000\"\u0000:\u00000\u0000,\u0000\"\u0000t\u0000t\u0000s\u0000A\u0000t\u0000H\u0000i\u0000d\u0000e\u0000\"\u0000:\u00000\u0000,\u0000\"\u0000h\u0000i\u0000d\u0000d\u0000e\u0000n\u0000\"\u0000:\u0000{\u0000\"\u0000s\u0000a\u0000m\u0000p\u0000l\u0000e\u0000s\u0000\"\u0000:\u00008\u0000,\u0000\"\u0000h\u0000i\u0000d\u0000d\u0000e\u0000n\u0000S\u0000a\u0000m\u0000p\u0000l\u0000e\u0000s\u0000\"\u0000:\u00008\u0000,\u0000\"\u0000h\u0000i\u0000d\u0000d\u0000e\u0000n\u0000A\u0000d\u0000v\u0000a\u0000n\u0000c\u0000e\u0000S\u0000e\u0000c\u0000\"\u0000:\u00000\u0000,\u0000\"\u0000a\u0000d\u0000v\u0000a\u0000n\u0000c\u0000e\u0000S\u0000e\u0000c\u0000\"\u0000:\u00000\u0000,\u0000\"\u0000w\u0000a\u0000l\u0000l\u0000S\u0000e\u0000c\u0000\"\u0000:\u00002\u0000.\u00008\u00006\u0000,\u0000\"\u0000c\u0000h\u0000u\u0000n\u0000k\u0000s\u0000A\u0000t\u0000S\u0000t\u0000a\u0000r\u0000t\u0000\"\u0000:\u00000\u0000,\u0000\"\u0000c\u0000h\u0000u\u0000n\u0000k\u0000s\u0000A\u0000t\u0000E\u0000n\u0000d\u0000\"\u0000:\u00000\u0000}\u0000,\u0000\"\u0000d\u0000o\u0000n\u0000e\u0000\"\u0000:\u0000f\u0000a\u0000l\u0000s\u0000e\u0000,\u0000\"\u0000c\u0000h\u0000u\u0000n\u0000k\u0000s\u0000\"\u0000:\u00000\u0000,\u0000\"\u0000p\u0000l\u0000a\u0000y\u0000i\u0000n\u0000g\u0000H\u0000i\u0000d\u0000d\u0000e\u0000n\u0000\"\u0000:\u0000[\u0000]\u0000,\u0000\"\u0000e\u0000n\u0000d\u0000e\u0000d\u0000H\u0000i\u0000d\u0000d\u0000e\u0000n\u0000\"\u0000:\u0000[\u0000]\u0000,\u0000\"\u0000v\u0000i\u0000s\u0000i\u0000b\u0000i\u0000l\u0000i\u0000t\u0000y\u0000\"\u0000:\u0000[\u0000]\u0000,\u0000\"\u0000p\u0000a\u0000s\u0000s\u0000\"\u0000:\u0000f\u0000a\u0000l\u0000s\u0000e\u0000,\u0000\"\u0000m\u0000s\u0000\"\u0000:\u00007\u00001\u00001\u00006\u00006\u0000}\u0000\r\u0000",
+    "\u0000o\u0000s\u0000-\u0000m\u0000i\u0000n\u0000i\u0000m\u0000i\u0000z\u0000e\u0000 \u0000{\u0000\"\u0000t\u0000o\u0000p\u0000m\u0000o\u0000s\u0000t\u0000\"\u0000:\u0000\"\u0000T\u0000r\u0000u\u0000e\u0000\"\u0000,\u0000\"\u0000p\u0000l\u0000a\u0000y\u0000i\u0000n\u0000g\u0000\"\u0000:\u0000f\u0000a\u0000l\u0000s\u0000e\u0000,\u0000\"\u0000w\u0000i\u0000n\u00003\u00002\u0000M\u0000i\u0000n\u0000i\u0000m\u0000i\u0000z\u0000e\u0000\"\u0000:\u0000\"\u0000T\u0000r\u0000u\u0000e\u0000\"\u0000,\u0000\"\u0000w\u0000i\u0000n\u0000d\u0000o\u0000w\u0000S\u0000t\u0000a\u0000t\u0000e\u0000\"\u0000:\u0000\"\u0000m\u0000i\u0000n\u0000i\u0000m\u0000i\u0000z\u0000e\u0000d\u0000\"\u0000,\u0000\"\u0000h\u0000i\u0000d\u0000d\u0000e\u0000n\u0000\"\u0000:\u0000{\u0000\"\u0000s\u0000a\u0000m\u0000p\u0000l\u0000e\u0000s\u0000\"\u0000:\u00001\u00000\u0000,\u0000\"\u0000h\u0000i\u0000d\u0000d\u0000e\u0000n\u0000S\u0000a\u0000m\u0000p\u0000l\u0000e\u0000s\u0000\"\u0000:\u00001\u00000\u0000,\u0000\"\u0000h\u0000i\u0000d\u0000d\u0000e\u0000n\u0000A\u0000d\u0000v\u0000a\u0000n\u0000c\u0000e\u0000S\u0000e\u0000c\u0000\"\u0000:\u00000\u0000,\u0000\"\u0000a\u0000d\u0000v\u0000a\u0000n\u0000c\u0000e\u0000S\u0000e\u0000c\u0000\"\u0000:\u00000\u0000,\u0000\"\u0000w\u0000a\u0000l\u0000l\u0000S\u0000e\u0000c\u0000\"\u0000:\u00003\u0000.\u00006\u00008\u0000,\u0000\"\u0000c\u0000h\u0000u\u0000n\u0000k\u0000s\u0000A\u0000t\u0000S\u0000t\u0000a\u0000r\u0000t\u0000\"\u0000:\u00000\u0000,\u0000\"\u0000c\u0000h\u0000u\u0000n\u0000k\u0000s\u0000A\u0000t\u0000E\u0000n\u0000d\u0000\"\u0000:\u00000\u0000}\u0000,\u0000\"\u0000d\u0000o\u0000n\u0000e\u0000\"\u0000:\u0000f\u0000a\u0000l\u0000s\u0000e\u0000,\u0000\"\u0000v\u0000i\u0000s\u0000A\u0000t\u0000E\u0000n\u0000d\u0000\"\u0000:\u0000\"\u0000h\u0000i\u0000d\u0000d\u0000e\u0000n\u0000\"\u0000,\u0000\"\u0000c\u0000h\u0000u\u0000n\u0000k\u0000s\u0000\"\u0000:\u00000\u0000,\u0000\"\u0000p\u0000l\u0000a\u0000y\u0000i\u0000n\u0000g\u0000H\u0000i\u0000d\u0000d\u0000e\u0000n\u0000\"\u0000:\u0000[\u0000]\u0000,\u0000\"\u0000e\u0000n\u0000d\u0000e\u0000d\u0000H\u0000i\u0000d\u0000d\u0000e\u0000n\u0000\"\u0000:\u0000[\u0000]\u0000,\u0000\"\u0000v\u0000i\u0000s\u0000i\u0000b\u0000i\u0000l\u0000i\u0000t\u0000y\u0000\"\u0000:\u0000[\u0000]\u0000,\u0000\"\u0000p\u0000a\u0000s\u0000s\u0000\"\u0000:\u0000f\u0000a\u0000l\u0000s\u0000e\u0000,\u0000\"\u0000m\u0000s\u0000\"\u0000:\u00001\u00001\u00004\u00001\u00006\u00007\u0000}\u0000\r\u0000",
+    "\u0000R\u0000E\u0000S\u0000U\u0000L\u0000T\u0000 \u0000F\u0000A\u0000I\u0000L\u0000 \u0000g\u0000l\u0000o\u0000b\u0000a\u0000l\u0000-\u0000t\u0000i\u0000m\u0000e\u0000o\u0000u\u0000t\u0000\r\u0000",
+    "\u0000"
+  ]
+}

@@ -1,0 +1,13 @@
+diff --git a/app/index.html b/app/index.html
+index d2e7346..3d16754 100644
+--- a/app/index.html
++++ b/app/index.html
+@@ -26978,7 +26978,7 @@ function restoreChatMessageReturn(){
+    toast(globalThis.VabesMessagePlayback.messagePlaybackErrorText(error?.code));clear();
+   });
+  }
+- document.addEventListener('visibilitychange',()=>{if(document.hidden)stopChatMessageSpeech();});
++ // GROK-PIPER-DEFAULT-1120: user-started message audio continues while hidden; Stop, supersede, navigation and pagehide cancel.
+  window.addEventListener('pagehide',stopChatMessageSpeech);
+  document.addEventListener('toggle',event=>{const menu=event.target;if(!menu?.matches?.('[data-chat-more-menu]'))return;menu.parentElement?.querySelector('[data-chat-act="more"]')?.setAttribute('aria-expanded',String(menu.matches(':popover-open')));},true);
+  document.addEventListener('pointerdown',event=>{const btn=event.target.closest?.('[data-chat-act="more"]');if(!btn)return;const menu=btn.parentElement?.querySelector('[data-chat-more-menu]');btn.dataset.chatMoreWasOpen=menu?.matches(':popover-open')?'1':'0';},true);
