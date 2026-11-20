@@ -1,0 +1,15 @@
+# Materials authorization adapter candidate
+
+Base: `60c55e1d8929120b87396a05a67b4dbc962acf7e`. Exact isolated files: `app/lib/project-materials-authorizer.mjs`, its test, and this report. The installed monitor, account runtime, route, registry, source and UI are unchanged.
+
+## Contract and current dependency
+
+`createProjectMaterialsAuthorizer({ getSession, getProjectGrant, projects, now })` returns the `authorizeProject(req, projectId)` callback required by `createProjectMaterialsOpenRoute`. It accepts a registered project key with an absolute server-owned folder, obtains the current Better Auth session through injected `getSession(req)`, requires `session.user.id` and a future `session.session.expiresAt`, then asks injected `getProjectGrant({ actorId, projectId, workspaceRoot })` for exactly `owner` or `project`. It returns `{ actorId, projectId, role, expiresAt }`, with expiry in epoch milliseconds. Missing callbacks, unknown key, invalid root, absent/expired session, absent/malformed grant, and lookup errors return null. The route converts null to 403 and remains closed if no adapter is installed.
+
+The real account stack has `auth.api.getSession`, but `createMonitorAccountRuntime` does not expose a route-facing `getSession`. The project registry provides key-to-folder binding but no account-project grant lookup. A focused read-only search in both the candidate tree and current primary `app/` found no authoritative grant implementation. The source of `getProjectGrant` must be selected and reviewed by the account/project access owner; this candidate defines its input/output only. Agent cycle roles, account profile fields, local token, and browser-visible `/api/account/me` are not grants.
+
+## Synthetic verification
+
+`node --test app/lib/project-materials-authorizer.test.mjs app/lib/project-materials-open-route.test.mjs`: **9/9 pass**, including the real in-memory Better Auth session, three synthetic account grants, registered Alpha/Beta folders, actual route and chat-files preview. The adapter test covers owner/member/foreign decisions, guessed project, missing/forged identity, expired session, absent session or grant dependency, thrown grant lookup and invalid root. In headless Edge the actual viewer opens the member document in-page, returns Back, shows the missing-file message for an owner-only handle, and shows access denial for a foreign or unsigned actor, with no popup or page error. The route suite retains its 7/7 fail-closed and deleted-document checks. Node syntax and staged diff checks pass.
+
+The catalogue in the new focused test is injected; earlier `auth-binding-preflight.mjs` already exercised the actual `loadProjectMaterials` and workspace guard with synthetic grants (14/14), and `route-candidate-browser.mjs` exercised the actual source plus viewer (22/22). No fixture grant was promoted into production. Installed route and live authorization remain unverified and closed pending the trusted session and authoritative grant binding, source packaging, and route-owner review.
