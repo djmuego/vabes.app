@@ -72,3 +72,43 @@ UI owner sequence: use the published preimage; apply this one patch in owned sta
 This index-only patch intentionally respects the requested staging boundary. Before any future generated HTML rebuild, source owners must reconcile the corresponding dashboard publisher/policy/delegation and controller/local-recognition hooks into `app/owl-dashboard.js`, `app/lib/chats-voice-controller.mjs` and `app/lib/chats-local-recognition.mjs`, then run their embed/parity checks. Their source files were not edited here. Readiness and Materials remain separate release gates.
 
 No live settings, real microphone/audio, synthesis/provider, cycle action, deployment, merge or unrelated author-file change occurred.
+
+## SOUND-RELEASE-CONTRACT-1120 follow-up
+
+The UI owner accepted composer `665f860e214fbfb646fa4467dd0e5f1dec0ed04d`, combined HTML `d48976faf88a6acf5a2ff480f6e8c78b6f43accb5b5968bf3984644401a711ad`, with the same `e3773f55` asset manifest. This follow-up validates the sound package contract on that accepted artifact. It does not repeat the separately owned browser or voice release reviews.
+
+**11/11 focused tests and independent 11/11 PASS**, exit 0. The fixture reads the accepted page and asset manifest directly, verifies their hashes, and reconstructs the embedded four-module closure exactly: 21,828 UTF-8 bytes, SHA-256 `7f9af1428baa90b816344fed33569f67ac9234533022f64c498416936a2eefd7`. It stages the page and three cue assets only in `.tmp/sound-release-contract-1120/package` and calls the real isolated static dispatcher candidate, SHA-256 `35b7749f320c7eb026cb3496737ce34863840457f1f08f708d27f4e0c00effc5`, using fake request/response objects. No browser or HTTP server is started.
+
+All three exact cue URLs return 200, `audio/wav`, `cache-control: no-store`, the correct byte count and checksum. Header validation confirms RIFF/WAVE PCM, mono, 16-bit, 48 kHz and nonzero samples. Query strings retain the exact resource, POST returns 405, case-mismatched/unlisted/traversal-shaped names are not handled, a missing allowlisted file returns 404, and corrupt input is refused before a cue is written into the package. The handler does not explicitly set Content-Length; the fixture checks the returned body length.
+
+The VM executes the accepted page's bundle, mount, complete submit function, microphone factory and embedded native/local-recognition source without injecting additional sound hooks. Audio, media, storage, requests and render boundaries are fake. Pending/busy sends are silent; explicit accepted send sounds once; the same persisted ID and failed/null/ambiguous acknowledgements stay silent. A response after a dialog switch retains its original chat ID. Microphone launch remains silent until actual native start or local capture plus accepted STT ID; duplicate starts, automatic rearm and stale stopped callbacks do not repeat. Muted send/mic IDs are consumed and never replay on unmute. Preparation remains gesture-gated; preparing the fake device later does not replay an earlier ID. No speech arbitration is re-reviewed in this task.
+
+### Installer directory contract
+
+All three sources come from approved sound revision `a610867d10660bca78514707c09ab5dd4ab0553a`. The common **source** prefix is `brand/agents/chat-sounds-1119/`; the common **URL** prefix is `/brand/agents/chat-sounds-1119/`; the proposed package destination is **`<installation>/app/brand/agents/chat-sounds-1119/`**. The handler receives `<installation>/app` as `appDir`. Copying these files only to the repository/package root `brand/` does not satisfy that contract. Paths and filenames must preserve the exact case.
+
+| Filename | Bytes | SHA-256 |
+| --- | ---: | --- |
+| `mic-ready-soft.wav` | 12,716 | `b9816e5f619b6168459c5158920df827680c292369820f03c65a431a638bf5e4` |
+| `message-sent-soft.wav` | 9,260 | `a5573cb22392fdecb8f5aaa6943e8c02c279a2dd99fb164e32247503be149668` |
+| `notification-soft.wav` | 21,548 | `97bf9354c54093fd71e64d04a2679040ea52e1bd0727b5c60057851d0632789d` |
+
+The exact stage locations, Git blobs, source revisions, target paths, hashes, WAV properties and source/build inventory are in `../sound-release-contract-1120/inventory.json`. Sound modules are inline in the accepted page; its cues do not fetch those four modules through `/lib`. The modules and generator still belong in the release source/build contract for reproducible future compositions.
+
+### Source rebuild parity and remaining dependency
+
+The canonical `app/lib/chats-voice-controller.mjs` and `app/lib/chats-local-recognition.mjs` still lack the accepted readiness/teardown hooks. Their normalized source hashes are `c9a8a0ca…` / `7b94db87…`; accepted embedded hashes are `ef1389e8…` / `eb239711…`. Reconcile them before `tools/build-chats-hub.mjs` rewrites its embedded block.
+
+Canonical `app/owl-dashboard.js` lacks the accepted publisher, ordinary policy and single-owner delegation. It also differs beyond sound: current source has `pendingWalk`/idle-walk behavior, while the accepted page includes `pendingDesktopHero`. Reconcile minimal sound hunks on the dashboard baseline chosen by its owner before `app/sync-owl-assets.ps1`; copying the entire accepted dashboard block would change unrelated behavior. The separate sound runtime marker lies outside the Hub block and survives its replacement, while unreconciled generated source hooks would be overwritten.
+
+The three new sound modules and release generator are absent from canonical source at this snapshot. Approved generator `tools/prepare-chat-event-sound-release-wire-1120.mjs` at `8be8dbe` has SHA-256 `7a5ecd837802b6a7abc0d71cbb69e8fd62ae23b97d074673681ff7850b14b13c`; it targets the historical exact `8a5b413b` common preimage. Preserve/promote the reviewed source/tooling under the installer's release contract; a future changed base needs a newly reviewed composition.
+
+The remaining installer dependency is **authoritative package target + reviewed dispatcher promotion + exact app-relative file inclusion + source/build parity**. Prior independently owned installed-route probes recorded 404; this task does not repeat or supersede their live observations. The companion-only `widget/package-widget.ps1` is not evidence that the main application assets are included. Installed acceptance, voice module/CPU worker delivery, background playback proposals, Materials and readiness remain with their owners. No deployment or restart is performed.
+
+Reproduce from the sound worktree:
+
+```powershell
+node --test docs/audit-2026-11-11/evidence/sound-release-contract-1120/contract.test.mjs
+```
+
+Stable evidence: `../sound-release-contract-1120/{contract.mjs,contract.test.mjs,inventory.json,results.json}`. Independent final `inventory.json` SHA-256 `9fbb56b2f7d658bfb3948b16c7150554a1c885b8f0efa276d63da04237949011`; `results.json` SHA-256 `48dc13a42cab3a70c0eb908c08b1a252998c64f84c6396e28811ff9ef3bf3866`. Canonical sources, accepted HTML/manifest, adapter and external dispatcher were unchanged across review. Only this task's fixture/evidence files and scratch packages changed. Cursor K's running cycle, queue and other claims were untouched.

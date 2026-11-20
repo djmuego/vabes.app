@@ -1,0 +1,189 @@
+{
+  "task": "SOUND-RELEASE-CONTRACT-1120",
+  "pins": {
+    "html": "d48976faf88a6acf5a2ff480f6e8c78b6f43accb5b5968bf3984644401a711ad",
+    "assets": "e3773f5511a588b9a48cc39ff60cebca922ff0901ec9f68d1f6ae6a488081e5a",
+    "handler": "35b7749f320c7eb026cb3496737ce34863840457f1f08f708d27f4e0c00effc5"
+  },
+  "browserRun": false,
+  "liveChecks": false,
+  "cases": [
+    {
+      "name": "accepted-artifact-and-closure",
+      "passed": true,
+      "htmlSha256": "d48976faf88a6acf5a2ff480f6e8c78b6f43accb5b5968bf3984644401a711ad",
+      "bundleSha256": "7f9af1428baa90b816344fed33569f67ac9234533022f64c498416936a2eefd7",
+      "moduleCount": 4
+    },
+    {
+      "name": "three-packaged-cue-routes",
+      "passed": true,
+      "cues": [
+        {
+          "url": "/brand/agents/chat-sounds-1119/mic-ready-soft.wav",
+          "packagePath": "app/brand/agents/chat-sounds-1119/mic-ready-soft.wav",
+          "status": 200,
+          "mime": "audio/wav",
+          "bytes": 12716,
+          "sha256": "b9816e5f619b6168459c5158920df827680c292369820f03c65a431a638bf5e4",
+          "wave": {
+            "format": 1,
+            "channels": 1,
+            "sampleRate": 48000,
+            "blockAlign": 2,
+            "bits": 16,
+            "frames": 6336,
+            "durationMs": 132,
+            "peak": 2603
+          }
+        },
+        {
+          "url": "/brand/agents/chat-sounds-1119/message-sent-soft.wav",
+          "packagePath": "app/brand/agents/chat-sounds-1119/message-sent-soft.wav",
+          "status": 200,
+          "mime": "audio/wav",
+          "bytes": 9260,
+          "sha256": "a5573cb22392fdecb8f5aaa6943e8c02c279a2dd99fb164e32247503be149668",
+          "wave": {
+            "format": 1,
+            "channels": 1,
+            "sampleRate": 48000,
+            "blockAlign": 2,
+            "bits": 16,
+            "frames": 4608,
+            "durationMs": 96,
+            "peak": 2320
+          }
+        },
+        {
+          "url": "/brand/agents/chat-sounds-1119/notification-soft.wav",
+          "packagePath": "app/brand/agents/chat-sounds-1119/notification-soft.wav",
+          "status": 200,
+          "mime": "audio/wav",
+          "bytes": 21548,
+          "sha256": "97bf9354c54093fd71e64d04a2679040ea52e1bd0727b5c60057851d0632789d",
+          "wave": {
+            "format": 1,
+            "channels": 1,
+            "sampleRate": 48000,
+            "blockAlign": 2,
+            "bits": 16,
+            "frames": 10752,
+            "durationMs": 224,
+            "peak": 2067
+          }
+        }
+      ]
+    },
+    {
+      "name": "allowlist-and-method-boundary",
+      "passed": true,
+      "query": 200,
+      "post": 405,
+      "wrongCaseAndUnlisted": "not-handled"
+    },
+    {
+      "name": "missing-and-corrupt-negative-controls",
+      "passed": true,
+      "missing": 404,
+      "corrupt": "refused-before-cue-write"
+    },
+    {
+      "name": "confirmed-send-dedupe",
+      "passed": true,
+      "cues": [
+        "message-sent"
+      ],
+      "busyRetryRequests": 1,
+      "failedNullAmbiguousQuiet": true,
+      "loadedUrls": [
+        "/brand/agents/chat-sounds-1119/mic-ready-soft.wav",
+        "/brand/agents/chat-sounds-1119/message-sent-soft.wav",
+        "/brand/agents/chat-sounds-1119/notification-soft.wav"
+      ]
+    },
+    {
+      "name": "late-original-dialog-confirmation",
+      "passed": true,
+      "cues": [
+        "message-sent"
+      ],
+      "capturedChatId": "accepted-package-chat"
+    },
+    {
+      "name": "native-ready-session-dedupe",
+      "passed": true,
+      "cues": [
+        "mic-ready",
+        "mic-ready"
+      ],
+      "explicitSessions": 2,
+      "optimisticAndStaleQuiet": true
+    },
+    {
+      "name": "local-ready-after-ack",
+      "passed": true,
+      "cues": [
+        "mic-ready"
+      ],
+      "preAckQuiet": true
+    },
+    {
+      "name": "mute-consumes-source-ids",
+      "passed": true,
+      "cues": [
+        "message-sent"
+      ],
+      "savedVolume": 0.4
+    },
+    {
+      "name": "gesture-and-no-historical-replay",
+      "passed": true,
+      "cues": [
+        "message-sent"
+      ],
+      "preGestureLoads": 0
+    },
+    {
+      "name": "installer-and-source-inventory",
+      "passed": true,
+      "state": "offline-package-contract-only",
+      "sourceReconciliation": [
+        {
+          "file": "app/owl-dashboard.js",
+          "state": "source-reconciliation-required"
+        },
+        {
+          "file": "app/lib/chats-voice-controller.mjs",
+          "state": "source-reconciliation-required"
+        },
+        {
+          "file": "app/lib/chats-local-recognition.mjs",
+          "state": "source-reconciliation-required"
+        }
+      ]
+    }
+  ],
+  "sourceParity": [
+    {
+      "file": "app/owl-dashboard.js",
+      "state": "source-reconciliation-required"
+    },
+    {
+      "file": "app/lib/chats-voice-controller.mjs",
+      "state": "source-reconciliation-required"
+    },
+    {
+      "file": "app/lib/chats-local-recognition.mjs",
+      "state": "source-reconciliation-required"
+    }
+  ],
+  "remaining": [
+    "authoritative installer/release target not established here",
+    "candidate dispatcher promotion plus exact app/brand file inclusion",
+    "source hook reconciliation and generated-source parity before rebuild",
+    "retain approved sound modules and release generator in the release source/build contract",
+    "installed route acceptance belongs to installer owner",
+    "voice assets/CPU worker and voice/browser release reviews remain separate"
+  ]
+}
