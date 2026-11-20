@@ -114,9 +114,14 @@ function replaceOnce(source, before, after) {
 /** Real staged nav/update + real speech client; all DOM, transport and devices are disposable. */
 export async function stagedIntegration({ publisher = false, delegateOrdinary = false, speechBridge = false,
   initialHash = '#chats:vabes', page = stagedPage,
-  createSink = () => audioSink(), createListener = installProposedSoundListener } = {}) {
+  createSink = () => audioSink(), createListener = installProposedSoundListener,
+  navV2 = true } = {}) {
   const document = new TrackedTarget(), windowEvents = new TrackedTarget();
-  const sink = await createSink({ document, window: windowEvents });
+  let context;
+  const getSpeechState = () => context
+    ? vm.runInContext("typeof CHAT_MESSAGE_AUDIO==='undefined'?{state:'idle'}:CHAT_MESSAGE_AUDIO?.playback||{state:'idle'}", context)
+    : { state: 'idle' };
+  const sink = await createSink({ document, window: windowEvents, getSpeechState });
   const listener = createListener(document, windowEvents, sink);
   const legacy = [], audios = [], speechCalls = [], speechEvents = [], rendered = [], historyEntries = [initialHash];
   let historyIndex = 0, now = new Date(2026, 10, 20, 12).getTime(), stops = 0, failSpeech = false, native = false;
@@ -130,9 +135,9 @@ export async function stagedIntegration({ publisher = false, delegateOrdinary = 
   const noOp = () => {};
   document.body = { classList: { toggle: noOp, remove: noOp } };
   document.querySelectorAll = () => [];
-  const storage = new Map([['ui.projectNavV2', '1']]);
+  const storage = new Map([['ui.projectNavV2', navV2 ? '1' : '0']]);
   const location = { hash: initialHash };
-  const context = vm.createContext({
+  context = vm.createContext({
     document, location, CustomEvent: FixtureEvent, console, queueMicrotask,
     SEC: 'chats', LANG: 'en', D: null, TOKEN: 'synthetic-token', ROUTE_HASH_SUPPRESS: 0,
     PAGE_SECS: ['project', 'chats', 'settings', 'archive', 'tokens', 'stack-library', 'decisions', 'overview', 'alerts', 'logs', 'lanes'],
@@ -179,7 +184,10 @@ export async function stagedIntegration({ publisher = false, delegateOrdinary = 
   if (publisher) update = replaceOnce(update, '    const state={connected:true,',
     `    document.dispatchEvent(new CustomEvent('${SNAPSHOT_EVENT}',{detail:{snapshot:data,ordinaryReleaseEligible:kind==='event',audioOwner:nativeAvailable()?'native':'browser'}}));\n    const state={connected:true,`);
   if (delegateOrdinary) update = replaceOnce(update, "if(!nativeAvailable())void audio.play('success',{eventId});", '/* Ordinary cue delegated to the page listener in this disposable proposal. */');
-  let speech = messageGlue.replaceAll('\r\n', '\n');
+  const speechMarker = ' let CHAT_MESSAGE_SPEECH=null,CHAT_MESSAGE_AUDIO=null;';
+  let speech = page.includes(speechMarker)
+    ? section(page, speechMarker, '\n document.addEventListener(')
+    : messageGlue.replaceAll('\r\n', '\n');
   if (speechBridge) speech = replaceOnce(speech, '   getToken:()=>TOKEN,', '   getToken:()=>TOKEN,\n   onPlayback:event=>soundListener.onSpeech(event),');
   const navigation = section(page, 'function loadUiProjectNavV2(){', 'function writeProjectNavHash(')
     + section(page, 'function writeProjectNavHash(', 'function navigateProjectPanel(')

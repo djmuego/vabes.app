@@ -20,7 +20,7 @@ export function soundEvent(type, detail, persisted) {
 
 /** In-memory device/policy fixture only. No WAVs, network, browser or audio output. */
 export async function eventSoundFixture({ document = new SoundTarget(), window = new SoundTarget(),
-  initialSpeech = 'idle', decide } = {}) {
+  initialSpeech = 'idle', decide, getSpeechState } = {}) {
   const settings = { enabled: true, volume: 0.5, presentation: { audioOwner: 'browser' } };
   let speechState = initialSpeech;
   const starts = [], decisions = [];
@@ -34,7 +34,8 @@ export async function eventSoundFixture({ document = new SoundTarget(), window =
     }; },
   };
   const options = {
-    document, window, getSettings: () => settings, getSpeechState: () => ({ state: speechState }),
+    document, window, getSettings: () => settings,
+    getSpeechState: getSpeechState === undefined ? () => ({ state: speechState }) : getSpeechState,
     decideNotification(input) {
       decisions.push(input);
       return decide ? decide(input) : applySoundEvent(policy, { verdict: 'GO', project: 'vabes' }, input.snapshot.now);

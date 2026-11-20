@@ -124,3 +124,43 @@ test('confirmed send and mic methods preserve source IDs through speech suppress
     f.adapter.microphoneReady({ sessionId: 'new-session', ready: true }); assert.equal(f.starts.length, 2);
   } finally { f.dispose(); }
 });
+
+test('late idle or error from a replaced speech owner cannot release current playing audio', async () => {
+  for (const stale of ['idle', 'error']) {
+    const f = await eventSoundFixture();
+    try {
+      f.status(0); f.speech('playing');
+      f.adapter.onSpeech({ state: stale, engine: 'old-owner' });
+      f.status(1, 31_000);
+      assert.equal(f.starts.length, 0, stale); assert.equal(f.decisions.length, 0);
+      f.speech('idle'); f.status(1, 32_000); assert.equal(f.starts.length, 0);
+      f.status(2, 63_000); assert.equal(f.starts.length, 1);
+    } finally { f.dispose(); }
+  }
+});
+
+test('late preparing from a replaced owner cannot mute a currently idle owner', async () => {
+  const f = await eventSoundFixture();
+  try {
+    f.status(0); f.adapter.onSpeech({ state: 'preparing', engine: 'old-owner' });
+    f.status(1, 31_000); assert.equal(f.starts.length, 1);
+  } finally { f.dispose(); }
+});
+
+test('current owner getter failure stays quiet and optional getter absence retains callback support', async () => {
+  let failed = true;
+  const f = await eventSoundFixture({ getSpeechState: () => { if (failed) throw new Error('owner unavailable'); return { state: 'idle' }; } });
+  try {
+    f.status(0); f.adapter.onSpeech({ state: 'idle' }); f.status(1);
+    assert.equal(f.starts.length, 0);
+    failed = false; f.adapter.onSpeech({ state: 'idle' }); await f.prepare();
+    f.status(1, 31_000); assert.equal(f.starts.length, 0);
+    f.status(2, 62_000); assert.equal(f.starts.length, 1);
+  } finally { f.dispose(); }
+  const callbackOnly = await eventSoundFixture({ getSpeechState: null });
+  try {
+    callbackOnly.status(0); callbackOnly.adapter.onSpeech({ state: 'playing' }); callbackOnly.status(1);
+    assert.equal(callbackOnly.starts.length, 0);
+    callbackOnly.adapter.onSpeech({ state: 'idle' }); callbackOnly.status(2, 31_000); assert.equal(callbackOnly.starts.length, 1);
+  } finally { callbackOnly.dispose(); }
+});

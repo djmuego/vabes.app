@@ -27,13 +27,19 @@ export function mountChatEventSounds({ document = globalThis.document, window = 
 
   function onSpeech(event) {
     if (disposed) return;
-    speechBusy = ['preparing', 'playing'].includes(event?.state);
+    let playback = event;
+    // A callback can outlive its client. The current page owner is authoritative.
+    if (typeof getSpeechState === 'function') {
+      try { playback = getSpeechState() || { state: 'playing' }; }
+      catch { playback = { state: 'playing' }; }
+    }
+    speechBusy = ['preparing', 'playing'].includes(playback?.state);
     sounds.syncSettings();
   }
   function syncSettings() { if (!disposed) sounds.syncSettings(); }
   function refreshSpeechState() {
     if (typeof getSpeechState !== 'function') return;
-    try { onSpeech(getSpeechState()); } catch { onSpeech({ state: 'playing' }); }
+    onSpeech();
   }
   function observeStatus(detail) {
     if (disposed) return { played: false, reason: 'disposed' };
