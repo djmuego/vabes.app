@@ -72,6 +72,7 @@ export function deferred() {
 export async function audioSink() {
   const settings = { enabled: true, volume: 0.5 };
   const starts = [];
+  let hidden = false;
   const context = {
     state: 'running', currentTime: 0, destination: {}, async close() {},
     createGain() { return { gain: { value: 0, setValueAtTime(value) { this.value = value; } }, connect() {}, disconnect() {} }; },
@@ -81,9 +82,10 @@ export async function audioSink() {
     }; },
   };
   const sounds = createChatInteractionSounds({ getSettings: () => settings, createContext: () => context,
-    loadBuffer: async url => url.pathname.split('/').at(-1), isHidden: () => false, userActivation: () => ({ isActive: true }) });
+    loadBuffer: async url => url.pathname.split('/').at(-1), isHidden: () => hidden, userActivation: () => ({ isActive: true }) });
   await sounds.unlockFromGesture({ type: 'pointerdown', isTrusted: true });
-  return { settings, starts, sounds, finish() { starts.at(-1)?.onended?.(); }, dispose() { sounds.dispose(); } };
+  return { settings, starts, sounds, finish() { starts.at(-1)?.onended?.(); },
+    setHidden(value) { hidden = value; sounds.syncSettings(); }, dispose() { sounds.dispose(); } };
 }
 
 let controllerNumber = 0;
@@ -150,9 +152,11 @@ export async function localFixture(sink, { mediaError, ackError, suspended = fal
 }
 
 /** Executes the actual full submit entry point, with storage/network/UI boundaries faked. */
-export function submitFixture(sink, { html = proposedSources()['app/index.html'], stableId = false, storageFails = false } = {}) {
+export function submitFixture(sink, { html = proposedSources()['app/index.html'], stableId = false, storageFails = false,
+  chatId = 'chat-proof', channel = 'codex' } = {}) {
   const pending = [], rows = [];
-  let currentDialog = 'chat-proof', messageNumber = 0;
+  let currentDialog = chatId, messageNumber = 0;
+  let activeChannel = channel;
   const noOp = () => {};
   const context = vm.createContext({
     LANG: 'en', SEC: 'project', D: { projects: [{ key: 'vabes' }] },
@@ -162,9 +166,9 @@ export function submitFixture(sink, { html = proposedSources()['app/index.html']
     resolvePlanningProjectKey: key => key, planningMessagesThreadId: () => 'project-architect',
     planningBusyChatKey: () => 'vabes|project-architect', planningHistoryScope: () => 'vabes|project-architect',
     ensurePlanningChatBackup: async () => {}, flushPlanningChatBackup: async () => true,
-    VabesChatsHub: { ensureActiveChatId: () => ({ ok: true, chatId: 'chat-proof' }) },
+    VabesChatsHub: { ensureActiveChatId: () => ({ ok: true, chatId }) },
     VabesChatSounds: sink.sounds, chatsVoiceChatIdentity: () => currentDialog,
-    planningRouteToArchitectProvider: value => value, loadPlanningChannel: () => 'codex',
+    planningRouteToArchitectProvider: value => value, loadPlanningChannel: () => activeChannel,
     loadPlanningModel: noOp, loadPlanningExecutorPower: noOp, loadPlanningHero: noOp, loadPlanningArchitectMode: () => 'advice',
     syncChatsSidebarBusy: noOp, startPlanningBusyClock: noOp, stopPlanningBusyClock: noOp,
     renderProjectPage: noOp, speakChatsVoiceTurn: noOp, toast: noOp,
@@ -180,11 +184,13 @@ export function submitFixture(sink, { html = proposedSources()['app/index.html']
   });
   const send = vm.runInContext(section(html, 'async function submitProjectPlanningMessage(', 'function parseRouteHash(') + '\nsubmitProjectPlanningMessage;', context);
   return { send: text => send('vabes', text), pending, rows,
-    switchDialog() { currentDialog = 'other-dialog'; } };
+    switchDialog(value = 'other-dialog') { currentDialog = value; },
+    switchChannel(value) { activeChannel = value; } };
 }
 
 /** Actual first-seen/update flow. Character/UI effects are inert, Cyber object is absent. */
-export function notificationFixture(sink, { wired = true, repeatPollMutation = false, mutedPolicy = false } = {}) {
+export function notificationFixture(sink, { wired = true, repeatPollMutation = false, mutedPolicy = false,
+  releaseSource } = {}) {
   const source = originals['app/owl-dashboard.js'];
   const helpersStart = source.indexOf('  function normalized(');
   const freshStart = source.indexOf('  function freshIncidents(', helpersStart);
@@ -195,20 +201,28 @@ export function notificationFixture(sink, { wired = true, repeatPollMutation = f
   if (repeatPollMutation) update = replaceOnce(update, 'released=baseline&&releases>lastReleases', 'released=baseline');
   const noOp = () => {};
   const confirmations = [], legacy = [], important = [];
+  const presentation = { owner: 'header' };
+  let native = false;
+  let sourceDecision = null;
   let now = new Date(2026, 10, 19, 12).getTime();
   class FixtureDate extends Date { static now() { return now; } }
   const policy = createSoundEventState({ muted: mutedPolicy, quietHours: { enabled: false } });
   const context = vm.createContext({
     Date: FixtureDate, labels: noOp, cancelDashboardFlight: noOp, syncAttentionWaiting: noOp, applyNativeMood: noOp,
-    document: { visibilityState: 'visible', dispatchEvent: noOp }, presentation: { owner: 'header' },
-    owl: { setStatus: noOp, acknowledge: noOp, pulse: noOp }, nativeAvailable: () => false,
+    document: { visibilityState: 'visible', dispatchEvent: noOp }, presentation,
+    CustomEvent: class { constructor(type, options) { this.type = type; this.detail = options?.detail; } },
+    owl: { setStatus: noOp, acknowledge: noOp, pulse: noOp }, nativeAvailable: () => native,
     showComic: noOp, showImportantNotice: (...args) => important.push(args), t: (_ru, en) => en,
     audio: { play: (...args) => legacy.push(args) },
     confirmNotification({ eventId, kind }) {
       assert.equal(kind, 'event');
+      if (releaseSource && (!sourceDecision?.isNew || sourceDecision.eventId !== eventId)) {
+        confirmations.push({ eventId, decision: { play: null }, result: { played: false, reason: sourceDecision?.reason } });
+        return;
+      }
       const decision = applySoundEvent(policy, { verdict: 'GO', project: 'vabes' }, now);
-      confirmations.push({ eventId, decision });
-      sink.sounds.notification({ eventId, isNew: true, decision });
+      const result = sink.sounds.notification({ eventId, isNew: true, decision });
+      confirmations.push({ eventId, decision, result });
     },
   });
   vm.runInContext(`let lang='en',baseline=false,lastReleases=0,lastData=null,hadDataConnection=false,lastNotice=null,occurrence=0;
@@ -216,6 +230,13 @@ export function notificationFixture(sink, { wired = true, repeatPollMutation = f
     const passiveIncidents=new Map(),importantIncidents=new Map(),decisionIncidents=new Map();
     ${helpers}\n${update}\nglobalThis.update=update;`, context);
   return { confirmations, legacy, important,
-    update(releases, extra = {}) { context.update({ now, summary: { releasesToday: releases }, attention: [], decisions: [], lanes: [], ...extra }, 'en'); },
+    update(releases, extra = {}) {
+      const snapshot = { now, summary: { releasesToday: releases }, attention: [], decisions: [], lanes: [], ...extra };
+      sourceDecision = releaseSource?.observe(snapshot);
+      context.update(snapshot, 'en');
+    },
+    offline() { context.update(null, 'en'); },
+    setSection(value) { presentation.owner = value === 'home' ? 'home' : 'header'; },
+    setNative(value) { native = value; },
     advance(ms) { now += ms; } };
 }
