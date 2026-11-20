@@ -1,0 +1,77 @@
+{
+  "packagePin": "83794f3cb1a2775dd527c7bc991ed31265a3b44a7aadae0289f630a79eb686bd",
+  "sourceRevision": "665f860e214fbfb646fa4467dd0e5f1dec0ed04d",
+  "acceptedHtmlSha256": "d48976faf88a6acf5a2ff480f6e8c78b6f43accb5b5968bf3984644401a711ad",
+  "regeneratedHtmlSha256": "28bbfac1357eff4ebf5326c30e3b18c6f950b7cd45eb3df304531f3854b1339f",
+  "generatorPasses": 1,
+  "packageEntriesVerifiedBeforeAndAfter": 25,
+  "overlays": [
+    {
+      "path": "app/lib/chats-voice-controller.mjs",
+      "sha256": "739adfc7df6afca416672e3fc148dc04304ab94ae412a246787efd3a2f6c9483"
+    },
+    {
+      "path": "app/lib/chats-local-recognition.mjs",
+      "sha256": "1c67cd49f053efdb86235423b1cb1d94b2af041dd2a6eb08b50d55dd05564927"
+    },
+    {
+      "path": "app/owl-dashboard.js",
+      "sha256": "800bec39eed005b966d954332c6e31ba5704a2eecad6cde361568d06bcb53a17"
+    }
+  ],
+  "cases": [
+    {
+      "name": "actual-hub-source-parity",
+      "passed": true,
+      "releasedHubSha256": "dd2edbb362249ceaf869e54fe9cba34282d155d028ef634fceba6527765b22ed"
+    },
+    {
+      "name": "handwritten-source-retained",
+      "passed": true,
+      "submitSha256": "b8f7bb893d816192188ae9f874e0b67189b24dac9bfe424d9acbb6f62d19ab00",
+      "runtimeSha256": "d403a8d792bc1deef26ed662f113990d1dc44dfa120b568232224a3c42de2036",
+      "mounts": 1
+    },
+    {
+      "name": "owl-sound-hooks-retained",
+      "passed": true,
+      "generatedDashboardSha256": "800bec39eed005b966d954332c6e31ba5704a2eecad6cde361568d06bcb53a17",
+      "releasedDashboardSha256": "a0b17d7258968dfc1ae4e7ff07fcf80d15e8833e3714242cf548e7ea8bc53ddf",
+      "fullPageEqualityClaimed": false
+    },
+    {
+      "name": "regenerated-confirmed-send-once",
+      "passed": true,
+      "cues": [
+        "message-sent"
+      ],
+      "repeatedIdQuiet": true
+    },
+    {
+      "name": "regenerated-native-ready-once",
+      "passed": true,
+      "cues": [
+        "mic-ready"
+      ],
+      "staleAndRearmQuiet": true
+    },
+    {
+      "name": "regenerated-local-ready-once",
+      "passed": true,
+      "cues": [
+        "mic-ready"
+      ],
+      "preAcknowledgementQuiet": true
+    },
+    {
+      "name": "regenerated-notification-once-and-mute",
+      "passed": true,
+      "cues": [
+        "notification",
+        "notification"
+      ],
+      "mutedCountNeverReplayed": true,
+      "legacyOwnerCalls": 0
+    }
+  ]
+}

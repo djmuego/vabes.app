@@ -47,8 +47,8 @@ export function gitSource(path) {
   return execFileSync('git', ['show', `${sourceRevision}:${path}`], { cwd: root, windowsHide: true, maxBuffer: 32 * 1024 * 1024 });
 }
 
-export async function generate() {
-  const inputs = readInputs(), sourceDir = resolve(out, 'source');
+export async function generate({ onePass = false, scratchDir = out } = {}) {
+  const inputs = readInputs(), sourceDir = resolve(scratchDir, 'source');
   const syncBytes = gitSource('app/sync-owl-assets.ps1'), sync = syncBytes.toString('utf8');
   assert.equal(sha(syncBytes), '03deef60be09ceffbba4ffac99253ac1e94e41c07c65fca50d1e361dae27e021');
   const partsLine = sync.match(/^\$parts = @\(([^\n]+)\)/m)?.[1]; assert.ok(partsLine);
@@ -62,7 +62,7 @@ export async function generate() {
   const hubTool = resolve(sourceDir, 'tools/build-chats-hub.mjs');
   assert.equal(sha(readFileSync(hubTool)), 'e57043fab3f625259f959508dde8c53c03fbd78e94f5c09c9fec861ce2b32c4e');
   const { embedChatsHub } = await import(pathToFileURL(hubTool));
-  const tempDir = resolve(out, 'temp'); mkdirSync(tempDir, { recursive: true });
+  const tempDir = resolve(scratchDir, 'temp'); mkdirSync(tempDir, { recursive: true });
   function runGenerators() {
     embedChatsHub({ root: sourceDir, write: true });
     const output = execFileSync('powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', resolve(sourceDir, 'app/sync-owl-assets.ps1')],
@@ -75,10 +75,12 @@ export async function generate() {
     }
     return { html, scripts, output };
   }
-  const baseline = runGenerators(); writeFileSync(resolve(out, 'baseline.html'), baseline.html);
+  const baseline = onePass ? null : runGenerators();
+  if (baseline) writeFileSync(resolve(scratchDir, 'baseline.html'), baseline.html);
   for (const overlay of inputs.overlays) writeFileSync(resolve(sourceDir, overlay.path), overlay.bytes);
-  const amended = runGenerators(); writeFileSync(resolve(out, 'amended.html'), amended.html);
-  const repeated = runGenerators(); writeFileSync(resolve(out, 'repeated.html'), repeated.html);
+  const amended = runGenerators(); writeFileSync(resolve(scratchDir, 'amended.html'), amended.html);
+  if (onePass) return { inputs, sourceDir, sources, amended };
+  const repeated = runGenerators(); writeFileSync(resolve(scratchDir, 'repeated.html'), repeated.html);
   assert.equal(amended.html, repeated.html, 'Actual source regeneration is not idempotent');
   return { inputs, sourceDir, sources, baseline, amended, repeated };
 }

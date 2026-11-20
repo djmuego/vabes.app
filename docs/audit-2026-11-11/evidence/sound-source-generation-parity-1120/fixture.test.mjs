@@ -5,13 +5,23 @@ import { resolve } from 'node:path';
 import { generate, readInputs, packagePin, sha, lf, root, out, hubBlock, dashboardBlock, runtimeBlock, submitBlock,
   cueFixture, fixtureContract, notificationRunner, tick } from './fixture.mjs';
 
-const generated = await generate(), { inputs, baseline, amended } = generated, cases = [];
+const onePass = process.env.VABES_SOUND_PARITY_ONE_PASS === '1';
+const generated = await generate({ onePass, scratchDir: onePass ? resolve(root, '.tmp/sound-source-generation-parity-1121') : out });
+const { inputs, baseline, amended } = generated, cases = [];
 const cueContract = fixtureContract(amended.html);
 const record = (name, detail = {}) => cases.push({ name, passed: true, ...detail });
 after(() => {
   const afterInputs = readInputs();
   assert.equal(sha(afterInputs.htmlBytes), sha(inputs.htmlBytes));
   for (let n = 0; n < inputs.overlays.length; n++) assert.equal(sha(afterInputs.overlays[n].bytes), sha(inputs.overlays[n].bytes));
+  if (onePass) {
+    writeFileSync(resolve(root, 'docs/audit-2026-11-11/evidence/sound-source-generation-parity-1120/one-pass.json'), JSON.stringify({
+      packagePin, sourceRevision: inputs.build.sourceRevision, acceptedHtmlSha256: sha(inputs.htmlBytes),
+      regeneratedHtmlSha256: sha(amended.html), generatorPasses: 1, packageEntriesVerifiedBeforeAndAfter: afterInputs.build.files.length,
+      overlays: inputs.overlays.map(overlay => ({ path: overlay.path, sha256: sha(overlay.bytes) })), cases,
+    }, null, 2) + '\n');
+    return;
+  }
   writeFileSync(resolve(root, 'docs/audit-2026-11-11/evidence/sound-source-generation-parity-1120/results.json'), JSON.stringify({
     task: 'SOUND-SOURCE-GENERATION-PARITY-1120', packageManifestSha256: packagePin, sourceRevision: inputs.build.sourceRevision,
     packageHtmlSha256: sha(inputs.htmlBytes), generatedBaselineSha256: sha(baseline.html), generatedAmendedSha256: sha(amended.html),
@@ -23,14 +33,14 @@ after(() => {
   }, null, 2) + '\n');
 });
 
-test('pinned package already contains source overlays and real generators run in isolated source copy', () => {
+test('pinned package already contains source overlays and real generators run in isolated source copy', { skip: onePass }, () => {
   assert.equal(inputs.overlays.length, 3); assert.equal(generated.sources.length + 1, 45);
   assert.ok(baseline.output.includes('Embedded the Vabes owl')); assert.ok(amended.output.includes('Embedded the Vabes owl'));
   assert.equal(generated.repeated.html, amended.html); assert.equal(amended.scripts, 9);
   record('real-generators-and-idempotence', { sourceFiles: generated.sources.length, classicScripts: amended.scripts });
 });
 
-test('negative control: generation without the package overlays loses readiness/publisher and restores legacy owner', async () => {
+test('negative control: generation without the package overlays loses readiness/publisher and restores legacy owner', { skip: onePass }, async () => {
   assert.equal(hubBlock(baseline.html).includes('options.onMicrophoneReady?.({ generation: epoch })'), false);
   assert.equal(dashboardBlock(baseline.html).includes("document.dispatchEvent(new CustomEvent('vabes-status-snapshot'"), false);
   assert.ok(dashboardBlock(baseline.html).includes("audio.play('success',{eventId})"));
