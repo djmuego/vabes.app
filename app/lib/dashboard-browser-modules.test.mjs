@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { serveDashboardBrowserModule } from './dashboard-browser-modules.mjs';
@@ -15,6 +16,16 @@ function response() {
     end(body) { this.body = body; },
   };
 }
+
+test('monitor dispatch wires dashboard browser module helper before hub routes', () => {
+  const monitor = fs.readFileSync(path.join(appDir, 'monitor.mjs'), 'utf8');
+  assert.match(monitor, /import \{ serveDashboardBrowserModule \} from '\.\/lib\/dashboard-browser-modules\.mjs'/);
+  assert.match(monitor, /if \(serveDashboardBrowserModule\(req, res, here\)\) return;/);
+  const audioIdx = monitor.indexOf('if (audioGallery.handle(req,res)) return;');
+  const dashIdx = monitor.indexOf('if (serveDashboardBrowserModule(req, res, here)) return;');
+  const hubIdx = monitor.indexOf('if (handleHubRoute(req, res, { appDir: here })) return;');
+  assert.ok(audioIdx >= 0 && dashIdx > audioIdx && hubIdx > dashIdx);
+});
 
 test('settings browser modules are served as JavaScript', () => {
   for (const url of ['/settings-connections-runtime.mjs', '/lib/planning-compose-options.mjs']) {
