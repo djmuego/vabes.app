@@ -25310,6 +25310,19 @@ function applyPlanningOwlChatCallOrigin(body, resolveVoiceTurn) {
 }
 
 
+function peekPlanningVoiceTurn(body, runtime) {
+  if (!body || body.op !== 'chat') return null;
+  const key = body.project;
+  const threadId = body.thread;
+  if (!runtime?.voiceRequestCall || runtime.voiceRequestCall !== runtime.CHATS_VOICE_CALL) return null;
+  const ticket = runtime.CHATS_VOICE_TURN;
+  if (!ticket) return null;
+  const chat = runtime.chatsVoiceChatIdentity?.(key, threadId);
+  if (!chat || ticket.chat !== chat) return null;
+  return ticket;
+}
+
+
 async function requestPlanningOwlChatHttp(input) {
   const pack = input.pack;
   const lang = pack.lang === 'en' ? 'en' : 'ru';
@@ -25370,8 +25383,10 @@ function resolvePlanningVoiceTurn(body){
  if(body?.op!=='chat')return null;
  const key=body.project; const threadId=body.thread;
  if(typeof voiceRequestCall==='undefined'||!voiceRequestCall||voiceRequestCall!==CHATS_VOICE_CALL)return null;
- if(typeof captureChatsVoiceTurn!=='function')return null;
- return captureChatsVoiceTurn(key,threadId);
+ if(typeof CHATS_VOICE_TURN==='undefined'||!CHATS_VOICE_TURN)return null;
+ const chat=typeof chatsVoiceChatIdentity==='function'?chatsVoiceChatIdentity(key,threadId):null;
+ if(!chat||CHATS_VOICE_TURN.chat!==chat)return null;
+ return CHATS_VOICE_TURN;
 }
 async function requestPlanningOwlChat(body){
  const lang=typeof LANG==='string'&&LANG==='en'?'en':'ru';

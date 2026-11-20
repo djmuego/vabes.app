@@ -27,8 +27,10 @@ function resolvePlanningVoiceTurn(body){
  if(body?.op!=='chat')return null;
  const key=body.project; const threadId=body.thread;
  if(typeof voiceRequestCall==='undefined'||!voiceRequestCall||voiceRequestCall!==CHATS_VOICE_CALL)return null;
- if(typeof captureChatsVoiceTurn!=='function')return null;
- return captureChatsVoiceTurn(key,threadId);
+ if(typeof CHATS_VOICE_TURN==='undefined'||!CHATS_VOICE_TURN)return null;
+ const chat=typeof chatsVoiceChatIdentity==='function'?chatsVoiceChatIdentity(key,threadId):null;
+ if(!chat||CHATS_VOICE_TURN.chat!==chat)return null;
+ return CHATS_VOICE_TURN;
 }
 async function requestPlanningOwlChat(body){
  const lang=typeof LANG==='string'&&LANG==='en'?'en':'ru';
