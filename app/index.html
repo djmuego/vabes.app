@@ -2755,8 +2755,8 @@ body.dashboard-sec-chats .chats-vsc-sidebar-tools{display:grid;gap:5px;padding:8
  body.nav-top.rail-expanded .side--top .rail-footer{width:100%;flex-direction:row;justify-content:flex-start;padding-left:7px}
 }
 @media(max-width:899px){body.nav-top .rail-expand-toggle{display:none!important}}
-/* System telemetry is available in the Power menu, not the persistent header. */
-body.nav-top #topSystemMetrics,body.nav-top #sidebarSystemMetrics{display:none!important}
+/* Leave unused sensor positions out of the horizontal navigation layout. */
+body.nav-top :is(#topSystemMetrics,#sidebarSystemMetrics):is(:empty,:has(> [hidden])){display:none}
 .system-usage-line{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:3px 10px;color:var(--mut);font:500 11px/1.4 var(--sans)}
 .system-usage-line[hidden],.system-usage-reading[hidden]{display:none}
 .system-usage-reading{display:inline-flex;align-items:baseline;gap:3px;white-space:nowrap}
@@ -29562,8 +29562,10 @@ function projectCycleReview() {
   if ($('projectWizardAssignment').hidden) return '';
   const module = $('projectWizardModule').selectedOptions[0];
   const task = $('projectWizardTask').selectedOptions[0];
+  const paths = projectCycleAssignment()?.paths || [];
   return (module?.value ? projectText('Модуль: ', 'Module: ') + module.text + '\n' : '') +
-    (task?.value ? projectText('Задача: ', 'Task: ') + task.text + '\n' : '');
+    (task?.value ? projectText('Задача: ', 'Task: ') + task.text + '\n' : '') +
+    (paths.length ? projectText('Заявленные пути: ', 'Declared paths: ') + paths.join(', ') + '\n' : '');
 }
 function projectCyclePrompt(prompt) {
   if ($('projectWizardAssignment').hidden) return prompt;

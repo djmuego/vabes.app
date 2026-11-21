@@ -1,0 +1,16 @@
+{
+  "browser": "157.0.4341.60",
+  "htmlSha256": "56a0003cdeccbf563458fd0dd2c1c148655cac3f791508e2e951104f95596f5c",
+  "reviews": [
+    "Demo\nИконка: Приложение\n\nАрхитектор: по умолчанию · Vabes\nD:\\project\\vabes.app\\.worktrees\\codex-cycle-scope-ui-1121\\.tmp\\cycle-scope-ui\\registry-2jfcpG\n\nМодуль: Карта\nЗаявленные пути: app/lib\nCodex · Разработчик · Codex UI\ncodex-fixture",
+    "Demo\nИконка: Приложение\n\nАрхитектор: по умолчанию · Vabes\nD:\\project\\vabes.app\\.worktrees\\codex-cycle-scope-ui-1121\\.tmp\\cycle-scope-ui\\registry-2jfcpG\n\nМодуль: Карта\nЗаявленные пути: docs/map.md\nClaude Code · Разработчик · Claude docs\nclaude-fixture",
+    "Demo\nИконка: Приложение\n\nАрхитектор: по умолчанию · Vabes\nD:\\project\\vabes.app\\.worktrees\\codex-cycle-scope-ui-1121\\.tmp\\cycle-scope-ui\\registry-2jfcpG\n\nМодуль: Карта\nЗаявленные пути: APP/lib/map.js\nClaude Code · Разработчик · Claude UI\nclaude-ui-fixture"
+  ],
+  "afterReload": [
+    "Карта · Codex UI · codex · codex-fixture · Пути: app/lib",
+    "Карта · Claude docs · claude · claude-fixture · Пути: docs/map.md",
+    "Карта · Claude UI · claude · claude-ui-fixture · Пути: APP/lib/map.js"
+  ],
+  "warning": "Пересекаются заявленные пути циклов. Продолжить запуск?\nDemo · №1000 / №1002: app/lib",
+  "controlRequests": []
+}
