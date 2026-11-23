@@ -1,6 +1,5 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -20,16 +19,27 @@ assert.equal(createHash('sha256').update(navBytes).digest('hex'), navigationPin.
 export const stagedPage = navBytes.toString('utf8').replaceAll('\r\n', '\n');
 const speechRoot = resolve(root, '../codex-voice-cpu-playback-1');
 export const speechRevision = 'e5cd78972930be46c07aaec8d75b1fe79ba6d70c';
-for (const file of ['message-playback.mjs', 'client.mjs', 'prepare-message-playback.mjs']) {
-  const relative = `tools/voice-cpu-pilot/${file}`;
-  assert.ok(readFileSync(resolve(speechRoot, relative)).equals(
-    execFileSync('git', ['show', `${speechRevision}:${relative}`], { cwd: speechRoot })), `Speech source drifted: ${file}`);
+const speechSha256 = Object.freeze({
+  'tools/voice-cpu-pilot/message-playback.mjs': '1194df632cb4b76ae047f446f5b65eaa2c49b37dea38a887e457b623054398d9',
+  'tools/voice-cpu-pilot/client.mjs': '4c473a8ba25caf792a59090a726c683b4bb1beb89012522e1cd43badcc3b5eb5',
+  'tools/voice-cpu-pilot/prepare-message-playback.mjs': '68f4f175d6aa63d758df1dbe1e5a0b153bed152407e9ca0cc5704fd569a56f62',
+});
+const controlHandoffPin = Object.freeze({
+  file: resolve(root, 'docs/audit-2026-11-11/evidence/pins/chat-sound-staged-e5cd789-message-control-handoff.mjs'),
+  sha256: '57afc65174bc6925ec53948de0814382de5eaa39db476592d3109803a732676d',
+});
+function assertPinnedBytes(file, sha256, label) {
+  const bytes = readFileSync(file);
+  assert.equal(createHash('sha256').update(bytes).digest('hex'), sha256, label);
+  return bytes;
+}
+for (const [relative, sha256] of Object.entries(speechSha256)) {
+  assertPinnedBytes(resolve(speechRoot, relative), sha256, `Speech source drifted: ${relative}`);
 }
 const { createMessagePlayback } = await import(pathToFileURL(resolve(speechRoot, 'tools/voice-cpu-pilot/message-playback.mjs')));
 const { messageGlue } = await import(pathToFileURL(resolve(speechRoot, 'tools/voice-cpu-pilot/prepare-message-playback.mjs')));
 // The control owner is revising navigation concurrently. Execute the pinned historical text.
-const controlSource = execFileSync('git', ['show', `${speechRevision}:tools/voice-cpu-pilot/message-control-handoff.mjs`],
-  { cwd: speechRoot, encoding: 'utf8' }).replace("'./prepare-message-playback.mjs'",
+const controlSource = assertPinnedBytes(controlHandoffPin.file, controlHandoffPin.sha256, 'Historical speech control drifted').toString('utf8').replace("'./prepare-message-playback.mjs'",
     JSON.stringify(pathToFileURL(resolve(speechRoot, 'tools/voice-cpu-pilot/prepare-message-playback.mjs')).href));
 const { prepareMessageControlPage } = await import(`data:text/javascript;base64,${Buffer.from(controlSource).toString('base64')}`);
 export { prepareMessageControlPage, tick };
