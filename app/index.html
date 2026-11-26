@@ -27540,6 +27540,24 @@ function openPlanningForwardDialog(messageText,sourceKey){
 }
  // VOICE-MESSAGE-INTEGRATION-1119: message-only provider selection.
 // VOICE-MESSAGE-CONTROL-1120: separate message control, no call or project-menu ownership.
+const CHAT_MESSAGE_VOICE_LS_KEY='chat.message.voiceProvider';
+const CHAT_MESSAGE_VOICE_PROVIDERS=['local','elevenlabs','off'];
+function chatMessageVoiceLocalReady(){return D?.voiceLocal?.tts==='ready';}
+function readChatMessageVoiceProviderStored(){
+ const raw=ls(CHAT_MESSAGE_VOICE_LS_KEY,'');
+ return CHAT_MESSAGE_VOICE_PROVIDERS.includes(raw)?raw:'';
+}
+function writeChatMessageVoiceProviderStored(provider){
+ if(!CHAT_MESSAGE_VOICE_PROVIDERS.includes(provider))return;
+ try{lsSet(CHAT_MESSAGE_VOICE_LS_KEY,provider);}catch{}
+}
+function defaultChatMessageVoiceProvider(){return chatMessageVoiceLocalReady()?'local':'off';}
+function resolveChatMessageVoiceProviderForUi(){
+ const stored=readChatMessageVoiceProviderStored();
+ if(!stored)return defaultChatMessageVoiceProvider();
+ if(stored==='local'&&!chatMessageVoiceLocalReady())return 'off';
+ return stored;
+}
 function syncChatMessageProviderControl(){
  const host=document.getElementById('chatsHubHost');
  const head=host?.querySelector('[data-chats-chat-head]');
@@ -27553,7 +27571,9 @@ function syncChatMessageProviderControl(){
    const option=document.createElement('option');option.value=value;option.textContent=text;select.append(option);
   }
   select.addEventListener('change',()=>{
-   try{selectChatMessageSpeechProvider(select.value);}
+   const next=select.value;
+   if(CHAT_MESSAGE_VOICE_PROVIDERS.includes(next))writeChatMessageVoiceProviderStored(next);
+   try{selectChatMessageSpeechProvider(next);}
    catch(error){toast(globalThis.VabesMessagePlayback?.messagePlaybackErrorText(error?.code)||'Локальная озвучка недоступна.');}
    syncChatMessageProviderControl();
   });
@@ -27561,7 +27581,14 @@ function syncChatMessageProviderControl(){
   panel.append(caption,select,unavailable);head.after(panel);
  }
  const select=panel.querySelector('[data-message-provider]');
- select.value=CHAT_MESSAGE_AUDIO?.provider||'local';
+ const ready=chatMessageVoiceLocalReady();
+ const localOpt=select.querySelector('option[value="local"]');
+ if(localOpt){localOpt.textContent=ready?'Локально (CPU)':'Локально (CPU) — не установлено';localOpt.disabled=!ready;}
+ const want=resolveChatMessageVoiceProviderForUi();
+ const audio=getChatMessageAudio();
+ if(audio){
+  try{if(audio.provider!==want)audio.selectProvider(want);}catch{}}
+ select.value=want;
  select.disabled=typeof globalThis.VabesMessagePlayback?.createMessagePlayback!=='function';
  panel.querySelector('[data-message-provider-unavailable]').hidden=!select.disabled;
 }
@@ -27598,13 +27625,14 @@ function restoreChatMessageReturn(){
     return make(options);
    },
   });
+  try{CHAT_MESSAGE_AUDIO.selectProvider(resolveChatMessageVoiceProviderForUi());}catch{}
   return CHAT_MESSAGE_AUDIO;
  }
  // Called only by an explicit message-provider control owned by the shared UI lane.
  function selectChatMessageSpeechProvider(provider){
   const audio=getChatMessageAudio();
   if(!audio)throw Object.assign(new Error('local-unavailable'),{code:'local-unavailable'});
-  const selected=audio.selectProvider(provider);stopChatMessageSpeech();return selected;
+  const selected=audio.selectProvider(provider);writeChatMessageVoiceProviderStored(selected);stopChatMessageSpeech();return selected;
  }
  function stopChatMessageSpeech(){
   const current=CHAT_MESSAGE_SPEECH;CHAT_MESSAGE_SPEECH=null;
@@ -27625,7 +27653,7 @@ function restoreChatMessageReturn(){
    toast(globalThis.VabesMessagePlayback.messagePlaybackErrorText(error?.code));clear();
   });
  }
- document.addEventListener('visibilitychange',()=>{if(document.hidden)stopChatMessageSpeech();});
+ // GROK-PIPER-DEFAULT-1120: user-started message audio continues while hidden; Stop, supersede, navigation and pagehide cancel.
  window.addEventListener('pagehide',stopChatMessageSpeech);
  document.addEventListener('toggle',event=>{const menu=event.target;if(!menu?.matches?.('[data-chat-more-menu]'))return;menu.parentElement?.querySelector('[data-chat-act="more"]')?.setAttribute('aria-expanded',String(menu.matches(':popover-open')));},true);
  document.addEventListener('pointerdown',event=>{const btn=event.target.closest?.('[data-chat-act="more"]');if(!btn)return;const menu=btn.parentElement?.querySelector('[data-chat-more-menu]');btn.dataset.chatMoreWasOpen=menu?.matches(':popover-open')?'1':'0';},true);
