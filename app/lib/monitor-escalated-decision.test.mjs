@@ -66,6 +66,24 @@ test('legacy line older than since minus 60s returns null', () => {
   assert.equal(run(KEY, { id: 'D1', since: SINCE }), null);
 });
 
+test('legacy line at since minus exactly 60s is still accepted', () => {
+  const run = installEscalated(legacyLine('2026-11-27 07:59', 'D1'));
+  const out = run(KEY, { id: 'D1', since: SINCE });
+  assert.equal(out?.at, new Date('2026-11-27T07:59').getTime());
+});
+
+test('earlier clean legacy line but last carries marker returns null', () => {
+  const text = legacyLine('2026-11-27 08:02', 'D1') + legacyLine('2026-11-27 08:05', 'D1', ' [VABES-OWNER-TIMEOUT:deadbeef]');
+  const run = installEscalated(text);
+  assert.equal(run(KEY, { id: 'D1', since: SINCE }), null);
+});
+
+test('earlier legacy with marker but last clean returns last timestamp', () => {
+  const text = legacyLine('2026-11-27 08:02', 'D1', ' [VABES-OWNER-TIMEOUT:deadbeef]') + legacyLine('2026-11-27 08:05', 'D1');
+  const run = installEscalated(text);
+  assert.equal(run(KEY, { id: 'D1', since: SINCE })?.at, new Date('2026-11-27T08:05').getTime());
+});
+
 test('last legacy match carrying a timeout marker is ignored', () => {
   const run = installEscalated(legacyLine('2026-11-27 08:04', 'D1', ' [VABES-OWNER-TIMEOUT:deadbeef]'));
   assert.equal(run(KEY, { id: 'D1', since: SINCE }), null);
