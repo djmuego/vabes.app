@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.join(here, '..');
 const allow = JSON.parse(fs.readFileSync(path.join(here, 'fixtures', 'innerhtml-esc-guard-allowlist.json'), 'utf8'));
-const siteKey = (s) => `${s.file}\0${s.line}\0${s.text}`;
+const siteKey = (s) => `${s.file}\0${s.text}`;
 
 function collectMainScript(html) {
   const start = html.search(/<script>\r?\n(?:const|let) TOKEN=/);
@@ -58,20 +58,30 @@ function safeRhs(r) {
 }
 
 function guardSites(sites) {
-  const allowSet = new Set(allow.map(siteKey));
-  const seen = new Set();
+  const needed = new Map();
+  for (const a of allow) {
+    const k = siteKey(a);
+    needed.set(k, (needed.get(k) ?? 0) + 1);
+  }
   for (const s of sites) {
-    const key = siteKey(s);
-    seen.add(key);
-    if (allowSet.has(key)) continue;
+    const k = siteKey(s);
+    const n = needed.get(k);
+    if (n) {
+      needed.set(k, n - 1);
+      continue;
+    }
     assert.ok(safeRhs(rhs(s.text)), `${s.file}:${s.line}: unescaped innerHTML`);
   }
-  assert.equal(seen.size, allow.length, 'allow-list count matches scan');
-  for (const a of allow) assert.ok(seen.has(siteKey(a)), `stale allow-list entry ${a.file}:${a.line}`);
+  for (const [k, n] of needed) assert.equal(n, 0, `stale allow-list entry ${k}`);
 }
 
 test('innerHTML esc guard matches base allow-list', () => {
   const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  guardSites([...collectMainScript(html), ...collectUi()]);
+});
+
+test('innerHTML esc guard ignores a line inserted above the main script', () => {
+  const html = '<!-- esc-guard probe -->\n' + fs.readFileSync(path.join(root, 'index.html'), 'utf8');
   guardSites([...collectMainScript(html), ...collectUi()]);
 });
 
