@@ -43,7 +43,8 @@ for (const rel of scripts) {
     assert.match(src, /Invoke-LoopRevive/);
     assert.match(src, /if \(Test-Path \$stop\)[\s\S]*Invoke-LoopRevive/);
     assert.doesNotMatch(src, /too many failures in a row \(\$fails\) - exiting\./);
-    assert.match(src, /still failing after 8 rounds - exiting\./);
+    assert.match(src, /\$failRounds\+\+[\s\S]*\$failRounds -ge 8[\s\S]*still failing after 8 rounds - exiting\./);
+    assert.match(src, /30 \* \[Math\]::Pow\(2, \$failRounds - 1\), 180/);
     assert.match(
       src,
       /too many failures in a row \(\$fails\) - waiting \$waitMin min \(round \$failRounds\)[\s\S]*Wait-Loop \$waitMin/,

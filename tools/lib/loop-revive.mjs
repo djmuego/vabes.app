@@ -32,6 +32,17 @@ export function readLoopLogTail(folder, deps = {}) {
   return { lines: tail, mtimeMs, last: tail.length ? tail[tail.length - 1] : '' };
 }
 
+export function defaultIsAlive(pid) {
+  if (!Number.isFinite(pid) || pid <= 0) return false;
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch (e) {
+    if (e && typeof e === 'object' && 'code' in e && e.code === 'EPERM') return true;
+    return false;
+  }
+}
+
 export function parseLogLineTime(line) {
   const m = /^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2})/.exec(line ?? '');
   if (!m) return null;
@@ -55,7 +66,7 @@ export function laneRunning(folder, deps = {}) {
       return '';
     }
   });
-  const isAlive = deps.isAlive ?? (() => false);
+  const isAlive = deps.isAlive ?? defaultIsAlive;
   const pidPath = path.join(folder, 'loop.pid');
   if (!exists(pidPath)) return false;
   const pid = Number((readText(pidPath) || '').trim()) || 0;

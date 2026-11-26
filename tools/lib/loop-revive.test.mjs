@@ -22,6 +22,27 @@ function deadLogLine(ageMin = 10) {
   return `${formatLocal(t)} iteration 1 end RESULT: IDLE`;
 }
 
+function staleLogFile(dir, lastLine) {
+  const logPath = path.join(dir, 'logs', 'loop.log');
+  fs.writeFileSync(logPath, `${lastLine}\n`);
+  const old = Date.now() - 10 * 60 * 1000;
+  fs.utimesSync(logPath, old / 1000, old / 1000);
+}
+
+test('default isAlive skips living pid without injected deps', () => {
+  const { root, dir } = tmpSibling('peer');
+  fs.writeFileSync(path.join(dir, 'loop.pid'), String(process.pid));
+  staleLogFile(dir, deadLogLine());
+  const writes = [];
+  const out = reviveSiblings(
+    { self: 'x', siblings: [dir] },
+    { writeFile: (p) => writes.push(p) },
+  );
+  assert.equal(out.length, 0);
+  assert.equal(writes.length, 0);
+  fs.rmSync(root, { recursive: true, force: true });
+});
+
 test('running sibling — nothing written', () => {
   const { root, dir } = tmpSibling('peer');
   fs.writeFileSync(path.join(dir, 'loop.pid'), '42');
@@ -63,35 +84,49 @@ test('dead by pid — RESTART and revive.json', () => {
   fs.rmSync(root, { recursive: true, force: true });
 });
 
-test('STOP present — nothing', () => {
+test('STOP present — blocked; without STOP sibling revives', () => {
   const { root, dir } = tmpSibling('peer');
+  const last = deadLogLine();
+  staleLogFile(dir, last);
   fs.writeFileSync(path.join(dir, 'STOP'), 'HOLD');
-  fs.writeFileSync(path.join(dir, 'logs', 'loop.log'), deadLogLine() + '\nloop finished\n');
-  const writes = [];
+  const writesStop = [];
   reviveSiblings(
-    { self: 'x', siblings: [dir] },
-    { isAlive: () => false, writeFile: (p) => writes.push(p) },
+    { self: 'x', siblings: [dir], minGapMinutes: 0 },
+    { now: () => Date.now(), isAlive: () => false, writeFile: (p) => writesStop.push(p) },
   );
-  assert.equal(writes.length, 0);
+  assert.equal(writesStop.length, 0);
+  fs.unlinkSync(path.join(dir, 'STOP'));
+  const writesOk = [];
+  const out = reviveSiblings(
+    { self: 'x', siblings: [dir], minGapMinutes: 0 },
+    { now: () => Date.now(), isAlive: () => false, writeFile: (p) => writesOk.push(p) },
+  );
+  assert.equal(out.length, 1);
+  assert.equal(writesOk.length, 2);
   fs.rmSync(root, { recursive: true, force: true });
 });
 
 test('RESTART already present — nothing', () => {
   const { root, dir } = tmpSibling('peer');
   fs.writeFileSync(path.join(dir, 'RESTART'), 'pending\n');
-  fs.writeFileSync(path.join(dir, 'logs', 'loop.log'), deadLogLine() + '\nloop finished\n');
+  staleLogFile(dir, deadLogLine());
   const writes = [];
-  reviveSiblings({ self: 'x', siblings: [dir] }, { isAlive: () => false, writeFile: (p) => writes.push(p) });
+  reviveSiblings(
+    { self: 'x', siblings: [dir] },
+    { now: () => Date.now(), isAlive: () => false, writeFile: (p) => writes.push(p) },
+  );
   assert.equal(writes.length, 0);
   fs.rmSync(root, { recursive: true, force: true });
 });
 
 test('STOP file found in last three lines — nothing', () => {
   const { root, dir } = tmpSibling('peer');
-  fs.writeFileSync(path.join(dir, 'logs', 'loop.log'),
-    `${deadLogLine()}\nSTOP file found - exiting.\nloop finished\n`);
+  staleLogFile(dir, `${deadLogLine()}\nSTOP file found - exiting.`);
   const writes = [];
-  reviveSiblings({ self: 'x', siblings: [dir] }, { isAlive: () => false, writeFile: (p) => writes.push(p) });
+  reviveSiblings(
+    { self: 'x', siblings: [dir] },
+    { now: () => Date.now(), isAlive: () => false, writeFile: (p) => writes.push(p) },
+  );
   assert.equal(writes.length, 0);
   fs.rmSync(root, { recursive: true, force: true });
 });
@@ -101,37 +136,57 @@ test('last line two minutes old — skip', () => {
   const t = formatLocal(new Date(Date.now() - 2 * 60 * 1000));
   fs.writeFileSync(path.join(dir, 'logs', 'loop.log'), `${t} loop finished\n`);
   const writes = [];
-  reviveSiblings({ self: 'x', siblings: [dir], minGapMinutes: 0 }, { isAlive: () => false, writeFile: (p) => writes.push(p) });
-  assert.equal(writes.length, 0);
-  fs.rmSync(root, { recursive: true, force: true });
-});
-
-test('ninth revival in 24h — skip', () => {
-  const { root, dir } = tmpSibling('peer');
-  fs.writeFileSync(path.join(dir, 'logs', 'loop.log'), deadLogLine() + '\nloop finished\n');
-  const now = Date.now();
-  const entries = Array.from({ length: 8 }, (_, i) => ({ t: now - i * 1000, by: 'a', last: 'x' }));
-  fs.writeFileSync(path.join(dir, 'revive.json'), JSON.stringify(entries));
-  const writes = [];
   reviveSiblings(
-    { self: 'x', siblings: [dir], maxPerDay: 8 },
-    { now: () => now, isAlive: () => false, writeFile: (p) => writes.push(p) },
+    { self: 'x', siblings: [dir], minGapMinutes: 0 },
+    { now: () => Date.now(), isAlive: () => false, writeFile: (p) => writes.push(p) },
   );
   assert.equal(writes.length, 0);
   fs.rmSync(root, { recursive: true, force: true });
 });
 
-test('min gap 20 min — second revival blocked', () => {
+test('ninth revival in 24h — skip; eighth still revives', () => {
   const { root, dir } = tmpSibling('peer');
-  fs.writeFileSync(path.join(dir, 'logs', 'loop.log'), deadLogLine() + '\nloop finished\n');
+  staleLogFile(dir, deadLogLine());
+  const now = Date.now();
+  const eight = Array.from({ length: 8 }, (_, i) => ({ t: now - i * 1000, by: 'a', last: 'x' }));
+  fs.writeFileSync(path.join(dir, 'revive.json'), JSON.stringify(eight));
+  const writesCap = [];
+  reviveSiblings(
+    { self: 'x', siblings: [dir], maxPerDay: 8, minGapMinutes: 0 },
+    { now: () => now, isAlive: () => false, writeFile: (p) => writesCap.push(p) },
+  );
+  assert.equal(writesCap.length, 0);
+  const seven = eight.slice(0, 7);
+  fs.writeFileSync(path.join(dir, 'revive.json'), JSON.stringify(seven));
+  const writesOk = [];
+  const out = reviveSiblings(
+    { self: 'x', siblings: [dir], maxPerDay: 8, minGapMinutes: 0 },
+    { now: () => now, isAlive: () => false, writeFile: (p) => writesOk.push(p) },
+  );
+  assert.equal(out.length, 1);
+  assert.equal(writesOk.length, 2);
+  fs.rmSync(root, { recursive: true, force: true });
+});
+
+test('min gap 20 min — second revival blocked; after gap revives', () => {
+  const { root, dir } = tmpSibling('peer');
+  staleLogFile(dir, deadLogLine());
   const now = Date.now();
   fs.writeFileSync(path.join(dir, 'revive.json'), JSON.stringify([{ t: now - 10 * 60 * 1000, by: 'a', last: 'x' }]));
-  const writes = [];
+  const writesGap = [];
   reviveSiblings(
     { self: 'x', siblings: [dir], minGapMinutes: 20 },
-    { now: () => now, isAlive: () => false, writeFile: (p) => writes.push(p) },
+    { now: () => now, isAlive: () => false, writeFile: (p) => writesGap.push(p) },
   );
-  assert.equal(writes.length, 0);
+  assert.equal(writesGap.length, 0);
+  fs.writeFileSync(path.join(dir, 'revive.json'), JSON.stringify([{ t: now - 25 * 60 * 1000, by: 'a', last: 'x' }]));
+  const writesOk = [];
+  const out = reviveSiblings(
+    { self: 'x', siblings: [dir], minGapMinutes: 20 },
+    { now: () => now, isAlive: () => false, writeFile: (p) => writesOk.push(p) },
+  );
+  assert.equal(out.length, 1);
+  assert.equal(writesOk.length, 2);
   fs.rmSync(root, { recursive: true, force: true });
 });
 
@@ -141,7 +196,7 @@ test('two siblings revive only dead one', () => {
   fs.writeFileSync(path.join(a.dir, 'loop.pid'), '1');
   fs.writeFileSync(path.join(a.dir, 'logs', 'loop.log'), `${deadLogLine()} ok\n`);
   fs.writeFileSync(path.join(b.dir, 'loop.pid'), '2');
-  fs.writeFileSync(path.join(b.dir, 'logs', 'loop.log'), `${deadLogLine(15)}\n${deadLogLine(15)} loop finished\n`);
+  staleLogFile(b.dir, `${deadLogLine(15)} loop finished`);
   const written = [];
   const out = reviveSiblings(
     { self: 'cursor-loop', siblings: [a.dir, b.dir] },
