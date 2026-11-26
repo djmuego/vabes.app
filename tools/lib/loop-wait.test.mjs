@@ -3,7 +3,12 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import { waitLoop } from './loop-wait.mjs';
+
+const loopWaitCli = fileURLToPath(new URL('./loop-wait.mjs', import.meta.url));
+const nodeExe = process.execPath;
 
 function tmpDir() {
   return fs.mkdtempSync(path.join(os.tmpdir(), 'loop-wait-'));
@@ -68,6 +73,29 @@ test('watch file appeared and gone', async () => {
     },
   );
   assert.equal(r.code, 10);
+});
+
+test('board append without pattern match times out', async () => {
+  const dir = tmpDir();
+  const board = path.join(dir, 'BOARD.md');
+  fs.writeFileSync(board, '- old line\n');
+  let step = 0;
+  const r = await waitLoop(
+    {
+      minutes: 5,
+      boardFile: board,
+      boardPattern: / (READY|VERDICT) /,
+      stepSeconds: 0.001,
+    },
+    {
+      now: () => step,
+      sleep: async () => {
+        step++;
+        if (step === 2) fs.appendFileSync(board, '- NOTE only, no keywords\n');
+      },
+    },
+  );
+  assert.equal(r.code, 0);
 });
 
 test('board pattern match on new line', async () => {
@@ -154,6 +182,43 @@ test('invalid regex returns 2', async () => {
     sleep: async () => {},
   });
   assert.equal(r.code, 2);
+});
+
+test('stop file created mid-wait yields 12', async () => {
+  const dir = tmpDir();
+  const stop = path.join(dir, 'STOP');
+  let step = 0;
+  const r = await waitLoop(
+    { minutes: 5, stopFile: stop, stepSeconds: 0.001 },
+    {
+      now: () => step * 50,
+      sleep: async () => {
+        step++;
+        if (step === 3) fs.writeFileSync(stop, '1');
+      },
+      exists: (p) => {
+        if (p === stop && step < 3) return false;
+        try {
+          fs.accessSync(p);
+          return true;
+        } catch {
+          return false;
+        }
+      },
+    },
+  );
+  assert.equal(r.code, 12);
+});
+
+test('cli invalid board pattern exits 2', () => {
+  const r = spawnSync(nodeExe, [
+    loopWaitCli,
+    '--minutes',
+    '1',
+    '--board-pattern',
+    '[',
+  ], { timeout: 5000 });
+  assert.equal(r.status, 2);
 });
 
 test('unreadable watch file is skipped', async () => {

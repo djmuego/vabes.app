@@ -28,16 +28,30 @@ for (const rel of scripts) {
     const idleLine = src.match(/if \(\$result -match 'RESULT: IDLE'\).*/);
     assert(idleLine);
     assert.doesNotMatch(idleLine[0], /Start-Sleep -Seconds \(\$cfg\.idlePauseMinutes/);
-    const capLine = src.match(/daily cap reached[\s\S]{0,120}/);
+    const capLine = src.match(/daily cap reached[\s\S]{0,200}/);
     assert(capLine);
     assert.doesNotMatch(capLine[0], /Start-Sleep -Seconds 1800/);
+    assert.match(
+      capLine[0],
+      /if \(\$runOnce\)\s*\{\s*Log \$capMessage;\s*break\s*\}[\s\S]*Wait-Loop 30/,
+    );
+    assert.match(
+      src,
+      /Log "iteration \$i end[\s\S]*if \(\$runOnce\)\s*\{\s*break\s*\}[\s\S]*Invoke-LoopClassify/,
+    );
+    assert.match(src, /if \(\$code -notin 0,10,11,12\)/);
+  });
+
+  test(`${rel}: limit and login runs do not increment fails`, () => {
+    const src = fs.readFileSync(path.join(root, rel), 'utf8');
+    for (const kind of ['limit', 'login']) {
+      const block = src.match(
+        new RegExp(`elseif \\(\\$kind -eq '${kind}'\\) \\{[\\s\\S]*?\\n  \\}`),
+      );
+      assert(block, kind);
+      assert.doesNotMatch(block[0], /\$fails\+\+|\$netFails\+\+/);
+      assert.match(block[0], /Wait-Loop 30/);
+      assert.match(block[0], /continue/);
+    }
   });
 }
-
-test('mutation: limit run must not increment fails when wake present', () => {
-  const src = fs.readFileSync(path.join(root, 'cursor-loop/cursor-loop.ps1'), 'utf8');
-  const limitBlock = src.match(/elseif \(\$kind -eq 'limit'\) \{[\s\S]*?\n  \}/);
-  assert(limitBlock);
-  assert.doesNotMatch(limitBlock[0], /\$fails\+\+/);
-  assert.match(limitBlock[0], /continue/);
-});

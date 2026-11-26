@@ -68,6 +68,7 @@ function Wait-Loop([int]$minutes) {
   [void]$p.WaitForExit([Math]::Min([int]($minutes * 70 * 1000), 2147483647))
     $code = $(if ($p.HasExited) { $p.ExitCode } else { 0 })
     if ($code -in 10,11 -and $wakeLine) { Log "woke after $minutes min: $wakeLine" }
+    if ($code -notin 0,10,11,12) { Start-Sleep -Seconds ($minutes * 60); return 0 }
     return $code
   } catch {
     Start-Sleep -Seconds ($minutes * 60)

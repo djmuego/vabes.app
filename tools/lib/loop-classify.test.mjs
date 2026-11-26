@@ -28,6 +28,13 @@ test('session limit', () => {
   );
 });
 
+test('claude 5-hour session limit message', () => {
+  assert.equal(
+    classifyLogText("You've hit your 5-hour limit · resets 9:10pm (Asia/Singapore)"),
+    'limit',
+  );
+});
+
 test('unavailable is network', () => {
   assert.equal(classifyLogText('something [unavailable] on request'), 'network');
 });
@@ -38,6 +45,16 @@ test('ordinary run without result is none', () => {
 
 test('repeated prompt with limit words does not classify as limit', () => {
   const duplicated = `${cursorPrompt.replace(/LANES/g, 'limit login LANES')}\n${cursorPrompt}\noutput only\nRESULT: IMPLEMENT foo\n`;
+  assert.equal(classifyLogText(duplicated), 'none');
+});
+
+test('codex log: repeated real prompt keeps usage limit in the first copy only', () => {
+  const codexPrompt = fs.readFileSync(
+    path.join(root, 'tools/codex-loop/lane-c-prompt.md'),
+    'utf8',
+  );
+  const filler = `${'tool line\n'.repeat(1200)}You've hit your usage limit in the archived half only\n`;
+  const duplicated = `${codexPrompt}\n${filler}${codexPrompt}\nagent tools only\nRESULT: none\n`;
   assert.equal(classifyLogText(duplicated), 'none');
 });
 

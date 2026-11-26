@@ -154,7 +154,13 @@ function parseArgs(argv) {
 
 async function main() {
   const opts = parseArgs(process.argv);
-  if (opts.boardPattern) opts.boardPattern = new RegExp(opts.boardPattern);
+  if (opts.boardPattern) {
+    try {
+      opts.boardPattern = new RegExp(opts.boardPattern);
+    } catch {
+      process.exit(2);
+    }
+  }
   const result = await waitLoop(opts);
   if (result.line) process.stdout.write(`${result.line}\n`);
   process.exit(result.code);
