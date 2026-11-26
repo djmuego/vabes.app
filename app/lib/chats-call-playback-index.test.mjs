@@ -19,7 +19,8 @@ const production = [
   section('function planningHistoryScope(', 'const PLANNING_BACKUP_LOADED='),
   section('const ARCHITECT_MODE_LS=', 'function loadPlanningChannel('),
   section('async function submitProjectPlanningMessage(', 'function parseRouteHash('),
-  section(' let CHAT_MESSAGE_SPEECH=null;', " document.addEventListener('click',async event=>{const btn="),
+  section('function planningBusyChatKey(key,threadId){', 'function planningBusyChatStarts('),
+  section(' let CHAT_MESSAGE_SPEECH=null,CHAT_MESSAGE_AUDIO=null;', " document.addEventListener('click',async event=>{const btn="),
 ].join('\n');
 const tick = () => new Promise(resolve => setImmediate(resolve));
 
@@ -79,6 +80,7 @@ function fixture() {
     startPlanningBusyClock: noop, stopPlanningBusyClock: noop,
     startChatsCallTimer: noop, stopChatsCallTimer: noop,
     renderProjectPage: noop, scrollPlanningChatToEnd: noop, scrollChatsHubToEnd: noop,
+    $: () => null,
   };
   vm.createContext(context);
   vm.runInContext(production + `
