@@ -268,7 +268,7 @@ test('the Katusha Help project architect reads its own status, tasks, cycle and 
     // The summary itself holds its own project and its own cycle, and no other.
     assert.deepEqual(run.result(0).json.projects, [{ key: 'pulsatoria', name: 'Катюша Help' }]);
     assert.deepEqual(run.result(0).json.cycles.map((cycle) => [cycle.project, cycle.number]), [['pulsatoria', 1003]]);
-    assert.deepEqual(run.result(0).json.lanes, { running: 0, hold: 0, stopped: 0 });
+    assert.deepEqual(run.result(0).json.lanes, { running: 0, hold: 0, stopped: 0, waiting: 1, limited: 0, stalled: 0 });
     assert.equal(run.result(1).json.project.name, 'Катюша Help');
     assert.equal(run.result(2).json.tasks.length, 2);
     assert.equal(run.result(3).json.state, 'idle');
