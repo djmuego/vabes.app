@@ -6,7 +6,6 @@ import os from 'node:os';
 import { spawn } from 'node:child_process';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
-
 test('builtin MCP child exits after parent process ends', async () => {
   const server = path.join(import.meta.dirname, 'vabes-mcp-builtin-server.mjs');
   const pidFile = path.join(os.tmpdir(), `vabes-mcp-child-${process.pid}.pid`);
@@ -66,6 +65,7 @@ test('local MCP starts over stdio and advertises bounded read and write tools', 
       assert.equal(tools.has(name), true, `${name} is advertised`);
     }
     assert.equal(list.tools.length, 9);
+    assert.deepEqual(tools.get('vabes_cycle_status').inputSchema.required, ['cycle']);
     assert.equal(tools.get('vabes_project_note').annotations?.readOnlyHint, false);
     assert.equal(tools.get('vabes_workspace_list').annotations?.readOnlyHint, true);
     assert.equal(tools.get('vabes_workspace_read_text').annotations?.readOnlyHint, true);

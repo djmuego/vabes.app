@@ -1,7 +1,7 @@
 /** Bounded MCP write: an untrusted architect note, never an executable task. */
 import fs from 'node:fs';
 import path from 'node:path';
-import { readBoardStatus } from './vabes-mcp-board-status.mjs';
+import { normalizeMcpProjectKey, readBoardStatus, workProjectAllowed } from './vabes-mcp-board-status.mjs';
 import { maskMcpSecrets } from './vabes-mcp-secret-mask.mjs';
 
 const PROJECT_KEY = /^[a-z0-9_-]{1,64}$/i;
@@ -21,8 +21,14 @@ export async function writeProjectNote(input, {
     || typeof requestId !== 'string' || !REQUEST_KEY.test(requestId)) {
     throw new Error('Invalid project, note, or request ID');
   }
-  const status = await readStatus(project, { env });
-  if (!status?.project || status.project.key !== project || status.error) {
+  const norm = normalizeMcpProjectKey(project);
+  if (!workProjectAllowed(norm, env)) {
+    throw new Error('Project is not available in this connector scope');
+  }
+  const workEnv = { ...env };
+  delete workEnv.VABES_MCP_STATUS_PROJECTS;
+  const status = await readStatus(norm, { env: workEnv });
+  if (!status?.project || normalizeMcpProjectKey(status.project.key) !== norm || status.error) {
     throw new Error('Project is not available in this connector scope');
   }
   const dir = path.join(root, '.dispatch', 'mcp-architect-notes');

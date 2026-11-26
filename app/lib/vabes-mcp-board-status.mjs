@@ -11,24 +11,112 @@ function trim(value, limit = 500) {
   return typeof value === 'string' ? value.slice(0, limit) : '';
 }
 
-function projectAllowed(key, env) {
-  const raw = String(env.VABES_MCP_ALLOWED_PROJECTS || 'vabes').trim();
+export function normalizeMcpProjectKey(key) {
+  return typeof key === 'string' ? key.trim().toLowerCase() : '';
+}
+
+/** MCP status-tool project argument: trim, lowercase, then syntax check. */
+export function parseMcpStatusProjectArg(raw, { optional = false } = {}) {
+  if (raw === undefined || raw === null || raw === '') return optional ? '' : null;
+  if (typeof raw !== 'string') return null;
+  const norm = normalizeMcpProjectKey(raw);
+  if (!norm) return optional ? '' : null;
+  if (!/^[a-z0-9_-]{1,64}$/.test(norm)) return null;
+  return norm;
+}
+
+function projectListAllowed(key, listRaw) {
+  const norm = normalizeMcpProjectKey(key);
+  if (!norm) return false;
+  const raw = String(listRaw || 'vabes').trim();
   if (raw === '*') return true;
-  return raw.split(',').map((part) => part.trim()).filter(Boolean).includes(key);
+  return raw.split(',').map((part) => normalizeMcpProjectKey(part)).filter(Boolean).includes(norm);
+}
+
+/** Work scope: files, notes, workspace tools. */
+export function workProjectAllowed(key, env = process.env) {
+  return projectListAllowed(key, env.VABES_MCP_ALLOWED_PROJECTS);
+}
+
+/** Status scope: board_status, project_tasks, cycle_status; defaults to work scope when unset. */
+export function statusProjectAllowed(key, env = process.env) {
+  const statusRaw = env.VABES_MCP_STATUS_PROJECTS;
+  if (statusRaw === undefined || statusRaw === '') {
+    return workProjectAllowed(key, env);
+  }
+  return projectListAllowed(key, statusRaw);
+}
+
+function projectsInStatusScope(status, env) {
+  return (Array.isArray(status?.projects) ? status.projects : [])
+    .filter((project) => statusProjectAllowed(project?.key, env));
+}
+
+function lanesInStatusScope(status, env) {
+  return (Array.isArray(status?.lanes) ? status.lanes : [])
+    .filter((lane) => statusProjectAllowed(lane?.key, env));
+}
+
+function projectSummaries(projects) {
+  return projects.map((p) => ({ key: trim(p?.key, 64), name: trim(p?.name, 100) }));
+}
+
+function buildCycleCatalog(lanes, env) {
+  const sorted = [...lanes].sort((a, b) => {
+    const ka = normalizeMcpProjectKey(a?.key);
+    const kb = normalizeMcpProjectKey(b?.key);
+    if (ka !== kb) return ka.localeCompare(kb);
+    return (Number(a?.n) || 0) - (Number(b?.n) || 0);
+  });
+  const truncated = sorted.length > 200;
+  const cycles = sorted.slice(0, 200).map((lane) => ({
+    project: trim(lane?.key, 64),
+    number: Number(lane.n) || 0,
+    name: trim(lane.lane, 100),
+    role: trim(lane.role, 100),
+    vendor: trim(lane.vendor, 100),
+    state: trim(lane.state, 30),
+  }));
+  return { cycles, cyclesTruncated: truncated ? true : undefined };
+}
+
+const CYCLE_NUMBER_CAP = 200;
+
+function cyclesByProject(lanes) {
+  const grouped = {};
+  let count = 0;
+  let truncated = false;
+  const sorted = [...lanes].sort((a, b) => {
+    const ka = normalizeMcpProjectKey(a?.key);
+    const kb = normalizeMcpProjectKey(b?.key);
+    if (ka !== kb) return ka.localeCompare(kb);
+    return (Number(a?.n) || 0) - (Number(b?.n) || 0);
+  });
+  for (const lane of sorted) {
+    const key = normalizeMcpProjectKey(lane?.key);
+    if (!key) continue;
+    if (count >= CYCLE_NUMBER_CAP) {
+      truncated = true;
+      break;
+    }
+    if (!grouped[key]) grouped[key] = [];
+    grouped[key].push(Number(lane.n) || 0);
+    count += 1;
+  }
+  return { cycles: grouped, ...(truncated ? { cyclesTruncated: true } : {}) };
 }
 
 /** Keep the MCP result focused on operational facts; never expose raw logs or configuration. */
 export function summarizeBoardStatus(status, projectKey = '', env = process.env) {
-  const projects = (Array.isArray(status?.projects) ? status.projects : [])
-    .filter((project) => projectAllowed(project?.key, env));
-  const lanes = (Array.isArray(status?.lanes) ? status.lanes : [])
-    .filter((lane) => projectAllowed(lane?.key, env));
+  const projects = projectsInStatusScope(status, env);
+  const lanes = lanesInStatusScope(status, env);
   const base = {
     connected: true,
     version: trim(status?.version, 40),
-    projects: projects.map((p) => ({ key: trim(p?.key, 64), name: trim(p?.name, 100) })),
+    projects: projectSummaries(projects),
   };
   if (!projectKey) {
+    const catalog = buildCycleCatalog(lanes, env);
     return {
       ...base,
       lanes: {
@@ -40,10 +128,15 @@ export function summarizeBoardStatus(status, projectKey = '', env = process.env)
         stalled: lanes.filter((lane) => lane?.state === 'stuck').length,
       },
       mcpEnabled: status?.mcp?.enabled === true,
+      cycles: catalog.cycles,
+      ...(catalog.cyclesTruncated ? { cyclesTruncated: true } : {}),
     };
   }
-  const project = projects.find((p) => p?.key === projectKey);
-  if (!project) return { ...base, project: null, error: 'Project is not available in this connector scope' };
+  const normKey = normalizeMcpProjectKey(projectKey);
+  const project = projects.find((p) => normalizeMcpProjectKey(p?.key) === normKey);
+  if (!project) {
+    return { ...base, project: null, error: 'Project is not available in this connector scope', projects: base.projects };
+  }
   return {
     ...base,
     project: {
@@ -53,7 +146,7 @@ export function summarizeBoardStatus(status, projectKey = '', env = process.env)
       blocker: trim(project.status?.blocker),
       nextStep: trim(project.status?.nextStep),
       pipeline: project.status?.pipeline || null,
-        lanes: lanes.filter((lane) => lane?.key === projectKey).map((lane) => ({
+      lanes: lanes.filter((lane) => normalizeMcpProjectKey(lane?.key) === normKey).map((lane) => ({
         number: Number(lane.n) || 0,
         role: trim(lane.role, 100),
         state: trim(lane.state, 30),
@@ -64,12 +157,23 @@ export function summarizeBoardStatus(status, projectKey = '', env = process.env)
 }
 
 export function summarizeProjectTasks(status, projectKey, env = process.env) {
-  if (!projectKey || !projectAllowed(projectKey, env)) {
-    return { project: projectKey, error: 'Project is not available in this connector scope' };
+  const normKey = normalizeMcpProjectKey(projectKey);
+  const projects = projectsInStatusScope(status, env);
+  if (!normKey || !statusProjectAllowed(normKey, env)) {
+    return {
+      project: projectKey,
+      error: 'Project is not available in this connector scope',
+      projects: projectSummaries(projects),
+    };
   }
-  const project = (Array.isArray(status?.projects) ? status.projects : [])
-    .find((row) => row?.key === projectKey);
-  if (!project) return { project: projectKey, error: 'Project is not available in this connector scope' };
+  const project = projects.find((row) => normalizeMcpProjectKey(row?.key) === normKey);
+  if (!project) {
+    return {
+      project: projectKey,
+      error: 'Project is not available in this connector scope',
+      projects: projectSummaries(projects),
+    };
+  }
   const raw = project.status?.tasks;
   const entries = raw && typeof raw === 'object' && !Array.isArray(raw)
     ? Object.entries(raw)
@@ -90,16 +194,20 @@ export function summarizeProjectTasks(status, projectKey, env = process.env) {
 }
 
 export function summarizeCycleStatus(status, projectKey, laneNumber, env = process.env) {
-  if (!projectKey || !projectAllowed(projectKey, env)) {
-    return { error: 'Project is not available in this connector scope' };
+  const projects = projectsInStatusScope(status, env);
+  const lanes = lanesInStatusScope(status, env);
+  const lane = lanes.find((row) => row?.n === laneNumber);
+  if (!lane) {
+    return { error: 'No cycle with this number', ...cyclesByProject(lanes) };
   }
-  const project = (Array.isArray(status?.projects) ? status.projects : [])
-    .find((row) => row?.key === projectKey);
-  const lane = (Array.isArray(status?.lanes) ? status.lanes : [])
-    .find((row) => row?.key === projectKey && row?.n === laneNumber);
-  if (!project || !lane) return { error: 'Cycle is not available in this connector scope' };
-  return {
-    project: trim(projectKey, 64),
+  const trueKey = normalizeMcpProjectKey(lane.key);
+  const project = projects.find((row) => normalizeMcpProjectKey(row?.key) === trueKey);
+  if (!project) {
+    return { error: 'No cycle with this number', ...cyclesByProject(lanes) };
+  }
+  const givenKey = normalizeMcpProjectKey(projectKey);
+  const result = {
+    project: trim(trueKey, 64),
     number: laneNumber,
     role: trim(lane.role, 100),
     model: trim(lane.model, 100),
@@ -113,6 +221,10 @@ export function summarizeCycleStatus(status, projectKey, laneNumber, env = proce
       text: trim(lane.lastResult.text, 300),
     } : null,
   };
+  if (givenKey && givenKey !== trueKey) {
+    result.note = `Cycle belongs to project ${result.project}`;
+  }
+  return result;
 }
 
 async function fetchBoardStatus(fetchImpl, env) {

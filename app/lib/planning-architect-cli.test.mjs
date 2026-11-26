@@ -162,6 +162,7 @@ test('planning CLI passes project MCP scope in child environment', () => {
     if (name.includes('where')) return { status: 0, stdout: 'C:\\bin\\codex.exe', stderr: '' };
     if (args?.[0] === '--version') return { status: 0, stdout: '1', stderr: '' };
     assert.equal(opts.env.VABES_MCP_ALLOWED_PROJECTS, 'vabes,luna');
+    assert.equal(opts.env.VABES_MCP_STATUS_PROJECTS, '*');
     assert.equal(opts.env.VABES_MCP_KNOWLEDGE_ROOT, opts.cwd);
     return { status: 0, stdout: 'OK', stderr: '' };
   });
@@ -170,6 +171,108 @@ test('planning CLI passes project MCP scope in child environment', () => {
       architectScope: { mode: 'multi', keys: ['vabes', 'luna'], labels: ['Vabes', 'Луна'] } });
     assert.equal(r.ok, true);
   } finally { setPlanningArchitectCliSpawnForTests(null); }
+});
+
+test('Claude prompt injects MCP status guidance; Cursor and Codex do not', () => {
+  const owlDir = fs.mkdtempSync(path.join(os.tmpdir(), 'vabes-architect-owl-'));
+  const statusRu = 'Не спрашивай у владельца ключи и номера';
+  const statusEn = 'Do not ask the owner for keys or numbers';
+  const scopeRu = 'Контекст: ТОЛЬКО проект';
+  const scopeEn = 'Scope: ONLY project';
+  const cases = [
+    { channel: 'claude', lang: 'ru', architectMode: 'advice', expectStatus: true, scopeMark: scopeRu },
+    { channel: 'claude', lang: 'en', architectMode: 'work', expectStatus: true, scopeMark: scopeEn, statusMark: statusEn },
+    { channel: 'cursor', lang: 'ru', architectMode: 'advice', expectStatus: false },
+    { channel: 'codex', lang: 'ru', architectMode: 'work', expectStatus: false },
+    { channel: 'claude', lang: 'ru', architectMode: 'work', variant: 'owl', expectStatus: false },
+  ];
+  try {
+    for (const row of cases) {
+      let seenPrompt = '';
+      let seenArgs = [];
+      setPlanningArchitectCliSpawnForTests((cmd, args, opts) => {
+        seenArgs = args || [];
+        const name = String(cmd).toLowerCase();
+        if (cmd === 'where.exe' || name.includes('where')) {
+          const exe = row.channel === 'claude' ? 'C:\\bin\\claude.exe' : row.channel === 'codex' ? 'C:\\bin\\codex.exe' : 'C:\\bin\\agent.exe';
+          return { status: 0, stdout: exe, stderr: '' };
+        }
+        if (args?.[0] === '--version' || args?.[0] === '-V') return { status: 0, stdout: '1', stderr: '' };
+        seenPrompt = String(opts?.input || args?.at(-1) || '');
+        if (row.channel === 'claude' && !row.variant) {
+          return { status: 0, stdout: JSON.stringify({ type: 'result', result: 'ok', session_id: 's', apiKeySource: 'none' }), stderr: '' };
+        }
+        return { status: 0, stdout: 'ok', stderr: '' };
+      });
+      const scope = row.expectStatus
+        ? { mode: 'single', keys: ['vabes'], labels: ['Vabes'] }
+        : undefined;
+      const r = runPlanningArchitectCli({
+        channel: row.channel,
+        text: 'ping',
+        lang: row.lang || 'ru',
+        architectMode: row.architectMode,
+        variant: row.variant,
+        owlDir,
+        architectScope: scope,
+      });
+      assert.equal(r.ok, true, row.channel);
+      if (row.expectStatus) {
+        assert.match(seenPrompt, /vabes_board_status/);
+        assert.match(seenPrompt, new RegExp(row.statusMark || statusRu));
+        const scopeAt = seenPrompt.indexOf(row.scopeMark);
+        const statusAt = seenPrompt.lastIndexOf('vabes_board_status');
+        assert.ok(scopeAt >= 0 && statusAt > scopeAt, 'status guidance follows scope lines');
+        assert.match(seenPrompt.slice(statusAt), /\nping\s*$/);
+      } else {
+        assert.doesNotMatch(seenPrompt, /vabes_board_status/);
+        if (row.channel === 'claude' && row.variant === 'owl') {
+          assert.ok(!seenArgs.includes('--mcp-config'), 'owl voice must not receive architect MCP config');
+        }
+      }
+    }
+  } finally {
+    fs.rmSync(owlDir, { recursive: true, force: true });
+    setPlanningArchitectCliSpawnForTests(null);
+  }
+});
+
+test('architect child env keeps status star across scope modes and CLI modes', () => {
+  const table = [
+    { mode: 'single', keys: ['vabes'], work: 'vabes', architectMode: 'advice', channel: 'codex' },
+    { mode: 'single', keys: ['vabes'], work: 'vabes', architectMode: 'work', channel: 'claude' },
+    { mode: 'multi', keys: ['vabes', 'luna'], work: 'vabes,luna', architectMode: 'work', channel: 'codex' },
+    { mode: 'multi', keys: ['vabes', 'luna'], work: 'vabes,luna', architectMode: 'advice', channel: 'cursor' },
+    { mode: 'all', keys: ['vabes', 'luna', 'webmoon'], work: 'vabes,luna,webmoon', architectMode: 'advice', channel: 'cursor' },
+    { mode: 'all', keys: ['vabes', 'luna', 'webmoon'], work: 'vabes,luna,webmoon', architectMode: 'work', channel: 'claude' },
+  ];
+  for (const row of table) {
+    setPlanningArchitectCliSpawnForTests((cmd, args, opts) => {
+      const name = String(cmd).toLowerCase();
+      if (cmd === 'where.exe' || name.includes('where')) {
+        const exe = row.channel === 'claude' ? 'C:\\bin\\claude.exe' : row.channel === 'codex' ? 'C:\\bin\\codex.exe' : 'C:\\bin\\agent.exe';
+        return { status: 0, stdout: exe, stderr: '' };
+      }
+      if (args?.[0] === '--version' || args?.[0] === '-V') return { status: 0, stdout: '1', stderr: '' };
+      assert.equal(opts.env.VABES_MCP_STATUS_PROJECTS, '*', row.mode);
+      assert.equal(opts.env.VABES_MCP_ALLOWED_PROJECTS, row.work, row.mode);
+      if (row.channel === 'claude') {
+        return { status: 0, stdout: JSON.stringify({ type: 'result', result: 'ok', session_id: 's', apiKeySource: 'none' }), stderr: '' };
+      }
+      return { status: 0, stdout: 'ok', stderr: '' };
+    });
+    try {
+      const r = runPlanningArchitectCli({
+        channel: row.channel,
+        text: 'ping',
+        lang: 'ru',
+        architectMode: row.architectMode,
+        architectScope: { mode: row.mode, keys: row.keys, labels: row.keys },
+        owlDir: fs.mkdtempSync(path.join(os.tmpdir(), 'vabes-architect-owl-')),
+      });
+      assert.equal(r.ok, true, row.mode);
+    } finally { setPlanningArchitectCliSpawnForTests(null); }
+  }
 });
 
 test('cursor channel: success stdout', () => {
