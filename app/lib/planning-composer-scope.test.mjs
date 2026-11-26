@@ -22,6 +22,9 @@ function fixture() {
   const storage = new Map(), toasts = [], requests = [], renders = [];
   const ctx = {
     LANG: 'en', SEC: 'chats', D: { projects: [] }, PLANNING_BUSY: false,
+    PLANNING_BUSY_CHATS: new Map(),
+    planningBusyChatKey: (key, id) => `${key}|${id}`,
+    isPlanningChatBusy: (key, id) => ctx.PLANNING_BUSY_CHATS.has(ctx.planningBusyChatKey(key, id)),
     PROJECT_SUB: 'planning', PROJECT_FOCUS_KEY: 'vabes', PROJECT_ARCHITECT_THREAD_ID: 'project-architect',
     document: { addEventListener() {} },
     localStorage: { getItem: key => storage.get(key) },
