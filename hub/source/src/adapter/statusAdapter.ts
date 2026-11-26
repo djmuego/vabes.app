@@ -64,8 +64,8 @@ export const STATUS_LABEL: Record<StatusKey, string> = {
 export const STATUS_ORDER: StatusKey[] = ['working', 'idle', 'paused', 'limit', 'help', 'off', 'nodata'];
 
 export const STATUS_MEANING: Record<StatusKey, string> = {
-  working: 'итерация или пауза между ними',
-  idle: 'цикл жив, задач нет',
+  working: 'идёт итерация',
+  idle: 'цикл жив: пауза или нет задач',
   paused: 'не хватает памяти, цикл ждёт',
   limit: 'лимит дня или провайдера',
   help: 'завис, упал или остановлен защитой',
@@ -306,6 +306,16 @@ function alertLevel(level: string): AlertLevel {
 
 /* ---------- lanes ---------- */
 
+export const HUB_NO_ITERATION_HINT =
+  'Сейчас никто не в итерации: циклы ждут задач или паузу между итерациями';
+
+export function hubNoIterationHint(working: number | null | undefined, idle: number | null | undefined): string | null {
+  const w = working ?? 0;
+  const i = idle ?? 0;
+  if (w === 0 && i > 0) return HUB_NO_ITERATION_HINT;
+  return null;
+}
+
 export function laneStatus(lane: RawLane): StatusView {
   const state = str(lane.state).toLowerCase();
   const power = str(lane.power).toLowerCase();
@@ -325,7 +335,7 @@ export function laneStatus(lane: RawLane): StatusView {
   }
   if (state === 'cap' || state === 'limit' || state === 'quota') return make('limit', note || 'исчерпан лимит');
   if (state === 'working') return make('working', iterMin !== null ? `идёт итерация · ${minutesText(iterMin)}` : 'идёт итерация');
-  if (state === 'pause') return make('working', 'пауза между итерациями');
+  if (state === 'pause') return make('idle', 'пауза между итерациями');
   if (state === 'idle') return make('idle', note || 'нет задач');
   return make('nodata', state ? `неизвестное состояние «${state}»` : 'табло не прислало состояние');
 }

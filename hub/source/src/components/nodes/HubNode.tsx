@@ -1,6 +1,7 @@
 import { memo, useState } from 'react';
 import { Handle, Position, type NodeProps } from '@xyflow/react';
 import { fmtNumber } from '../../format';
+import { hubNoIterationHint } from '../../adapter/statusAdapter';
 import { Avatar, HUB_HERO } from '../Avatar';
 import type { HubFlowNode } from '../graph';
 import { TeamToggle } from './TeamToggle';
@@ -9,6 +10,7 @@ import { IconCpu, IconIdle, IconMemory, IconPin, IconStop, IconWorking } from '.
 function HubNodeView({ data }: NodeProps<HubFlowNode>) {
   const { hub, pinned, team } = data;
   const { working, idle, stopped } = hub.counts;
+  const noIterationHint = hubNoIterationHint(working, idle);
   const [collapsed, setCollapsed] = useState(() => {
     try { return window.localStorage.getItem('vabes-hub-summary-collapsed') !== '0'; }
     catch { return true; }
@@ -51,6 +53,7 @@ function HubNodeView({ data }: NodeProps<HubFlowNode>) {
             <IconStop size={12} /> остановлены <b>{stopped ?? '—'}</b>
           </span>
         </div>
+        {noIterationHint ? <p className="gx-hub__idle-hint">{noIterationHint}</p> : null}
         <TeamToggle label={hub.title} count={hub.laneIds.length} open={team.expanded} onToggle={team.onToggle} />
         </> : null}
       </div>
