@@ -15,6 +15,37 @@ New-Item -ItemType Directory -Force -Path $logDir | Out-Null
 $loopLog = Join-Path $here 'logs\loop.log'
 function Log($m) { $line = "$(Get-Date -Format 's') $m"; Add-Content -Path $loopLog -Value $line; Write-Host $line }
 
+function Invoke-LoopRevive() {
+  $wakePath = Join-Path $here 'wake.json'
+  if (-not (Test-Path $wakePath)) { return }
+  try { $wake = Get-Content $wakePath -Raw | ConvertFrom-Json } catch { return }
+  if (-not $wake.node -or -not (Test-Path $wake.node)) { return }
+  if (-not $wake.siblings) { return }
+  $reviver = Join-Path $cfg.workdir 'tools\lib\loop-revive.mjs'
+  if (-not (Test-Path $reviver)) { return }
+  $argList = [System.Collections.Generic.List[string]]::new()
+  [void]$argList.Add($reviver)
+  [void]$argList.Add('--self'); [void]$argList.Add((Split-Path -Leaf $here))
+  foreach ($s in @($wake.siblings)) {
+    if (-not $s) { continue }
+    [void]$argList.Add('--sibling'); [void]$argList.Add((Join-Path $cfg.workdir $s))
+  }
+  try {
+    $psi = New-Object System.Diagnostics.ProcessStartInfo
+    $psi.FileName = $wake.node
+    $psi.UseShellExecute = $false; $psi.CreateNoWindow = $true; $psi.RedirectStandardOutput = $true
+    if ($psi.PSObject.Properties.Name -contains 'ArgumentList' -and $psi.ArgumentList -ne $null) {
+      foreach ($a in $argList) { [void]$psi.ArgumentList.Add($a) }
+    } else {
+      $psi.Arguments = ($argList | ForEach-Object { '"' + ($_ -replace '"', '\"') + '"' }) -join ' '
+    }
+    $p = [System.Diagnostics.Process]::Start($psi)
+    $out = $p.StandardOutput.ReadToEnd().Trim()
+    [void]$p.WaitForExit(60000)
+    foreach ($line in @($out -split "`n")) { if ($line) { Log $line } }
+  } catch {}
+}
+
 function Invoke-LoopClassify([string]$logPath) {
   $wakePath = Join-Path $here 'wake.json'
   if (-not (Test-Path $wakePath)) { return $null }
@@ -53,6 +84,14 @@ function Wait-Loop([int]$minutes) {
   if ($wake.board -and $wake.boardPattern) {
     [void]$argList.Add('--board'); [void]$argList.Add((Join-Path $cfg.workdir $wake.board))
     [void]$argList.Add('--board-pattern'); [void]$argList.Add([string]$wake.boardPattern)
+  }
+  if ($wake.reviveEveryMinutes -and $wake.siblings) {
+    [void]$argList.Add('--revive-every'); [void]$argList.Add([string]$wake.reviveEveryMinutes)
+    [void]$argList.Add('--self'); [void]$argList.Add((Split-Path -Leaf $here))
+    foreach ($s in @($wake.siblings)) {
+      if (-not $s) { continue }
+      [void]$argList.Add('--sibling'); [void]$argList.Add((Join-Path $cfg.workdir $s))
+    }
   }
   try {
     $psi = New-Object System.Diagnostics.ProcessStartInfo
@@ -100,9 +139,10 @@ Set-Content -Path $pidFile -Value $PID
 $cmd = (Get-Command $cfg.command -ErrorAction SilentlyContinue)
 if (-not $cmd) { Log "ERROR: '$($cfg.command)' not found. Install and log in to the Cursor CLI first."; exit 2 }
 
-$fails = 0; $netFails = 0; $providerWaits = 0; $useStrongNext = $false
+$fails = 0; $netFails = 0; $providerWaits = 0; $failRounds = 0; $useStrongNext = $false
 for ($i = 1; $i -le $cfg.maxIterations; $i++) {
   if (Test-Path $stop) { Log "STOP file found - exiting."; break }
+  Invoke-LoopRevive
   try { $cfg = Get-Content (Join-Path $here 'config.json') -Raw | ConvertFrom-Json } catch { Log 'config.json unreadable - keeping the previous settings' }   # 31.10: re-read config every iteration (caps/flags apply without a restart)
   # Usage guard (owner 31.10): the Codex app monitor that refreshed usage-guard.json is gone. A FRESH file (< 35 min)
   # still stops the loop at 22 pp/day or 85 % weekly; a missing/stale file no longer stops it - the daily iteration cap
@@ -216,7 +256,7 @@ for ($i = 1; $i -le $cfg.maxIterations; $i++) {
   $netErr = $out -match 'Connection lost|ENOTFOUND|ECONNRESET|ETIMEDOUT|EAI_AGAIN|getaddrinfo|\[unavailable\]'
   $kind = $null
   if ($result -eq 'RESULT: none') { $kind = Invoke-LoopClassify $itLog }
-  if ($result -ne 'RESULT: none') { $fails = 0; $netFails = 0; $providerWaits = 0 }
+  if ($result -ne 'RESULT: none') { $fails = 0; $netFails = 0; $providerWaits = 0; $failRounds = 0 }
   elseif ($kind -eq 'limit') {
     $providerWaits++
     if ($providerWaits -ge 96) { Log "provider unavailable for 48 h - exiting."; break }
@@ -233,7 +273,14 @@ for ($i = 1; $i -le $cfg.maxIterations; $i++) {
     Log "network error - waiting 5 min ($netFails/24)"; Start-Sleep -Seconds 300; continue
   }
   elseif ($done) { $fails++ }
-  if ($fails -ge $cfg.maxConsecutiveFailures) { Log "too many failures in a row ($fails) - exiting."; break }
+  if ($fails -ge $cfg.maxConsecutiveFailures) {
+    $failRounds++
+    if ($failRounds -ge 8) { Log "still failing after 8 rounds - exiting."; break }
+    $waitMin = [Math]::Min(30 * [Math]::Pow(2, $failRounds - 1), 180)
+    Log "too many failures in a row ($fails) - waiting $waitMin min (round $failRounds)"
+    $fails = 0
+    $wc = Wait-Loop $waitMin; if ($wc -eq 12) { Log "STOP file found - exiting."; break }; continue
+  }
   if ($result -match 'RESULT: IDLE') { Log "idle - sleeping $($cfg.idlePauseMinutes) min"; $wc = Wait-Loop $cfg.idlePauseMinutes; if ($wc -eq 12) { Log "STOP file found - exiting."; break } }
   else { Start-Sleep -Seconds $cfg.pauseBetweenIterationsSeconds }
 }

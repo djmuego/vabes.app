@@ -40,6 +40,14 @@ for (const rel of scripts) {
       /Log "iteration \$i end[\s\S]*if \(\$runOnce\)\s*\{\s*break\s*\}[\s\S]*Invoke-LoopClassify/,
     );
     assert.match(src, /if \(\$code -notin 0,10,11,12\)/);
+    assert.match(src, /Invoke-LoopRevive/);
+    assert.match(src, /if \(Test-Path \$stop\)[\s\S]*Invoke-LoopRevive/);
+    assert.doesNotMatch(src, /too many failures in a row \(\$fails\) - exiting\./);
+    assert.match(src, /still failing after 8 rounds - exiting\./);
+    assert.match(
+      src,
+      /too many failures in a row \(\$fails\) - waiting \$waitMin min \(round \$failRounds\)[\s\S]*Wait-Loop \$waitMin/,
+    );
   });
 
   test(`${rel}: limit and login runs do not increment fails`, () => {

@@ -2,6 +2,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { reviveSiblings } from './loop-revive.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -85,6 +86,19 @@ export async function waitLoop(opts, deps = {}) {
     boardSize = st?.size ?? 0;
   }
 
+  const reviveEveryMs =
+    opts.reviveEveryMinutes > 0 ? opts.reviveEveryMinutes * 60 * 1000 : 0;
+  let nextReviveAt = reviveEveryMs ? now() + reviveEveryMs : 0;
+  const reviveOpts =
+    reviveEveryMs && opts.reviveSelf && (opts.reviveSiblings?.length ?? 0) > 0
+      ? {
+          self: opts.reviveSelf,
+          siblings: opts.reviveSiblings,
+          maxPerDay: opts.reviveMaxPerDay,
+          minGapMinutes: opts.reviveMinGapMinutes,
+        }
+      : null;
+
   while (now() < deadline) {
     if (opts.stopFile && exists(opts.stopFile)) {
       return { code: 12, line: null };
@@ -130,6 +144,15 @@ export async function waitLoop(opts, deps = {}) {
       }
     }
 
+    if (reviveOpts && now() >= nextReviveAt) {
+      try {
+        reviveSiblings(reviveOpts, deps);
+      } catch {
+        /* wait continues */
+      }
+      nextReviveAt = now() + reviveEveryMs;
+    }
+
     const remaining = deadline - now();
     if (remaining <= 0) break;
     await sleep(Math.min(stepMs, remaining));
@@ -148,6 +171,14 @@ function parseArgs(argv) {
     else if (a === '--board') out.boardFile = argv[++i];
     else if (a === '--board-pattern') out.boardPattern = argv[++i];
     else if (a === '--step') out.stepSeconds = Number(argv[++i]);
+    else if (a === '--revive-every') out.reviveEveryMinutes = Number(argv[++i]);
+    else if (a === '--self') out.reviveSelf = argv[++i];
+    else if (a === '--sibling') {
+      out.reviveSiblings ??= [];
+      out.reviveSiblings.push(argv[++i]);
+    }
+    else if (a === '--max-per-day') out.reviveMaxPerDay = Number(argv[++i]);
+    else if (a === '--min-gap-minutes') out.reviveMinGapMinutes = Number(argv[++i]);
   }
   return out;
 }
