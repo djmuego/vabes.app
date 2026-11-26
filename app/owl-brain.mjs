@@ -33,6 +33,12 @@ import {
 } from './lib/planning-architect-cli.mjs';
 import { normalizeArchitectMode } from './lib/architect-cli-mode.mjs';
 import {
+  mergeArchitectProviderProfiles,
+  projectProviderProfilesPublic,
+  resolveArchitectModelRequest,
+  sanitizeProviderProfilesPatch,
+} from './lib/architect-provider-models.mjs';
+import {
   DEFAULT_REASONING,
   normalizeReasoningSettings,
   reasoningSubscriptionReady,
@@ -402,9 +408,11 @@ export function createOwlBrain(options) {
     const architectChannel = String(raw.planning?.architectChannel || DEFAULTS.planning.architectChannel).toLowerCase();
     const allowedChannel = PLANNING_ARCHITECT_CHANNELS.some((c) => c.id === architectChannel);
     const failoverOrder = normalizeFailoverOrder(raw.planning?.failoverOrder || DEFAULTS.planning.failoverOrder);
-    const providerProfiles = raw.planning?.providerProfiles && typeof raw.planning.providerProfiles === 'object'
-      ? raw.planning.providerProfiles
-      : DEFAULTS.planning.providerProfiles;
+    const providerProfiles = mergeArchitectProviderProfiles(
+      raw.planning?.providerProfiles && typeof raw.planning.providerProfiles === 'object'
+        ? raw.planning.providerProfiles
+        : DEFAULTS.planning.providerProfiles,
+    );
     const planning = {
       architectChannel: allowedChannel ? architectChannel : DEFAULTS.planning.architectChannel,
       defaultHero: String(raw.planning?.defaultHero || DEFAULTS.planning.defaultHero).trim() || DEFAULTS.planning.defaultHero,
@@ -480,6 +488,7 @@ export function createOwlBrain(options) {
         defaultHero: s.planning.defaultHero,
         failover: s.planning.failover !== false,
         failoverOrder: [...s.planning.failoverOrder],
+        providerProfiles: projectProviderProfilesPublic(s.planning.providerProfiles),
       },
       providers: providerHealth.publicProjection().providers,
       reasoning: {
@@ -584,6 +593,13 @@ export function createOwlBrain(options) {
     }
     if (body.planning && body.planning.failoverOrder != null) {
       next.planning = { ...(next.planning || {}), failoverOrder: normalizeFailoverOrder(body.planning.failoverOrder) };
+    }
+    if (body.planning && body.planning.providerProfiles != null) {
+      const sanitized = sanitizeProviderProfilesPatch(body.planning.providerProfiles, lang);
+      if (!sanitized.ok) throw new OwlError('invalid-provider-models', sanitized.message);
+      if (sanitized.profiles) {
+        next.planning = { ...(next.planning || {}), providerProfiles: sanitized.profiles };
+      }
     }
     if (body.reasoning && typeof body.reasoning === 'object') {
       const r = body.reasoning;
@@ -839,6 +855,20 @@ export function createOwlBrain(options) {
           }
         } else passportWarning = lang === 'en' ? 'Conversation checkpoint not synced; reply used recent chat only.' : 'Паспорт беседы не синхронизирован; ответ основан только на недавнем чате.';
       }
+      const modelResolve = resolveArchitectModelRequest({
+        channel: cliChannel,
+        modelId: body.architectModel,
+        profiles: s.planning.providerProfiles,
+        lang,
+      });
+      if (!modelResolve.ok) {
+        return {
+          ok: false,
+          error: 'invalid-model',
+          message: modelResolve.message,
+          architectProvider: requestedChannel,
+        };
+      }
       const cliInput = {
         channel: cliChannel,
         text,
@@ -852,6 +882,7 @@ export function createOwlBrain(options) {
         projectSystemPrompt,
         architectScope: architectScope || undefined,
         architectMode: normalizeArchitectMode(body.architectMode),
+        architectModel: modelResolve.modelId || undefined,
         owlDir: options.dir,
         passportContext,
       };
@@ -892,6 +923,7 @@ export function createOwlBrain(options) {
           mood: 'thinking',
           architectProvider: requestedChannel,
           answeredBy: cli.answeredBy || cli.source || requestedChannel,
+          model: cli.model || 'default',
           failoverFrom: cli.failoverFrom || null,
           connectorRoute: cli.route || null,
           mcpServerId: cli.mcpServerId || null,
@@ -902,6 +934,7 @@ export function createOwlBrain(options) {
             ...base,
             planningRoute,
             executorPower: body.executorPower ? String(body.executorPower).trim() : null,
+            architectModel: modelResolve.modelId || null,
             planningHero: resolvedPlanningHero,
           };
         }

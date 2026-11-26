@@ -108,10 +108,20 @@ async function runCli(input) {
     claudeBound,
     claudeSessionId: claudeBound ? input.claudeSessionId : undefined,
     projectKey: input.projectKey,
+    architectModel: input.architectModel,
   });
   const reply = typeof run.reply === 'string' ? run.reply : String(run.message || '');
   return run.ok
-    ? { ok: true, source: run.source || channel, reply, sessionId: run.sessionId, route: 'subscription-cli', failoverFrom: input.failoverFrom || null }
+  ? {
+      ok: true,
+      source: run.source || channel,
+      reply,
+      sessionId: run.sessionId,
+      route: 'subscription-cli',
+      failoverFrom: input.failoverFrom || null,
+      answeredBy: run.answeredBy || channel,
+      model: run.model || 'default',
+    }
     : {
       ok: false,
       source: run.source || channel,
@@ -133,6 +143,15 @@ function resolveRequestedProvider(input) {
   if (explicit === 'auto' || !explicit) return 'auto';
   if (ARCHITECT_FAILOVER_PROVIDERS.includes(explicit)) return explicit;
   return String(input.channel || 'cursor').toLowerCase();
+}
+
+export function architectModelForProvider(input, provider) {
+  const model = input.architectModel ? String(input.architectModel).trim() : '';
+  if (!model) return undefined;
+  const requested = resolveRequestedProvider(input);
+  if (requested === 'auto') return undefined;
+  const owner = String(input.channel || requested).toLowerCase();
+  return provider === owner ? model : undefined;
 }
 
 /**
@@ -157,6 +176,7 @@ export async function runArchitectWithFailover(input, deps = {}) {
     return {
       ...run,
       answeredBy: run.ok ? single : null,
+      model: run.model || 'default',
       failoverFrom: null,
       attempts: [{ provider: single, class: run.class || (run.ok ? 'ok' : 'unknown'), retryAt: run.retryAt || null }],
     };
@@ -185,6 +205,7 @@ export async function runArchitectWithFailover(input, deps = {}) {
     const hadClaudeAttempt = attempts.some((a) => a.provider === 'claude');
     const run = await runCli({
       ...input,
+      architectModel: architectModelForProvider(input, provider),
       channel: provider,
       connectorId: provider,
       claudeBound: input.claudeBound === true && provider === 'claude' && !hadClaudeAttempt,
@@ -209,6 +230,7 @@ export async function runArchitectWithFailover(input, deps = {}) {
       return {
         ...run,
         answeredBy,
+        model: run.model || 'default',
         failoverFrom,
         attempts,
         failoverWarning: buildFailoverWarning({ answeredBy, attempts: [...attempts.slice(0, -1), ...skippedBlocked], lang }),

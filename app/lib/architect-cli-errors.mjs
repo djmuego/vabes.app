@@ -26,22 +26,174 @@ function extractCliFailureDetail(stderr, stdout, spawnError) {
   return capDetail(maskArchitectCliSecrets(raw));
 }
 
-const LIMIT_RX = /usage limit|rate limit|quota|try again at/i;
+const LIMIT_RX = /usage limit|rate limit|quota|try again at|hit your [\w\s]*limit|limit reached/i;
 const AUTH_RX = /not logged in|login required|unauthorized/i;
 
-/** @param {string} text */
-export function parseArchitectLimitRetryAt(text) {
-  const m = String(text || '').match(/try again at\s+(.+?)(?:\.(?:\s|$)|$)/i);
+function parseClock12Token(s) {
+  const m = String(s || '').trim().match(/^(\d{1,2})(?::(\d{2}))?\s*(am|pm)$/i);
   if (!m) return null;
-  const normalized = m[1].trim().replace(/(\d+)(st|nd|rd|th)/gi, '$1');
-  const d = new Date(normalized);
-  if (Number.isNaN(d.getTime())) return null;
+  let h = Number(m[1]);
+  const min = m[2] != null ? Number(m[2]) : 0;
+  if (h < 1 || h > 12 || min < 0 || min > 59) return null;
+  const ap = m[3].toLowerCase();
+  if (h === 12) h = ap === 'am' ? 0 : 12;
+  else if (ap === 'pm') h += 12;
+  return { hour: h, minute: min };
+}
+
+function parseClock24Token(s) {
+  const m = String(s || '').trim().match(/^(\d{1,2}):(\d{2})$/);
+  if (!m) return null;
+  const hour = Number(m[1]);
+  const minute = Number(m[2]);
+  if (hour > 23 || minute > 59) return null;
+  return { hour, minute };
+}
+
+function parseClockToken(s) {
+  return parseClock12Token(s) || parseClock24Token(s);
+}
+
+function isoFromParts({ year, month, day, hour, minute, offsetMin }) {
   const pad = (n) => String(n).padStart(2, '0');
-  const offMin = -d.getTimezoneOffset();
-  const sign = offMin >= 0 ? '+' : '-';
-  const oh = pad(Math.floor(Math.abs(offMin) / 60));
-  const om = pad(Math.abs(offMin) % 60);
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}${sign}${oh}:${om}`;
+  const sign = offsetMin >= 0 ? '+' : '-';
+  const oh = pad(Math.floor(Math.abs(offsetMin) / 60));
+  const om = pad(Math.abs(offsetMin) % 60);
+  return `${year}-${pad(month)}-${pad(day)}T${pad(hour)}:${pad(minute)}:00${sign}${oh}:${om}`;
+}
+
+function zoneOffsetMinutesAt(zoneName, utcMs) {
+  if (!zoneName) return null;
+  try {
+    new Intl.DateTimeFormat('en-US', { timeZone: zoneName }).format(new Date(utcMs));
+  } catch {
+    return null;
+  }
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone: zoneName,
+    timeZoneName: 'longOffset',
+    hour: 'numeric',
+  }).formatToParts(new Date(utcMs));
+  const label = parts.find((p) => p.type === 'timeZoneName')?.value || '';
+  const m = label.match(/GMT([+-])(\d{1,2})(?::(\d{2}))?/);
+  if (!m) return null;
+  const sign = m[1] === '+' ? 1 : -1;
+  return sign * (Number(m[2]) * 60 + (m[3] != null ? Number(m[3]) : 0));
+}
+
+function calendarYmdInZone(utcMs, zoneName) {
+  if (!zoneName) {
+    const d = new Date(utcMs);
+    return { year: d.getFullYear(), month: d.getMonth() + 1, day: d.getDate() };
+  }
+  try {
+    const parts = new Intl.DateTimeFormat('en-US', {
+      timeZone: zoneName,
+      year: 'numeric',
+      month: 'numeric',
+      day: 'numeric',
+    }).formatToParts(new Date(utcMs));
+    const pick = (type) => Number(parts.find((p) => p.type === type)?.value);
+    return { year: pick('year'), month: pick('month'), day: pick('day') };
+  } catch {
+    return null;
+  }
+}
+
+function incrementYmd({ year, month, day }) {
+  const t = Date.UTC(year, month - 1, day + 1);
+  const d = new Date(t);
+  return { year: d.getUTCFullYear(), month: d.getUTCMonth() + 1, day: d.getUTCDate() };
+}
+
+function zonedWallToUtc({ year, month, day, hour, minute, zoneName }) {
+  let roughUtc = Date.UTC(year, month - 1, day, hour, minute);
+  let offsetMin = zoneName
+    ? zoneOffsetMinutesAt(zoneName, roughUtc)
+    : -new Date(roughUtc).getTimezoneOffset();
+  if (offsetMin == null) return null;
+  let utcMs = roughUtc - offsetMin * 60_000;
+  for (let i = 0; i < 4; i++) {
+    const atInstant = zoneName
+      ? zoneOffsetMinutesAt(zoneName, utcMs)
+      : -new Date(utcMs).getTimezoneOffset();
+    if (atInstant == null) return null;
+    if (atInstant === offsetMin) break;
+    offsetMin = atInstant;
+    utcMs = Date.UTC(year, month - 1, day, hour, minute) - offsetMin * 60_000;
+  }
+  return { utcMs, offsetMin };
+}
+
+function parseResetsClause(clause, nowMs) {
+  const text = String(clause || '').replace(/[\u00b7\u2022\uFF65]/g, ' ').trim();
+  const zoneM = text.match(/\(([A-Za-z0-9_/+-]+)\)\s*$/);
+  const zoneName = zoneM ? zoneM[1] : '';
+  const body = zoneM ? text.slice(0, zoneM.index).trim() : text;
+  const today = calendarYmdInZone(nowMs, zoneName);
+  if (!today) return null;
+
+  const monthNames = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, oct: 10, nov: 11, dec: 12 };
+  let year = today.year;
+  let month = today.month;
+  let day = today.day;
+  let clockPart = body;
+  const dateM = body.match(/^([A-Za-z]{3,9})\s+(\d{1,2}),\s*(.+)$/i);
+  if (dateM) {
+    const mon = monthNames[dateM[1].slice(0, 3).toLowerCase()];
+    if (!mon) return null;
+    month = mon;
+    day = Number(dateM[2]);
+    clockPart = dateM[3].trim();
+    year = today.year;
+    if (mon < today.month || (mon === today.month && day < today.day)) year += 1;
+  }
+  const clock = parseClockToken(clockPart);
+  if (!clock) return null;
+
+  const wall = { year, month, day, hour: clock.hour, minute: clock.minute, zoneName };
+  let built = zonedWallToUtc(wall);
+  if (!built) return null;
+  if (built.utcMs <= nowMs) {
+    if (dateM) {
+      let bumpYear = year + 1;
+      for (;;) {
+        built = zonedWallToUtc({ ...wall, year: bumpYear });
+        if (!built) return null;
+        if (built.utcMs > nowMs) {
+          return isoFromParts({ ...wall, year: bumpYear, offsetMin: built.offsetMin });
+        }
+        bumpYear += 1;
+        if (bumpYear > year + 8) return null;
+      }
+    }
+    const next = incrementYmd({ year, month, day });
+    built = zonedWallToUtc({ ...wall, ...next });
+    if (!built) return null;
+    return isoFromParts({ ...wall, ...next, offsetMin: built.offsetMin });
+  }
+  return isoFromParts({ ...wall, offsetMin: built.offsetMin });
+}
+
+/** @param {string} text @param {number} [nowMs] */
+export function parseArchitectLimitRetryAt(text, nowMs = Date.now()) {
+  const raw = String(text || '');
+  const m = raw.match(/try again at\s+(.+?)(?:\.(?:\s|$)|$)/i);
+  if (m) {
+    const normalized = m[1].trim().replace(/(\d+)(st|nd|rd|th)/gi, '$1');
+    const d = new Date(normalized);
+    if (!Number.isNaN(d.getTime())) {
+      const pad = (n) => String(n).padStart(2, '0');
+      const offMin = -d.getTimezoneOffset();
+      const sign = offMin >= 0 ? '+' : '-';
+      const oh = pad(Math.floor(Math.abs(offMin) / 60));
+      const om = pad(Math.abs(offMin) % 60);
+      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}${sign}${oh}:${om}`;
+    }
+  }
+  const resets = raw.match(/resets\s+(.+?)(?:\s*$|[\n\r])/i);
+  if (resets) return parseResetsClause(resets[1], nowMs);
+  return null;
 }
 
 const CHANNEL_LABEL = Object.freeze({
@@ -72,6 +224,7 @@ export function classifyCliFailure(input = {}) {
   const spawnError = input.spawnError || null;
   const signal = input.signal || null;
   const exitCode = input.exitCode ?? null;
+  const nowMs = typeof input.nowMs === 'number' ? input.nowMs : Date.now();
   const stdout = String(input.stdout || '');
   const stderr = String(input.stderr || '');
   const combined = [stderr, stdout].filter(Boolean).join('\n');
@@ -87,7 +240,7 @@ export function classifyCliFailure(input = {}) {
     return { class: 'usage', retryAt: null, detail };
   }
   if (LIMIT_RX.test(combined)) {
-    return { class: 'limit', retryAt: parseArchitectLimitRetryAt(combined), detail };
+    return { class: 'limit', retryAt: parseArchitectLimitRetryAt(combined, nowMs), detail };
   }
   if (AUTH_RX.test(combined)) {
     return { class: 'auth', retryAt: null, detail };

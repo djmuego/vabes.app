@@ -116,6 +116,42 @@ test('planning architect CLI failure logs architect-channel line on main thread'
   }
 });
 
+test('planning rejects invalid architectModel before any CLI spawn', async () => {
+  let spawns = 0;
+  setPlanningArchitectCliSpawnForTests((cmd) => {
+    spawns += 1;
+    return { status: 0, stdout: 'ok', stderr: '' };
+  });
+  try {
+    const { brain } = setup({ licenseActive: true });
+    const unknown = (await brain.handle({
+      op: 'chat',
+      context: 'planning',
+      architectProvider: 'claude',
+      architectModel: 'gpt-99',
+      text: 'ping',
+      project: 'vabes',
+      lang: 'ru',
+    })).data;
+    assert.equal(unknown.ok, false);
+    assert.equal(unknown.error, 'invalid-model');
+    const forbidden = (await brain.handle({
+      op: 'chat',
+      context: 'planning',
+      architectProvider: 'claude',
+      architectModel: 'op us',
+      text: 'ping',
+      project: 'vabes',
+      lang: 'ru',
+    })).data;
+    assert.equal(forbidden.ok, false);
+    assert.equal(forbidden.error, 'invalid-model');
+    assert.equal(spawns, 0);
+  } finally {
+    setPlanningArchitectCliSpawnForTests(null);
+  }
+});
+
 test('planning architect CLI failure returns ok:false with error class', async () => {
   setPlanningArchitectCliSpawnForTests((cmd, args) => {
     if (cmd === 'where.exe') return { status: 0, stdout: 'C:\\bin\\codex.exe', stderr: '' };

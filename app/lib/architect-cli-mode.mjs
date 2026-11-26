@@ -33,9 +33,10 @@ export function buildArchitectChannelArgs(input = {}) {
   const channel = String(input.channel || 'cursor').toLowerCase();
   const mode = normalizeArchitectMode(input.mode);
   const mcpConfig = input.mcpConfigPath ? String(input.mcpConfigPath) : '';
+  const modelOverride = input.architectModel ? String(input.architectModel).trim() : '';
   if (channel === 'claude') {
     if (mode === 'work') {
-      return [
+      const work = [
         '--permission-mode', 'auto',
         '--permission-prompts', 'none',
         '--strict-mcp-config',
@@ -43,22 +44,25 @@ export function buildArchitectChannelArgs(input = {}) {
         '--setting-sources', 'project,local',
         '--allowedTools', VABES_MCP_SERVER_RULE,
       ];
+      return modelOverride ? [...work, '--model', modelOverride] : work;
     }
-    return [
+    const advice = [
       '--restricted',
       '--permission-prompts', 'none',
       '--strict-mcp-config',
       ...(mcpConfig ? ['--mcp-config', mcpConfig] : []),
       '--allowedTools', VABES_MCP_READ_TOOL_NAMES.map((name) => VABES_MCP_TOOL_PREFIX + name).join(','),
     ];
+    return modelOverride ? [...advice, '--model', modelOverride] : advice;
   }
   if (channel === 'codex') {
-    return mode === 'work'
+    const base = mode === 'work'
       ? ['exec', '--skip-git-repo-check', '--approve-for-me']
       : ['exec', '--skip-git-repo-check', '--sandbox', 'read-only'];
+    return modelOverride ? [...base, '-m', modelOverride] : base;
   }
   if (channel === 'cursor') {
-    const modelFlag = ['--output-format', 'text', '--model', 'composer-2.5'];
+    const modelFlag = ['--output-format', 'text', '--model', modelOverride || 'composer-2.5'];
     return mode === 'work'
       ? ['--trust', '-p', ...modelFlag, '--auto-review']
       : ['--trust', '-p', ...modelFlag, '--mode', 'ask'];

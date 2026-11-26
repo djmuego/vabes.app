@@ -62,6 +62,94 @@ test('parseArchitectLimitRetryAt parses spec sample', () => {
   assert.match(String(iso), /^2026-11-17T06:15:00/);
 });
 
+test('classifier: Claude session limit with resets time', () => {
+  const fixed = new Date('2026-11-19T10:00:00+08:00').getTime();
+  const text = "You've hit your session limit · resets 7:10pm (Asia/Singapore)";
+  const r = classifyCliFailure({ channel: 'claude', exitCode: 1, stderr: text, nowMs: fixed });
+  assert.equal(r.class, 'limit');
+  assert.match(String(r.retryAt), /T19:10:00\+08:00$/);
+});
+
+test('parseArchitectLimitRetryAt: resets with damaged separator', () => {
+  const fixed = new Date('2026-11-19T10:00:00+08:00').getTime();
+  const iso = parseArchitectLimitRetryAt("hit your session limit\uFF65 resets 7:10pm (Asia/Singapore)", fixed);
+  assert.match(String(iso), /T19:10:00\+08:00$/);
+});
+
+test('parseArchitectLimitRetryAt: resets 24-hour clock', () => {
+  const fixed = new Date('2026-11-19T10:00:00+08:00').getTime();
+  const iso = parseArchitectLimitRetryAt("You've hit your session limit · resets 19:10 (Asia/Singapore)", fixed);
+  assert.match(String(iso), /T19:10:00\+08:00$/);
+});
+
+test('parseArchitectLimitRetryAt: rejects unreadable resets clock', () => {
+  const fixed = new Date('2026-11-19T10:00:00+08:00').getTime();
+  assert.equal(parseArchitectLimitRetryAt("resets not-a-time (Asia/Singapore)", fixed), null);
+});
+
+test('parseArchitectLimitRetryAt: rejects invalid 12-hour values', () => {
+  const fixed = new Date('2026-11-19T10:00:00+08:00').getTime();
+  assert.equal(parseArchitectLimitRetryAt("resets 25pm (Asia/Singapore)", fixed), null);
+});
+
+test('parseArchitectLimitRetryAt: past dated reset rolls to next year', () => {
+  const fixed = new Date('2026-11-19T10:00:00+08:00').getTime();
+  const iso = parseArchitectLimitRetryAt("resets Nov 18, 9am (Asia/Singapore)", fixed);
+  assert.match(String(iso), /^2027-11-18T09:00:00\+08:00$/);
+});
+
+test('parseArchitectLimitRetryAt: IANA Europe/London summer offset', () => {
+  const fixed = Date.UTC(2026, 6, 15, 12, 0);
+  const iso = parseArchitectLimitRetryAt("resets 3pm (Europe/London)", fixed);
+  assert.match(String(iso), /^2026-07-15T15:00:00\+01:00$/);
+});
+
+test('parseArchitectLimitRetryAt: IANA America/Los_Angeles rolls to next day when past', () => {
+  const fixed = Date.UTC(2026, 0, 15, 20, 0);
+  const iso = parseArchitectLimitRetryAt("resets 10am (America/Los_Angeles)", fixed);
+  assert.match(String(iso), /^2026-01-16T10:00:00-08:00$/);
+});
+
+test('parseArchitectLimitRetryAt: IANA America/Los_Angeles same-day evening reset', () => {
+  const fixed = Date.UTC(2026, 0, 16, 4, 0);
+  const iso = parseArchitectLimitRetryAt("resets 10pm (America/Los_Angeles)", fixed);
+  assert.match(String(iso), /^2026-01-15T22:00:00-08:00$/);
+});
+
+test('parseArchitectLimitRetryAt: IANA America/Los_Angeles DST offset at reset instant', () => {
+  const fixed = Date.UTC(2026, 2, 7, 20, 0);
+  const iso = parseArchitectLimitRetryAt("resets Mar 9, 9am (America/Los_Angeles)", fixed);
+  assert.match(String(iso), /^2026-03-09T09:00:00-07:00$/);
+});
+
+test('parseArchitectLimitRetryAt: IANA America/Los_Angeles same-day 9am on spring-forward Sunday', () => {
+  const fixed = Date.UTC(2026, 2, 8, 12, 0);
+  const iso = parseArchitectLimitRetryAt("resets 9am (America/Los_Angeles)", fixed);
+  assert.match(String(iso), /^2026-03-08T09:00:00-07:00$/);
+});
+
+test('parseArchitectLimitRetryAt: unknown IANA zone returns null without throwing', () => {
+  const fixed = Date.UTC(2026, 2, 8, 12, 0);
+  assert.equal(parseArchitectLimitRetryAt("resets 9am (Bogus/Zone)", fixed), null);
+});
+
+test('classifier: limit with bogus zone does not throw', () => {
+  const fixed = Date.UTC(2026, 2, 8, 12, 0);
+  const r = classifyCliFailure({
+    channel: 'claude',
+    exitCode: 1,
+    stderr: "You've hit your session limit · resets 9am (Bogus/Zone)",
+    nowMs: fixed,
+  });
+  assert.equal(r.class, 'limit');
+  assert.equal(r.retryAt, null);
+});
+
+test('DEFAULT failover order is claude codex cursor', async () => {
+  const { DEFAULT_FAILOVER_ORDER } = await import('./architect-provider-health.mjs');
+  assert.deepEqual([...DEFAULT_FAILOVER_ORDER], ['claude', 'codex', 'cursor']);
+});
+
 test('failure messages name the cause', () => {
   const msg = architectCliFailureMessage({
     channel: 'codex',

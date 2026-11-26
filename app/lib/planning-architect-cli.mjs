@@ -397,6 +397,7 @@ import {
   normalizeArchitectMode,
   rejectsShellWithPromptArgv,
 } from './architect-cli-mode.mjs';
+import { architectModelRejectedMessage } from './architect-provider-models.mjs';
 import { ensureArchitectMcpConfig } from './architect-mcp-config.mjs';
 
 /**
@@ -408,6 +409,7 @@ function failPlanningCli(channel, lang, fields) {
   const ms = fields.ms ?? null;
   const exitCode = fields.exitCode ?? null;
   const projectKey = fields.projectKey ? String(fields.projectKey) : null;
+  const model = fields.model || null;
   appendArchitectChannelJournal({
     channel,
     ok: false,
@@ -416,7 +418,12 @@ function failPlanningCli(channel, lang, fields) {
     ms,
     detail: classified.detail,
     projectKey,
+    model,
+    answeredBy: channel,
   });
+  const usageModel = classified?.class === 'usage' && fields.architectModel
+    ? architectModelRejectedMessage(channel, fields.architectModel, lang)
+    : null;
   return {
     ok: false,
     source: channel,
@@ -425,7 +432,8 @@ function failPlanningCli(channel, lang, fields) {
     detail: classified.detail,
     exitCode,
     ms,
-    message: architectCliFailureMessage({ channel, lang, classified }),
+    model: model || (fields.architectModel ? fields.architectModel : null),
+    message: usageModel || architectCliFailureMessage({ channel, lang, classified }),
   };
 }
 
@@ -580,11 +588,13 @@ export function runPlanningArchitectCli(input = {}) {
   const claudeBound = channel === 'claude' && input.claudeBound === true;
   const claudeResumeId = claudeBound && /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(String(input.claudeSessionId || ''))
     ? String(input.claudeSessionId) : '';
-  const modeArgs = buildArchitectChannelArgs({ channel, mode: architectMode, mcpConfigPath });
-  if (channel === 'cursor' && CHANNELS.cursor.model) {
+  const architectModel = input.architectModel ? String(input.architectModel).trim() : '';
+  const modeArgs = buildArchitectChannelArgs({ channel, mode: architectMode, mcpConfigPath, architectModel: architectModel || undefined });
+  if (channel === 'cursor' && !architectModel && CHANNELS.cursor.model) {
     const idx = modeArgs.indexOf('--model');
     if (idx >= 0) modeArgs[idx + 1] = String(CHANNELS.cursor.model);
   }
+  const modelUsed = architectModel || 'default';
   const args = [
     ...(cursorNative ? [cursorNative.entry] : []),
     ...modeArgs,
@@ -629,6 +639,8 @@ export function runPlanningArchitectCli(input = {}) {
       exitCode: run.status,
       ms,
       projectKey,
+      architectModel,
+      model: modelUsed,
     });
   }
   if (run.error) {
@@ -637,6 +649,8 @@ export function runPlanningArchitectCli(input = {}) {
       exitCode: run.status ?? null,
       ms,
       projectKey,
+      architectModel,
+      model: modelUsed,
     });
   }
   if (run.status !== 0) {
@@ -645,6 +659,8 @@ export function runPlanningArchitectCli(input = {}) {
       exitCode: run.status,
       ms,
       projectKey,
+      architectModel,
+      model: modelUsed,
     });
   }
   if (channel === 'codex' && spawnImpl === spawnSync && !lastMessage) {
@@ -653,6 +669,8 @@ export function runPlanningArchitectCli(input = {}) {
       exitCode: run.status,
       ms,
       projectKey,
+      architectModel,
+      model: modelUsed,
     });
   }
   if (claudeBound) {
@@ -693,6 +711,8 @@ export function runPlanningArchitectCli(input = {}) {
     projectKey,
     detail: '',
     class: null,
+    model: modelUsed,
+    answeredBy: channel,
   });
   return {
     ok: true,
@@ -700,6 +720,8 @@ export function runPlanningArchitectCli(input = {}) {
     reply,
     exitCode: run.status || 0,
     ms,
+    model: modelUsed,
+    answeredBy: channel,
     ...(historyTrimmed ? { historyTrimmed: true } : {}),
   };
 }
