@@ -1,0 +1,11 @@
+--- a/sync-logs.ps1
++++ b/sync-logs.ps1
+@@ -31,7 +31,7 @@
+ # 1) Циклы — по провайдеру: <vendor>\loops\<NN>-<проект>-<цикл>
+ try {
+   $lanes = (Get-Content 'D:\project\AI-Assistant-Luna\tools\loops-monitor\lanes.json' -Raw -Encoding UTF8 | ConvertFrom-Json).lanes
+-  foreach ($l in $lanes) { $name = ('{0:D2}-{1}-{2}' -f $l.n, $l.key, ($l.lane.ToLower() -replace '\s+','-')); Mirror 'loops' (Join-Path $l.dir 'logs') (Join-Path $L "$($l.vendor)\loops\$name") }
++  foreach ($lane in $lanes) { $name = ('{0:D2}-{1}-{2}' -f $lane.n, $lane.key, ($lane.lane.ToLower() -replace '\s+','-')); Mirror 'loops' (Join-Path $lane.dir 'logs') (Join-Path $L "$($lane.vendor)\loops\$name") }
+ } catch { $errors += "lanes.json: $_" }
+ 
+ # 2) CLI-сессии на этом ПК (циклы + твои чаты в терминале)

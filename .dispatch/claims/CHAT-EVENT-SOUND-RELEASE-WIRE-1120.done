@@ -1,0 +1,19 @@
+{
+  "task": "CHAT-EVENT-SOUND-RELEASE-WIRE-1120",
+  "status": "RELEASED_EXACT_PATCH_READY",
+  "owner": "Codex manual exact sound patch",
+  "at": "2026-11-20T19:06:25.9371943+08:00",
+  "worktree": ".worktrees/codex-chat-sounds-1119",
+  "base": "a610867d10660bca78514707c09ab5dd4ab0553a",
+  "files": [
+    "tools/prepare-chat-event-sound-release-wire-1120.mjs",
+    "docs/audit-2026-11-11/evidence/chat-event-sound-release-wire-1120/probe.mjs",
+    "docs/audit-2026-11-11/evidence/chat-event-sound-release-wire-1120/report.en.md",
+    "docs/audit-2026-11-11/evidence/chat-event-sound-release-wire-1120/owner.patch",
+    "docs/audit-2026-11-11/evidence/chat-event-sound-release-wire-1120/manifest.json",
+    ".tmp/chat-event-sound-release-wire-1120/"
+  ],
+  "scope": "Exact patch/generator/probe/evidence only. Read common preimage from UI owner release-preflight; prepare source hooks in disposable copies only. Shared and author source/live/settings/provider/cycles/restart/merge/deploy excluded.",
+  "revision": "8be8dbe3a143d4e22aeff15e36dd11f57f4dd022",
+  "result": "One app/index.html patch02745c16079dee4b99ab4f890cd0bce4f70be8816c80323af2881194f3e396f0 on common preimage8a5b413b produces d48976faf88a6acf5a2ff480f6e8c78b6f43accb5b5968bf3984644401a711ad.21/21 focused and independent21/21, full HTML Edge with stub routes/devices; no asset deltas. Source parity and live asset delivery remain release-owner gates."
+}

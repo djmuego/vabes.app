@@ -1,0 +1,19 @@
+{
+  "task": "SOUND-RELEASE-CONTRACT-1120",
+  "status": "RELEASED_OFFLINE_CONTRACT_DONE",
+  "owner": "Codex sound package contract",
+  "at": "2026-11-20T20:53:10.6079828+08:00",
+  "worktree": ".worktrees/codex-chat-sounds-1119",
+  "base": "8be8dbe3a143d4e22aeff15e36dd11f57f4dd022",
+  "files": [
+    "docs/audit-2026-11-11/evidence/sound-release-contract-1120/contract.mjs",
+    "docs/audit-2026-11-11/evidence/sound-release-contract-1120/contract.test.mjs",
+    "docs/audit-2026-11-11/evidence/sound-release-contract-1120/inventory.json",
+    "docs/audit-2026-11-11/evidence/sound-release-contract-1120/results.json",
+    "docs/audit-2026-11-11/evidence/chat-event-sound-release-wire-1120/report.en.md",
+    ".tmp/sound-release-contract-1120/"
+  ],
+  "scope": "Offline packaged cue URL/checksum fixtures, actual accepted source hook VM and installer/source-rebuild inventory. Adapter/shared sources/voice/release browser/live/Cursor K queue+claims/providers/cycles/deploy/restart read-only.",
+  "revision": "475e47b7cf408e2d9aeacec19a38c36df6d1b863",
+  "result": "11/11 local contract tests and independent11/11 PASS on accepted d48976fa/e3773f55.3 exact app/brand WAV routes/checksums/MIME plus actual accepted send/native+local mic/dedupe/mute/gesture VM checks; source-rebuild/installer inventory recorded. Adapter/shared sources and Cursor K untouched. Installer target, dispatcher+assets promotion and source/build parity remain owner dependencies."
+}

@@ -1,6 +1,5 @@
 using System;
 using System.IO;
-using System.Diagnostics;
 using System.Collections.Generic;
 using System.Net.Http;
 using System.Threading;
@@ -11,7 +10,6 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
-using System.Windows.Media.Animation;
 using System.Windows.Threading;
 using System.Runtime.InteropServices;
 using Forms=System.Windows.Forms;
@@ -19,26 +17,12 @@ using Forms=System.Windows.Forms;
 namespace VabesCompanion {
   public sealed class Preferences {
     public double Left=-1,Top=-1,Size=96;
-    public bool Motion=true,AlwaysOnTop=true,Sound=true,FlightSound=true,IdleWalk=true;
+    public bool Motion=true,AlwaysOnTop=true,Sound=true,FlightSound=true;
     public Dictionary<string,string> SoundAssignments;
-    public string Language="ru",Mode="auto",Behavior="balanced";
+    public string Language="ru",Mode="auto",Behavior="balanced",HeroId="01-vabes";
     public double Volume=0.5,Opacity=1;
     public int AttentionIdleSeconds=60,AttentionRepeatSeconds=300,AttentionMaxCalls=3;
-    public int IdleWalkDistance=16;
-    public int Version=3;
-  }
-  // Pure, bounded walking math. It never reads input, writes preferences, or plays audio.
-  internal static class OwlIdleWalk {
-    public const double Seconds=6.8,MinimumIdleSeconds=15,GapSeconds=90;
-    public static bool Allowed(bool enabled,bool motion,bool animations,bool visible,bool docked,bool dashboard,bool busy,bool dragging,bool placing,bool closing,bool connected,bool snapshot,bool idleMood,double idle){return enabled&&motion&&animations&&visible&&!docked&&!dashboard&&!busy&&!dragging&&!placing&&!closing&&connected&&snapshot&&idleMood&&idle>=MinimumIdleSeconds;}
-    public static double Reach(Point home,Rect area,Size size,int distance,int direction){if(home.X<area.Left||home.Y<area.Top||home.X+size.Width>area.Right||home.Y+size.Height>area.Bottom)return 0;double left=Math.Max(0,home.X-area.Left-4),right=Math.Max(0,area.Right-size.Width-home.X-4),room=direction<0?left:right;if(room<5){direction=-direction;room=direction<0?left:right;}return room<5?0:direction*Math.Min(Math.Max(5,Math.Min(24,distance)),room);}
-    public static double Offset(double phase,double reach){phase=double.IsNaN(phase)||double.IsInfinity(phase)?0:Math.Max(0,Math.Min(1,phase));return phase==0||phase==1?0:reach*Math.Pow(Math.Sin(Math.PI*phase),2);}
-    public static double Velocity(double phase,double reach){phase=double.IsNaN(phase)||double.IsInfinity(phase)?0:Math.Max(0,Math.Min(1,phase));return phase==0||phase==1?0:reach*Math.PI/Seconds*Math.Sin(2*Math.PI*phase);}
-    public static void SelfTest(){
-      if(!Allowed(true,true,true,true,false,false,false,false,false,false,true,true,true,15))throw new Exception("Idle walk eligibility failed");
-      for(int n=0;n<14;n++){var v=new[]{true,true,true,true,false,false,false,false,false,false,true,true,true};if(n<13)v[n]=!v[n];if(Allowed(v[0],v[1],v[2],v[3],v[4],v[5],v[6],v[7],v[8],v[9],v[10],v[11],v[12],n==13?14:15))throw new Exception("Idle walk suppression failed");}
-      foreach(var area in new[]{new Rect(0,0,1920,1040),new Rect(-1920,-100,1920,1040),new Rect(0,0,110,110)})foreach(int direction in new[]{-1,1}){var size=new Size(96,96);var home=new Point(area.Right-size.Width-4,area.Bottom-size.Height-4);double reach=Reach(home,area,size,24,direction);for(int n=0;n<=1000;n++){double p=n/1000.0,x=home.X+Offset(p,reach),speed=Velocity(p,reach);if(x<area.Left||x+size.Width>area.Right||Math.Abs(x-home.X)>24.0001||Math.Abs(speed)>12)throw new Exception("Idle walk bounds failed");}if(Offset(0,reach)!=0||Offset(1,reach)!=0||Velocity(0,reach)!=0||Velocity(1,reach)!=0)throw new Exception("Idle walk exact return failed");}
-    }
+    public int Version=4;
   }
   // One visual notice per incident. A brief clear poll does not re-arm it.
   internal sealed class OwlIncidentLatch {
@@ -130,20 +114,15 @@ namespace VabesCompanion {
   public sealed class OwlWindow:Window {
     readonly string root,stateFile;
     readonly Preferences prefs;
-    readonly OwlAvatar owl;
+    readonly DesktopAvatar owl;
     readonly DispatcherTimer polling=new DispatcherTimer(),docking=new DispatcherTimer(),speechTimer=new DispatcherTimer(),singleClickTimer=new DispatcherTimer(),audioTick=new DispatcherTimer();
-    System.Windows.Controls.Primitives.Popup eventBubble,flightBubble;
-    bool flightIsAttention;
-    string flightBubbleText="";
+    System.Windows.Controls.Primitives.Popup eventBubble;
     OwlBridge bridge;
-    bool docked,placing,skipClickRelease;
-    bool flightBusy,flightAnimating,closing,walkAnimating,walkBubbleNudge;
-    int walkGeneration,walkSerial;
-    Point walkHome;
-    DateTime nextIdleWalk=DateTime.UtcNow.AddSeconds(OwlIdleWalk.GapSeconds);
+    bool docked,skipClickRelease;
+    bool flightBusy,closing;
     string flightSummary="";
     long flightAt;
-    DateTime lastAttentionFlight=DateTime.UtcNow;
+    DateTime lastAttentionCall=DateTime.UtcNow;
     bool attentionBored,attentionWaiting,attentionPairPlaying,lastDashboardVisible,importBusy;
     int attentionAttempts,attentionGeneration;
     long attentionCallAt;
@@ -177,27 +156,27 @@ namespace VabesCompanion {
       testing=test;diagnostics=diagnose;root=Path.GetFullPath(Path.Combine(AppDomain.CurrentDomain.BaseDirectory,".."));stateFile=Path.Combine(root,".tmp","owl-widget-state.json");
       customSounds=new CustomOwlSounds(Path.Combine(root,".tmp","owl-custom-sounds"),Path.Combine(root,"widget","sounds"));
       try{var raw=File.ReadAllText(stateFile);prefs=json.Deserialize<Preferences>(raw);if(!raw.Contains("\"Version\"")){prefs.Size=96;prefs.Version=2;}}catch{prefs=new Preferences();}
-      if(prefs==null)prefs=new Preferences();prefs.Size=Math.Max(64,Math.Min(160,prefs.Size));prefs.Volume=Math.Max(0,Math.Min(1,prefs.Volume));prefs.Opacity=ClampOpacity(prefs.Opacity);prefs.AlwaysOnTop=true;prefs.IdleWalkDistance=Math.Max(5,Math.Min(24,prefs.IdleWalkDistance));prefs.AttentionMaxCalls=Math.Max(0,Math.Min(10,prefs.AttentionMaxCalls));prefs.AttentionIdleSeconds=Math.Max(30,Math.Min(600,prefs.AttentionIdleSeconds));if(prefs.AttentionRepeatSeconds!=0)prefs.AttentionRepeatSeconds=Math.Max(60,Math.Min(3600,prefs.AttentionRepeatSeconds));if(prefs.Mode!="auto"&&prefs.Mode!="desktop"&&prefs.Mode!="hidden")prefs.Mode="auto";if(prefs.Behavior!="calm"&&prefs.Behavior!="balanced"&&prefs.Behavior!="active")prefs.Behavior="balanced";prefs.Version=3;
+      if(prefs==null)prefs=new Preferences();prefs.Size=Math.Max(64,Math.Min(160,prefs.Size));prefs.Volume=Math.Max(0,Math.Min(1,prefs.Volume));prefs.Opacity=ClampOpacity(prefs.Opacity);prefs.AlwaysOnTop=true;prefs.AttentionMaxCalls=Math.Max(0,Math.Min(10,prefs.AttentionMaxCalls));prefs.AttentionIdleSeconds=Math.Max(30,Math.Min(600,prefs.AttentionIdleSeconds));if(prefs.AttentionRepeatSeconds!=0)prefs.AttentionRepeatSeconds=Math.Max(60,Math.Min(3600,prefs.AttentionRepeatSeconds));if(prefs.Mode!="auto"&&prefs.Mode!="desktop"&&prefs.Mode!="hidden")prefs.Mode="auto";if(prefs.Behavior!="calm"&&prefs.Behavior!="balanced"&&prefs.Behavior!="active")prefs.Behavior="balanced";prefs.Version=3;
       NormalizeSoundAssignments();
       Title="Vabes — Owl companion";Width=Height=prefs.Size;WindowStyle=WindowStyle.None;ResizeMode=ResizeMode.NoResize;AllowsTransparency=true;Background=Brushes.Transparent;ShowInTaskbar=diagnostics;ShowActivated=false;Topmost=true;Opacity=prefs.Opacity;UseLayoutRounding=false;
       string iconPath=Path.Combine(root,"widget","VabesWidget.ico");if(File.Exists(iconPath))try{Icon=BitmapFrame.Create(new Uri(iconPath));}catch{}
-      owl=new OwlAvatar(Path.Combine(root,"widget","owl-avatar.svg")){Width=prefs.Size,Height=prefs.Size,Motion=EffectiveMotion,EventOnly=false,Cursor=Cursors.Hand};Content=owl;
+      owl=new DesktopAvatar(prefs.HeroId){Width=prefs.Size,Height=prefs.Size,Behavior=prefs.Behavior,Motion=EffectiveMotion,Cursor=Cursors.Hand};Content=owl;prefs.HeroId=owl.HeroId;
       SizeChanged+=delegate{owl.Width=ActualWidth;owl.Height=ActualHeight;};
       speechTimer.Interval=TimeSpan.FromSeconds(6.5);speechTimer.Tick+=delegate{CloseEventBubble();};
       singleClickTimer.Interval=TimeSpan.FromMilliseconds(Forms.SystemInformation.DoubleClickTime+30);singleClickTimer.Tick+=delegate{singleClickTimer.Stop();if(IsVisible&&!dragging)ShowStatus();};
-      IsVisibleChanged+=delegate{CancelIdleWalk();if(IsVisible)EnsurePresentation();else{singleClickTimer.Stop();CloseEventBubble();}};
+      IsVisibleChanged+=delegate{if(IsVisible)EnsurePresentation();else{singleClickTimer.Stop();CloseEventBubble();}};
       owl.MouseLeftButtonDown+=delegate(object sender,MouseButtonEventArgs e){
-        singleClickTimer.Stop();CancelIdleWalk();
+        singleClickTimer.Stop();
         if(e.ClickCount==2){skipClickRelease=true;dragging=false;owl.ReleaseMouseCapture();CloseEventBubble();DashboardWindow.Toggle();e.Handled=true;return;}
         skipClickRelease=false;AcknowledgeAttention();down=e.GetPosition(this);dragging=false;owl.CaptureMouse();
       };
       owl.MouseMove+=delegate(object sender,MouseEventArgs e){if(e.LeftButton!=MouseButtonState.Pressed||!owl.IsMouseCaptured)return;var p=e.GetPosition(this);if(!dragging&&Math.Abs(p.X-down.X)+Math.Abs(p.Y-down.Y)<5)return;if(!dragging){singleClickTimer.Stop();CloseEventBubble();}dragging=true;Left+=p.X-down.X;Top+=p.Y-down.Y;};
       owl.MouseLeftButtonUp+=delegate{owl.ReleaseMouseCapture();if(skipClickRelease){skipClickRelease=false;return;}if(!dragging)singleClickTimer.Start();dragging=false;Save();};
       owl.MouseRightButtonUp+=delegate{singleClickTimer.Stop();AcknowledgeAttention();CloseEventBubble();Menu().Show(Forms.Cursor.Position);};
-      KeyDown+=delegate(object sender,KeyEventArgs e){CancelIdleWalk();if(e.Key==Key.Escape)HideOwl();if(e.Key==Key.Space){e.Handled=true;owl.Wave();}if(e.Key==Key.Enter)OpenDashboard();};LocationChanged+=delegate{if(IsLoaded&&!placing)Save();};
-      Loaded+=async delegate{Place();if(testing){SelfTest();Close();return;}BuildTray();bridge=new OwlBridge(BridgeStatus,delegate{Dispatcher.BeginInvoke(new Action(UpdateDocking));},ApplySettings,delegate{Dispatcher.Invoke(new Action(DashboardWindow.Toggle));},delegate{Dispatcher.BeginInvoke(new Action(StartFlight));},delegate(string operation,string kind){Dispatcher.BeginInvoke(new Action(delegate{SoundAction(operation,kind);}));},delegate{Dispatcher.BeginInvoke(new Action(AcknowledgeAttention));},ApplyAudioSettings,delegate(string client,bool playing,int ms){Dispatcher.BeginInvoke(new Action(delegate{browserFlightSounds.Set(client,playing,ms,DateTime.UtcNow);UpdateFlightSound();}));},ApplyMotionSettings);bridge.Start();audioTick.Interval=TimeSpan.FromMilliseconds(100);audioTick.Tick+=delegate{UpdateFlightSound();};audioTick.Start();docking.Interval=TimeSpan.FromSeconds(1);docking.Tick+=delegate{UpdateDocking();UpdateRestingMood();CheckAttentionReminder();CheckIdleWalk();};docking.Start();UpdateDocking();polling.Interval=TimeSpan.FromSeconds(5);polling.Tick+=async delegate{await Poll();};polling.Start();await Poll();};
-      Closing+=delegate{CancelIdleWalk();closing=true;lifetime.Cancel();};
-      Closed+=delegate{CloseFlightBubble();audioTick.Stop();StopFlightSound();browserFlightSounds.Clear();polling.Stop();docking.Stop();singleClickTimer.Stop();CloseEventBubble();if(bridge!=null)bridge.Dispose();tray.Visible=false;tray.Dispose();http.Dispose();StopFlightSound();if(player!=null){player.Stop();player.Dispose();}if(soundBuffer!=null)soundBuffer.Dispose();Save();};http.Timeout=TimeSpan.FromSeconds(3);
+      KeyDown+=delegate(object sender,KeyEventArgs e){if(e.Key==Key.Escape)HideOwl();if(e.Key==Key.Space){e.Handled=true;owl.Wave();}if(e.Key==Key.Enter)OpenDashboard();};
+      Loaded+=async delegate{Place();if(testing){SelfTest();Close();return;}BuildTray();bridge=new OwlBridge(BridgeStatus,delegate{Dispatcher.BeginInvoke(new Action(UpdateDocking));},ApplySettings,delegate{Dispatcher.Invoke(new Action(DashboardWindow.Toggle));},delegate{Dispatcher.BeginInvoke(new Action(StartFlight));},delegate(string operation,string kind){Dispatcher.BeginInvoke(new Action(delegate{SoundAction(operation,kind);}));},delegate{Dispatcher.BeginInvoke(new Action(AcknowledgeAttention));},ApplyAudioSettings,delegate(string client,bool playing,int ms){Dispatcher.BeginInvoke(new Action(delegate{browserFlightSounds.Set(client,playing,ms,DateTime.UtcNow);UpdateFlightSound();}));},ApplyHero);bridge.Start();audioTick.Interval=TimeSpan.FromMilliseconds(100);audioTick.Tick+=delegate{UpdateFlightSound();};audioTick.Start();docking.Interval=TimeSpan.FromSeconds(1);docking.Tick+=delegate{UpdateDocking();UpdateRestingMood();CheckAttentionReminder();};docking.Start();UpdateDocking();polling.Interval=TimeSpan.FromSeconds(5);polling.Tick+=async delegate{await Poll();};polling.Start();await Poll();};
+      Closing+=delegate{closing=true;lifetime.Cancel();};
+      Closed+=delegate{audioTick.Stop();StopFlightSound();browserFlightSounds.Clear();polling.Stop();docking.Stop();singleClickTimer.Stop();CloseEventBubble();if(bridge!=null)bridge.Dispose();tray.Visible=false;tray.Dispose();http.Dispose();StopFlightSound();if(player!=null){player.Stop();player.Dispose();}if(soundBuffer!=null)soundBuffer.Dispose();Save();};http.Timeout=TimeSpan.FromSeconds(3);
     }
     string T(string ru,string en){return prefs.Language=="en"?en:ru;}
     string SoundLabel(string role){switch(role){case "attention":return T("Нужен человек","Needs you");case "alert":return T("Проблема","Problem");case "success":return T("Успешный результат","Success");case "flight":return T("Песня в полёте","Flight song");default:return T("Обычное событие","Event");}}
@@ -211,7 +190,7 @@ namespace VabesCompanion {
     }));}
     void StopFlightSound(){if(flightPlayer!=null){flightPlayer.Stop();flightPlayer.Dispose();flightPlayer=null;}if(flightBuffer!=null){flightBuffer.Dispose();flightBuffer=null;}flightLoopKey="";}
     void UpdateFlightSound(){
-      bool allowed=!testing&&FlightSoundLeases.ShouldLoop(flightAnimating,browserFlightSounds.Active(DateTime.UtcNow),prefs.FlightSound&&EffectiveMotion&&SystemParameters.ClientAreaAnimation,prefs.Sound,prefs.Volume,prefs.Mode=="hidden",closing,(soundUntil-DateTime.UtcNow).TotalSeconds);
+      bool allowed=!testing&&FlightSoundLeases.ShouldLoop(false,browserFlightSounds.Active(DateTime.UtcNow),prefs.FlightSound&&EffectiveMotion&&SystemParameters.ClientAreaAnimation,prefs.Sound,prefs.Volume,prefs.Mode=="hidden",closing,(soundUntil-DateTime.UtcNow).TotalSeconds);
       if(!allowed){StopFlightSound();return;}string key=prefs.SoundAssignments["flight"]+":"+prefs.Volume.ToString(System.Globalization.CultureInfo.InvariantCulture);if(flightPlayer!=null&&flightLoopKey==key)return;
       StopFlightSound();try{double duration;byte[] wave=PlaybackWave(File.ReadAllBytes(customSounds.Resolve("flight",prefs.SoundAssignments["flight"])),prefs.Volume*0.55,0,out duration);flightBuffer=new MemoryStream(wave);flightPlayer=new System.Media.SoundPlayer(flightBuffer);flightPlayer.Load();flightPlayer.PlayLooping();flightLoopKey=key;}catch{StopFlightSound();}
     }
@@ -229,54 +208,44 @@ namespace VabesCompanion {
     bool NativeTopmost {get{var handle=new System.Windows.Interop.WindowInteropHelper(this).Handle;return handle!=IntPtr.Zero&&(GetWindowLong(handle,-20)&8)!=0;}}
     static double InputIdleSeconds(){var info=new LASTINPUTINFO{cbSize=(uint)Marshal.SizeOf(typeof(LASTINPUTINFO))};if(!GetLastInputInfo(ref info))return 0;return unchecked((uint)Environment.TickCount-info.dwTime)/1000.0;}
     void Place(){var a=SystemParameters.WorkArea;double x=prefs.Left,y=prefs.Top;Left=x<0?a.Right-Width-24:Math.Max(SystemParameters.VirtualScreenLeft,Math.Min(x,SystemParameters.VirtualScreenLeft+SystemParameters.VirtualScreenWidth-Width));Top=y<0?a.Bottom-Height-20:Math.Max(SystemParameters.VirtualScreenTop,Math.Min(y,SystemParameters.VirtualScreenTop+SystemParameters.VirtualScreenHeight-Height));}
-    void Save(){if(testing)return;try{prefs.AlwaysOnTop=true;prefs.Left=walkAnimating?walkHome.X:Left;prefs.Top=walkAnimating?walkHome.Y:Top;Directory.CreateDirectory(Path.GetDirectoryName(stateFile));File.WriteAllText(stateFile,json.Serialize(prefs));}catch{}}
+    void Save(){if(testing)return;try{prefs.AlwaysOnTop=true;prefs.Left=Left;prefs.Top=Top;Directory.CreateDirectory(Path.GetDirectoryName(stateFile));File.WriteAllText(stateFile,json.Serialize(prefs));}catch{}}
     public void Reveal(){prefs.Mode="desktop";docked=false;AcknowledgeAttention();EnsurePresentation();Show();owl.Wave();Save();}
-    void HideOwl(){CloseFlightBubble();StopFlightSound();browserFlightSounds.Clear();prefs.Mode="hidden";docked=false;AcknowledgeAttention();if(flightOperation!=null)flightOperation.Cancel();CloseEventBubble();Hide();if(player!=null)player.Stop();Save();}
-    void ApplyMotionSettings(OwlMotionSettings update){Dispatcher.Invoke(new Action(delegate{if(update.IdleWalk.HasValue)prefs.IdleWalk=update.IdleWalk.Value;if(update.IdleWalkDistance.HasValue)prefs.IdleWalkDistance=update.IdleWalkDistance.Value;CancelIdleWalk();Save();}));}
-    object BridgeStatus(){return Dispatcher.Invoke(new Func<object>(delegate{return new{ok=true,app="VabesOwl",version=3,mode=prefs.Mode,docked=docked,sound=prefs.Sound&&prefs.Mode!="hidden",volume=prefs.Volume,opacity=Opacity,topmost=Topmost,nativeTopmost=NativeTopmost,behavior=prefs.Behavior,motion=prefs.Motion,idleWalk=prefs.IdleWalk,idleWalkDistance=prefs.IdleWalkDistance,idleWalking=walkAnimating,attentionIdleSeconds=prefs.AttentionIdleSeconds,attentionRepeatSeconds=prefs.AttentionRepeatSeconds,attentionBored=attentionBored,attentionWaiting=attentionWaiting,attentionAttempts=attentionAttempts,attentionMaxCalls=prefs.AttentionMaxCalls,attentionCallAt=attentionCallAt,customSounds=customSounds.Flags(),soundBank=customSounds.Catalog(),soundAssignments=new Dictionary<string,string>(prefs.SoundAssignments),soundTheme=SoundTheme,flightSound=prefs.FlightSound,flightSoundPlaying=flightPlayer!=null,flightBusy=flightBusy,flightFlying=flightAnimating,flightSummary=flightSummary,flightAt=flightAt};}));}
-    void ApplySettings(bool? sound,double? volume,string behavior,double? opacity,int? idleSeconds,int? repeatSeconds,bool? motion,int? maxCalls){Dispatcher.Invoke(new Action(delegate{if(sound.HasValue)prefs.Sound=sound.Value;if(volume.HasValue)prefs.Volume=volume.Value;if(behavior=="calm"||behavior=="balanced"||behavior=="active")prefs.Behavior=behavior;if(opacity.HasValue)prefs.Opacity=ClampOpacity(opacity.Value);if(idleSeconds.HasValue)prefs.AttentionIdleSeconds=idleSeconds.Value;if(repeatSeconds.HasValue)prefs.AttentionRepeatSeconds=repeatSeconds.Value;if(motion.HasValue)prefs.Motion=motion.Value;if(!EffectiveMotion)CancelIdleWalk();if(maxCalls.HasValue)prefs.AttentionMaxCalls=maxCalls.Value;EnsurePresentation();owl.Motion=EffectiveMotion;if((!prefs.Sound||prefs.Volume<=0)&&player!=null)player.Stop();UpdateFlightSound();Save();}));}
+    void HideOwl(){StopFlightSound();browserFlightSounds.Clear();prefs.Mode="hidden";docked=false;AcknowledgeAttention();if(flightOperation!=null)flightOperation.Cancel();CloseEventBubble();Hide();if(player!=null)player.Stop();Save();}
+    bool ApplyHero(string id){return (bool)Dispatcher.Invoke(new Func<bool>(delegate{
+      if(!owl.Select(id))return false;
+      prefs.HeroId=owl.HeroId;Save();return true;
+    }));}
+    object BridgeStatus(){return Dispatcher.Invoke(new Func<object>(delegate{return new{ok=true,app="VabesOwl",version=4,mode=prefs.Mode,docked=docked,sound=prefs.Sound&&prefs.Mode!="hidden",volume=prefs.Volume,opacity=Opacity,topmost=Topmost,nativeTopmost=NativeTopmost,behavior=prefs.Behavior,motion=prefs.Motion,heroId=prefs.HeroId,heroes=owl.Heroes,desktopStationary=true,attentionIdleSeconds=prefs.AttentionIdleSeconds,attentionRepeatSeconds=prefs.AttentionRepeatSeconds,attentionBored=attentionBored,attentionWaiting=attentionWaiting,attentionAttempts=attentionAttempts,attentionMaxCalls=prefs.AttentionMaxCalls,attentionCallAt=attentionCallAt,customSounds=customSounds.Flags(),soundBank=customSounds.Catalog(),soundAssignments=new Dictionary<string,string>(prefs.SoundAssignments),soundTheme=SoundTheme,flightSound=prefs.FlightSound,flightSoundPlaying=flightPlayer!=null,flightBusy=flightBusy,flightFlying=false,flightSummary=flightSummary,flightAt=flightAt};}));}
+    void ApplySettings(bool? sound,double? volume,string behavior,double? opacity,int? idleSeconds,int? repeatSeconds,bool? motion,int? maxCalls){Dispatcher.Invoke(new Action(delegate{if(sound.HasValue)prefs.Sound=sound.Value;if(volume.HasValue)prefs.Volume=volume.Value;if(behavior=="calm"||behavior=="balanced"||behavior=="active")prefs.Behavior=behavior;if(opacity.HasValue)prefs.Opacity=ClampOpacity(opacity.Value);if(idleSeconds.HasValue)prefs.AttentionIdleSeconds=idleSeconds.Value;if(repeatSeconds.HasValue)prefs.AttentionRepeatSeconds=repeatSeconds.Value;if(motion.HasValue)prefs.Motion=motion.Value;if(maxCalls.HasValue)prefs.AttentionMaxCalls=maxCalls.Value;EnsurePresentation();owl.Behavior=prefs.Behavior;owl.Motion=EffectiveMotion;if((!prefs.Sound||prefs.Volume<=0)&&player!=null)player.Stop();UpdateFlightSound();Save();}));}
     void UpdateDocking(){
       if(testing)return;
       double idle=InputIdleSeconds();if((attentionBored||attentionWaiting)&&bridge!=null&&bridge.DashboardVisible&&previousInputIdle>=prefs.AttentionIdleSeconds&&idle<2)AcknowledgeAttention();previousInputIdle=idle;
-      EnsurePresentation();if(flightAnimating)return;
+      EnsurePresentation();
       bool shouldDock=prefs.Mode=="auto"&&bridge!=null&&bridge.DashboardVisible;
-      if(shouldDock&&!lastDashboardVisible)AcknowledgeAttention();lastDashboardVisible=shouldDock;
-      if(prefs.Mode=="hidden"){CancelIdleWalk();docked=false;if(IsVisible)Hide();return;}
-      if(shouldDock){CancelIdleWalk();docked=true;if(eventBubble!=null)CloseEventBubble();if(IsVisible)Hide();return;}
-      bool returning=docked;docked=false;
-      if(!IsVisible){if(prefs.Mode=="auto")GlideToDesktop();else Show();}
-      else if(returning&&prefs.Mode=="auto")GlideToDesktop();
-      if(attentionWaiting&&eventBubble==null&&!flightAnimating)ShowEventBubble("waiting",notice,false);
-    }
-    void GlideToDesktop(){
-      CancelIdleWalk();
-      var area=SystemParameters.WorkArea;double x=area.Right-Width-32,y=area.Bottom-Height-28;
-      placing=true;BeginAnimation(LeftProperty,null);BeginAnimation(TopProperty,null);Left=x;Top=y;EnsurePresentation();Show();
-      if(EffectiveMotion&&SystemParameters.ClientAreaAnimation){
-        owl.Wave();var ease=new CubicEase{EasingMode=EasingMode.EaseOut};
-        var xa=new DoubleAnimation(x+20,x,TimeSpan.FromMilliseconds(420)){EasingFunction=ease,FillBehavior=FillBehavior.Stop};
-        var ya=new DoubleAnimation(y-36,y,TimeSpan.FromMilliseconds(420)){EasingFunction=ease,FillBehavior=FillBehavior.Stop};
-        ya.Completed+=delegate{placing=false;Save();};BeginAnimation(LeftProperty,xa);BeginAnimation(TopProperty,ya);
-      }else{placing=false;Save();}
+      if(shouldDock&&!lastDashboardVisible)AcknowledgeAttention();
+      lastDashboardVisible=shouldDock;
+      docked=shouldDock;
+      if(prefs.Mode=="hidden"||docked){if(IsVisible)Hide();return;}
+      if(!IsVisible)Show();
+      if(attentionWaiting&&eventBubble==null)ShowEventBubble("waiting",notice,false);
     }
     void OpenDashboard(){DashboardWindow.Open();}
-    // This route is reachable only from an explicit local button or bridge action.
-    // The animation is independent of recovery; reviewed commands use FlightAssist.
+    // Explicit cycle inspection is independent of avatar motion.
     public async void StartFlight(){
-      CancelIdleWalk();
-      if(flightBusy||flightAnimating||closing)return;
+      
+      if(flightBusy||closing)return;
       flightBusy=true;flightSummary="";
       using(var operation=CancellationTokenSource.CreateLinkedTokenSource(lifetime.Token))using(var assist=new FlightAssist()){
         flightOperation=operation;
         try{
-          CloseEventBubble();await FlyOnce(operation.Token);
+          CloseEventBubble();
           var review=await assist.InspectAsync(operation.Token);operation.Token.ThrowIfCancellationRequested();
           if(review.Candidates.Count==0){
             CompleteFlight(review.ResourceBlock!=null?T("Ресурсы ограничены. Перезапуски не выполнялись.","Resources are constrained. No restart was requested."):T("Безопасных кандидатов нет. HOLD, лимиты и решения не менялись.","No safe candidates. HOLD, limits, and decisions were left untouched."));return;
           }
           var answer=MessageBox.Show(review.Message(prefs.Language=="en"),T("Vabes · ручная проверка циклов","Vabes · manual run check"),MessageBoxButton.YesNo,MessageBoxImage.Warning,MessageBoxResult.No);
           operation.Token.ThrowIfCancellationRequested();
-          if(answer!=MessageBoxResult.Yes){CompleteFlight(T("Облёт завершён. Команды не отправлялись.","Flyby complete. No commands were sent."));return;}
+          if(answer!=MessageBoxResult.Yes){CompleteFlight(T("Проверка завершена. Команды не отправлялись.","Check complete. No commands were sent."));return;}
           var result=await assist.ExecuteAsync(review,operation.Token);CompleteFlight(result.Summary(prefs.Language=="en"));
         }catch(OperationCanceledException){if(!closing)CompleteFlight(T("Проверка отменена. Новые команды не отправляются.","Check cancelled. No further commands will be sent."));}
         catch(Exception){if(!closing)CompleteFlight(T("Не удалось завершить проверку. Повторов нет; проверь табло.","The check could not finish. No retries; please check the dashboard."));}
@@ -287,61 +256,26 @@ namespace VabesCompanion {
       flightSummary=text;flightAt=(long)(DateTime.UtcNow-new DateTime(1970,1,1,0,0,0,DateTimeKind.Utc)).TotalMilliseconds;
       if(!closing)ShowEventBubble("flight",text,false);
     }
-    async Task FlyOnce(CancellationToken token,bool reminder=false){await AnimateFlight(token,false,attentionGeneration);}
-    async Task<bool> AnimateFlight(CancellationToken token,bool attention,int generation){
-      CancelIdleWalk();
-      if(!EffectiveMotion||!SystemParameters.ClientAreaAnimation)return !attention;
-      Point home=new Point(Left,Top);bool visible=IsVisible,landed=false;var area=SystemParameters.WorkArea;var size=new Size(Width,Height);Exception failure=null;double duration=attention?OwlFlightMotion.SeriesSeconds:OwlFlightMotion.ManualSeconds;
-      flightAnimating=true;flightIsAttention=attention;placing=true;BeginAnimation(LeftProperty,null);BeginAnimation(TopProperty,null);EnsurePresentation();Show();ShowFlightBubble();owl.SetFlight(attention?OwlFlightMotion.Lift(0):OwlFlightMotion.ManualLift(0));UpdateFlightSound();var watch=Stopwatch.StartNew();Point previous=home;double previousTime=0;
-      try{
-        while(watch.Elapsed.TotalSeconds<duration){token.ThrowIfCancellationRequested();if(!EffectiveMotion||!SystemParameters.ClientAreaAnimation||prefs.Mode=="hidden"||attention&&(generation!=attentionGeneration||!connected||decisions+alerts==0||InputIdleSeconds()<prefs.AttentionIdleSeconds||bridge!=null&&bridge.DashboardVisible))break;double elapsed=watch.Elapsed.TotalSeconds,phase=elapsed/duration;Point point=attention?OwlFlightMotion.Position(phase,area,size,home):OwlFlightMotion.ManualPosition(phase,area,size,home);owl.SetFlightVelocity((point.X-previous.X)/Math.Max(.008,elapsed-previousTime),(point.Y-previous.Y)/Math.Max(.008,elapsed-previousTime));previous=point;previousTime=elapsed;Left=point.X;Top=point.Y;UpdateFlightBubble();owl.SetFlight(attention?OwlFlightMotion.Lift(phase):OwlFlightMotion.ManualLift(phase));await Task.Delay(16,token);}
-        landed=watch.Elapsed.TotalSeconds>=duration;
-      }catch(Exception e){failure=e;}
-      if(!landed&&!closing&&prefs.Mode!="hidden"&&EffectiveMotion&&SystemParameters.ClientAreaAnimation){try{await GlideHome(home);}catch(Exception e){if(failure==null)failure=e;}}
-      flightAnimating=false;CloseFlightBubble();StopFlightSound();owl.SetFlightVelocity(0,0);owl.SetFlight(0);owl.Acknowledge();placing=false;
-      if(!closing){Left=home.X;Top=home.Y;EnsurePresentation();if(!visible||prefs.Mode=="hidden")Hide();Save();UpdateDocking();}if(!landed)owl.SetWaiting(attentionWaiting);
-      if(failure!=null)throw failure;return landed;
-    }
-    async Task GlideHome(Point home){Point from=new Point(Left,Top),previous=from;double previousTime=0;var watch=Stopwatch.StartNew();while(watch.Elapsed.TotalSeconds<OwlFlightMotion.CancellationSeconds){if(closing||prefs.Mode=="hidden"||!EffectiveMotion||!SystemParameters.ClientAreaAnimation)break;double elapsed=watch.Elapsed.TotalSeconds,phase=elapsed/OwlFlightMotion.CancellationSeconds;Point point=OwlFlightMotion.ReturnPosition(phase,from,home);owl.SetFlightVelocity((point.X-previous.X)/Math.Max(.008,elapsed-previousTime),(point.Y-previous.Y)/Math.Max(.008,elapsed-previousTime));previous=point;previousTime=elapsed;Left=point.X;Top=point.Y;UpdateFlightBubble();owl.SetFlight(.65*(1-Smooth(phase)));await Task.Delay(16);}}
-    public void AcknowledgeAttention(){CancelIdleWalk();attentionGeneration++;attentionBored=false;attentionWaiting=false;attentionAttempts=0;owl.SetWaiting(false);if(attentionPairPlaying&&player!=null)player.Stop();attentionPairPlaying=false;CloseEventBubble();lastAttentionFlight=DateTime.UtcNow;if(hasSnapshot){mood=OwlState.Select(connected,working,decisions,alerts,warnings);owl.SetMood(mood);}owl.Acknowledge();}
-    Rect WalkingArea(){try{var screenPoint=PointToScreen(new Point(Width/2,Height/2));var area=Forms.Screen.FromPoint(new System.Drawing.Point((int)screenPoint.X,(int)screenPoint.Y)).WorkingArea;var source=PresentationSource.FromVisual(this);if(source!=null&&source.CompositionTarget!=null){var matrix=source.CompositionTarget.TransformFromDevice;return new Rect(matrix.Transform(new Point(area.Left,area.Top)),matrix.Transform(new Point(area.Right,area.Bottom)));}}catch{}return SystemParameters.WorkArea;}
-    bool IdleWalkAllowed(){return !testing&&OwlIdleWalk.Allowed(prefs.IdleWalk,EffectiveMotion,SystemParameters.ClientAreaAnimation,IsVisible,docked,bridge!=null&&bridge.DashboardVisible,flightBusy||flightAnimating||importBusy,dragging,placing&&!walkAnimating,closing,connected,hasSnapshot,attentionBored||mood=="calm",InputIdleSeconds());}
-    void RefreshWalkingBubble(){if(eventBubble!=null&&eventBubble.IsOpen){walkBubbleNudge=!walkBubbleNudge;eventBubble.HorizontalOffset=Width-205+(walkBubbleNudge?.001:0);}}
-    void CancelIdleWalk(){nextIdleWalk=DateTime.UtcNow.AddSeconds(OwlIdleWalk.GapSeconds);if(!walkAnimating)return;walkGeneration++;walkAnimating=false;placing=true;Left=walkHome.X;Top=walkHome.Y;owl.SetWalk(0,0);RefreshWalkingBubble();placing=false;}
-    void CheckIdleWalk(){if(!IdleWalkAllowed()){if(walkAnimating)CancelIdleWalk();return;}if(walkAnimating||DateTime.UtcNow<nextIdleWalk)return;StartIdleWalk();}
-    async void StartIdleWalk(){
-      if(!IdleWalkAllowed())return;var home=new Point(Left,Top);var area=WalkingArea();var size=new Size(Width,Height);double reach=OwlIdleWalk.Reach(home,area,size,prefs.IdleWalkDistance,walkSerial++%2==0?-1:1);nextIdleWalk=DateTime.UtcNow.AddSeconds(OwlIdleWalk.GapSeconds+15*(walkSerial%3));if(reach==0)return;
-      int generation=++walkGeneration;walkHome=home;walkAnimating=true;placing=true;var watch=Stopwatch.StartNew();
-      try{while(watch.Elapsed.TotalSeconds<OwlIdleWalk.Seconds){if(generation!=walkGeneration||!IdleWalkAllowed())break;double phase=watch.Elapsed.TotalSeconds/OwlIdleWalk.Seconds;var current=WalkingArea();if(Math.Abs(current.Left-area.Left)>.5||Math.Abs(current.Top-area.Top)>.5||Math.Abs(current.Width-area.Width)>.5||Math.Abs(current.Height-area.Height)>.5)break;Left=home.X+OwlIdleWalk.Offset(phase,reach);Top=home.Y;owl.SetWalk(phase,OwlIdleWalk.Velocity(phase,reach));RefreshWalkingBubble();await Task.Delay(16,lifetime.Token);}}
-      catch(OperationCanceledException){}finally{if(generation==walkGeneration){walkAnimating=false;Left=home.X;Top=home.Y;owl.SetWalk(0,0);RefreshWalkingBubble();placing=false;}}
-    }
-    void UpdateRestingMood(){if(!hasSnapshot||!connected||attentionBored||flightAnimating)return;string baseMood=OwlState.Select(connected,working,decisions,alerts,warnings);string desired=baseMood=="calm"&&InputIdleSeconds()>=300?"resting":baseMood;if(mood=="resting"||desired=="resting")ApplyMood(desired,false);}
+    public void AcknowledgeAttention(){attentionGeneration++;attentionBored=false;attentionWaiting=false;attentionAttempts=0;owl.SetWaiting(false);if(attentionPairPlaying&&player!=null)player.Stop();attentionPairPlaying=false;CloseEventBubble();lastAttentionCall=DateTime.UtcNow;if(hasSnapshot){mood=OwlState.Select(connected,working,decisions,alerts,warnings);owl.SetMood(mood);}owl.Acknowledge();}
+    void UpdateRestingMood(){if(!hasSnapshot||!connected||attentionBored)return;string baseMood=OwlState.Select(connected,working,decisions,alerts,warnings);string desired=baseMood=="calm"&&InputIdleSeconds()>=300?"resting":baseMood;if(mood=="resting"||desired=="resting")ApplyMood(desired,false);}
     void CheckAttentionReminder(){
-      if(testing||closing||!hasSnapshot||!connected||prefs.Behavior!="active"||!EffectiveMotion||!SystemParameters.ClientAreaAnimation||prefs.Mode=="hidden"||flightBusy||flightAnimating||bridge!=null&&bridge.DashboardVisible||(decisions==0&&alerts==0)||InputIdleSeconds()<prefs.AttentionIdleSeconds)return;
-      if(!ReminderDue(decisions>0||alerts>0,InputIdleSeconds(),prefs.AttentionIdleSeconds,attentionAttempts,prefs.AttentionRepeatSeconds,prefs.AttentionMaxCalls,(DateTime.UtcNow-lastAttentionFlight).TotalSeconds))return;
-      attentionAttempts++;lastAttentionFlight=DateTime.UtcNow;
-      StartAttentionFlight(notice);
+      if(testing||closing||!hasSnapshot||!connected||prefs.Behavior!="active"||!EffectiveMotion||!SystemParameters.ClientAreaAnimation||prefs.Mode=="hidden"||flightBusy||bridge!=null&&bridge.DashboardVisible||(decisions==0&&alerts==0)||InputIdleSeconds()<prefs.AttentionIdleSeconds)return;
+      if(!ReminderDue(decisions>0||alerts>0,InputIdleSeconds(),prefs.AttentionIdleSeconds,attentionAttempts,prefs.AttentionRepeatSeconds,prefs.AttentionMaxCalls,(DateTime.UtcNow-lastAttentionCall).TotalSeconds))return;
+      attentionAttempts++;lastAttentionCall=DateTime.UtcNow;
+      CallForAttention(notice);
     }
     static bool ReminderDue(bool pending,double idle,int threshold,int attempts,int repeat,int maxCalls,double elapsed){return pending&&idle>=threshold&&(maxCalls==0||attempts<maxCalls)&&(attempts==0||repeat!=0)&&elapsed>=(attempts==0?threshold:repeat);}
     // An inactivity reminder is visual/audio notification only. No repair client,
     // control request or confirmation dialog is reachable from this path.
-    async void StartAttentionFlight(string detail){
+    async void CallForAttention(string detail){
       int generation=++attentionGeneration;CloseEventBubble();owl.SetWaiting(false);
       try{
-        bool landed=await FlyAttention(lifetime.Token,generation);
-        if(!landed){if(generation==attentionGeneration)attentionAttempts=Math.Max(0,attentionAttempts-1);return;}
         if(closing||generation!=attentionGeneration||!connected||decisions+alerts==0||prefs.Mode=="hidden")return;
         attentionWaiting=true;attentionBored=attentionAttempts>=3||(prefs.AttentionMaxCalls>0&&attentionAttempts>=prefs.AttentionMaxCalls);owl.SetMood(attentionBored?"bored":alerts>0?"alert":"attention");owl.Acknowledge();owl.SetWaiting(true);
         attentionCallAt=(long)(DateTime.UtcNow-new DateTime(1970,1,1,0,0,0,DateTimeKind.Utc)).TotalMilliseconds;
         ShowEventBubble("waiting",detail,false);await PlayAttentionPair(generation);
       }catch(OperationCanceledException){}catch{if(!closing)UpdateDocking();}
     }
-    static double Smooth(double value){value=Math.Max(0,Math.Min(1,value));return value*value*(3-2*value);}
-    static Point Between(Point from,Point to,double value){double a=Smooth(value);return new Point(from.X+(to.X-from.X)*a,from.Y+(to.Y-from.Y)*a);}
-    const double AttentionSeriesSeconds=OwlFlightMotion.SeriesSeconds,AttentionLapSeconds=OwlFlightMotion.LapSeconds;
-    internal static Point AttentionPosition(double phase,Rect area,Size size,Point home){return OwlFlightMotion.Position(phase,area,size,home);}
-    static double AttentionFlightAmount(double phase){return OwlFlightMotion.Lift(phase);}
-    async Task<bool> FlyAttention(CancellationToken token,int generation){return await AnimateFlight(token,true,generation);}
     static bool AttentionPairAllowed(bool waiting,bool online,bool pending,bool enabled,bool hidden,bool isClosing,int generation,int currentGeneration,int priority,double prioritySeconds){return waiting&&online&&pending&&enabled&&!hidden&&!isClosing&&generation==currentGeneration&&!(priority>2&&prioritySeconds>0);}
     bool AttentionPairAllowed(int generation){return AttentionPairAllowed(attentionWaiting,connected,decisions+alerts>0,prefs.Sound&&prefs.Volume>0,prefs.Mode=="hidden",closing,generation,attentionGeneration,soundPriority,(soundUntil-DateTime.UtcNow).TotalSeconds);}
     async Task PlayAttentionPair(int generation){
@@ -351,7 +285,6 @@ namespace VabesCompanion {
       AudioPlaybackSelfTest();
       if(ReminderDue(false,999,60,0,300,3,999)||ReminderDue(true,59,60,0,300,3,999)||ReminderDue(true,999,60,3,300,3,999)||ReminderDue(true,999,60,1,0,0,999)||ReminderDue(true,999,60,1,300,0,299)||!ReminderDue(true,60,60,0,300,3,60)||!ReminderDue(true,999,60,30,300,0,300))throw new Exception("Attention reminder bounds failed");
       if(!AttentionPairAllowed(true,true,true,true,false,false,4,4,2,1)||AttentionPairAllowed(false,true,true,true,false,false,4,4,0,0)||AttentionPairAllowed(true,true,false,true,false,false,4,4,0,0)||AttentionPairAllowed(true,true,true,false,false,false,4,4,0,0)||AttentionPairAllowed(true,true,true,true,true,false,4,4,0,0)||AttentionPairAllowed(true,true,true,true,false,false,4,5,0,0)||AttentionPairAllowed(true,true,true,true,false,false,4,4,3,1)||!AttentionPairAllowed(true,true,true,true,false,false,4,4,3,-1))throw new Exception("Attention pair cancellation failed");
-      OwlFlightMotion.SelfTest();
     }
     static void AudioPlaybackSelfTest(){
       byte[] source;using(var output=new MemoryStream())using(var writer=new BinaryWriter(output)){writer.Write(System.Text.Encoding.ASCII.GetBytes("RIFF"));writer.Write(36+32000);writer.Write(System.Text.Encoding.ASCII.GetBytes("WAVEfmt "));writer.Write(16);writer.Write((short)1);writer.Write((short)1);writer.Write(8000);writer.Write(16000);writer.Write((short)2);writer.Write((short)16);writer.Write(System.Text.Encoding.ASCII.GetBytes("data"));writer.Write(32000);for(int n=0;n<16000;n++)writer.Write((short)20000);writer.Flush();source=output.ToArray();}byte[] original=(byte[])source.Clone();double duration;byte[] shortCall=PlaybackWave(source,.8,.8,out duration);if(Math.Abs(duration-.8)>.0001||shortCall.Length!=44+12800||Math.Abs((int)BitConverter.ToInt16(shortCall,44+100*2))>16000||BitConverter.ToInt16(shortCall,shortCall.Length-2)!=0)throw new Exception("Short attention playback failed");for(int n=0;n<source.Length;n++)if(source[n]!=original[n])throw new Exception("Playback changed approved source bytes");byte[] quiet=PlaybackWave(source,0,0,out duration);if(duration!=2||BitConverter.ToInt16(quiet,100)!=0)throw new Exception("Playback mute failed");
@@ -402,7 +335,7 @@ namespace VabesCompanion {
       var now=DateTime.UtcNow;
       if(preview){if(!prefs.Sound||prefs.Volume<=0||now-lastPreview<TimeSpan.FromMilliseconds(700))return;lastPreview=now;}
       else{
-        if(!prefs.Sound||prefs.Volume<=0||prefs.Mode=="hidden"||flightAnimating&&kind!="alert")return;
+        if(!prefs.Sound||prefs.Volume<=0||prefs.Mode=="hidden")return;
         DateTime previous;int seconds=kind=="alert"?30:kind=="attention"?60:15;
         if(now<soundUntil&&priority<soundPriority)return;
         if(!notificationPair&&lastSounds.TryGetValue(kind,out previous)&&now-previous<TimeSpan.FromSeconds(seconds))return;
@@ -417,7 +350,7 @@ namespace VabesCompanion {
     FrameworkElement BuildEventBubble(string kind,string detail,bool preview){
       var ink=new SolidColorBrush(Color.FromRgb(47,43,36));var ivory=new SolidColorBrush(Color.FromRgb(247,242,232));var gold=new SolidColorBrush(Color.FromRgb(203,183,145));
       bool status=kind=="status";
-      string heading=status?(connected?MoodLabel(mood):T("Пока нет связи","Waiting for connection")):kind=="airborne"?T("Зову тебя на помощь","Calling for your attention"):kind=="flyby"?T("Облетаю и проверяю","A flyby and a check"):kind=="passive"?T("Коротко о работе","A brief update"):kind=="waiting"?T("Жду твоего внимания","Waiting for your attention"):kind=="flight"?T("Облёт завершён","Flyby complete"):kind=="alert"?T("Нужна твоя помощь","Your help is needed"):kind=="attention"?T("Есть вопрос к тебе","A quick question for you"):T("Новый выпуск готов","A release is ready");
+      string heading=status?(connected?MoodLabel(mood):T("Пока нет связи","Waiting for connection")):kind=="passive"?T("Коротко о работе","A brief update"):kind=="waiting"?T("Жду твоего внимания","Waiting for your attention"):kind=="flight"?T("Проверка завершена","Check complete"):kind=="alert"?T("Нужна твоя помощь","Your help is needed"):kind=="attention"?T("Есть вопрос к тебе","A quick question for you"):T("Новый выпуск готов","A release is ready");
       if(kind=="event")detail=T("Результат уже в табло.","The result is in the dashboard.");
       if(string.IsNullOrWhiteSpace(detail))detail=status?(connected?T("Новых событий нет. Я рядом.","Nothing new. I’m here."):T("Табло не отвечает. Жду подключения.","Dashboard unavailable. Waiting to reconnect.")):kind=="alert"?T("Открой табло, чтобы проверить проблему.","Open the dashboard to check the issue."):T("Агент ждёт твоего ответа.","An agent is waiting for your answer.");
       detail=System.Text.RegularExpressions.Regex.Replace(detail,@"\s+"," ").Trim();if(detail.Length>90)detail=detail.Substring(0,87)+"…";
@@ -428,7 +361,7 @@ namespace VabesCompanion {
       if(status){
         var actions=new StackPanel{Orientation=Orientation.Horizontal,Margin=new Thickness(0,7,0,0)};
         var wave=new Button{Content=T("Помахать","Wave"),FontSize=10,Padding=new Thickness(7,3,7,3),Background=ivory,BorderBrush=gold,Cursor=Cursors.Hand,IsEnabled=EffectiveMotion};wave.Click+=delegate{CloseEventBubble();owl.Wave();};actions.Children.Add(wave);
-        var fly=new Button{Content=T("Облёт","Flyby"),FontSize=10,Padding=new Thickness(7,3,7,3),Margin=new Thickness(6,0,0,0),Background=ivory,BorderBrush=gold,Cursor=Cursors.Hand,IsEnabled=!flightBusy&&!flightAnimating};fly.Click+=delegate{CloseEventBubble();StartFlight();};actions.Children.Add(fly);text.Children.Add(actions);
+        text.Children.Add(actions);
       }
       var panel=new StackPanel{Width=205,IsHitTestVisible=status,Focusable=false};
       System.Windows.Documents.TextElement.SetFontFamily(panel,new FontFamily("Segoe UI"));
@@ -436,24 +369,8 @@ namespace VabesCompanion {
       panel.Children.Add(new System.Windows.Shapes.Polygon{Points=new PointCollection(new Point[]{new Point(0,0),new Point(14,0),new Point(8,8)}),Fill=ivory,Stroke=gold,StrokeThickness=1,Width=15,Height=9,Stretch=Stretch.Fill,HorizontalAlignment=HorizontalAlignment.Right,Margin=new Thickness(0,-1,Math.Max(12,prefs.Size/2-8),0)});
       return panel;
     }
-    void CloseFlightBubble(){if(flightBubble!=null){flightBubble.IsOpen=false;flightBubble=null;}flightBubbleText="";}
-    void ShowFlightBubble(){
-      CloseFlightBubble();
-      flightBubble=new System.Windows.Controls.Primitives.Popup{Placement=System.Windows.Controls.Primitives.PlacementMode.AbsolutePoint,AllowsTransparency=true,StaysOpen=true,Focusable=false,IsHitTestVisible=false,PopupAnimation=System.Windows.Controls.Primitives.PopupAnimation.None};
-      UpdateFlightBubble();flightBubble.IsOpen=true;
-    }
-    void UpdateFlightBubble(){
-      if(flightBubble==null)return;
-      string detail=flightIsAttention?notice:T("После облёта проверю циклы. Перед запуском спрошу тебя.","I’ll inspect the cycles after landing and ask before any restart.");
-      if(string.IsNullOrWhiteSpace(detail))detail=T("Есть важное событие. Открой табло.","An important event needs you. Open the dashboard.");
-      if(detail!=flightBubbleText||flightBubble.Child==null){flightBubbleText=detail;flightBubble.Child=BuildEventBubble(flightIsAttention?"airborne":"flyby",detail,false);flightBubble.Child.Measure(new Size(205,double.PositiveInfinity));}
-      var area=SystemParameters.WorkArea;double bubbleHeight=flightBubble.Child.DesiredSize.Height;
-      double x=Math.Max(area.Left+8,Math.Min(area.Right-213,Left+Width*.5-180));
-      double y=Top-bubbleHeight-5;if(y<area.Top+8)y=Top+Height+5;
-      flightBubble.HorizontalOffset=x;flightBubble.VerticalOffset=Math.Max(area.Top+8,Math.Min(area.Bottom-bubbleHeight-8,y));
-    }
     void ShowEventBubble(string kind,string detail,bool preview){
-      if(!IsVisible||docked||prefs.Mode=="hidden"||flightAnimating)return;
+      if(!IsVisible||docked||prefs.Mode=="hidden")return;
       EnsurePresentation();
       CloseEventBubble();
       speechTimer.Interval=TimeSpan.FromSeconds(6.5);
@@ -468,18 +385,18 @@ namespace VabesCompanion {
       eventBubble.IsOpen=true;speechTimer.Start();
     }
     Forms.ContextMenuStrip Menu(){
-      var m=new Forms.ContextMenuStrip();m.Items.Add(T("Показать Vabes","Show Vabes"),null,delegate{Reveal();});m.Items.Add(T("Открыть табло","Open dashboard"),null,delegate{OpenDashboard();});var flyMenu=m.Items.Add(T("Облёт и проверка","Flyby and check"),null,delegate{StartFlight();});flyMenu.Enabled=!flightBusy;
+      var m=new Forms.ContextMenuStrip();m.Items.Add(T("Показать ","Show ")+owl.HeroName,null,delegate{Reveal();});m.Items.Add(T("Открыть табло","Open dashboard"),null,delegate{OpenDashboard();});var checkMenu=m.Items.Add(T("Проверить циклы","Check agent runs"),null,delegate{StartFlight();});checkMenu.Enabled=!flightBusy;
       if(flightBusy)m.Items.Add(T("Отменить оставшуюся проверку","Cancel the remaining check"),null,delegate{if(flightOperation!=null)flightOperation.Cancel();});
-      var sizes=new Forms.ToolStripMenuItem(T("Размер","Size"));foreach(int n in new int[]{64,80,96,120,160}){int v=n;var item=new Forms.ToolStripMenuItem(n+" px"){Checked=prefs.Size==n};item.Click+=delegate{CancelIdleWalk();prefs.Size=v;Width=Height=v;Place();Save();};sizes.DropDownItems.Add(item);}m.Items.Add(sizes);
-      var motion=new Forms.ToolStripMenuItem(T("Живая анимация","Living animation")){Checked=prefs.Motion};motion.Click+=delegate{CancelIdleWalk();prefs.Motion=!prefs.Motion;owl.Motion=EffectiveMotion;Save();};m.Items.Add(motion);
-      var behaviorMenu=new Forms.ToolStripMenuItem(T("Поведение совы","Owl behavior"));foreach(string value in new[]{"calm","balanced","active"}){string chosen=value;var item=new Forms.ToolStripMenuItem(value=="calm"?T("Спокойная","Calm"):value=="active"?T("Активная","Active"):T("Сбалансированная","Balanced")){Checked=prefs.Behavior==value};item.Click+=delegate{CancelIdleWalk();prefs.Behavior=chosen;owl.Motion=EffectiveMotion;Save();};behaviorMenu.DropDownItems.Add(item);}m.Items.Add(behaviorMenu);
-      var walkMenu=new Forms.ToolStripMenuItem(T("Маленькие прогулки рядом","Tiny walks nearby")){Checked=prefs.IdleWalk};walkMenu.Click+=delegate{ApplyMotionSettings(new OwlMotionSettings{IdleWalk=!prefs.IdleWalk});};m.Items.Add(walkMenu);
-      var walkDistance=new Forms.ToolStripMenuItem(T("Дальность прогулки","Walking distance"));foreach(int value in new[]{5,8,12,16,24}){int chosen=value;var item=new Forms.ToolStripMenuItem(value+" px"){Checked=prefs.IdleWalkDistance==value};item.Click+=delegate{ApplyMotionSettings(new OwlMotionSettings{IdleWalkDistance=chosen});};walkDistance.DropDownItems.Add(item);}m.Items.Add(walkDistance);
+      var sizes=new Forms.ToolStripMenuItem(T("Размер","Size"));foreach(int n in new int[]{64,80,96,120,160}){int v=n;var item=new Forms.ToolStripMenuItem(n+" px"){Checked=prefs.Size==n};item.Click+=delegate{prefs.Size=v;Width=Height=v;Place();Save();};sizes.DropDownItems.Add(item);}m.Items.Add(sizes);
+      var motion=new Forms.ToolStripMenuItem(T("Живая анимация","Living animation")){Checked=prefs.Motion};motion.Click+=delegate{prefs.Motion=!prefs.Motion;owl.Motion=EffectiveMotion;Save();};m.Items.Add(motion);
+      var behaviorMenu=new Forms.ToolStripMenuItem(T("Манера поведения","Behavior style"));foreach(string value in new[]{"calm","balanced","active"}){string chosen=value;var item=new Forms.ToolStripMenuItem(value=="calm"?T("Спокойная","Calm"):value=="active"?T("Активная","Active"):T("Сбалансированная","Balanced")){Checked=prefs.Behavior==value};item.Click+=delegate{prefs.Behavior=chosen;owl.Behavior=chosen;owl.Motion=EffectiveMotion;Save();};behaviorMenu.DropDownItems.Add(item);}m.Items.Add(behaviorMenu);
+      var heroMenu=new Forms.ToolStripMenuItem(T("Герой виджета","Desktop hero"));
+      foreach(var hero in owl.Heroes){string id=hero.id;var item=new Forms.ToolStripMenuItem(hero.name){Checked=prefs.HeroId==id};item.Click+=delegate{ApplyHero(id);};heroMenu.DropDownItems.Add(item);}
+      m.Items.Add(heroMenu);
       var attentionMenu=new Forms.ToolStripMenuItem(T("Когда звать меня","When to call me"));var idleMenu=new Forms.ToolStripMenuItem(T("Без действий","Input idle time"));foreach(int seconds in new[]{30,60,120,300}){int chosen=seconds;var item=new Forms.ToolStripMenuItem(seconds+T(" с"," s")){Checked=prefs.AttentionIdleSeconds==seconds};item.Click+=delegate{prefs.AttentionIdleSeconds=chosen;Save();};idleMenu.DropDownItems.Add(item);}attentionMenu.DropDownItems.Add(idleMenu);var repeatMenu=new Forms.ToolStripMenuItem(T("Повтор зова","Repeat interval"));foreach(int seconds in new[]{0,60,180,300,600}){int chosen=seconds;var item=new Forms.ToolStripMenuItem(seconds==0?T("Один раз на событие","Once per episode"):seconds+T(" с"," s")){Checked=prefs.AttentionRepeatSeconds==seconds};item.Click+=delegate{prefs.AttentionRepeatSeconds=chosen;Save();};repeatMenu.DropDownItems.Add(item);}attentionMenu.DropDownItems.Add(repeatMenu);var countMenu=new Forms.ToolStripMenuItem(T("Сколько раз звать","Call limit"));foreach(int count in new[]{0,1,3,5,10}){int chosen=count;var item=new Forms.ToolStripMenuItem(count==0?T("Пока не отвечу","Until I respond"):count.ToString()){Checked=prefs.AttentionMaxCalls==count};item.Click+=delegate{prefs.AttentionMaxCalls=chosen;Save();};countMenu.DropDownItems.Add(item);}attentionMenu.DropDownItems.Add(countMenu);m.Items.Add(attentionMenu);
       var autoMode=new Forms.ToolStripMenuItem(T("Автопереход: табло / рабочий стол","Automatic dashboard / desktop")){Checked=prefs.Mode=="auto"};autoMode.Click+=delegate{prefs.Mode=prefs.Mode=="auto"?"desktop":"auto";UpdateDocking();Save();};m.Items.Add(autoMode);
       var audioPreview=new Forms.ToolStripMenuItem(T("Прослушать сигналы","Preview notification sounds"));
       foreach(string kind in new string[]{"alert","event","attention","success","flight"}){string k=kind;string label=SoundLabel(k);audioPreview.DropDownItems.Add(label,null,delegate{PlaySound(k,true);});}m.Items.Add(audioPreview);
-      var song=new Forms.ToolStripMenuItem(T("Песня только в полёте","Song only while flying")){Checked=prefs.FlightSound};song.Click+=delegate{prefs.FlightSound=!prefs.FlightSound;UpdateFlightSound();Save();};m.Items.Add(song);
       var bankMenu=new Forms.ToolStripMenuItem(T("Банк звуков · пять событий","Sound bank · five events"));foreach(string family in new[]{"owl","system"}){string selectedFamily=family;bankMenu.DropDownItems.Add(family=="owl"?T("Все звуки совы","Use owl sounds"):T("Все системные","Use system sounds"),null,delegate{ApplyAudioSettings(new OwlAudioSettings{Theme=selectedFamily});});}
       bankMenu.DropDownItems.Add(new Forms.ToolStripSeparator());foreach(string role in CustomOwlSounds.Roles){string target=role;var roleMenu=new Forms.ToolStripMenuItem(SoundLabel(role));foreach(string family in new[]{"owl","system"})foreach(string bankRole in CustomOwlSounds.Roles){string id=family+"-"+bankRole;var choice=new Forms.ToolStripMenuItem((family=="owl"?T("Сова","Owl"):T("Система","System"))+" · "+SoundLabel(bankRole)){Checked=prefs.SoundAssignments[role]==id};choice.Click+=delegate{ApplyAudioSettings(new OwlAudioSettings{Assignments=new Dictionary<string,string>{{target,id}}});};roleMenu.DropDownItems.Add(choice);}if(customSounds.Flags()[role]){var customChoice=new Forms.ToolStripMenuItem(T("Свой WAV","Custom WAV")){Checked=prefs.SoundAssignments[role]=="custom"};customChoice.Click+=delegate{ApplyAudioSettings(new OwlAudioSettings{Assignments=new Dictionary<string,string>{{target,"custom"}}});};roleMenu.DropDownItems.Add(customChoice);}bankMenu.DropDownItems.Add(roleMenu);}m.Items.Add(bankMenu);
       var customMenu=new Forms.ToolStripMenuItem(T("Свои звуки","Custom sounds"));foreach(string kind in CustomOwlSounds.Roles){string k=kind;var item=new Forms.ToolStripMenuItem(SoundLabel(k));item.DropDownItems.Add(T("Выбрать WAV…","Choose WAV…"),null,delegate{SoundAction("import",k);});item.DropDownItems.Add(T("Прослушать","Preview"),null,delegate{SoundAction("preview",k);});item.DropDownItems.Add(T("Вернуть встроенный","Restore built-in"),null,delegate{SoundAction("reset",k);});customMenu.DropDownItems.Add(item);}m.Items.Add(customMenu);
@@ -491,10 +408,16 @@ namespace VabesCompanion {
       var demo=new Forms.ToolStripMenuItem(T("Посмотреть эмоции · демо","Preview emotions · demo"));foreach(string s in new string[]{"calm","working","happy","attention","alert","thinking","resting","bored","offline"}){string v=s;demo.DropDownItems.Add(MoodLabel(v),null,delegate{demoUntil=DateTime.UtcNow.AddSeconds(8);ApplyMood(v,false);if(v=="alert")Chirp(v);});}m.Items.Add(demo);
       m.Items.Add("Русский / English",null,delegate{prefs.Language=prefs.Language=="ru"?"en":"ru";Save();});m.Items.Add(new Forms.ToolStripSeparator());m.Items.Add(T("Скрыть / свернуть в трей","Hide / minimize to tray"),null,delegate{HideOwl();});m.Items.Add(T("Закрыть только виджет","Exit widget only"),null,delegate{Close();});return m;
     }
-    void BuildTray(){string icon=Path.Combine(root,"widget","VabesWidget.ico");if(File.Exists(icon))tray.Icon=new System.Drawing.Icon(icon);else using(var bitmap=new System.Drawing.Bitmap(Path.Combine(root,"brand","exports","mark-champagne-64.png")))tray.Icon=System.Drawing.Icon.FromHandle(bitmap.GetHicon());tray.Text="Vabes";tray.Visible=true;tray.MouseClick+=delegate(object sender,Forms.MouseEventArgs e){if(e.Button==Forms.MouseButtons.Left)Reveal();};tray.ContextMenuStrip=Menu();tray.ContextMenuStrip.Opening+=delegate{CancelIdleWalk();var fresh=Menu();tray.ContextMenuStrip.Items.Clear();while(fresh.Items.Count>0)tray.ContextMenuStrip.Items.Add(fresh.Items[0]);fresh.Dispose();};}
+    void BuildTray(){string icon=Path.Combine(root,"widget","VabesWidget.ico");if(File.Exists(icon))tray.Icon=new System.Drawing.Icon(icon);else using(var bitmap=new System.Drawing.Bitmap(Path.Combine(root,"brand","exports","mark-champagne-64.png")))tray.Icon=System.Drawing.Icon.FromHandle(bitmap.GetHicon());tray.Text="Vabes";tray.Visible=true;tray.MouseClick+=delegate(object sender,Forms.MouseEventArgs e){if(e.Button==Forms.MouseButtons.Left)Reveal();};tray.ContextMenuStrip=Menu();tray.ContextMenuStrip.Opening+=delegate{var fresh=Menu();tray.ContextMenuStrip.Items.Clear();while(fresh.Items.Count>0)tray.ContextMenuStrip.Items.Add(fresh.Items[0]);fresh.Dispose();};}
     void SelfTest(){
-      OwlBridge.SelfTest();DashboardWindow.SelfTest();FlightAssist.SelfTest();CustomOwlSounds.SelfTest();OwlAvatar.SelfTest();OwlIdleWalk.SelfTest();AttentionFlowSelfTest();OwlNoticePolicy.SelfTest();string dir=Path.Combine(root,".tmp","owl-widget-selftest");Directory.CreateDirectory(dir);Width=Height=160;
+      OwlBridge.SelfTest();DashboardWindow.SelfTest();FlightAssist.SelfTest();CustomOwlSounds.SelfTest();AttentionFlowSelfTest();OwlNoticePolicy.SelfTest();string dir=Path.Combine(root,".tmp","owl-widget-selftest");Directory.CreateDirectory(dir);Width=Height=160;
       foreach(string s in new string[]{"calm","working","happy","attention","alert","thinking","resting","bored","offline"}){owl.RenderPose(s,2.7);owl.Measure(new Size(256,256));owl.Arrange(new Rect(0,0,256,256));owl.UpdateLayout();var png=new PngBitmapEncoder();var image=new RenderTargetBitmap(256,256,96,96,PixelFormats.Pbgra32);image.Render(owl);png.Frames.Add(BitmapFrame.Create(image));using(var file=File.Create(Path.Combine(dir,s+".png")))png.Save(file);}
+      int verifiedHeroes=0;
+      foreach(var hero in owl.Heroes){
+        if(!owl.Select(hero.id)||owl.HeroId!=hero.id)throw new Exception("Desktop hero selection failed");
+        verifiedHeroes++;
+      }
+      if(verifiedHeroes!=9||owl.Select("../invalid")||DesktopAvatar.HopHeight(0)!=0||DesktopAvatar.HopHeight(1)!=0||DesktopAvatar.HopHeight(.5)!=1)throw new Exception("Stationary hero contract failed");
       int maxBubbleHeight=0;connected=true;working=2;total=5;decisions=3;alerts=1;mood="attention";
       foreach(string kind in new string[]{"attention","status"}){
         var bubble=BuildEventBubble(kind,T("Агент ждёт подтверждения. Загляни в табло, когда будет удобно. Дополнительные сведения останутся в табло.","An agent needs approval. Check the dashboard when convenient. Additional details stay in the dashboard."),true);bubble.Measure(new Size(205,double.PositiveInfinity));int bubbleHeight=(int)Math.Ceiling(bubble.DesiredSize.Height);maxBubbleHeight=Math.Max(maxBubbleHeight,bubbleHeight);if(bubble.DesiredSize.Width!=205||bubbleHeight>(kind=="status"?130:110))throw new Exception("Compact speech bounds failed");bubble.Arrange(new Rect(0,0,205,bubbleHeight));bubble.UpdateLayout();var bubbleImage=new RenderTargetBitmap(205,bubbleHeight,96,96,PixelFormats.Pbgra32);bubbleImage.Render(bubble);var bubblePng=new PngBitmapEncoder();bubblePng.Frames.Add(BitmapFrame.Create(bubbleImage));using(var file=File.Create(Path.Combine(dir,kind=="status"?"status-bubble-preview.png":"event-bubble-preview.png")))bubblePng.Save(file);
@@ -502,7 +425,7 @@ namespace VabesCompanion {
       if(OwlState.Select(false,2,1,1,1)!="offline"||OwlState.Select(true,2,1,1,1)!="alert"||OwlState.Select(true,2,1,0,1)!="attention"||OwlState.Select(true,2,0,0,1)!="thinking"||OwlState.Select(true,2,0,0,0)!="working"||OwlState.Select(true,0,0,0,0)!="calm")throw new Exception("Mood priority test failed");
       EnsurePresentation();if(!Topmost||!NativeTopmost||!prefs.AlwaysOnTop||Opacity<0.45||Opacity>1||ClampOpacity(0)!=0.45||ClampOpacity(2)!=1||ClampOpacity(double.NaN)!=1)throw new Exception("Desktop presentation invariant failed");
 
-      File.WriteAllText(Path.Combine(dir,"result.json"),json.Serialize(new{allowsTransparency=AllowsTransparency,backgroundAlpha=0,topmost=Topmost,nativeTopmost=NativeTopmost,opacity=Opacity,opacityMin=0.45,opacityMax=1,defaultVolume=new Preferences().Volume,defaultSize=96,emotionCount=9,renderer="cached vector rig",idleFrameLimit=32,idleWalkDefault=new Preferences().IdleWalk,idleWalkDistance=prefs.IdleWalkDistance,idleWalkSeconds=OwlIdleWalk.Seconds,idleWalkMinimumGapSeconds=OwlIdleWalk.GapSeconds,idleWalkPolicyTests="passed",statusPriority="passed",bridgeOriginAndLeaseTests="passed",attentionPolicyTests="passed",customSoundTests="passed",recoveryPolicyTests="passed with fake HTTP only",soundKinds=5,soundBankEntries=10,flightSoundLeaseTests="passed",eventSpeechSeconds=6.5,manualSpeechSeconds=5,comicWidth=205,maxComicHeight=maxBubbleHeight,singleClickDelayMs=Forms.SystemInformation.DoubleClickTime+30,automaticSpeechButtons=0,manualSpeechButtons=2,manualFlightSeconds=OwlFlightMotion.ManualSeconds,attentionIdleSeconds=prefs.AttentionIdleSeconds,attentionRepeatSeconds=prefs.AttentionRepeatSeconds,attentionMaxCalls=prefs.AttentionMaxCalls,attentionFlightSeconds=AttentionSeriesSeconds,attentionLapsPerSeries=3,attentionHoverSeconds=4.5,attentionLandingSeconds=2.4,cancelReturnSeconds=OwlFlightMotion.CancellationSeconds,attentionPairCalls=2,attentionPairGapMs=1200,attentionWaitingSticky=true,trajectoryAndPairTests="passed",pointerPoseTests="passed",noticePriorityTests="passed",passiveRearmSeconds=30,liveControlRequests=0}));
+      File.WriteAllText(Path.Combine(dir,"result.json"),json.Serialize(new{allowsTransparency=AllowsTransparency,backgroundAlpha=0,topmost=Topmost,nativeTopmost=NativeTopmost,opacity=Opacity,opacityMin=0.45,opacityMax=1,defaultVolume=new Preferences().Volume,defaultSize=96,emotionCount=9,renderer="shared 2D sprite atlas",idleFrameLimit=24,desktopStationary=true,heroesTested=9,statusPriority="passed",bridgeOriginAndLeaseTests="passed",attentionPolicyTests="passed",customSoundTests="passed",recoveryPolicyTests="passed with fake HTTP only",soundKinds=5,soundBankEntries=10,flightSoundLeaseTests="passed",eventSpeechSeconds=6.5,manualSpeechSeconds=5,comicWidth=205,maxComicHeight=maxBubbleHeight,singleClickDelayMs=Forms.SystemInformation.DoubleClickTime+30,automaticSpeechButtons=0,manualSpeechButtons=1,desktopOrbitRetired=true,attentionIdleSeconds=prefs.AttentionIdleSeconds,attentionRepeatSeconds=prefs.AttentionRepeatSeconds,attentionMaxCalls=prefs.AttentionMaxCalls,attentionPairCalls=2,attentionPairGapMs=1200,attentionWaitingSticky=true,noticePriorityTests="passed",passiveRearmSeconds=30,liveControlRequests=0}));
     }
   }
   public static class Program{

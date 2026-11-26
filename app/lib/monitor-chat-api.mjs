@@ -14,20 +14,18 @@ import {
   sanitizeThreadId,
 } from './chat-sessions.mjs';
 
+import { authorizeLocalRequest } from './local-request-auth.mjs';
+
 export const CHAT_API_PATHS = Object.freeze(['/api/chat', '/api/chat/events']);
 export const LOCAL_ORIGIN_RX = /^http:\/\/(127\.0\.0\.1|localhost):\d+$/;
 
 /**
- * @param {{ headers?: Record<string, string> }} req
+ * @param {{ headers?: Record<string, string>, method?: string }} req
  * @param {string} token
+ * @param {number} [port]
  */
-export function chatRequestAuthorized(req, token) {
-  const headers = req?.headers || {};
-  const got = headers['x-loops-token'] ?? headers['X-Loops-Token'];
-  if (!token || got !== token) return false;
-  const origin = headers.origin || headers.Origin || '';
-  if (origin && !LOCAL_ORIGIN_RX.test(String(origin))) return false;
-  return true;
+export function chatRequestAuthorized(req, token, port = 7090) {
+  return authorizeLocalRequest(req, { token, port, requireToken: true }).ok;
 }
 
 /**
@@ -129,6 +127,7 @@ export async function handleChatSend(body, projects, deps = {}) {
   const intent = normalizeChatIntent(body?.intent);
   const lang = body?.lang === 'en' ? 'en' : 'ru';
   const io = deps.io;
+  const earlier = loadChatSession(resolved.dispatchDir, thread, io).session.messages;
   const user = appendChatMessage(
     resolved.dispatchDir,
     thread,
@@ -174,6 +173,7 @@ export async function handleChatSend(body, projects, deps = {}) {
         lang,
         channel: String(body?.channel || 'cursor').toLowerCase(),
         projectLabel: resolved.pr?.name || resolved.key,
+        history: earlier.slice(-12).map(row => ({ role: row.role, text: row.text })),
         onDelta: deps.onDelta,
         licenseActive,
         reasoning,
@@ -256,7 +256,8 @@ export async function handleChatApi(req, res, deps = {}) {
   const pathname = new URL(req.url || '/', 'http://127.0.0.1').pathname;
   if (!CHAT_API_PATHS.includes(pathname)) return false;
 
-  if (!chatRequestAuthorized(req, deps.token)) {
+  const port = Number(deps.port) || 7090;
+  if (!chatRequestAuthorized(req, deps.token, port)) {
     res.writeHead(403);
     res.end('forbidden');
     return true;

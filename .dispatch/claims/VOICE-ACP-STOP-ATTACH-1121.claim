@@ -1,0 +1,16 @@
+{
+  "task": "VOICE-ACP-STOP-ATTACH-1121",
+  "owner": "Codex local voice",
+  "status": "RELEASED_DONE_SCOPED",
+  "at": "2026-11-21T02:06:05.5937022+08:00",
+  "base": "1ceb415eb27f72fc942ebbea8f7060ba139b538c",
+  "worktree": ".worktrees/codex-voice-cpu-playback-1",
+  "files": [
+    "tools/voice-cpu-pilot/acp-voice-submit.mjs",
+    "tools/voice-cpu-pilot/acp-voice-submit.test.mjs",
+    "docs/audit-2026-11-11/evidence/VOICE-ACP-STOP-ATTACH-1121.en.md"
+  ],
+  "revision": "5f1408a7238424bfe3c5c226ee18f98cbd16376d",
+  "completedAt": "2026-11-21T02:08:43.3220374+08:00",
+  "result": "Isolated page submit attachment 2/2 PASS; captured button and transcript, late audio A vs B, one cancel and next turn. Shared hooks remain with page, voice input and conversation owners."
+}

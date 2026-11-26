@@ -1,0 +1,9 @@
+{
+  "scope": "Read-only pinned dashboard attribution; package and source read-only",
+  "files": [
+    "docs/audit-2026-11-11/evidence/sound-source-generation-parity-1120/dashboard-drift.en.md"
+  ],
+  "task": "SOUND-DASHBOARD-DRIFT-ATTRIBUTION-1121",
+  "status": "RELEASED_DONE",
+  "worktree": ".worktrees/codex-chat-sounds-1119"
+}

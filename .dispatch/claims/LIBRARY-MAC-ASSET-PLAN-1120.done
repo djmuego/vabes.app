@@ -1,0 +1,15 @@
+{
+  "owner": "Codex library asset handoff",
+  "files": [
+    "tools/library-mac-asset-plan-1120.json",
+    "tools/library-mac-asset-plan-1120.mjs",
+    "plans/project-library-mac-checkout-preflight-1120.en.md",
+    ".tmp/library-mac-asset-plan-1120/"
+  ],
+  "worktree": ".worktrees/codex-materials-e2e-1120",
+  "at": "2026-11-20T20:52:16.3594080+08:00",
+  "task": "LIBRARY-MAC-ASSET-PLAN-1120",
+  "base": "e9d09e6f71893feb04611fb2d1c0ef8e13ede41b",
+  "scope": "Exact Git-blob export and evidence only; no shared installer, application features, registry, live Mac or cycle actions.",
+  "status": "ACTIVE"
+}

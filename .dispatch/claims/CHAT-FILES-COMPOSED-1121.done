@@ -1,0 +1,11 @@
+{
+  "base": "ab10f23b",
+  "files": [
+    "app/chats-files-ui.js",
+    "docs/audit-2026-11-11/evidence/project-materials-viewer-1120/chat-files-preview-1121.mjs",
+    ".tmp/project-materials-viewer-1120/chat-files-composed-1121/"
+  ],
+  "unit": "CHAT-FILES-COMPOSED-1121",
+  "worktree": ".worktrees/codex-project-materials-viewer-1120",
+  "revision": "12136defff79535525bc498f4cc7ddfbc54e4159"
+}

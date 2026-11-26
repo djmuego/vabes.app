@@ -4,6 +4,7 @@ let D = {lanes: [], decisions: []};
  'use strict';
  const owl = document.getElementById('brandOwl'), api = globalThis.VabesMascotThemes;
  const team = globalThis.VabesPreviewTeam, teamArt = globalThis.VabesTeamArt;
+ const skins = globalThis.VabesPreviewSkins;
  const motion = globalThis.VabesMascotMotion, reduced = matchMedia('(prefers-reduced-motion: reduce)');
  const $ = id => document.getElementById(id);
  const stage = document.querySelector('.stage'), figure = document.querySelector('.figure');
@@ -53,9 +54,35 @@ let D = {lanes: [], decisions: []};
  let referenceKind = 'master', unsubscribeTeam = null, referenceRevision = 0;
  let thoughtTimer = 0, thoughtEntry = null;
  let greetingScene = false;
- const greeting = globalThis.VabesCharacterGreetings?.create({getHero: () => team?.hero, getLanguage: () => lang, onState: onGreetingState});
+ const voiceKey = 'vabes.preview.voice.v1';
+ let greetingVolume = .45;
+ try { const saved = JSON.parse(localStorage.getItem(voiceKey) || '{}'); if (typeof saved.volume === 'number' && Number.isFinite(saved.volume)) greetingVolume = Math.min(1, Math.max(0, saved.volume)); } catch {}
+ const greeting = globalThis.VabesCharacterGreetings?.create({getHero: () => team?.hero, getLanguage: () => lang, getVolume: () => greetingVolume, onState: onGreetingState});
  const heroText = (hero, field) => hero?.[field + (lang === 'en' ? 'En' : 'Ru')] || '';
- const safeReference = value => typeof value === 'string' && /^\/mascot\/team\/refs\/[a-z0-9-]+\/(?:master|turnaround)\.png$/.test(value) ? value : '';
+ const safeReference = value => typeof value === 'string' && (skins?.ownsSource(value) || /^\/mascot\/team\/refs\/[a-z0-9-]+\/(?:master|turnaround)\.png$/.test(value)) ? value : '';
+ const referenceFor = hero => skins ? {master: skins.source(hero?.id)} : hero?.reference || {};
+ const familyName = id => { const family = skins?.families.find(item => item.id === skins.familyFor(id)); return family?.[lang === 'en' ? 'labelEn' : 'labelRu'] || ''; };
+ const familySelect = $('referenceFamily');
+ const familyCollection = $('familyCollection');
+ if (skins && $('familyCollectionButtons')) $('familyCollectionButtons').replaceChildren(...skins.families.map(family => {
+  const button = document.createElement('button'); button.type = 'button';
+  button.dataset.referenceFamily = family.id; button.setAttribute('aria-pressed','false'); return button;
+ }));
+ const familyButtons = [...document.querySelectorAll('[data-reference-family]')];
+ function showFamily(family) {
+  if (!skins?.selectFamily(family)) return false;
+  referenceKind = 'master';
+  team.setStyle('3d-reference');
+  renderTeam();
+  return true;
+ }
+ if (familyCollection) familyCollection.hidden = !skins;
+ for (const button of familyButtons) button.onclick = () => showFamily(button.dataset.referenceFamily);
+ if (familySelect && skins) {
+  familySelect.onchange = () => { referenceKind = 'master'; skins.select(team.hero.id, familySelect.value); };
+  const unsubscribeSkins = skins.subscribe(() => { if (!dead) renderTeam(); });
+  globalThis.addEventListener('pagehide', event => { if (!event.persisted) unsubscribeSkins(); });
+ }
  function clearThought() {
   clearTimeout(thoughtTimer); thoughtTimer = 0; thoughtEntry = null;
   $('previewThought').hidden = true;
@@ -76,8 +103,19 @@ let D = {lanes: [], decisions: []};
   thoughtTimer = setTimeout(clearThought, 4000);
  }
  function updateReference() {
-  const reference = team?.reference || team?.hero?.reference || {};
+  const reference = referenceFor(team?.hero);
   const image = $('heroReference'), message = $('referenceMessage'), generation = ++referenceRevision;
+  $('referenceGroup').hidden = !!skins;
+  $('referenceFamilyControl').hidden = !skins;
+  if (skins) {
+   put('referenceFamilyLabel', tr('Семейство всей команды', 'Family for the whole team'));
+   familySelect.replaceChildren(...skins.families.map(family => {
+    const option = document.createElement('option'); option.value = family.id;
+    option.textContent = family[lang === 'en' ? 'labelEn' : 'labelRu']; return option;
+   }));
+   familySelect.value = skins.familyFor(team.hero.id);
+   put('referenceFamilyNote', tr('Один выбор для всех девяти героев. Имена и роли сохраняются.', 'One selection for all nine heroes. Names and roles stay the same.'));
+  }
   for (const button of document.querySelectorAll('[data-reference-view]')) button.setAttribute('aria-pressed', String(button.dataset.referenceView === referenceKind));
   $('referenceMaster').disabled = !safeReference(reference.master);
   $('referenceTurnaround').disabled = !safeReference(reference.turnaround);
@@ -85,7 +123,7 @@ let D = {lanes: [], decisions: []};
   const source = safeReference(reference[referenceKind]);
   image.hidden = !source; message.hidden = !!source;
   message.textContent = tr('Референс недоступен для этого вида.', 'The reference is unavailable for this view.');
-  image.alt = heroText(team?.hero, 'name') + (referenceKind === 'turnaround' ? tr(' — четыре ракурса 3D-референса', ' — four-view 3D reference') : tr(' — основной 3D-референс', ' — master 3D reference'));
+  image.alt = heroText(team?.hero, 'name') + (skins ? ' · ' + familyName(team.hero.id) : '') + (referenceKind === 'turnaround' ? tr(' — четыре ракурса 3D-референса', ' — four-view 3D reference') : tr(' — основной 3D-референс', ' — master 3D reference'));
   image.onerror = () => {
    if (dead || generation !== referenceRevision || supportsMotion()) return;
    image.hidden = true; message.hidden = false;
@@ -112,6 +150,9 @@ let D = {lanes: [], decisions: []};
   put('greetingMute', state.muted ? tr('Голос выключен', 'Voice muted') : tr('Голос включён', 'Voice on'));
   $('greetingMute').setAttribute('aria-pressed', String(state.muted));
   $('greetingReplay').disabled = state.muted;
+  $('stageGreetingReplay').disabled = state.muted;
+  $('greetingVolume').value = String(Math.round(greetingVolume * 100));
+  $('greetingVolumeValue').textContent = Math.round(greetingVolume * 100) + '%';
   $('greetingStatus').dataset.voiceState = state.status;
   stage.dataset.greetingActive = String(state.active === true);
  }
@@ -191,8 +232,17 @@ let D = {lanes: [], decisions: []};
   logoDot.onclick = () => selectWordmarkHero(logoHero.id);
  }
 
+ const wordmark2d = new Map([...wordmark.querySelectorAll('[data-logo-hero]')].map(token => [token.dataset.logoHero, token.querySelector('.team-wordmark-figure').innerHTML]));
  function renderTeam() {
   if (!team) return;
+  put('familyCollectionTitle', tr('Семейства 3D-образов', '3D appearance families'));
+  put('familyCollectionNote', tr('Нажмите на семейство — увидите всех девятерых.', 'Choose a family to see all nine heroes.'));
+  for (const button of familyButtons) {
+   const family = skins?.families.find(item => item.id === button.dataset.referenceFamily);
+   button.textContent = family?.[lang === 'en' ? 'shortEn' : 'shortRu'] || family?.[lang === 'en' ? 'labelEn' : 'labelRu'] || '';
+   button.title = family?.[lang === 'en' ? 'labelEn' : 'labelRu'] || '';
+   button.setAttribute('aria-pressed', String(team.style === '3d-reference' && team.characters.every(hero => skins?.familyFor(hero.id) === button.dataset.referenceFamily)));
+  }
   const mainGrid = $('mainTeamGrid'), reserveGrid = $('reserveTeamGrid');
   mainGrid.replaceChildren(); reserveGrid.replaceChildren();
   $('teamGrid').dataset.roster = 'nine';
@@ -202,6 +252,16 @@ let D = {lanes: [], decisions: []};
    token.setAttribute('aria-label', label);
    token.setAttribute('aria-pressed', String(team.hero?.id === token.dataset.logoHero));
    token.title = label;
+   const figure = token.querySelector('.team-wordmark-figure');
+   const family = team.style === '3d-reference' ? skins?.familyFor(token.dataset.logoHero) : '';
+   if (family && figure.dataset.family !== family) {
+    const image = document.createElement('img');
+    image.src = skins.source(token.dataset.logoHero); image.alt = ''; image.decoding = 'async';
+    figure.replaceChildren(image); figure.dataset.family = family;
+   } else if (!family && figure.dataset.family) {
+    figure.innerHTML = wordmark2d.get(token.dataset.logoHero) || '';
+    delete figure.dataset.family;
+   }
   }
   for (const hero of [...team.characters].sort((a, b) => (a.logoOrder || a.rank || 99) - (b.logoOrder || b.rank || 99))) {
    const button = document.createElement('button');
@@ -213,7 +273,7 @@ let D = {lanes: [], decisions: []};
    button.style.setProperty('--family-scale', String(hero.familyScale || 1));
    thumbnail.dataset.style = team.style;
    if (team.style === '3d-reference') {
-    const source = safeReference(hero.reference?.master);
+    const source = safeReference(referenceFor(hero).master);
     const image = document.createElement('img');
     image.alt = ''; image.loading = 'lazy'; image.decoding = 'async'; image.width = 56; image.height = 56;
     if (source) {
@@ -234,6 +294,10 @@ let D = {lanes: [], decisions: []};
    const group = document.createElement('span'); group.className = 'team-card-group'; group.textContent = (hero.rank ? hero.rank + ' · ' : '') + (heroText(hero, 'rankLabel') || (hero.group === 'reserve' ? tr('Резерв', 'Reserve') : tr('Основной состав', 'Main team')));
    const selectedLabel = document.createElement('span'); selectedLabel.className = 'team-card-selected'; selectedLabel.textContent = tr('Выбран', 'Selected'); selectedLabel.hidden = team.hero?.id !== hero.id;
    copy.append(heading, role, group, selectedLabel); button.append(thumbnail, copy);
+   if (team.style === '3d-reference' && skins) {
+    const family = document.createElement('span'); family.className = 'team-card-family';
+    family.textContent = familyName(hero.id); copy.append(family);
+   }
    button.onclick = event => {
     if (dead) return;
     referenceKind = 'master';
@@ -266,12 +330,12 @@ let D = {lanes: [], decisions: []};
   const bottom = Number.isFinite(contact) ? 22 + 320 - contact : ({natural: 64, robot: 59, hologram: 58})[api.theme] || 52;
   figure.style.setProperty('--team-perch-bottom', bottom + 'px');
   for (const button of document.querySelectorAll('button[data-style]')) button.setAttribute('aria-pressed', String(button.dataset.style === team.style));
-  for (const selector of ['.motion-controls', '.quick-controls', '.ship-quick-controls', '.companion-follow-control', '.demo-return', '.scene-status', '.state-title', '.state-detail', '#sceneReadout', '.stage-scene-picker', '.body-catalogue', '.body-lab', '.motion-lab', '.states', '.activities']) {
+  for (const selector of ['.motion-controls', '.quick-controls', '.ship-quick-controls', '.stage-ambient', '.companion-follow-control', '.demo-return', '.scene-status', '.state-title', '.state-detail', '#sceneReadout', '.stage-scene-picker', '.body-catalogue', '.body-lab', '.motion-lab', '.states', '.activities']) {
    const element = document.querySelector(selector); if (element) element.hidden = reference;
   }
   put('stageMode', reference ? tr('3D · СТАТИЧНЫЙ РЕФЕРЕНС', '3D · STATIC REFERENCE') : tr('2D · ЛАБОРАТОРИЯ ДВИЖЕНИЯ', '2D · MOTION LABORATORY'));
   follow?.setSupported?.(!reference);if(reference)traveller?.reset();
-  if (reference) put('stageFoot', tr('Статичный референс выбранного героя. Основной вид и четыре ракурса показывают форму; движение доступно в 2D.', 'A static reference of the selected hero. Master and four views show its form; motion is available in 2D.'));
+  if (reference) put('stageFoot', skins ? tr(`${skins.families.length * team.characters.length} обликов · 9 героев. Статичные референсы для моделей и анимации в Blender.`, `${skins.families.length * team.characters.length} appearances · 9 heroes. Static references for models and animation in Blender.`) : tr('Статичный референс выбранного героя. Основной вид и четыре ракурса показывают форму; движение доступно в 2D.', 'A static reference of the selected hero. Master and four views show its form; motion is available in 2D.'));
   updateReference();
  }
  function resetTeamPlayback() {
@@ -489,7 +553,8 @@ let D = {lanes: [], decisions: []};
    meetEyebrow: ['03 / ЗНАКОМСТВО', '03 / MEET YOUR COMPANION'], meetTitle: ['Познакомьтесь ближе.', 'Get to know your companion.'], meetIntro: ['Характер, голос и ваш выбор — всё о выбранном герое в одном месте.', 'Personality, voice and your choice — a closer look at your selected companion.'], meetLinkLabel: ['Познакомиться с', 'Meet'], teamEyebrow: ['01 / ВЫБОР ПЕРСОНАЖА', '01 / CHOOSE YOUR COMPANION'], style2d: ['2D · движение', '2D · motion'], style3d: ['3D · референс', '3D · reference'],
    referenceBadge: ['3D · РЕФЕРЕНС', '3D · REFERENCE'], referenceMaster: ['Основной вид', 'Master view'], referenceTurnaround: ['Четыре ракурса', 'Four views'],
    loreTitle: ['Немного характера', 'A little character'], greetingTitle: ['Знакомство', 'An introduction'], greetingReplay: ['Послушать приветствие', 'Play introduction'],
-   greetingNote: ['Приветствие звучит только по вашему нажатию. Голос можно выключить в любой момент.', 'Introductions play only when you click. You can mute the voice at any time.'],
+   greetingNote: ['Запись ElevenLabs из проекта. Звучит только по нажатию, одна реплика за раз. При смене облика голос героя сохраняется.', 'An ElevenLabs recording stored in the project. Click to hear one introduction at a time. A character keeps their voice across appearances.'],
+   stageGreetingReplay: ['Послушать голос', 'Hear the voice'], greetingVolumeLabel: ['Громкость', 'Volume'],
    skillsNote: ['Любой герой может стать главным. Его имя сохранится при смене скина.', 'Any character can be your main companion. Their name stays the same when you change skins.'],
    moodWatch: ['Посмотреть реакцию ↑', 'See the reaction ↑'],activityWatch: ['Посмотреть реакцию ↑', 'See the reaction ↑'],
    footer: ['Девять героев · 2D-движение и статичные 3D-референсы · голос по нажатию, без живых заданий', 'Nine heroes · 2D motion and static 3D references · voice on click, no live tasks']
@@ -561,6 +626,13 @@ let D = {lanes: [], decisions: []};
  $('surface').onclick = () => { document.body.classList.toggle('light'); $('surface').setAttribute('aria-pressed', String(document.body.classList.contains('light'))); labels(); };
  $('language').onclick = () => { greeting?.cancel(); lang = lang === 'ru' ? 'en' : 'ru'; labels(); };
  $('greetingReplay').onclick = event => greeting?.speak(event);
+ $('stageGreetingReplay').onclick = event => greeting?.speak(event);
+ $('greetingVolume').oninput = event => {
+  greetingVolume = Math.max(0, Math.min(1, Number(event.target.value) / 100));
+  greeting?.setVolume(greetingVolume);
+  $('greetingVolumeValue').textContent = Math.round(greetingVolume * 100) + '%';
+  try { localStorage.setItem(voiceKey, JSON.stringify({volume: greetingVolume})); } catch {}
+ };
  $('greetingMute').onclick = () => greeting?.setMuted(!greeting.read().muted);
  $('sceneSelect').onchange=()=>playScene($('sceneSelect').value);
  $('buttonsCalm').onclick=()=>playScene('ship-buttons-calm');$('buttonsRush').onclick=()=>playScene('ship-buttons-rush');$('buttonsLazy').onclick=()=>playScene('ship-buttons-lazy');
@@ -669,5 +741,7 @@ let D = {lanes: [], decisions: []};
  }, {once: true});
  follow=globalThis.VabesCompanionFollow?.mount({owl,getLanguage:()=>lang,getSupported:supportsMotion,wake:()=>sync()})||null;
  const onFollowChange=()=>{if(follow?.enabled){traveller?.reset();if(read().id==='menu-patrol')stop();}sync();};document.addEventListener('vabes-companion-follow-change',onFollowChange);globalThis.addEventListener('pagehide',()=>document.removeEventListener('vabes-companion-follow-change',onFollowChange),{once:true});
+ const requestedFamily = new URLSearchParams(location.search).get('family');
+ if (requestedFamily) showFamily(requestedFamily);
  labels(); sync();
 })();

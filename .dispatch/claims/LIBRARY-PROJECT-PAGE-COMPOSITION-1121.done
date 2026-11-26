@@ -1,0 +1,12 @@
+{
+  "task": "LIBRARY-PROJECT-PAGE-COMPOSITION-1121",
+  "status": "ACTIVE",
+  "files": [
+    "tools/library-project-page-composition-1121.mjs",
+    "tools/library-acceptance-states-1121.mjs",
+    "plans/library-project-page-composition-1121.en.md",
+    ".tmp/library-project-page-composition-1121/"
+  ],
+  "at": "2026-11-21T09:45:52.2208239+08:00",
+  "worktree": ".worktrees/codex-materials-e2e-1120"
+}

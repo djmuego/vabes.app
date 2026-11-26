@@ -1,0 +1,13 @@
+{
+  "base": "28bceefeecf71e9385329558fdec4e821b16c468",
+  "owner": "Codex library portability audit",
+  "at": "2026-11-20T19:11:55.6313674+08:00",
+  "scope": "Read-only Git-tree, instructions, path case and import audit; isolated new evidence only. No application, registry, provider, deploy, cycle or live changes.",
+  "files": [
+    "tools/project-library-mac-preflight-1120.mjs",
+    "plans/project-library-mac-checkout-preflight-1120.en.md"
+  ],
+  "task": "PROJECT-LIBRARY-MAC-CHECKOUT-PREFLIGHT-1120",
+  "status": "ACTIVE",
+  "worktree": ".worktrees/codex-materials-e2e-1120"
+}

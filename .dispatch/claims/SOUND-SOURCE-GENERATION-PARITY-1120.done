@@ -1,0 +1,19 @@
+{
+  "task": "SOUND-SOURCE-GENERATION-PARITY-1120",
+  "status": "RELEASED_SCOPED_GENERATION_PROOF",
+  "owner": "Codex isolated sound source generation",
+  "at": "2026-11-20T23:49:05.0906368+08:00",
+  "worktree": ".worktrees/codex-chat-sounds-1119",
+  "base": "c4185fc384146e95ac8a596ae20bb766a505a0d1",
+  "files": [
+    "docs/audit-2026-11-11/evidence/sound-source-generation-parity-1120/fixture.mjs",
+    "docs/audit-2026-11-11/evidence/sound-source-generation-parity-1120/fixture.test.mjs",
+    "docs/audit-2026-11-11/evidence/sound-source-generation-parity-1120/results.json",
+    "docs/audit-2026-11-11/evidence/sound-source-generation-parity-1120/report.en.md",
+    "docs/audit-2026-11-11/evidence/sound-release-contract-1120/delivery-checklist.en.md",
+    ".tmp/sound-source-generation-parity-1120/"
+  ],
+  "scope": "Independent generation fixture using immutable package83794f3c source overlays + Git665 inputs; no second patch where owner already ported hooks. Only new evidence/scratch and existing checklist. Package/shared HTML/adapter/author sources/C1B/live/providers/cycles/deploy/restart unchanged.",
+  "revision": "b5db44973ad4e40a2970a39e95e2eb0b1a834a36",
+  "result": "9/9 authored focused checks; actual unchanged Hub/PowerShell generation on Git665+package837 source overlays, negative control, idempotence, functional send/mic/notification retention. All25 package entries unchanged. Existing3source overlays reused, no competing patch. Precise full dashboard baseline reconciliation remains generator-owner blocker. Independent execution not claimed."
+}

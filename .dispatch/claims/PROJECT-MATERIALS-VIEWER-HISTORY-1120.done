@@ -1,0 +1,17 @@
+{
+  "unit": "PROJECT-MATERIALS-VIEWER-HISTORY-1120",
+  "timestamp": "2026-11-20T17:42:53.2489545+08:00",
+  "branch": "codex/project-materials-viewer-1120",
+  "worktree": ".worktrees/codex-project-materials-viewer-1120",
+  "base": "9667fdb41c569973574ac83e470634b50eebc989",
+  "adapter": "7dcd370aff4a40b8697dfd819bbdef384eb42123",
+  "files": [
+    "app/project-materials-viewer-ui.js",
+    "docs/audit-2026-11-11/evidence/project-materials-viewer-1120/history-switch-fixture.cjs",
+    "docs/audit-2026-11-11/evidence/project-materials-viewer-1120/history-switch-report.en.md"
+  ],
+  "scope": "Fix owned viewer history marker on project switch; offline browser composition with read-only adapter. Shared monitor/navigation/catalog/source/index and runtime untouched.",
+  "status": "READY_FOR_INDEPENDENT_REVIEW",
+  "completedAt": "2026-11-20T17:47:36.6016597+08:00",
+  "revision": "0d6927c7230058699096afec652c42f662887831"
+}

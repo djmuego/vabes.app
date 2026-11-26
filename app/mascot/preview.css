@@ -212,6 +212,23 @@ button:disabled { cursor: default; opacity: 0.45; }
 #heroReference { display: block; width: 100%; height: 330px; min-height: 0px; object-fit: contain; }
 .reference-controls { display: flex; gap: 7px; justify-content: center; }
 .reference-controls button { font-size: 10px; padding: 6px 10px; }
+.reference-family { display: grid; gap: 7px; width: min(100%, 310px); margin: 4px auto 0; text-align: left; }
+.reference-family label { color: var(--ink); font-size: 12px; }
+.reference-family select { width: 100%; min-width: 0; min-height: 40px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); color: var(--ink); font: inherit; font-size: 13px; }
+.reference-family select:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+.stage-voice { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 18px; width: 100%; margin: 12px 0; }
+.stage-voice button { min-height: 36px; font-size: 11px; }
+.stage-voice label { display: grid; grid-template-columns: 1fr auto; gap: 3px 8px; width: 140px; color: var(--muted); font-size: 10px; }
+.stage-voice input { grid-column: 1 / -1; width: 100%; margin: 0; accent-color: var(--gold); }
+.reference-family small { color: var(--muted); font-size: 10px; line-height: 1.5; }
+.team-card-family { display: block; font-size: 9px; color: var(--muted); line-height: 1.5; margin-top: 3px; }
+.family-collection { margin: 14px 0 19px; }
+.family-collection > p { margin: 0 0 7px; color: var(--muted); font-size: 10px; line-height: 1.5; }
+.family-collection-buttons { display: flex; flex-wrap: wrap; gap: 6px; }
+.family-collection-buttons button { flex: 1 1 80px; min-width: 0; padding: 8px 10px; font-size: 11px; border-radius: 11px; }
+.family-collection-buttons button[aria-pressed="true"] { border-color: var(--gold); background: rgba(200, 182, 147, .08); }
+.family-collection > .family-collection-note { margin-top: 7px; font-size: 10px; }
+.reference-view:has(.reference-family:not([hidden])) { gap: 10px; }
 .reference-message { color: var(--muted); font-size: 12px; max-width: 300px; text-align: center; min-height: 160px; display: grid; place-items: center; }
 .stage[data-style="3d-reference"] .figure { width: min(100%, 610px); height: 450px; }
 .stage[data-style="3d-reference"] .stage-foot { max-width: 440px; font-size: 12px; margin-top: 17px; }
@@ -322,7 +339,7 @@ button:disabled { cursor: default; opacity: 0.45; }
 [data-companion-section="choose"] .stage .state-title { margin-top: 14px; }
 [data-companion-section="choose"] .stage-foot { max-width: 320px; font-size: 10px; line-height: 1.65; }
 [data-companion-section="choose"] .scene-readout { display: none; }
-[data-companion-section="choose"] .team-style-control { grid-template-columns: repeat(3, minmax(0px, 1fr)); max-width: none; margin: 18px 0px 24px; gap: 6px; }
+[data-companion-section="choose"] .team-style-control { grid-template-columns: repeat(2, minmax(0px, 1fr)); max-width: none; margin: 18px 0px 24px; gap: 6px; }
 [data-companion-section="choose"] .team-style-control button { padding: 10px 5px; font-size: 10px; line-height: 1.45; min-height: 43px; white-space: normal; }
 [data-companion-section="choose"] #mainTeamGrid { grid-template-columns: repeat(2, minmax(0px, 1fr)); gap: 8px; }
 [data-companion-section="choose"] .team-card { min-height: 79px; padding: 10px; grid-template-columns: 44px minmax(0px, 1fr); gap: 9px; }
@@ -586,12 +603,13 @@ body.light .reference-controls button{color:var(--ink);background:var(--panel)}b
  width: var(--logo-token);
  height: var(--logo-token);
 }
-.team-wordmark-figure > svg {
+.team-wordmark-figure > svg, .team-wordmark-figure > img {
  display: block;
  width: 100%;
  height: 100%;
  overflow: visible;
 }
+.team-wordmark-figure > img { object-fit: contain; }
 .team-wordmark-glyph {
  position: absolute;
  left: 50%;

@@ -1,0 +1,11 @@
+{
+  "at": "2026-11-21T08:54:14.0723994+08:00",
+  "task": "LIBRARY-CATALOG-RETRY-1121",
+  "files": [
+    "tools/library-acceptance-states-1121.mjs",
+    "plans/library-catalog-retry-1121.patch",
+    "plans/library-catalog-retry-1121.en.md"
+  ],
+  "worktree": ".worktrees/codex-materials-e2e-1120",
+  "status": "ACTIVE"
+}

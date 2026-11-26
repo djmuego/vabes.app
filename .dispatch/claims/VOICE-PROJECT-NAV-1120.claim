@@ -1,0 +1,21 @@
+{
+  "owner": "Codex voice continuation",
+  "base": "e5cd78972930be46c07aaec8d75b1fe79ba6d70c",
+  "at": "2026-11-20T13:49:01.368046+08:00",
+  "files": [
+    "tools/voice-cpu-pilot/message-control-handoff.mjs",
+    "tools/voice-cpu-pilot/message-project-nav.test.mjs",
+    "tools/voice-cpu-pilot/message-project-nav-fixture.py",
+    "docs/audit-2026-11-11/evidence/VOICE-PROJECT-NAV-1120.en.md",
+    "docs/audit-2026-11-11/evidence/VOICE-PROJECT-NAV-1120.json",
+    "docs/audit-2026-11-11/evidence/VOICE-PROJECT-NAV-1120.patch",
+    "docs/audit-2026-11-11/evidence/VOICE-PROJECT-NAV-1120.after-reports.patch"
+  ],
+  "task": "VOICE-PROJECT-NAV-1120",
+  "worktree": ".worktrees/codex-voice-cpu-playback-1",
+  "status": "RELEASED_HANDOFF_READY",
+  "scope": "Voice handoff compatibility and own isolated fixtures/evidence; own .tmp/voice-project-nav-1120 outputs. Staged project UI, project menu, primary HTML and live app read-only. Mock audio/providers only; no model/live/cycle operations.",
+  "navigationHead": "980d439a0749b6a5ae2d672b42440e50ead28a7f",
+  "revision": "3ccb6688b24b6ec471ce230117052ee43053fc03",
+  "releasedAt": "2026-11-20T14:02:07.7768268+08:00"
+}

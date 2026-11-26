@@ -1,0 +1,7 @@
+# Portable lane status overlay for the release owner
+
+The isolated archive `.tmp/lane-overlay-package-1121/lane-status-overlay.zip` contains `build.json` and two verified payload files. Size is 44,192 bytes and SHA-256 is `c20435eb32d4bef75823ca405d4a689ed89a1186a3623ef268d71ff81c816639`. The manifest retains the exact base monitor pin and the expected absence of the helper. All three entries were re-read from the archive and matched their inputs byte-for-byte. CRC, manifest validation and six retained targeted tests passed.
+
+This is the portable form of the already reviewed status overlay. It is not a complete installer. The existing release owner can use it after rechecking the target preimages, then compose and run the existing browser handoff on a disposable build. No shared release output or installed file was modified.
+
+At 15:35 Singapore time, the fresh live status was `a159b5963b7d` with 4.59 GiB free and one open slot. Cursor K and Katusha Help design, Telegram and voice were idle. No executing lane, fresh launch failure or changed running/stopped state was confirmed. The six accessible Codex reports and sound BOARD evidence retain their previous distinct dependencies. Cursor and Fable have no changed acceptance evidence. Hermes and Krokbot reports are unchanged; their present process activity remains unconfirmed. Katusha Help source and the 56.7% verified / 92.7% written totals remain unchanged.

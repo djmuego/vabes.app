@@ -1,0 +1,13 @@
+{
+  "base": "b5db44973ad4e40a2970a39e95e2eb0b1a834a36",
+  "task": "SOUND-SOURCE-GENERATION-ONE-PASS-1121",
+  "files": [
+    "docs/audit-2026-11-11/evidence/sound-source-generation-parity-1120/fixture.mjs",
+    "docs/audit-2026-11-11/evidence/sound-source-generation-parity-1120/fixture.test.mjs",
+    "docs/audit-2026-11-11/evidence/sound-source-generation-parity-1120/one-pass.json",
+    ".tmp/sound-source-generation-parity-1121/"
+  ],
+  "status": "RELEASED_DONE",
+  "worktree": ".worktrees/codex-chat-sounds-1119",
+  "revision": "0510a7f17b2c2aa0fe964c85df74b3f2591c83b5"
+}

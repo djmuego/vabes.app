@@ -1,0 +1,16 @@
+{
+  "task": "VOICE-ACP-STOP-OWNER-1121",
+  "owner": "Codex local voice",
+  "status": "RELEASED_DONE_SCOPED",
+  "at": "2026-11-21T01:57:49.9019234+08:00",
+  "base": "1b8ffded424153aa48e4b208033f5d89fbc072f3",
+  "worktree": ".worktrees/codex-voice-cpu-playback-1",
+  "files": [
+    "tools/voice-cpu-pilot/acp-stop-owner.mjs",
+    "tools/voice-cpu-pilot/acp-stop-owner.test.mjs",
+    "docs/audit-2026-11-11/evidence/VOICE-ACP-STOP-OWNER-1121.en.md"
+  ],
+  "revision": "1ceb415eb27f72fc942ebbea8f7060ba139b538c",
+  "completedAt": "2026-11-21T02:00:18.5244631+08:00",
+  "result": "Isolated common Stop owner and six targeted synthetic tests pass. Page registration, auth, finalization, mic capture and release composition remain owner dependencies."
+}

@@ -1,0 +1,19 @@
+{
+  "task": "VABES-PROJECT-COLD-FEED-COMPOSITION-1120",
+  "feed": "54f92e79c94ba21484fea2b1570e15e2b183ac92",
+  "worktree": ".worktrees/codex-project-interior-1119",
+  "files": [
+    "app/lib/project-plan-launch.mjs",
+    "tools/prepare-project-cold-feed-1120.mjs",
+    "tools/project-cold-feed-1120-fixture.py",
+    "docs/audit-2026-11-11/evidence/VABES-PROJECT-COLD-FEED-COMPOSITION-1120.en.md",
+    ".tmp/project-composition-1120/cold-feed/"
+  ],
+  "scope": "Exact isolated shared-page composition of the pinned tablet report and Cursor cold-feed handoff. Feed module source and other claims read-only. No readiness, library, sound, shared HTML or live monitor/runtime changes.",
+  "status": "DONE",
+  "owner": "Codex project composition",
+  "base": "48f3fe07b2e9b1a197fa2aa5d9fb2ddc90ce6fa8",
+  "at": "2026-11-20T18:02:14.7876494+08:00",
+  "finished": "2026-11-20T18:08:47.3134594+08:00",
+  "result": "4efa3790901b3d18a1a81b0e621885d5417f1958"
+}

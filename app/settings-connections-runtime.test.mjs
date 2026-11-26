@@ -1,10 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { patchFromLlmRoute } from './settings-connections-runtime.mjs';
-import { PLANNING_ARCHITECT_ROUTE_AUTO_ID } from './lib/planning-compose-options.mjs';
+import { mcpSavePatchForControl } from './settings-connections-runtime.mjs';
 
-test('MVP auto route maps to codex subscription CLI', () => {
-  const p = patchFromLlmRoute(PLANNING_ARCHITECT_ROUTE_AUTO_ID);
-  assert.equal(p.reasoning.mode, 'auto');
-  assert.equal(p.planning.architectChannel, 'codex');
+test('MCP settings changes leave unrelated license and connector fields untouched', () => {
+  assert.deepEqual(mcpSavePatchForControl('settingLicenseActive', true), { licenseActive: true });
+  assert.deepEqual(mcpSavePatchForControl('settingMcpEnabled', true), { mcp: { enabled: true } });
+  assert.deepEqual(mcpSavePatchForControl('settingMcpPrivacy', false), { mcp: { privacy: false } });
+  assert.deepEqual(mcpSavePatchForControl('settingMcpPrimary', true), { mcp: { primaryConnector: true } });
+  assert.equal(mcpSavePatchForControl('unrelated', true), null);
 });

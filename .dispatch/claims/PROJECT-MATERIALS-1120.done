@@ -1,0 +1,13 @@
+{
+  "timestamp": "2026-11-20T13:00:41.4935571+08:00",
+  "files": [
+    "app/lib/library-art-static.mjs",
+    "app/lib/library-art-static.test.mjs",
+    "app/lib/project-materials-catalog.mjs",
+    "app/lib/project-materials-catalog.test.mjs",
+    "plans/project-materials-1120.en.md"
+  ],
+  "base": "6f8cd49",
+  "unit": "PROJECT-MATERIALS-1120",
+  "worktree": ".worktrees/codex-library-ux-1119"
+}

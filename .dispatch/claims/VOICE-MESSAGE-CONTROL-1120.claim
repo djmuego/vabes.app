@@ -1,0 +1,18 @@
+{
+  "at": "2026-11-20T13:01:47.5751754+08:00",
+  "status": "RELEASED_HANDOFF_READY",
+  "scope": "New pure handoff transform, mock fixture and evidence only. Visible message-provider control and guarded return to same chat. Shared HTML/monitor/project menu read-only; N11 navigation and shared integration owners retain priority. Original N08 source and existing handoff unchanged. No real audio/provider/model/live/cycle actions.",
+  "base": "a64d799feb14ce2d1adc7032929890662953ec71",
+  "worktree": ".worktrees/codex-voice-cpu-playback-1",
+  "task": "VOICE-MESSAGE-CONTROL-1120",
+  "owner": "Codex message playback handoff",
+  "files": [
+    "tools/voice-cpu-pilot/message-control-handoff.mjs",
+    "tools/voice-cpu-pilot/message-control-handoff.test.mjs",
+    "docs/audit-2026-11-11/evidence/VOICE-MESSAGE-CONTROL-1120.en.md",
+    "docs/audit-2026-11-11/evidence/VOICE-MESSAGE-CONTROL-1120.json",
+    "docs/audit-2026-11-11/evidence/VOICE-MESSAGE-CONTROL-1120.patch"
+  ],
+  "revision": "e5cd78972930be46c07aaec8d75b1fe79ba6d70c",
+  "releasedAt": "2026-11-20T13:10:17.8713019+08:00"
+}

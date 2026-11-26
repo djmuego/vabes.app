@@ -1,0 +1,10 @@
+{
+  "base": "12136def",
+  "worktree": ".worktrees/codex-project-materials-viewer-1120",
+  "unit": "CHAT-FILES-COMPOSED-DOWNLOAD-1121",
+  "files": [
+    "docs/audit-2026-11-11/evidence/project-materials-viewer-1120/chat-files-preview-1121.mjs",
+    ".tmp/project-materials-viewer-1120/chat-files-composed-download-1121/"
+  ],
+  "revision": "2fa86f627d30b114b42ef4290d171b691658bd4c"
+}

@@ -1,0 +1,17 @@
+{
+  "unit": "VABES-PROJECT-INTERIOR-1119",
+  "timestamp": "2026-11-19T04:30:54.9400577+08:00",
+  "worktree": ".worktrees/codex-project-interior-1119",
+  "files": [
+    "app/project-interior.css",
+    "app/report-view.js",
+    "tools/prepare-project-interior-integration.mjs",
+    "tools/project-interior-fixture.py",
+    "plans/project-interior-1119.en.md"
+  ],
+  "scope": "Isolated project layout and report host sources, browser fixture and handoff. Shared HTML, monitor, registry and planning sources excluded. Shared integration patch only; no live apply.",
+  "status": "READY",
+  "result": "bad5939e79e68ae7fea9d252f6d22fbe61e6fbbe",
+  "patch": ".worktrees/codex-project-interior-1119/.tmp/project-interior/index-owner-final.patch",
+  "validation": "114 matched before/after captures at 1440 and 820; 95 focused Node tests; intercepted report navigation and native beforeprint pass"
+}

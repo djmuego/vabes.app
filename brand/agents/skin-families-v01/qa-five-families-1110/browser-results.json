@@ -1,0 +1,575 @@
+{
+  "results": [
+    {
+      "name": "Retired cyber style remains absent",
+      "ok": true
+    },
+    {
+      "name": "Five global choices visible from 2D",
+      "ok": true
+    },
+    {
+      "name": "Whole roster selected aliens",
+      "ok": true
+    },
+    {
+      "name": "Reference aliens/01-vabes",
+      "ok": true
+    },
+    {
+      "name": "Reference aliens/03-ada",
+      "ok": true
+    },
+    {
+      "name": "Reference aliens/02-bid",
+      "ok": true
+    },
+    {
+      "name": "Reference aliens/05-evi",
+      "ok": true
+    },
+    {
+      "name": "Reference aliens/06-sofa",
+      "ok": true
+    },
+    {
+      "name": "Reference aliens/04-ori",
+      "ok": true
+    },
+    {
+      "name": "Reference aliens/09-adam",
+      "ok": true
+    },
+    {
+      "name": "Reference aliens/07-pip",
+      "ok": true
+    },
+    {
+      "name": "Reference aliens/08-patch",
+      "ok": true
+    },
+    {
+      "name": "Whole wordmark selected aliens",
+      "ok": true
+    },
+    {
+      "name": "Whole roster selected robots",
+      "ok": true
+    },
+    {
+      "name": "Reference robots/01-vabes",
+      "ok": true
+    },
+    {
+      "name": "Reference robots/03-ada",
+      "ok": true
+    },
+    {
+      "name": "Reference robots/02-bid",
+      "ok": true
+    },
+    {
+      "name": "Reference robots/05-evi",
+      "ok": true
+    },
+    {
+      "name": "Reference robots/06-sofa",
+      "ok": true
+    },
+    {
+      "name": "Reference robots/04-ori",
+      "ok": true
+    },
+    {
+      "name": "Reference robots/09-adam",
+      "ok": true
+    },
+    {
+      "name": "Reference robots/07-pip",
+      "ok": true
+    },
+    {
+      "name": "Reference robots/08-patch",
+      "ok": true
+    },
+    {
+      "name": "Whole wordmark selected robots",
+      "ok": true
+    },
+    {
+      "name": "Whole roster selected monsters",
+      "ok": true
+    },
+    {
+      "name": "Reference monsters/01-vabes",
+      "ok": true
+    },
+    {
+      "name": "Reference monsters/03-ada",
+      "ok": true
+    },
+    {
+      "name": "Reference monsters/02-bid",
+      "ok": true
+    },
+    {
+      "name": "Reference monsters/05-evi",
+      "ok": true
+    },
+    {
+      "name": "Reference monsters/06-sofa",
+      "ok": true
+    },
+    {
+      "name": "Reference monsters/04-ori",
+      "ok": true
+    },
+    {
+      "name": "Reference monsters/09-adam",
+      "ok": true
+    },
+    {
+      "name": "Reference monsters/07-pip",
+      "ok": true
+    },
+    {
+      "name": "Reference monsters/08-patch",
+      "ok": true
+    },
+    {
+      "name": "Whole wordmark selected monsters",
+      "ok": true
+    },
+    {
+      "name": "Whole roster selected space-raiders",
+      "ok": true
+    },
+    {
+      "name": "Reference space-raiders/01-vabes",
+      "ok": true
+    },
+    {
+      "name": "Reference space-raiders/03-ada",
+      "ok": true
+    },
+    {
+      "name": "Reference space-raiders/02-bid",
+      "ok": true
+    },
+    {
+      "name": "Reference space-raiders/05-evi",
+      "ok": true
+    },
+    {
+      "name": "Reference space-raiders/06-sofa",
+      "ok": true
+    },
+    {
+      "name": "Reference space-raiders/04-ori",
+      "ok": true
+    },
+    {
+      "name": "Reference space-raiders/09-adam",
+      "ok": true
+    },
+    {
+      "name": "Reference space-raiders/07-pip",
+      "ok": true
+    },
+    {
+      "name": "Reference space-raiders/08-patch",
+      "ok": true
+    },
+    {
+      "name": "Whole wordmark selected space-raiders",
+      "ok": true
+    },
+    {
+      "name": "Whole roster selected elements",
+      "ok": true
+    },
+    {
+      "name": "Reference elements/01-vabes",
+      "ok": true
+    },
+    {
+      "name": "Reference elements/03-ada",
+      "ok": true
+    },
+    {
+      "name": "Reference elements/02-bid",
+      "ok": true
+    },
+    {
+      "name": "Reference elements/05-evi",
+      "ok": true
+    },
+    {
+      "name": "Reference elements/06-sofa",
+      "ok": true
+    },
+    {
+      "name": "Reference elements/04-ori",
+      "ok": true
+    },
+    {
+      "name": "Reference elements/09-adam",
+      "ok": true
+    },
+    {
+      "name": "Reference elements/07-pip",
+      "ok": true
+    },
+    {
+      "name": "Reference elements/08-patch",
+      "ok": true
+    },
+    {
+      "name": "Whole wordmark selected elements",
+      "ok": true
+    },
+    {
+      "name": "Global family persists",
+      "ok": true
+    },
+    {
+      "name": "Dropdown uses same global family",
+      "ok": true
+    },
+    {
+      "name": "Settings deep link",
+      "ok": true
+    },
+    {
+      "name": "Mobile no page overflow",
+      "ok": true
+    },
+    {
+      "name": "Gallery has one global family group",
+      "ok": true
+    },
+    {
+      "name": "Gallery deep link applies whole roster",
+      "ok": true
+    },
+    {
+      "name": "Space raiders gallery is painted",
+      "ok": true
+    },
+    {
+      "name": "Robot Blender gallery link",
+      "ok": true
+    },
+    {
+      "name": "Gallery switches whole roster",
+      "ok": true
+    },
+    {
+      "name": "Elements gallery is painted",
+      "ok": true
+    },
+    {
+      "name": "No browser exceptions",
+      "ok": true
+    },
+    {
+      "name": "Read-only requests",
+      "ok": true
+    }
+  ],
+  "errors": [],
+  "requests": [
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:7090/mascot/preview?skin=2d"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:7090/mascot/preview.css"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:7090/mascot/natural-art.js"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:7090/mascot/natural-owl.js"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:7090/mascot/theme-art.js"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:7090/mascot/theme-motion.js"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:7090/mascot/activity-state.js"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:7090/mascot/preview.js"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:7090/mascot/icons/planning-96.webp"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:7090/mascot/icons/analysis-96.webp"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:7090/mascot/icons/coding-96.webp"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:7090/mascot/icons/architecture-96.webp"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:7090/mascot/icons/testing-96.webp"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:7090/mascot/icons/debugging-96.webp"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:7090/mascot/icons/review-96.webp"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:7090/mascot/icons/documentation-96.webp"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:7090/mascot/icons/waiting-96.webp"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:7090/mascot/icons/owner-decision-96.webp"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:7090/mascot/preview?skin=2d"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:7090/mascot/preview.css"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:7090/mascot/natural-art.js"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:7090/mascot/natural-owl.js"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:7090/mascot/theme-art.js"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:7090/mascot/theme-motion.js"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:7090/mascot/activity-state.js"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:7090/mascot/preview.js"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:7090/mascot/icons/planning-96.webp"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:7090/mascot/icons/analysis-96.webp"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:7090/mascot/icons/coding-96.webp"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:7090/mascot/icons/architecture-96.webp"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:7090/mascot/icons/testing-96.webp"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:7090/mascot/icons/debugging-96.webp"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:7090/mascot/icons/review-96.webp"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:7090/mascot/icons/documentation-96.webp"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:7090/mascot/icons/waiting-96.webp"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:7090/mascot/icons/owner-decision-96.webp"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:7090/mascot/preview?skin=3d-reference&family=elements&entry=settings"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:7090/mascot/preview.css"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:7090/mascot/natural-art.js"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:7090/mascot/natural-owl.js"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:7090/mascot/theme-art.js"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:7090/mascot/theme-motion.js"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:7090/mascot/activity-state.js"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:7090/mascot/preview.js"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:7090/mascot/icons/planning-96.webp"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:7090/mascot/icons/analysis-96.webp"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:7090/mascot/icons/coding-96.webp"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:7090/mascot/icons/architecture-96.webp"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:7090/mascot/icons/testing-96.webp"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:7090/mascot/icons/debugging-96.webp"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:7090/mascot/icons/review-96.webp"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:7090/mascot/icons/documentation-96.webp"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:7090/mascot/icons/waiting-96.webp"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:7090/mascot/icons/owner-decision-96.webp"
+    },
+    {
+      "method": "GET",
+      "url": "file:///D:/project/vabes.app/brand/agents/skin-families-v01/index.html?family=space-raiders"
+    },
+    {
+      "method": "GET",
+      "url": "file:///D:/project/vabes.app/brand/agents/skin-families-v01/space-raiders/01-vabes.png"
+    },
+    {
+      "method": "GET",
+      "url": "file:///D:/project/vabes.app/brand/agents/skin-families-v01/space-raiders/03-ada.png"
+    },
+    {
+      "method": "GET",
+      "url": "file:///D:/project/vabes.app/brand/agents/skin-families-v01/space-raiders/02-bid.png"
+    },
+    {
+      "method": "GET",
+      "url": "file:///D:/project/vabes.app/brand/agents/skin-families-v01/space-raiders/05-evi.png"
+    },
+    {
+      "method": "GET",
+      "url": "file:///D:/project/vabes.app/brand/agents/skin-families-v01/space-raiders/06-sofa.png"
+    },
+    {
+      "method": "GET",
+      "url": "file:///D:/project/vabes.app/brand/agents/skin-families-v01/space-raiders/04-ori.png"
+    },
+    {
+      "method": "GET",
+      "url": "file:///D:/project/vabes.app/brand/agents/skin-families-v01/space-raiders/09-adam.png"
+    },
+    {
+      "method": "GET",
+      "url": "file:///D:/project/vabes.app/brand/agents/skin-families-v01/space-raiders/07-pip.png"
+    },
+    {
+      "method": "GET",
+      "url": "file:///D:/project/vabes.app/brand/agents/skin-families-v01/space-raiders/08-patch.png"
+    },
+    {
+      "method": "GET",
+      "url": "file:///D:/project/vabes.app/brand/agents/skin-families-v01/elements/01-vabes.png"
+    },
+    {
+      "method": "GET",
+      "url": "file:///D:/project/vabes.app/brand/agents/skin-families-v01/elements/03-ada.png"
+    },
+    {
+      "method": "GET",
+      "url": "file:///D:/project/vabes.app/brand/agents/skin-families-v01/elements/02-bid.png"
+    },
+    {
+      "method": "GET",
+      "url": "file:///D:/project/vabes.app/brand/agents/skin-families-v01/elements/05-evi.png"
+    },
+    {
+      "method": "GET",
+      "url": "file:///D:/project/vabes.app/brand/agents/skin-families-v01/elements/06-sofa.png"
+    },
+    {
+      "method": "GET",
+      "url": "file:///D:/project/vabes.app/brand/agents/skin-families-v01/elements/04-ori.png"
+    },
+    {
+      "method": "GET",
+      "url": "file:///D:/project/vabes.app/brand/agents/skin-families-v01/elements/09-adam.png"
+    },
+    {
+      "method": "GET",
+      "url": "file:///D:/project/vabes.app/brand/agents/skin-families-v01/elements/07-pip.png"
+    },
+    {
+      "method": "GET",
+      "url": "file:///D:/project/vabes.app/brand/agents/skin-families-v01/elements/08-patch.png"
+    }
+  ]
+}

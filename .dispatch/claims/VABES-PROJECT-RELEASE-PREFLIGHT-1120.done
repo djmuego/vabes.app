@@ -1,0 +1,23 @@
+{
+  "scope": "Immutable accepted navigation and voice preimage and reviewed sound patch assembly. Own only staging, asset copies, review runs and evidence. Sound author patch/source, Materials/readiness, primary runtime, live providers and cycles read-only.",
+  "base": "134ba890f4d6f95bbb95b2d46080f173284f5ae0",
+  "worktree": ".worktrees/codex-project-interior-1119",
+  "owner": "Codex project UI composition",
+  "status": "DONE",
+  "task": "VABES-PROJECT-RELEASE-PREFLIGHT-1120",
+  "files": [
+    "tools/prepare-project-release-preflight-1120.mjs",
+    ".tmp/project-composition-1120/release-preflight/plan.en.md",
+    ".tmp/project-composition-1120/release-preflight/results.json",
+    ".tmp/project-composition-1120/release-preflight/preimage.html",
+    ".tmp/project-composition-1120/release-preflight/assets.json",
+    ".tmp/project-composition-1120/release-preflight/assets/",
+    ".tmp/project-composition-1120/release-preflight/scratch/",
+    ".tmp/project-composition-1120/release-preflight/candidate/",
+    ".tmp/project-composition-1120/release-preflight/review/"
+  ],
+  "at": "2026-11-20T19:04:26.0334079+08:00",
+  "completedAt": "2026-11-20T19:22:06.0716714+08:00",
+  "resultRevision": "665f860e214fbfb646fa4467dd0e5f1dec0ed04d",
+  "resultHtmlSha256": "d48976faf88a6acf5a2ff480f6e8c78b6f43accb5b5968bf3984644401a711ad"
+}

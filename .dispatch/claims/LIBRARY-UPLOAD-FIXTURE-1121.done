@@ -1,0 +1,11 @@
+{
+  "at": "2026-11-21T18:34:19.2770538+08:00",
+  "status": "ACTIVE",
+  "task": "LIBRARY-UPLOAD-FIXTURE-1121",
+  "worktree": ".worktrees/codex-materials-e2e-1120",
+  "files": [
+    "tools/library-upload-fixture-1121.mjs",
+    "plans/library-upload-fixture-1121.en.md",
+    ".tmp/library-upload-fixture-1121/"
+  ]
+}

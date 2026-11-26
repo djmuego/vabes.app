@@ -1,0 +1,7 @@
+# Katusha Help canonical-key migration rehearsal
+
+The display-only Cursor candidate retains the previous registry key. It can change labels but cannot satisfy canonical key retirement. This isolated rehearsal proposes `katusha-help`, a key accepted by the existing registry slug rules, and tests the actual key change across a synthetic bundle.
+
+Run `node --test docs/audit-2026-11-11/evidence/katusha-help-key-fixture-1120/migrate.test.mjs` from the repository root. The test covers all four lane numbers and directories, saved messages and project settings, rejection of a conflicting key or preference, and read-only authorization using the real MCP board/task reader with a fixture HTTP response. It includes no runtime writes or monitor calls.
+
+Before proposing an installation candidate, the migration owner needs to inventory the remaining runtime references, including the built-in Eva map and generated UI, structured claims/events and connector configurations. Verify the actual project registry plus the current MCP host with the new scoped key, both portfolio and project views, a retained named chat, and the two browser focus settings. The legacy plan filename and any local storage compatibility keys require separate verified changes. Keep backups and reverse the configuration and persisted reference changes together if any check fails. This rehearsal delivers no installer or authorization to apply.

@@ -1,0 +1,367 @@
+{
+  "schemaVersion": 1,
+  "kind": "static-reference",
+  "maxDimension": 640,
+  "assets": [
+    {
+      "heroId": "01-vabes",
+      "family": "aliens",
+      "source": "aliens/01-vabes.png",
+      "sourceSha256": "7dedb19f11b2c8448171c24454863a48271e36a4f005c22a917280636f819a51",
+      "file": "web/aliens/01-vabes.webp",
+      "bytes": 62136
+    },
+    {
+      "heroId": "01-vabes",
+      "family": "robots",
+      "source": "robots/01-vabes.png",
+      "sourceSha256": "c850e63133c09deb604f22f2f8b30b72cfa19280e657f9fe9c068800e058f679",
+      "file": "web/robots/01-vabes.webp",
+      "bytes": 76018
+    },
+    {
+      "heroId": "01-vabes",
+      "family": "monsters",
+      "source": "monsters/01-vabes.png",
+      "sourceSha256": "7f0a5c591d1748308d5d6ce2b9bad930376239314540decb2503485ce32f86ff",
+      "file": "web/monsters/01-vabes.webp",
+      "bytes": 63410
+    },
+    {
+      "heroId": "01-vabes",
+      "family": "space-raiders",
+      "source": "space-raiders/01-vabes.png",
+      "sourceSha256": "4eef66e9b7fdb734c801f4dba3d2016029b89cd51b2c4ea7886d9cbf4ac53909",
+      "file": "web/space-raiders/01-vabes.webp",
+      "bytes": 48554
+    },
+    {
+      "heroId": "01-vabes",
+      "family": "elements",
+      "source": "elements/01-vabes.png",
+      "sourceSha256": "b0447092d3db8245adc2e6bf2b4361cbe41818082196a1fd943a9b2ee6dc2a91",
+      "file": "web/elements/01-vabes.webp",
+      "bytes": 46878
+    },
+    {
+      "heroId": "03-ada",
+      "family": "aliens",
+      "source": "aliens/03-ada.png",
+      "sourceSha256": "d34c65eb6cd04aafc28549c65aa7dce4e06a5fbbc2cc820878e72934e498f687",
+      "file": "web/aliens/03-ada.webp",
+      "bytes": 73560
+    },
+    {
+      "heroId": "03-ada",
+      "family": "robots",
+      "source": "robots/03-ada.png",
+      "sourceSha256": "0e2bef7dbd69dab39779cf89714e20dd097ea9bacae281c43265d2588ec84857",
+      "file": "web/robots/03-ada.webp",
+      "bytes": 63892
+    },
+    {
+      "heroId": "03-ada",
+      "family": "monsters",
+      "source": "monsters/03-ada.png",
+      "sourceSha256": "6ae078cd567591c6725316989479398270f8b5b2383d6ba0d00e098ac9b3c6e4",
+      "file": "web/monsters/03-ada.webp",
+      "bytes": 72496
+    },
+    {
+      "heroId": "03-ada",
+      "family": "space-raiders",
+      "source": "space-raiders/03-ada.png",
+      "sourceSha256": "92a713909e6080b77df5d4656561d954b9e345bb5dba64a66e2808983bcbc57f",
+      "file": "web/space-raiders/03-ada.webp",
+      "bytes": 67472
+    },
+    {
+      "heroId": "03-ada",
+      "family": "elements",
+      "source": "elements/03-ada.png",
+      "sourceSha256": "c2546e78f8e098644ac1a642c257f9f256783b4c217a17df0f4c8cb8bc83dc73",
+      "file": "web/elements/03-ada.webp",
+      "bytes": 44412
+    },
+    {
+      "heroId": "02-bid",
+      "family": "aliens",
+      "source": "aliens/02-bid.png",
+      "sourceSha256": "97066d7cd3d45ecfbdfba4838e6e7d01f29adcba54bf605ef829f6e4b078702b",
+      "file": "web/aliens/02-bid.webp",
+      "bytes": 51106
+    },
+    {
+      "heroId": "02-bid",
+      "family": "robots",
+      "source": "robots/02-bid.png",
+      "sourceSha256": "152b00fef7e78c6c23b4d4a76898a680100bd866c484614ca75733930d39a320",
+      "file": "web/robots/02-bid.webp",
+      "bytes": 74126
+    },
+    {
+      "heroId": "02-bid",
+      "family": "monsters",
+      "source": "monsters/02-bid.png",
+      "sourceSha256": "1e19dcd916adf2f2bd9582a72eca5f47fb4e29d4fa49b634a878684fae642c25",
+      "file": "web/monsters/02-bid.webp",
+      "bytes": 56716
+    },
+    {
+      "heroId": "02-bid",
+      "family": "space-raiders",
+      "source": "space-raiders/02-bid.png",
+      "sourceSha256": "d195e0102f33d1f480e62e594085f9759677f085bc3cf950eba29812257936c3",
+      "file": "web/space-raiders/02-bid.webp",
+      "bytes": 79846
+    },
+    {
+      "heroId": "02-bid",
+      "family": "elements",
+      "source": "elements/02-bid.png",
+      "sourceSha256": "9a5945fb9607766c2536b8e65e1a4bc60be36f43c71b3df0e543ff9a50418dc7",
+      "file": "web/elements/02-bid.webp",
+      "bytes": 79940
+    },
+    {
+      "heroId": "05-evi",
+      "family": "aliens",
+      "source": "aliens/05-evi.png",
+      "sourceSha256": "d284c56fdff60c128954d74cb48df601d87751eb1089a371bc83f75b3ae35c08",
+      "file": "web/aliens/05-evi.webp",
+      "bytes": 60682
+    },
+    {
+      "heroId": "05-evi",
+      "family": "robots",
+      "source": "robots/05-evi.png",
+      "sourceSha256": "c301677ee62226305bba57feab2bb9076134ba8c0c195d37ea8a782cc161aa2a",
+      "file": "web/robots/05-evi.webp",
+      "bytes": 50722
+    },
+    {
+      "heroId": "05-evi",
+      "family": "monsters",
+      "source": "monsters/05-evi.png",
+      "sourceSha256": "83288ce5aa9150285d2900d0f2fc620625877a45e22c8dbf0381fef10ba9ef7c",
+      "file": "web/monsters/05-evi.webp",
+      "bytes": 72932
+    },
+    {
+      "heroId": "05-evi",
+      "family": "space-raiders",
+      "source": "space-raiders/05-evi.png",
+      "sourceSha256": "01135a333bddb3b8fa72a45e206c143a0169679c201f39331848a29c4a6a04f2",
+      "file": "web/space-raiders/05-evi.webp",
+      "bytes": 46264
+    },
+    {
+      "heroId": "05-evi",
+      "family": "elements",
+      "source": "elements/05-evi.png",
+      "sourceSha256": "dfe46c4298cf3ff68928313c6ba51881b4f2bccd21d4a2c619212da973cd1be1",
+      "file": "web/elements/05-evi.webp",
+      "bytes": 40154
+    },
+    {
+      "heroId": "06-sofa",
+      "family": "aliens",
+      "source": "aliens/06-sofa.png",
+      "sourceSha256": "793ad122096044655157b720d0d8ca6a52def485032b6ace9b4e4f23348860d3",
+      "file": "web/aliens/06-sofa.webp",
+      "bytes": 70706
+    },
+    {
+      "heroId": "06-sofa",
+      "family": "robots",
+      "source": "robots/06-sofa.png",
+      "sourceSha256": "1700cb22553df5aedf1fbc47df46a1158d1eeac02ad2d0eb7a9b039ecab77ace",
+      "file": "web/robots/06-sofa.webp",
+      "bytes": 63616
+    },
+    {
+      "heroId": "06-sofa",
+      "family": "monsters",
+      "source": "monsters/06-sofa.png",
+      "sourceSha256": "26a5fee7fd31795de51c3d4c8b1fa907fbdfd58d060bf5cefe1095a233926744",
+      "file": "web/monsters/06-sofa.webp",
+      "bytes": 79290
+    },
+    {
+      "heroId": "06-sofa",
+      "family": "space-raiders",
+      "source": "space-raiders/06-sofa.png",
+      "sourceSha256": "6ea4c6dba9775d591fdf83d4d08b7cfc746d88bd55d37cc7e78d0c820c117734",
+      "file": "web/space-raiders/06-sofa.webp",
+      "bytes": 54316
+    },
+    {
+      "heroId": "06-sofa",
+      "family": "elements",
+      "source": "elements/06-sofa.png",
+      "sourceSha256": "9cf003e0da93a0a0209ceeb5d93bbee53eb6edf39ff706852afde26daf87a70a",
+      "file": "web/elements/06-sofa.webp",
+      "bytes": 61718
+    },
+    {
+      "heroId": "04-ori",
+      "family": "aliens",
+      "source": "aliens/04-ori.png",
+      "sourceSha256": "978db7b02f596fa2e671304e7a6cc7aa442d5b0e44705571f3c2a9d92be44c12",
+      "file": "web/aliens/04-ori.webp",
+      "bytes": 45042
+    },
+    {
+      "heroId": "04-ori",
+      "family": "robots",
+      "source": "robots/04-ori.png",
+      "sourceSha256": "ffd6e93d6772c2e8c82ea95afcfbbb880d438a876cfdaaa46154214d834089a6",
+      "file": "web/robots/04-ori.webp",
+      "bytes": 67298
+    },
+    {
+      "heroId": "04-ori",
+      "family": "monsters",
+      "source": "monsters/04-ori.png",
+      "sourceSha256": "4ad3d3cd994a6aa4eb34b28f37afc85c247897fc3db419c11aad2d796b979580",
+      "file": "web/monsters/04-ori.webp",
+      "bytes": 75170
+    },
+    {
+      "heroId": "04-ori",
+      "family": "space-raiders",
+      "source": "space-raiders/04-ori.png",
+      "sourceSha256": "3e18b7c011dcec6b53b7b17f6274b1f411a6f3116bcceffb61d86f545ae53255",
+      "file": "web/space-raiders/04-ori.webp",
+      "bytes": 80140
+    },
+    {
+      "heroId": "04-ori",
+      "family": "elements",
+      "source": "elements/04-ori.png",
+      "sourceSha256": "d4396727aa781212808abdefc0de122264f0906f3cef781deebdc83107b6123c",
+      "file": "web/elements/04-ori.webp",
+      "bytes": 49724
+    },
+    {
+      "heroId": "09-adam",
+      "family": "aliens",
+      "source": "aliens/09-adam.png",
+      "sourceSha256": "8e6c23e084d13d579d6a7e6fda51f550d0433c8e249c614707ae4ef225345aa3",
+      "file": "web/aliens/09-adam.webp",
+      "bytes": 53066
+    },
+    {
+      "heroId": "09-adam",
+      "family": "robots",
+      "source": "robots/09-adam.png",
+      "sourceSha256": "409cea9be3b255152e12bde2e9e2be7350996582b05e61d6d92ce73cad0bb8f8",
+      "file": "web/robots/09-adam.webp",
+      "bytes": 47764
+    },
+    {
+      "heroId": "09-adam",
+      "family": "monsters",
+      "source": "monsters/09-adam.png",
+      "sourceSha256": "302f590be15de0c72b92bfcf814ab098c2574ad745b2c4ed0e5559abbc7e4a0b",
+      "file": "web/monsters/09-adam.webp",
+      "bytes": 74638
+    },
+    {
+      "heroId": "09-adam",
+      "family": "space-raiders",
+      "source": "space-raiders/09-adam.png",
+      "sourceSha256": "b599bbbccd4c13d55a1b34ab8bd247310ad4633988c52281c37af74c2f2eff9b",
+      "file": "web/space-raiders/09-adam.webp",
+      "bytes": 60092
+    },
+    {
+      "heroId": "09-adam",
+      "family": "elements",
+      "source": "elements/09-adam.png",
+      "sourceSha256": "c920dd8dc101d6fa2f8cb2831405c71038b80fd72974988c61d15ba65e110abe",
+      "file": "web/elements/09-adam.webp",
+      "bytes": 49782
+    },
+    {
+      "heroId": "07-pip",
+      "family": "aliens",
+      "source": "aliens/07-pip.png",
+      "sourceSha256": "50684c42ad60c1518ae936689af6e851e23fd8c6eb0de0c716cb955ff35688d9",
+      "file": "web/aliens/07-pip.webp",
+      "bytes": 53098
+    },
+    {
+      "heroId": "07-pip",
+      "family": "robots",
+      "source": "robots/07-pip.png",
+      "sourceSha256": "f35abc16c03990fcc66c62344051ac348ff145680c1ff02b62d6489d2883624b",
+      "file": "web/robots/07-pip.webp",
+      "bytes": 57238
+    },
+    {
+      "heroId": "07-pip",
+      "family": "monsters",
+      "source": "monsters/07-pip.png",
+      "sourceSha256": "62d1e79b9a338af1cf4c9d442ce493bab528ccdf561025b02ac2f8b6d7e66399",
+      "file": "web/monsters/07-pip.webp",
+      "bytes": 63538
+    },
+    {
+      "heroId": "07-pip",
+      "family": "space-raiders",
+      "source": "space-raiders/07-pip.png",
+      "sourceSha256": "273ba09a9b13a4790f6c288f886b59af54c1a6f4459ef597277ab871c89fe105",
+      "file": "web/space-raiders/07-pip.webp",
+      "bytes": 117660
+    },
+    {
+      "heroId": "07-pip",
+      "family": "elements",
+      "source": "elements/07-pip.png",
+      "sourceSha256": "16398df4cb8f5b18551fbaf97bde12cf04efe12d4dbdeea97890e565b16bdb10",
+      "file": "web/elements/07-pip.webp",
+      "bytes": 54522
+    },
+    {
+      "heroId": "08-patch",
+      "family": "aliens",
+      "source": "aliens/08-patch.png",
+      "sourceSha256": "44480b7f2c8b421e3c32358e8e58f49a50a4105aabd2e7c93af9cfad917c0d35",
+      "file": "web/aliens/08-patch.webp",
+      "bytes": 49766
+    },
+    {
+      "heroId": "08-patch",
+      "family": "robots",
+      "source": "robots/08-patch.png",
+      "sourceSha256": "19a9f1957808503964b8fd6bf2bc1c62ffbb00a0e17973b93dd8b05b1b9960b4",
+      "file": "web/robots/08-patch.webp",
+      "bytes": 57388
+    },
+    {
+      "heroId": "08-patch",
+      "family": "monsters",
+      "source": "monsters/08-patch.png",
+      "sourceSha256": "3154970c8d4567f37f93e121b761676a472a6bd2a1bf3dcebace8e5c5419f977",
+      "file": "web/monsters/08-patch.webp",
+      "bytes": 63698
+    },
+    {
+      "heroId": "08-patch",
+      "family": "space-raiders",
+      "source": "space-raiders/08-patch.png",
+      "sourceSha256": "74e0d70483f6e56dc9c6acd2ed9a706263e13fe13abab811ee79961904b8761b",
+      "file": "web/space-raiders/08-patch.webp",
+      "bytes": 93894
+    },
+    {
+      "heroId": "08-patch",
+      "family": "elements",
+      "source": "elements/08-patch.png",
+      "sourceSha256": "26c7501f6273249b6c90bd809434d58287b3277a0c3ec89f8b55294c6ab8f23e",
+      "file": "web/elements/08-patch.webp",
+      "bytes": 51194
+    }
+  ]
+}

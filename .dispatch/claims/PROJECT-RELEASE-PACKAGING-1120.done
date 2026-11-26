@@ -1,0 +1,20 @@
+{
+  "task": "PROJECT-RELEASE-PACKAGING-1120",
+  "owner": "Codex project UI packaging",
+  "base": "665f860e214fbfb646fa4467dd0e5f1dec0ed04d",
+  "worktree": ".worktrees/codex-project-interior-1119",
+  "status": "DONE",
+  "files": [
+    "tools/prepare-project-release-packaging-1120.mjs",
+    "tools/project-release-packaging-1120.test.mjs",
+    "tools/project-release-packaging-parity-1120.mjs",
+    "docs/audit-2026-11-11/evidence/VABES-PROJECT-COMPOSITION-1120.en.md",
+    ".tmp/project-composition-1120/release-packaging/"
+  ],
+  "at": "2026-11-20T20:52:57.8341092+08:00",
+  "scope": "Reproduce the accepted HTML and static dispatcher in new scratch, verify CPU pilot routing and generated parity, and publish the pinned release package and existing report. Shared source and provider, cycle, queue, installation, and runtime files read-only. Grok patch only as a separate handoff on the right preimage.",
+  "completedAt": "2026-11-20T21:06:11.6760442+08:00",
+  "resultRevision": "0cee8352b7c10a7ab1252cd6de4c661884d5c88c",
+  "packageSha256": "83794f3cb1a2775dd527c7bc991ed31265a3b44a7aadae0289f630a79eb686bd",
+  "backgroundSha256": "d09fbad1829716c1a6d19de69d1e3741323ee852dd0da5e4ab40a5267984b341"
+}

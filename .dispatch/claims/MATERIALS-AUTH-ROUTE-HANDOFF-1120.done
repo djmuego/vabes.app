@@ -1,0 +1,13 @@
+{
+  "unit": "MATERIALS-AUTH-ROUTE-HANDOFF-1120",
+  "branch": "codex/project-materials-viewer-1120",
+  "worktree": ".worktrees/codex-project-materials-viewer-1120",
+  "base": "436882b972962ad77d3006be0fe86feaf0970ed8",
+  "files": [
+    "docs/audit-2026-11-11/evidence/project-materials-viewer-1120/materials-auth-route-handoff.en.md"
+  ],
+  "scope": "Short route-owner handoff of trusted session/project-grant contract and synthetic acceptance matrix only. No product or runtime changes.",
+  "status": "HANDOFF_READY",
+  "revision": "60c55e1d8929120b87396a05a67b4dbc962acf7e",
+  "completedAt": "2026-11-20T22:50:26.712+08:00"
+}

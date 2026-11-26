@@ -1,0 +1,19 @@
+{
+  "base": "7c910388f3e7d5d901db8e96c3ddda7588600f40",
+  "files": [
+    "app/lib/chat-event-sound-adapter.mjs",
+    "app/lib/chat-event-sound-adapter.test.mjs",
+    "app/lib/fixtures/chat-event-sound-adapter.fixture.mjs",
+    "app/lib/fixtures/chat-sound-staged-integration.mjs",
+    "docs/audit-2026-11-11/evidence/CHAT-SOUNDS-1120-composed-adapter.probe.mjs",
+    "docs/audit-2026-11-11/evidence/CHAT-SOUNDS-1120-composed-adapter.en.md"
+  ],
+  "owner": "Codex isolated event sound adapter",
+  "scope": "Owned sound adapter/module fixtures and evidence only. Current composition R2 and shared HTML/navigation/voice sources read-only. Test published composed355f362a and voice86b490b3, not active R2 draft. No runtime/providers/cycles/deployment/characters.",
+  "task": "CHAT-EVENT-SOUND-ADAPTER-1120",
+  "worktree": ".worktrees/codex-chat-sounds-1119",
+  "at": "2026-11-20T15:40:28.1933968+08:00",
+  "status": "RELEASED_SOURCE_REVIEW_READY",
+  "revision": "e9a826c26afa854def13715dff8e92c02fc5a9e5",
+  "result": "Actual owned module mountChatEventSounds, 10 self-contained tests and12 composed cases=22/22, independent22/22; prior staged probe10/10 retained. One Document singleton; speech suppression; Window pagehide/pageshow persisted restore; source-before-gates; sync policy async rejection drained. Shared source/policy/asset/speech bridge remain owner connections."
+}

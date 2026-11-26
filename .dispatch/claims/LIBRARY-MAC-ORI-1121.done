@@ -1,0 +1,9 @@
+{
+  "worktree": ".worktrees/codex-materials-e2e-1120",
+  "task": "LIBRARY-MAC-ORI-1121",
+  "at": "2026-11-21T01:59:10.7177035+08:00",
+  "files": [
+    "plans/library-mac-acceptance-1121.en.md"
+  ],
+  "status": "ACTIVE"
+}

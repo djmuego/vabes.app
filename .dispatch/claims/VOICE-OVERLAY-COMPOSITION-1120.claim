@@ -1,0 +1,19 @@
+{
+  "at": "2026-11-20T18:02:42.6887107+08:00",
+  "owner": "Codex independent voice fixture",
+  "task": "VOICE-OVERLAY-COMPOSITION-1120",
+  "base": "1e0426366bbc4258210c48a09b8bf82622f5d942",
+  "worktree": ".worktrees/codex-voice-cpu-playback-1",
+  "status": "RELEASED_RETEST_WITH_FINDING",
+  "files": [
+    "tools/voice-cpu-pilot/message-project-nav-fixture.py",
+    "tools/voice-cpu-pilot/prepare-voice-overlay.mjs",
+    "docs/audit-2026-11-11/evidence/VOICE-OVERLAY-COMPOSITION-1120.en.md",
+    "docs/audit-2026-11-11/evidence/VOICE-OVERLAY-COMPOSITION-1120.json",
+    "docs/audit-2026-11-11/evidence/VOICE-OVERLAY-COMPOSITION-1120.patch"
+  ],
+  "scope": "Own independent fixture/pinned patch only; report entry/exit, named voice-settings return, old synthesis after project switch. No shared UI/monitor, sound adapter, paid/live TTS, provider/cycle/runtime changes. Retest next owner READY only; accepted tablet baseline reused.",
+  "revision": "542b06f800656437994734f4e8ee4c11f0ac4b93",
+  "completedAt": "2026-11-20T18:16:10.6038567+08:00",
+  "result": "Next READY UI4efa379 + unchanged voice1e04263:30/32. V2 named-chat native Back fails at768/820; all report/generic settings/late-response checks pass. Exact preimage and combined patch verified. No shared or runtime changes."
+}

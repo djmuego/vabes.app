@@ -1,0 +1,4 @@
+{"type":"thread.started","thread_id":"thread-synthetic-fail"}
+{"type":"turn.started"}
+{"type":"error","class":"limit","detail":"You've hit your usage limit. Try again at Nov 17th, 2026 6:15 AM."}
+{"type":"turn.failed"}

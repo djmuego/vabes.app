@@ -1,0 +1,9 @@
+{
+  "base": "2fa86f6",
+  "worktree": ".worktrees/codex-project-materials-viewer-1120",
+  "unit": "PLANNING-ATTACHMENT-REOPEN-1121",
+  "files": [
+    "app/lib/planning-composer-scope.test.mjs"
+  ],
+  "revision": "335b8e3b38d68cf65e15bc793f5b85517e7cd5d4"
+}

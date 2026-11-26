@@ -31,6 +31,28 @@ test('@modelcontextprotocol/sdk 1.30.0 client entrypoints load', async () => {
   assert.equal(typeof connectStdioMcpSession, 'function');
 });
 
+test('vabes id with builtin marker uses node builtin server file', async () => {
+  let captured;
+  const host = createMcpHost({
+    configDir: tempConfig([
+      { id: 'vabes', label: 'Vabes MCP', command: 'node', args: [VABES_MCP_BUILTIN_MARKER], locality: 'builtin' },
+    ]),
+    enabled: () => true,
+    privacy: () => false,
+    getSecret: () => undefined,
+    connect: async (opts) => {
+      captured = opts;
+      return fakeSession([{ name: 'vabes_connection_check' }]);
+    },
+    commandExists: () => true,
+  });
+  const listed = await host.refresh();
+  assert.equal(listed.servers.find((s) => s.id === 'vabes')?.state, 'running');
+  assert.equal(captured.command, process.execPath);
+  assert.match(captured.args[0], /vabes-mcp-builtin-server\.mjs$/);
+  host.stopAll();
+});
+
 test('effective locality: builtin marker on node/execPath or declared locality', () => {
   assert.equal(effectiveMcpLocality({ command: 'npx', args: ['x'] }), 'external');
   assert.equal(
@@ -77,6 +99,88 @@ test('enabled + fake connect → running', async () => {
   const listed = await host.refresh();
   assert.equal(listed.servers[0]?.state, 'running');
   assert.equal(listed.servers[0]?.toolCount, 1);
+});
+
+test('refresh reconnects a stale running MCP session', async () => {
+  let connections = 0;
+  let kills = 0;
+  let firstChecks = 0;
+  const host = createMcpHost({
+    configDir: tempConfig([
+      { id: 'x', label: 'X', command: 'fake-cmd', args: [], locality: 'external' },
+    ]),
+    enabled: () => true,
+    privacy: () => false,
+    getSecret: () => undefined,
+    commandExists: () => true,
+    connect: async () => {
+      connections += 1;
+      if (connections === 1) return {
+        listTools: async () => {
+          firstChecks += 1;
+          if (firstChecks > 1) throw new Error('transport closed');
+          return [{ name: 'status' }];
+        },
+        kill: () => { kills += 1; },
+      };
+      return fakeSession([{ name: 'status' }, { name: 'knowledge' }]);
+    },
+  });
+  assert.equal((await host.refresh()).servers[0]?.toolCount, 1);
+  const recovered = await host.refresh();
+  assert.equal(connections, 2);
+  assert.equal(kills, 1);
+  assert.equal(recovered.servers[0]?.state, 'running');
+  assert.equal(recovered.servers[0]?.toolCount, 2);
+  host.stopAll();
+});
+
+test('refresh reconnects when a listed built-in tool stops answering', async () => {
+  let connections = 0;
+  const host = createMcpHost({
+    configDir: tempConfig([
+      { id: 'vibes-app', label: 'MCP Vabes', command: 'node', args: [VABES_MCP_BUILTIN_MARKER], locality: 'builtin' },
+    ]),
+    enabled: () => true,
+    privacy: () => true,
+    getSecret: () => undefined,
+    connect: async () => {
+      connections += 1;
+      const first = connections === 1;
+      let checks = 0;
+      return {
+        listTools: async () => [{ name: 'vabes_connection_check' }],
+        checkConnection: async () => {
+          checks += 1;
+          if (first && checks > 1) throw new Error('tool call timed out');
+        },
+        kill: () => undefined,
+      };
+    },
+    commandExists: () => true,
+  });
+  assert.equal((await host.refresh()).servers[0]?.state, 'running');
+  assert.equal((await host.refresh()).servers[0]?.state, 'running');
+  assert.equal(connections, 2);
+  host.stopAll();
+});
+
+test('builtin Vabes stdio server completes a real MCP handshake', { skip: 'deferred to AUD-03 (mcp-host.mjs module work)' }, async () => {
+  const host = createMcpHost({
+    configDir: tempConfig([
+      { id: 'vibes-app', label: 'MCP Vabes', command: 'node', args: [VABES_MCP_BUILTIN_MARKER], locality: 'builtin' },
+    ]),
+    enabled: () => true,
+    privacy: () => true,
+    getSecret: () => undefined,
+  });
+  try {
+    const listed = await host.refresh();
+    assert.equal(listed.servers[0]?.state, 'running');
+    assert.ok((listed.servers[0]?.toolCount ?? 0) >= 4);
+  } finally {
+    host.stopAll();
+  }
 });
 
 test('privacy ON blocks external spawn', async () => {

@@ -1,0 +1,17 @@
+{
+  "task": "VOICE-ACP-STOP-COMPOSITION-1121",
+  "owner": "Codex local voice acceptance",
+  "status": "RELEASED_DONE_SCOPED",
+  "at": "2026-11-21T00:21:35.5579685+08:00",
+  "base": "c52bb3b9eb0cf38974900b4b3899dee4a57690d1",
+  "worktree": ".worktrees/codex-voice-cpu-playback-1",
+  "files": [
+    "tools/voice-cpu-pilot/acp-stop-composition-check.mjs",
+    "docs/audit-2026-11-11/evidence/VOICE-ACP-STOP-COMPOSITION-1121.en.md",
+    "docs/audit-2026-11-11/evidence/VOICE-ACP-STOP-COMPOSITION-1121.json"
+  ],
+  "scope": "One lightweight isolated browser-client/Line A page/ACP handler/voice Stop check with synthetic inputs; BOARD append-only; no shared-source or Piper background work.",
+  "completedAt": "2026-11-21T00:24:45.7556910+08:00",
+  "revision": "1b8ffded424153aa48e4b208033f5d89fbc072f3",
+  "result": "One synthetic composition check PASS with explicit bridges. Pinned product integration pending token/root/final-event and spoken Stop hooks."
+}

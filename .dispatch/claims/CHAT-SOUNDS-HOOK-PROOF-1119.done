@@ -1,0 +1,17 @@
+{
+  "at": "2026-11-19T06:28:41.7830247+08:00",
+  "files": [
+    "app/lib/fixtures/chat-sound-hook-proof.mjs",
+    "app/lib/chat-sound-hook-proof.test.mjs",
+    "docs/audit-2026-11-11/evidence/CHAT-SOUNDS-1119-hook-handoff.patch",
+    "docs/audit-2026-11-11/evidence/CHAT-SOUNDS-1119-hook-proof.en.md"
+  ],
+  "owner": "Codex manual confirm-only wiring proof",
+  "task": "CHAT-SOUNDS-HOOK-PROOF-1119",
+  "base": "439baa73c8ac5e5c7e93152d94689de8bb6c054c",
+  "worktree": ".worktrees/codex-chat-sounds-1119",
+  "status": "RELEASED_PROOF_READY",
+  "scope": "Disposable actual-source proof and minimal proposed hook handoff. Shared voice/HTML/dashboard files read-only. No Cyber/character implementation, providers, live edits, cycles or deployment. Formal N07 retained.",
+  "revision": "b94a21a35458589a178262cd924cf6e8a9ca4b9b",
+  "result": "15/15 actual-source wiring tests on isolated and current primary, independent 15/15, 14 existing tests on temporary proposed modules. 16-addition three-file owner patch apply-check passes. Notification is a tested ordinary-release seam with explicit policy/one-owner gate; embed rebuild remains with owner. No live wiring."
+}

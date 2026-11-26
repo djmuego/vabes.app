@@ -1,0 +1,14 @@
+{
+  "files": [
+    "app/lib/library-presentation.mjs",
+    "app/lib/library-presentation.test.mjs",
+    "tools/library-presentation-fixture.mjs",
+    "plans/library-presentation-handoff-1119.en.md",
+    "docs/screenshots/library-ux-1119/",
+    "app/assets/library-ux-1119/empty-library.webp",
+    "plans/library-draft-links-1119.ru.md"
+  ],
+  "timestamp": "2026-11-19T04:25:51.1489628+08:00",
+  "worktree": ".worktrees/codex-library-ux-1119",
+  "unit": "LIBRARY-UX-1119"
+}

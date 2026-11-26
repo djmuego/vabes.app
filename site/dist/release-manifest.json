@@ -23,21 +23,21 @@
   ],
   "htmlPages": 30,
   "assets": {
-    "styles.css": "027eb624bc06",
+    "styles.css": "0d082db06afa",
     "home.css": "1883f4d6e609",
     "brand-header.css": "9699be1b6a0c",
-    "site.js": "f63848dfd85c",
+    "site.js": "69593a1fa53e",
     "ambient-sound.js": "83a9e0dcb46d",
     "demo-ideas.js": "f98c0814aab4",
     "theme-init.js": "5c185e32e914",
     "assets/owl.svg": "bb6eb5d43aca",
     "assets/logo.svg": "e89500ef07be",
     "assets/mark.svg": "56f155677d47",
-    "assets/mascot/theme-art.js": "5f9f7ca832b7",
-    "assets/mascot/theme-motion.js": "760bd195fd80",
+    "assets/mascot/theme-art.js": "8aa249e29a1e",
+    "assets/mascot/theme-motion.js": "a32df40f970f",
     "downloads/vabes-owl-companion.zip": "f10b495b88dc",
     "assets/social-preview-ru.png": "56f9b21c1d8a",
     "assets/social-preview-en.png": "43a8fba56f4a"
   },
-  "builtAt": "2026-11-01T08:26:03.794Z"
+  "builtAt": "2026-11-09T10:20:56.649Z"
 }

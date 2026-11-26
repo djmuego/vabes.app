@@ -1,0 +1,20 @@
+{
+  "at": "2026-11-20T17:42:56.0242294+08:00",
+  "owner": "Codex voice acceptance",
+  "task": "VOICE-TABLET-REPORT-ACCEPTANCE-1120",
+  "base": "19ac6f2e76d960b5f98c237c660808c81b78e4fd",
+  "worktree": ".worktrees/codex-voice-cpu-playback-1",
+  "status": "RELEASED_SCOPED_READY",
+  "files": [
+    "tools/voice-cpu-pilot/message-project-nav-fixture.py",
+    "docs/audit-2026-11-11/evidence/VOICE-TABLET-REPORT-1120.en.md",
+    "docs/audit-2026-11-11/evidence/VOICE-TABLET-REPORT-1120.json",
+    "tools/voice-cpu-pilot/message-report-handoff.mjs",
+    "tools/voice-cpu-pilot/prepare-message-nav-recheck.mjs",
+    "docs/audit-2026-11-11/evidence/VOICE-TABLET-REPORT-1120.after-voice.patch"
+  ],
+  "scope": "Own fixture and evidence only; direct URL, Back/Forward, report lifecycle and architect switching at 768/820 in both flags. Reuse released R2 until exact post-tablet owner candidate is READY. No shared/nav/report implementation, providers, audio, live or cycle changes. Voice-only report lifecycle observer patch after existing handoff; no report-view/nav implementation changes.",
+  "revision": "1e0426366bbc4258210c48a09b8bf82622f5d942",
+  "completedAt": "2026-11-20T17:54:53.3130825+08:00",
+  "result": "Exact READY tablet source 2050d967 with own voice patches: 40/40 across 768/820 and both nav flags. Baseline 40 checks/12 expected report failures; patched R2 20/20. Proposed voice-only report observer, no shared application."
+}

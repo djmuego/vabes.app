@@ -1,0 +1,16 @@
+{
+  "task": "PROJECT-PLATFORM-BASE-INVENTORY-1121",
+  "files": [
+    "docs/audit-2026-11-11/evidence/PROJECT-PLATFORM-BASE-INVENTORY-1121.en.md",
+    "docs/audit-2026-11-11/evidence/PROJECT-PLATFORM-BASE-INVENTORY-1121.json"
+  ],
+  "owner": "Codex project release packaging",
+  "worktree": ".worktrees/codex-project-interior-1119",
+  "base": "9c2360c5bc0c3891ad7be1188e5691451b7c9d07",
+  "at": "2026-11-21T02:05:48.8704775+08:00",
+  "status": "DONE",
+  "handoff": ".worktrees/codex-project-interior-1119/docs/audit-2026-11-11/evidence/PROJECT-PLATFORM-BASE-INVENTORY-1121.en.md",
+  "completedAt": "2026-11-21T02:10:47.9185953+08:00",
+  "resultRevision": "296e21bda53752791c85bceebd4f6abeb87e0df4",
+  "inventorySha256": "23915078ae4a5c2a41c98a4dee00be606db7939ced5fa0460a1e9bafbd28cc00"
+}

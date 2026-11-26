@@ -1,0 +1,210 @@
+.gx-city-preferences {
+  position: relative;
+  flex: none;
+}
+
+.gx-city-preferences__toggle[aria-expanded='true'] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.gx-city-preferences__panel {
+  position: absolute;
+  z-index: 80;
+  top: calc(100% + 9px);
+  right: 0;
+  display: grid;
+  gap: 8px;
+  width: min(290px, calc(100vw - 24px));
+  max-height: calc(100vh - 120px);
+  overflow: auto;
+  padding: 13px;
+  border: 1px solid var(--border-strong);
+  border-radius: 13px;
+  background: var(--surface);
+  box-shadow: var(--shadow-pop);
+  color: var(--text);
+  font-size: 12px;
+}
+
+.gx-city-preferences__panel h2 {
+  margin: 0 0 1px;
+  font-size: 14px;
+}
+
+.gx-city-preferences__panel p {
+  margin: 0;
+  color: var(--text-2);
+}
+
+.gx-city-preferences__choice,
+.gx-city-preferences__check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.gx-city-preferences__choice {
+  justify-content: space-between;
+}
+
+.gx-city-preferences__choice select {
+  min-height: 31px;
+  min-width: 0;
+  max-width: 68%;
+  padding: 3px 8px;
+  border: 1px solid var(--border-strong);
+  border-radius: 7px;
+  background: var(--surface-2);
+  color: var(--text);
+  font: inherit;
+}
+
+.gx-city-preferences__check input {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--accent-ink);
+}
+
+.gx-city-preferences__test {
+  justify-self: start;
+}
+
+.gx-city-preferences__feedback {
+  color: var(--text-2);
+}
+
+.gx-city-preferences__choice input[type='range'] {
+  width: min(34%, 110px);
+  min-width: 60px;
+  margin: 0 0 0 auto;
+  accent-color: var(--accent-ink);
+}
+
+.gx-city-preferences__presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.gx-city-preferences__choice.gx-city-preferences__slider {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 5px 8px;
+}
+
+.gx-city-preferences__slider label { grid-column: 1 / -1; }
+.gx-city-preferences__slider input[type='range'] { width: 100%; margin: 0; min-width: 0; }
+.gx-city-preferences__slider output { min-width: 46px; text-align: right; font-variant-numeric: tabular-nums; }
+
+.gx-city-thought {
+  --thought-edge: #958e84;
+  position: absolute;
+  z-index: 10;
+  bottom: 65px;
+  left: 0;
+  display: grid;
+  gap: 3px;
+  isolation: isolate;
+  box-sizing: border-box;
+  width: max-content;
+  min-width: 116px;
+  max-width: min(205px, calc(100vw - 30px));
+  padding: 17px 23px 20px;
+  color: #252321;
+  font: 600 13px/1.24 var(--font);
+  text-align: center;
+  overflow-wrap: anywhere;
+  pointer-events: none;
+  transform: translateX(-50%);
+}
+
+.gx-city-thought__cloud {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: #fff;
+  stroke: var(--thought-edge);
+  stroke-width: 1.15;
+  filter: drop-shadow(0 3px 5px #0003);
+}
+
+.gx-city-thought__trail {
+  position: absolute;
+  top: calc(100% - 2px);
+  left: 50%;
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  transform: translateX(-50%);
+}
+
+.gx-city-thought__trail i {
+  box-sizing: border-box;
+  display: block;
+  width: 9px;
+  height: 9px;
+  border: 1px solid var(--thought-edge);
+  border-radius: 50%;
+  background: #fff;
+  transform: translateX(-5px);
+}
+
+.gx-city-thought__trail i:nth-child(2) {
+  width: 6px;
+  height: 6px;
+  transform: translateX(-2px);
+}
+
+.gx-city-thought__trail i:nth-child(3) {
+  width: 4px;
+  height: 4px;
+  transform: none;
+}
+
+.gx-city-thought__dialect {
+  color: #745424;
+  font-size: 13px;
+  font-weight: 750;
+  line-height: 1.25;
+}
+
+.gx-city-thought__meta {
+  overflow: hidden;
+  color: #5f5851;
+  font-size: 11px;
+  font-weight: 750;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.gx-city-thought[data-city-tip='true'] .gx-city-thought__meta {
+  color: #745424;
+}
+
+.gx-city-thought[data-city-thought='alert'] {
+  --thought-edge: #b65b4d;
+}
+
+.gx-city-thought[data-city-thought='decision'] {
+  --thought-edge: #aa7e33;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .gx-city-thought { animation: gx-city-thought-in 160ms ease-out both; }
+  @keyframes gx-city-thought-in {
+    from { opacity: 0; transform: translate(-50%, 4px); }
+    to { opacity: 1; transform: translate(-50%, 0); }
+  }
+}
+
+@media (max-width: 480px) {
+  .gx-city-preferences__panel { position: fixed; inset: 58px 12px auto auto; }
+}
+
+.gx-city-thought__action { color:#415c55; font-size:11px; line-height:1.2; }

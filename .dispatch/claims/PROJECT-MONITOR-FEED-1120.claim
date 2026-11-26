@@ -1,0 +1,17 @@
+{
+  "unit": "PROJECT-MONITOR-FEED-1120",
+  "lane": "Cursor-A",
+  "timestamp": "2026-11-20T13:12:04+08:00",
+  "worktree": ".worktrees/cursor-PROJECT-MONITOR-FEED-1120",
+  "branch": "cursor/PROJECT-MONITOR-FEED-1120",
+  "base": "5f97c9c01271607285f67fd26a45d0251ef41116",
+  "head": "2e27945bfe4de823f222b598dcfab08b6be351f7",
+  "files": [
+    "app/lib/project-dashboard-snapshot.mjs",
+    "app/lib/project-dashboard-snapshot.test.mjs",
+    "app/lib/fixtures/project-dashboard-snapshot.fixture.mjs",
+    "tools/prepare-project-monitor-wire-1120.mjs",
+    "docs/audit-2026-11-11/evidence/PROJECT-MONITOR-FEED-1120.en.md"
+  ],
+  "boundary": "Pure status snapshot + offline fixtures + index handoff snippet only. No app/index.html, app/lib/project-plan-launch.mjs, app/monitor.mjs, live apply, restart or cycles."
+}

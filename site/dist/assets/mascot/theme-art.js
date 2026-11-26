@@ -109,6 +109,15 @@
    <path d="M128 213Q117 226 114 238L123 258Q122 238 132 224Z" fill="url(#wing)" stroke="#92d2e4" stroke-width="1"/>
    <path d="M94 188Q88 221 115 249" stroke="#a0f2f9" stroke-opacity=".8" stroke-width="1.2" stroke-linecap="round"/>
    <path d="M107 178Q102 184 101 188M116 195L110 203M123 214L119 221" stroke="#e0eaff" stroke-opacity=".6" stroke-width=".9" stroke-linecap="round"/>
+   <g data-part="wing-screen" opacity="0.18">
+    <rect x="98" y="188" width="34" height="22" rx="3" fill="#a0f2f9" fill-opacity=".35" stroke="#d2d8f3" stroke-width=".8"/>
+    <g data-part="wing-screen-content" clip-path="inset(0)">
+     <path d="M102 194H128" stroke="#e0eaff" stroke-width="1.2" stroke-linecap="round"/>
+     <path d="M102 199H120" stroke="#e0eaff" stroke-width="1" stroke-linecap="round" opacity=".85"/>
+     <path d="M102 204H124" stroke="#e0eaff" stroke-width="1" stroke-linecap="round" opacity=".7"/>
+     <path d="M124 206L128 203L128 209Z" fill="#7dffb2" stroke="#5ecf96" stroke-width=".6"/>
+    </g>
+   </g>
   </g>
   <g data-part="wing-right">
    <path d="M199 163C220 159 234 179 232 204Q229 240 197 262Q197 232 183 202Q176 179 199 163Z" fill="url(#wing)" stroke="#5e6594" stroke-width="1.6"/>
@@ -124,6 +133,7 @@
   <path d="M141 214Q153 211 160 224Q168 211 179 214L173 237Q166 234 160 247Q154 234 147 237Z" fill="url(#feather)" stroke="#a6add8" stroke-width=".8"/>
   <path d="M149 238Q160 232 171 238L160 258Z" fill="url(#feather)" stroke="#a5b4df" stroke-width=".8"/>
   <path d="M144 171L151 185M176 171L169 185M146 197L152 208M174 197L168 208M153 221L156 231M167 221L164 231" stroke="#f9faff" stroke-opacity=".5" stroke-width=".9" stroke-linecap="round"/>
+  <g data-part="accessory"><circle cx="160" cy="188" r="4.5" fill="none" stroke="#ffce6b" stroke-width="1.1" opacity=".85"/><path d="M160 184L162 190L160 192L158 190Z" fill="#ffce6b" fill-opacity=".55"/></g>
   <g data-part="light-segments" stroke="url(#edge)" stroke-linecap="round">
    <g data-part="segment-upper"><path d="M138 191Q150 188 160 201Q170 188 182 191" stroke-width="1.35"/></g>
    <g data-part="segment-lower"><path d="M147 236Q155 235 160 246Q165 235 173 236" stroke-width="1.2"/></g>
@@ -227,7 +237,7 @@
   const rigs=Object.freeze({
     natural:Object.freeze({feet:true,hover:false,requiredParts:Object.freeze([])}),
     robot:Object.freeze({feet:true,hover:false,requiredParts:Object.freeze([...sharedParts,'feet-left','feet-right'])}),
-    hologram:Object.freeze({feet:true,hover:true,requiredParts:Object.freeze([...sharedParts,'hover','feet-left','feet-right','wing-left','wing-right','body-core','body-shell','light-segments','segment-upper','segment-lower','anchor-light'])}),
+    hologram:Object.freeze({feet:true,hover:true,requiredParts:Object.freeze([...sharedParts,'hover','feet-left','feet-right','wing-left','wing-screen','wing-screen-content','accessory','wing-right','body-core','body-shell','light-segments','segment-upper','segment-lower','anchor-light'])}),
     'hologram-classic':Object.freeze({feet:false,hover:true,requiredParts:Object.freeze([...sharedParts,'hover','neck','body-core','body-shell','light-segments','segment-upper','segment-lower','anchor-light'])})
   });
   const capabilities=theme=>rigs[theme]||null;

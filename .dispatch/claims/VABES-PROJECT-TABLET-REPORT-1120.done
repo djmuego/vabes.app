@@ -1,0 +1,19 @@
+{
+  "files": [
+    "app/project-interior.css",
+    "app/report-view.js",
+    "tools/prepare-project-tablet-report-1120.mjs",
+    "tools/project-tablet-report-1120-fixture.py",
+    "docs/audit-2026-11-11/evidence/VABES-PROJECT-TABLET-REPORT-1120.en.md",
+    ".tmp/project-composition-1120/tablet-report/"
+  ],
+  "worktree": ".worktrees/codex-project-interior-1119",
+  "scope": "Tablet project report entry and focus through existing report route against exact R2 HTML e638982e. Isolated CSS, controller, staging and evidence. Shared HTML and runtime, monitor adapter, readiness, materials and other claims read-only.",
+  "task": "VABES-PROJECT-TABLET-REPORT-1120",
+  "base": "77db910d3abb1c2f0789acbc80c461eaa00b58ef",
+  "status": "DONE",
+  "at": "2026-11-20T17:43:35.8048383+08:00",
+  "owner": "Codex project composition",
+  "finished": "2026-11-20T17:51:11.0410767+08:00",
+  "result": "48f3fe07b2e9b1a197fa2aa5d9fb2ddc90ce6fa8"
+}

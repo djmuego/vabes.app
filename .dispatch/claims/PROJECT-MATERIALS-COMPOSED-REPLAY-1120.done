@@ -1,0 +1,11 @@
+{
+  "files": [
+    "tools/project-materials-view-fixture-1120.mjs",
+    "tools/project-materials-composed-replay-1120.mjs",
+    "plans/project-materials-composed-replay-1120.en.md"
+  ],
+  "worktree": ".worktrees/codex-materials-e2e-1120",
+  "timestamp": "2026-11-20T18:01:39.8172903+08:00",
+  "base": "2e6ceee",
+  "unit": "PROJECT-MATERIALS-COMPOSED-REPLAY-1120"
+}

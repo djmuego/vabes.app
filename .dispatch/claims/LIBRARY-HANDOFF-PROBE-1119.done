@@ -1,0 +1,9 @@
+{
+  "timestamp": "2026-11-19T06:27:04.2105360+08:00",
+  "unit": "LIBRARY-HANDOFF-PROBE-1119",
+  "files": [
+    "tools/library-handoff-probe-1119.mjs",
+    "plans/library-catalog-handoff-probe-1119.en.md"
+  ],
+  "worktree": ".worktrees/codex-library-ux-1119"
+}

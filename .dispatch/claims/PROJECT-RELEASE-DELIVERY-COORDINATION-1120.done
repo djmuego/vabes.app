@@ -1,0 +1,16 @@
+{
+  "task": "PROJECT-RELEASE-DELIVERY-COORDINATION-1120",
+  "owner": "Codex project UI delivery coordination",
+  "base": "0cee8352b7c10a7ab1252cd6de4c661884d5c88c",
+  "worktree": ".worktrees/codex-project-interior-1119",
+  "files": [
+    "docs/audit-2026-11-11/evidence/PROJECT-RELEASE-DELIVERY-COORDINATION-1120.en.md"
+  ],
+  "status": "DONE",
+  "at": "2026-11-20T22:49:55.7929773+08:00",
+  "scope": "Read-only staging evidence analysis and owned delivery coordination report with separate Windows/macOS installation and rollback checklists. No installation, product/runtime/shared file or other claim changes.",
+  "completedAt": "2026-11-20T22:52:31.5182969+08:00",
+  "resultRevision": "338608265387828e3a708e4f46bac74806320653",
+  "report": ".worktrees/codex-project-interior-1119/docs/audit-2026-11-11/evidence/PROJECT-RELEASE-DELIVERY-COORDINATION-1120.en.md",
+  "reportSha256": "25f1f5d5dfbaeba3480ddf91207662793af4f1b4f7f6440f8c918b99fb133305"
+}

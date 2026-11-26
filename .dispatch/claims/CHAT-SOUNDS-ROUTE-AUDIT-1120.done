@@ -1,0 +1,17 @@
+{
+  "owner": "Codex isolated sound route/retry audit",
+  "scope": "Own fixture extension, synthetic route/retry/background/source audit and handoff evidence only. Shared runtime/HTML, project interior, voice playback, characters/Cyber, providers, cycles and deployment excluded. New isolated pure ordinary-release source watermark guard for reproduced stale-baseline false cue; shared publisher integration remains with owner.",
+  "files": [
+    "app/lib/fixtures/chat-sound-hook-proof.mjs",
+    "app/lib/chat-sound-route-proof.test.mjs",
+    "docs/audit-2026-11-11/evidence/CHAT-SOUNDS-1120-route-audit.en.md",
+    "app/lib/chat-release-sound-source.mjs"
+  ],
+  "worktree": ".worktrees/codex-chat-sounds-1119",
+  "status": "RELEASED_SOURCE_REVIEW_READY",
+  "base": "b94a21a35458589a178262cd924cf6e8a9ca4b9b",
+  "at": "2026-11-20T13:03:14.6763562+08:00",
+  "task": "CHAT-SOUNDS-ROUTE-AUDIT-1120",
+  "revision": "828b673fabd54538f5cff287a99c70d0405c4772",
+  "result": "26/26 actual-source synthetic wiring+route tests, independent26/26; final Home scenario route11/11. Found unguarded baseline5->4->5 false cue and added pure page-lifetime ordinary-release source watermark. One adapter/source per page, observe all snapshots before ownership/policy, retain global release ID. Runtime integration remains owner-held."
+}

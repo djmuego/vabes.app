@@ -1,0 +1,11 @@
+{
+  "unit": "SAVED-ATTACHMENT-REOPEN-1121",
+  "worktree": ".worktrees/codex-project-materials-viewer-1120",
+  "base": "335b8e3",
+  "files": [
+    "app/project-materials-viewer-ui.js",
+    "app/lib/saved-chat-attachment.mjs",
+    "app/lib/saved-chat-attachment.test.mjs"
+  ],
+  "revision": "286268bec464b0756100ebbbcfa5644e5b1a4614"
+}

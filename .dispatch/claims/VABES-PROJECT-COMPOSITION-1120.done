@@ -1,0 +1,17 @@
+{
+  "files": [
+    "tools/project-composition-1120-stage.py",
+    "tools/project-composition-1120-fixture.py",
+    "docs/audit-2026-11-11/evidence/VABES-PROJECT-COMPOSITION-1120.en.md",
+    ".tmp/project-composition-1120/"
+  ],
+  "at": "2026-11-20T13:49:26.0777048+08:00",
+  "owner": "Codex project composition",
+  "scope": "Isolated composition and evidence only. Shared HTML, monitor, dashboard, cycles, and parallel claims read-only.",
+  "status": "DONE",
+  "worktree": ".worktrees/codex-project-interior-1119",
+  "base": "980d439a0749b6a5ae2d672b42440e50ead28a7f",
+  "task": "VABES-PROJECT-COMPOSITION-1120",
+  "finished": "2026-11-20T13:56:31.7733309+08:00",
+  "result": "e071de76fadb009623905498426b0618a9dc1424"
+}

@@ -1,0 +1,15 @@
+{
+  "unit": "PROJECT-MATERIALS-VIEWER-1120",
+  "timestamp": "2026-11-20T13:50:44.1716183+08:00",
+  "branch": "codex/project-materials-viewer-1120",
+  "worktree": ".worktrees/codex-project-materials-viewer-1120",
+  "base": "5f97c9c01271607285f67fd26a45d0251ef41116",
+  "files": [
+    "docs/audit-2026-11-11/evidence/project-materials-viewer-1120/fixture.mjs",
+    "docs/audit-2026-11-11/evidence/project-materials-viewer-1120/report.en.md"
+  ],
+  "scope": "Read-only API/catalogue seam and open/back fixture. Existing app/index.html, app/monitor.mjs, chat-files UI/API, project navigation, catalog/source, live state and other worktrees read-only.",
+  "status": "EVIDENCE_READY",
+  "completedAt": "2026-11-20T13:54:05.8955055+08:00",
+  "revision": "223a9ff134ee968d011ab18c2f39a51882fa0d6f"
+}

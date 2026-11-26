@@ -1,0 +1,18 @@
+{
+  "task": "PROJECT-RELEASE-ORI-1121",
+  "worktree": ".worktrees/codex-project-interior-1119",
+  "owner": "Codex project release packaging",
+  "base": "3246a8c8015b3420741909b4ed7a58582cf4e198",
+  "status": "DONE",
+  "at": "2026-11-21T01:57:34.8338146+08:00",
+  "files": [
+    "tools/prepare-project-release-ori-1121.mjs",
+    "docs/audit-2026-11-11/evidence/PROJECT-RELEASE-ORI-1121.en.md",
+    ".tmp/project-release-ori-1121/"
+  ],
+  "report": ".worktrees/codex-project-interior-1119/docs/audit-2026-11-11/evidence/PROJECT-RELEASE-ORI-1121.en.md",
+  "manifest": "986e5f1edff98c04e468909d3162b882022f701f2b065e479c0e83161851a320",
+  "completedAt": "2026-11-21T01:59:56.9594332+08:00",
+  "checks": "3996e9b7a00efba56ca2c4ae6efd3226aec5d4580ca11f99493c48fa70060c54",
+  "resultRevision": "9c2360c5bc0c3891ad7be1188e5691451b7c9d07"
+}

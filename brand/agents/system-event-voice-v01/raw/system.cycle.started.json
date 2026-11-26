@@ -1,0 +1,14 @@
+{
+  "text": "Цикл запущен.",
+  "voiceSettings": {
+    "stability": 0.45,
+    "similarity_boost": 0.8,
+    "style": 0.15,
+    "use_speaker_boost": true,
+    "speed": 1
+  },
+  "generatedAt": "2026-11-09T23:46:22.686Z",
+  "voiceId": "vpUqfpCIn34tjFW4KHjt",
+  "modelId": "eleven_v3",
+  "sourceSha256": "03045c8750b3ed5da606b55d8a4cc69bc02bbc8953371386d1f88a44414e9bae"
+}

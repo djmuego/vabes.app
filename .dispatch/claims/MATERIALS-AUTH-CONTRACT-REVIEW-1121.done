@@ -1,0 +1,13 @@
+{
+  "timestamp": "2026-11-21T00:21:32.849+08:00",
+  "scope": "Exact adapter/route contract review with existing synthetic checks",
+  "unit": "MATERIALS-AUTH-CONTRACT-REVIEW-1121",
+  "base": "d15c8a1ca3d835d75a7f752d47323100c0180a18",
+  "files": [
+    "docs/audit-2026-11-11/evidence/project-materials-viewer-1120/auth-contract-review-1121.en.md"
+  ],
+  "worktree": ".worktrees/codex-project-materials-viewer-1120",
+  "status": "REVIEW_COMPLETE",
+  "revision": "6560756689b518ef2260a63f7e25059d17a7ccb3",
+  "completedAt": "2026-11-21T00:22:35.271+08:00"
+}

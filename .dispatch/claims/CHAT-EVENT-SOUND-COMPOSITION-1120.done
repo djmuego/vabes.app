@@ -1,0 +1,16 @@
+{
+  "task": "CHAT-EVENT-SOUND-COMPOSITION-1120",
+  "status": "RELEASED_FIXTURE_DONE_SOURCE_WIRING_BLOCKED",
+  "owner": "Codex manual sound composition",
+  "at": "2026-11-20T18:18:45.8106937+08:00",
+  "worktree": ".worktrees/codex-chat-sounds-1119",
+  "base": "5425d197f21c49f2390a5379a2952e60047288f0",
+  "files": [
+    "app/lib/fixtures/chat-sound-current-composition.mjs",
+    "docs/audit-2026-11-11/evidence/CHAT-EVENT-SOUND-COMPOSITION-1120.probe.mjs",
+    "docs/audit-2026-11-11/evidence/CHAT-EVENT-SOUND-COMPOSITION-1120.en.md"
+  ],
+  "scope": "Offline pinned current composition, committed-send and real mic-ready hook evidence. Sound fixture/evidence only; shared HTML, voice, monitor, live settings/providers/cycles/restart/merge/deploy excluded.",
+  "revision": "a610867d10660bca78514707c09ab5dd4ab0553a",
+  "result": "70/70 focused, independent70/70:13 adapter+48 positive wired+4 absent-wire+5 deliberate negatives across accepted6862c5d0/e08757b6 and current READY5522d023 exact2a1b9df9/844e8921. Shared source still requires one page mount, confirmed send/mic/publisher hooks, exclusive legacy owner and BOTH current speech pipelines/callbacks. Three fixture/evidence files only; worktree clean."
+}

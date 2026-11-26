@@ -1,0 +1,17 @@
+{
+  "at": "2026-11-20T18:19:35.7146491+08:00",
+  "owner": "Codex voice replay",
+  "task": "VOICE-SETTINGS-BACK-REPLAY-1120",
+  "base": "542b06f800656437994734f4e8ee4c11f0ac4b93",
+  "worktree": ".worktrees/codex-voice-cpu-playback-1",
+  "status": "RELEASED_DONE_SCOPED",
+  "files": [
+    "tools/voice-cpu-pilot/message-project-nav-fixture.py",
+    "docs/audit-2026-11-11/evidence/VOICE-SETTINGS-BACK-REPLAY-1120.en.md",
+    "docs/audit-2026-11-11/evidence/VOICE-SETTINGS-BACK-REPLAY-1120.json"
+  ],
+  "scope": "Independent voice fixture and evidence only. Exact named-chat Back, pending local synthesis success/error and explicit Architect precedence. Compare immutable old4efa379 with exact PROJECT-NAV-CONTEXT READY at768/820 both flags. No nav/event-sound/monitor implementation, paid/live TTS, providers/cycles/restart/merge/deploy.",
+  "revision": "30df7dd9c81ef58d0ffc38ac85df537e71fd9f2e",
+  "completedAt": "2026-11-20T18:30:52.1559720+08:00",
+  "result": "Old 4efa379 voice e08757b6: 22/28. READY 5522d02 voice 844e8921: 28/28. Both original named-chat Back failures close; pending success/error preserve new playback and explicit Architect intent. Voice-bearing scope only; no implementation changes."
+}

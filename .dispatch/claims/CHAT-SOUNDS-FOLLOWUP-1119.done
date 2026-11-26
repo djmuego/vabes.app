@@ -1,0 +1,16 @@
+{
+  "base": "f3834c3cbf0146ceff97352f63c1ebefdd8784f9",
+  "status": "RELEASED_EVIDENCE_READY",
+  "at": "2026-11-19T05:13:27.1630414+08:00",
+  "files": [
+    "docs/audit-2026-11-11/evidence/CHAT-SOUNDS-1119-followup.en.md",
+    "docs/audit-2026-11-11/evidence/CHAT-SOUNDS-1119-followup.json",
+    "docs/audit-2026-11-11/evidence/CHAT-SOUNDS-1119-demo-probe.mjs"
+  ],
+  "task": "CHAT-SOUNDS-FOLLOWUP-1119",
+  "owner": "Codex manual review and evidence",
+  "worktree": ".worktrees/codex-chat-sounds-1119",
+  "scope": "Review/evidence only. Reverify exact demo and runtime hooks read-only. No implementation, shared dashboard, live config, provider, cycle or restart changes.",
+  "revision": "439baa73c8ac5e5c7e93152d94689de8bb6c054c",
+  "result": "Exact f3834c3 demo and 11 source files reverified. 21/21 tests, headless Edge real audio controls and synthetic event contracts pass. Runtime gates remain with N07 and shared owners. Corrected missing runtime sound policy path documented."
+}

@@ -1,0 +1,15 @@
+{
+  "unit": "MATERIALS-AUTH-ADAPTER-CANDIDATE-1120",
+  "branch": "codex/project-materials-viewer-1120",
+  "worktree": ".worktrees/codex-project-materials-viewer-1120",
+  "base": "60c55e1d8929120b87396a05a67b4dbc962acf7e",
+  "files": [
+    "app/lib/project-materials-authorizer.mjs",
+    "app/lib/project-materials-authorizer.test.mjs",
+    "docs/audit-2026-11-11/evidence/project-materials-viewer-1120/auth-adapter-candidate.en.md"
+  ],
+  "scope": "Isolated injected session/grant adapter with synthetic tests and handoff. No authoritative grant source assumed or created; monitor, route, auth runtime, registry, UI and live state read-only.",
+  "status": "CANDIDATE_READY",
+  "revision": "d15c8a1ca3d835d75a7f752d47323100c0180a18",
+  "completedAt": "2026-11-20T23:51:51.259+08:00"
+}
