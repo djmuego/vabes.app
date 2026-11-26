@@ -60,14 +60,17 @@ function setup(extra = {}) {
     if (!r) throw new Error('unexpected fetch ' + url);
     return typeof r === 'function' ? r(url, init) : r;
   };
+  const controlCalls = [];
   const brain = createOwlBrain({
     dir, fetch, env: extra.env || {}, getStatus: () => STATUS, projects: () => PROJECTS,
     projectFolders: () => projectFolders,
     loadPlanningPassport: extra.loadPlanningPassport,
     forward: (key, text, via) => { const f = { id: 'CMD-TEST-' + forwarded.length, key, name: PROJECTS.find((p) => p.key === key).name, text, via }; forwarded.push(f); return f; },
     readCommands: () => [], log: logFn,
+    runCycleControl: extra.runCycleControl || ((p) => { controlCalls.push(p); return [`lane ${p.lane}: queued`]; }),
+    logOwnerCycleAction: extra.logOwnerCycleAction || (() => {}),
   });
-  return { dir, brain, forwarded, calls, responses };
+  return { dir, brain, forwarded, calls, responses, controlCalls };
 }
 const json = (obj, status = 200) => new Response(JSON.stringify(obj), { status, headers: { 'content-type': 'application/json' } });
 const geminiText = (obj) => json({ candidates: [{ content: { parts: [{ text: JSON.stringify(obj) }] }, finishReason: 'STOP' }] });
@@ -479,4 +482,175 @@ test('утилиты: проекты по псевдонимам, явная п�
     'Текст',
   );
   assert.equal(localAnswer('что ждёт меня', STATUS, 'ru').mood, 'attention');
+});
+
+test('OWNER-CMD-1: planning chat answers cycle status locally', async () => {
+  const { brain } = setup();
+  const r = (await brain.handle({
+    op: 'chat',
+    text: 'статус цикла 1000',
+    lang: 'ru',
+    context: 'planning',
+    project: 'vabes',
+  })).data;
+  assert.equal(r.source, 'local');
+  assert.match(r.reply, /1000/);
+});
+
+test('OWNER-CMD-1: confirm runs one cycle control', async () => {
+  const { brain, controlCalls } = setup();
+  const ask = (await brain.handle({
+    op: 'chat',
+    text: 'запусти цикл 1000',
+    lang: 'ru',
+    context: 'planning',
+    project: 'vabes',
+    thread: 't1',
+  })).data;
+  assert.match(ask.reply, /«да»/);
+  assert.equal(controlCalls.length, 0);
+  const yes = (await brain.handle({
+    op: 'chat',
+    text: 'да',
+    lang: 'ru',
+    context: 'planning',
+    project: 'vabes',
+    thread: 't1',
+  })).data;
+  assert.equal(controlCalls.length, 1);
+  assert.equal(controlCalls[0].lane, 1000);
+  assert.equal(yes.source, 'local');
+});
+
+test('OWNER-CMD-1 off: status question uses legacy localAnswer', async () => {
+  const { brain, dir } = setup();
+  fs.writeFileSync(path.join(dir, 'owl.json'), JSON.stringify({ ownerCommands: false, planning: { architectChannel: 'cursor' } }));
+  const r = (await brain.handle({ op: 'chat', text: 'что происходит?', lang: 'ru' })).data;
+  assert.equal(r.source, 'local');
+  assert.match(r.reply, /работают/);
+});
+
+test('OWNER-CMD-1: explicit forward clears pending cycle command', async () => {
+  const { brain, controlCalls } = setup();
+  await brain.handle({
+    op: 'chat',
+    text: 'запусти цикл 1000',
+    lang: 'ru',
+    context: 'planning',
+    project: 'vabes',
+    thread: 't1',
+  });
+  await brain.handle({
+    op: 'chat',
+    text: 'Передай архитектору: проверь RAM',
+    lang: 'ru',
+    context: 'planning',
+    project: 'vabes',
+    thread: 't1',
+  });
+  const yes = (await brain.handle({
+    op: 'chat',
+    text: 'да',
+    lang: 'ru',
+    context: 'planning',
+    project: 'vabes',
+    thread: 't1',
+  })).data;
+  assert.equal(controlCalls.length, 0);
+  assert.doesNotMatch(String(yes.reply || ''), /lane 1000/);
+});
+
+test('OWNER-CMD-1: voice origin journals via voice', async () => {
+  const journal = [];
+  const { brain } = setup({ logOwnerCycleAction: (_k, line) => journal.push(line) });
+  await brain.handle({
+    op: 'chat',
+    text: 'запусти цикл 1000',
+    lang: 'ru',
+    context: 'planning',
+    project: 'vabes',
+    thread: 't1',
+  });
+  await brain.handle({
+    op: 'chat',
+    text: 'да',
+    lang: 'ru',
+    context: 'planning',
+    project: 'vabes',
+    thread: 't1',
+    voice: true,
+    via: 'voice',
+  });
+  assert.equal(journal.length, 1);
+  assert.match(journal[0], /via voice/);
+});
+
+test('OWNER-CMD-1 off: cycle command offers no confirmation', async () => {
+  const { brain, dir, controlCalls } = setup();
+  fs.writeFileSync(path.join(dir, 'owl.json'), JSON.stringify({ ownerCommands: false, planning: { architectChannel: 'cursor' } }));
+  const r = (await brain.handle({
+    op: 'chat',
+    text: 'запусти цикл 1000',
+    lang: 'ru',
+    context: 'planning',
+    project: 'vabes',
+    thread: 't1',
+  })).data;
+  assert.doesNotMatch(String(r.reply || ''), /«да»/);
+  assert.equal(controlCalls.length, 0);
+});
+
+test('OWNER-CMD-1: passport-only command text does not arm pending', async () => {
+  const { brain, controlCalls } = setup({
+    loadPlanningPassport: async () => ({ text: 'запусти цикл 1000' }),
+  });
+  const r = (await brain.handle({
+    op: 'chat',
+    text: 'привет',
+    lang: 'ru',
+    context: 'planning',
+    project: 'vabes',
+    thread: 't1',
+    passportReady: true,
+    chatId: 'chat-passport',
+  })).data;
+  assert.doesNotMatch(String(r.reply || ''), /«да»/);
+  assert.equal(controlCalls.length, 0);
+  await brain.handle({
+    op: 'chat',
+    text: 'да',
+    lang: 'ru',
+    context: 'planning',
+    project: 'vabes',
+    thread: 't1',
+    chatId: 'chat-passport',
+  });
+  assert.equal(controlCalls.length, 0);
+});
+
+test('OWNER-CMD-1: command in history is ignored; current text only', async () => {
+  const { brain, controlCalls } = setup();
+  const ask = (await brain.handle({
+    op: 'chat',
+    text: 'привет',
+    lang: 'ru',
+    context: 'planning',
+    project: 'vabes',
+    thread: 't1',
+    history: [{ role: 'user', text: 'запусти цикл 1000' }],
+  })).data;
+  assert.doesNotMatch(String(ask.reply || ''), /Скажи «да»/);
+  assert.equal(controlCalls.length, 0);
+
+  const yes = (await brain.handle({
+    op: 'chat',
+    text: 'да',
+    lang: 'ru',
+    context: 'planning',
+    project: 'vabes',
+    thread: 't1',
+    history: [{ role: 'user', text: 'запусти цикл 1000' }],
+  })).data;
+  assert.equal(controlCalls.length, 0);
+  assert.doesNotMatch(String(yes.reply || ''), /lane \d+: queued/);
 });

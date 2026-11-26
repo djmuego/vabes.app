@@ -26865,6 +26865,31 @@ function buildPlanningOwlChatPack(body, lang = 'ru') {
 }
 
 
+function applyPlanningOwlChatCallOrigin(body, resolveVoiceTurn) {
+  if (!body || body.op !== 'chat') return body;
+  if ('via' in body && body.via != null) return body;
+  const voiceTurn = typeof resolveVoiceTurn === 'function' ? resolveVoiceTurn(body) : null;
+  return {
+    ...body,
+    via: voiceTurn ? 'voice' : 'chat',
+    voice: !!voiceTurn,
+  };
+}
+
+
+function peekPlanningVoiceTurn(body, runtime) {
+  if (!body || body.op !== 'chat') return null;
+  const key = body.project;
+  const threadId = body.thread;
+  if (!runtime?.voiceRequestCall || runtime.voiceRequestCall !== runtime.CHATS_VOICE_CALL) return null;
+  const ticket = runtime.CHATS_VOICE_TURN;
+  if (!ticket) return null;
+  const chat = runtime.chatsVoiceChatIdentity?.(key, threadId);
+  if (!chat || ticket.chat !== chat) return null;
+  return ticket;
+}
+
+
 async function requestPlanningOwlChatHttp(input) {
   const pack = input.pack;
   const lang = pack.lang === 'en' ? 'en' : 'ru';
@@ -26921,9 +26946,18 @@ async function requestPlanningOwlChatHttp(input) {
     clearTimeout(timer);
   }
 }
+function resolvePlanningVoiceTurn(body){
+ if(body?.op!=='chat')return null;
+ const key=body.project; const threadId=body.thread;
+ if(typeof voiceRequestCall==='undefined'||!voiceRequestCall||voiceRequestCall!==CHATS_VOICE_CALL)return null;
+ if(typeof CHATS_VOICE_TURN==='undefined'||!CHATS_VOICE_TURN)return null;
+ const chat=typeof chatsVoiceChatIdentity==='function'?chatsVoiceChatIdentity(key,threadId):null;
+ if(!chat||CHATS_VOICE_TURN.chat!==chat)return null;
+ return CHATS_VOICE_TURN;
+}
 async function requestPlanningOwlChat(body){
  const lang=typeof LANG==='string'&&LANG==='en'?'en':'ru';
- const pack=buildPlanningOwlChatPack(body,lang);
+ const pack=buildPlanningOwlChatPack(applyPlanningOwlChatCallOrigin(body,resolvePlanningVoiceTurn),lang);
  return requestPlanningOwlChatHttp({
   pack,
   token:typeof TOKEN==='string'?TOKEN:'',

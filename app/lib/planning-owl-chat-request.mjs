@@ -16,6 +16,44 @@ export function buildPlanningOwlChatPack(body, lang = 'ru') {
 }
 
 /**
+ * Attach journal source fields for planning chat calls (OWNER-CMD-1 voice origin).
+ * @param {Record<string, unknown>|null|undefined} body
+ * @param {(body: Record<string, unknown>) => unknown} [resolveVoiceTurn]
+ */
+export function applyPlanningOwlChatCallOrigin(body, resolveVoiceTurn) {
+  if (!body || body.op !== 'chat') return body;
+  if ('via' in body && body.via != null) return body;
+  const voiceTurn = typeof resolveVoiceTurn === 'function' ? resolveVoiceTurn(body) : null;
+  return {
+    ...body,
+    via: voiceTurn ? 'voice' : 'chat',
+    voice: !!voiceTurn,
+  };
+}
+
+/**
+ * Read-only: reuse an existing voice ticket for /api/owl origin, never mint a new one.
+ * @param {Record<string, unknown>} body
+ * @param {{
+ *   voiceRequestCall?: unknown,
+ *   CHATS_VOICE_CALL?: unknown,
+ *   CHATS_VOICE_TURN?: { chat?: string } | null,
+ *   chatsVoiceChatIdentity?: (key: unknown, threadId: unknown) => string | null,
+ * }} runtime
+ */
+export function peekPlanningVoiceTurn(body, runtime) {
+  if (!body || body.op !== 'chat') return null;
+  const key = body.project;
+  const threadId = body.thread;
+  if (!runtime?.voiceRequestCall || runtime.voiceRequestCall !== runtime.CHATS_VOICE_CALL) return null;
+  const ticket = runtime.CHATS_VOICE_TURN;
+  if (!ticket) return null;
+  const chat = runtime.chatsVoiceChatIdentity?.(key, threadId);
+  if (!chat || ticket.chat !== chat) return null;
+  return ticket;
+}
+
+/**
  * @param {{
  *   pack: Record<string, unknown>,
  *   token: string,
