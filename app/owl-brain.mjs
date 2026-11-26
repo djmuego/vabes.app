@@ -25,6 +25,11 @@ import {
 import { createClaudeChatSessionBridge } from './lib/claude-chat-session.mjs';
 import { planningArchitectVariant } from './lib/meta-architect-authority.mjs';
 import { gateArchitectSubscriptionRoute } from './lib/architect-subscription-gate.mjs';
+import {
+  effectiveLicenseActive,
+  licenseDevMarkVisible,
+  normalizeLicenseEnforcement,
+} from './lib/license/license-observe.mjs';
 import { architectScopePromptLines, resolveArchitectProjectScope } from './lib/planning-architect-scope.mjs';
 import {
   PLANNING_ROUTE_NOT_CONFIGURED,
@@ -75,6 +80,7 @@ const DEFAULTS = Object.freeze({
   },
   forwardDefault: 'vabes',
   licenseActive: false,
+  license: { enforcement: 'off' },
   mcp: { enabled: true, privacy: false, primaryConnector: false },
   planning: {
     architectChannel: PLANNING_DEFAULT_ARCHITECT_CHANNEL,
@@ -431,6 +437,9 @@ export function createOwlBrain(options) {
       voice,
       forwardDefault: raw.forwardDefault || DEFAULTS.forwardDefault,
       licenseActive: raw.licenseActive === true,
+      license: {
+        enforcement: normalizeLicenseEnforcement(raw.license?.enforcement),
+      },
       mcp: {
         enabled: mcpRaw.enabled !== false,
         privacy: mcpRaw.privacy === true,
@@ -481,7 +490,9 @@ export function createOwlBrain(options) {
       eleven: { configured: !!e, source: e ? e.source : null, savedAt: e && e.at ? e.at : null, lastError: lastError.eleven },
       voice: { ...s.voice },
       forwardDefault: s.forwardDefault,
-      licenseActive: s.licenseActive === true,
+      licenseActive: effectiveLicenseActive(s),
+      license: { ...s.license },
+      licenseDevMark: licenseDevMarkVisible(s),
       mcp: { ...s.mcp },
       planning: {
         architectChannel: s.planning.architectChannel,
@@ -511,6 +522,9 @@ export function createOwlBrain(options) {
       voice: { ...(cur.voice || {}) },
       forwardDefault: cur.forwardDefault,
       licenseActive: cur.licenseActive === true,
+      license: {
+        enforcement: normalizeLicenseEnforcement(cur.license?.enforcement ?? DEFAULTS.license.enforcement),
+      },
       mcp: { ...DEFAULTS.mcp, ...(cur.mcp || {}) },
       planning: { ...DEFAULTS.planning, ...(cur.planning || {}) },
       reasoning: normalizeReasoningSettings({ ...DEFAULT_REASONING, ...(cur.reasoning || {}) }),
@@ -564,6 +578,9 @@ export function createOwlBrain(options) {
     }
     if (body.forwardDefault != null) next.forwardDefault = resolveProject(body.forwardDefault, projectList(), DEFAULTS.forwardDefault);
     if (body.licenseActive != null) next.licenseActive = body.licenseActive === true;
+    if (body.license && typeof body.license === 'object' && body.license.enforcement != null) {
+      next.license = { ...next.license, enforcement: normalizeLicenseEnforcement(body.license.enforcement) };
+    }
     if (body.mcp && typeof body.mcp === 'object') {
       const m = body.mcp;
       next.mcp = {
@@ -800,7 +817,7 @@ export function createOwlBrain(options) {
         channel: requestedChannel,
         lang,
         reasoning,
-        licenseActive: s.licenseActive === true,
+        licenseActive: effectiveLicenseActive(s),
         fromPlanning: planning,
         architectProvider: requestedChannel,
         mcp: s.mcp,
@@ -894,7 +911,7 @@ export function createOwlBrain(options) {
             failover: failoverEnabled,
             failoverOrder,
             mcpServerId: resolveMcpServerId(requestedChannel),
-            licenseActive: s.licenseActive === true,
+            licenseActive: effectiveLicenseActive(s),
             mcp: s.mcp,
             reasoning,
             mcpSnapshot,

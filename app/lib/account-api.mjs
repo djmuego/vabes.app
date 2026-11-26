@@ -48,7 +48,15 @@ export function createAccountApi({ auth, profiles, baseURL, mailReady = false, l
     const session = await auth.api.getSession({ headers: request.headers });
     if (!session?.user) {
       if (url.pathname === '/api/account/me' && request.method === 'GET') {
-        return json({ mode: 'local', authenticated: false, profile: null, features, license: { state: 'unknown', reason: 'signed-out', entitlements: [] } });
+        const base = { state: 'unknown', reason: 'signed-out', entitlements: [] };
+        const entitlement = typeof license.localEntitlement === 'function' ? license.localEntitlement() : null;
+        return json({
+          mode: 'local',
+          authenticated: false,
+          profile: null,
+          features,
+          license: entitlement ? { ...base, entitlement } : base,
+        });
       }
       return json({ error: 'sign-in-required' }, 401);
     }
