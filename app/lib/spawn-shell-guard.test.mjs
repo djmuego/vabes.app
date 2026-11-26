@@ -8,7 +8,7 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const appRoot = path.join(here, '..');
 const repoRoot = path.join(appRoot, '..');
 const allow = JSON.parse(fs.readFileSync(path.join(here, 'fixtures', 'spawn-shell-guard-allowlist.json'), 'utf8'));
-const siteKey = (s) => `${s.file}\0${s.line}\0${s.text}`;
+const siteKey = (s) => `${s.file}\0${s.text}`;
 
 const SCAN_ROOTS = [
   { root: appRoot, prefix: 'app' },
@@ -46,22 +46,36 @@ function walkNonTestMjs(dir, prefix) {
 }
 
 function guardSites(sites) {
-  const allowSet = new Set(allow.map(siteKey));
+  const needed = new Map();
+  for (const a of allow) {
+    const k = siteKey(a);
+    needed.set(k, (needed.get(k) ?? 0) + (a.count ?? 1));
+  }
   const nonFalse = [];
   for (const s of sites) {
     if (/\bshell\s*:\s*false\b/.test(s.text)) continue;
     nonFalse.push(s);
-    const key = siteKey(s);
-    assert.ok(allowSet.has(key), `${s.file}:${s.line}: disallowed non-false shell option (${s.text})`);
+    const k = siteKey(s);
+    const n = needed.get(k);
+    if (n) {
+      needed.set(k, n - 1);
+      continue;
+    }
+    assert.ok(false, `${s.file}:${s.line}: disallowed non-false shell option (${s.text})`);
   }
-  assert.equal(nonFalse.length, allow.length, 'non-false shell sites match allow-list size');
-  const seen = new Set(nonFalse.map(siteKey));
-  for (const a of allow) assert.ok(seen.has(siteKey(a)), `stale allow-list entry ${a.file}:${a.line}`);
+  const expected = allow.reduce((sum, a) => sum + (a.count ?? 1), 0);
+  assert.equal(nonFalse.length, expected, 'non-false shell sites match allow-list size');
+  for (const [k, n] of needed) assert.equal(n, 0, `stale allow-list entry ${k}`);
 }
 
 test('spawn shell guard matches base allow-list', () => {
   const sites = SCAN_ROOTS.flatMap(({ root, prefix }) => walkNonTestMjs(root, prefix));
   guardSites(sites);
+});
+
+test('spawn shell guard allow-list keys ignore line number', () => {
+  const sites = SCAN_ROOTS.flatMap(({ root, prefix }) => walkNonTestMjs(root, prefix));
+  guardSites(sites.map((s) => ({ ...s, line: s.line + 1000 })));
 });
 
 test('spawn shell guard rejects shell:true in fixture', () => {
@@ -74,6 +88,11 @@ test('spawn shell guard rejects shell:true in fixture', () => {
 test('planning architect cli rejects shell with prompt argv before useShell spawn', () => {
   const src = fs.readFileSync(path.join(here, 'planning-architect-cli.mjs'), 'utf8');
   const idxShell = src.indexOf('shell: useShell,');
-  const idxReject = src.lastIndexOf('rejectsShellWithPromptArgv', idxShell);
-  assert.ok(idxReject >= 0 && idxReject < idxShell, 'rejectsShellWithPromptArgv precedes shell: useShell spawn');
+  assert.ok(idxShell >= 0, 'shell: useShell spawn site');
+  const head = src.slice(0, idxShell);
+  const call = head.match(/if\s*\(\s*rejectsShellWithPromptArgv\s*\(/);
+  assert.ok(call, 'rejectsShellWithPromptArgv call before useShell spawn');
+  const callIdx = call.index;
+  const spawnIdx = Math.max(head.lastIndexOf('spawnImpl(', idxShell), head.lastIndexOf('spawn(', idxShell));
+  assert.ok(spawnIdx >= 0 && callIdx > spawnIdx && callIdx < idxShell, 'call between spawn and shell option');
 });

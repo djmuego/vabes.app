@@ -1,10 +1,7 @@
 [
-  { "file": "app/lib/owl-chat-drawer-bind.mjs", "line": 47, "text": "shell: shell()," },
-  { "file": "app/lib/planning-architect-cli.mjs", "line": 66, "text": "shell: spawnShellForExe(winPath)," },
-  { "file": "app/lib/planning-architect-cli.mjs", "line": 84, "text": "shell: spawnShellForExe(fixed)," },
-  { "file": "app/lib/planning-architect-cli.mjs", "line": 97, "text": "shell: spawnShellForExe(entry)," },
-  { "file": "app/lib/planning-architect-cli.mjs", "line": 318, "text": "shell: spawnShellForExe(winPath)," },
-  { "file": "app/lib/planning-architect-cli.mjs", "line": 335, "text": "shell: spawnShellForExe(fixed)," },
-  { "file": "app/lib/planning-architect-cli.mjs", "line": 346, "text": "shell: spawnShellForExe(entry)," },
-  { "file": "app/lib/planning-architect-cli.mjs", "line": 608, "text": "shell: useShell," }
+  { "file": "app/lib/owl-chat-drawer-bind.mjs", "text": "shell: shell(),", "count": 1 },
+  { "file": "app/lib/planning-architect-cli.mjs", "text": "shell: spawnShellForExe(winPath),", "count": 2 },
+  { "file": "app/lib/planning-architect-cli.mjs", "text": "shell: spawnShellForExe(fixed),", "count": 2 },
+  { "file": "app/lib/planning-architect-cli.mjs", "text": "shell: spawnShellForExe(entry),", "count": 2 },
+  { "file": "app/lib/planning-architect-cli.mjs", "text": "shell: useShell,", "count": 1 }
 ]
