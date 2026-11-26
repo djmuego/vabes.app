@@ -27,9 +27,10 @@ test('stop file yields code 12', async () => {
   const dir = tmpDir();
   const stop = path.join(dir, 'STOP');
   fs.writeFileSync(stop, '1');
+  let step = 0;
   const r = await waitLoop({ minutes: 5, stopFile: stop, stepSeconds: 0.001 }, {
-    now: () => 0,
-    sleep: async () => {},
+    now: () => step * 50,
+    sleep: async () => { step++; },
   });
   assert.equal(r.code, 12);
 });
