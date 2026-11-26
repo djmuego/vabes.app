@@ -6,6 +6,7 @@ import vm from 'node:vm';
 import { providerLimitLabel } from './provider-limit.mjs';
 import { resolveMonitorProviderLimit } from './lib/monitor-provider-limit.mjs';
 import { FIXTURE_DIFF_INCIDENT } from './lib/provider-limit-fixtures.mjs';
+import { scheduledSilenceThresholdMinutes } from './lib/monitor-lane-silence.mjs';
 
 const source = fs.readFileSync(new URL('./monitor.mjs', import.meta.url), 'utf8');
 const laneSliceEnd = source.indexOf('// ---------- защита от дурака');
@@ -45,6 +46,8 @@ function status(
     parseLog: () => {
       throw new Error('No real logs');
     },
+    scheduledSilenceThresholdMinutes,
+    GUARD: { idleBase: 30 },
   });
   vm.runInContext(laneSource + '\nglobalThis.getLaneStatus=laneStatus;', context);
   const results = [1, 2].map(k => ({

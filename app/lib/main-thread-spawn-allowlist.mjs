@@ -5,6 +5,7 @@ export const MAIN_THREAD_SPAWN_ALLOWLIST = new Map([
   ['app/lib/mcp-host.mjs', 'killProcessTree taskkill on Windows for MCP session cleanup'],
   ['app/lib/mcp-github-preset.mjs', 'sync mcpCommandOnPath kept for unit tests and sync callers'],
   ['app/lib/planning-architect-cli.mjs', 'sync resolve/run paths for worker fallback and injected tests'],
+  ['app/lib/terminal-cycle-launch.windows-acceptance.mjs', 'owner-present Windows acceptance script, not monitor-imported (CURSOR-TERMINAL-START)'],
 ]);
 
 export function findDisallowedMainThreadSpawns(fileText, filePath) {

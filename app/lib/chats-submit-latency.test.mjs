@@ -31,8 +31,12 @@ function fixture({ storageFails = false } = {}) {
   const noOp = () => {};
   let nextTimer = 0, nextMessage = 0;
   const readRows = () => JSON.parse(storage.get(messagesKey) || '[]');
+  const planningForm = { dataset: { planningDraftScope: '', planningKey: 'vabes' } };
   const doc = {
-    activeElement: { matches: () => true, closest: () => ({ dataset: { planningKey: 'vabes' } }) },
+    activeElement: {
+      matches: sel => sel === '[data-planning-input]',
+      closest: sel => (sel === '[data-planning-form]' ? planningForm : null),
+    },
     querySelector: () => null,
   };
   const context = {
@@ -44,9 +48,15 @@ function fixture({ storageFails = false } = {}) {
     ls: (key, fallback) => storage.get('tb6.' + key) ?? fallback,
     lsSet: (key, value) => storage.set('tb6.' + key, value),
     resolvePlanningProjectKey: key => key,
+    chatsHubProjectKey: () => 'vabes',
+    activePlanningDraftScope: () => '',
+    isPlanningChatVisible: (key, tid) => key === 'vabes' && tid === thread,
+    refreshChatsTranscriptWhileTerminal: () => false,
+    CHATS_TRANSCRIPT_VIEW: null,
     planningMessagesThreadId: () => thread,
     planningHistoryScope: (key, id) => key + '|' + id,
     planningBusyChatKey: (key, id) => key + '|' + id,
+    isPlanningChatBusy: (key, id) => context.PLANNING_BUSY_CHATS.has(context.planningBusyChatKey(key, id)),
     planningThreadMessagesKey: (key, id) => 'messages.' + key + '|' + id,
     planningActiveThreadKey: key => 'active.' + key,
     planningThreadsMetaKey: key => 'threads.' + key,
@@ -113,9 +123,14 @@ ${source}\nsubmitProjectPlanningMessage;`, context);
   };
   return {
     send: value => send('vabes', value), requests, renders, readRows, takeTimer, timeouts, toasts, storage,
-    busy: () => context.PLANNING_BUSY,
+    busy: () => context.PLANNING_BUSY_CHATS.size > 0,
     busyKeys: context.PLANNING_BUSY_CHATS,
-    focusTerminal() { doc.activeElement = { matches: () => false, closest: () => null }; },
+    focusTerminal() {
+      doc.activeElement = {
+        matches: sel => sel === '[data-chat-terminal]',
+        closest: sel => (sel === '[data-chat-terminal]' ? { dataset: {} } : null),
+      };
+    },
   };
 }
 
@@ -248,6 +263,8 @@ test('same-dialog transcript is updated in place while the terminal remains focu
   const message = { text: 'Visible reply' };
   const context = {
     CHATS_TRANSCRIPT_VIEW: view, PLANNING_BUSY: false, PLANNING_COMPOSE_DEFER_RENDER: false,
+    PLANNING_BUSY_CHATS: new Map(), planningBusyChatKey: (key, id) => `${key}|${id}`,
+    isPlanningChatBusy: (key, id) => context.PLANNING_BUSY_CHATS.has(context.planningBusyChatKey(key, id)),
     chatsHubProjectKey: () => 'vabes', planningMessagesThreadId: () => view.threadId,
     chatsVoiceChatIdentity: () => currentDialog, loadProjectPlanningMessages: () => [message],
     document: { createElement() { return { content: { querySelector: () => ({ childNodes: [message] }) } }; } },

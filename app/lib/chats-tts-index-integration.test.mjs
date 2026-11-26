@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 import { patchMainChatsTtsIndex, patchMainChatsTtsBundler, patchMainChatsTtsController } from '../../tools/prepare-main-chats-tts-integration.mjs';
 import { createChatsVoiceIntegration, chatsVoiceErrorText, chatsVoicePlaybackText } from './chats-voice-integration.mjs';
+import { messagePlaybackErrorText } from '../voice-cpu-pilot/message-playback.mjs';
 
 const source = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 const html = patchMainChatsTtsIndex(source);
@@ -22,7 +23,8 @@ const production = [
   section('function planningHistoryScope(', 'const PLANNING_BACKUP_LOADED='),
   section('const ARCHITECT_MODE_LS=', 'function loadPlanningChannel('),
   section('async function submitProjectPlanningMessage(', 'function parseRouteHash('),
-  section(' let CHAT_MESSAGE_SPEECH=null;', " document.addEventListener('click',async event=>{const btn="),
+  section('function planningBusyChatKey(key,threadId){', 'function planningBusyChatStarts('),
+  section(' let CHAT_MESSAGE_SPEECH=null,CHAT_MESSAGE_AUDIO=null;', " document.addEventListener('click',async event=>{const btn="),
 ].join('\n');
 
 function fixture({ failure } = {}) {
@@ -35,25 +37,36 @@ function fixture({ failure } = {}) {
   }
   class Audio {
     constructor(src) { this.src = src; audio.push(this); }
-    play() { return Promise.resolve(); } pause() { this.paused = true; }
+    play() { queueMicrotask(() => this.onplaying?.()); return Promise.resolve(); }
+    pause() { this.paused = true; }
     load() {} removeAttribute() {}
   }
   const document = { hidden: false, querySelector: () => null, addEventListener: noop, removeEventListener: noop };
+  const wavBytes = new Uint8Array([0x52, 0x49, 0x46, 0x46, 0x24, 0x00, 0x00, 0x00, 0x57, 0x41, 0x56, 0x45, 0x66, 0x6d, 0x74, 0x20, 0x10, 0x00, 0x00, 0x00, 0x01, 0x00, 0x01, 0x00, 0x44, 0xac, 0x00, 0x00, 0x88, 0x58, 0x01, 0x00, 0x02, 0x00, 0x10, 0x00, 0x64, 0x61, 0x74, 0x61, 0x00, 0x00, 0x00, 0x00]);
+  const fixtureFetch = async (url, init) => {
+    const body = JSON.parse(init.body);
+    if (String(url).includes('/api/tts')) {
+      ttsRequests.push({ ...body, op: 'tts-local' });
+      return new Response(wavBytes, { headers: { 'content-type': 'audio/wav' } });
+    }
+    ttsRequests.push(body);
+    if (body.op === 'status') return Response.json({ ok: true, owl: { voice: { provider: 'elevenlabs', voiceRu: 'voice123', model: 'eleven_flash_v2_5', speakReplies: true }, eleven: { configured: true } } });
+    if (failure) return Response.json({ ok: false, error: failure }, { status: 429 });
+    return new Response(new Uint8Array([73, 68, 51]), { headers: { 'content-type': 'audio/mpeg' } });
+  };
   const context = {
-    console, TextEncoder, document, window: { addEventListener: noop }, TOKEN: 'fixture-token',
+    console, TextEncoder, Blob, Response, AbortController, setTimeout, clearTimeout, document,
+    window: { addEventListener: noop }, TOKEN: 'fixture-token', Audio,
+    URL: { createObjectURL: () => 'blob:fixture', revokeObjectURL: noop },
+    fetch: fixtureFetch,
+    messagePlaybackErrorText,
     SpeechRecognition: Recognition,
     speechSynthesis: { speak() { throw new Error('Implicit browser TTS'); }, cancel() {} },
     SpeechSynthesisUtterance: class {},
     VabesChatsHub: {
       createChatsVoiceController, chatsVoiceErrorText, chatsVoicePlaybackText, ensureActiveChatId: () => ({ ok: true, chatId: 'fixture-chat' }),
-      createChatsVoiceIntegration: options => createChatsVoiceIntegration({ ...options, Audio,
-        URL: { createObjectURL: () => 'blob:fixture', revokeObjectURL: noop },
-        fetch: async (url, init) => {
-          const body = JSON.parse(init.body); ttsRequests.push(body);
-          if (body.op === 'status') return Response.json({ ok: true, owl: { voice: { provider: 'elevenlabs', voiceRu: 'voice123', model: 'eleven_flash_v2_5' }, eleven: { configured: true } } });
-          if (failure) return Response.json({ ok: false, error: failure }, { status: 429 });
-          return new Response(new Uint8Array([73, 68, 51]), { headers: { 'content-type': 'audio/mpeg' } });
-        },
+      createChatsVoiceIntegration: options => createChatsVoiceIntegration({
+        ...options, Audio, Blob, URL: context.URL, fetch: fixtureFetch, getToken: () => context.TOKEN,
       }),
     },
     localStorage: { getItem: key => storage.get(key) ?? null, setItem: (key, value) => storage.set(key, value) },
@@ -76,9 +89,22 @@ function fixture({ failure } = {}) {
     planningBackupId: (key, thread) => `${key}|${thread}`,
     startPlanningBusyClock: noop, stopPlanningBusyClock: noop, startChatsCallTimer: noop, stopChatsCallTimer: noop,
     renderProjectPage: noop, scrollPlanningChatToEnd: noop, scrollChatsHubToEnd: noop,
+    $: () => null,
   };
   vm.createContext(context);
   vm.runInContext(production + `
+    globalThis.VabesMessagePlayback={
+      messagePlaybackErrorText,
+      createMessagePlayback:()=>{
+        let current=null;
+        return {
+          speak(text){ const a=new Audio('blob:'+text); a.onended=()=>{}; current=a; return Promise.resolve({status:'completed',engine:'local'}); },
+          cancel(){ current?.pause(); current=null; },
+          selectProvider(p){return p;}, get playback(){return{state:'idle'};}
+        };
+      }
+    };
+    globalThis.fetch=fetch;
     const META_ARCHITECT_STORAGE_KEY='meta-architect';
     function planningMessagesStoreKey(key,threadId){const tid=String(threadId||getPlanningActiveThread(key)||'architect');return tid==='architect'?META_ARCHITECT_STORAGE_KEY:String(key||'').trim();}
     function syncChatsVoiceUi(){syncChatsVoiceTurn();}
@@ -89,14 +115,20 @@ function fixture({ failure } = {}) {
       sync:syncChatsVoiceUi,listen:playChatMessageText,error:()=>CHATS_VOICE_ERROR,
       dispose:()=>{CHATS_VOICE?.dispose();stopChatMessageSpeech();CHATS_TTS_BRIDGE?.dispose();}
     };`, context);
-  return { ...context.api, context, requests, saved, microphones, audio, ttsRequests, toasts };
+  assert.ok(vm.runInContext('globalThis.VabesMessagePlayback?.createMessagePlayback', context));
+  const api = vm.runInContext('globalThis.api', context);
+  return { ...api, context, requests, saved, microphones, audio, ttsRequests, toasts };
 }
 
 test('candidate shared-file transformations are idempotent, parse and retain turn tickets', () => {
   assert.equal(patchMainChatsTtsIndex(html), html);
   assert.ok(html.includes('ticket!==CHATS_VOICE_TURN'));
   assert.ok(html.includes("if(v!=='chats'&&CHATS_VOICE?.active&&CHATS_VOICE_MODE!=='wake')CHATS_VOICE.stop()"));
-  for (const match of html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)) if (match[1].trim()) new vm.Script(match[1]);
+  for (const match of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)) {
+    const body = match[2].trim();
+    if (!body || /\btype\s*=\s*["']module["']/i.test(match[1]) || /^\s*import\s/m.test(body)) continue;
+    new vm.Script(body);
+  }
   const bundler = patchMainChatsTtsBundler(fs.readFileSync(new URL('../../tools/build-chats-hub.mjs', import.meta.url), 'utf8'));
   assert.equal(patchMainChatsTtsBundler(bundler), bundler);
   assert.match(bundler, /fs.readFileSync\(ttsPath/);

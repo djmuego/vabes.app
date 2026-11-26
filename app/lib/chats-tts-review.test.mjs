@@ -54,8 +54,11 @@ test('candidate shared bundler compiles actual new modules with the complete exi
     .replace(/\nif \(process\.argv\[1\][\s\S]*$/m, '')}\nembedChatsHub();`;
   vm.runInNewContext(builder, { fs: fakeFs, path, fileURLToPath, console: { log() {} } });
   let count = 0;
-  for (const match of generated.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)) {
-    if (match[1].trim()) { new vm.Script(match[1]); count += 1; }
+  for (const match of generated.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)) {
+    const body = match[2].trim();
+    if (!body || /\btype\s*=\s*["']module["']/i.test(match[1]) || /^\s*import\s/m.test(body)) continue;
+    new vm.Script(body);
+    count += 1;
   }
   assert.ok(count >= 6);
   const embed = generated.slice(generated.indexOf('<!-- VABES_CHATS_HUB_START -->'), generated.indexOf('<!-- VABES_CHATS_HUB_END -->'));

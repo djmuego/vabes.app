@@ -76,6 +76,6 @@ test('shared integration candidate is idempotent, parses and preserves existing 
  const source=await fs.readFile(path.join(APP_DIR,'index.html'),'utf8'),candidate=wireCaptureIndex(source);
  const composer=await fs.readFile(path.join(APP_DIR,'chat-capture-ui.js'),'utf8');assert.doesNotMatch(composer,/\[data-send\]|dataset\.send\s*=/);assert.match(composer,/dataset\.captureSend/);
  assert.equal(wireCaptureIndex(candidate),candidate);assert.match(candidate,/m\.kind==='image'/);assert.match(candidate,/capture-workspace\.js/);
- for(const match of candidate.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g)){if(match[1].trim())new vm.Script(match[1]);}
+ for(const match of candidate.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/g)){const body=match[2].trim();if(!body||/\btype\s*=\s*["']module["']/i.test(match[1])||/^\s*import\s/m.test(body))continue;new vm.Script(body);}
  const monitor=await fs.readFile(path.join(APP_DIR,'monitor.mjs'),'utf8'),wired=wireCaptureMonitor(monitor);assert.equal(wireCaptureMonitor(wired),wired);assert.match(wired,/CHAT_IMAGE_PATHS.has\(pathname\)/);
 });
