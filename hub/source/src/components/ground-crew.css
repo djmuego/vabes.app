@@ -90,8 +90,8 @@ html[data-hub-animation='off'] .gx-ground-actor__body svg {
   box-sizing: border-box;
   width: 7px;
   height: 7px;
-  background: #392120;
-  border: 1px solid #a65e55;
+  background: #3a4046;
+  border: 1px solid #7b858d;
   border-radius: 50%;
   content: '';
 }

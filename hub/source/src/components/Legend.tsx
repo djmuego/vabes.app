@@ -34,6 +34,7 @@ export function Legend({ open, onToggle }: LegendProps) {
               </li>
             ))}
           </ul>
+          <p className="gx-legend__crew-signal">Точка над героем: зелёная — в итерации, серая — свободен, оранжевая — тревога</p>
           <h3 className="gx-legend__title">Связи</h3>
           <ul className="gx-legend__edges">
             <li>

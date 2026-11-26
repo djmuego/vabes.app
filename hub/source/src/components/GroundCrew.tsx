@@ -763,7 +763,9 @@ function setCrewLane(actor: Actor, lane: CrewLane | null) {
   actor.host.dataset.groundProvider = provider;
   actor.host.dataset.groundEnhanced = String(enhancedLane(lane));
   actor.host.dataset.groundLane = lane?.id ?? '';
-  actor.signal.title = lane ? actor.hero.name + ' · ' + lane.title + ' · ' + label + (lane.model ? ' · ' + lane.model : '') : actor.hero.name + ' · свободен';
+  actor.signal.title = lane
+    ? actor.hero.name + ' · ' + lane.title + ' · ' + label + (lane.model ? ' · ' + lane.model : '')
+    : actor.hero.name + ' · свободен: не в итерации';
   actor.provider.innerHTML = PROVIDER_ART[provider] ?? '';
   if (lane) {
     const name = document.createElement('span');

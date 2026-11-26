@@ -64,8 +64,8 @@ export const STATUS_LABEL: Record<StatusKey, string> = {
 export const STATUS_ORDER: StatusKey[] = ['working', 'idle', 'paused', 'limit', 'help', 'off', 'nodata'];
 
 export const STATUS_MEANING: Record<StatusKey, string> = {
-  working: 'итерация или пауза между ними',
-  idle: 'цикл жив, задач нет',
+  working: 'идёт итерация',
+  idle: 'цикл жив: пауза или нет задач',
   paused: 'не хватает памяти, цикл ждёт',
   limit: 'лимит дня или провайдера',
   help: 'завис, упал или остановлен защитой',
@@ -305,6 +305,8 @@ function alertLevel(level: string): AlertLevel {
 }
 
 /* ---------- lanes ---------- */
+
+export { HUB_NO_ITERATION_HINT, hubNoIterationHint } from './hubHint.ts';
 
 export function laneStatus(lane: RawLane): StatusView {
   const state = str(lane.state).toLowerCase();
