@@ -68,6 +68,7 @@ function loadMonitorRequestHandler() {
     serveMascotRequest: noop,
     audioGallery: { handle: noop },
     serveDashboardBrowserModule: noop,
+    dashboardMessageTts: { handle: noopAsync, close: () => {} },
     handleHubRoute: noop,
     handleChatApi: noopAsync,
     handleMcpApi: noopAsync,
