@@ -1,7 +1,7 @@
 import { memo, useState } from 'react';
 import { Handle, Position, type NodeProps } from '@xyflow/react';
 import { fmtNumber } from '../../format';
-import { hubNoIterationHint } from '../../adapter/statusAdapter';
+import { hubNoIterationHint } from '../../adapter/hubHint.ts';
 import { Avatar, HUB_HERO } from '../Avatar';
 import type { HubFlowNode } from '../graph';
 import { TeamToggle } from './TeamToggle';
