@@ -424,13 +424,12 @@ function guardCheck(l, results0, conf) {
 }
 function downRestartLaneInput(l, now) {
   const st = laneStatus(l, now);
-  const stopTxt = readText(path.join(l.dir, 'STOP'));
   const P = parseLog(l);
   const lastLine = P.lines.length ? P.lines[P.lines.length - 1].s : '';
   return {
     n: l.n,
     power: st.power,
-    hasStop: !!(stopTxt && String(stopTxt).trim()),
+    hasStop: fs.existsSync(path.join(l.dir, 'STOP')),
     hasRestart: fs.existsSync(path.join(l.dir, 'RESTART')),
     state: st.state,
     lastLogLine: lastLine,

@@ -36,6 +36,8 @@ test('default settings match the task file', () => {
 test('qualifies only when every gate passes', () => {
   const ok = downLane(16);
   assert.deepEqual(plan([ok], { downSince: { 16: t0 } }).start, [16]);
+  const ready = { downSince: { 16: t0 } };
+  const when = t0 + 4 * 60_000;
   for (const lane of [
     downLane(16, { power: 'on' }),
     downLane(16, { hasStop: true }),
@@ -45,7 +47,7 @@ test('qualifies only when every gate passes', () => {
     downLane(16, { lastLogLine: 'exiting now' }),
     downLane(16, { lastLogAgeMs: 13 * 60 * 60 * 1000 }),
   ]) {
-    assert.deepEqual(plan([lane]).start, []);
+    assert.deepEqual(plan([lane], ready, base, when).start, []);
   }
 });
 
@@ -80,9 +82,20 @@ test('hourly and daily caps emit one limit event per lane per hour', () => {
   assert.equal(hit.events.length, 1);
   assert.equal(hit.events[0].type, 'limit');
   assert.equal(hit.events[0].lane, 16);
-  const again = plan([lane], state, base, now + 6 * 60_000);
+  const again = plan([lane], hit.state, base, now + 6 * 60_000);
   assert.deepEqual(again.start, []);
-  assert.equal(again.events.length, 1);
+  assert.equal(again.events.length, 0);
+  const nextHourAt = now + HOUR + 5 * 60_000;
+  const stillCapped = {
+    ...hit.state,
+    starts: {
+      16: [nextHourAt - 50 * 60_000, nextHourAt - 40 * 60_000, nextHourAt - 30 * 60_000],
+    },
+    limitHour: {},
+  };
+  const nextHour = plan([lane], stillCapped, base, nextHourAt);
+  assert.deepEqual(nextHour.start, []);
+  assert.equal(nextHour.events.length, 1);
 });
 
 test('daily cap blocks even when the hourly window is fresh', () => {

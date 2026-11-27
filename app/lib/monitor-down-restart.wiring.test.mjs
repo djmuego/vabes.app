@@ -4,7 +4,13 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { createDownRestartSettings } from './down-restart-settings.mjs';
-import { lanesOnePerLoopFolder, readDownRestartState, runDownRestartTick, writeDownRestartState } from './monitor-down-restart.mjs';
+import {
+  buildDownRestartUi,
+  lanesOnePerLoopFolder,
+  readDownRestartState,
+  runDownRestartTick,
+  writeDownRestartState,
+} from './monitor-down-restart.mjs';
 import { DEFAULT_DOWN_RESTART_SETTINGS, planDownRestarts } from './down-restart-policy.mjs';
 
 const baseLane = (n, over = {}) => ({
@@ -88,6 +94,65 @@ test('STOP file and exiting log block launch', () => {
     stampLocal: () => 't',
   });
   assert.deepEqual(blocked.state.starts['16'] || [], []);
+});
+
+test('empty STOP file (exists, no text) blocks launch', () => {
+  const now = Date.now();
+  const settings = { ...DEFAULT_DOWN_RESTART_SETTINGS, enabled: true, afterMinutes: 0 };
+  runDownRestartTick({
+    lanes: [baseLane(16)],
+    now,
+    settings,
+    state: { downSince: { 16: now - 120_000 }, starts: {} },
+    ramFreeGB: 8,
+    laneInput: (l) => ({
+      n: l.n,
+      power: 'down',
+      hasStop: true,
+      hasRestart: false,
+      state: 'stopped',
+      lastLogLine: 'idle',
+      lastLogAgeMs: 1000,
+    }),
+    launch: () => assert.fail('must not launch'),
+    slog: () => {},
+    appendOwnerLog: () => {},
+    guardEvents: [],
+    stampLocal: () => 't',
+  });
+});
+
+test('exiting log blocks launch when past delay', () => {
+  const now = Date.parse('2026-11-27T12:00:00Z');
+  const plan = planDownRestarts({
+    lanes: [baseLane(16, { lastLogLine: 'too many failures - exiting.' })],
+    now,
+    state: { downSince: { 16: now - 10 * 60_000 }, starts: {} },
+    settings: { ...DEFAULT_DOWN_RESTART_SETTINGS, enabled: true, afterMinutes: 3 },
+    ramFreeGB: 8,
+  });
+  assert.deepEqual(plan.start, []);
+});
+
+test('ended lane keeps no restart promise in UI', () => {
+  const now = Date.parse('2026-11-27T12:05:00Z');
+  const tDown = now - 5 * 60_000;
+  const ui = buildDownRestartUi({
+    enabled: true,
+    settings: { ...DEFAULT_DOWN_RESTART_SETTINGS, enabled: true, afterMinutes: 3 },
+    state: { downSince: { 16: tDown }, starts: {} },
+    now,
+    laneInputs: [{
+      n: 16,
+      power: 'down',
+      hasStop: false,
+      hasRestart: false,
+      state: 'stopped',
+      lastLogLine: 'loop finished',
+      lastLogAgeMs: 60_000,
+    }],
+  });
+  assert.equal(ui.byLane['16'], undefined);
 });
 
 test('switch off starts nothing', () => {

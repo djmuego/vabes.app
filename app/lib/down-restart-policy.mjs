@@ -13,7 +13,7 @@ export const DEFAULT_DOWN_RESTART_SETTINGS = Object.freeze({
 });
 
 function emptyState() {
-  return { downSince: {}, starts: {} };
+  return { downSince: {}, starts: {}, limitHour: {} };
 }
 
 function coerceState(state) {
@@ -24,14 +24,15 @@ function coerceState(state) {
   for (const [k, list] of Object.entries(starts)) {
     startsOut[k] = Array.isArray(list) ? list.filter((t) => Number.isFinite(t)) : [];
   }
-  return { downSince, starts: startsOut };
+  const limitHour = s.limitHour && typeof s.limitHour === 'object' && !Array.isArray(s.limitHour) ? { ...s.limitHour } : {};
+  return { downSince, starts: startsOut, limitHour };
 }
 
 function settingsOf(settings) {
   return { ...DEFAULT_DOWN_RESTART_SETTINGS, ...(settings && typeof settings === 'object' ? settings : {}) };
 }
 
-function laneQualifies(lane, settings, now) {
+export function laneQualifies(lane, settings, now) {
   if (lane.power !== 'down') return false;
   if (lane.hasStop) return false;
   if (lane.hasRestart) return false;
@@ -84,9 +85,15 @@ export function planDownRestarts({ lanes, now, state, settings, ramFreeGB }) {
     const starts = pruneStarts(next.starts[key] || [], now);
     next.starts[key] = starts;
     if (limitHit(starts, cfg, now)) {
-      const hourKey = `${key}@${Math.floor(now / HOUR)}`;
-      if (!events.some((e) => e.type === 'limit' && e.lane === lane.n && e.hourKey === hourKey)) {
-        events.push({ type: 'limit', lane: lane.n, hourKey, count: hourStarts(starts, now) });
+      const hourBucket = Math.floor(now / HOUR);
+      if (next.limitHour[key] !== hourBucket) {
+        next.limitHour[key] = hourBucket;
+        events.push({
+          type: 'limit',
+          lane: lane.n,
+          hourKey: `${key}@${hourBucket}`,
+          count: hourStarts(starts, now),
+        });
       }
       continue;
     }
