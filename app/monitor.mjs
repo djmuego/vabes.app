@@ -10,6 +10,7 @@ import { fileURLToPath } from 'node:url';
 import crypto from 'node:crypto';
 import { createAudioGallery } from './audio-gallery-server.mjs';
 import { attachMascotThemes, serveMascotRequest } from './mascot-delivery.mjs';
+import { serveHashedAsset } from './lib/hashed-assets.mjs';
 import { handleHubRoute } from './lib/hub-route.mjs';
 import { hubVerificationDirectory, readHubVerificationEvents } from './lib/hub-verification-events.mjs';
 import { createTelegramSettings } from './telegram-settings.mjs';
@@ -2004,6 +2005,7 @@ const server = http.createServer((req, res) => {
       res.writeHead(200, { 'content-type': 'text/javascript; charset=utf-8', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' });
       return res.end(fs.readFileSync(path.join(here, 'project-cleanup-ui.js')));
     }
+    if (serveHashedAsset(req, res, here)) return;
     if (serveMascotRequest(req,res)) return;
     if (audioGallery.handle(req,res)) return;
     if (serveDashboardBrowserModule(req, res, here)) return;
