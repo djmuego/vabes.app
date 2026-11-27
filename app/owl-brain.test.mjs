@@ -505,7 +505,7 @@ test('OWNER-CMD-1: confirm runs one cycle control', async () => {
     lang: 'ru',
     context: 'planning',
     project: 'vabes',
-    thread: 't1',
+    thread: 'architect',
   })).data;
   assert.match(ask.reply, /«да»/);
   assert.equal(controlCalls.length, 0);
@@ -515,7 +515,7 @@ test('OWNER-CMD-1: confirm runs one cycle control', async () => {
     lang: 'ru',
     context: 'planning',
     project: 'vabes',
-    thread: 't1',
+    thread: 'architect',
   })).data;
   assert.equal(controlCalls.length, 1);
   assert.equal(controlCalls[0].lane, 1000);
@@ -538,7 +538,7 @@ test('OWNER-CMD-1: explicit forward clears pending cycle command', async () => {
     lang: 'ru',
     context: 'planning',
     project: 'vabes',
-    thread: 't1',
+    thread: 'architect',
   });
   await brain.handle({
     op: 'chat',
@@ -546,7 +546,7 @@ test('OWNER-CMD-1: explicit forward clears pending cycle command', async () => {
     lang: 'ru',
     context: 'planning',
     project: 'vabes',
-    thread: 't1',
+    thread: 'architect',
   });
   const yes = (await brain.handle({
     op: 'chat',
@@ -554,7 +554,7 @@ test('OWNER-CMD-1: explicit forward clears pending cycle command', async () => {
     lang: 'ru',
     context: 'planning',
     project: 'vabes',
-    thread: 't1',
+    thread: 'architect',
   })).data;
   assert.equal(controlCalls.length, 0);
   assert.doesNotMatch(String(yes.reply || ''), /lane 1000/);
@@ -569,7 +569,7 @@ test('OWNER-CMD-1: voice origin journals via voice', async () => {
     lang: 'ru',
     context: 'planning',
     project: 'vabes',
-    thread: 't1',
+    thread: 'architect',
   });
   await brain.handle({
     op: 'chat',
@@ -577,7 +577,7 @@ test('OWNER-CMD-1: voice origin journals via voice', async () => {
     lang: 'ru',
     context: 'planning',
     project: 'vabes',
-    thread: 't1',
+    thread: 'architect',
     voice: true,
     via: 'voice',
   });
@@ -594,7 +594,7 @@ test('OWNER-CMD-1 off: cycle command offers no confirmation', async () => {
     lang: 'ru',
     context: 'planning',
     project: 'vabes',
-    thread: 't1',
+    thread: 'architect',
   })).data;
   assert.doesNotMatch(String(r.reply || ''), /«да»/);
   assert.equal(controlCalls.length, 0);
@@ -610,7 +610,7 @@ test('OWNER-CMD-1: passport-only command text does not arm pending', async () =>
     lang: 'ru',
     context: 'planning',
     project: 'vabes',
-    thread: 't1',
+    thread: 'architect',
     passportReady: true,
     chatId: 'chat-passport',
   })).data;
@@ -622,7 +622,7 @@ test('OWNER-CMD-1: passport-only command text does not arm pending', async () =>
     lang: 'ru',
     context: 'planning',
     project: 'vabes',
-    thread: 't1',
+    thread: 'architect',
     chatId: 'chat-passport',
   });
   assert.equal(controlCalls.length, 0);
@@ -636,7 +636,7 @@ test('OWNER-CMD-1: command in history is ignored; current text only', async () =
     lang: 'ru',
     context: 'planning',
     project: 'vabes',
-    thread: 't1',
+    thread: 'architect',
     history: [{ role: 'user', text: 'запусти цикл 1000' }],
   })).data;
   assert.doesNotMatch(String(ask.reply || ''), /Скажи «да»/);
@@ -648,7 +648,7 @@ test('OWNER-CMD-1: command in history is ignored; current text only', async () =
     lang: 'ru',
     context: 'planning',
     project: 'vabes',
-    thread: 't1',
+    thread: 'architect',
     history: [{ role: 'user', text: 'запусти цикл 1000' }],
   })).data;
   assert.equal(controlCalls.length, 0);
