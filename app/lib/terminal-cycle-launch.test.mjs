@@ -10,6 +10,9 @@ import { PassThrough } from 'node:stream';
 import vm from 'node:vm';
 import { captureCycleProcessOutput } from './terminal-cycle-feed.mjs';
 import { terminalCycleLaunch, terminalCycleScript, terminalCycleSupportsOnce } from './terminal-cycle-launch.mjs';
+import { parentOfCodeRoot } from './paths.mjs';
+
+const fixtureNodeToolDir = path.resolve('fixture', 'node-v24.20.0-win-x64');
 
 const source = fs.readFileSync(new URL('../monitor.mjs', import.meta.url), 'utf8');
 function codeBetween(from, to) {
@@ -35,6 +38,13 @@ function fixture() {
   const proc = { execPath: path.resolve('fixture', 'node.exe'), env: { Path: 'old-bin', VABES_LOOP_ONCE: 'old' } };
   const context = {
     Date, path, process: proc, IS_WIN: true, here: path.resolve('fixture'),
+    parentOfCodeRoot,
+    vabesPaths: {
+      codeRoot: path.resolve('fixture', 'app'),
+      toolDirs: [fixtureNodeToolDir],
+      logsDir: path.resolve('fixture', 'logs'),
+      owlDir: path.resolve('fixture', 'owl'),
+    },
     fs: {
       existsSync: file => files.has(file) || file.includes('node-v24.20.0-win-x64'),
       unlinkSync: file => files.delete(file),
@@ -84,7 +94,7 @@ test('terminal routes both launch modes to each registered legacy project and re
       assert.equal(args.at(-1), path.join(lane.dir, 'cursor-loop.ps1'));
       assert.equal(opts.cwd, lane.dir);
       assert.equal(opts.env.VABES_LOOP_ONCE, mode === 'once' ? '1' : undefined);
-      assert.ok(opts.env.Path.startsWith('D:\\project\\tools\\node\\'));
+      assert.ok(opts.env.Path.toLowerCase().startsWith(fixtureNodeToolDir.toLowerCase()));
       assert.deepEqual([...opts.stdio], ['ignore', 'pipe', 'pipe']);
       assert.equal(await result.running(), true);
     }

@@ -685,7 +685,7 @@ export function renderChatsHubPage(ctx) {
     ? `<form class="chats-vsc-root-setup" data-chats-root-setup>
         <strong>${esc(projectsRoot.projectsRoot ? tr(language, 'Папка проектов не найдена', 'Projects folder not found') : tr(language, 'Назначь папку проектов', 'Set your projects folder'))}</strong>
         <p>${esc(tr(language, 'Папка, где лежат все твои проекты. Vabes откроет её как «Все проекты» в файлах и терминале. Потом её можно поменять в «Настройки → Подключения».', 'The folder that holds all your projects. Vabes opens it as «All projects» in Files and Terminal. You can change it later in Settings → Connections.'))}</p>
-        <div class="chats-vsc-root-setup-row"><input type="text" data-chats-root-input spellcheck="false" autocomplete="off" value="${esc(projectsRoot.projectsRoot || projectsRoot.suggested || '')}" placeholder="D:\\project" aria-label="${esc(tr(language, 'Папка проектов', 'Projects folder'))}"><button type="submit">${esc(tr(language, 'Сохранить', 'Save'))}</button></div>
+        <div class="chats-vsc-root-setup-row"><input type="text" data-chats-root-input spellcheck="false" autocomplete="off" value="${esc(projectsRoot.projectsRoot || projectsRoot.suggested || '')}" placeholder="C:\\Projects" aria-label="${esc(tr(language, 'Папка проектов', 'Projects folder'))}"><button type="submit">${esc(tr(language, 'Сохранить', 'Save'))}</button></div>
         <p class="chats-vsc-root-setup-status" data-chats-root-status role="status"></p>
       </form>`
     : '';

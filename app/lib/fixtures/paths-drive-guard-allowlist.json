@@ -2,7 +2,7 @@
   {
     "file": "app/lib/chats-hub.mjs",
     "line": 688,
-    "text": "<div class=\"chats-vsc-root-setup-row\"><input type=\"text\" data-chats-root-input spellcheck=\"false\" autocomplete=\"off\" value=\"${esc(projectsRoot.projectsRoot || projectsRoot.suggested || '')}\" placeholder=\"D:\\\\project\" aria-label=\"${esc(tr(language, 'Папка проектов', 'Projects folder'))}\"><button type=\"submit\">${esc(tr(language, 'Сохранить', 'Save'))}</button></div>",
+    "text": "<div class=\"chats-vsc-root-setup-row\"><input type=\"text\" data-chats-root-input spellcheck=\"false\" autocomplete=\"off\" value=\"${esc(projectsRoot.projectsRoot || projectsRoot.suggested || '')}\" placeholder=\"C:\\\\Projects\" aria-label=\"${esc(tr(language, 'Папка проектов', 'Projects folder'))}\"><button type=\"submit\">${esc(tr(language, 'Сохранить', 'Save'))}</button></div>",
     "reason": "AUD-19 base allow"
   },
   {
