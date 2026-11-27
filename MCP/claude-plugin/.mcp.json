@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "vabes": {
+      "type": "stdio",
+      "command": "node",
+      "args": ["./servers/vabes-mcp-entry.mjs"],
+      "env": {
+        "VABES_MCP_ALLOWED_PROJECTS": "vabes",
+        "VABES_MCP_KNOWLEDGE_ROOT": "${VABES_ROOT}",
+        "VABES_MCP_BRIDGE_TOKEN": "${VABES_MCP_BRIDGE_TOKEN}"
+      }
+    }
+  }
+}

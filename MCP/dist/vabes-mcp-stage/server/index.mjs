@@ -1,15 +1,19 @@
 /** Local Vabes MCP: scoped project tools over stdio. */
+import process from 'node:process';
 import { Server } from '@modelcontextprotocol/sdk/server/index.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import { CallToolRequestSchema, ListToolsRequestSchema } from '@modelcontextprotocol/sdk/types.js';
-import { readBoardStatus, readProjectTasks, readCycleStatus } from './vabes-mcp-board-status.mjs';
+import { readBoardStatus, readProjectTasks, readCycleStatus, parseMcpStatusProjectArg } from './vabes-mcp-board-status.mjs';
 import { readKnowledge, searchKnowledge } from './vabes-mcp-knowledge.mjs';
 import { writeProjectNote } from './vabes-mcp-actions.mjs';
 import { listMcpWorkspaceFiles, readMcpWorkspaceText } from './project-workspace-file-guard.mjs';
 import { maskMcpSecrets } from './vabes-mcp-secret-mask.mjs';
+import { mcpChatToolDefinitions, createMcpChatHandlers } from './vabes-mcp-chat.mjs';
+
+const chatHandlers = createMcpChatHandlers();
 
 const server = new Server(
-  { name: 'vabes-local', version: '1.2.0' },
+  { name: 'vabes-local', version: '1.3.0' },
   { capabilities: { tools: {} } },
 );
 
@@ -52,14 +56,14 @@ server.setRequestHandler(ListToolsRequestSchema, async () => ({
     annotations: { readOnlyHint: true, destructiveHint: false },
   }, {
     name: 'vabes_cycle_status',
-    description: 'Read the state, model, and last result of one cycle in an allowed project. Read-only.',
+    description: 'Read the state, model, and last result of one cycle on the board (optional project hint). Read-only.',
     inputSchema: {
       type: 'object',
       properties: {
         project: { type: 'string', minLength: 1, maxLength: 64 },
         cycle: { type: 'integer', minimum: 1, maximum: 10000 },
       },
-      required: ['project', 'cycle'], additionalProperties: false,
+      required: ['cycle'], additionalProperties: false,
     },
     annotations: { readOnlyHint: true, destructiveHint: false },
   }, {
@@ -104,7 +108,7 @@ server.setRequestHandler(ListToolsRequestSchema, async () => ({
       required: ['path'], additionalProperties: false,
     },
     annotations: { readOnlyHint: true, destructiveHint: false },
-  }],
+  }, ...mcpChatToolDefinitions()],
 }));
 
 server.setRequestHandler(CallToolRequestSchema, async (request) => {
@@ -142,11 +146,21 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
     }
   }
   if (request.params.name === 'vabes_project_tasks' || request.params.name === 'vabes_cycle_status') {
-    const project = request.params.arguments?.project;
+    const rawProject = request.params.arguments?.project ?? '';
     const cycle = request.params.arguments?.cycle;
-    if (typeof project !== 'string' || !/^[a-z0-9_-]{1,64}$/i.test(project)
-      || (request.params.name === 'vabes_cycle_status' && (!Number.isInteger(cycle) || cycle < 1 || cycle > 10000))) {
+    const project = request.params.name === 'vabes_project_tasks'
+      ? parseMcpStatusProjectArg(rawProject)
+      : parseMcpStatusProjectArg(rawProject, { optional: true });
+    if (request.params.name === 'vabes_project_tasks' && project === null) {
       return { isError: true, content: [{ type: 'text', text: 'Invalid project or cycle' }] };
+    }
+    if (request.params.name === 'vabes_cycle_status') {
+      if (!Number.isInteger(cycle) || cycle < 1 || cycle > 10000) {
+        return { isError: true, content: [{ type: 'text', text: 'Invalid project or cycle' }] };
+      }
+      if (project === null) {
+        return { isError: true, content: [{ type: 'text', text: 'Invalid project or cycle' }] };
+      }
     }
     try {
       const result = request.params.name === 'vabes_project_tasks'
@@ -157,9 +171,18 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
       return { isError: true, content: [{ type: 'text', text: 'Vabes board is unavailable on localhost' }] };
     }
   }
+  if (request.params.name === 'vabes_conversations_list') {
+    return chatHandlers.list(request.params.arguments);
+  }
+  if (request.params.name === 'vabes_chat_read') {
+    return chatHandlers.read(request.params.arguments);
+  }
+  if (request.params.name === 'vabes_chat_post') {
+    return chatHandlers.post(request.params.arguments);
+  }
   if (request.params.name === 'vabes_board_status') {
-    const project = request.params.arguments?.project ?? '';
-    if (typeof project !== 'string' || (project && !/^[a-z0-9_-]{1,64}$/i.test(project))) {
+    const project = parseMcpStatusProjectArg(request.params.arguments?.project ?? '', { optional: true });
+    if (project === null) {
       return { isError: true, content: [{ type: 'text', text: 'Invalid project key' }] };
     }
     try {
@@ -173,8 +196,17 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
     return { isError: true, content: [{ type: 'text', text: 'Unknown tool' }] };
   }
   return {
-    content: [{ type: 'text', text: JSON.stringify({ connected: true, transport: 'stdio', readOnly: false, tools: 9 }) }],
+    content: [{ type: 'text', text: JSON.stringify({ connected: true, transport: 'stdio', readOnly: false, tools: 12 }) }],
   };
 });
+
+
+const parentPid = process.ppid;
+process.stderr.write('ENV_CHECK=' + JSON.stringify(process.env.VABES_MCP_ALLOWED_PROJECTS) + '\n');
+const parentWatch = setInterval(() => {
+  try { process.kill(parentPid, 0); }
+  catch { process.exit(0); }
+}, 500);
+parentWatch.unref();
 
 await server.connect(new StdioServerTransport());

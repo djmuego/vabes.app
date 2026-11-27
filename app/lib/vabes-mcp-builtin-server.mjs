@@ -13,7 +13,7 @@ import { mcpChatToolDefinitions, createMcpChatHandlers } from './vabes-mcp-chat.
 const chatHandlers = createMcpChatHandlers();
 
 const server = new Server(
-  { name: 'vabes-local', version: '1.2.0' },
+  { name: 'vabes-local', version: '1.3.0' },
   { capabilities: { tools: {} } },
 );
 
