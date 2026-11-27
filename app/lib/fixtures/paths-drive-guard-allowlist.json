@@ -1,44 +1,12 @@
 [
   {
     "file": "app/lib/chats-hub.mjs",
-    "line": 688,
-    "text": "<div class=\"chats-vsc-root-setup-row\"><input type=\"text\" data-chats-root-input spellcheck=\"false\" autocomplete=\"off\" value=\"${esc(projectsRoot.projectsRoot || projectsRoot.suggested || '')}\" placeholder=\"C:\\\\Projects\" aria-label=\"${esc(tr(language, 'Папка проектов', 'Projects folder'))}\"><button type=\"submit\">${esc(tr(language, 'Сохранить', 'Save'))}</button></div>",
+    "hit": "C:\\Projects",
     "reason": "Generic Windows projects-folder placeholder in chats hub UI"
   },
   {
-    "file": "app/lib/chats-terminal.mjs",
-    "line": 43,
-    "text": "const shell = windows ? path.join(process.env.SystemRoot || 'C:\\\\Windows', 'System32', 'WindowsPowerShell', 'v1.0', 'powershell.exe') : '/bin/sh';",
-    "reason": "Windows SystemRoot powershell path for embedded terminal"
-  },
-  {
-    "file": "app/lib/chats-terminal.mjs",
-    "line": 55,
-    "text": "const taskkill = path.join(process.env.SystemRoot || 'C:\\\\Windows', 'System32', 'taskkill.exe');",
-    "reason": "Windows SystemRoot taskkill for terminal teardown"
-  },
-  {
-    "file": "app/lib/terminal-cycle-launch.windows-acceptance.mjs",
-    "line": 68,
-    "text": "path.join(process.env.SystemRoot || 'C:\\\\Windows', 'System32', 'WindowsPowerShell', 'v1.0', 'powershell.exe'),",
-    "reason": "Fixture path for Windows acceptance of cycle launch"
-  },
-  {
-    "file": "app/lib/windows-power-policy.mjs",
-    "line": 36,
-    "text": "const systemRoot = options.systemRoot ?? process.env.SystemRoot ?? 'C:\\\\Windows';",
-    "reason": "Windows system root fallback for power-policy helper"
-  },
-  {
-    "file": "app/monitor.mjs",
-    "line": 954,
-    "text": "const system = path.join(process.env.SystemRoot || 'C:\\\\Windows', 'System32');",
-    "reason": "Windows System32 probe for runtime CLI discovery"
-  },
-  {
     "file": "launch/recover-monitor.fixture.ps1",
-    "line": 40,
-    "text": "ExecutablePath = 'C:\\Fixture\\foreign.exe'",
+    "hit": "C:\\Fixture\\foreign.exe",
     "reason": "Isolated recover-monitor test fixture literal"
   }
 ]

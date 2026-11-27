@@ -12,11 +12,15 @@ const allow = JSON.parse(fs.readFileSync(path.join(here, 'fixtures', 'paths-driv
 const SKIP_UNDER_APP = new Set(['lanes.json', 'index.html']);
 const DRIVE_RX = /\b([A-Za-z]):\\([^\s"'`;]+)/g;
 
+function normDriveHit(full) {
+  return full.replace(/\\{2,}/g, '\\');
+}
+
 function driveHits(text) {
   const hits = [];
   let m;
   while ((m = DRIVE_RX.exec(text)) !== null) {
-    const full = `${m[1]}:\\${m[2]}`;
+    const full = normDriveHit(`${m[1]}:\\${m[2]}`);
     if (full.startsWith('C:\\Windows')) continue;
     if (full.length < 7) continue;
     hits.push(full);
@@ -44,7 +48,7 @@ function collectSites(root, relPrefix) {
         const matches = driveHits(text);
         if (!matches.length) return;
         for (const hit of matches) {
-          sites.push({ file, line: i + 1, text: text.trim(), hit });
+          sites.push({ file, line: i + 1, hit });
         }
       });
     }
@@ -53,15 +57,13 @@ function collectSites(root, relPrefix) {
   return sites;
 }
 
-function siteKey(s) {
-  return `${s.file}\0${s.line}\0${s.text}`;
-}
+const siteKey = (s) => `${s.file}\0${s.hit}`;
 
 function guardSites(sites) {
   const needed = new Map();
   for (const a of allow) {
     const k = siteKey(a);
-    needed.set(k, (needed.get(k) ?? 0) + 1);
+    needed.set(k, (needed.get(k) ?? 0) + (a.count ?? 1));
   }
   for (const s of sites) {
     const k = siteKey(s);
@@ -73,7 +75,7 @@ function guardSites(sites) {
     assert.fail(`${s.file}:${s.line}: undocumented drive path ${s.hit}`);
   }
   for (const [k, n] of needed) {
-    assert.equal(n, 0, `stale allow-list entry ${k.split('\0')[0]}`);
+    assert.equal(n, 0, `stale allow-list entry ${k.split('\0')[0]} ${k.split('\0')[1]}`);
   }
 }
 
@@ -81,11 +83,15 @@ test('paths drive guard matches allow-list', () => {
   guardSites([...collectSites(appRoot, 'app'), ...collectSites(launchRoot, 'launch')]);
 });
 
+test('paths drive guard allow-list keys ignore line number', () => {
+  const sites = [...collectSites(appRoot, 'app'), ...collectSites(launchRoot, 'launch')];
+  guardSites(sites.map((s) => ({ ...s, line: s.line + 5000 })));
+});
+
 test('paths drive guard rejects new hard-coded path', () => {
   assert.throws(() => guardSites([{
     file: 'app/lib/fixtures/paths-drive-guard-probe.mjs',
     line: 1,
-    text: "const x = 'Q:\\\\brand-new';",
     hit: 'Q:\\brand-new',
   }]));
 });
