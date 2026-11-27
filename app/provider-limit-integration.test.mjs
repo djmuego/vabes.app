@@ -7,6 +7,7 @@ import { providerLimitLabel } from './provider-limit.mjs';
 import { resolveMonitorProviderLimit } from './lib/monitor-provider-limit.mjs';
 import { FIXTURE_DIFF_INCIDENT } from './lib/provider-limit-fixtures.mjs';
 import { scheduledSilenceThresholdMinutes } from './lib/monitor-lane-silence.mjs';
+import { applyDownRestartAlert } from './lib/monitor-down-restart.mjs';
 
 const source = fs.readFileSync(new URL('./monitor.mjs', import.meta.url), 'utf8');
 const laneSliceEnd = source.indexOf('// ---------- защита от дурака');
@@ -48,6 +49,8 @@ function status(
     },
     scheduledSilenceThresholdMinutes,
     GUARD: { idleBase: 30 },
+    downRestartUi: { enabled: false, byLane: {} },
+    applyDownRestartAlert,
   });
   vm.runInContext(laneSource + '\nglobalThis.getLaneStatus=laneStatus;', context);
   const results = [1, 2].map(k => ({
