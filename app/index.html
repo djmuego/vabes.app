@@ -30281,6 +30281,30 @@ function validateProjectCycleAssignment(data) {
   promptField.reportValidity();
   return false;
 }
+async function openProjectModuleDocument(button) {
+  const key = PROJECT_FOCUS_KEY;
+  const entry = (D.projectRegistry?.projects || []).find(project => project.key === key);
+  let relative = String(button.dataset.projectModuleDoc || '').replaceAll('\\', '/');
+  const folder = String(entry?.folder || '').replaceAll('\\', '/').replace(/\/$/, '');
+  if (folder && relative.toLowerCase().startsWith(folder.toLowerCase() + '/')) relative = relative.slice(folder.length + 1);
+  relative = relative.replace(/^\.\//, '');
+  const dialog = $('projectModuleDocument');
+  const output = $('projectModuleDocumentText');
+  $('projectModuleDocumentTitle').textContent = relative.split('/').at(-1);
+  $('projectModuleDocumentClose').textContent = projectText('Закрыть', 'Close');
+  output.textContent = projectText('Загружаю документ…', 'Loading document…');
+  dialog.showModal();
+  try {
+    if (!relative || relative.startsWith('/') || relative.includes(':')) throw Error('outside-project');
+    const query = new URLSearchParams({project: key, path: relative, view: 'preview'});
+    const response = await fetch('/api/chat-files?' + query, {headers: {'x-loops-token': TOKEN}});
+    const data = await response.json();
+    if (!response.ok || !data.ok || data.kind !== 'text') throw Error('preview-unavailable');
+    if (dialog.open && PROJECT_FOCUS_KEY === key) output.textContent = data.text;
+  } catch {
+    if (dialog.open) output.textContent = projectText('Предпросмотр недоступен. Проверьте путь в документации проекта: ', 'Preview unavailable. Check the project document path: ') + relative;
+  }
+}
 function projectWizardData(){return{name:projectWizardValue('projectWizardName'),icon:$('projectWizardIcon').value||'app',folder:projectWizardValue('projectWizardFolder'),repository:projectWizardValue('projectWizardRepository'),planningHero:projectWizardPlanningHeroValue(),systemPrompt:projectWizardValue('projectWizardSystemPrompt'),agentMode:PROJECT_EDITOR.mode==='edit'?'none':$('projectWizardAgentMode').value,provider:$('projectWizardProvider').value,role:$('projectWizardRole').value,agentName:projectWizardValue('projectWizardAgentName'),model:projectWizardValue('projectWizardModel'),prompt:projectWizardValue('projectWizardPrompt'),cycleFolder:projectWizardValue('projectWizardCycleFolder'),launcher:projectWizardValue('projectWizardLauncher')}}
 function projectWizardPlanningHeroValue(){return $('projectWizardPlanningHero')?.value||'';}
 function renderProjectWizard(){const dialog=$('projectWizard');if(!dialog?.open)return;const editor=PROJECT_EDITOR,registry=editor.registry||{},data=projectWizardData(),steps=projectWizardSteps();dialog.querySelectorAll('[data-project-copy]').forEach(el=>{const pair=PROJECT_TEXT[el.dataset.projectCopy];if(pair)el.textContent=pair[LANG==='en'?1:0]});$('projectWizardTitle').textContent=PROJECT_TEXT[editor.mode==='edit'?'editTitle':editor.mode==='cycle-edit'?'cycleEditTitle':editor.mode==='cycle'?'cycleTitle':'title'][LANG==='en'?1:0];$('projectWizardClose').setAttribute('aria-label',projectText('Закрыть мастер','Close setup'));dialog.querySelectorAll('[data-project-step]').forEach(el=>{const step=Number(el.dataset.projectStep);el.hidden=!steps.includes(step);el.textContent=[projectText('Проект','Project'),projectText('Агент','Agent'),projectText('Проверка','Review')][step];if(step===editor.step)el.setAttribute('aria-current','step');else el.removeAttribute('aria-current');});dialog.querySelectorAll('[data-project-panel]').forEach(el=>el.hidden=Number(el.dataset.projectPanel)!==editor.step);

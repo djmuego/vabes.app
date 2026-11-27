@@ -8,6 +8,11 @@ import { fileURLToPath } from 'node:url';
 const appDir = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const html = fs.readFileSync(path.join(appDir, 'index.html'), 'utf8');
 
+test('module document preview handler is defined for project plan clicks', () => {
+  assert.match(html, /function openProjectModuleDocument\b/);
+  assert.match(html, /openProjectModuleDocument\(moduleDoc\)/);
+});
+
 test('cycle wizard save calls define assignment helpers on the page', () => {
   const chunk = projectWizardRendererChunk();
   for (const name of ['replaceProjectCycleOptions', 'updateProjectCycleFields', 'projectCycleReview', 'projectCyclePrompt', 'projectCycleAssignment', 'validateProjectCycleAssignment']) {
