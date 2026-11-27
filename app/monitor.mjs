@@ -736,6 +736,10 @@ const statusSectioned = createIncrementalSectionedStatus({
             ...gateView,
           },
           diagnostics: { loopLag: loopLag.snapshot() },
+          voiceLocal: {
+            tts: voiceLocalConfig.tts ? 'ready' : 'unconfigured',
+            stt: voiceLocalConfig.stt ? 'ready' : 'unconfigured',
+          },
           ...gateView,
         };
       },
@@ -758,15 +762,6 @@ const statusSectioned = createIncrementalSectionedStatus({
         let TOKS = {}; try { TOKS = tokensToday(); } catch (e) { slog('tokens error ' + e.message); }
         const lanes = lanesFromCtx(now, ctx).map((l) => ({ ...l, tokensToday: TOKS[l.n] || null }));
         return { tokens: TOKS, attentionPolicy: attentionSettings.publicStatus(), lanes };
-      },
-    },
-    voiceLocal: {
-      signature: () => `${!!voiceLocalConfig.tts}:${!!voiceLocalConfig.stt}`,
-      build() {
-        return {
-          tts: voiceLocalConfig.tts ? 'ready' : 'unconfigured',
-          stt: voiceLocalConfig.stt ? 'ready' : 'unconfigured',
-        };
       },
     },
   },
