@@ -64,7 +64,7 @@ function fixture({ failure } = {}) {
     speechSynthesis: { speak() { throw new Error('Implicit browser TTS'); }, cancel() {} },
     SpeechSynthesisUtterance: class {},
     VabesChatsHub: {
-      createChatsVoiceController, chatsVoiceErrorText, chatsVoicePlaybackText, ensureActiveChatId: () => ({ ok: true, chatId: 'fixture-chat' }),
+      createChatsVoiceController, chatsCallBargeInFromVoiceSetting: () => 'off', chatsVoiceErrorText, chatsVoicePlaybackText, ensureActiveChatId: () => ({ ok: true, chatId: 'fixture-chat' }),
       createChatsVoiceIntegration: options => createChatsVoiceIntegration({
         ...options, Audio, Blob, URL: context.URL, fetch: fixtureFetch, getToken: () => context.TOKEN,
       }),

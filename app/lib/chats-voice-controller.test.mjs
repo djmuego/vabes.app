@@ -1,6 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createChatsVoiceController, parseChatsWakeCommand } from './chats-voice-controller.mjs';
+import {
+  createChatsVoiceController,
+  parseChatsWakeCommand,
+  isChatsOwnerBargeSpeech,
+  isChatsThinkingStopSpeech,
+} from './chats-voice-controller.mjs';
 
 function fixture(overrides = {}) {
   const recognitions = [];
@@ -14,6 +19,9 @@ function fixture(overrides = {}) {
     abort() { this.aborted += 1; }
     final(text) {
       this.onresult?.({ resultIndex: 0, results: [Object.assign([{ transcript: text }], { isFinal: true })] });
+    }
+    interim(text) {
+      this.onresult?.({ resultIndex: 0, results: [Object.assign([{ transcript: text }], { isFinal: false })] });
     }
   }
   class Utterance {
@@ -35,6 +43,7 @@ function fixture(overrides = {}) {
     document,
     onState: (state, detail) => states.push([state, detail]),
     onTranscript: async (text) => `Reply to ${text}`,
+    bargeIn: 'off',
     ...overrides,
   });
   return { controller, recognitions, utterances, spoken, synthesis, states, listeners, document, Recognition, Utterance };
@@ -208,5 +217,215 @@ test('bare call-sign greets once, then listens for the next utterance', async ()
   f.recognitions[1].final('Как дела у проектов?');
   await new Promise((resolve) => setImmediate(resolve));
   assert.deepEqual(heard, ['Как дела у проектов?']);
+  f.controller.dispose();
+});
+
+test('owner barge helpers ignore echo of spoken text and accept stop words', () => {
+  const spoken = 'Цикл восемь уже запущен и работает.';
+  assert.equal(isChatsOwnerBargeSpeech('цикл восемь', spoken), false);
+  assert.equal(isChatsOwnerBargeSpeech('Подожди, а что с циклом девять?', spoken), true);
+  assert.equal(isChatsOwnerBargeSpeech('стоп', spoken), true);
+  assert.equal(isChatsOwnerBargeSpeech('стоп', 'Скажи стоп и подожди'), false);
+  assert.equal(isChatsOwnerBargeSpeech('одно', spoken), false);
+  assert.equal(isChatsThinkingStopSpeech('Стоп'), true);
+  assert.equal(isChatsThinkingStopSpeech('просто болтовня'), false);
+});
+
+test('voice barge during speaking cancels synthesis once and keeps the same recognition phrase', async () => {
+  const heard = [];
+  const f = fixture({ bargeIn: 'voice', onTranscript: async (text) => { heard.push(text); return 'ok'; } });
+  f.controller.start();
+  f.recognitions[0].final('вопрос');
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.equal(f.controller.speak('Длинный ответ про цикл восемь и девять.').ok, true);
+  await new Promise((resolve) => setImmediate(resolve));
+  const bargeRec = f.recognitions[f.recognitions.length - 1];
+  assert.ok(bargeRec);
+  assert.equal(bargeRec.interimResults, true);
+  const canceledBefore = f.synthesis.canceled || 0;
+  bargeRec.interim('подожди новый вопрос');
+  assert.equal(f.synthesis.canceled, canceledBefore + 1);
+  assert.equal(f.controller.state, 'listening');
+  bargeRec.final('подожди новый вопрос');
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.deepEqual(heard, ['вопрос', 'подожди новый вопрос']);
+  f.controller.dispose();
+});
+
+test('thinking stop word silences the late reply but keeps it in the chat flow', async () => {
+  let resolveReply;
+  const pending = new Promise((resolve) => { resolveReply = resolve; });
+  const f = fixture({ bargeIn: 'voice', onTranscript: () => pending });
+  f.controller.start();
+  f.recognitions[0].final('длинный запрос');
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.equal(f.controller.state, 'thinking');
+  assert.ok(f.recognitions[1]);
+  f.recognitions[1].final('стоп');
+  resolveReply('поздний ответ');
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.equal(f.spoken.length, 0);
+  assert.equal(f.controller.state, 'listening');
+  f.controller.dispose();
+});
+
+test('thinking stop on interim then final does not send stop to the architect', async () => {
+  const heard = [];
+  let resolveReply;
+  const pending = new Promise((resolve) => { resolveReply = resolve; });
+  const f = fixture({ bargeIn: 'voice', onTranscript: async (text) => { heard.push(text); return pending; } });
+  f.controller.start();
+  f.recognitions[0].final('длинный запрос');
+  await new Promise((resolve) => setImmediate(resolve));
+  f.recognitions[1].interim('стоп');
+  f.recognitions[1].final('стоп');
+  resolveReply('ok');
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.deepEqual(heard, ['длинный запрос']);
+  assert.equal(f.spoken.length, 0);
+  f.controller.dispose();
+});
+
+test('other speech during thinking is ignored', async () => {
+  const heard = [];
+  let resolveReply;
+  const pending = new Promise((resolve) => { resolveReply = resolve; });
+  const f = fixture({ bargeIn: 'voice', onTranscript: async (text) => { heard.push(text); return pending; } });
+  f.controller.start();
+  f.recognitions[0].final('длинный запрос');
+  await new Promise((resolve) => setImmediate(resolve));
+  f.recognitions[1].final('просто болтовня');
+  resolveReply('ok');
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.deepEqual(heard, ['длинный запрос']);
+  f.controller.dispose();
+});
+
+test('tap interrupt in thinking ends recognition and accepts a new phrase', async () => {
+  const heard = [];
+  let resolveReply;
+  const pending = new Promise((resolve) => { resolveReply = resolve; });
+  const f = fixture({ bargeIn: 'voice', onTranscript: async (text) => { heard.push(text); return pending; } });
+  f.controller.start();
+  f.recognitions[0].final('один');
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.equal(f.controller.interrupt().ok, true);
+  resolveReply('late');
+  await new Promise((resolve) => setImmediate(resolve));
+  const n = f.recognitions.length;
+  f.recognitions[n - 1].final('два');
+  resolveReply('ok');
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.deepEqual(heard, ['один', 'два']);
+  f.controller.dispose();
+});
+
+test('voice barge ignores a substring of the spoken reply at controller level', async () => {
+  const heard = [];
+  const f = fixture({
+    bargeIn: 'voice',
+    onTranscript: async (text) => { heard.push(text); return 'Цикл восемь уже запущен.'; },
+  });
+  f.controller.start();
+  f.recognitions[0].final('вопрос');
+  await new Promise((resolve) => setImmediate(resolve));
+  f.controller.speak('Цикл восемь уже запущен и работает.');
+  await new Promise((resolve) => setImmediate(resolve));
+  const idx = f.recognitions.length - 1;
+  const canceledBefore = f.synthesis.canceled || 0;
+  f.recognitions[idx].interim('цикл восемь');
+  f.recognitions[idx].interim('Цикл, Восемь!');
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.equal(heard.length, 1);
+  assert.equal(f.controller.state, 'speaking');
+  assert.equal(f.synthesis.canceled || 0, canceledBefore);
+  f.controller.dispose();
+});
+
+test('thinking stop does not suppress the next request when replies resolve out of order', async () => {
+  const heard = [];
+  let resolveFirst;
+  let resolveSecond;
+  let turn = 0;
+  const f = fixture({
+    bargeIn: 'voice',
+    onTranscript: async (text) => {
+      heard.push(text);
+      if (turn === 0) { turn += 1; return new Promise((resolve) => { resolveFirst = resolve; }); }
+      return new Promise((resolve) => { resolveSecond = resolve; });
+    },
+  });
+  try {
+    f.controller.start();
+    f.recognitions[0].final('запрос A');
+    await new Promise((resolve) => setImmediate(resolve));
+    f.recognitions[1].final('стоп');
+    await new Promise((resolve) => setImmediate(resolve));
+    f.recognitions[f.recognitions.length - 1].final('запрос B');
+    await new Promise((resolve) => setImmediate(resolve));
+    resolveSecond('reply B');
+    await new Promise((resolve) => setImmediate(resolve));
+    assert.deepEqual(heard, ['запрос A', 'запрос B']);
+    assert.equal(f.spoken.length, 1);
+    assert.equal(f.spoken[0].text, 'reply B');
+    resolveFirst('reply A');
+    await new Promise((resolve) => setImmediate(resolve));
+    assert.equal(f.spoken.length, 1);
+  } finally {
+    f.controller.dispose();
+  }
+});
+
+test('thinking tap does not suppress the next spoken reply', async () => {
+  const heard = [];
+  let resolveFirst;
+  let resolveSecond;
+  let turn = 0;
+  const f = fixture({
+    bargeIn: 'voice',
+    onTranscript: async (text) => {
+      heard.push(text);
+      if (turn === 0) { turn += 1; return new Promise((resolve) => { resolveFirst = resolve; }); }
+      return new Promise((resolve) => { resolveSecond = resolve; });
+    },
+  });
+  try {
+    f.controller.start();
+    f.recognitions[0].final('один');
+    await new Promise((resolve) => setImmediate(resolve));
+    assert.equal(f.controller.interrupt().ok, true);
+    await new Promise((resolve) => setImmediate(resolve));
+    resolveFirst('late');
+    await new Promise((resolve) => setImmediate(resolve));
+    f.recognitions[f.recognitions.length - 1].final('два');
+    await new Promise((resolve) => setImmediate(resolve));
+    assert.equal(typeof resolveSecond, 'function');
+    resolveSecond('ok');
+    await new Promise((resolve) => setImmediate(resolve));
+    assert.deepEqual(heard, ['один', 'два']);
+    assert.equal(f.spoken.length, 1);
+  } finally {
+    f.controller.dispose();
+  }
+});
+
+test('barge off keeps single recognition path while speaking', async () => {
+  const f = fixture({ bargeIn: 'off' });
+  f.controller.start();
+  f.recognitions[0].final('вопрос');
+  await new Promise((resolve) => setImmediate(resolve));
+  f.controller.speak('ответ');
+  assert.equal(f.recognitions.length, 1);
+  f.controller.dispose();
+});
+
+test("tap barge mode ignores voice but interrupt still stops speaking", async () => {
+  const f = fixture({ bargeIn: 'tap' });
+  f.controller.start();
+  f.recognitions[0].final('вопрос');
+  await new Promise((resolve) => setImmediate(resolve));
+  f.controller.speak('ответ про цикл');
+  assert.equal(f.recognitions.length, 1);
+  assert.deepEqual(f.controller.interrupt(), { ok: true });
   f.controller.dispose();
 });

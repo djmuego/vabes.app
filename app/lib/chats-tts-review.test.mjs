@@ -79,7 +79,7 @@ test('explicit replay takes over a browser-selected call without late microphone
     Utterance: BrowserUtterance,
   });
   const controller = candidateController()({
-    Recognition, synthesis: bridge.synthesis, Utterance: bridge.Utterance, onTranscript() {},
+    Recognition, synthesis: bridge.synthesis, Utterance: bridge.Utterance, onTranscript() {}, bargeIn: 'off',
   });
   const tick = () => new Promise(resolve => setImmediate(resolve));
   try {
