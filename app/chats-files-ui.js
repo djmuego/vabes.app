@@ -155,6 +155,7 @@
     }
     const messages = {
       'invalid-path': label('Путь недоступен.', 'Path is unavailable.'),
+      'forbidden': label('Нет доступа к файлам проекта.', 'Access to project files was denied.'),
       'not-found': label('Файл или папка больше недоступны.', 'The file or folder is no longer available.'),
       'too-large': label('Файл больше 25 МБ.', 'The file exceeds 25 MB.'),
       'file-exists': label('Файл с таким именем уже существует.', 'A file with that name already exists.'),
@@ -221,6 +222,7 @@
       name.title = relative;
       const save = document.createElement('button');
       save.type = 'button';
+      save.disabled = true;
       save.textContent = label('Скачать', 'Download');
       save.addEventListener('click', () => void download(relative));
       const close = tool(document.createElement('button'), 'close', label('Закрыть просмотр', 'Close preview'));
@@ -261,10 +263,10 @@
           content = document.createElement('p');
           content.textContent = label('Этот файл доступен для скачивания.', 'This file is available for download.');
         }
+        save.disabled = false;
         preview.replaceChildren(header, content);
       } catch (error) {
         if (sequence !== previewSequence) return;
-        if (error.message === 'not-found') save.disabled = true;
         loading.textContent = errorText(error);
       }
     }
