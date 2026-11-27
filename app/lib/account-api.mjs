@@ -51,17 +51,66 @@ export function createAccountApi({ auth, profiles, baseURL, mailReady = false, l
     if (request.method !== 'GET' && request.headers.get('origin') !== origin) return json({ error: 'origin-required' }, 403);
 
     const session = await auth.api.getSession({ headers: request.headers });
-    if (!session?.user) {
+    const localProfileMode = !session?.user && features.localPassword === false;
+    const localProfileId = localProfileMode && typeof profiles.resolveActiveUserId === 'function'
+      ? profiles.resolveActiveUserId() : null;
+
+    async function handleLocalProfileRoutes() {
       if (url.pathname === '/api/account/me' && request.method === 'GET') {
         const base = { state: 'unknown', reason: 'signed-out', entitlements: [] };
         const entitlement = typeof license.localEntitlement === 'function' ? license.localEntitlement() : null;
+        const profile = localProfileId ? profiles.get(localProfileId) : null;
         return json({
           mode: 'local',
           authenticated: false,
-          profile: null,
+          profile,
           features,
+          ...(profile ? { audience: projectFarmAudience(profile, { authenticated: false }) } : {}),
           license: entitlement ? { ...base, entitlement } : base,
         });
+      }
+      if (!localProfileId) return null;
+      if (url.pathname === '/api/account/profile') {
+        if (request.method === 'GET') return json({ profile: profiles.get(localProfileId) });
+        if (request.method === 'PATCH') {
+          const profile = profiles.patch(localProfileId, await readJson(request));
+          return json({ profile, audience: projectFarmAudience(profile, { authenticated: false }) });
+        }
+      }
+      if (url.pathname === '/api/account/avatar') {
+        if (request.method === 'GET') {
+          const avatar = profiles.getAvatar(localProfileId);
+          return avatar ? new Response(avatar.bytes, { headers: { ...JSON_HEADERS, 'content-type': avatar.mime } }) : json({ error: 'avatar-not-found' }, 404);
+        }
+        if (request.method === 'DELETE') return json(profiles.removeAvatar(localProfileId));
+        if (request.method === 'POST') {
+          if (!request.headers.get('content-type')?.toLowerCase().startsWith('multipart/form-data;')) return json({ error: 'multipart-required' }, 415);
+          const data = await readLimited(request, AVATAR_MAX_BYTES + 128 * 1024);
+          const parsed = new Request(request.url, { method: 'POST', headers: request.headers, body: data });
+          const file = (await parsed.formData()).get('avatar');
+          if (!(file instanceof File)) return json({ error: 'avatar-required' }, 400);
+          return json(profiles.setAvatar(localProfileId, new Uint8Array(await file.arrayBuffer()), file.type));
+        }
+      }
+      return null;
+    }
+
+    if (!session?.user) {
+      if (url.pathname === '/api/account/me' && request.method === 'GET') {
+        try { return await handleLocalProfileRoutes(); }
+        catch (error) {
+          if (error instanceof RangeError) return json({ error: 'invalid-size-or-value' }, 400);
+          if (error instanceof TypeError || error instanceof SyntaxError) return json({ error: 'invalid-request' }, 400);
+          throw error;
+        }
+      }
+      try {
+        const local = await handleLocalProfileRoutes();
+        if (local) return local;
+      } catch (error) {
+        if (error instanceof RangeError) return json({ error: 'invalid-size-or-value' }, 400);
+        if (error instanceof TypeError || error instanceof SyntaxError) return json({ error: 'invalid-request' }, 400);
+        throw error;
       }
       return json({ error: 'sign-in-required' }, 401);
     }

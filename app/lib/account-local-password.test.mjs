@@ -41,6 +41,8 @@ test('with localPassword off, password routes answer 404 and features hide passw
     const me = await (await fetch(baseURL + '/api/account/me')).json();
     assert.equal(me.features.localPassword, false);
     assert.equal(me.features.passwordRecovery, false);
+    assert.ok(me.profile);
+    assert.equal(me.profile.displayName, '');
   } finally {
     account?.close();
     server.close();

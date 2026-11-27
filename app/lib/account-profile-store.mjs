@@ -1,4 +1,4 @@
-import { defaultAccountProfile, inspectAvatar, validateProfilePatch } from './account-profile.mjs';
+import { defaultAccountProfile, inspectAvatar, validateProfilePatch, LOCAL_PROFILE_USER_ID } from './account-profile.mjs';
 
 const TABLES = `
 CREATE TABLE IF NOT EXISTS vabes_account_profiles (
@@ -11,6 +11,10 @@ CREATE TABLE IF NOT EXISTS vabes_account_profiles (
 );
 CREATE TABLE IF NOT EXISTS vabes_account_avatars (
   user_id TEXT PRIMARY KEY, mime TEXT NOT NULL, bytes BLOB NOT NULL, updated_at INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS vabes_account_profile_link (
+  slot INTEGER PRIMARY KEY CHECK (slot = 1),
+  webmoon_uid TEXT NOT NULL
 );`;
 
 function accountId(value) {
@@ -36,6 +40,8 @@ export function createAccountProfileStore(db, { now = Date.now } = {}) {
   const avatarSelect = db.prepare('SELECT mime, bytes FROM vabes_account_avatars WHERE user_id = ?');
   const avatarUpsert = db.prepare('INSERT INTO vabes_account_avatars (user_id,mime,bytes,updated_at) VALUES (?,?,?,?) ON CONFLICT(user_id) DO UPDATE SET mime=excluded.mime,bytes=excluded.bytes,updated_at=excluded.updated_at');
   const avatarDelete = db.prepare('DELETE FROM vabes_account_avatars WHERE user_id = ?');
+  const linkSelect = db.prepare('SELECT webmoon_uid FROM vabes_account_profile_link WHERE slot = 1');
+  const linkUpsert = db.prepare('INSERT INTO vabes_account_profile_link (slot, webmoon_uid) VALUES (1, ?) ON CONFLICT(slot) DO UPDATE SET webmoon_uid = excluded.webmoon_uid');
   const profileUpsert = db.prepare(`INSERT INTO vabes_account_profiles
     (user_id,display_name,locale,timezone,experience,programming_languages,stack,explanation_depth,interaction_style,autonomy,voice_enabled,voice_volume,notifications_enabled,audience,birth_year,age_years,updated_at)
     VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
@@ -47,6 +53,39 @@ export function createAccountProfileStore(db, { now = Date.now } = {}) {
     voice_enabled=excluded.voice_enabled,voice_volume=excluded.voice_volume,
     notifications_enabled=excluded.notifications_enabled,audience=excluded.audience,
     birth_year=excluded.birth_year,age_years=excluded.age_years,updated_at=excluded.updated_at`);
+
+  function linkedWebmoonUid() {
+    const row = linkSelect.get();
+    return row?.webmoon_uid ?? null;
+  }
+
+  function resolveActiveUserId() {
+    return linkedWebmoonUid() || LOCAL_PROFILE_USER_ID;
+  }
+
+  function copyProfileIfMissing(fromId, toId) {
+    const from = accountId(fromId);
+    const to = accountId(toId);
+    if (select.get(to)) return;
+    const row = select.get(from);
+    if (!row) return;
+    const time = now();
+    profileUpsert.run(
+      to, row.display_name, row.locale, row.timezone, row.experience,
+      row.programming_languages, row.stack, row.explanation_depth, row.interaction_style,
+      row.autonomy, row.voice_enabled, row.voice_volume, row.notifications_enabled, row.audience,
+      row.birth_year, row.age_years, time,
+    );
+    const avatar = avatarSelect.get(from);
+    if (avatar) avatarUpsert.run(to, avatar.mime, avatar.bytes, time);
+  }
+
+  function linkWebmoonUid(webmoonUid) {
+    const uid = accountId(webmoonUid);
+    copyProfileIfMissing(LOCAL_PROFILE_USER_ID, uid);
+    linkUpsert.run(uid);
+    return { webmoonUid: uid, profileUserId: resolveActiveUserId() };
+  }
 
   function get(userId) {
     const id = accountId(userId);
@@ -88,7 +127,7 @@ export function createAccountProfileStore(db, { now = Date.now } = {}) {
   }
 
   return {
-    get, patch, setAvatar,
+    get, patch, setAvatar, linkedWebmoonUid, resolveActiveUserId, linkWebmoonUid,
     getAvatar(userId) {
       const row = avatarSelect.get(accountId(userId));
       return row ? { mime: row.mime, bytes: row.bytes } : null;

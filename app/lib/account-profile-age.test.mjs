@@ -52,7 +52,7 @@ test('projectFarmAudience prefers stored ageYears over legacy birthYear', () => 
 test('account API patch persists ageYears through authenticated PATCH', async () => {
   const account = await createAccountAuth({ databasePath: ':memory:', secret: randomBytes(32).toString('base64url'), baseURL, localPassword: true });
   try {
-    const handle = createAccountApi({ auth: account.auth, profiles: account.profiles, baseURL });
+    const handle = createAccountApi({ auth: account.auth, profiles: account.profiles, baseURL, localPassword: true });
     const signup = await account.auth.handler(new Request(baseURL + '/api/auth/sign-up/email', {
       method: 'POST',
       headers: { 'content-type': 'application/json', origin: baseURL },
@@ -88,7 +88,7 @@ test('account API patch persists ageYears through authenticated PATCH', async ()
 test('ageYears is visible only to the signed-in profile owner', async () => {
   const account = await createAccountAuth({ databasePath: ':memory:', secret: randomBytes(32).toString('base64url'), baseURL, localPassword: true });
   try {
-    const handle = createAccountApi({ auth: account.auth, profiles: account.profiles, baseURL });
+    const handle = createAccountApi({ auth: account.auth, profiles: account.profiles, baseURL, localPassword: true });
     const mkUser = async (email) => {
       const signup = await account.auth.handler(new Request(baseURL + '/api/auth/sign-up/email', {
         method: 'POST',
