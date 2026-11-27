@@ -22,7 +22,8 @@ import { resolveMonitorProviderLimit } from './lib/monitor-provider-limit.mjs';
 import { scheduledSilenceThresholdMinutes } from './lib/monitor-lane-silence.mjs';
 import { enrichMonitorOwlStatus } from './lib/monitor-owl-voice-module.mjs';
 import { createProjectRegistry, pickProjectFolder, cancelProjectFolder } from './project-registry.mjs';
-import { createManagedCycleFiles, MANAGED_PROVIDERS, managedProviderStatus } from './managed-loop.mjs';
+import { createManagedCycleFiles } from './managed-loop.mjs';
+import { projectRegistryProviderDetails, managedProviderIdsFromDetails } from './lib/project-provider-registry.mjs';
 import { handlePlanApiGet } from './lib/monitor-plan-api.mjs';
 import { handleChatApi } from './lib/monitor-chat-api.mjs';
 import { createChatExternalOpenRegistry } from './lib/chat-external-session.mjs';
@@ -99,7 +100,20 @@ const wifiTelemetry = createWifiSignalTelemetry();
 wifiTelemetry.start();
 const VERSION = readPackageVersion(path.join(here, '..', 'package.json')); const STARTED = Date.now();
 const TMP = path.join(here, '..', '.tmp'); try { fs.mkdirSync(TMP, { recursive: true }); } catch {}
-const projectRegistry = createProjectRegistry({ file: process.env.VABES_PROJECTS_FILE || path.join(process.env.LOCALAPPDATA || path.join(os.homedir(), '.local', 'share'), 'Vabes', 'projects.json'), legacyProjects: cfg.projects || {}, legacyLanes: cfg.lanes || [], createManagedCycle: createManagedCycleFiles, managedProviders: () => MANAGED_PROVIDERS, providerDetails: managedProviderStatus });
+function registryProviderDetails() {
+  try {
+    return projectRegistryProviderDetails(owlStatusSafe()?.providers || {});
+  } catch {
+    return projectRegistryProviderDetails({});
+  }
+}
+function registryManagedProviders() {
+  return managedProviderIdsFromDetails(registryProviderDetails());
+}
+function managedCycleUsesPs1(l) {
+  return !!l?.managed && fs.existsSync(path.join(l.dir, 'cursor-loop.ps1'));
+}
+const projectRegistry = createProjectRegistry({ file: process.env.VABES_PROJECTS_FILE || path.join(process.env.LOCALAPPDATA || path.join(os.homedir(), '.local', 'share'), 'Vabes', 'projects.json'), legacyProjects: cfg.projects || {}, legacyLanes: cfg.lanes || [], createManagedCycle: createManagedCycleFiles, managedProviders: registryManagedProviders, providerDetails: registryProviderDetails });
 const projectCleanup = createProjectCleanup({
   journalPath: path.join(here, '..', '.tmp', 'project-cleanup.jsonl'),
   log: (msg) => slog(msg),
@@ -365,7 +379,14 @@ const ruPlural = (n, one, few, many) => { const a = Math.abs(n) % 100, b = a % 1
 function laneProcs(l) {
   const loops = (PROCS && PROCS.loops) || []; const d = l.dir.toLowerCase();
   // 7.1.4: список процессов кэшируется 30 с — после kill проверяем, что PID ещё жив, иначе «перезапуск» отказывался запускать цикл («процесс найден»)
-  return loops.filter((p) => (l.managed ? String(p.cmd || '').toLowerCase().includes('managed-loop.mjs') && String(p.cmd || '').toLowerCase().includes(d) : String(p.cmd || '').toLowerCase().includes(d + '\\cursor-loop.ps1') || String(p.cmd || '').toLowerCase().includes(d + '/cursor-loop.ps1')) && (!p.pid || alive(Number(p.pid))));
+  return loops.filter((p) => {
+    const cmd = String(p.cmd || '').toLowerCase();
+    const hit = cmd.includes(d) && (!p.pid || alive(Number(p.pid)));
+    if (!hit) return false;
+    if (l.managed && managedCycleUsesPs1(l)) return cmd.includes('cursor-loop.ps1');
+    if (l.managed) return cmd.includes('managed-loop.mjs');
+    return cmd.includes(d + '\\cursor-loop.ps1') || cmd.includes(d + '/cursor-loop.ps1');
+  });
 }
 function guardCheck(l, results0, conf) {
   const now = Date.now(); const dup = laneProcs(l).length; const after = guardSeen.get(l.n) || 0;
@@ -706,6 +727,14 @@ function launch(l, { once = false, onLaunch, terminal } = {}) {
     });
     if (!terminalPlan) return 'нет лаунчера';
     child = spawn(terminalPlan.cmd, terminalPlan.args, terminalPlan.opts);
+  } else if (l.managed && managedCycleUsesPs1(l)) {
+    if (once) {
+      child = spawn('powershell.exe', ['-NoLogo', '-NoProfile', '-NonInteractive', '-WindowStyle', 'Hidden', '-ExecutionPolicy', 'Bypass', '-File', path.join(l.dir, 'cursor-loop.ps1')], opts);
+    } else if (l.launcher && fs.existsSync(l.launcher)) {
+      child = spawn('cmd.exe', ['/d', '/s', '/c', `""${l.launcher}""`], { ...opts, windowsVerbatimArguments: true });
+    } else {
+      child = spawn('powershell.exe', ['-NoLogo', '-NoProfile', '-NonInteractive', '-WindowStyle', 'Hidden', '-ExecutionPolicy', 'Bypass', '-File', path.join(l.dir, 'cursor-loop.ps1')], opts);
+    }
   } else if (l.managed) {
     child = spawn(process.execPath, [path.join(here, 'managed-loop.mjs'), '--cycle', l.dir, ...(once ? ['--once'] : [])], opts);
   } else {
@@ -746,8 +775,9 @@ function pauseLane(l) {
 function killLane(l) {
   if (!IS_WIN) return 'не Windows';
   const pid = Number((readText(path.join(l.dir, 'loop.pid')) || '').trim()) || 0; if (!pid || !alive(pid)) return 'gone';
-  const ps = "$p=Get-CimInstance Win32_Process -Filter ('ProcessId='+[int]$env:LANE_PID); if(-not $p){'gone';exit}; $valid=if($env:MANAGED_LOOP -eq '1'){$p.Name -eq 'node.exe' -and $p.CommandLine -like '*managed-loop.mjs*' -and $p.CommandLine -like ('*'+$env:LANE_DIR+'*')}else{$p.CommandLine -like ('*'+$env:LANE_DIR+'*cursor-loop.ps1*')}; if(-not $valid){'foreign';exit}; $t=$p.ProcessId; $pp=Get-CimInstance Win32_Process -Filter ('ProcessId='+[int]$p.ParentProcessId); if($pp -and $pp.Name -eq 'cmd.exe' -and $pp.CommandLine -like '*.cmd*'){$t=$pp.ProcessId}; taskkill /PID $t /T /F | Out-Null; 'killed'";
-  try { return execFileSync('powershell.exe', ['-NoLogo', '-NoProfile', '-NonInteractive', '-WindowStyle', 'Hidden', '-Command', ps], { env: { ...process.env, LANE_PID: String(pid), LANE_DIR: l.dir, MANAGED_LOOP: l.managed ? '1' : '0' }, windowsHide: true, timeout: 20000, encoding: 'utf8' }).trim(); } catch (e) { return 'kill error: ' + e.message; }
+  const managedPs1 = l.managed && managedCycleUsesPs1(l);
+  const ps = "$p=Get-CimInstance Win32_Process -Filter ('ProcessId='+[int]$env:LANE_PID); if(-not $p){'gone';exit}; $valid=if($env:MANAGED_LOOP -eq '1'){$p.CommandLine -like ('*'+$env:LANE_DIR+'*cursor-loop.ps1*')}elseif($env:MANAGED_LOOP -eq '2'){$p.Name -eq 'node.exe' -and $p.CommandLine -like '*managed-loop.mjs*' -and $p.CommandLine -like ('*'+$env:LANE_DIR+'*')}else{$p.CommandLine -like ('*'+$env:LANE_DIR+'*cursor-loop.ps1*')}; if(-not $valid){'foreign';exit}; $t=$p.ProcessId; $pp=Get-CimInstance Win32_Process -Filter ('ProcessId='+[int]$p.ParentProcessId); if($pp -and $pp.Name -eq 'cmd.exe' -and $pp.CommandLine -like '*.cmd*'){$t=$pp.ProcessId}; taskkill /PID $t /T /F | Out-Null; 'killed'";
+  try { return execFileSync('powershell.exe', ['-NoLogo', '-NoProfile', '-NonInteractive', '-WindowStyle', 'Hidden', '-Command', ps], { env: { ...process.env, LANE_PID: String(pid), LANE_DIR: l.dir, MANAGED_LOOP: managedPs1 ? '1' : l.managed ? '2' : '0' }, windowsHide: true, timeout: 20000, encoding: 'utf8' }).trim(); } catch (e) { return 'kill error: ' + e.message; }
 }
 function restartLane(l) {
   terminalStartPreparations.delete(l.n);
@@ -870,6 +900,7 @@ function act(body) {
     case 'project-delete': return [projectMutation(projectRegistry.remove(body))];
     case 'project-cycle-import': return [projectMutation(projectRegistry.importCycle(body))];
     case 'project-cycle-create': return [projectMutation(projectRegistry.createCycle(body))];
+    case 'project-cycle-update': return [projectMutation(projectRegistry.updateCycle(body))];
     case 'project-cycle-remove': return [projectMutation(projectRegistry.removeCycle(body))];
     case 'project-priority': return [updateProjectPriority(body)];
     case 'open-log': return [openPath(l && path.join(l.dir, 'logs', 'loop.log'))];

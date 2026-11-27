@@ -6,6 +6,9 @@ import { fileURLToPath } from 'node:url';
 import { spawn } from 'node:child_process';
 import { StringDecoder } from 'node:string_decoder';
 import { detectProviderLimit } from './provider-limit.mjs';
+import { materializeManagedCycle, rematerializeManagedCycle } from './lib/project-cycle-templates.mjs';
+import { MANAGED_TASK_PROVIDERS } from './lib/project-provider-registry.mjs';
+import { probePlanningArchitectCli } from './lib/planning-architect-cli.mjs';
 
 const ROLES = new Set(['architect', 'coder', 'reviewer']);
 export const MANAGED_PROVIDERS = Object.freeze(['codex', 'claude']);
@@ -29,27 +32,40 @@ function discoverClaudeExecutable({ env = process.env } = {}) {
       try { return fs.statSync(file).isFile(); } catch { return false; }
     }) || null;
 }
-
 function discoverManagedExecutable(provider) {
   return provider === 'claude' ? discoverClaudeExecutable() : discoverCodexExecutable();
 }
-
-export function managedProviderStatus() {
-  return MANAGED_PROVIDERS.map(id => ({ id, managed: true, available: !!discoverManagedExecutable(id), auth: 'not-checked' }));
+export function discoverManagedProviderExecutable(provider) {
+  const id = String(provider || '').toLowerCase();
+  if (id === 'codex') return discoverCodexExecutable();
+  if (MANAGED_TASK_PROVIDERS.includes(id)) {
+    const probe = probePlanningArchitectCli(id, 'en');
+    return probe.ok === true && probe.executable ? probe.executable : null;
+  }
+  return null;
 }
-
-export function createManagedCycleFiles({ directory, projectFolder, provider, role, model = '', prompt = '', name = '', findExecutable = discoverManagedExecutable }) {
-  if (!MANAGED_PROVIDERS.includes(provider) || !ROLES.has(role) || !findExecutable(provider)) throw error('managed-unavailable');
-  if (typeof model !== 'string' || model && (!MODEL_NAME.test(model) || model.startsWith('-')) || typeof prompt !== 'string' || prompt.length > 2000 || !path.isAbsolute(directory) || !path.isAbsolute(projectFolder) || !fs.statSync(projectFolder).isDirectory()) throw error('invalid-cycle');
+export function managedProviderStatus({ findExecutable = discoverManagedProviderExecutable } = {}) {
+  return MANAGED_TASK_PROVIDERS.map(id => ({ id, managed: true, available: !!findExecutable(id), auth: 'not-checked' }));
+}
+export function createManagedCycleFiles({ directory, projectFolder, provider, role, model = '', prompt, name = '', findExecutable = discoverManagedProviderExecutable, appRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..') }) {
+  const folder = path.resolve(directory);
+  if (fs.existsSync(path.join(folder, 'config.json'))) {
+    return rematerializeManagedCycle({ directory: folder, projectFolder, provider, role, model, prompt, name, appRoot, findExecutable });
+  }
+  return materializeManagedCycle({ directory, projectFolder, provider, role, model, prompt, name, appRoot, findExecutable });
+}
+/** Legacy Codex-only folders consumed by runManagedCycle.mjs (pre-PROJ-PROVIDER-1 registry cycles). */
+export function createLegacyCodexManagedCycleFiles({ directory, projectFolder, provider, role, model = '', prompt = '', name = '', findExecutable = discoverCodexExecutable }) {
+  if (provider !== 'codex' || !ROLES.has(role) || !findExecutable()) throw error('managed-unavailable');
+  if (typeof model !== 'string' || model && !/^[A-Za-z0-9][A-Za-z0-9_.:/-]{0,99}$/.test(model) || typeof prompt !== 'string' || prompt.length > 2000 || !path.isAbsolute(directory) || !path.isAbsolute(projectFolder) || !fs.statSync(projectFolder).isDirectory()) throw error('invalid-cycle');
   fs.mkdirSync(path.dirname(directory), { recursive: true, mode: 0o700 }); fs.mkdirSync(directory, { recursive: false, mode: 0o700 }); fs.mkdirSync(path.join(directory, 'logs'));
-  const claude = provider === 'claude';
-  const config = { version: 1, managed: true, provider, role, projectFolder, model, name, dailyMaxIterations: 20, pauseBetweenIterationsSeconds: 60, iterationTimeoutMinutes: 30, sandbox: claude ? 'project-file-tools' : 'workspace-write', command: claude ? 'claude --print (Claude subscription, project file tools)' : 'codex exec (ChatGPT subscription, workspace sandbox)' };
+  const config = { version: 1, managed: true, provider, role, projectFolder, model, name, dailyMaxIterations: 20, pauseBetweenIterationsSeconds: 60, iterationTimeoutMinutes: 30, sandbox: 'workspace-write', command: 'codex exec (ChatGPT subscription, workspace sandbox)' };
   fs.writeFileSync(path.join(directory, 'config.json'), JSON.stringify(config, null, 2) + '\n', { mode: 0o600 });
-  const queueTitle = claude ? 'Claude Code' : 'Codex';
-  fs.writeFileSync(path.join(directory, 'queue.md'), `# Очередь цикла ${queueTitle}\n\n` + (prompt.trim() ? '- [ ] ' + prompt.trim().replace(/[\r\n]+/g, ' ') + '\n' : ''), { mode: 0o600 });
+  fs.writeFileSync(path.join(directory, 'queue.md'), '# Очередь цикла Codex\n\n' + (prompt.trim() ? '- [ ] ' + prompt.trim().replace(/[\r\n]+/g, ' ') + '\n' : ''), { mode: 0o600 });
   fs.writeFileSync(path.join(directory, 'STOP'), 'not started — use the Vabes start button\n', { mode: 0o600 });
   return { folder: directory };
 }
+export { rematerializeManagedCycle };
 export function cleanProviderEnvironment(env, provider = 'codex') {
   const copy = { ...env };
   const excluded = provider === 'claude'
@@ -61,11 +77,10 @@ export function cleanProviderEnvironment(env, provider = 'codex') {
 export function buildCodexInvocation(config, outputFile) {
   if (config.provider !== 'codex' || !ROLES.has(config.role) || config.sandbox !== 'workspace-write') throw error('invalid-cycle');
   const args = ['exec', '--sandbox', 'workspace-write', '--cd', config.projectFolder, '--color', 'never', '--config', 'model_provider="openai"', '--config', 'forced_login_method="chatgpt"', '--output-last-message', outputFile];
-  if (config.model) { if (!/^[A-Za-z0-9_.:/-]{1,100}$/.test(config.model)) throw error('invalid-cycle'); args.push('--model', config.model); }
+  if (config.model) { if (!MODEL_NAME.test(config.model) || config.model.startsWith('-')) throw error('invalid-cycle'); args.push('--model', config.model); }
   if (!fs.existsSync(path.join(config.projectFolder, '.git'))) args.push('--skip-git-repo-check');
   args.push('-'); return args;
 }
-
 export function buildClaudeInvocation(config) {
   if (config.provider !== 'claude' || !ROLES.has(config.role) || config.sandbox !== 'project-file-tools') throw error('invalid-cycle');
   const canEdit = config.role === 'coder';
@@ -89,14 +104,12 @@ export function buildClaudeInvocation(config) {
   }
   return args;
 }
-
 function claudeHasFileBoundary(response) {
   const version = /^\s*(\d+)\.(\d+)\.(\d+)(?:\s|$)/.exec(response.stdout ?? response.output);
   if (response.code !== 0 || !version) return false;
   const [major, minor, patch] = version.slice(1).map(Number);
   return major > 2 || (major === 2 && (minor > 1 || (minor === 1 && patch >= 314)));
 }
-
 function claudeSubscriptionAuthenticated(response) {
   if (response.code !== 0) return false;
   try {
@@ -227,7 +240,7 @@ export async function runManagedCycle({ directory, execute = captureProvider, no
       const signedIn = claude ? claudeSubscriptionAuthenticated(auth) : auth.code === 0 && /chatgpt/i.test(auth.output) && !/api.?key/i.test(auth.output);
       if (!signedIn) { hold(`${claude ? 'Claude subscription' : 'ChatGPT'} sign-in required; API-key billing is disabled`); break; }
       if (fs.existsSync(stopFile)) break;
-      const iteration = Math.max(0, ...[...previous.matchAll(/iteration (\d+) start/g)].map(m => Number(m[1]))) + 1, started = now(), dayDir = path.join(directory, 'logs', today); fs.mkdirSync(dayDir, { recursive: true });
+      const iteration = Math.max(0, ...[...previous.matchAll(/iteration (\d+) start/g)].map(m => Number(m[1]))) + 1, dayDir = path.join(directory, 'logs', today); fs.mkdirSync(dayDir, { recursive: true });
       const outputFile = path.join(dayDir, 'iteration-' + String(iteration).padStart(6, '0') + '.last.md'), transcriptFile = path.join(dayDir, 'iteration-' + String(iteration).padStart(6, '0') + '.log');
       const fileToolsNote = claude ? 'This cycle has project file tools only. If the task requires commands or external checks, report BLOCKED and list the checks to run. ' : '';
       const instruction = `Work only in the registered project and follow its AGENTS.md/CLAUDE.md instructions. Role: ${config.role}. Do not change credentials, production settings, billing, permissions, or other projects. No force-push or destructive actions. If approval is needed, report BLOCKED. ${fileToolsNote}Complete this single queued task: ${task.slice(6)}\nFor completed IMPLEMENT, FIX or REVIEW work, include VALIDATION: PASS followed by the specific check and observed result. End with exactly one line RESULT: TYPE task-summary, where TYPE is IMPLEMENT, FIX, REVIEW, PLAN, STATUS, BLOCKED or IDLE. Use PLAN or STATUS for unfinished work. Never claim completion without validation.`;

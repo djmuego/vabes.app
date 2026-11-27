@@ -2,12 +2,12 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { createManagedCycleFiles, buildCodexInvocation, cleanProviderEnvironment, managedCompletionGate, runManagedCycle, captureProvider } from './managed-loop.mjs';
+import { createLegacyCodexManagedCycleFiles, buildCodexInvocation, buildClaudeInvocation, cleanProviderEnvironment, managedCompletionGate, runManagedCycle, captureProvider } from './managed-loop.mjs';
 fs.mkdirSync(path.join(process.cwd(), '.tmp'), { recursive: true });
 
 function fixture(prompt = 'Implement the requested example') {
   const dir = fs.mkdtempSync(path.join(process.cwd(), '.tmp', 'managed-test-')), project = path.join(dir, 'project'), cycle = path.join(dir, 'private', 'cycle'); fs.mkdirSync(project);
-  createManagedCycleFiles({ directory: cycle, projectFolder: project, provider: 'codex', role: 'coder', prompt, findExecutable: () => 'fake-codex.exe' });
+  createLegacyCodexManagedCycleFiles({ directory: cycle, projectFolder: project, provider: 'codex', role: 'coder', prompt, findExecutable: () => 'fake-codex.exe' });
   return { dir, project, cycle, config: JSON.parse(fs.readFileSync(path.join(cycle, 'config.json'))), start() { fs.unlinkSync(path.join(cycle, 'STOP')); } };
 }
 test('creation is stopped, private, and never modifies the selected project', () => {
@@ -117,6 +117,35 @@ test('one-shot execution returns without sleeping for empty, capped, and quota-l
   });
   assert.equal(result.calls, 1);
   assert.match(fs.readFileSync(path.join(quota.cycle, 'queue.md'), 'utf8'), /- \[ \] Quota-limited task/);
+});
+
+test('a managed Claude cycle with project-file-tools starts one iteration', async () => {
+  const dir = fs.mkdtempSync(path.join(process.cwd(), '.tmp', 'managed-claude-'));
+  const project = path.join(dir, 'project');
+  const cycle = path.join(dir, 'private', 'claude-cycle');
+  fs.mkdirSync(project);
+  fs.mkdirSync(path.join(cycle, 'logs'), { recursive: true });
+  const config = {
+    version: 1, managed: true, provider: 'claude', role: 'coder', projectFolder: project,
+    model: '', name: '', dailyMaxIterations: 20, pauseBetweenIterationsSeconds: 60,
+    iterationTimeoutMinutes: 30, sandbox: 'project-file-tools',
+    command: 'claude --print (Claude subscription, project file tools)',
+  };
+  fs.writeFileSync(path.join(cycle, 'config.json'), JSON.stringify(config, null, 2) + '\n');
+  fs.writeFileSync(path.join(cycle, 'queue.md'), '- [ ] Claude fixture task\n');
+  fs.writeFileSync(path.join(cycle, 'STOP'), 'not started\n');
+  fs.unlinkSync(path.join(cycle, 'STOP'));
+  assert.deepEqual(buildClaudeInvocation(config).slice(0, 4), ['--print', '--output-format', 'text', '--no-session-persistence']);
+  const result = await runManagedCycle({
+    directory: cycle, once: true, maxSteps: 1, findExecutable: () => 'fake-claude.exe',
+    execute: async (_, args) => {
+      if (args[0] === '--version') return { code: 0, stdout: '2.1.314\n', output: '2.1.314\n' };
+      if (args[0] === 'auth') return { code: 0, stdout: JSON.stringify({ loggedIn: true, authMethod: 'claude.ai' }), output: '' };
+      return { code: 0, stdout: 'VALIDATION: PASS node --test ok\nRESULT: IMPLEMENT claude-fixture\n', output: '' };
+    },
+  });
+  assert.equal(result.calls, 1);
+  assert.match(fs.readFileSync(path.join(cycle, 'queue.md'), 'utf8'), /- \[x\]/);
 });
 
 test('provider capture emits live sanitized UTF-8 lines before exit', async () => {

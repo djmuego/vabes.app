@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { projectRegistryProviderDetails, managedProviderIdsFromDetails } from './lib/project-provider-registry.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { EventEmitter } from 'node:events';
@@ -18,7 +19,9 @@ function fixture() {
     redhub: { name: 'Red Hub' },
   };
   const legacyLanes = [{ n: 1, key: 'luna', dir: path.join(dir, 'legacy'), role: 'coder', vendor: 'codex' }];
-  const registry = createProjectRegistry({ file, legacyProjects, legacyLanes, isRunning: () => false, managedProviders: () => ['codex'], providerDetails: () => [{ id: 'codex', managed: true, available: true, auth: 'not-checked' }], createManagedCycle: input => createManagedCycleFiles({ ...input, findExecutable: () => 'fake-codex.exe' }) });
+  const executables = { cursor: 'fake-cursor.exe', codex: 'fake-codex.exe', claude: 'fake-claude.exe' };
+  const providerDetails = () => Object.entries(executables).map(([id]) => ({ id, managed: true, available: true, connection: 'configured', auth: 'not-checked' }));
+  const registry = createProjectRegistry({ file, legacyProjects, legacyLanes, isRunning: () => false, managedProviders: () => Object.keys(executables), providerDetails, createManagedCycle: input => createManagedCycleFiles({ ...input, findExecutable: id => executables[id] || null }) });
   return { dir, project, file, registry, legacyProjects, legacyLanes };
 }
 test('status is read-only; user project CRUD preserves all legacy projects and real files', () => {
@@ -55,8 +58,12 @@ test('managed creation is stopped and runnable through the bundled adapter, neve
   const f = fixture(); f.registry.create({ name: 'User', key: 'user', folder: f.project });
   const added = f.registry.createCycle({ project: 'user', provider: 'codex', role: 'coder', prompt: 'Implement fixture feature', start: false }); assert.equal(added.ok, true); assert.equal(added.startRequested, false);
   const state = f.registry.status(), managed = state.projects.find(p => p.key === 'user').cycles[0]; assert.equal(managed.managed, true); assert.equal(managed.canStart, true); assert.equal(managed.connection, 'configured'); assert.ok(fs.existsSync(path.join(managed.folder, 'STOP'))); assert.ok(!fs.existsSync(path.join(managed.folder, 'loop.pid')));
-  assert.equal(f.registry.createCycle({ project: 'user', provider: 'claude', role: 'coder' }).errorCode, 'managed-unavailable'); assert.deepEqual(fs.readdirSync(f.project), []);
-  const result = f.registry.remove({ key: 'user' }); assert.equal(result.ok, true); assert.equal(result.filesDeleted, false); assert.ok(fs.existsSync(path.join(managed.folder, 'queue.md')));
+  const claudeCycle = f.registry.createCycle({ project: 'user', provider: 'claude', role: 'coder', model: 'sonnet' });
+  assert.equal(claudeCycle.ok, true);
+  assert.equal(f.registry.status().projects.find(p => p.key === 'user').cycles.some(c => c.provider === 'claude' && c.model === 'sonnet'), true);
+  assert.equal(f.registry.createCycle({ project: 'user', provider: 'gemini', role: 'coder' }).errorCode, 'managed-unavailable');
+  assert.deepEqual(fs.readdirSync(f.project), []);
+  const result = f.registry.remove({ key: 'user' }); assert.equal(result.ok, true); assert.equal(result.filesDeleted, false); assert.ok(fs.existsSync(path.join(managed.folder, 'lane-c-prompt.md')));
 });
 test('malformed registry fails closed without overwriting it or changing legacy configuration', () => {
   const f = fixture(); fs.mkdirSync(path.dirname(f.file)); fs.writeFileSync(f.file, '{broken fixture');
@@ -210,6 +217,86 @@ test('legacy projects stay editable but not removable from the dashboard list mo
   assert.equal(legacy.source, 'legacy');
   assert.equal(legacy.editable, true);
   assert.equal(f.registry.remove({ key: 'luna' }).errorCode, 'legacy-read-only');
+});
+
+test('updateCycle keeps prompt, rejects missing provider on update, and allows cooldown', () => {
+  const f = fixture();
+  f.registry.create({ name: 'User', key: 'user', folder: f.project });
+  const created = f.registry.createCycle({ project: 'user', provider: 'codex', role: 'coder', model: 'gpt-6-luna', prompt: 'KEEP ME' });
+  const id = created.cycle.id;
+  const cycleDir = JSON.parse(fs.readFileSync(f.file, 'utf8')).cycles.find(c => c.id === id).folder;
+  assert.match(fs.readFileSync(path.join(cycleDir, 'lane-c-prompt.md'), 'utf8'), /KEEP ME/);
+  const providerHealth = {
+    codex: { installed: true, blockedUntil: new Date(Date.now() + 60_000).toISOString() },
+    claude: { installed: true },
+    cursor: { installed: true },
+  };
+  const providerDetails = () => projectRegistryProviderDetails(providerHealth);
+  const cooldown = createProjectRegistry({
+    file: f.file,
+    legacyProjects: f.legacyProjects,
+    legacyLanes: f.legacyLanes,
+    isRunning: () => false,
+    managedProviders: () => managedProviderIdsFromDetails(providerDetails()),
+    providerDetails,
+    createManagedCycle: input => createManagedCycleFiles({ ...input, findExecutable: id2 => (id2 === 'codex' || id2 === 'claude' ? 'fake.exe' : null) }),
+  });
+  assert.equal(cooldown.updateCycle({ id, model: 'm2' }).ok, true);
+  assert.match(fs.readFileSync(path.join(cycleDir, 'lane-c-prompt.md'), 'utf8'), /KEEP ME/);
+  const missing = createProjectRegistry({
+    file: f.file,
+    legacyProjects: f.legacyProjects,
+    legacyLanes: f.legacyLanes,
+    isRunning: () => false,
+    managedProviders: () => ['claude'],
+    providerDetails: () => [{ id: 'claude', managed: true, available: true, connection: 'missing' }],
+    createManagedCycle: input => createManagedCycleFiles({ ...input, findExecutable: () => 'fake.exe' }),
+  });
+  const before = fs.readFileSync(path.join(cycleDir, 'config.json'), 'utf8');
+  assert.equal(missing.updateCycle({ id, provider: 'claude' }).errorCode, 'managed-unavailable');
+  assert.equal(fs.readFileSync(path.join(cycleDir, 'config.json'), 'utf8'), before);
+});
+
+test('managed creation rejects missing provider and updateCycle only when stopped', () => {
+  const f = fixture();
+  f.registry.create({ name: 'User', key: 'user', folder: f.project });
+  const missing = createProjectRegistry({
+    file: f.file,
+    legacyProjects: f.legacyProjects,
+    legacyLanes: f.legacyLanes,
+    isRunning: () => false,
+    managedProviders: () => ['codex'],
+    providerDetails: () => [{ id: 'codex', managed: true, available: false, connection: 'missing', connectionReason: 'CLI missing' }],
+    createManagedCycle: input => createManagedCycleFiles({ ...input, findExecutable: () => 'fake-codex.exe' }),
+  });
+  assert.equal(missing.createCycle({ project: 'user', provider: 'codex', role: 'coder' }).errorCode, 'managed-unavailable');
+  const created = f.registry.createCycle({ project: 'user', provider: 'codex', role: 'coder', model: 'gpt-6-luna' });
+  assert.equal(created.ok, true);
+  const id = created.cycle.id;
+  const running = createProjectRegistry({
+    file: f.file,
+    legacyProjects: f.legacyProjects,
+    legacyLanes: f.legacyLanes,
+    isRunning: c => c.id === id,
+    managedProviders: () => ['codex', 'claude'],
+    providerDetails: () => [{ id: 'codex', managed: true, available: true, connection: 'configured' }, { id: 'claude', managed: true, available: true, connection: 'configured' }],
+    createManagedCycle: input => createManagedCycleFiles({ ...input, findExecutable: id2 => (id2 === 'codex' || id2 === 'claude' ? 'fake.exe' : null) }),
+  });
+  assert.equal(running.updateCycle({ id, provider: 'claude', model: 'sonnet' }).errorCode, 'cycle-running');
+  const stopped = createProjectRegistry({
+    file: f.file,
+    legacyProjects: f.legacyProjects,
+    legacyLanes: f.legacyLanes,
+    isRunning: () => false,
+    managedProviders: () => ['codex', 'claude'],
+    providerDetails: () => [{ id: 'codex', managed: true, available: true, connection: 'configured' }, { id: 'claude', managed: true, available: true, connection: 'configured' }],
+    createManagedCycle: input => createManagedCycleFiles({ ...input, findExecutable: id2 => (id2 === 'codex' || id2 === 'claude' ? 'fake.exe' : null) }),
+  });
+  const updated = stopped.updateCycle({ id, provider: 'claude', model: 'sonnet' });
+  assert.equal(updated.ok, true);
+  const cycle = stopped.status().projects.find(p => p.key === 'user').cycles.find(c => c.id === id);
+  assert.equal(cycle.provider, 'claude');
+  assert.equal(cycle.model, 'sonnet');
 });
 
 test('invalid icon id is rejected without mutating registry file', () => {
