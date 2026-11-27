@@ -1,7 +1,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import crypto from 'node:crypto';
-import { asDiskFullUserError } from '../fs-disk-full.mjs';
+import { asDiskFullUserError, guardDiskSpace } from '../fs-disk-full.mjs';
 
 const V2_GITIGNORE = 'events.jsonl\nmeta.json\n';
 
@@ -70,6 +70,7 @@ export async function appendEvent(input, deps = {}) {
     ...(input.payload && typeof input.payload === 'object' ? input.payload : {}),
   };
   try {
+    guardDiskSpace(deps.freeBytes);
     await appendFile(paths.eventsPath, JSON.stringify(event) + '\n', 'utf8');
     meta.lastSeq = seq;
     meta.updatedAt = event.at;

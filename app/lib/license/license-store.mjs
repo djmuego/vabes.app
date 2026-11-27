@@ -1,18 +1,6 @@
-import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
-
-function writeJsonAtomic(file, value) {
-  const dir = path.dirname(file);
-  fs.mkdirSync(dir, { recursive: true });
-  const tmp = `${file}.${process.pid}.${crypto.randomBytes(4).toString('hex')}.tmp`;
-  try {
-    fs.writeFileSync(tmp, JSON.stringify(value, null, 2), { encoding: 'utf8', mode: 0o600 });
-    fs.renameSync(tmp, file);
-  } finally {
-    try { fs.unlinkSync(tmp); } catch {}
-  }
-}
+import { writeJsonAtomicSync } from '../fs-disk-full.mjs';
 
 /**
  * @param {string} owlDir
@@ -48,13 +36,13 @@ export function createLicenseStore(owlDir) {
     },
     saveToken(compact) {
       if (typeof compact !== 'string' || !compact) throw new TypeError('token required');
-      writeJsonAtomic(tokenFile, { v: 1, compact, updatedAt: new Date().toISOString() });
+      writeJsonAtomicSync(tokenFile, { v: 1, compact, updatedAt: new Date().toISOString() });
       return { ok: true };
     },
     saveState(patch) {
       const cur = this.load().state;
       const next = { ...cur, ...patch };
-      writeJsonAtomic(stateFile, { v: 1, ...next });
+      writeJsonAtomicSync(stateFile, { v: 1, ...next });
       return next;
     },
     readTokenCompact() {

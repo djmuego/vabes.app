@@ -63,6 +63,7 @@ function serviceForDispatch(dispatchDir, deps) {
   if (!svc) {
     svc = createConversationService({
       dispatchDir: key,
+      getFreeBytes: deps.getFreeBytes,
       execute: createConversationJobExecutor({
         dispatchDir: key,
         mcpHost: deps.mcpHost,

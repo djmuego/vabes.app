@@ -26,6 +26,19 @@ test('append and replay: 1000 events in order after afterSeq', async () => {
   assert.equal(tail[9].seq, 1000);
 });
 
+test('append rejects low free bytes before touching the store', async () => {
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), 'conv-low-'));
+  const dispatchDir = path.join(root, '.dispatch');
+  await assert.rejects(
+    () =>
+      appendEvent(
+        { dispatchDir, conversationId, type: 'user.message', payload: { text: 'x' } },
+        { freeBytes: 1024 },
+      ),
+    (err) => err.message === DISK_FULL_USER_MESSAGE,
+  );
+});
+
 test('append maps ENOSPC to a clear disk-full message', async () => {
   const root = await fs.mkdtemp(path.join(os.tmpdir(), 'conv-enospc-'));
   const dispatchDir = path.join(root, '.dispatch');

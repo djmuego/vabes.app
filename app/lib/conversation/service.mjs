@@ -36,13 +36,16 @@ export function createConversationService(opts) {
 
   async function persist(conversationId, type, payload) {
     if (!isPersistedEventType(type)) return null;
-    const event = await appendEvent({
-      dispatchDir: opts.dispatchDir,
-      conversationId,
-      type,
-      payload,
-      now,
-    });
+    const event = await appendEvent(
+      {
+        dispatchDir: opts.dispatchDir,
+        conversationId,
+        type,
+        payload,
+        now,
+      },
+      { freeBytes: typeof opts.getFreeBytes === 'function' ? opts.getFreeBytes() : undefined },
+    );
     emit(conversationId, event);
     return event;
   }

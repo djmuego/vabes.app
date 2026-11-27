@@ -91,6 +91,7 @@ import { laneSectionSignature as computeLaneSectionSignature } from './lib/monit
 import { createAsyncLogsSnapshot } from './lib/monitor-status-async-logs.mjs';
 import { createMonitorDiskWatch, diskFeedAlertFromEvent } from './lib/monitor-disk-watch.mjs';
 import { createMonitorEscalationPolicy } from './lib/monitor-escalation-policy.mjs';
+import { writeJsonAtomicSync } from './lib/fs-disk-full.mjs';
 import { createStatusVersionStream } from './lib/monitor-status-stream.mjs';
 import { createMonitorLoopLag } from './lib/monitor-loop-lag.mjs';
 import { handleDiagnosticsApi } from './lib/monitor-diagnostics-api.mjs';
@@ -494,7 +495,9 @@ function writeBoardState() {
     const m = machine(); const now = Date.now();
     const lanes = cfg.lanes.map((l) => { const s = laneStatus(l, now); return { n: l.n, project: l.project, lane: l.lane, letter: l.letter, key: l.key, state: s.state, power: s.power, note: s.note, cap: s.cap, capUsed: s.capUsed, hopsToday: s.hopsToday, guard: s.guard || null, dir: l.dir }; });
     const out = { at: new Date(now).toISOString(), atLocal: stampLocal(), version: VERSION, machine: { ramFreeGB: m.ramFreeGB, ramTotalGB: m.ramTotalGB, cpu: m.cpu, slots: m.slots }, heavyOk: m.ramFreeGB >= 4.5, lanes, guardEvents: guardEvents.slice(0, 10), downRestart: { enabled: downRestartSettings.publicStatus().enabled } };
-    fs.mkdirSync(path.dirname(STATEFILE), { recursive: true }); fs.writeFileSync(STATEFILE, JSON.stringify(out, null, 2) + '\n');
+    const row = diskWatch.getStatus();
+    const freeBytes = row.freeGb != null ? row.freeGb * 2 ** 30 : undefined;
+    writeJsonAtomicSync(STATEFILE, out, { freeBytes });
   } catch (e) { slog('board-state error ' + e.message); }
 }
 setInterval(writeBoardState, 60000); setTimeout(writeBoardState, 5000);
@@ -621,6 +624,11 @@ diskWatch.start();
 const escalationPolicy = createMonitorEscalationPolicy({
   file: path.join(here, '..', '.dispatch', 'escalation-ledger.jsonl'),
 });
+
+function projectDiskFreeBytes() {
+  const row = diskWatch.getStatus();
+  return row.freeGb != null ? row.freeGb * 2 ** 30 : undefined;
+}
 
 function projectInputsSignature() {
   let s = '';
@@ -2049,6 +2057,7 @@ const server = http.createServer((req, res) => {
           mcpHost: vabesMcpHost,
           settings: () => owlBrain.settings(),
           streamingProviders: true,
+          getFreeBytes: projectDiskFreeBytes,
         }).catch((e) => {
           slog('conv api error ' + (e && e.message));
           try { if (!res.headersSent) sendJson(res, { ok: false, error: 'internal' }, e?.status || 500); } catch {}
