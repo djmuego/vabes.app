@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <symbol id="guide" viewBox="0 0 24 24"><path d="M4 5.5c2.8-1.4 5.4-1 8 1.2 2.6-2.2 5.2-2.6 8-1.2v12c-2.8-1.4-5.4-1-8 1.2-2.6-2.2-5.2-2.6-8-1.2zM12 6.7v12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="practice" viewBox="0 0 24 24"><path d="M8 5h11v14H5V8m3-3v3H5m5 3h6m-6 3h6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="collection" viewBox="0 0 24 24"><path d="M4 6h13v12H4zM8 3h12v12M7 9h7M7 12h7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</svg>
