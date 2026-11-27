@@ -29,8 +29,13 @@ export function embedChatsHub({ root = defaultRoot, htmlPath, write = true } = {
   const lobbyPath = path.join(root, 'app', 'lib', 'chats-call-lobby.mjs');
   const contextPath = path.join(root, 'app', 'lib', 'planning-context.mjs');
   const historyPath = path.join(root, 'app', 'lib', 'chats-history-store.mjs');
+  const messageChromePath = path.join(root, 'app', 'lib', 'chat-message-chrome.mjs');
+  const messageTemplatePath = path.join(root, 'app', 'lib', 'chats-message-template.mjs');
+  const incrementalPath = path.join(root, 'app', 'lib', 'chats-incremental-render.mjs');
+  const streamingPath = path.join(root, 'app', 'lib', 'chats-streaming-ui.mjs');
+  const errorRowPath = path.join(root, 'app', 'lib', 'chats-conv-error-row.mjs');
   const body = stripForEmbed(
-    `${fs.readFileSync(skinPath, 'utf8')}\n${fs.readFileSync(composePath, 'utf8')}\n${fs.readFileSync(networksPath, 'utf8')}\n${fs.readFileSync(threadsPath, 'utf8')}\n${fs.readFileSync(lobbyPath, 'utf8')}\n${fs.readFileSync(sourcePath, 'utf8')}\n${fs.readFileSync(voicePath, 'utf8')}\n${fs.readFileSync(ttsPath, 'utf8')}\n${fs.readFileSync(voiceIntegrationPath, 'utf8')}\n${fs.readFileSync(localRecognitionPath, 'utf8')}\n${fs.readFileSync(historyPath, 'utf8')}\n${fs.readFileSync(contextPath, 'utf8')}`,
+    `${fs.readFileSync(skinPath, 'utf8')}\n${fs.readFileSync(composePath, 'utf8')}\n${fs.readFileSync(networksPath, 'utf8')}\n${fs.readFileSync(threadsPath, 'utf8')}\n${fs.readFileSync(lobbyPath, 'utf8')}\n${fs.readFileSync(messageChromePath, 'utf8')}\n${fs.readFileSync(messageTemplatePath, 'utf8')}\n${fs.readFileSync(incrementalPath, 'utf8')}\n${fs.readFileSync(streamingPath, 'utf8')}\n${fs.readFileSync(errorRowPath, 'utf8')}\n${fs.readFileSync(sourcePath, 'utf8')}\n${fs.readFileSync(voicePath, 'utf8')}\n${fs.readFileSync(ttsPath, 'utf8')}\n${fs.readFileSync(voiceIntegrationPath, 'utf8')}\n${fs.readFileSync(localRecognitionPath, 'utf8')}\n${fs.readFileSync(historyPath, 'utf8')}\n${fs.readFileSync(contextPath, 'utf8')}`,
   );
 
   const snippet = `${markerStart}
@@ -71,6 +76,16 @@ globalThis.VabesChatsHub = Object.freeze({
   openChatHistory,
   getActiveChatMetadata,
   ensureActiveChatId,
+  renderChatsMessageBlockHTML,
+  CHATS_CONV_VISIBLE_LIMIT,
+  tailMessageWindow,
+  prependOlderMessages,
+  captureScrollAnchor,
+  restoreScrollAfterPrepend,
+  shouldStickToBottom,
+  createStreamUiThrottle,
+  renderConvPendingAssistantRowHTML,
+  renderConvFailureRowHTML,
 });
 })();
 </script>

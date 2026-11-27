@@ -18,8 +18,17 @@ import { customAgentThreadShortId } from './planning-agent-networks.mjs';
 import { PLANNING_DEFAULT_HERO_ID } from './planning-compose-options.mjs';
 import { renderPlanningAddAgentButtonHTML } from './planning-agent-networks.mjs';
 import { callLobbyStatusText, formatCallLobbyTimer } from './chats-call-lobby.mjs';
-
-export { callLobbyStatusText, formatCallLobbyTimer };
+import { renderChatsMessageBlockHTML } from './chats-message-template.mjs';
+import {
+  CHATS_CONV_VISIBLE_LIMIT,
+  tailMessageWindow,
+  prependOlderMessages,
+  captureScrollAnchor,
+  restoreScrollAfterPrepend,
+  shouldStickToBottom,
+} from './chats-incremental-render.mjs';
+import { createStreamUiThrottle, renderConvPendingAssistantRowHTML } from './chats-streaming-ui.mjs';
+import { renderConvFailureRowHTML } from './chats-conv-error-row.mjs';
 
 /** @type {ReadonlyArray<{ id: string, labelRu: string, labelEn: string, glyph: string }>} */
 export const CHATS_CLI_AGENTS = Object.freeze(

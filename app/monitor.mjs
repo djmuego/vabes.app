@@ -1662,6 +1662,11 @@ const server = http.createServer((req, res) => {
       res.writeHead(200, { 'content-type': 'text/javascript; charset=utf-8', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' });
       return res.end(fs.readFileSync(path.join(here, 'chats-files-ui.js')));
     }
+    if (req.method === 'GET' && (pathname === '/chats-conv-client.js' || pathname === '/chats-conv-page.js')) {
+      const file = pathname === '/chats-conv-client.js' ? 'chats-conv-client.js' : 'chats-conv-page.js';
+      res.writeHead(200, { 'content-type': 'text/javascript; charset=utf-8', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' });
+      return res.end(fs.readFileSync(path.join(here, file)));
+    }
     if (pathname === '/api/chat-terminal') {
       return void chatTerminal.handle(req, res).catch(() => {
         if (!res.headersSent) sendJson(res, { ok: false, error: 'terminal-failed' }, 500);
