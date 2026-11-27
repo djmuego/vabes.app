@@ -65,6 +65,7 @@ this.tryPowerPolicyRoute = tryPowerPolicyRoute;`;
 function installClose() {
   const disposeCalls = [];
   const ctx = {
+    __dashboardMessageTts: { close() {} },
     __accountRuntime: { close() {} },
     __vabesMcpHost: { stopAll() {} },
     __chatTerminal: { dispose() {} },
@@ -72,6 +73,7 @@ function installClose() {
     disposeCalls,
   };
   const script = `function runServerClose() {
+  const dashboardMessageTts = __dashboardMessageTts;
   const accountRuntime = __accountRuntime;
   let mcpHealthStopped;
   let mcpHealthTimer;
