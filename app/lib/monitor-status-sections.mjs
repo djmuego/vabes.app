@@ -7,6 +7,7 @@ export const STATUS_SECTION_NAMES = [
   'events',
   'connectors',
   'diagnostics',
+  'disk',
   'ownerQuestions',
   'tokensSummary',
 ];
@@ -17,6 +18,7 @@ const SECTION_FIELDS = {
   events: ['releasesToday', 'blockedToday', 'systemEvents', 'bottlenecks', 'attention', 'apps'],
   connectors: ['mcp', 'connectorStatus', 'owl', 'telegram'],
   diagnostics: ['diagnostics', 'machine', 'logs', 'runtime', 'node', 'clientBuild'],
+  disk: ['disk'],
   ownerQuestions: ['decisions'],
   tokensSummary: ['tokens', 'attentionPolicy'],
 };

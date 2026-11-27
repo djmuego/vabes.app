@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import os from 'node:os';
+import { DISK_FULL_USER_MESSAGE } from '../fs-disk-full.mjs';
 import { appendEvent, conversationV2Dir, readEvents } from './store.mjs';
 
 const conversationId = 'a1111111-1111-4111-8111-111111111111';
@@ -23,6 +24,20 @@ test('append and replay: 1000 events in order after afterSeq', async () => {
   assert.equal(tail.length, 10);
   assert.equal(tail[0].seq, 991);
   assert.equal(tail[9].seq, 1000);
+});
+
+test('append maps ENOSPC to a clear disk-full message', async () => {
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), 'conv-enospc-'));
+  const dispatchDir = path.join(root, '.dispatch');
+  const enospc = Object.assign(new Error('no space'), { code: 'ENOSPC' });
+  await assert.rejects(
+    () =>
+      appendEvent(
+        { dispatchDir, conversationId, type: 'user.message', payload: { text: 'x' } },
+        { appendFile: async () => { throw enospc; }, writeFile: fs.writeFile },
+      ),
+    (err) => err.message === DISK_FULL_USER_MESSAGE,
+  );
 });
 
 test('torn last line is ignored and next append keeps seq', async () => {

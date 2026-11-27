@@ -1216,6 +1216,7 @@ body.side-collapsed .side-system{padding:8px 2px 4px}body.side-collapsed .side-s
 body.dashboard-sec-chats .chats-vsc-sidebar .chats-vsc-orchestrator-row{padding-left:8px;padding-right:8px}
 body.dashboard-sec-chats .chats-vsc-bottom-dock__compose .ppl-planning-compose-bar{padding-left:8px;padding-right:8px}
 .header-sys-sensor[data-sensor="disk"].header-sys-sensor--warn{color:var(--warn,#e6b450)}
+.header-sys-sensor[data-sensor="disk"].header-sys-sensor--alarm{color:var(--danger,#e85d5d)}
 @media (pointer:coarse){
  #dock .seg button,.pg .pw,.chats-vsc-editor .ppl-planning-attach-btn,.top-actions .ibtn{min-height:40px;min-width:40px}
 }
@@ -24512,7 +24513,8 @@ async function renderHeaderSystemSensors(){
   const visible=readHeaderSensorVisible('all')?defs.filter(([key])=>readHeaderSensorVisible(key)):[];
   const diskMod=await headerDiskSensorMod();
   const diskTitle=diskMod?diskMod.diskSensorTooltip(D?.machine?.disk,en?'en':'ru'):(en?'Used space on disk D:':'Занято места на диске D:');
-  const diskWarn=diskMod&&diskMod.diskSensorWarn(disk);
+  const diskStatusLevel=D?.disk?.level||D?.machine?.disk?.level;
+  const diskModClass=diskMod&&diskMod.diskHeaderSensorClass?diskMod.diskHeaderSensorClass(disk,diskStatusLevel):(diskMod&&diskMod.diskSensorWarn(disk)?'warn':'');
   const readings=visible.map(([key,label,value,title])=>{
    if(key==='disk')return [key,label,formatMachineUsagePercent(value),diskTitle];
    return [key,label,formatMachineUsagePercent(value),title];
@@ -24522,7 +24524,7 @@ async function renderHeaderSystemSensors(){
   HEADER_SENSORS_SIG=sig;
   host.hidden=!readings.length;
   host.innerHTML=readings.map(([key,label,reading,title])=>
-    `<span class="header-sys-sensor${key==='disk'&&diskWarn?' header-sys-sensor--warn':''}" data-sensor="${key}" title="${esc(title)}"><span>${label}</span> <b>${reading}</b></span>`
+    `<span class="header-sys-sensor${key==='disk'&&diskModClass?` header-sys-sensor--${diskModClass}`:''}" data-sensor="${key}" title="${esc(title)}"><span>${label}</span> <b>${reading}</b></span>`
   ).join('');
   host.setAttribute('aria-label',en?'System load':'Нагрузка системы');
 }

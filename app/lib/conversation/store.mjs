@@ -1,6 +1,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import crypto from 'node:crypto';
+import { asDiskFullUserError } from '../fs-disk-full.mjs';
 
 const V2_GITIGNORE = 'events.jsonl\nmeta.json\n';
 
@@ -68,10 +69,14 @@ export async function appendEvent(input, deps = {}) {
     id: input.id || crypto.randomUUID(),
     ...(input.payload && typeof input.payload === 'object' ? input.payload : {}),
   };
-  await appendFile(paths.eventsPath, JSON.stringify(event) + '\n', 'utf8');
-  meta.lastSeq = seq;
-  meta.updatedAt = event.at;
-  await writeMeta(paths.metaPath, meta, { writeFile });
+  try {
+    await appendFile(paths.eventsPath, JSON.stringify(event) + '\n', 'utf8');
+    meta.lastSeq = seq;
+    meta.updatedAt = event.at;
+    await writeMeta(paths.metaPath, meta, { writeFile });
+  } catch (err) {
+    throw asDiskFullUserError(err);
+  }
   return event;
 }
 

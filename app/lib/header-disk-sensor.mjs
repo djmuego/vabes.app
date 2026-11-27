@@ -1,6 +1,7 @@
 /** Disk header sensor: 90% warning and tooltip with free space (AUD-21 item 4). */
 
 const DISK_WARN_USED_PERCENT = 90;
+const DISK_ALARM_USED_PERCENT = 95;
 
 /**
  * @param {number|null|undefined} usedPercent 0–100 used (not free)
@@ -14,6 +15,17 @@ export function diskSensorUsedPercent(machineDisk) {
 
 export function diskSensorWarn(usedPercent) {
   return typeof usedPercent === 'number' && usedPercent >= DISK_WARN_USED_PERCENT;
+}
+
+export function diskSensorAlarm(usedPercent) {
+  return typeof usedPercent === 'number' && usedPercent >= DISK_ALARM_USED_PERCENT;
+}
+
+/** @param {number|null|undefined} usedPercent @param {'ok'|'warn'|'alarm'|null|undefined} [statusLevel] */
+export function diskHeaderSensorClass(usedPercent, statusLevel) {
+  if (statusLevel === 'alarm' || diskSensorAlarm(usedPercent)) return 'alarm';
+  if (statusLevel === 'warn' || diskSensorWarn(usedPercent)) return 'warn';
+  return '';
 }
 
 /**

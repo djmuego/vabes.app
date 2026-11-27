@@ -129,7 +129,7 @@ test('parseStatusSectionQuery ignores unknown names', () => {
 /** Pinned from GET /api/status on base 1e7ab83 (AUD-15 FIX 1). */
 const LEGACY_STATUS_TOP_LEVEL_KEYS = [
   'apps', 'attention', 'attentionPolicy', 'blockedToday', 'bottlenecks', 'caps', 'clientBuild',
-  'connectorStatus', 'decisions', 'diagnostics', 'feed', 'guard', 'lanes', 'logs', 'machine', 'mcp',
+  'connectorStatus', 'decisions', 'diagnostics', 'disk', 'feed', 'guard', 'lanes', 'logs', 'machine', 'mcp',
   'node', 'now', 'owl', 'power', 'projectRegistry', 'projects', 'releasesToday', 'restartPending',
   'runtime', 'started', 'summary', 'systemEvents', 'telegram', 'tokens', 'version',
 ].sort();
@@ -142,12 +142,13 @@ const MONITOR_SLICE_LEGACY_KEYS = {
   ],
   connectors: ['mcp', 'owl', 'telegram', 'connectorStatus'],
   diagnostics: ['machine', 'logs', 'runtime', 'diagnostics', 'restartPending'],
+  disk: ['disk'],
   ownerQuestions: ['decisions'],
   tokensSummary: ['tokens', 'attentionPolicy'],
 };
 
 const MONITOR_SLICE_ORDER = [
-  'projects', 'lanes', 'events', 'connectors', 'diagnostics', 'ownerQuestions', 'tokensSummary',
+  'projects', 'lanes', 'events', 'connectors', 'diagnostics', 'disk', 'ownerQuestions', 'tokensSummary',
 ];
 
 function readMonitorSource() {

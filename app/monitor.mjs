@@ -89,6 +89,8 @@ import { parseStatusSectionQuery, pickStatusSections } from './lib/monitor-statu
 import { createIncrementalSectionedStatus } from './lib/monitor-status-build.mjs';
 import { laneSectionSignature as computeLaneSectionSignature } from './lib/monitor-lane-section-signature.mjs';
 import { createAsyncLogsSnapshot } from './lib/monitor-status-async-logs.mjs';
+import { createMonitorDiskWatch, diskFeedAlertFromEvent } from './lib/monitor-disk-watch.mjs';
+import { createMonitorEscalationPolicy } from './lib/monitor-escalation-policy.mjs';
 import { createStatusVersionStream } from './lib/monitor-status-stream.mjs';
 import { createMonitorLoopLag } from './lib/monitor-loop-lag.mjs';
 import { handleDiagnosticsApi } from './lib/monitor-diagnostics-api.mjs';
@@ -543,9 +545,13 @@ function escalateStaleDecisions() {
     const st = readJson(pr.statusFile);
     for (const d of [...((st && st.decisions) || []), ...incidents.filter(i => i.key === key)]) {
       if (!attentionDecisionEligible(policy, d, Date.now()) || answeredDecision(key, d) || escalatedDecision(key, d)) continue;
+      if (!escalationPolicy.shouldEscalate(key, d)) continue;
       try {
         const outcome = appendAttentionHandoff({ key, decision: d, questionsFile: pr.questionsFile, answersFile: answersFile(key), afterMinutes: policy.afterMinutes, mode: policy.mode, stamp: stampLocal(), cleanText: value => maskSecrets(clean(value)) });
-        if (outcome.handedOff && !outcome.already) slog(`escalated ${key}/${d.id} to architect${outcome.recovered ? ' (handoff marker recovered)' : ''}`);
+        if (outcome.handedOff && !outcome.already) {
+          const row = escalationPolicy.recordHandoff(key, d);
+          slog(`escalated ${key}/${d.id} to architect${outcome.recovered ? ' (handoff marker recovered)' : ''}${row ? ` ledger#${row.count}` : ''}`);
+        }
       } catch { slog(`attention handoff failed for ${key}/${d.id}; will retry`); }
     }
   }
@@ -609,6 +615,12 @@ async function logsStateAsyncRead() {
   return { root: LOGS, sync, running, export: exp, exports: exportsJ };
 }
 const logsStateAsync = createAsyncLogsSnapshot({ read: logsState, readAsync: logsStateAsyncRead });
+const REPO_ROOT = path.join(here, '..');
+const diskWatch = createMonitorDiskWatch({ diskPath: cfg.disk || REPO_ROOT });
+diskWatch.start();
+const escalationPolicy = createMonitorEscalationPolicy({
+  file: path.join(here, '..', '.dispatch', 'escalation-ledger.jsonl'),
+});
 
 function projectInputsSignature() {
   let s = '';
@@ -717,7 +729,7 @@ const statusSectioned = createIncrementalSectionedStatus({
         const releasesToday = flat('RELEASE'); const blockedToday = flat('BLOCKED');
         const m = machine(); const malerts = [];
         if (m.ramFreeGB < 4) malerts.push({ level: 'red', text: `память: свободно ${m.ramFreeGB} ГБ — тяжёлые задачи ждут`, action: null });
-        if (m.disk && m.disk.freeGB < 20) malerts.push({ level: 'red', text: `диск D: свободно ${m.disk.freeGB} ГБ — нужна уборка`, action: null });
+        for (const ev of diskWatch.drainFeedEvents()) malerts.push(diskFeedAlertFromEvent(ev));
         const attention = [...malerts.map((a) => ({ ...a, who: 'Компьютер', n: null })), ...lanes.flatMap((l) => l.alerts.map((a) => ({ ...a, who: `${l.n} · ${l.project} · ${l.lane}`, n: l.n })))]
           .sort((a, b) => ({ red: 0, orange: 1, gray: 2 }[a.level] - { red: 0, orange: 1, gray: 2 }[b.level]));
         const busy2h = lanes.reduce((a, l) => a + l.recent.filter((r) => r.t > now - 2 * 3600000 && /машина занята/.test(r.text)).length, 0);
@@ -770,6 +782,8 @@ const statusSectioned = createIncrementalSectionedStatus({
       signature: (now) => `${Math.floor(now / 2000)}:${mtimeOf(path.join(LT, 'last-sync.json'))}`,
       build(now) {
         const m = machine();
+        const diskRow = diskWatch.getStatus();
+        if (m.disk) m.disk = { ...m.disk, usedPct: diskRow.usedPct, level: diskRow.level };
         const L2 = logsStateAsync.get();
         if (L2.sync) m.logs = { at: L2.sync.at, sizeGB: L2.sync.sizeGB };
         restartGate.tick();
@@ -791,6 +805,12 @@ const statusSectioned = createIncrementalSectionedStatus({
           },
           ...gateView,
         };
+      },
+    },
+    disk: {
+      signature: () => String(Math.floor((diskWatch.lastSampleAt() || Date.now()) / 300_000)),
+      build() {
+        return { disk: diskWatch.getStatus() };
       },
     },
     ownerQuestions: {
