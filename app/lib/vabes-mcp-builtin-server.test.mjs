@@ -64,7 +64,10 @@ test('local MCP starts over stdio and advertises bounded read and write tools', 
       'vabes_workspace_list', 'vabes_workspace_read_text']) {
       assert.equal(tools.has(name), true, `${name} is advertised`);
     }
-    assert.equal(list.tools.length, 9);
+    for (const name of ['vabes_conversations_list', 'vabes_chat_read', 'vabes_chat_post']) {
+      assert.equal(tools.has(name), true, `${name} is advertised`);
+    }
+    assert.equal(list.tools.length, 12);
     assert.deepEqual(tools.get('vabes_cycle_status').inputSchema.required, ['cycle']);
     assert.equal(tools.get('vabes_project_note').annotations?.readOnlyHint, false);
     assert.equal(tools.get('vabes_workspace_list').annotations?.readOnlyHint, true);
