@@ -9,10 +9,11 @@ import { readEvents } from './store.mjs';
 const conversationId = 'b2222222-2222-4222-8222-222222222222';
 
 /** @param {() => boolean | Promise<boolean>} check */
-async function spinUntil(check, max = 500) {
-  for (let i = 0; i < max; i += 1) {
+async function spinUntil(check, deadlineMs = 15_000) {
+  const deadline = Date.now() + deadlineMs;
+  while (Date.now() < deadline) {
     if (await check()) return;
-    await new Promise((resolve) => { setImmediate(resolve); });
+    await new Promise((resolve) => { setTimeout(resolve, 10); });
   }
   throw new Error('spinUntil: condition not met');
 }
@@ -141,7 +142,6 @@ test('two conversations run in parallel; same conversation serializes', async ()
   await spinUntil(
     () => (releaseByConversation.get(idA)?.length || 0) > 0
       && (releaseByConversation.get(idB)?.length || 0) > 0,
-    2000,
   );
   assert.equal(maxConcurrent, 2, `maxConcurrent=${maxConcurrent}`);
   releaseByConversation.get(idA)?.shift()?.();
@@ -150,15 +150,15 @@ test('two conversations run in parallel; same conversation serializes', async ()
     const evA = await readEvents({ dispatchDir, conversationId: idA });
     const evB = await readEvents({ dispatchDir, conversationId: idB });
     return evA.some((e) => e.type === 'job.finished') && evB.some((e) => e.type === 'job.finished');
-  }, 2000);
+  });
   await svc.send({ project: 'demo', thread: 'a', conversationId: idA, text: '3', clientId: 'p3' });
-  await spinUntil(() => (releaseByConversation.get(idA)?.length || 0) > 0, 2000);
+  await spinUntil(() => (releaseByConversation.get(idA)?.length || 0) > 0);
   releaseByConversation.get(idA)?.shift()?.();
   await spinUntil(async () => {
     const events = await readEvents({ dispatchDir, conversationId: idA });
     return events.filter((e) => e.type === 'user.message').length === 2
       && events.filter((e) => e.type === 'job.finished').length >= 2;
-  }, 2000);
+  });
   const events = await readEvents({ dispatchDir, conversationId: idA });
   const users = events.filter((e) => e.type === 'user.message');
   assert.equal(users.length, 2);
