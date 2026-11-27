@@ -23,6 +23,7 @@ export function embedChatsHub({ root = defaultRoot, htmlPath, write = true } = {
   const networksPath = path.join(root, 'app', 'lib', 'planning-agent-networks.mjs');
   const threadsPath = path.join(root, 'app', 'lib', 'planning-chat-threads.mjs');
   const voicePath = path.join(root, 'app', 'lib', 'chats-voice-controller.mjs');
+  const voiceLatencyPath = path.join(root, 'app', 'lib', 'chats-voice-latency.mjs');
   const ttsPath = path.join(root, 'app', 'lib', 'chats-tts-client.mjs');
   const voiceIntegrationPath = path.join(root, 'app', 'lib', 'chats-voice-integration.mjs');
   const localRecognitionPath = path.join(root, 'app', 'lib', 'chats-local-recognition.mjs');
@@ -35,7 +36,7 @@ export function embedChatsHub({ root = defaultRoot, htmlPath, write = true } = {
   const streamingPath = path.join(root, 'app', 'lib', 'chats-streaming-ui.mjs');
   const errorRowPath = path.join(root, 'app', 'lib', 'chats-conv-error-row.mjs');
   const body = stripForEmbed(
-    `${fs.readFileSync(skinPath, 'utf8')}\n${fs.readFileSync(composePath, 'utf8')}\n${fs.readFileSync(networksPath, 'utf8')}\n${fs.readFileSync(threadsPath, 'utf8')}\n${fs.readFileSync(lobbyPath, 'utf8')}\n${fs.readFileSync(messageChromePath, 'utf8')}\n${fs.readFileSync(messageTemplatePath, 'utf8')}\n${fs.readFileSync(incrementalPath, 'utf8')}\n${fs.readFileSync(streamingPath, 'utf8')}\n${fs.readFileSync(errorRowPath, 'utf8')}\n${fs.readFileSync(sourcePath, 'utf8')}\n${fs.readFileSync(voicePath, 'utf8')}\n${fs.readFileSync(ttsPath, 'utf8')}\n${fs.readFileSync(voiceIntegrationPath, 'utf8')}\n${fs.readFileSync(localRecognitionPath, 'utf8')}\n${fs.readFileSync(historyPath, 'utf8')}\n${fs.readFileSync(contextPath, 'utf8')}`,
+    `${fs.readFileSync(skinPath, 'utf8')}\n${fs.readFileSync(composePath, 'utf8')}\n${fs.readFileSync(networksPath, 'utf8')}\n${fs.readFileSync(threadsPath, 'utf8')}\n${fs.readFileSync(lobbyPath, 'utf8')}\n${fs.readFileSync(messageChromePath, 'utf8')}\n${fs.readFileSync(messageTemplatePath, 'utf8')}\n${fs.readFileSync(incrementalPath, 'utf8')}\n${fs.readFileSync(streamingPath, 'utf8')}\n${fs.readFileSync(errorRowPath, 'utf8')}\n${fs.readFileSync(sourcePath, 'utf8')}\n${fs.readFileSync(voiceLatencyPath, 'utf8')}\n${fs.readFileSync(voicePath, 'utf8')}\n${fs.readFileSync(ttsPath, 'utf8')}\n${fs.readFileSync(voiceIntegrationPath, 'utf8')}\n${fs.readFileSync(localRecognitionPath, 'utf8')}\n${fs.readFileSync(historyPath, 'utf8')}\n${fs.readFileSync(contextPath, 'utf8')}`,
   );
 
   const snippet = `${markerStart}

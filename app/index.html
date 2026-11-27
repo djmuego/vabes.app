@@ -19054,6 +19054,100 @@ function renderChatsHubPage(ctx) {
   </div>`;
 }
 
+const DURATION_KEYS = [
+  'dRecognitionMs',
+  'dRequestMs',
+  'dCliStartMs',
+  'dFirstOutputMs',
+  'dAnswerMs',
+  'dTtsRequestMs',
+  'dAudioReadyMs',
+  'dPlayingMs',
+];
+
+function newTurnId() {
+  if (globalThis.crypto?.randomUUID) return globalThis.crypto.randomUUID();
+  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
+    const r = (Math.random() * 16) | 0;
+    return (c === 'x' ? r : (r & 0x3) | 0x8).toString(16);
+  });
+}
+
+/** In the page, pass globalThis.performance; in tests, inject a clock. */
+function createChatsVoiceLatencyTracker(options = {}) {
+  const now = options.now || (() => (typeof performance !== 'undefined' ? performance.now() : Date.now()));
+  const request = options.fetch;
+  const getToken = options.getToken || (() => '');
+  const getEngine = options.getEngine || (() => 'auto');
+  let turnId = null;
+  let t0 = null;
+  const marks = {};
+
+  function reset() {
+    turnId = null;
+    t0 = null;
+    for (const key of Object.keys(marks)) delete marks[key];
+  }
+
+  function mark(stage) {
+    if (!turnId) {
+      turnId = newTurnId();
+      t0 = now();
+    }
+    marks[stage] = now();
+    if (stage === 'recognitionFinal') marks.base = t0;
+  }
+
+  function deltas() {
+    const base = marks.base ?? t0;
+    const ordered = [
+      ['dRecognitionMs', 'recognitionFinal'],
+      ['dRequestMs', 'requestAccepted'],
+      ['dCliStartMs', 'cliStart'],
+      ['dFirstOutputMs', 'firstOutput'],
+      ['dAnswerMs', 'answerComplete'],
+      ['dTtsRequestMs', 'ttsRequest'],
+      ['dAudioReadyMs', 'audioReady'],
+      ['dPlayingMs', 'playing'],
+    ];
+    const out = {};
+    let prev = base;
+    for (const [key, stage] of ordered) {
+      if (marks[stage] == null) continue;
+      const d = Math.max(0, Math.round(marks[stage] - prev));
+      out[key] = d;
+      prev = marks[stage];
+    }
+    return out;
+  }
+
+  async function finish(outcome = 'ok', extra = {}) {
+    if (!turnId || typeof request !== 'function') return { ok: false, skipped: true };
+    const token = getToken();
+    if (!token) return { ok: false, skipped: true };
+    const body = {
+      turnId,
+      engine: String(getEngine() || 'auto').toLowerCase(),
+      outcome,
+      ...deltas(),
+      ...extra,
+    };
+    for (const key of Object.keys(body)) {
+      if (!['turnId', 'engine', 'outcome', 'ttsChunks', ...DURATION_KEYS].includes(key)) delete body[key];
+    }
+    const response = await request('/api/voice-latency-turn', {
+      method: 'POST',
+      cache: 'no-store',
+      headers: { 'content-type': 'application/json', 'x-loops-token': token },
+      body: JSON.stringify(body),
+    });
+    const result = response.ok;
+    reset();
+    return { ok: result };
+  }
+
+  return { mark, finish, reset, get turnId() { return turnId; } };
+}
 /** Browser voice conversation for Chats. Network requests remain with the caller. */
 
 const CHATS_VOICE_SPEAKING_STOP_WORDS = ['стоп', 'подожди', 'хватит', 'тихо', 'stop', 'wait'];
@@ -19146,6 +19240,7 @@ function resolveBargeInMode(raw) {
  *   onWake?: (match: { wakeName: string, command: string }) => void,
  *   onState?: (state: string, detail?: string) => void,
  *   onMicrophoneReady?: (detail: { generation: number }) => void,
+ *   onVoiceLatency?: (stage: string) => void,
  *   setTimer?: (callback: () => void, delay: number) => any,
  *   clearTimer?: (timer: any) => void,
  *   bargeIn?: 'voice' | 'tap' | 'off' | (() => 'voice' | 'tap' | 'off'),
@@ -19290,6 +19385,7 @@ function createChatsVoiceController(options) {
       }
     }
     const replyEpoch = epoch;
+    try { options.onVoiceLatency?.('recognitionFinal'); } catch {}
     notify('thinking');
     if (bargeInMode() === 'voice' && !micMuted) armRecognition(epoch, { thinkingStop: true });
     Promise.resolve()
@@ -21841,7 +21937,24 @@ function refreshChatsTranscriptWhileTerminal(key,threadId){
 let CHATS_VOICE=null;
 let CHATS_VOICE_MODE=null;
 let CHATS_VOICE_CALL=null,CHATS_VOICE_TURN=null;
-let CHATS_VOICE_CHAT=null,CHATS_TTS_BRIDGE=null,CHATS_VOICE_ERROR='';
+let CHATS_VOICE_CHAT=null,CHATS_TTS_BRIDGE=null,CHATS_VOICE_ERROR='',CHATS_VOICE_LATENCY=null;
+function chatsVoiceLatencyTracker(){
+ if(CHATS_VOICE_LATENCY)return CHATS_VOICE_LATENCY;
+ const make=globalThis.VabesChatsHub?.createChatsVoiceLatencyTracker;
+ if(typeof make!=='function')return null;
+ CHATS_VOICE_LATENCY=make({
+  fetch,
+  getToken:()=>TOKEN,
+  getEngine:()=>String(owlVoiceEngineLabel?.()||'auto').toLowerCase(),
+ });
+ return CHATS_VOICE_LATENCY;
+}
+function owlVoiceEngineLabel(){
+ try{
+  const p=JSON.parse(localStorage.getItem('vabes.chats.provider.'+planningHistoryScope(chatsHubProjectKey(),planningMessagesThreadId(chatsHubProjectKey())))||'{}');
+  return p.architectProvider||'auto';
+ }catch{return 'auto';}
+}
 function getChatsTtsBridge(){
  if(CHATS_TTS_BRIDGE)return CHATS_TTS_BRIDGE;
  const make=globalThis.VabesChatsHub?.createChatsVoiceIntegration;
@@ -21851,6 +21964,11 @@ function getChatsTtsBridge(){
   synthesis:globalThis.speechSynthesis,Utterance:globalThis.SpeechSynthesisUtterance,
   onPlayback:event=>{
    try{globalThis.VabesChatSounds?.onSpeech(event);}catch{}
+   try{
+    const lat=chatsVoiceLatencyTracker();
+    if(lat&&event?.state==='preparing')lat.mark('ttsRequest');
+    if(lat&&event?.state==='playing'){lat.mark('audioReady');lat.mark('playing');lat.finish(event?.code?'fail':'ok',{ttsChunks:event?.chunks||1}).catch(()=>{});}
+   }catch{}
    if(event.state==='error')CHATS_VOICE_ERROR=event.code||'speech-failed';
    else if(event.state==='preparing'||event.state==='playing')CHATS_VOICE_ERROR='';
    syncChatsVoiceUi();
@@ -21987,6 +22105,7 @@ function getChatsVoiceController(){
    syncChatsVoiceUi();
   },
   onMicrophoneReady:({generation})=>{if(soundScope)globalThis.VabesChatSounds?.microphoneReady({sessionId:soundScope+':'+generation,ready:true});},
+  onVoiceLatency:stage=>{try{chatsVoiceLatencyTracker()?.mark(stage);}catch{}},
   onTranscript:async spoken=>{
    const key=chatsHubProjectKey();
    const mode=CHATS_VOICE_MODE;
@@ -23438,8 +23557,9 @@ async function bootChatsConvThread(key,threadId,ctx){
   activeChannels:[loadPlanningChannel(key)],
   esc,language:LANG,
   syncSidebarBusy:(conversationId,view)=>{syncChatsConvSidebarDot(key,threadId,view);},
-  onUserAccepted:(text)=>{try{captureChatsVoiceTurn(key,threadId);}catch{}},
+  onUserAccepted:(text)=>{try{captureChatsVoiceTurn(key,threadId);chatsVoiceLatencyTracker()?.mark('requestAccepted');}catch{}},
   onAssistantFinal:(text)=>{
+   try{chatsVoiceLatencyTracker()?.mark('answerComplete');}catch{}
    speakChatsVoiceTurn(CHATS_VOICE_MODE==='call'?CHATS_VOICE_CALL:null,text);
    try{if(globalThis.document?.querySelector?.('vabes-owl')?.pulse)globalThis.document.querySelector('vabes-owl').pulse(2);}catch{}
    try{globalThis.VabesOwlChat?.refresh?.();}catch{}
@@ -23472,7 +23592,7 @@ async function submitProjectPlanningMessageConv(key,bundle,opts){
   activeChannels:[loadPlanningChannel(key)],
   provider:planningRouteToArchitectProvider(loadPlanningChannel(key)),
   mode:loadPlanningArchitectMode(key,threadId),power:loadPlanningExecutorPower(key),
-  onUserAccepted:()=>{try{captureChatsVoiceTurn(key,threadId);}catch{}},
+  onUserAccepted:()=>{try{captureChatsVoiceTurn(key,threadId);chatsVoiceLatencyTracker()?.mark('requestAccepted');}catch{}},
   scrollToEnd:()=>{scrollPlanningChatToEnd();scrollChatsHubToEnd();},
  });
  if(res.ok){clearCompose();return true;}

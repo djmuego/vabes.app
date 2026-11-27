@@ -54,6 +54,7 @@ import { terminalCycleLaunch, terminalCycleScript, terminalCycleSupportsOnce } f
 import { handleChatFiles } from './lib/chats-files.mjs';
 import { resolveChatDispatchDir as resolveChatProjectDir } from './lib/chat-sessions.mjs';
 import { handleMonitorPowerPolicyApi } from './lib/monitor-power-policy-api.mjs';
+import { handleMonitorVoiceLatencyApi } from './lib/monitor-voice-latency-api.mjs';
 import { createProjectCleanup } from './lib/project-cleanup.mjs';
 import { handleMonitorProjectCleanupApi } from './lib/monitor-project-cleanup-api.mjs';
 import { createWindowsPowerPolicy } from './lib/windows-power-policy.mjs';
@@ -2062,6 +2063,9 @@ const server = http.createServer((req, res) => {
       return void dashboardMessageTts.handle(req, res).catch(() => {
         if (!res.headersSent) sendJson(res, { error: 'local-unavailable' }, 503);
       });
+    }
+    if (pathname === '/api/voice-latency-turn' || pathname === '/api/voice-latency-report') {
+      return void handleMonitorVoiceLatencyApi(req, res, { token: TOKEN, port: PORT });
     }
     if (handleHubRoute(req, res, { appDir: here })) return;
     if (conversationApiEnabled(owlBrain?.settings?.())) {

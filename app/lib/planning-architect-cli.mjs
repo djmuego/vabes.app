@@ -785,7 +785,7 @@ export function runPlanningArchitectCli(input = {}) {
     if (payload?.is_error || !reply || !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(sessionId)) {
       return { ok: false, source: channel, message: 'Claude Code не вернул ответ и действующую сессию.' };
     }
-    return { ok: true, source: channel, reply, sessionId, exitCode: run.status || 0 };
+    return { ok: true, source: channel, reply, sessionId, exitCode: run.status || 0, ms };
   }
   const combined = lastMessage || [run.stdout, run.stderr].filter(Boolean).join('\n').trim();
   const reply = normalizeCliReply(channel, combined);

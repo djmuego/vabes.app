@@ -90,6 +90,7 @@ function resolveBargeInMode(raw) {
  *   onWake?: (match: { wakeName: string, command: string }) => void,
  *   onState?: (state: string, detail?: string) => void,
  *   onMicrophoneReady?: (detail: { generation: number }) => void,
+ *   onVoiceLatency?: (stage: string) => void,
  *   setTimer?: (callback: () => void, delay: number) => any,
  *   clearTimer?: (timer: any) => void,
  *   bargeIn?: 'voice' | 'tap' | 'off' | (() => 'voice' | 'tap' | 'off'),
@@ -234,6 +235,7 @@ export function createChatsVoiceController(options) {
       }
     }
     const replyEpoch = epoch;
+    try { options.onVoiceLatency?.('recognitionFinal'); } catch {}
     notify('thinking');
     if (bargeInMode() === 'voice' && !micMuted) armRecognition(epoch, { thinkingStop: true });
     Promise.resolve()
