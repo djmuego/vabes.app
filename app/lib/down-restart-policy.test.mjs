@@ -83,6 +83,15 @@ test('hourly and daily caps emit one limit event per lane per hour', () => {
   assert.equal(again.events.length, 1);
 });
 
+test('daily cap blocks even when the hourly window is fresh', () => {
+  const lane = downLane(18);
+  const spread = Array.from({ length: 8 }, (_, i) => t0 - i * 3 * HOUR);
+  const state = { downSince: { 18: t0 - DAY }, starts: { 18: spread } };
+  const hit = plan([lane], state, base, t0 + 5 * 60_000);
+  assert.deepEqual(hit.start, []);
+  assert.equal(hit.events[0]?.type, 'limit');
+});
+
 test('pace picks longest down first and respects perTick and low memory', () => {
   const lanes = [downLane(18), downLane(16), downLane(17), downLane(19)];
   let state = {};
