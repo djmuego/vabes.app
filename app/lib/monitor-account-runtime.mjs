@@ -49,7 +49,8 @@ export async function createMonitorAccountRuntime({ dataDir, baseURL, secret, se
       secret: secret || localSecret(dataDir), baseURL, sendMail, localPassword: passwordOn,
     });
     const accountApi = createAccountApi({ auth: account.auth, profiles: account.profiles,
-      baseURL, mailReady: account.mailReady, license, accountDataDir: dataDir, localPassword: passwordOn });
+      baseURL, mailReady: account.mailReady, license, webmoonActions: license?.webmoonActions ?? null,
+      accountDataDir: dataDir, localPassword: passwordOn });
     return { available: true, reason: null, handle: createAccountNodeHandler({ auth: account.auth, accountApi, baseURL, localPassword: passwordOn }),
       close: account.close };
   } catch (error) {

@@ -36,7 +36,15 @@ async function readJson(request, maxBytes = 16 * 1024) {
   return value;
 }
 
-export function createAccountApi({ auth, profiles, baseURL, mailReady = false, license = createWebmoonLicenseBridge(), accountDataDir = null, localPassword = false }) {
+export function licenseViewForClient(license) {
+  if (typeof license?.localEntitlement === 'function') return license.localEntitlement();
+  return { state: 'unknown', mode: 'restricted', edition: null, reason: 'webmoon-contract-unavailable' };
+}
+
+export function createAccountApi({
+  auth, profiles, baseURL, mailReady = false, license = createWebmoonLicenseBridge(),
+  accountDataDir = null, localPassword = false, webmoonActions = null,
+}) {
   const origin = new URL(baseURL).origin;
   const features = Object.freeze({
     localPassword: localPassword === true,
@@ -57,8 +65,6 @@ export function createAccountApi({ auth, profiles, baseURL, mailReady = false, l
 
     async function handleLocalProfileRoutes() {
       if (url.pathname === '/api/account/me' && request.method === 'GET') {
-        const base = { state: 'unknown', reason: 'signed-out', entitlements: [] };
-        const entitlement = typeof license.localEntitlement === 'function' ? license.localEntitlement() : null;
         const profile = localProfileId ? profiles.get(localProfileId) : null;
         return json({
           mode: 'local',
@@ -66,7 +72,8 @@ export function createAccountApi({ auth, profiles, baseURL, mailReady = false, l
           profile,
           features,
           ...(profile ? { audience: projectFarmAudience(profile, { authenticated: false }) } : {}),
-          license: entitlement ? { ...base, entitlement } : base,
+          license: licenseViewForClient(license),
+          licenseConfigured: license.configured,
         });
       }
       if (!localProfileId) return null;
@@ -95,6 +102,39 @@ export function createAccountApi({ auth, profiles, baseURL, mailReady = false, l
       return null;
     }
 
+    async function handleWebmoonRoutes() {
+      if (!url.pathname.startsWith('/api/account/webmoon/')) return null;
+      if (!webmoonActions || !license.configured) {
+        return json({ error: 'webmoon-contract-unavailable', license: licenseViewForClient(license) }, 503);
+      }
+      if (url.pathname === '/api/account/webmoon/link/start' && request.method === 'POST') {
+        const result = await webmoonActions.startLink();
+        return json(result, result.ok ? 200 : 502);
+      }
+      if (url.pathname === '/api/account/webmoon/link/claim' && request.method === 'POST') {
+        const { linkId } = await readJson(request, 4096);
+        const result = await webmoonActions.claimLink(linkId);
+        if (result.status === 'approved' && result.uid && typeof profiles.linkWebmoonUid === 'function') {
+          profiles.linkWebmoonUid(result.uid);
+        }
+        const view = licenseViewForClient(license);
+        if (result.status === 'approved') return json({ ok: true, status: 'approved', license: view });
+        if (result.status === 'pending') return json({ ...result, license: view });
+        return json({ ...result, license: view }, 409);
+      }
+      if (url.pathname === '/api/account/webmoon/refresh' && request.method === 'POST') {
+        const result = await webmoonActions.refreshRights();
+        const view = licenseViewForClient(license);
+        return json({ ...result, license: view }, result.ok ? 200 : 502);
+      }
+      if (url.pathname === '/api/account/webmoon/unlink' && request.method === 'POST') {
+        const result = await webmoonActions.unlinkDevice();
+        const view = licenseViewForClient(license);
+        return json({ ...result, license: view }, result.ok ? 200 : 502);
+      }
+      return json({ error: 'not-found' }, 404);
+    }
+
     if (!session?.user) {
       if (url.pathname === '/api/account/me' && request.method === 'GET') {
         try { return await handleLocalProfileRoutes(); }
@@ -107,6 +147,8 @@ export function createAccountApi({ auth, profiles, baseURL, mailReady = false, l
       try {
         const local = await handleLocalProfileRoutes();
         if (local) return local;
+        const webmoon = await handleWebmoonRoutes();
+        if (webmoon) return webmoon;
       } catch (error) {
         if (error instanceof RangeError) return json({ error: 'invalid-size-or-value' }, 400);
         if (error instanceof TypeError || error instanceof SyntaxError) return json({ error: 'invalid-request' }, 400);
@@ -118,14 +160,15 @@ export function createAccountApi({ auth, profiles, baseURL, mailReady = false, l
     try {
       if (url.pathname === '/api/account/me' && request.method === 'GET') {
         const profile = profiles.get(id);
-        const licenseStatus = await license.status(id);
         const capabilities = typeof accountDataDir === 'string' && accountDataDir
           ? capabilitiesForUser(accountDataDir, session.user.email, { licenseConfigured: license.configured })
           : undefined;
         return json({
           mode: 'account', authenticated: true, user: {
             id, name: session.user.name, email: session.user.email, emailVerified: Boolean(session.user.emailVerified),
-          }, profile, features, audience: projectFarmAudience(profile, { authenticated: true }), license: licenseStatus,
+          }, profile, features, audience: projectFarmAudience(profile, { authenticated: true }),
+          license: licenseViewForClient(license),
+          licenseConfigured: license.configured,
           ...(capabilities ? { capabilities } : {}),
         });
       }
@@ -152,14 +195,16 @@ export function createAccountApi({ auth, profiles, baseURL, mailReady = false, l
         }
       }
       if (url.pathname === '/api/account/license') {
-        if (request.method === 'GET') return json({ license: await license.status(id) });
-        if (!license.configured) return json({ error: 'webmoon-contract-unavailable', license: await license.status(id) }, 503);
+        if (request.method === 'GET') return json({ license: licenseViewForClient(license), licenseConfigured: license.configured });
+        if (!license.configured) return json({ error: 'webmoon-contract-unavailable', license: licenseViewForClient(license) }, 503);
         if (request.method === 'DELETE') return json({ license: await license.revoke(id) });
         if (request.method === 'POST') {
           const { key } = await readJson(request, 1024);
           return json({ license: await license.activate(id, key) });
         }
       }
+      const webmoon = await handleWebmoonRoutes();
+      if (webmoon) return webmoon;
       return json({ error: 'not-found' }, 404);
     } catch (error) {
       if (error instanceof RangeError) return json({ error: 'invalid-size-or-value' }, 400);

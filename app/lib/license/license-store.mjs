@@ -68,5 +68,9 @@ export function createLicenseStore(owlDir) {
         return null;
       }
     },
+    clearToken() {
+      try { if (fs.existsSync(tokenFile)) fs.unlinkSync(tokenFile); } catch {}
+      return { ok: true };
+    },
   };
 }

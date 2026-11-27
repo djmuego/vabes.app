@@ -15,6 +15,7 @@ const ASSETS = new Map([
   ['/account/', { file: new URL('../account/index.html', import.meta.url), type: 'text/html; charset=utf-8' }],
   ['/account/account.js', { file: new URL('../account/account.js', import.meta.url), type: 'text/javascript; charset=utf-8' }],
   ['/account/account.css', { file: new URL('../account/account.css', import.meta.url), type: 'text/css; charset=utf-8' }],
+  ['/account/account-link-flow.mjs', { file: new URL('./account-link-flow.mjs', import.meta.url), type: 'text/javascript; charset=utf-8' }],
 ]);
 
 export function createAccountNodeHandler({ auth, accountApi, baseURL, localPassword = false }) {
