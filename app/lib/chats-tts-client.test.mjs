@@ -531,6 +531,19 @@ const wavResponse = (bytes = new Uint8Array([82, 73, 70, 70, 1, 2])) => new Resp
   status: 200,
   headers: { 'content-type': 'audio/wav' },
 });
+const minimalWavBody = () => {
+  const bytes = new Uint8Array(48);
+  bytes.set([82, 73, 70, 70], 0);
+  bytes.set([87, 65, 86, 69], 8);
+  return bytes;
+};
+const localPlayThrough = (audio) => {
+  queueMicrotask(() => {
+    audio.emit('playing');
+    audio.emit('ended');
+  });
+  return Promise.resolve();
+};
 
 test('local: asks /api/tts with token and JSON body, not /api/owl', async () => {
   const h = harness({ settings: settings({ provider: 'local' }), fetch: () => wavResponse() });
@@ -590,7 +603,8 @@ test('local: nine consecutive 409 answers busy and never falls back', async () =
 test('local: mpeg from /api/tts is invalid-audio', async () => {
   const h = harness({
     settings: settings({ provider: 'local' }),
-    fetch: () => new Response(new Uint8Array([82, 73, 70, 70, 1, 2, 3, 4]), {
+    play: localPlayThrough,
+    fetch: () => new Response(minimalWavBody(), {
       status: 200,
       headers: { 'content-type': 'audio/mpeg' },
     }),
