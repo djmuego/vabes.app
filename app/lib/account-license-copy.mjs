@@ -31,6 +31,13 @@ const COPY = {
     unlink: { ru: 'Отвязать это устройство', en: 'Unlink this device' },
     cancelLink: { ru: 'Отменить', en: 'Cancel' },
     notConfigured: { ru: 'Подключение WebMoon ещё не настроено.', en: 'WebMoon is not configured yet.' },
+    linkCodePrefix: { ru: 'Код устройства:', en: 'Device code:' },
+    localPasswordOff: {
+      ru: 'Вход по паролю в Vabes отключён. Подключите WebMoon для активации.',
+      en: 'Password sign-in in Vabes is off. Connect WebMoon to activate.',
+    },
+    localProfile: { ru: 'Локальный профиль', en: 'Local profile' },
+    webmoonIdentity: { ru: 'Идентификация — через WebMoon', en: 'Identity via WebMoon' },
   },
 };
 

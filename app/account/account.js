@@ -1,4 +1,5 @@
 import { reduceAccountLinkFlow, isLinkFlowTerminal } from '/account/account-link-flow.mjs';
+import { formatLicenseInstant, licenseCopy } from '/account/account-license-copy.mjs';
 
 const $ = id => document.getElementById(id);
 const notice = $('accountNotice');
@@ -13,26 +14,20 @@ let features = {};
 let cabinetUrl = null;
 let linkFlow = reduceAccountLinkFlow({ phase: 'idle' }, { type: 'reset' });
 let pollTimer = null;
+let pageLocale = 'ru';
 
-const STATE_LABEL = {
-  unactivated: 'Не активировано', trial: 'Пробный период', full: 'Активна', expired: 'Срок истёк',
-  'offline-grace': 'Автономный режим', error: 'Ошибка проверки', unknown: 'Статус неизвестен',
-};
-const REASON_LABEL = {
-  clock: 'Системные часы отстают.',
-  'trial-ended': 'Пробный период закончился.',
-  'offline-ended': 'Автономный срок истёк.',
-  'updates-ended': 'Срок обновлений для этой сборки истёк.',
-  'refresh-failed': 'Не удалось обновить права. Работа в автономном режиме.',
-  invalid: 'Не удалось проверить сертификат прав.',
-  denied: 'Подключение отклонено в кабинете WebMoon.',
-  expired: 'Код подтверждения истёк.',
-  'device_limit': 'Достигнут лимит устройств.',
-  network: 'Нет связи с WebMoon. Это не означает неверный ключ.',
-  malformed: 'Ответ WebMoon не распознан.',
-  revoked: 'Права отозваны на этом устройстве.',
-  'webmoon-contract-unavailable': 'Подключение WebMoon ещё не настроено.',
-};
+function localePrefix() { return String(pageLocale || 'ru').toLowerCase().startsWith('en') ? 'en' : 'ru'; }
+function LState(key) { return licenseCopy(key, localePrefix(), 'state'); }
+function LReason(key) { return licenseCopy(key, localePrefix(), 'reason'); }
+function LAction(key) { return licenseCopy(key, localePrefix(), 'actions'); }
+
+function applyLicenseActionLabels() {
+  $('webmoonSignIn').textContent = LAction('signInWebmoon');
+  $('webmoonRefresh').textContent = LAction('refresh');
+  $('webmoonCabinet').textContent = LAction('manageCabinet');
+  $('webmoonUnlink').textContent = LAction('unlink');
+  $('linkCancel').textContent = LAction('cancelLink');
+}
 
 function announce(message, error = false) {
   notice.textContent = message;
@@ -51,7 +46,7 @@ async function request(path, options = {}) {
       'sign-in-required': 'Войдите в аккаунт.',
       'invalid-request': 'Проверьте введённые данные.',
       'invalid-size-or-value': 'Проверьте размер файла и значения полей.',
-      'webmoon-contract-unavailable': 'Подключение WebMoon ещё не настроено.',
+      'webmoon-contract-unavailable': LAction('notConfigured'),
     };
     const err = new Error(errors[data.error] || data.message || data.code || 'Не удалось выполнить действие.');
     err.code = data.code || data.error;
@@ -80,11 +75,7 @@ function setFormValue(form, name, value) {
 }
 function splitList(value) { return value.split(',').map(item => item.trim()).filter(Boolean); }
 
-function formatIso(iso) {
-  if (!iso) return '—';
-  const d = new Date(iso);
-  return Number.isNaN(d.getTime()) ? '—' : d.toLocaleString('ru-RU', { dateStyle: 'medium', timeStyle: 'short' });
-}
+function formatIso(iso) { return formatLicenseInstant(iso, localePrefix()); }
 
 function renderAvatar(profile, displayName) {
   const image = $('avatarPreview');
@@ -104,14 +95,14 @@ function setLicenseActionsDisabled(disabled, hint) {
   }
   const hintEl = $('licenseConfigureHint');
   if (hintEl) {
-    hintEl.textContent = disabled ? (hint || 'Подключение WebMoon ещё не настроено.') : '';
+    hintEl.textContent = disabled ? (hint || LAction('notConfigured')) : '';
     hintEl.hidden = !disabled;
   }
 }
 
 function renderLicensePanel(license, configured) {
   const view = license && typeof license === 'object' ? license : { state: 'unknown' };
-  $('licenseStateText').textContent = STATE_LABEL[view.state] || STATE_LABEL.unknown;
+  $('licenseStateText').textContent = LState(view.state) || LState('unknown');
   const badge = $('editionBadge');
   if (view.edition) {
     badge.textContent = view.edition;
@@ -121,21 +112,21 @@ function renderLicensePanel(license, configured) {
   $('licenseOfflineUntil').textContent = formatIso(view.offlineUntil);
   $('licenseNextRefresh').textContent = formatIso(view.nextRefreshAt);
   $('licenseDeviceName').textContent = view.devices?.current?.label || '—';
-  const reasonLine = view.reason ? (REASON_LABEL[view.reason] || view.reason) : '';
+  const reasonLine = view.reason ? (LReason(view.reason) || view.reason) : '';
   $('licenseReason').textContent = reasonLine;
   setLicenseActionsDisabled(!configured);
   const codeEl = $('linkUserCode');
   if (linkFlow.phase === 'code_shown' || linkFlow.phase === 'polling') {
     codeEl.hidden = !linkFlow.userCode;
-    codeEl.textContent = linkFlow.userCode ? `Код устройства: ${linkFlow.userCode}` : '';
+    codeEl.textContent = linkFlow.userCode ? `${LAction('linkCodePrefix')} ${linkFlow.userCode}` : '';
     $('linkCancel').hidden = false;
   } else {
     codeEl.hidden = true;
     $('linkCancel').hidden = true;
   }
-  if (linkFlow.phase === 'network_error') $('licenseReason').textContent = REASON_LABEL.network;
+  if (linkFlow.phase === 'network_error') $('licenseReason').textContent = LReason('network');
   if (linkFlow.errorCode === 'device_limit' && linkFlow.manageUri) {
-    $('licenseReason').textContent = `${REASON_LABEL['device_limit']} ${linkFlow.manageUri}`;
+    $('licenseReason').textContent = `${LReason('device_limit')} ${linkFlow.manageUri}`;
   }
 }
 
@@ -187,13 +178,15 @@ function hideLocalPasswordUi() {
   if (!signedOut.querySelector('.local-password-off')) {
     const note = document.createElement('p');
     note.className = 'small local-password-off';
-    note.textContent = 'Вход по паролю в Vabes отключён. Подключите WebMoon для активации.';
+    note.textContent = LAction('localPasswordOff');
     signedOut.appendChild(note);
   }
 }
 
 function render(data) {
   features = data.features || {};
+  pageLocale = data.profile?.locale || 'ru';
+  applyLicenseActionLabels();
   const localMode = data.mode === 'local';
   const authenticated = Boolean(data.authenticated && data.user);
   signedOut.hidden = authenticated || localMode;
@@ -213,10 +206,10 @@ function render(data) {
   const profile = data.profile || {};
   const displayName = profile.displayName || data.user?.name || 'Профиль';
   $('accountName').textContent = displayName;
-  $('accountEmail').textContent = data.user?.email || (localMode ? 'Локальный профиль' : '');
+  $('accountEmail').textContent = data.user?.email || (localMode ? LAction('localProfile') : '');
   $('verificationStatus').textContent = features.emailVerification && data.user
     ? (data.user.emailVerified ? 'Почта подтверждена' : 'Проверьте почту для подтверждения')
-    : (localMode ? 'Идентификация — через WebMoon' : 'Подтверждение почты недоступно.');
+    : (localMode ? LAction('webmoonIdentity') : 'Подтверждение почты недоступно.');
   for (const name of ['displayName', 'locale', 'timezone', 'experience']) {
     setFormValue(profileForm, name, profile[name] || (name === 'displayName' ? displayName : ''));
   }
@@ -359,7 +352,7 @@ $('removeAvatar').addEventListener('click', () => void run(async () => {
 }, 'Фото удалено.'));
 
 $('webmoonSignIn')?.addEventListener('click', () => void run(async () => {
-  if (!features.licenseActivation) throw new Error('Подключение WebMoon ещё не настроено.');
+  if (!features.licenseActivation) throw new Error(LAction('notConfigured'));
   const started = await request('/api/account/webmoon/link/start', { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' });
   if (!started.ok) throw new Error(started.code || 'Не удалось начать вход.');
   linkFlow = reduceAccountLinkFlow(linkFlow, {

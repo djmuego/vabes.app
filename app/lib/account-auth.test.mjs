@@ -126,6 +126,32 @@ test('account API requires a session and a same-origin mutation; it never confir
   } finally { account.close(); }
 });
 
+test('me JSON shape includes license projection and password feature flags', async () => {
+  const account = await createAccountAuth({ databasePath: ':memory:', secret: randomBytes(32).toString('base64url'), baseURL, localPassword: false });
+  try {
+    const license = {
+      configured: true,
+      localEntitlement: () => ({
+        state: 'trial', mode: 'full', edition: 'Pro', reason: null,
+        updatesUntil: null, offlineUntil: null, nextRefreshAt: null, devices: { current: { label: 'TestPC' } },
+      }),
+    };
+    const handle = createAccountApi({
+      auth: account.auth, profiles: account.profiles, baseURL, localPassword: false, license,
+    });
+    const me = await (await handle(new Request(baseURL + '/api/account/me'))).json();
+    assert.equal(me.mode, 'local');
+    assert.equal(me.authenticated, false);
+    assert.equal(me.features.localPassword, false);
+    assert.equal(me.features.passwordRecovery, false);
+    assert.equal(me.licenseConfigured, true);
+    assert.equal(me.license.state, 'trial');
+    assert.equal(me.license.edition, 'Pro');
+    assert.equal(me.license.devices.current.label, 'TestPC');
+    assert.doesNotMatch(JSON.stringify(me), /eyJ[a-zA-Z0-9_-]+\.[a-zA-Z0-9_-]+\./);
+  } finally { account.close(); }
+});
+
 test('license bridge stays unknown without a confirmed verification adapter', async () => {
   let called = 0;
   const transport = {
