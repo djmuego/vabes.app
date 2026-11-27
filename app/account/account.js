@@ -77,16 +77,37 @@
     $('revokeLicense').disabled = !features.licenseActivation || !['active', 'offline-grace', 'read-only'].includes(license?.state);
   }
 
+  function hideLocalPasswordUi() {
+    if (features.localPassword) return;
+    for (const id of ['signInForm', 'signUpForm', 'resetForm']) {
+      const el = $(id);
+      if (el) el.remove();
+    }
+    const tabs = signedOut.querySelector('.auth-tabs');
+    if (tabs) tabs.remove();
+    $('resetRequest')?.remove();
+    $('passwordForm')?.remove();
+    if (!signedOut.querySelector('.local-password-off')) {
+      const note = document.createElement('p');
+      note.className = 'small local-password-off';
+      note.textContent = 'Вход по паролю в Vabes отключён. Используйте вход через WebMoon, когда он будет подключён.';
+      signedOut.appendChild(note);
+    }
+  }
+
   function render(data) {
     features = data.features || {};
     const authenticated = Boolean(data.authenticated && data.user);
     signedOut.hidden = authenticated;
     signedIn.hidden = !authenticated;
     $('resetRequest').hidden = !features.passwordRecovery;
+    hideLocalPasswordUi();
     if (!authenticated) {
       currentUserId = null;
       renderAvatar(null, 'V');
-      authTab(new URLSearchParams(location.search).has('token') && features.passwordRecovery ? 'reset' : 'signin');
+      if (features.localPassword) {
+        authTab(new URLSearchParams(location.search).has('token') && features.passwordRecovery ? 'reset' : 'signin');
+      }
       return;
     }
     currentUserId = data.user.id;

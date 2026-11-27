@@ -36,9 +36,14 @@ async function readJson(request, maxBytes = 16 * 1024) {
   return value;
 }
 
-export function createAccountApi({ auth, profiles, baseURL, mailReady = false, license = createWebmoonLicenseBridge(), accountDataDir = null }) {
+export function createAccountApi({ auth, profiles, baseURL, mailReady = false, license = createWebmoonLicenseBridge(), accountDataDir = null, localPassword = false }) {
   const origin = new URL(baseURL).origin;
-  const features = Object.freeze({ emailVerification: mailReady, passwordRecovery: mailReady, licenseActivation: license.configured });
+  const features = Object.freeze({
+    localPassword: localPassword === true,
+    emailVerification: mailReady && localPassword === true,
+    passwordRecovery: mailReady && localPassword === true,
+    licenseActivation: license.configured,
+  });
   return async function handle(request) {
     const url = new URL(request.url);
     if (url.origin !== origin || !url.pathname.startsWith('/api/account/')) return json({ error: 'not-found' }, 404);

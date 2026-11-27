@@ -82,6 +82,7 @@ const DEFAULTS = Object.freeze({
   forwardDefault: 'vabes',
   licenseActive: false,
   license: { enforcement: 'off' },
+  account: { localPassword: false },
   mcp: { enabled: true, privacy: false, primaryConnector: false },
   planning: {
     architectChannel: PLANNING_DEFAULT_ARCHITECT_CHANNEL,
@@ -452,6 +453,7 @@ export function createOwlBrain(options) {
       reasoning,
       workspace: normalizeWorkspaceSettings(raw.workspace),
       chat: { serviceV2: raw.chat?.serviceV2 === true },
+      account: { localPassword: raw.account?.localPassword === true },
       ownerCommands: raw.ownerCommands !== false,
     };
   }

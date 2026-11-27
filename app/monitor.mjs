@@ -1625,6 +1625,7 @@ const accountRuntime = await createMonitorAccountRuntime({
   baseURL: `http://127.0.0.1:${PORT}`,
   log: slog,
   license: accountLicense,
+  localPassword: owlBrain.settings().account?.localPassword === true,
 });
 const chatImageRuntime = createMonitorChatImageRuntime({ token: TOKEN, projects: () => cfg.projects || {}, settings: () => owlBrain.settings(), appDir: here, port: PORT });
 chatImageRuntime.start();
