@@ -20,6 +20,15 @@ test('resolveOwlVoiceRoute: auto falls back without key', () => {
   });
 });
 
+test('resolveOwlVoiceRoute: local uses browser path with user-local intent', () => {
+  for (const elevenConfigured of [true, false]) {
+    assert.deepEqual(resolveOwlVoiceRoute({ provider: 'local', elevenConfigured }), {
+      path: 'browser',
+      intent: 'user-local',
+    });
+  }
+});
+
 test('describeOwlVoicePlayback: daily-limit reason in RU', () => {
   const d = describeOwlVoicePlayback({ path: 'browser', fallbackCode: 'daily-limit', lang: 'ru' });
   assert.equal(d.engine, 'browser');

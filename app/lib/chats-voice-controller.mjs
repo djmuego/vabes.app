@@ -31,6 +31,7 @@ let activeMicrophoneOwner = null;
  *   wakeNames?: string[] | (() => string[]),
  *   onWake?: (match: { wakeName: string, command: string }) => void,
  *   onState?: (state: string, detail?: string) => void,
+ *   onMicrophoneReady?: (detail: { generation: number }) => void,
  *   setTimer?: (callback: () => void, delay: number) => any,
  *   clearTimer?: (timer: any) => void,
  * }} options
@@ -95,6 +96,7 @@ export function createChatsVoiceController(options) {
     const current = recognition;
     recognition = null;
     if (!current) return;
+    current.onstart = null;
     current.onresult = null;
     current.onerror = null;
     current.onend = null;
@@ -123,6 +125,10 @@ export function createChatsVoiceController(options) {
     rec.interimResults = false;
     rec.maxAlternatives = 1;
     let captured = false;
+    rec.onstart = () => {
+      if (!active || disposed || epoch !== generation || recognition !== rec || micMuted || document?.hidden) return;
+      try { options.onMicrophoneReady?.({ generation: epoch }); } catch {}
+    };
     rec.onresult = (event) => {
       if (captured || !active || epoch !== generation || recognition !== rec) return;
       let transcript = '';

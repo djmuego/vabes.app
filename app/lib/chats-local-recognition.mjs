@@ -33,6 +33,7 @@ export function createLocalRecognitionClass({
     continuous = false;
     interimResults = false;
     maxAlternatives = 1;
+    onstart = null;
     onresult = null;
     onerror = null;
     onend = null;
@@ -105,6 +106,9 @@ export function createLocalRecognitionClass({
       const result = await this.post({ op: 'start', language: this.lang.startsWith('en') ? 'en' : 'ru' });
       if (!this.active) { void this.post({ op: 'stop', sessionId: result.sessionId }).catch(() => {}); return; }
       this.sessionId = result.sessionId;
+      if (this.context?.state === 'running' && typeof this.sessionId === 'string' && this.sessionId) {
+        try { this.onstart?.(); } catch {}
+      }
       for (const frame of this.frames.splice(0)) this.sendFrame(frame);
     }
 
@@ -139,6 +143,9 @@ export function createLocalRecognitionClass({
         native.continuous = this.continuous;
         native.interimResults = this.interimResults;
         native.maxAlternatives = this.maxAlternatives;
+        native.onstart = () => {
+          if (this.active && this.native === native) try { this.onstart?.(); } catch {}
+        };
         native.onresult = (event) => this.onresult?.(event);
         native.onerror = (event) => this.onerror?.(event);
         native.onend = () => this.onend?.();

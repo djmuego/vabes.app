@@ -11,6 +11,7 @@ const FALLBACK_RU = Object.freeze({
   'play-failed': 'голос браузера: не удалось воспроизвести ElevenLabs',
   'user-off': 'без озвучки',
   'user-browser': 'голос браузера: выбран в настройках',
+  'user-local': 'голос браузера: локальный голос работает в чате и в звонке',
   'no-eleven-key': 'голос браузера: ключа ElevenLabs нет',
 });
 
@@ -25,6 +26,7 @@ const FALLBACK_EN = Object.freeze({
   'play-failed': 'browser voice: could not play ElevenLabs audio',
   'user-off': 'voice off',
   'user-browser': 'browser voice: selected in settings',
+  'user-local': 'browser voice: the local voice works in chat and in calls',
   'no-eleven-key': 'browser voice: no ElevenLabs key',
 });
 
@@ -36,6 +38,7 @@ export function resolveOwlVoiceRoute({ provider = 'auto', elevenConfigured = fal
   const v = String(provider || 'auto').toLowerCase();
   if (v === 'off') return { path: 'off', intent: 'user-off' };
   if (v === 'browser') return { path: 'browser', intent: 'user-browser' };
+  if (v === 'local') return { path: 'browser', intent: 'user-local' };
   if (elevenConfigured && v !== 'browser') return { path: 'eleven', intent: 'eleven-ready' };
   return { path: 'browser', intent: 'no-eleven-key' };
 }

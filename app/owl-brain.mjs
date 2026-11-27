@@ -75,7 +75,7 @@ const DEFAULTS = Object.freeze({
   gemini: { model: 'gemini-flash-latest', temperature: 0.6, apiEnabled: false },
   deepseek: { model: 'deepseek-chat', balanceManual: '', balance: null },
   voice: {
-    provider: 'auto', // auto: ElevenLabs при ключе, иначе голос браузера · elevenlabs · browser · off
+    provider: 'auto', // auto: ElevenLabs при ключе, иначе голос браузера · elevenlabs · browser · local · off
     model: 'eleven_flash_v2_5', voiceRu: 'D5RRIJYa9pFwxiSpbGbR', voiceEn: 'D5RRIJYa9pFwxiSpbGbR',
     speed: 1.0, stability: 0.45, similarity: 0.8, style: 0.15,
     speakReplies: true, speakEvents: true, speakEventsMode: 'important', dailyChars: 20000,
@@ -564,7 +564,7 @@ export function createOwlBrain(options) {
       next.deepseek.model = m;
     }
     if (ds.balanceManual != null) next.deepseek.balanceManual = oneLine(ds.balanceManual, 80);
-    if (v.provider != null) { if (!['auto', 'elevenlabs', 'browser', 'off'].includes(v.provider)) throw new OwlError('invalid-provider', 'provider'); next.voice.provider = v.provider; }
+    if (v.provider != null) { if (!['auto', 'elevenlabs', 'browser', 'local', 'off'].includes(v.provider)) throw new OwlError('invalid-provider', 'provider'); next.voice.provider = v.provider; }
     if (v.model != null) { const m = String(v.model).trim(); if (!MODEL_RX.test(m)) throw new OwlError('invalid-model', lang === 'en' ? 'Invalid voice model id.' : 'Неверное имя модели голоса.'); next.voice.model = m; }
     for (const f of ['voiceRu', 'voiceEn']) if (v[f] != null) { const id = String(v[f]).trim(); if (!VOICE_RX.test(id)) throw new OwlError('invalid-voice', lang === 'en' ? 'Invalid voice id.' : 'Неверный ID голоса.'); next.voice[f] = id; }
     if (v.speed != null) next.voice.speed = clamp(v.speed, 0.7, 1.2, 1);
@@ -1159,7 +1159,7 @@ export function createOwlBrain(options) {
     const text = oneLine(body.text, 900);
     if (!text) throw new OwlError('empty', 'empty');
     const s = settings().voice;
-    if (s.provider === 'off' || s.provider === 'browser') throw new OwlError('provider-browser', 'browser voice selected', 409);
+    if (s.provider === 'off' || s.provider === 'browser' || s.provider === 'local') throw new OwlError('provider-browser', 'browser voice selected', 409);
     const k = keyOf('eleven'); if (!k) throw new OwlError('no-key', tr(lang, 'noElevenKey'), 409);
     const voiceId = VOICE_RX.test(String(body.voice || '')) ? String(body.voice) : (lang === 'en' ? s.voiceEn : s.voiceRu) || DEFAULTS.voice.voiceRu;
     const model = MODEL_RX.test(String(body.model || '')) ? String(body.model) : s.model || DEFAULTS.voice.model;
