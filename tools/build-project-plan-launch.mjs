@@ -19,6 +19,7 @@ export function embedProjectPlanLaunch({ root = defaultRoot, htmlPath, write = t
   const sourcePath = path.join(root, 'app', 'lib', 'project-plan-launch.mjs');
   const targetHtml = htmlPath ?? path.join(root, 'app', 'index.html');
   const priorityPath = path.join(root, 'app', 'lib', 'project-priority.mjs');
+  const navPath = path.join(root, 'app', 'lib', 'project-nav-model.mjs');
   const tasksPath = path.join(root, 'app', 'lib', 'plan-project-tasks.mjs');
   const chatChromePath = path.join(root, 'app', 'lib', 'chat-message-chrome.mjs');
   const planningComposePath = path.join(root, 'app', 'lib', 'planning-compose-options.mjs');
@@ -27,6 +28,8 @@ export function embedProjectPlanLaunch({ root = defaultRoot, htmlPath, write = t
   const architectScopePath = path.join(root, 'app', 'lib', 'planning-architect-scope.mjs');
   const body =
     stripModuleSyntax(fs.readFileSync(priorityPath, 'utf8')) +
+    '\n' +
+    stripModuleSyntax(fs.readFileSync(navPath, 'utf8')) +
     '\n' +
     stripModuleSyntax(fs.readFileSync(tasksPath, 'utf8')) +
     '\n' +
@@ -47,6 +50,7 @@ export function embedProjectPlanLaunch({ root = defaultRoot, htmlPath, write = t
 (() => {
 ${body}
 globalThis.VabesProjectPlanLaunch = Object.freeze({
+  buildProjectTaskRows,
   PLANNING_SUPERHEROES,
   PROJECT_PRIORITY_TIERS,
   PROJECT_PRIORITY_DEFAULT_RANK,
@@ -124,6 +128,9 @@ globalThis.VabesProjectPlanLaunch = Object.freeze({
   projectAgentChatThreads,
   trimPlanningMessagesForStore,
   renderAgentNetworkStripHTML,
+  projectNavModel,
+  resolveLegacyProjectSub,
+  nextActions,
 });
 })();
 </script>
