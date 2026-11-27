@@ -1,0 +1,7 @@
+[
+  { "file": "app/lib/owl-chat-drawer-bind.mjs", "text": "shell: shell(),", "count": 1 },
+  { "file": "app/lib/planning-architect-cli.mjs", "text": "shell: spawnShellForExe(winPath),", "count": 2 },
+  { "file": "app/lib/planning-architect-cli.mjs", "text": "shell: spawnShellForExe(fixed),", "count": 2 },
+  { "file": "app/lib/planning-architect-cli.mjs", "text": "shell: spawnShellForExe(entry),", "count": 2 },
+  { "file": "app/lib/planning-architect-cli.mjs", "text": "shell: useShell,", "count": 1 }
+]
