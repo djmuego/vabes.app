@@ -241,3 +241,29 @@ test('unreadable watch file is skipped', async () => {
   );
   assert.equal(r.code, 0);
 });
+
+test('revive-every 5 min fires twice in 11 min wait', async () => {
+  let t = 0;
+  let calls = 0;
+  const deps = {
+    now: () => t,
+    sleep: async (ms) => {
+      const at = t;
+      if (at >= 5 * 60 * 1000 && at < 6 * 60 * 1000) calls++;
+      if (at >= 10 * 60 * 1000 && at < 11 * 60 * 1000) calls++;
+      t += ms;
+    },
+    exists: () => false,
+  };
+  await waitLoop(
+    {
+      minutes: 11,
+      stepSeconds: 60,
+      reviveEveryMinutes: 5,
+      reviveSelf: 'cursor-loop',
+      reviveSiblings: [path.join(os.tmpdir(), 'no-such-loop')],
+    },
+    deps,
+  );
+  assert.equal(calls, 2);
+});

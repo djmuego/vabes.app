@@ -5,5 +5,10 @@
     "docs\\audit-2026-11-11\\night-1115\\RULINGS.en.md"
   ],
   "board": "BOARD.md",
-  "boardPattern": " (READY|BASELINE|NEED-WORK) "
+  "boardPattern": " (READY|BASELINE|NEED-WORK) ",
+  "siblings": [
+    "tools\\cursor-loop",
+    "tools\\claude-sonnet-loop"
+  ],
+  "reviveEveryMinutes": 5
 }
