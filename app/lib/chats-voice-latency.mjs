@@ -9,6 +9,8 @@ const DURATION_KEYS = [
   'dPlayingMs',
 ];
 
+const ENGINE_SET = new Set(['cursor', 'codex', 'claude', 'local', 'auto']);
+
 function newTurnId() {
   if (globalThis.crypto?.randomUUID) return globalThis.crypto.randomUUID();
   return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
@@ -40,12 +42,19 @@ export function createChatsVoiceLatencyTracker(options = {}) {
   }
 
   function mark(stage) {
+    if (stage === 'recognitionFinal') {
+      reset();
+      turnId = newTurnId();
+      t0 = now();
+      marks[stage] = now();
+      marks.base = t0;
+      return;
+    }
     if (!turnId) {
       turnId = newTurnId();
       t0 = now();
     }
     marks[stage] = now();
-    if (stage === 'recognitionFinal') marks.base = t0;
   }
 
   function deltas() {
@@ -71,18 +80,25 @@ export function createChatsVoiceLatencyTracker(options = {}) {
     return out;
   }
 
+  function fillServerOnly(client, server) {
+    if (!server) return;
+    if (client.dCliStartMs == null && server.dCliStartMs != null) client.dCliStartMs = server.dCliStartMs;
+  }
+
   async function finish(outcome = 'ok', extra = {}) {
     if (!turnId || typeof request !== 'function') return { ok: false, skipped: true };
     const token = getToken();
     if (!token) return { ok: false, skipped: true };
+    let engine = String(getEngine() || 'auto').toLowerCase();
+    if (!ENGINE_SET.has(engine)) engine = 'auto';
     const body = {
       turnId,
-      engine: String(getEngine() || 'auto').toLowerCase(),
+      engine,
       outcome,
       ...deltas(),
-      ...(serverDurations || {}),
       ...extra,
     };
+    fillServerOnly(body, serverDurations);
     serverDurations = null;
     for (const key of Object.keys(body)) {
       if (!['turnId', 'engine', 'outcome', 'ttsChunks', ...DURATION_KEYS].includes(key)) delete body[key];

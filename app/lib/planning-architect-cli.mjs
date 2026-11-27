@@ -738,9 +738,7 @@ export function runPlanningArchitectCli(input = {}) {
   }
   const answerAt = Date.now();
   const ms = answerAt - started;
-  const combinedEarly = lastMessage || [run.stdout, run.stderr].filter(Boolean).join('\n').trim();
-  const firstOutputAt = combinedEarly ? answerAt : null;
-  const voiceTiming = buildVoiceTimingDurations({ started, cliStartAt, firstOutputAt, answerAt });
+  const voiceTiming = buildVoiceTimingDurations({ started, cliStartAt, firstOutputAt: null, answerAt });
   if (run.signal === 'SIGTERM' || run.error?.code === 'ETIMEDOUT') {
     return failPlanningCli(channel, lang, {
       classified: classifyCliFailure({ channel, signal: run.signal, spawnError: run.error, exitCode: run.status, stdout: run.stdout, stderr: run.stderr }),

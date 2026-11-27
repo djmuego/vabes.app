@@ -43,6 +43,42 @@ test('appendVoiceLatencyTurn keeps last 50 only', () => {
     const report = buildVoiceLatencyReport();
     assert.equal(report.totalSamples, 50);
     assert.equal(report.engines.cursor.samples, 50);
+    assert.equal(report.engines.cursor.medianDPlayingMs, 30);
+  } finally {
+    setVoiceLatencyLogPathForTests(null);
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('buildVoiceLatencyReport returns null medians until five samples', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'vabes-voice-lat-med-'));
+  const file = path.join(dir, 'turns.jsonl');
+  setVoiceLatencyLogPathForTests(file);
+  try {
+    for (let i = 0; i < 4; i += 1) {
+      appendVoiceLatencyTurn({
+        time: new Date().toISOString(),
+        turnId,
+        engine: 'claude',
+        outcome: 'ok',
+        dPlayingMs: 10 + i,
+        dAnswerMs: 20 + i,
+      });
+    }
+    const few = buildVoiceLatencyReport();
+    assert.equal(few.engines.claude.medianDPlayingMs, null);
+    assert.equal(few.engines.claude.medianDAnswerMs, null);
+    appendVoiceLatencyTurn({
+      time: new Date().toISOString(),
+      turnId,
+      engine: 'claude',
+      outcome: 'ok',
+      dPlayingMs: 14,
+      dAnswerMs: 24,
+    });
+    const enough = buildVoiceLatencyReport();
+    assert.equal(typeof enough.engines.claude.medianDPlayingMs, 'number');
+    assert.equal(typeof enough.engines.claude.medianDAnswerMs, 'number');
   } finally {
     setVoiceLatencyLogPathForTests(null);
     fs.rmSync(dir, { recursive: true, force: true });

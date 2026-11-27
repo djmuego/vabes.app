@@ -19,6 +19,7 @@ const DURATION_KEYS = [
 ];
 const TURN_ID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const MAX_MS = 600_000;
+const MEDIAN_MIN_SAMPLES = 5;
 
 /** @type {string} */
 let logPath = DEFAULT_LOG;
@@ -110,8 +111,8 @@ export function buildVoiceLatencyReport(limit = RING_MAX) {
   for (const [engine, bucket] of Object.entries(byEngine)) {
     engines[engine] = {
       samples: bucket.samples,
-      medianDPlayingMs: median(bucket.dPlayingMs),
-      medianDAnswerMs: median(bucket.dAnswerMs),
+      medianDPlayingMs: bucket.dPlayingMs.length >= MEDIAN_MIN_SAMPLES ? median(bucket.dPlayingMs) : null,
+      medianDAnswerMs: bucket.dAnswerMs.length >= MEDIAN_MIN_SAMPLES ? median(bucket.dAnswerMs) : null,
     };
   }
   return {

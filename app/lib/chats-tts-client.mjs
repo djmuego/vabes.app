@@ -108,7 +108,8 @@ export function createChatsTtsClient(options = {}) {
       notify(session, 'error', { code: safe.code });
       session.reject(safe);
     } else {
-      notify(session, 'idle');
+      const latencyOutcome = status === 'canceled' ? 'cancel' : 'ok';
+      notify(session, 'idle', { latencyOutcome, chunks: session.chunks || 0 });
       session.resolve({ status, engine: session.engine, ...(session.chunks ? { chunks: session.chunks } : {}) });
     }
   }

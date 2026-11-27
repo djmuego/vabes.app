@@ -19065,6 +19065,8 @@ const DURATION_KEYS = [
   'dPlayingMs',
 ];
 
+const ENGINE_SET = new Set(['cursor', 'codex', 'claude', 'local', 'auto']);
+
 function newTurnId() {
   if (globalThis.crypto?.randomUUID) return globalThis.crypto.randomUUID();
   return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
@@ -19096,12 +19098,19 @@ function createChatsVoiceLatencyTracker(options = {}) {
   }
 
   function mark(stage) {
+    if (stage === 'recognitionFinal') {
+      reset();
+      turnId = newTurnId();
+      t0 = now();
+      marks[stage] = now();
+      marks.base = t0;
+      return;
+    }
     if (!turnId) {
       turnId = newTurnId();
       t0 = now();
     }
     marks[stage] = now();
-    if (stage === 'recognitionFinal') marks.base = t0;
   }
 
   function deltas() {
@@ -19127,18 +19136,25 @@ function createChatsVoiceLatencyTracker(options = {}) {
     return out;
   }
 
+  function fillServerOnly(client, server) {
+    if (!server) return;
+    if (client.dCliStartMs == null && server.dCliStartMs != null) client.dCliStartMs = server.dCliStartMs;
+  }
+
   async function finish(outcome = 'ok', extra = {}) {
     if (!turnId || typeof request !== 'function') return { ok: false, skipped: true };
     const token = getToken();
     if (!token) return { ok: false, skipped: true };
+    let engine = String(getEngine() || 'auto').toLowerCase();
+    if (!ENGINE_SET.has(engine)) engine = 'auto';
     const body = {
       turnId,
-      engine: String(getEngine() || 'auto').toLowerCase(),
+      engine,
       outcome,
       ...deltas(),
-      ...(serverDurations || {}),
       ...extra,
     };
+    fillServerOnly(body, serverDurations);
     serverDurations = null;
     for (const key of Object.keys(body)) {
       if (!['turnId', 'engine', 'outcome', 'ttsChunks', ...DURATION_KEYS].includes(key)) delete body[key];
@@ -19745,7 +19761,8 @@ function createChatsTtsClient(options = {}) {
       notify(session, 'error', { code: safe.code });
       session.reject(safe);
     } else {
-      notify(session, 'idle');
+      const latencyOutcome = status === 'canceled' ? 'cancel' : 'ok';
+      notify(session, 'idle', { latencyOutcome, chunks: session.chunks || 0 });
       session.resolve({ status, engine: session.engine, ...(session.chunks ? { chunks: session.chunks } : {}) });
     }
   }
@@ -21977,6 +21994,8 @@ function getChatsTtsBridge(){
     const lat=chatsVoiceLatencyTracker();
     if(lat&&event?.state==='preparing')lat.mark('ttsRequest');
     if(lat&&event?.state==='playing'){lat.mark('audioReady');lat.mark('playing');lat.finish(event?.code?'fail':'ok',{ttsChunks:event?.chunks||1}).catch(()=>{});}
+    if(lat&&event?.state==='error')lat.finish('fail').catch(()=>{});
+    if(lat&&event?.state==='idle'&&event?.latencyOutcome&&lat.turnId)lat.finish(event.latencyOutcome,{ttsChunks:event?.chunks||0}).catch(()=>{});
    }catch{}
    if(event.state==='error')CHATS_VOICE_ERROR=event.code||'speech-failed';
    else if(event.state==='preparing'||event.state==='playing')CHATS_VOICE_ERROR='';
@@ -23703,7 +23722,9 @@ async function submitProjectPlanningMessage(key,bundle,{projectOnly=false}={}){
    try{chatsVoiceLatencyTracker()?.mark('answerComplete');}catch{}
    const errorText=r?.message||(LANG==='en'?'The board did not answer.':'Табло не ответило.');
    pushProjectPlanningMessage(key,{role:'system',text:errorText,warning:r?.error||null},threadId);
-   speakChatsVoiceTurn(voiceTurn,errorText);
+   if(voiceTurn){
+    if(!speakChatsVoiceTurn(voiceTurn,errorText))try{const lat=chatsVoiceLatencyTracker();if(lat?.turnId)void lat.finish('fail');}catch{}
+   }else try{const lat=chatsVoiceLatencyTracker();if(lat?.turnId)void lat.finish('fail');}catch{}
   }else{
    try{const lat=chatsVoiceLatencyTracker();if(lat&&r?.voiceTiming&&typeof r.voiceTiming==='object')lat.setServerDurations(r.voiceTiming);}catch{}
    try{chatsVoiceLatencyTracker()?.mark('answerComplete');}catch{}
@@ -23722,7 +23743,7 @@ async function submitProjectPlanningMessage(key,bundle,{projectOnly=false}={}){
    const prior=loadProjectPlanningMessages(key,threadId);
    const via=String(r.source||r.connectorRoute||selectedProvider||'').toLowerCase().replace(/\s+/g,'');
    if(!planningDuplicateAssistant(prior,replyText))pushProjectPlanningMessage(key,{role:'assistant',text:replyText,warning:warn||null,forwardedId:r.forwarded?.id||null,viaChannel:via||null,source:via||null},threadId);
-   speakChatsVoiceTurn(voiceTurn,replyText);
+   if(voiceTurn&&!speakChatsVoiceTurn(voiceTurn,replyText))try{const lat=chatsVoiceLatencyTracker();if(lat?.turnId)void lat.finish('ok',{ttsChunks:0});}catch{}
    try{if(r.mood==='happy'&&isPlanningChatVisible(key,threadId))globalThis.document?.querySelector?.('vabes-owl')?.pulse?.(2);}catch{}
    if(r.forwarded)void globalThis.VabesOwlChat?.refresh?.();
   }
