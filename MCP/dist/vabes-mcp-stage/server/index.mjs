@@ -202,7 +202,7 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
 
 
 const parentPid = process.ppid;
-process.stderr.write('ENV_CHECK=' + JSON.stringify(process.env.VABES_MCP_ALLOWED_PROJECTS) + '\n');
+process.stderr.write(`vabes-mcp-builtin pid=${process.pid} ppid=${parentPid}\n`);
 const parentWatch = setInterval(() => {
   try { process.kill(parentPid, 0); }
   catch { process.exit(0); }
