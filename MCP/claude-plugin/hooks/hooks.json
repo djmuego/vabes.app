@@ -1,0 +1,27 @@
+{
+  "description": "Vabes bridge hooks (AUD-09). Active after app/bridge/vabes-hook.mjs exists; set VABES_ROOT to the project folder.",
+  "hooks": {
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${VABES_ROOT}/app/bridge/vabes-hook.mjs\"",
+            "timeout": 2
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${VABES_ROOT}/app/bridge/vabes-hook.mjs\"",
+            "timeout": 2
+          }
+        ]
+      }
+    ]
+  }
+}

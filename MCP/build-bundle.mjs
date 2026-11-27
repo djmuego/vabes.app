@@ -19,13 +19,14 @@ const sourceFiles = [
   ['vabes-mcp-actions.mjs', 'vabes-mcp-actions.mjs'],
   ['vabes-mcp-secret-mask.mjs', 'vabes-mcp-secret-mask.mjs'],
   ['project-workspace-file-guard.mjs', 'project-workspace-file-guard.mjs'],
+  ['vabes-mcp-chat.mjs', 'vabes-mcp-chat.mjs'],
 ];
 for (const [source, dest] of sourceFiles) {
   fs.copyFileSync(path.join(repo, 'app', 'lib', source), path.join(stage, 'server', dest));
 }
 fs.copyFileSync(path.join(mcpDir, 'bundle', 'manifest.json'), path.join(stage, 'manifest.json'));
 fs.copyFileSync(path.join(repo, 'brand', 'exports', 'mark-champagne-256.png'), path.join(stage, 'assets', 'icon.png'));
-fs.writeFileSync(path.join(stage, 'package.json'), JSON.stringify({ name: 'vabes-mcp-bundle', version: '1.2.0', private: true, type: 'module' }) + '\n');
+fs.writeFileSync(path.join(stage, 'package.json'), JSON.stringify({ name: 'vabes-mcp-bundle', version: '1.3.0', private: true, type: 'module' }) + '\n');
 
 const packages = new Set();
 const queue = ['@modelcontextprotocol/sdk'];

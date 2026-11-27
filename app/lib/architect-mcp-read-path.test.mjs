@@ -134,7 +134,10 @@ test('main chat reads Vabes and Katusha Help through one scoped MCP call path; a
     // What really ran: the one configured server, its tools, and each call's own result.
     assert.deepEqual(Object.keys(run.transcript.servers), ['vabes']);
     assert.equal(run.transcript.servers.vabes.info.name, 'vabes-local');
-    assert.deepEqual([...run.transcript.servers.vabes.tools].sort(), [...READ_TOOLS, 'vabes_project_note'].sort());
+    assert.deepEqual(
+      [...run.transcript.servers.vabes.tools].sort(),
+      [...READ_TOOLS, 'vabes_project_note', 'vabes_conversations_list', 'vabes_chat_read', 'vabes_chat_post'].sort(),
+    );
     assert.deepEqual(run.transcript.calls.map((row) => [row.tool, row.permitted, row.isError ?? null]), [
       ['vabes_connection_check', true, false], ['vabes_board_status', true, false], ['vabes_board_status', true, false],
       ['vabes_board_status', true, false], ['vabes_project_tasks', true, false], ['vabes_cycle_status', true, false],

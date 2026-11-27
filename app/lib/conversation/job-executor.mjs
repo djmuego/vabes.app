@@ -1,6 +1,14 @@
 import { maskChatSecrets } from '../chat-sessions.mjs';
 import { runMcpPrimaryWithFailover } from '../vabes-connector-executor.mjs';
-import { appendEvent } from './store.mjs';
+import { appendEvent, readEvents } from './store.mjs';
+
+async function recentConversationEvents(dispatchDir, conversationId, limit) {
+  const all = await readEvents({ dispatchDir, conversationId, limit: 10_000 });
+  const lastSeq = all.length ? Number(all[all.length - 1].seq) : 0;
+  const afterSeq = Math.max(0, lastSeq - limit);
+  return readEvents({ dispatchDir, conversationId, afterSeq, limit });
+}
+import { formatMcpUntrustedPromptBlock, injectMcpUntrustedBlock } from './mcp-untrusted-prompt.mjs';
 import { createStreamingProviderExecutor } from './streaming-executor.mjs';
 
 export function fakeConversationExecutor(input = {}) {
@@ -39,13 +47,22 @@ export function createConversationJobExecutor(deps) {
   const limit = Math.max(4, Number(deps.recentLimit || 12));
   return async function runConversationJob(job, onLive) {
     const history = [];
+    let recentEvents = [];
     if (typeof deps.loadHistory === 'function') {
-      history.push(...(await deps.loadHistory(job, limit)));
+      recentEvents = await deps.loadHistory(job, limit);
+    } else if (deps.dispatchDir && job.conversationId) {
+      recentEvents = await recentConversationEvents(deps.dispatchDir, job.conversationId, limit);
     }
+    for (const evt of recentEvents) {
+      if (evt?.type === 'mcp.message') continue;
+      history.push(evt);
+    }
+    const mcpBlock = formatMcpUntrustedPromptBlock(recentEvents);
+    const prompt = injectMcpUntrustedBlock(job.text, mcpBlock);
     let run;
     try {
       run = await executor({
-        text: job.text,
+        text: prompt,
         project: job.project,
         thread: job.thread,
         conversationId: job.conversationId,

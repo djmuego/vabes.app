@@ -3,9 +3,9 @@ $ErrorActionPreference = 'Stop'
 $mcpDir = Split-Path -Parent $MyInvocation.MyCommand.Path
 $dist = Join-Path $mcpDir 'dist'
 $stage = Join-Path $dist 'vabes-mcp-stage'
-$zip = Join-Path $dist 'vabes-mcp-1.2.0.zip'
-$bundle = Join-Path $dist 'vabes-mcp-1.2.0.mcpb'
-$backup = Join-Path $dist 'vabes-mcp-1.2.0.previous.mcpb'
+$zip = Join-Path $dist 'vabes-mcp-1.3.0.zip'
+$bundle = Join-Path $dist 'vabes-mcp-1.3.0.mcpb'
+$backup = Join-Path $dist 'vabes-mcp-1.2.0.mcpb'
 $resolvedDist = [IO.Path]::GetFullPath($dist)
 foreach ($target in @($stage, $zip, $bundle, $backup)) {
   if (-not [IO.Path]::GetFullPath($target).StartsWith($resolvedDist + [IO.Path]::DirectorySeparatorChar, [StringComparison]::OrdinalIgnoreCase)) {

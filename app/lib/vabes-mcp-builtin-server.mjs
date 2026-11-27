@@ -8,9 +8,12 @@ import { readKnowledge, searchKnowledge } from './vabes-mcp-knowledge.mjs';
 import { writeProjectNote } from './vabes-mcp-actions.mjs';
 import { listMcpWorkspaceFiles, readMcpWorkspaceText } from './project-workspace-file-guard.mjs';
 import { maskMcpSecrets } from './vabes-mcp-secret-mask.mjs';
+import { mcpChatToolDefinitions, createMcpChatHandlers } from './vabes-mcp-chat.mjs';
+
+const chatHandlers = createMcpChatHandlers();
 
 const server = new Server(
-  { name: 'vabes-local', version: '1.2.0' },
+  { name: 'vabes-local', version: '1.3.0' },
   { capabilities: { tools: {} } },
 );
 
@@ -105,7 +108,7 @@ server.setRequestHandler(ListToolsRequestSchema, async () => ({
       required: ['path'], additionalProperties: false,
     },
     annotations: { readOnlyHint: true, destructiveHint: false },
-  }],
+  }, ...mcpChatToolDefinitions()],
 }));
 
 server.setRequestHandler(CallToolRequestSchema, async (request) => {
@@ -168,6 +171,15 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
       return { isError: true, content: [{ type: 'text', text: 'Vabes board is unavailable on localhost' }] };
     }
   }
+  if (request.params.name === 'vabes_conversations_list') {
+    return chatHandlers.list(request.params.arguments);
+  }
+  if (request.params.name === 'vabes_chat_read') {
+    return chatHandlers.read(request.params.arguments);
+  }
+  if (request.params.name === 'vabes_chat_post') {
+    return chatHandlers.post(request.params.arguments);
+  }
   if (request.params.name === 'vabes_board_status') {
     const project = parseMcpStatusProjectArg(request.params.arguments?.project ?? '', { optional: true });
     if (project === null) {
@@ -184,7 +196,7 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
     return { isError: true, content: [{ type: 'text', text: 'Unknown tool' }] };
   }
   return {
-    content: [{ type: 'text', text: JSON.stringify({ connected: true, transport: 'stdio', readOnly: false, tools: 9 }) }],
+    content: [{ type: 'text', text: JSON.stringify({ connected: true, transport: 'stdio', readOnly: false, tools: 12 }) }],
   };
 });
 

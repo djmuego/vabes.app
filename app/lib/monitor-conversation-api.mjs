@@ -1,6 +1,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { authorizeLocalRequest } from './local-request-auth.mjs';
+import { appendMcpChatPost } from './conversation/mcp-post-append.mjs';
 import { resolveChatDispatchDir, sanitizeThreadId } from './chat-sessions.mjs';
 import { createConversationService } from './conversation/service.mjs';
 import { createConversationJobExecutor } from './conversation/job-executor.mjs';
@@ -14,12 +15,14 @@ export const CONV_API_PATHS = Object.freeze([
   '/api/conv/list',
   '/api/conv/cancel',
   '/api/conv/meta',
+  '/api/conv/mcp-post',
 ]);
 
 const BODY_LIMIT = 256 * 1024;
 
-function authorized(req, token, port) {
-  return authorizeLocalRequest(req, { token, port, requireToken: true }).ok;
+function authorized(req, deps) {
+  const port = Number(deps.port || 7090);
+  return authorizeLocalRequest(req, { token: deps.token, port, requireToken: true }).ok;
 }
 
 function readBody(req, limit = BODY_LIMIT) {
@@ -75,7 +78,19 @@ function serviceForDispatch(dispatchDir, deps) {
   return svc;
 }
 
-async function listConversations(dispatchDir) {
+function conversationRow(meta, conversationId, busy) {
+  return {
+    conversationId,
+    id: conversationId,
+    ...meta,
+    title: meta.title || meta.thread || '',
+    leadProvider: meta.leadProvider || meta.provider || '',
+    updatedAt: meta.updatedAt || meta.updated || '',
+    busy: Boolean(busy),
+  };
+}
+
+async function listConversations(dispatchDir, busyLookup) {
   const base = path.join(dispatchDir, 'chats', 'v2');
   let rows = [];
   try {
@@ -84,7 +99,8 @@ async function listConversations(dispatchDir) {
       if (!/^[0-9a-f-]{36}$/i.test(name)) continue;
       try {
         const meta = JSON.parse(await fs.readFile(path.join(base, name, 'meta.json'), 'utf8'));
-        rows.push({ conversationId: name, ...meta });
+        const busy = typeof busyLookup === 'function' ? busyLookup(name) : false;
+        rows.push(conversationRow(meta, name, busy));
       } catch { /* skip */ }
     }
   } catch { /* empty */ }
@@ -104,7 +120,7 @@ export async function handleConversationApi(req, res, deps) {
     sendJson(res, { ok: false, error: 'not-found' }, 404);
     return;
   }
-  if (!authorized(req, deps.token, port)) {
+  if (!authorized(req, { ...deps, port })) {
     sendJson(res, { ok: false, error: 'forbidden' }, 403);
     return;
   }
@@ -114,7 +130,8 @@ export async function handleConversationApi(req, res, deps) {
   if (pathname === '/api/conv/list' && req.method === 'GET') {
     const resolved = resolveChatDispatchDir(url.searchParams.get('project'), projects);
     if (!resolved.ok) return sendJson(res, { ok: false, error: resolved.error }, resolved.httpStatus || 404);
-    const items = await listConversations(resolved.dispatchDir);
+    const svc = serviceForDispatch(resolved.dispatchDir, deps);
+    const items = await listConversations(resolved.dispatchDir, (id) => svc.isBusy?.(id));
     return sendJson(res, { ok: true, items });
   }
 
@@ -201,6 +218,22 @@ export async function handleConversationApi(req, res, deps) {
       return sendJson(res, { ok: true, import: imp });
     }
     return sendJson(res, { ok: true, meta: { conversationId, thread, project: resolved.key } });
+  }
+
+  if (pathname === '/api/conv/mcp-post' && req.method === 'POST') {
+    const conversationId = String(body.conversationId || '');
+    if (!conversationId) return sendJson(res, { ok: false, error: 'bad-conversation' }, 400);
+    const result = await appendMcpChatPost({
+      dispatchDir: resolved.dispatchDir,
+      conversationId,
+      project: resolved.key,
+      text: String(body.text || ''),
+      requestId: String(body.requestId || ''),
+      clientName: String(body.clientName || 'mcp-agent'),
+      now: deps.now,
+    });
+    if (!result.ok) return sendJson(res, { ok: false, error: result.error }, result.error === 'rate-limit' ? 429 : 400);
+    return sendJson(res, { ok: true, seq: result.seq, duplicate: Boolean(result.duplicate) });
   }
 
   sendJson(res, { ok: false, error: 'method-not-allowed' }, 405);

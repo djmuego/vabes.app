@@ -1,0 +1,11 @@
+{
+  "name": "vabes",
+  "version": "1.3.0",
+  "description": "Local Vabes MCP (12 tools), bridge hooks placeholder, and /vabes command for conversation list/read/post.",
+  "author": {
+    "name": "WebMoon Pro"
+  },
+  "commands": "./commands",
+  "hooks": "./hooks/hooks.json",
+  "mcpServers": "./.mcp.json"
+}
