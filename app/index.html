@@ -31186,24 +31186,3 @@ window.addEventListener('hashchange',()=>{if(ROUTE_HASH_SUPPRESS>0)return;
   return;
  }const h=(location.hash||'').replace('#','').split(':')[0];if(h&&h!==SEC)setSec(h);else if(SEC==='project')renderProjectPage();});
 </script></body></html>
-$('err').hidden=true;$('conn').classList.remove('off');try{render(changedSections)}catch(re){console.error('render after status',re);$('err').hidden=false;$('conn').classList.add('off');window.VabesDashboard?.offline(LANG)}};
-startBoardStatusTransport({onApply:applyStatus,onError:()=>{$('err').hidden=false;$('conn').classList.add('off');window.VabesDashboard?.offline(LANG)}});};
-window.__vabesStartStatusTransport().catch(()=>{tick();setInterval(tick,5000)});
-setInterval(()=>{if(MODAL)loadModal()},5000);setInterval(()=>{if(SEC==='archive'&&!POP&&!document.activeElement.matches('input')){H=null;loadHistory()}if(SEC==='tokens'&&!POP){TKD=null;loadTokens()}},120000);
-window.addEventListener('hashchange',()=>{if(ROUTE_HASH_SUPPRESS>0)return;
- const previousSec=SEC,previousKey=PROJECT_FOCUS_KEY;
- parseRouteHash(location.hash);
- const [section,chatKey]=decodeWorkspaceHash(location.hash);
- const navV2=loadUiProjectNavV2();
- const targetChat=projectChatFromAddress(section,chatKey);
- if(SEC!==previousSec||targetChat){
-  const nextSec=SEC;SEC=previousSec;
-  if(nextSec==='project')PROJECT_PLAN=null;
-  setSec(nextSec,targetChat?.project,targetChat?.thread,targetChat?chatKey||'':'');return;
- }
- if(navV2&&SEC==='project'&&section==='project'){
-  if(PROJECT_FOCUS_KEY&&PROJECT_FOCUS_KEY!==previousKey){PROJECT_PLAN=null;void loadProjectPlan(PROJECT_FOCUS_KEY);}
-  writeProjectNavHash(false);renderProjectPage();
-  return;
- }const h=(location.hash||'').replace('#','').split(':')[0];if(h&&h!==SEC)setSec(h);else if(SEC==='project')renderProjectPage();});
-</script></body></html>
