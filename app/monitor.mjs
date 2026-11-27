@@ -10,6 +10,7 @@ import { fileURLToPath } from 'node:url';
 import crypto from 'node:crypto';
 import { createAudioGallery } from './audio-gallery-server.mjs';
 import { attachMascotThemes, serveMascotRequest } from './mascot-delivery.mjs';
+import { serveHashedAsset } from './lib/hashed-assets.mjs';
 import { handleHubRoute } from './lib/hub-route.mjs';
 import { hubVerificationDirectory, readHubVerificationEvents } from './lib/hub-verification-events.mjs';
 import { createTelegramSettings } from './telegram-settings.mjs';
@@ -83,6 +84,7 @@ import { appendBoardRestartEntry } from './lib/monitor-board-restart-ledger.mjs'
 import { probeBoardStatus } from './lib/monitor-single-instance.mjs';
 import { writeMonitorPageTokenFile } from './lib/monitor-page-token-file.mjs';
 import { createMonitorStatusCache } from './lib/monitor-status-cache.mjs';
+import { createMonitorHtmlCache } from './lib/monitor-html-cache.mjs';
 import { parseStatusSectionQuery, pickStatusSections } from './lib/monitor-status-sections.mjs';
 import { createIncrementalSectionedStatus } from './lib/monitor-status-build.mjs';
 import { laneSectionSignature as computeLaneSectionSignature } from './lib/monitor-lane-section-signature.mjs';
@@ -1539,7 +1541,10 @@ function saveCompactReport() {
 setInterval(() => { const d = new Date(); if (d.getHours() === 23 && d.getMinutes() >= 50) { const f = path.join(LOGS, '_reports-daily', d.toLocaleDateString('sv-SE') + '.md'); if (!fs.existsSync(f)) { try { saveReport(); slog('daily report saved ' + f); } catch (e) { slog('report error ' + e.message); } } } }, 5 * 60000);
 
 // ---------- HTTP ----------
-const html = () => attachMascotThemes(audioGallery.inject(fs.readFileSync(path.join(here, 'index.html'), 'utf8').replace('__TOKEN__', TOKEN)));
+const pageHtmlCache = createMonitorHtmlCache({
+  indexPath: path.join(here, 'index.html'),
+  build: (raw) => attachMascotThemes(audioGallery.inject(raw.replace('__TOKEN__', TOKEN))),
+});
 function sendJson(res, obj, code = 200) { res.writeHead(code, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' }); res.end(JSON.stringify(obj)); }
 function reportOptions(search, defaultDays = 1) {
   return { days: search.get('days') || defaultDays, project: search.get('project') || 'all', day: search.get('day') || null,
@@ -2004,6 +2009,7 @@ const server = http.createServer((req, res) => {
       res.writeHead(200, { 'content-type': 'text/javascript; charset=utf-8', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' });
       return res.end(fs.readFileSync(path.join(here, 'project-cleanup-ui.js')));
     }
+    if (serveHashedAsset(req, res, here)) return;
     if (serveMascotRequest(req,res)) return;
     if (audioGallery.handle(req,res)) return;
     if (serveDashboardBrowserModule(req, res, here)) return;
@@ -2166,7 +2172,14 @@ const server = http.createServer((req, res) => {
       res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' });
       return res.end(`<!doctype html><html lang="ru"><head><meta charset="utf-8"><title>${weekly ? 'Отчёт за 7 дней' : 'Отчёт за день'}</title><style>body{font:14px/1.5 "Segoe UI",system-ui,sans-serif;max-width:980px;margin:24px auto;padding:0 18px;color:#0f172a;background:#fff}h1{font-size:22px}h2{font-size:17px;margin-top:26px;border-bottom:1px solid #e2e8f0;padding-bottom:4px}table{border-collapse:collapse;width:100%;font-size:13px;margin:6px 0}th,td{border:1px solid #e2e8f0;padding:5px 8px;text-align:left}th{background:#f8fafc}.bar{position:sticky;top:0;background:#fff;padding:8px 0;display:flex;flex-wrap:wrap;gap:8px;border-bottom:1px solid #e2e8f0}button{font:inherit;padding:6px 12px;border-radius:8px;border:1px solid #cbd5e1;background:#f8fafc;cursor:pointer}button:disabled{opacity:.55;cursor:wait}button[aria-current=page]{background:#e8edf4;border-color:#94a3b8}.message{color:#64748b;align-self:center}@media print{.bar{display:none}}</style></head><body><div class="bar"><button onclick="location.href='/'">← Назад</button><button aria-current="${weekly ? 'false' : 'page'}" onclick="location.href='/report'">Сегодня</button><button aria-current="${weekly ? 'page' : 'false'}" onclick="location.href='/report?days=7'">7 дней</button><button onclick="save()">💾 Сохранить в логи</button><button onclick="print()">🖨 Печать / PDF</button><button onclick="send7(this)">↗ Отправить 7 дней в Telegram</button><button onclick="location.reload()">⟳ Обновить</button><span id="m" class="message" role="status" aria-live="polite"></span></div>${body}<script>const reportAction=async action=>{try{const r=await fetch('/api/control',{method:'POST',headers:{'content-type':'application/json','x-loops-token':'${TOKEN}'},body:JSON.stringify(action)});const value=r.ok?await r.json():null;document.getElementById('m').textContent=value?value.join(' '):'Ошибка запроса';}catch{document.getElementById('m').textContent='Нет связи с ядром';}};function save(){return reportAction({action:'${weekly ? 'save-compact-report' : 'save-report'}'})}async function send7(button){button.disabled=true;await reportAction({action:'tg-send',days:7,compact:true});button.disabled=false}</script></body></html>`);
     }
-    if (req.method === 'GET' && (req.url === '/' || req.url.startsWith('/?'))) { res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'x-frame-options': 'SAMEORIGIN' }); return res.end(html()); }
+    if (req.method === 'GET' && (req.url === '/' || req.url.startsWith('/?'))) {
+      const inm = req.headers['if-none-match'];
+      const { body, etag } = pageHtmlCache.get();
+      const headers = { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache', 'x-frame-options': 'SAMEORIGIN', etag };
+      if (inm && etag && inm === etag) { res.writeHead(304, headers); return res.end(); }
+      res.writeHead(200, headers);
+      return res.end(body);
+    }
     if (req.url === '/api/owl' && req.method === 'POST') return owlRoute(req, res);
     if (req.url === '/api/control' && req.method === 'POST') {
       if (!denyUnlessTokenRoute(req, res)) return;

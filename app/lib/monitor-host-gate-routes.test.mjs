@@ -57,7 +57,12 @@ function loadMonitorRequestHandler() {
     CHAT_IMAGE_PATHS: new Set(),
     cfg: { projects: {} },
     here: '',
-    html: () => '<!doctype html><html><body>fixture-root</body></html>',
+    pageHtmlCache: {
+      get: () => ({
+        body: '<!doctype html><html><body>fixture-root</body></html>',
+        etag: '"fixture-page-etag"',
+      }),
+    },
     status: () => ({ fixture: true, port: PORT }),
     STARTED: 1_700_000_000_000,
     clientBuildTracker: { clientBuild: 'fixture-build' },
@@ -70,6 +75,7 @@ function loadMonitorRequestHandler() {
     planningPassport: { handle: noopAsync },
     handleMonitorPowerPolicyApi: noopAsync,
     powerPolicy: {},
+    serveHashedAsset: noop,
     serveMascotRequest: noop,
     audioGallery: { handle: noop },
     serveDashboardBrowserModule: noop,

@@ -20,8 +20,8 @@ foreach ($entry in @($catalog.entries)) {
 if ($audioMap.Count -ne 10) { throw 'The sound bank must contain exactly ten WAV files.' }
 $defaultMap = [ordered]@{}; foreach ($role in $roles) { $bankId=[string]$catalog.defaultByRole.$role; if ($bankId -notin $expectedIds) { throw 'Invalid default sound assignment.' }; $defaultMap[$role]=$bankId }
 $safeCatalog = [ordered]@{version=[int]$catalog.version;roles=$roles;defaultByRole=$defaultMap;entries=$safeEntries}
-$parts = @('widget\owl-art.js','widget\vabes-owl.js','widget\owl-sounds.js','app\cyber-status-feed-runtime.js','app\owl-dashboard.js','app\home-console-art.js','app\project-icons.js','app\provider-logos.js','app\home-console.js','app\home-assistants.js','app\flow-home.js','app\overview-collapse.js','app\live-speech-volume-runtime.js','app\owl-wake-names-runtime.js','app\voice-live-runtime.js','app\owl-audio-runtime.js','app\owl-voice-chrome-runtime.js','app\owl-event-announce-runtime.js','app\owl-chat.js')
-$homeLegacyParts = @('app\home-console-art.js','app\home-console.js','app\home-assistants.js','app\flow-home.js')
+$parts = @('widget\owl-art.js','widget\vabes-owl.js','widget\owl-sounds.js','app\cyber-status-feed-runtime.js','app\owl-dashboard.js','app\assets\home-console-art.js','app\project-icons.js','app\provider-logos.js','app\home-console.js','app\home-assistants.js','app\flow-home.js','app\overview-collapse.js','app\live-speech-volume-runtime.js','app\owl-wake-names-runtime.js','app\voice-live-runtime.js','app\owl-audio-runtime.js','app\owl-voice-chrome-runtime.js','app\owl-event-announce-runtime.js','app\owl-chat.js')
+$homeLegacyParts = @('app\assets\home-console-art.js','app\home-console.js','app\home-assistants.js','app\flow-home.js')
 $preservedHomeConsole = ''
 if (-not $ValidateOnly -and (Test-Path -LiteralPath $htmlPath)) {
   $htmlPreview = [IO.File]::ReadAllText($htmlPath)

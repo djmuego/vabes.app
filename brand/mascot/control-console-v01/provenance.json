@@ -29,7 +29,7 @@
   "is3DModel": false,
   "runtime": {
     "asset": "control-console.webp",
-    "payload": "app/home-console-art.js",
+    "payload": "app/assets/home-console-art.js",
     "buildScript": "tools/build-home-console-art.py",
     "encoding": "lossless WebP with exact RGBA preservation",
     "size": [
