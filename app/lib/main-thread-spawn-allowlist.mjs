@@ -6,6 +6,7 @@ export const MAIN_THREAD_SPAWN_ALLOWLIST = new Map([
   ['app/lib/mcp-github-preset.mjs', 'sync mcpCommandOnPath kept for unit tests and sync callers'],
   ['app/lib/planning-architect-cli.mjs', 'sync resolve/run paths for worker fallback and injected tests'],
   ['app/lib/terminal-cycle-launch.windows-acceptance.mjs', 'owner-present Windows acceptance script, not monitor-imported (CURSOR-TERMINAL-START)'],
+  ['app/voice-cpu-pilot/message-background-browser.mjs', 'owner-present Edge Win32 fixture for message-background proof (GROK-PIPER-DEFAULT-1120; not monitor-imported)'],
 ]);
 
 export function findDisallowedMainThreadSpawns(fileText, filePath) {

@@ -1,0 +1,759 @@
+From 03b45a9446a2f3ed6cd53e8aea03ff5062776802 Mon Sep 17 00:00:00 2001
+From: Grok <grok@vabes.local>
+Date: Fri, 20 Nov 2026 20:28:40 +0800
+Subject: [PATCH] GROK-PIPER-DEFAULT-1120: keep user-started local Piper
+ message playback alive while hidden
+
+One-line page handoff on pinned preimage 8a5b413b removes the hidden-document message stop; pagehide/Stop/supersede/navigation still cancel. Local CPU stays default, ElevenLabs explicit backup only. Live mic/call teardown unchanged. Tests: 8/8 new (mutation 3/5 on unpatched), focused 50/50 with real Piper/Edge, real Edge+Piper emulated-hidden 5/5.
+---
+ .../evidence/GROK-PIPER-DEFAULT-1120.en.md    |  57 +++++
+ .../GROK-PIPER-DEFAULT-1120.index-html.patch  |  13 +
+ .../evidence/GROK-PIPER-DEFAULT-1120.json     | 173 +++++++++++++
+ .../message-background-browser.mjs            | 238 ++++++++++++++++++
+ .../message-background-handoff.mjs            |  43 ++++
+ .../message-background.test.mjs               | 174 +++++++++++++
+ 6 files changed, 698 insertions(+)
+ create mode 100644 docs/audit-2026-11-11/evidence/GROK-PIPER-DEFAULT-1120.en.md
+ create mode 100644 docs/audit-2026-11-11/evidence/GROK-PIPER-DEFAULT-1120.index-html.patch
+ create mode 100644 docs/audit-2026-11-11/evidence/GROK-PIPER-DEFAULT-1120.json
+ create mode 100644 tools/voice-cpu-pilot/message-background-browser.mjs
+ create mode 100644 tools/voice-cpu-pilot/message-background-handoff.mjs
+ create mode 100644 tools/voice-cpu-pilot/message-background.test.mjs
+
+diff --git a/docs/audit-2026-11-11/evidence/GROK-PIPER-DEFAULT-1120.en.md b/docs/audit-2026-11-11/evidence/GROK-PIPER-DEFAULT-1120.en.md
+new file mode 100644
+index 0000000..2ad56de
+--- /dev/null
++++ b/docs/audit-2026-11-11/evidence/GROK-PIPER-DEFAULT-1120.en.md
+@@ -0,0 +1,57 @@
++# GROK-PIPER-DEFAULT-1120: local Piper default and background message playback
++
++Owner task (t94u, plans/vabes-architect-delivery-day-1119.en.md, "Grok: local and background message playback").
++Branch `grok/piper-default-1120` in `.worktrees/grok-piper-default-1120`, based on `codex/voice-cpu-playback-1` at `91f9a95` (voice GO `99fb478` lineage).
++Pinned composed preimage: `.worktrees/codex-project-interior-1119/.tmp/project-composition-1120/release-preflight/preimage.html`, SHA256 `8a5b413b8d8c5d2620e367e9caf81e76eb129f744d2cb8fa18f4b0c6959d13b6` (the common release preimage; it already carries voice `99fb478`).
++
++## What was already in place (verified, unchanged)
++- Message playback defaults to **local Piper CPU** (`createMessagePlayback` starts with `selected='local'`; the provider control renders `select.value=CHAT_MESSAGE_AUDIO?.provider||'local'`; nothing persists a paid choice).
++- ElevenLabs is reachable only after an explicit `selectChatMessageSpeechProvider('elevenlabs')`. A local failure shows a toast and never falls back to paid or browser speech.
++- Each text is split into sentence chunks. Each chunk is synthesized, then played, and the next one starts from the Audio element's `ended` promise. There is no rAF or visibility-gated timer in that chain.
++
++## The defect and the patch
++The page itself stopped message audio when the document became hidden:
++`document.addEventListener('visibilitychange',()=>{if(document.hidden)stopChatMessageSpeech();});`
++The patch replaces exactly that one line on the pinned preimage. `pagehide`, Stop, another message, provider change and project or chat switch still cancel playback.
++- Transform: `tools/voice-cpu-pilot/message-background-handoff.mjs` (pure, idempotent, CRLF-safe). It refuses a page without the reviewed voice overlay or with a partial or duplicate handoff. It also verifies that the four live mic/call/dictation teardown anchors are byte-identical before and after.
++- Exact page patch: `docs/audit-2026-11-11/evidence/GROK-PIPER-DEFAULT-1120.index-html.patch`, SHA256 `72d95dbe56c1606ffd1409096503d03a279bd7b4e11c151bfaa2a9ac13ae59b0`, changing 1 line. Expected `app/index.html` SHA256 after the patch: `6411b49db8c1cbe3396c9cbdc66db3b4cea854b7c57bf3f67bc9a70d7dbb33ec`.
++- No monitor, server, engine or client change. Live call teardown (`attachOwlChatVoiceLiveDocumentLifecycle`, browser-call `onHidden`, planning dictation) is untouched.
++
++## Tests
++1. `node --test tools/voice-cpu-pilot/message-background.test.mjs` gives **8/8 PASS**. It runs the page's own glue on the pinned page in vm with fake Audio and fetch and covers:
++   - the transform;
++   - default local (only `/api/tts`, no reserve client);
++   - hidden while playing, where the next chunks are synthesized and played while hidden;
++   - switching away while synthesis is pending;
++   - manual Stop (pause, src cleared, URL revoked, no next chunk, late WAV ignored);
++   - supersede, pagehide and the navigation hook;
++   - the explicit ElevenLabs backup with a mocked reserve (local 503 never falls back);
++   - live call teardown: hidden still releases the live session while message audio continues, and Stop never touches `CHATS_VOICE` or `CHATS_TTS_BRIDGE`.
++   
++   **Mutation check:** the same file against the unpatched page gives 3 pass and 5 fail (transform, hidden-playing, pending, Stop-after-hide, live separation). The tests therefore detect the defect.
++2. The full focused voice suite, with the real Piper and Edge tests enabled (`VABES_PILOT_REAL=1 VABES_PILOT_BROWSER_CHANNEL=msedge VABES_MESSAGE_BROWSER=1`), runs `node --test message-background.test.mjs pilot.test.mjs message-playback.test.mjs message-control-handoff.test.mjs message-project-nav.test.mjs` and gives **50/50 PASS, 0 skip**. Without the real flags, the pre-change baseline on 91f9a95 was 42 tests: 39 pass, 3 skip.
++3. Real Edge 157 plus the real Piper Denis CPU worker: `tools/voice-cpu-pilot/message-background-browser.mjs`.
++   - **Emulated-hidden mode** (`VABES_BG_MODE=emulated`, headless Edge, `document.hidden`/`visibilityState` overridden with `visibilitychange`/`blur` dispatched, real trusted clicks, real Audio, real WAVs) gives **5/5 PASS**:
++     - control on the unpatched page: audio paused and button reset on hide, so the defect is reproduced;
++     - patched tab switch: 3.67 s of `currentTime` advanced in 3.67 s wall while hidden, and chunks 2 and 3 were synthesized, started and ended while hidden;
++     - switch-away while synthesis was pending: the first chunk started while hidden and all 3 chunks completed;
++     - manual Stop: paused in 7 ms, 0 new `/api/tts` requests, call and bridge untouched;
++     - supersede and page close: 0 new synthesis after close.
++     
++     Raw results: `.tmp/grok-piper-default-1120/browser-emulated.json` and `.log`.
++   - **Real desktop mode** (headed, muted Edge window, Win32 topmost, real tab switch, Win32 minimize, real second window): partial.
++     - In an earlier run of the same harness revision line (about 19:44 +08:00, console capture), real OS minimize made the page report `hidden` for 10/10 samples. Audio advanced 3.65 s in 3.67 s wall, and chunks 2 and 3 were synthesized and played while minimized. A second Edge window covering Vabes made it `hidden`, focus was lost, and playback progressed and completed. Manual Stop took 6–9 ms. That run's JSON was overwritten by later runs.
++     - Later desktop runs (20:0x) were inconclusive. Windows reported every new Edge window hidden from launch, and trusted clicks did not land, likely because the display was off or the window was occluded while Alex was away. Raw output: `.tmp/grok-piper-default-1120/browser-desktop.log`.
++     - On this PC, Edge did not hide tabs created through CDP `Target.createTarget`, so those runs prove nothing about tab switching.
++
++## Offline evidence
++- The Piper worker keeps its Python audit hook, which denies sockets and subprocesses for the whole inference lifetime. It uses CPUExecutionProvider only, with 2 threads, and the model hash is checked.
++- In the browser runs, the fixture runs under a self-only CSP and the only server is loopback. The paths hit were `/fixture`, `/api/tts`, `/voice-cpu-pilot/message-playback.mjs`, `/voice-cpu-pilot/client.mjs` and `/blank`. There were 0 `/api/owl` (paid settings) requests, 0 unexpected paths, 0 page errors and 0 `speechSynthesis` calls.
++- ElevenLabs synthesis was never run; the reserve is mocked in the node tests. The Windows network adapter was not disabled, because the remote session needs it.
++
++## Not verified
++- Real human listening on the owner's speakers; all runs used `--mute-audio`.
++- A real tab switch in the owner's normal Edge or the Vabes desktop shell. Browser-native tab-switch hiding was only emulated, and real hiding was proven through minimize and occlusion.
++- Edge "sleeping tabs" with long gaps between chunks; in practice the gaps are short (a few hundred ms).
++- The full app suite was not rerun, because no app source changed.
++- Integration into the live `app/index.html` and the monitor is left to the integrator or shared release owner, after independent review.
+diff --git a/docs/audit-2026-11-11/evidence/GROK-PIPER-DEFAULT-1120.index-html.patch b/docs/audit-2026-11-11/evidence/GROK-PIPER-DEFAULT-1120.index-html.patch
+new file mode 100644
+index 0000000..62a7616
+--- /dev/null
++++ b/docs/audit-2026-11-11/evidence/GROK-PIPER-DEFAULT-1120.index-html.patch
+@@ -0,0 +1,13 @@
++diff --git a/app/index.html b/app/index.html
++index d2e7346..3d16754 100644
++--- a/app/index.html
+++++ b/app/index.html
++@@ -26978,7 +26978,7 @@ function restoreChatMessageReturn(){
++    toast(globalThis.VabesMessagePlayback.messagePlaybackErrorText(error?.code));clear();
++   });
++  }
++- document.addEventListener('visibilitychange',()=>{if(document.hidden)stopChatMessageSpeech();});
+++ // GROK-PIPER-DEFAULT-1120: user-started message audio continues while hidden; Stop, supersede, navigation and pagehide cancel.
++  window.addEventListener('pagehide',stopChatMessageSpeech);
++  document.addEventListener('toggle',event=>{const menu=event.target;if(!menu?.matches?.('[data-chat-more-menu]'))return;menu.parentElement?.querySelector('[data-chat-act="more"]')?.setAttribute('aria-expanded',String(menu.matches(':popover-open')));},true);
++  document.addEventListener('pointerdown',event=>{const btn=event.target.closest?.('[data-chat-act="more"]');if(!btn)return;const menu=btn.parentElement?.querySelector('[data-chat-more-menu]');btn.dataset.chatMoreWasOpen=menu?.matches(':popover-open')?'1':'0';},true);
+diff --git a/docs/audit-2026-11-11/evidence/GROK-PIPER-DEFAULT-1120.json b/docs/audit-2026-11-11/evidence/GROK-PIPER-DEFAULT-1120.json
+new file mode 100644
+index 0000000..fb5bb9f
+--- /dev/null
++++ b/docs/audit-2026-11-11/evidence/GROK-PIPER-DEFAULT-1120.json
+@@ -0,0 +1,173 @@
++{
++  "id": "GROK-PIPER-DEFAULT-1120",
++  "base": "91f9a95b14bc2dc0b7c747d003b6a4f76283113e",
++  "preimageSha256": "8a5b413b8d8c5d2620e367e9caf81e76eb129f744d2cb8fa18f4b0c6959d13b6",
++  "indexPatch": "docs/audit-2026-11-11/evidence/GROK-PIPER-DEFAULT-1120.index-html.patch",
++  "indexPatchSha256": "72d95dbe56c1606ffd1409096503d03a279bd7b4e11c151bfaa2a9ac13ae59b0",
++  "expectedIndexSha256": "6411b49db8c1cbe3396c9cbdc66db3b4cea854b7c57bf3f67bc9a70d7dbb33ec",
++  "nodeFocused": {
++    "files": [
++      "message-background.test.mjs",
++      "pilot.test.mjs",
++      "message-playback.test.mjs",
++      "message-control-handoff.test.mjs",
++      "message-project-nav.test.mjs"
++    ],
++    "env": "VABES_PILOT_REAL=1 VABES_PILOT_BROWSER_CHANNEL=msedge VABES_MESSAGE_BROWSER=1",
++    "tests": 50,
++    "pass": 50,
++    "fail": 0,
++    "skip": 0
++  },
++  "newTests": {
++    "tests": 8,
++    "pass": 8,
++    "mutationAgainstUnpatched": {
++      "pass": 3,
++      "fail": 5
++    }
++  },
++  "browserEmulated": {
++    "mode": "emulated-hidden-headless",
++    "origin": "loopback",
++    "startedAt": "2026-11-20T12:15:01.219Z",
++    "preimageSha256": "8a5b413b8d8c5d2620e367e9caf81e76eb129f744d2cb8fa18f4b0c6959d13b6",
++    "scenarios": {
++      "control-before-tab": {
++        "topmost": "n/a",
++        "playing": true,
++        "vis": "hidden",
++        "chunks": 1,
++        "paused": true,
++        "pressed": "false",
++        "playingHidden": [],
++        "endedHidden": [],
++        "visibility": [
++          "hidden"
++        ],
++        "pass": true,
++        "ms": 6630
++      },
++      "tab-switch-full-playback": {
++        "topmost": "n/a",
++        "playing": true,
++        "hidden": {
++          "samples": 10,
++          "hiddenSamples": 10,
++          "hiddenAdvanceSec": 3.67,
++          "advanceSec": 3.67,
++          "wallSec": 3.67,
++          "chunksAtStart": 1,
++          "chunksAtEnd": 1
++        },
++        "done": true,
++        "vis": "hidden",
++        "chunks": 3,
++        "toast": null,
++        "playingHidden": [
++          1,
++          2
++        ],
++        "endedHidden": [
++          0,
++          1,
++          2
++        ],
++        "visibility": [
++          "hidden"
++        ],
++        "browserCalls": 0,
++        "pass": true,
++        "ms": 23713
++      },
++      "switch-away-while-synthesis-pending": {
++        "topmost": "n/a",
++        "toast": null,
++        "chunksWhenHidden": 0,
++        "firstPlayingVis": "hidden",
++        "ttsAtClick": 4,
++        "ttsAtHide": 5,
++        "hidden": {
++          "samples": 8,
++          "hiddenSamples": 8,
++          "hiddenAdvanceSec": 2,
++          "advanceSec": 2,
++          "wallSec": 2.85,
++          "chunksAtStart": 0,
++          "chunksAtEnd": 1
++        },
++        "done": true,
++        "chunks": 3,
++        "playingHidden": [
++          0,
++          1,
++          2
++        ],
++        "endedHidden": [
++          0,
++          1,
++          2
++        ],
++        "visibility": [
++          "hidden"
++        ],
++        "pass": true,
++        "ms": 23608
++      },
++      "manual-stop": {
++        "topmost": "n/a",
++        "playing": true,
++        "hiddenBeforeStop": "hidden",
++        "stopped": true,
++        "stopMs": 7,
++        "pressed": "false",
++        "chunksAfter": 1,
++        "newTtsAfterStop": 0,
++        "liveStops": 0,
++        "bridgeCancels": 0,
++        "pass": true,
++        "ms": 6351
++      },
++      "supersede-then-page-close": {
++        "topmost": "n/a",
++        "superseded": true,
++        "pressedA": "false",
++        "newTtsAfterClose": 0,
++        "pass": true,
++        "ms": 6193
++      }
++    },
++    "requests": {
++      "/fixture": 5,
++      "/voice-cpu-pilot/message-playback.mjs": 5,
++      "/voice-cpu-pilot/client.mjs": 5,
++      "/favicon.ico": 10,
++      "/api/tts": 11
++    },
++    "paid": [],
++    "pageErrors": [],
++    "flags": [
++      "--mute-audio",
++      "--no-first-run",
++      "--no-default-browser-check",
++      "--disable-background-networking",
++      "--disable-component-update",
++      "--disable-sync",
++      "--window-position=40,40",
++      "--window-size=640,480"
++    ],
++    "browser": "Edg/157.0.4341.60",
++    "finishedAt": "2026-11-20T12:16:12.027Z",
++    "ttsRequests": 11,
++    "unexpectedPaths": [],
++    "pass": true
++  },
++  "browserDesktopLatestLog": [
++    "��c\u0000o\u0000n\u0000t\u0000r\u0000o\u0000l\u0000-\u0000b\u0000e\u0000f\u0000o\u0000r\u0000e\u0000-\u0000t\u0000a\u0000b\u0000 \u0000{\u0000\"\u0000t\u0000o\u0000p\u0000m\u0000o\u0000s\u0000t\u0000\"\u0000:\u0000\"\u0000T\u0000r\u0000u\u0000e\u0000\"\u0000,\u0000\"\u0000p\u0000l\u0000a\u0000y\u0000i\u0000n\u0000g\u0000\"\u0000:\u0000f\u0000a\u0000l\u0000s\u0000e\u0000,\u0000\"\u0000v\u0000i\u0000s\u0000\"\u0000:\u0000\"\u0000h\u0000i\u0000d\u0000d\u0000e\u0000n\u0000\"\u0000,\u0000\"\u0000c\u0000h\u0000u\u0000n\u0000k\u0000s\u0000\"\u0000:\u00000\u0000,\u0000\"\u0000p\u0000a\u0000u\u0000s\u0000e\u0000d\u0000\"\u0000:\u0000t\u0000r\u0000u\u0000e\u0000,\u0000\"\u0000p\u0000r\u0000e\u0000s\u0000s\u0000e\u0000d\u0000\"\u0000:\u0000n\u0000u\u0000l\u0000l\u0000,\u0000\"\u0000p\u0000l\u0000a\u0000y\u0000i\u0000n\u0000g\u0000H\u0000i\u0000d\u0000d\u0000e\u0000n\u0000\"\u0000:\u0000[\u0000]\u0000,\u0000\"\u0000e\u0000n\u0000d\u0000e\u0000d\u0000H\u0000i\u0000d\u0000d\u0000e\u0000n\u0000\"\u0000:\u0000[\u0000]\u0000,\u0000\"\u0000v\u0000i\u0000s\u0000i\u0000b\u0000i\u0000l\u0000i\u0000t\u0000y\u0000\"\u0000:\u0000[\u0000]\u0000,\u0000\"\u0000p\u0000a\u0000s\u0000s\u0000\"\u0000:\u0000f\u0000a\u0000l\u0000s\u0000e\u0000,\u0000\"\u0000m\u0000s\u0000\"\u0000:\u00005\u00005\u00004\u00004\u00001\u0000}\u0000\r\u0000",
++    "\u0000t\u0000a\u0000b\u0000-\u0000s\u0000w\u0000i\u0000t\u0000c\u0000h\u0000-\u0000f\u0000u\u0000l\u0000l\u0000-\u0000p\u0000l\u0000a\u0000y\u0000b\u0000a\u0000c\u0000k\u0000 \u0000{\u0000\"\u0000t\u0000o\u0000p\u0000m\u0000o\u0000s\u0000t\u0000\"\u0000:\u0000\"\u0000T\u0000r\u0000u\u0000e\u0000\"\u0000,\u0000\"\u0000p\u0000l\u0000a\u0000y\u0000i\u0000n\u0000g\u0000\"\u0000:\u0000f\u0000a\u0000l\u0000s\u0000e\u0000,\u0000\"\u0000h\u0000i\u0000d\u0000d\u0000e\u0000n\u0000\"\u0000:\u0000{\u0000\"\u0000s\u0000a\u0000m\u0000p\u0000l\u0000e\u0000s\u0000\"\u0000:\u00001\u00000\u0000,\u0000\"\u0000h\u0000i\u0000d\u0000d\u0000e\u0000n\u0000S\u0000a\u0000m\u0000p\u0000l\u0000e\u0000s\u0000\"\u0000:\u00001\u00000\u0000,\u0000\"\u0000h\u0000i\u0000d\u0000d\u0000e\u0000n\u0000A\u0000d\u0000v\u0000a\u0000n\u0000c\u0000e\u0000S\u0000e\u0000c\u0000\"\u0000:\u00000\u0000,\u0000\"\u0000a\u0000d\u0000v\u0000a\u0000n\u0000c\u0000e\u0000S\u0000e\u0000c\u0000\"\u0000:\u00000\u0000,\u0000\"\u0000w\u0000a\u0000l\u0000l\u0000S\u0000e\u0000c\u0000\"\u0000:\u00003\u0000.\u00006\u00008\u0000,\u0000\"\u0000c\u0000h\u0000u\u0000n\u0000k\u0000s\u0000A\u0000t\u0000S\u0000t\u0000a\u0000r\u0000t\u0000\"\u0000:\u00000\u0000,\u0000\"\u0000c\u0000h\u0000u\u0000n\u0000k\u0000s\u0000A\u0000t\u0000E\u0000n\u0000d\u0000\"\u0000:\u00000\u0000}\u0000,\u0000\"\u0000d\u0000o\u0000n\u0000e\u0000\"\u0000:\u0000f\u0000a\u0000l\u0000s\u0000e\u0000,\u0000\"\u0000v\u0000i\u0000s\u0000\"\u0000:\u0000\"\u0000h\u0000i\u0000d\u0000d\u0000e\u0000n\u0000\"\u0000,\u0000\"\u0000c\u0000h\u0000u\u0000n\u0000k\u0000s\u0000\"\u0000:\u00000\u0000,\u0000\"\u0000t\u0000o\u0000a\u0000s\u0000t\u0000\"\u0000:\u0000n\u0000u\u0000l\u0000l\u0000,\u0000\"\u0000p\u0000l\u0000a\u0000y\u0000i\u0000n\u0000g\u0000H\u0000i\u0000d\u0000d\u0000e\u0000n\u0000\"\u0000:\u0000[\u0000]\u0000,\u0000\"\u0000e\u0000n\u0000d\u0000e\u0000d\u0000H\u0000i\u0000d\u0000d\u0000e\u0000n\u0000\"\u0000:\u0000[\u0000]\u0000,\u0000\"\u0000v\u0000i\u0000s\u0000i\u0000b\u0000i\u0000l\u0000i\u0000t\u0000y\u0000\"\u0000:\u0000[\u0000]\u0000,\u0000\"\u0000b\u0000r\u0000o\u0000w\u0000s\u0000e\u0000r\u0000C\u0000a\u0000l\u0000l\u0000s\u0000\"\u0000:\u00000\u0000,\u0000\"\u0000p\u0000a\u0000s\u0000s\u0000\"\u0000:\u0000f\u0000a\u0000l\u0000s\u0000e\u0000,\u0000\"\u0000m\u0000s\u0000\"\u0000:\u00001\u00001\u00007\u00000\u00002\u00003\u0000}\u0000\r\u0000",
++    "\u0000s\u0000w\u0000i\u0000t\u0000c\u0000h\u0000-\u0000a\u0000w\u0000a\u0000y\u0000-\u0000w\u0000h\u0000i\u0000l\u0000e\u0000-\u0000s\u0000y\u0000n\u0000t\u0000h\u0000e\u0000s\u0000i\u0000s\u0000-\u0000p\u0000e\u0000n\u0000d\u0000i\u0000n\u0000g\u0000 \u0000{\u0000\"\u0000t\u0000o\u0000p\u0000m\u0000o\u0000s\u0000t\u0000\"\u0000:\u0000\"\u0000T\u0000r\u0000u\u0000e\u0000\"\u0000,\u0000\"\u0000t\u0000o\u0000a\u0000s\u0000t\u0000\"\u0000:\u0000n\u0000u\u0000l\u0000l\u0000,\u0000\"\u0000c\u0000h\u0000u\u0000n\u0000k\u0000s\u0000W\u0000h\u0000e\u0000n\u0000H\u0000i\u0000d\u0000d\u0000e\u0000n\u0000\"\u0000:\u00000\u0000,\u0000\"\u0000t\u0000t\u0000s\u0000A\u0000t\u0000C\u0000l\u0000i\u0000c\u0000k\u0000\"\u0000:\u00000\u0000,\u0000\"\u0000t\u0000t\u0000s\u0000A\u0000t\u0000H\u0000i\u0000d\u0000e\u0000\"\u0000:\u00000\u0000,\u0000\"\u0000h\u0000i\u0000d\u0000d\u0000e\u0000n\u0000\"\u0000:\u0000{\u0000\"\u0000s\u0000a\u0000m\u0000p\u0000l\u0000e\u0000s\u0000\"\u0000:\u00008\u0000,\u0000\"\u0000h\u0000i\u0000d\u0000d\u0000e\u0000n\u0000S\u0000a\u0000m\u0000p\u0000l\u0000e\u0000s\u0000\"\u0000:\u00008\u0000,\u0000\"\u0000h\u0000i\u0000d\u0000d\u0000e\u0000n\u0000A\u0000d\u0000v\u0000a\u0000n\u0000c\u0000e\u0000S\u0000e\u0000c\u0000\"\u0000:\u00000\u0000,\u0000\"\u0000a\u0000d\u0000v\u0000a\u0000n\u0000c\u0000e\u0000S\u0000e\u0000c\u0000\"\u0000:\u00000\u0000,\u0000\"\u0000w\u0000a\u0000l\u0000l\u0000S\u0000e\u0000c\u0000\"\u0000:\u00002\u0000.\u00008\u00006\u0000,\u0000\"\u0000c\u0000h\u0000u\u0000n\u0000k\u0000s\u0000A\u0000t\u0000S\u0000t\u0000a\u0000r\u0000t\u0000\"\u0000:\u00000\u0000,\u0000\"\u0000c\u0000h\u0000u\u0000n\u0000k\u0000s\u0000A\u0000t\u0000E\u0000n\u0000d\u0000\"\u0000:\u00000\u0000}\u0000,\u0000\"\u0000d\u0000o\u0000n\u0000e\u0000\"\u0000:\u0000f\u0000a\u0000l\u0000s\u0000e\u0000,\u0000\"\u0000c\u0000h\u0000u\u0000n\u0000k\u0000s\u0000\"\u0000:\u00000\u0000,\u0000\"\u0000p\u0000l\u0000a\u0000y\u0000i\u0000n\u0000g\u0000H\u0000i\u0000d\u0000d\u0000e\u0000n\u0000\"\u0000:\u0000[\u0000]\u0000,\u0000\"\u0000e\u0000n\u0000d\u0000e\u0000d\u0000H\u0000i\u0000d\u0000d\u0000e\u0000n\u0000\"\u0000:\u0000[\u0000]\u0000,\u0000\"\u0000v\u0000i\u0000s\u0000i\u0000b\u0000i\u0000l\u0000i\u0000t\u0000y\u0000\"\u0000:\u0000[\u0000]\u0000,\u0000\"\u0000p\u0000a\u0000s\u0000s\u0000\"\u0000:\u0000f\u0000a\u0000l\u0000s\u0000e\u0000,\u0000\"\u0000m\u0000s\u0000\"\u0000:\u00007\u00001\u00001\u00006\u00006\u0000}\u0000\r\u0000",
++    "\u0000o\u0000s\u0000-\u0000m\u0000i\u0000n\u0000i\u0000m\u0000i\u0000z\u0000e\u0000 \u0000{\u0000\"\u0000t\u0000o\u0000p\u0000m\u0000o\u0000s\u0000t\u0000\"\u0000:\u0000\"\u0000T\u0000r\u0000u\u0000e\u0000\"\u0000,\u0000\"\u0000p\u0000l\u0000a\u0000y\u0000i\u0000n\u0000g\u0000\"\u0000:\u0000f\u0000a\u0000l\u0000s\u0000e\u0000,\u0000\"\u0000w\u0000i\u0000n\u00003\u00002\u0000M\u0000i\u0000n\u0000i\u0000m\u0000i\u0000z\u0000e\u0000\"\u0000:\u0000\"\u0000T\u0000r\u0000u\u0000e\u0000\"\u0000,\u0000\"\u0000w\u0000i\u0000n\u0000d\u0000o\u0000w\u0000S\u0000t\u0000a\u0000t\u0000e\u0000\"\u0000:\u0000\"\u0000m\u0000i\u0000n\u0000i\u0000m\u0000i\u0000z\u0000e\u0000d\u0000\"\u0000,\u0000\"\u0000h\u0000i\u0000d\u0000d\u0000e\u0000n\u0000\"\u0000:\u0000{\u0000\"\u0000s\u0000a\u0000m\u0000p\u0000l\u0000e\u0000s\u0000\"\u0000:\u00001\u00000\u0000,\u0000\"\u0000h\u0000i\u0000d\u0000d\u0000e\u0000n\u0000S\u0000a\u0000m\u0000p\u0000l\u0000e\u0000s\u0000\"\u0000:\u00001\u00000\u0000,\u0000\"\u0000h\u0000i\u0000d\u0000d\u0000e\u0000n\u0000A\u0000d\u0000v\u0000a\u0000n\u0000c\u0000e\u0000S\u0000e\u0000c\u0000\"\u0000:\u00000\u0000,\u0000\"\u0000a\u0000d\u0000v\u0000a\u0000n\u0000c\u0000e\u0000S\u0000e\u0000c\u0000\"\u0000:\u00000\u0000,\u0000\"\u0000w\u0000a\u0000l\u0000l\u0000S\u0000e\u0000c\u0000\"\u0000:\u00003\u0000.\u00006\u00008\u0000,\u0000\"\u0000c\u0000h\u0000u\u0000n\u0000k\u0000s\u0000A\u0000t\u0000S\u0000t\u0000a\u0000r\u0000t\u0000\"\u0000:\u00000\u0000,\u0000\"\u0000c\u0000h\u0000u\u0000n\u0000k\u0000s\u0000A\u0000t\u0000E\u0000n\u0000d\u0000\"\u0000:\u00000\u0000}\u0000,\u0000\"\u0000d\u0000o\u0000n\u0000e\u0000\"\u0000:\u0000f\u0000a\u0000l\u0000s\u0000e\u0000,\u0000\"\u0000v\u0000i\u0000s\u0000A\u0000t\u0000E\u0000n\u0000d\u0000\"\u0000:\u0000\"\u0000h\u0000i\u0000d\u0000d\u0000e\u0000n\u0000\"\u0000,\u0000\"\u0000c\u0000h\u0000u\u0000n\u0000k\u0000s\u0000\"\u0000:\u00000\u0000,\u0000\"\u0000p\u0000l\u0000a\u0000y\u0000i\u0000n\u0000g\u0000H\u0000i\u0000d\u0000d\u0000e\u0000n\u0000\"\u0000:\u0000[\u0000]\u0000,\u0000\"\u0000e\u0000n\u0000d\u0000e\u0000d\u0000H\u0000i\u0000d\u0000d\u0000e\u0000n\u0000\"\u0000:\u0000[\u0000]\u0000,\u0000\"\u0000v\u0000i\u0000s\u0000i\u0000b\u0000i\u0000l\u0000i\u0000t\u0000y\u0000\"\u0000:\u0000[\u0000]\u0000,\u0000\"\u0000p\u0000a\u0000s\u0000s\u0000\"\u0000:\u0000f\u0000a\u0000l\u0000s\u0000e\u0000,\u0000\"\u0000m\u0000s\u0000\"\u0000:\u00001\u00001\u00004\u00001\u00006\u00007\u0000}\u0000\r\u0000",
++    "\u0000R\u0000E\u0000S\u0000U\u0000L\u0000T\u0000 \u0000F\u0000A\u0000I\u0000L\u0000 \u0000g\u0000l\u0000o\u0000b\u0000a\u0000l\u0000-\u0000t\u0000i\u0000m\u0000e\u0000o\u0000u\u0000t\u0000\r\u0000",
++    "\u0000"
++  ]
++}
+diff --git a/tools/voice-cpu-pilot/message-background-browser.mjs b/tools/voice-cpu-pilot/message-background-browser.mjs
+new file mode 100644
+index 0000000..0f037e0
+--- /dev/null
++++ b/tools/voice-cpu-pilot/message-background-browser.mjs
+@@ -0,0 +1,238 @@
++// GROK-PIPER-DEFAULT-1120: real Edge + real Piper CPU worker, background playback evidence.
++// Usage: node message-background-browser.mjs <preimage.html> <sha256> <out.json>
++// Env: VABES_PILOT_PYTHON, VABES_PILOT_MODEL, optional VABES_EDGE.
++// Each scenario launches a fresh, muted, headed Edge profile whose startup tab is the fixture (Edge does not
++// hide DevTools-created tabs on this PC, so those cannot prove anything). Raw CDP only for trusted clicks and
++// reading state; no Playwright focus/visibility emulation, no anti-backgrounding flags. The test window is kept
++// topmost via Win32 so only the tested action (tab switch, OS minimize, second window) hides it.
++// The fixture runs the page's own message glue from the pinned composed page under a self-only CSP; every
++// request reaches only the loopback server, which counts /api/tts and refuses /api/owl (paid settings).
++import http from 'node:http';
++import { once } from 'node:events';
++import { readFile, writeFile, mkdtemp, rm } from 'node:fs/promises';
++import { spawn, spawnSync } from 'node:child_process';
++import { tmpdir } from 'node:os';
++import { join } from 'node:path';
++import { createHash } from 'node:crypto';
++import { createCpuEngine } from './engine.mjs';
++import { createMessagePlaybackHandler } from './message-playback-api.mjs';
++import { messageFixtureSource } from './prepare-message-playback.mjs';
++import { prepareMessageBackgroundPage } from './message-background-handoff.mjs';
++
++const [preimage, expected, outFile] = process.argv.slice(2);
++setTimeout(() => { console.log('RESULT FAIL global-timeout'); process.exit(2); }, 420000).unref();
++if (!preimage || !/^[a-f0-9]{64}$/.test(expected || '') || !outFile) throw Error('usage: <preimage.html> <sha256> <out.json>');
++const bytes = await readFile(preimage);
++if (createHash('sha256').update(bytes).digest('hex') !== expected) throw Error('preimage SHA256 mismatch');
++const before = bytes.toString('utf8'), after = prepareMessageBackgroundPage(before);
++const sleep = ms => new Promise(r => setTimeout(r, ms));
++// VABES_BG_MODE=desktop (default): real headed window, real tab switch / OS minimize / second window.
++// VABES_BG_MODE=emulated: headless Edge (unaffected by the owner's display/occlusion state); the page's
++// document.hidden/visibilityState are overridden and visibilitychange/blur dispatched. Real Piper, real Audio.
++const emulated = process.env.VABES_BG_MODE === 'emulated';
++
++const sentence = n => `Это предложение номер ${n} для проверки фонового воспроизведения, оно должно звучать несколько секунд подряд.`;
++const messages = [{ id: 'a', text: [1, 2, 3].map(sentence).join(' ') }, { id: 'b', text: 'Другое сообщение заменяет предыдущее и звучит сразу.' }];
++const html = page => `<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; media-src 'self' blob:; connect-src 'self'; img-src 'self' data:"><title>bg</title><button id="open-tab" onclick="window.open('/blank','_blank')">other tab</button><div data-chats-hub>${messages.map(m => `<div data-chat-msg-id="${m.id}"><button data-chat-act="listen" data-chat-msg-id="${m.id}">${m.id}</button></div>`).join('')}</div><script type="module">
++import * as module from '/voice-cpu-pilot/message-playback.mjs';
++globalThis.VabesMessagePlayback=module;
++globalThis.browserCalls=0; speechSynthesis.speak=()=>{globalThis.browserCalls++;};
++const TOKEN='fixture-token',LANG='ru',SEC='chats',CHATS_VOICE={active:false,stop(){globalThis.liveStops++;}};globalThis.liveStops=0; let CHATS_VOICE_ERROR='';
++const CHATS_TTS_BRIDGE={cancel(){globalThis.bridgeCancels++;}};globalThis.bridgeCancels=0;
++const chatsVoiceChatIdentity=()=> 'chat-a',syncChatsVoiceUi=()=>{},toast=text=>(globalThis.lastToast=text);
++const resolvePlanningProjectKey=key=>key,chatsHubProjectKey=()=> 'project',planningMessagesThreadId=()=> 'thread';
++const loadProjectPlanningMessages=()=>${JSON.stringify(messages)};
++globalThis.log=[];const mark=(type,extra={})=>log.push({type,vis:document.visibilityState,focus:document.hasFocus(),t:performance.now(),...extra});
++document.addEventListener('visibilitychange',()=>mark('visibility'));
++globalThis.audioInstances=[];const NativeAudio=globalThis.Audio;
++globalThis.Audio=class extends NativeAudio{constructor(...args){super(...args);const i=audioInstances.push(this)-1;for(const e of ['playing','ended','pause'])this.addEventListener(e,()=>mark(e,{i,cur:this.currentTime}));}};
++${messageFixtureSource(page)}
++globalThis.fixtureReady=true;
++</script>`;
++
++
++const results = { mode: emulated ? 'emulated-hidden-headless' : 'desktop', origin: 'loopback', startedAt: new Date().toISOString(), preimageSha256: expected, scenarios: {}, requests: {}, paid: [], pageErrors: [] };
++const engine = createCpuEngine({ python: process.env.VABES_PILOT_PYTHON, model: process.env.VABES_PILOT_MODEL });
++const tts = [];
++let server;
++const handler = createMessagePlaybackHandler({ engine, token: 'fixture-token', getPort: () => server.address().port });
++server = http.createServer((req, res) => {
++  const path = req.url.split('?')[0]; results.requests[path] = (results.requests[path] || 0) + 1;
++  if (path === '/api/tts') tts.push({ at: Date.now() });
++  if (path === '/api/owl') { results.paid.push(path); res.writeHead(500); return void res.end(); }
++  if (req.method === 'GET' && path === '/blank') { res.writeHead(200, { 'content-type': 'text/html' }); return void res.end('<title>other</title>other tab'); }
++  if (req.method === 'GET' && path === '/fixture') {
++    res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' });
++    return void res.end(html(req.url.endsWith('before') ? before : after));
++  }
++  void handler(req, res).catch(() => { if (!res.headersSent) res.writeHead(500); res.end(); });
++});
++server.listen(0, '127.0.0.1'); await once(server, 'listening');
++const origin = `http://127.0.0.1:${server.address().port}`;
++const edge = process.env.VABES_EDGE || 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe';
++const baseFlags = ['--mute-audio', '--no-first-run', '--no-default-browser-check', '--disable-background-networking',
++  '--disable-component-update', '--disable-sync', '--window-position=40,40', '--window-size=640,480'];
++results.flags = baseFlags;
++
++async function launch(variant) {
++  const profile = await mkdtemp(join(tmpdir(), 'grok-bg-edge-'));
++  const proc = spawn(edge, ['--remote-debugging-port=0', `--user-data-dir=${profile}`, ...baseFlags, ...(emulated ? ['--headless=new'] : []), `${origin}/fixture?v=${variant}`], { stdio: 'ignore' });
++  let port;
++  for (let i = 0; i < 150 && !port; i++) { await sleep(100); port = await readFile(join(profile, 'DevToolsActivePort'), 'utf8').then(t => t.split('\n')[0].trim()).catch(() => null); }
++  if (!port) throw Error('Edge DevTools port not available');
++  const version = await (await fetch(`http://127.0.0.1:${port}/json/version`)).json(); results.browser = version.Browser;
++  const ws = new WebSocket(version.webSocketDebuggerUrl);
++  await new Promise((resolve, reject) => { ws.onopen = resolve; ws.onerror = reject; });
++  let seq = 0; const waiting = new Map();
++  ws.onmessage = ({ data }) => { const m = JSON.parse(data);
++    if (m.id && waiting.has(m.id)) { const w = waiting.get(m.id); waiting.delete(m.id); m.error ? w.reject(Error(`${w.method}: ${m.error.message}`)) : w.resolve(m.result); }
++    else if (m.method === 'Runtime.exceptionThrown') results.pageErrors.push(String(m.params.exceptionDetails?.exception?.description || m.params.exceptionDetails?.text)); };
++  const send = (method, params = {}, sessionId) => new Promise((resolve, reject) => {
++    const id = ++seq; waiting.set(id, { resolve, reject, method }); ws.send(JSON.stringify({ id, method, params, ...(sessionId ? { sessionId } : {}) }));
++    setTimeout(() => { if (waiting.delete(id)) reject(Error(`${method}: CDP timeout`)); }, 15000); });
++  let info;
++  for (let i = 0; i < 100 && !info; i++) { await sleep(100); info = (await send('Target.getTargets')).targetInfos.find(t => t.type === 'page' && t.url.startsWith(`${origin}/fixture`)); }
++  if (!info) throw Error('fixture tab missing');
++  const { sessionId } = await send('Target.attachToTarget', { targetId: info.targetId, flatten: true });
++  await send('Runtime.enable', {}, sessionId);
++  const win32 = action => emulated ? 'n/a' : spawnSync('powershell', ['-NoProfile', '-Command', `Add-Type -Name W -Namespace U -MemberDefinition '[DllImport("user32.dll")] public static extern bool ShowWindow(System.IntPtr h,int c); [DllImport("user32.dll")] public static extern bool SetWindowPos(System.IntPtr h,System.IntPtr a,int x,int y,int cx,int cy,uint f);'; $h=(Get-Process -Id ${proc.pid}).MainWindowHandle; switch('${action}'){ 'top' {[U.W]::ShowWindow($h,9) | Out-Null; [U.W]::SetWindowPos($h,[System.IntPtr](-1),40,40,640,480,0x40)} 'untop' {[U.W]::SetWindowPos($h,[System.IntPtr](-2),40,40,640,480,0x40)} 'min' {[U.W]::ShowWindow($h,6)} 'restore' {[U.W]::ShowWindow($h,9)} }`], { encoding: 'utf8' }).stdout.trim();
++  const evaluate = async (fn, arg) => {
++    const r = await send('Runtime.evaluate', { expression: `(${fn})(${JSON.stringify(arg ?? null)})`, returnByValue: true, awaitPromise: true }, sessionId);
++    if (r.exceptionDetails) throw Error(r.exceptionDetails.exception?.description || 'evaluate failed');
++    return r.result.value;
++  };
++  const clickSelector = async selector => { // trusted input => real user activation, like the owner's click
++    const box = await evaluate(sel => { const r = document.querySelector(sel).getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; }, selector);
++    for (const type of ['mousePressed', 'mouseReleased']) await send('Input.dispatchMouseEvent', { type, x: box.x, y: box.y, button: 'left', clickCount: 1 }, sessionId);
++  };
++  const setHidden = hidden => evaluate(hidden => {
++    for (const [key, value] of [['hidden', hidden], ['visibilityState', hidden ? 'hidden' : 'visible']]) Object.defineProperty(document, key, { configurable: true, get: () => value });
++    if (hidden) window.dispatchEvent(new Event('blur')); document.dispatchEvent(new Event('visibilitychange')); if (!hidden) window.dispatchEvent(new Event('focus'));
++  }, hidden);
++  const page = { targetId: info.targetId, evaluate, clickSelector, click: id => clickSelector(`[data-chat-msg-id="${id}"] button`),
++    front: () => emulated ? setHidden(false) : send('Target.activateTarget', { targetId: info.targetId }), close: () => send('Target.closeTarget', { targetId: info.targetId }) };
++  const topmost = win32('top'); await sleep(500);
++  if (!await until(page, () => globalThis.fixtureReady === true, 15000)) throw Error('fixture not ready');
++  return { page, send, win32, topmost, other: null,
++    async otherTab() { // the browser itself opens and selects a new foreground tab
++      if (emulated) { await setHidden(true); return null; }
++      await clickSelector('#open-tab');
++      for (let i = 0; i < 50 && !this.other; i++) { await sleep(100); const t = (await send('Target.getTargets')).targetInfos.find(t => t.type === 'page' && t.url.endsWith('/blank')); if (t) this.other = t; }
++      await until(page, () => document.visibilityState === 'hidden', 3000);
++      return this.other;
++    },
++    async closeAll() { try { ws.close(); } catch {} proc.kill(); await sleep(800); await rm(profile, { recursive: true, force: true }).catch(() => {}); } };
++}
++async function until(page, fn, ms = 45000, arg) {
++  const end = Date.now() + ms;
++  while (Date.now() < end) { if (await page.evaluate(fn, arg).catch(() => false)) return true; await sleep(100); }
++  return false;
++}
++const state = page => page.evaluate(() => ({ vis: document.visibilityState, n: audioInstances.length,
++  cur: audioInstances.at(-1)?.currentTime ?? 0, paused: audioInstances.at(-1)?.paused ?? true,
++  pressed: document.querySelector('[data-chat-msg-id="a"] button').getAttribute('aria-pressed'),
++  t: performance.now(), log, browserCalls, liveStops, bridgeCancels, toast: globalThis.lastToast || null }));
++async function sample(page, ms) {
++  const samples = []; const end = Date.now() + ms;
++  while (Date.now() < end) { samples.push(await state(page)); await sleep(400); }
++  let hiddenAdvance = 0, advance = 0;
++  for (let i = 1; i < samples.length; i++) {
++    const [p, q] = [samples[i - 1], samples[i]];
++    const d = q.n === p.n ? Math.max(0, q.cur - p.cur) : q.cur;
++    advance += d; if (p.vis === 'hidden' && q.vis === 'hidden') hiddenAdvance += d;
++  }
++  return { samples: samples.length, hiddenSamples: samples.filter(s => s.vis === 'hidden').length, hiddenAdvanceSec: +hiddenAdvance.toFixed(2),
++    advanceSec: +advance.toFixed(2), wallSec: +((samples.at(-1).t - samples[0].t) / 1000).toFixed(2), chunksAtStart: samples[0].n, chunksAtEnd: samples.at(-1).n };
++}
++const events = log => ({ playingHidden: log.filter(e => e.type === 'playing' && e.vis === 'hidden').map(e => e.i),
++  endedHidden: log.filter(e => e.type === 'ended' && e.vis === 'hidden').map(e => e.i),
++  visibility: log.filter(e => e.type === 'visibility').map(e => e.vis) });
++const playingA = page => until(page, () => audioInstances[0] && !audioInstances[0].paused && audioInstances[0].currentTime > 0.3);
++const doneA = page => until(page, () => document.querySelector('[data-chat-msg-id="a"] button').getAttribute('aria-pressed') === 'false', 60000);
++
++async function scenario(name, variant, fn) {
++  const started = Date.now(); let w;
++  try { w = await launch(variant); results.scenarios[name] = { topmost: w.topmost, ...(await fn(w, w.page)), ms: Date.now() - started }; }
++  catch (error) { results.scenarios[name] = { pass: false, error: String(error?.stack || error), ms: Date.now() - started }; }
++  finally { await w?.closeAll(); }
++  console.log(name, JSON.stringify(results.scenarios[name]).slice(0, 600));
++}
++
++// Control: the unpatched pinned page stops message audio as soon as another tab is selected.
++await scenario('control-before-tab', 'before', async (w, page) => {
++  await page.click('a'); const playing = await playingA(page);
++  await w.otherTab(); await sleep(2500);
++  const s = await state(page);
++  return { playing, vis: s.vis, chunks: s.n, paused: s.paused, pressed: s.pressed, ...events(s.log),
++    pass: playing && s.vis === 'hidden' && s.paused && s.pressed === 'false' && s.n === 1 };
++});
++
++await scenario('tab-switch-full-playback', 'after', async (w, page) => {
++  await page.click('a'); const playing = await playingA(page);
++  await w.otherTab(); const hidden = await sample(page, 4000);
++  const done = await doneA(page); const s = await state(page); const ev = events(s.log);
++  return { playing, hidden, done, vis: s.vis, chunks: s.n, toast: s.toast, ...ev, browserCalls: s.browserCalls,
++    pass: playing && done && hidden.hiddenSamples >= hidden.samples - 1 && hidden.hiddenAdvanceSec >= 2.5 && s.n === 3 && ev.endedHidden.includes(2) && s.vis === 'hidden' };
++});
++
++await scenario('switch-away-while-synthesis-pending', 'after', async (w, page) => {
++  await page.click('a'); const ttsAtClick = tts.length; await w.otherTab();
++  const ttsAtHide = tts.length; const s0 = await state(page);
++  const hidden = await sample(page, 3000); const done = await doneA(page); const s = await state(page); const ev = events(s.log);
++  const first = s.log.find(e => e.type === 'playing' && e.i === 0);
++  // chunks 2..3 are requested, synthesized and started entirely while hidden; chunk 1 too if Piper was slower than the switch
++  return { toast: s.toast, chunksWhenHidden: s0.n, firstPlayingVis: first?.vis, ttsAtClick, ttsAtHide, hidden, done, chunks: s.n, ...ev,
++    pass: done && s.n === 3 && ev.playingHidden.includes(1) && ev.playingHidden.includes(2) && hidden.hiddenAdvanceSec >= 1.5 };
++});
++
++if (!emulated) await scenario('os-minimize', 'after', async (w, page) => {
++  await page.click('a'); const playing = await playingA(page);
++  const { windowId } = await w.send('Browser.getWindowForTarget', { targetId: page.targetId });
++  const call = w.win32('min'); await sleep(600);
++  const bounds = (await w.send('Browser.getWindowBounds', { windowId })).bounds;
++  const hidden = await sample(page, 4000); const done = await doneA(page); const s = await state(page); const ev = events(s.log);
++  w.win32('top');
++  return { playing, win32Minimize: call, windowState: bounds.windowState, hidden, done, visAtEnd: s.vis, chunks: s.n, ...ev,
++    pass: playing && done && bounds.windowState === 'minimized' && hidden.advanceSec >= 2.5 && s.n === 3 };
++});
++
++if (!emulated) await scenario('other-window-focused', 'after', async (w, page) => {
++  await page.click('a'); const playing = await playingA(page);
++  w.win32('untop'); await w.send('Target.createTarget', { url: `${origin}/blank`, newWindow: true }); await sleep(800);
++  const focusLost = !(await page.evaluate(() => document.hasFocus()));
++  const during = await sample(page, 3000); const done = await doneA(page); const s = await state(page);
++  return { playing, focusLost, during, done, chunks: s.n, ...events(s.log),
++    pass: playing && focusLost && during.advanceSec >= 2 && done && s.n === 3 };
++});
++
++await scenario('manual-stop', 'after', async (w, page) => {
++  await page.click('a'); const playing = await playingA(page);
++  await w.otherTab(); await sleep(1000); const hiddenBeforeStop = (await state(page)).vis;
++  await page.front(); await until(page, () => document.visibilityState === 'visible', 3000);
++  const ttsBefore = tts.length, t0 = Date.now();
++  await page.click('a');
++  const stopped = await until(page, () => audioInstances.every(a => a.paused), 2000); const stopMs = Date.now() - t0;
++  await sleep(3000); const s = await state(page);
++  return { playing, hiddenBeforeStop, stopped, stopMs, pressed: s.pressed, chunksAfter: s.n, newTtsAfterStop: tts.length - ttsBefore, liveStops: s.liveStops, bridgeCancels: s.bridgeCancels,
++    pass: playing && stopped && s.pressed === 'false' && tts.length - ttsBefore <= 1 && s.n <= 2 && s.liveStops === 0 && s.bridgeCancels === 0 };
++});
++
++await scenario('supersede-then-page-close', 'after', async (w, page) => {
++  await page.click('a'); await playingA(page);
++  await page.click('b');
++  const superseded = await until(page, () => audioInstances[0].paused && audioInstances.length === 2 && !audioInstances[1].paused && audioInstances[1].currentTime > 0.2);
++  const pressedA = await page.evaluate(() => document.querySelector('[data-chat-msg-id="a"] button').getAttribute('aria-pressed'));
++  await page.click('a'); await until(page, () => audioInstances.length === 3 && !audioInstances[2].paused);
++  const ttsBefore = tts.length; await page.close(); await sleep(2500);
++  return { superseded, pressedA, newTtsAfterClose: tts.length - ttsBefore, pass: superseded && pressedA === 'false' && tts.length - ttsBefore <= 1 };
++});
++
++await engine.close(); server.closeAllConnections(); server.close();
++results.finishedAt = new Date().toISOString(); results.ttsRequests = tts.length;
++const allowed = new Set(['/fixture', '/blank', '/api/tts', '/voice-cpu-pilot/message-playback.mjs', '/voice-cpu-pilot/client.mjs', '/favicon.ico']);
++results.unexpectedPaths = Object.keys(results.requests).filter(p => !allowed.has(p));
++results.pass = Object.values(results.scenarios).every(s => s.pass) && !results.paid.length && !results.pageErrors.length && !results.unexpectedPaths.length;
++await writeFile(outFile, JSON.stringify(results, null, 2) + '\n');
++console.log('RESULT', results.pass ? 'PASS' : 'FAIL', Object.entries(results.scenarios).map(([k, v]) => `${k}=${v.pass ? 'PASS' : 'FAIL'}`).join(' '),
++  `paid=${results.paid.length} pageErrors=${results.pageErrors.length} unexpectedPaths=${results.unexpectedPaths.join(',') || 0} tts=${tts.length}`);
++process.exit(results.pass ? 0 : 1);
+diff --git a/tools/voice-cpu-pilot/message-background-handoff.mjs b/tools/voice-cpu-pilot/message-background-handoff.mjs
+new file mode 100644
+index 0000000..098c5b1
+--- /dev/null
++++ b/tools/voice-cpu-pilot/message-background-handoff.mjs
+@@ -0,0 +1,43 @@
++/**
++ * GROK-PIPER-DEFAULT-1120: pure page transform for the composed voice page.
++ * Importing or calling this module never writes files.
++ *
++ * Message audio is user-initiated. It keeps playing while the document is hidden
++ * (another tab or window selected, or Vabes minimized). Explicit Stop, another
++ * message, provider change, project/chat switch and pagehide still cancel it.
++ * Live microphone and call teardown on hidden documents are separate code paths and
++ * are verified unchanged, never edited here.
++ */
++const hiddenStop = " document.addEventListener('visibilitychange',()=>{if(document.hidden)stopChatMessageSpeech();});\n";
++const pageHide = " window.addEventListener('pagehide',stopChatMessageSpeech);\n";
++export const backgroundMarker = ' // GROK-PIPER-DEFAULT-1120: user-started message audio continues while hidden; Stop, supersede, navigation and pagehide cancel.\n';
++
++/** Live call/microphone lifecycle anchors that must survive the transform byte-for-byte. */
++export const liveTeardownAnchors = [
++  "    if (doc.visibilityState !== 'visible') onTeardown();",
++  "  doc.addEventListener('pagehide', onTeardown);",
++  '    if (document?.hidden) stop();',
++  "document.addEventListener('visibilitychange',()=>{if(document.hidden&&PLANNING_DICTATION)stopPlanningDictation();});",
++];
++const requiredOverlay = ['data-message-playback="1119"', 'function getChatMessageAudio(){', 'function selectChatMessageSpeechProvider(provider){'];
++
++const count = (text, value) => text.split(value).length - 1;
++
++export function prepareMessageBackgroundPage(source) {
++  if (typeof source !== 'string' || /\r(?!\n)/.test(source) || (source.includes('\r\n') && /(?<!\r)\n/.test(source)))
++    throw new Error('index.html: mixed or invalid line endings');
++  const eol = source.includes('\r\n') ? '\r\n' : '\n';
++  const fit = text => text.replaceAll('\n', eol);
++  const stop = fit(hiddenStop), hide = fit(pageHide), marker = fit(backgroundMarker);
++  for (const anchor of requiredOverlay)
++    if (count(source, anchor) !== 1) throw new Error('index.html: message playback overlay missing; apply the reviewed voice overlay first');
++  const live = liveTeardownAnchors.map(anchor => count(source, anchor));
++  if (live.some(n => n !== 1)) throw new Error('index.html: live microphone/call teardown anchors changed; reconcile with their owner');
++  let next;
++  if (count(source, marker) === 1 && count(source, stop) === 0 && count(source, marker + hide) === 1) next = source;
++  else if (count(source, marker) === 0 && count(source, stop + hide) === 1 && count(source, stop) === 1) next = source.replace(stop + hide, marker + hide);
++  else throw new Error('index.html: missing, partial or duplicate message hidden-document handoff');
++  if (liveTeardownAnchors.some((anchor, i) => count(next, anchor) !== live[i])) throw new Error('index.html: live teardown changed');
++  if (count(next, hide) !== 1) throw new Error('index.html: pagehide cancellation missing');
++  return next;
++}
+diff --git a/tools/voice-cpu-pilot/message-background.test.mjs b/tools/voice-cpu-pilot/message-background.test.mjs
+new file mode 100644
+index 0000000..c090919
+--- /dev/null
++++ b/tools/voice-cpu-pilot/message-background.test.mjs
+@@ -0,0 +1,174 @@
++// GROK-PIPER-DEFAULT-1120: background message playback on the pinned composed page.
++// Executes the page's own message glue and click listener in vm with fake Audio/fetch.
++// No model, no network, no paid provider.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { readFile } from 'node:fs/promises';
++import { existsSync } from 'node:fs';
++import { createHash } from 'node:crypto';
++import { fileURLToPath } from 'node:url';
++import vm from 'node:vm';
++import { createMessagePlayback, messagePlaybackErrorText } from './message-playback.mjs';
++import { messageFixtureSource } from './prepare-message-playback.mjs';
++import { prepareMessageBackgroundPage, backgroundMarker, liveTeardownAnchors } from './message-background-handoff.mjs';
++
++export const PREIMAGE_SHA256 = '8a5b413b8d8c5d2620e367e9caf81e76eb129f744d2cb8fa18f4b0c6959d13b6';
++const preimagePath = process.env.VABES_BG_PREIMAGE || fileURLToPath(new URL(
++  '../../../codex-project-interior-1119/.tmp/project-composition-1120/release-preflight/preimage.html', import.meta.url));
++const available = existsSync(preimagePath);
++const bytes = available ? await readFile(preimagePath) : Buffer.alloc(0);
++const pinned = available && createHash('sha256').update(bytes).digest('hex') === PREIMAGE_SHA256;
++const skip = pinned ? false : `pinned preimage ${PREIMAGE_SHA256} not found at ${preimagePath}`;
++const before = pinned ? bytes.toString('utf8') : '';
++const after = pinned ? prepareMessageBackgroundPage(before) : '';
++
++const tick = () => new Promise(resolve => setImmediate(resolve));
++const settle = async (n = 6) => { for (let i = 0; i < n; i++) await tick(); };
++const wavResponse = () => new Response(new Uint8Array([82, 73, 70, 70, 0, 0, 0, 0, 87, 65, 86, 69]), { headers: { 'content-type': 'audio/wav' } });
++
++function fixture({ hold = false, status = 200 } = {}) {
++  const audios = [], revoked = [], calls = [], gates = [];
++  let factories = 0, paidSpeaks = 0;
++  class Audio {
++    constructor(url) { this.url = url; this.paused = true; this.currentTime = 0; audios.push(this); }
++    play() { this.paused = false; this.playedHidden = doc.hidden; this.onplaying?.(); return Promise.resolve(); }
++    pause() { this.paused = true; }
++    removeAttribute(name) { if (name === 'src') this.url = ''; }
++    load() {}
++    finish() { this.currentTime = 3; this.paused = true; this.onended?.(); }
++  }
++  const fetch = async (path, init) => {
++    calls.push({ path, body: init?.body ? JSON.parse(init.body) : null, hidden: doc.hidden });
++    if (path !== '/api/tts') throw Error(`unexpected request ${path}`);
++    if (status !== 200) return new Response('', { status });
++    if (hold) { await new Promise((resolve, reject) => { gates.push(resolve); init.signal.addEventListener('abort', () => reject(Object.assign(Error('aborted'), { name: 'AbortError' }))); }); }
++    return wavResponse();
++  };
++  const reserve = { speak: async () => { paidSpeaks++; return { status: 'completed', engine: 'elevenlabs' }; }, cancel() {}, dispose() {} };
++  const options = { Audio, fetch, URL: { createObjectURL: () => `blob:bg-${audios.length}`, revokeObjectURL: url => revoked.push(url) },
++    createElevenClient: () => { factories++; return reserve; } };
++  const listeners = {}, toasts = [];
++  const doc = { hidden: false, visibilityState: 'visible',
++    addEventListener(name, fn) { (listeners[name] ||= []).push(fn); }, removeEventListener() {} };
++  const win = { addEventListener(name, fn) { (listeners[`window:${name}`] ||= []).push(fn); } };
++  const live = { stops: 0, releases: 0, ttsCancels: 0 };
++  const messages = [{ id: 'a', text: 'Первое предложение. Второе предложение. Третье предложение.' }, { id: 'b', text: 'Другое сообщение.' }];
++  const context = vm.createContext({ document: doc, window: win, console,
++    VabesMessagePlayback: { createMessagePlayback: o => createMessagePlayback({ ...o, ...options }), messagePlaybackErrorText },
++    TOKEN: 'fixture-token', LANG: 'ru', SEC: 'chats', CHATS_VOICE_ERROR: '',
++    CHATS_VOICE: { active: false, stop() { live.stops++; } }, CHATS_TTS_BRIDGE: { cancel() { live.ttsCancels++; } },
++    chatsVoiceChatIdentity: () => 'chat-a', syncChatsVoiceUi() {}, toast: text => toasts.push(text),
++    resolvePlanningProjectKey: key => key, chatsHubProjectKey: () => 'fixture-project', planningMessagesThreadId: () => 'fixture-thread',
++    loadProjectPlanningMessages: () => messages });
++  vm.runInContext(messageFixtureSource(after), context);
++  const button = id => {
++    const card = { dataset: { chatMsgId: id }, closest: () => card };
++    return { dataset: { chatAct: 'listen', chatMsgId: id }, attributes: { 'aria-pressed': 'false' },
++      closest(selector) { return selector === '[data-chat-act]' ? this : selector === '[data-chat-more-menu]' ? null : card; },
++      setAttribute(name, value) { this.attributes[name] = value; } };
++  };
++  const fire = name => { for (const fn of listeners[name] || []) fn({ type: name }); };
++  return { context, doc, listeners, toasts, audios, revoked, calls, gates, live, button,
++    get factories() { return factories; }, get paidSpeaks() { return paidSpeaks; },
++    async click(b) { await listeners.click[0]({ target: b }); await settle(); },
++    async hide(kind = 'tab') { doc.hidden = true; doc.visibilityState = 'hidden'; fire('window:blur'); fire('visibilitychange'); if (kind === 'minimize') fire('window:resize'); await settle(); },
++    async show() { doc.hidden = false; doc.visibilityState = 'visible'; fire('visibilitychange'); fire('window:focus'); await settle(); },
++    dispose() { vm.runInContext('stopChatMessageSpeech()', context); } };
++}
++
++test('transform: one exact line, idempotent, CRLF-safe, refuses missing overlay or partial handoff', { skip }, () => {
++  assert.equal(prepareMessageBackgroundPage(after), after);
++  const removed = " document.addEventListener('visibilitychange',()=>{if(document.hidden)stopChatMessageSpeech();});\n";
++  assert.equal(after, before.replace(removed, backgroundMarker));
++  assert.equal(after.includes(removed), false);
++  assert.equal(after.split(" window.addEventListener('pagehide',stopChatMessageSpeech);").length - 1, 1);
++  for (const anchor of liveTeardownAnchors) assert.equal(after.split(anchor).length, before.split(anchor).length, anchor);
++  const crlf = before.replaceAll('\n', '\r\n');
++  assert.equal(prepareMessageBackgroundPage(crlf), after.replaceAll('\n', '\r\n'));
++  assert.throws(() => prepareMessageBackgroundPage(before.replace('data-message-playback="1119"', '')), /overlay missing/);
++  assert.throws(() => prepareMessageBackgroundPage(before.replace(removed, '')), /missing, partial/);
++  assert.throws(() => prepareMessageBackgroundPage(before.replace(liveTeardownAnchors[0], '')), /live microphone/);
++  assert.throws(() => prepareMessageBackgroundPage(`${before}\rx`), /line endings/);
++  for (const [, attributes, code] of after.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/g))
++    if (!/\b(?:src|type)\s*=/.test(attributes)) new vm.Script(code);
++});
++
++test('default is local Piper: only /api/tts, no settings read, no reserve client, select defaults to local', { skip }, async t => {
++  const f = fixture(); t.after(() => f.dispose());
++  assert.match(after, /select\.value=CHAT_MESSAGE_AUDIO\?\.provider\|\|'local';/);
++  await f.click(f.button('a'));
++  for (let i = 0; i < 3; i++) { assert.equal(f.audios.length, i + 1); f.audios[i].finish(); await settle(); }
++  assert.deepEqual(f.calls.map(c => c.path), ['/api/tts', '/api/tts', '/api/tts']);
++  assert.equal(f.factories, 0); assert.equal(f.paidSpeaks, 0);
++  assert.equal(vm.runInContext('CHAT_MESSAGE_AUDIO.provider', f.context), 'local');
++});
++
++test('hidden while playing: audio is not paused and the next chunks synthesize and play while hidden', { skip }, async t => {
++  const f = fixture(); t.after(() => f.dispose()); const a = f.button('a');
++  await f.click(a); assert.equal(f.audios[0].paused, false);
++  await f.hide('tab');
++  assert.equal(f.audios[0].paused, false); assert.equal(a.attributes['aria-pressed'], 'true');
++  f.audios[0].finish(); await settle();
++  assert.equal(f.audios.length, 2); assert.equal(f.audios[1].playedHidden, true); assert.equal(f.calls[1].hidden, true);
++  await f.hide('minimize'); f.audios[1].finish(); await settle();
++  assert.equal(f.audios[2].playedHidden, true); f.audios[2].finish(); await settle();
++  assert.equal(a.attributes['aria-pressed'], 'false'); assert.equal(f.revoked.length, 3);
++});
++
++test('switching away while local synthesis is pending still starts playback when the WAV arrives', { skip }, async t => {
++  const f = fixture({ hold: true }); t.after(() => f.dispose()); const a = f.button('a');
++  await f.click(a); assert.equal(f.audios.length, 0); assert.equal(f.gates.length, 1);
++  await f.hide('tab'); f.gates[0](); await settle();
++  assert.equal(f.audios.length, 1); assert.equal(f.audios[0].paused, false); assert.equal(f.audios[0].playedHidden, true);
++  assert.equal(a.attributes['aria-pressed'], 'true');
++});
++
++test('manual Stop cancels current audio, drops queued chunks and ignores late Piper output', { skip }, async t => {
++  const f = fixture({ hold: true }); t.after(() => f.dispose()); const a = f.button('a');
++  await f.click(a); f.gates[0](); await settle(); await f.hide();
++  await f.show(); await f.click(a); // the user's explicit second press is Stop
++  assert.equal(a.attributes['aria-pressed'], 'false'); assert.equal(f.audios[0].paused, true); assert.equal(f.audios[0].url, '');
++  f.audios[0].onended?.(); await settle();
++  assert.equal(f.calls.length, 1); assert.equal(f.audios.length, 1);
++  await f.click(a); await f.click(a); // Stop while synthesis is pending
++  const late = f.gates.at(-1); late?.(); await settle();
++  assert.equal(f.audios.length, 1, 'late WAV after Stop never plays');
++  assert.equal(f.live.stops, 0); assert.equal(f.live.ttsCancels, 0);
++});
++
++test('another message supersedes; pagehide cancels; navigation hook still cancels', { skip }, async t => {
++  const f = fixture(); t.after(() => f.dispose()); const a = f.button('a'), b = f.button('b');
++  await f.click(a); await f.hide(); await f.show(); await f.click(b);
++  assert.equal(f.audios[0].paused, true); assert.equal(a.attributes['aria-pressed'], 'false'); assert.equal(b.attributes['aria-pressed'], 'true');
++  for (const fn of f.listeners['window:pagehide']) fn();
++  assert.equal(f.audios[1].paused, true); assert.equal(b.attributes['aria-pressed'], 'false');
++  await f.click(a); f.context.chatsVoiceChatIdentity = () => 'chat-b';
++  vm.runInContext("if(CHAT_MESSAGE_SPEECH&&(CHAT_MESSAGE_SPEECH.section!==SEC||CHAT_MESSAGE_SPEECH.chat!==chatsVoiceChatIdentity()))stopChatMessageSpeech();", f.context);
++  assert.equal(f.audios[2].paused, true);
++  assert.ok(after.includes("if(CHAT_MESSAGE_SPEECH&&(CHAT_MESSAGE_SPEECH.section!==SEC||CHAT_MESSAGE_SPEECH.chat!==chatsVoiceChatIdentity()))stopChatMessageSpeech();"));
++});
++
++test('ElevenLabs is an explicit backup only: local 503 never falls back; explicit select routes to reserve', { skip }, async t => {
++  const f = fixture({ status: 503 }); t.after(() => f.dispose()); const a = f.button('a');
++  await f.click(a);
++  assert.match(f.toasts.at(-1), /Локальная озвучка недоступна/); assert.equal(f.factories, 0); assert.equal(f.paidSpeaks, 0);
++  assert.equal(vm.runInContext("selectChatMessageSpeechProvider('elevenlabs')", f.context), 'elevenlabs');
++  await f.click(a); assert.equal(f.factories, 1); assert.equal(f.paidSpeaks, 1);
++  assert.equal(f.calls.length, 1, 'reserve path makes no local request');
++  vm.runInContext("selectChatMessageSpeechProvider('local')", f.context);
++  assert.equal(vm.runInContext('CHAT_MESSAGE_AUDIO.provider', f.context), 'local');
++});
++
++test('live call/mic teardown stays separate: hidden releases the live session, message audio continues; Stop never touches the call', { skip }, async t => {
++  const f = fixture(); t.after(() => f.dispose()); const a = f.button('a');
++  const start = after.indexOf('function attachOwlChatVoiceLiveDocumentLifecycle(bridge, doc) {');
++  const end = after.indexOf('\n}\n', start) + 3;
++  vm.runInContext(after.slice(start, end), f.context);
++  const bridge = { releases: 0, ctrl: { state: 'listening' }, isLiveSession: () => true, releaseLiveSession() { this.releases++; } };
++  vm.runInContext('attachOwlChatVoiceLiveDocumentLifecycle', f.context)(bridge, f.doc);
++  await f.click(a); await f.hide();
++  assert.equal(bridge.releases, 1, 'hidden still tears down the live call/mic session');
++  assert.equal(f.audios[0].paused, false, 'message audio is not part of live teardown');
++  await f.show(); await f.click(a);
++  assert.equal(bridge.releases, 1); assert.equal(f.live.stops, 0); assert.equal(f.live.ttsCancels, 0);
++});
+-- 
+2.55.0.windows.5
+
