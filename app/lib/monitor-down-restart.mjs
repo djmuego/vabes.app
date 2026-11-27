@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { planDownRestarts } from './down-restart-policy.mjs';
+import { laneQualifies, planDownRestarts } from './down-restart-policy.mjs';
 
 const HOUR = 60 * 60 * 1000;
 
@@ -37,7 +37,7 @@ export function buildDownRestartUi({ enabled, settings, state, now, laneInputs }
   const byLane = {};
   for (const lane of laneInputs) {
     const key = String(lane.n);
-    if (lane.power !== 'down' || lane.hasStop || lane.hasRestart || lane.state === 'provider-limit') continue;
+    if (!laneQualifies(lane, settings, now)) continue;
     const since = state?.downSince?.[key];
     if (since == null) continue;
     const waitMs = settings.afterMinutes * 60 * 1000 - (now - since);
