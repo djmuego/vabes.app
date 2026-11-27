@@ -10,6 +10,8 @@ import {
   renderChatsContextMeterHTML,
   renderChatsContextRingHTML,
   renderChatsHubPage,
+  renderChatsClaudeExternalOpenMenu,
+  renderChatsClaudeExternalOpenBanner,
   renderChatsProjectPickerHTML,
   loadChatsProjectAppearance,
   saveChatsProjectAppearance,
@@ -40,6 +42,19 @@ test('CLI sphere highlights active channel', () => {
   assert.match(html, /data-chats-cli-channel="codex"/);
   assert.match(html, /chats-hub-sphere-pill--on/);
   assert.equal(CHATS_CLI_AGENTS.length, 3);
+});
+
+test('Claude external-open chrome reflects route and outside state', () => {
+  const ready = renderChatsClaudeExternalOpenMenu(esc, 'ru', 'claude', false);
+  assert.match(ready, /data-chats-external-open-terminal/);
+  assert.match(ready, /remote-control/);
+  const wrong = renderChatsClaudeExternalOpenMenu(esc, 'en', 'cursor');
+  assert.match(wrong, /data-chats-external-state="wrong-route"/);
+  assert.match(wrong, /Claude route only/);
+  const outside = renderChatsClaudeExternalOpenMenu(esc, 'ru', 'claude', true);
+  assert.match(outside, /data-chats-external-open-terminal disabled/);
+  const banner = renderChatsClaudeExternalOpenBanner(esc, 'ru', true);
+  assert.match(banner, /data-chats-external-reclaim/);
 });
 
 test('terminal dock exposes per-agent slots for backend', () => {

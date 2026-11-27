@@ -25,6 +25,9 @@ import { createProjectRegistry, pickProjectFolder, cancelProjectFolder } from '.
 import { createManagedCycleFiles, MANAGED_PROVIDERS, managedProviderStatus } from './managed-loop.mjs';
 import { handlePlanApiGet } from './lib/monitor-plan-api.mjs';
 import { handleChatApi } from './lib/monitor-chat-api.mjs';
+import { createChatExternalOpenRegistry } from './lib/chat-external-session.mjs';
+import { createClaudeChatSessionBridge } from './lib/claude-chat-session.mjs';
+import { handleChatExternalOpenApi } from './lib/monitor-chat-external-open-api.mjs';
 import { CONV_API_PATHS, conversationApiEnabled, handleConversationApi } from './lib/monitor-conversation-api.mjs';
 import { createLocalSttApi } from './lib/monitor-local-stt-api.mjs';
 import { createMonitorAccountRuntime } from './lib/monitor-account-runtime.mjs';
@@ -1385,8 +1388,13 @@ function chatProjectFolders() {
   }).filter(Boolean);
 }
 const chatWorkspaceSettings = () => (owlBrain ? owlBrain.settings().workspace : null);
+const chatExternalOpen = createChatExternalOpenRegistry();
+const claudeChatBridge = createClaudeChatSessionBridge(OWLDIR, fs, { externalOpen: chatExternalOpen });
+const REPO_ROOT = path.resolve(here, '..');
 owlBrain = createOwlBrain({
   dir: OWLDIR,
+  externalOpen: chatExternalOpen,
+  claudeChatBridge,
   projectFolders: chatProjectFolders,
   getStatus: () => status(),
   beforeEntitlementAction: (action, settings, extra) => {
@@ -1605,6 +1613,9 @@ const terminalCycles = {
 
 const chatTerminal = createChatTerminal({
   token: TOKEN, projects: () => cfg.projects || {}, cycles: terminalCycles, workspace: chatWorkspaceSettings, appRoot: here,
+  onSessionClose: (session) => {
+    if (session.externalOpenKey) chatExternalOpen.releaseTerminal(session.id);
+  },
 });
 const localSttApi = createLocalSttApi({
   token: TOKEN,
@@ -1670,6 +1681,21 @@ const server = http.createServer((req, res) => {
     if (pathname === '/api/chat-terminal') {
       return void chatTerminal.handle(req, res).catch(() => {
         if (!res.headersSent) sendJson(res, { ok: false, error: 'terminal-failed' }, 500);
+      });
+    }
+    if (req.url?.split('?')[0] === '/api/chat/external-open') {
+      return void handleChatExternalOpenApi(req, res, {
+        token: TOKEN,
+        port: PORT,
+        projects: cfg.projects || {},
+        owlDir: OWLDIR,
+        repoRoot: REPO_ROOT,
+        settings: () => owlBrain.settings(),
+        bridge: claudeChatBridge,
+        externalOpen: chatExternalOpen,
+        terminal: chatTerminal,
+      }).catch(() => {
+        if (!res.headersSent) sendJson(res, { ok: false, error: 'external-open-failed' }, 500);
       });
     }
     if (pathname === '/api/voice-local-stt') {

@@ -41,8 +41,8 @@
   },
   {
     "file": "app/index.html",
-    "line": 24687,
-    "text": "host.innerHTML=VabesChatsHub.renderChatsHubPage({esc,language:LANG,projects,projectKey:key,projectName:name,messages,planningPanelHtml:planningPanel,planningComposeHtml,contextPercent,activeChannel,activeTerminalChannel:activeTerminal,planningChatThreads,projectChatThreadsByKey,planningActiveThreadId:planningActiveThread,navFocus:CHATS_NAV_FOCUS,workspaceScope:orchFocus?'all':'project',workspaceProjectKey:CHATS_WS_KEY,projectsOverview,sidebarCollapsed:ls('chats.sidebar.collapsed','0')==='1',projectsRoot:CHATS_PROJECTS_ROOT&&!CHATS_PROJECTS_ROOT.unsupported?{name:CHATS_PROJECTS_ROOT.name,available:!!CHATS_PROJECTS_ROOT.available,projectsRoot:CHATS_PROJECTS_ROOT.projectsRoot||'',suggested:CHATS_PROJECTS_ROOT.suggested||''}:null,activeChatName,metaLastMessageAt:planningSidebarLastMessageAt(META_ARCHITECT_STORAGE_KEY,'architect'),workspaceTab:savedWorkspaceTab,workspaceOpen:ls('chats.workspace.open','1')!=='0',busyChats:planningBusyChatKeys()});"
+    "line": 26692,
+    "text": "host.innerHTML=VabesChatsHub.renderChatsHubPage({esc,language:LANG,projects,projectKey:key,projectName:name,messages,planningPanelHtml:planningPanel,planningComposeHtml,contextPercent,activeChannel,activeTerminalChannel:activeTerminal,planningChatThreads,projectChatThreadsByKey,planningActiveThreadId:planningActiveThread,navFocus:CHATS_NAV_FOCUS,workspaceScope:orchFocus?'all':'project',workspaceProjectKey:CHATS_WS_KEY,projectsOverview,sidebarCollapsed:ls('chats.sidebar.collapsed','0')==='1',projectsRoot:CHATS_PROJECTS_ROOT&&!CHATS_PROJECTS_ROOT.unsupported?{name:CHATS_PROJECTS_ROOT.name,available:!!CHATS_PROJECTS_ROOT.available,projectsRoot:CHATS_PROJECTS_ROOT.projectsRoot||'',suggested:CHATS_PROJECTS_ROOT.suggested||''}:null,activeChatName,metaLastMessageAt:planningSidebarLastMessageAt(META_ARCHITECT_STORAGE_KEY,'architect'),workspaceTab:savedWorkspaceTab,workspaceOpen:ls('chats.workspace.open','1')!=='0',busyChats:planningBusyChatKeys(),externalOpenOutside:!!loadChatsExternalOpenSession(key,planningActiveThread)});"
   },
   {
     "file": "app/index.html",

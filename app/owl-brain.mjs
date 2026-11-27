@@ -392,7 +392,8 @@ export function parseGeminiReply(json) {
 export function createOwlBrain(options) {
   const { dir, getStatus, projects, forward, readCommands, log = () => {} } = options;
   const projectFolders = typeof options.projectFolders === 'function' ? options.projectFolders : () => [];
-  const claudeChatSessions = createClaudeChatSessionBridge(dir);
+  const claudeChatSessions = options.claudeChatBridge
+    || createClaudeChatSessionBridge(dir, fs, { externalOpen: options.externalOpen });
   const fetchImpl = options.fetch || globalThis.fetch;
   const env = options.env || process.env;
   const now = options.now || (() => Date.now());

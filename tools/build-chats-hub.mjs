@@ -59,6 +59,8 @@ globalThis.VabesChatsHub = Object.freeze({
   renderChatsCliSphereHTML,
   renderChatsCliRouteStripHTML,
   renderChatsAgentTerminalDockHTML,
+  renderChatsClaudeExternalOpenMenu,
+  renderChatsClaudeExternalOpenBanner,
   renderChatsHubPage,
   CHATS_PROJECT_COLORS,
   loadChatsProjectAppearance,
