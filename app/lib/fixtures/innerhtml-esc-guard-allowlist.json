@@ -22,7 +22,7 @@
   {
     "file": "app/index.html",
     "line": 23986,
-    "text": "template.innerHTML=render({...view.context,messages:loadProjectPlanningMessages(key,threadId),busy:PLANNING_BUSY});"
+    "text": "template.innerHTML=render({...view.context,messages:loadProjectPlanningMessages(key,threadId),busy:isPlanningChatBusy(key,threadId)});"
   },
   {
     "file": "app/index.html",
@@ -81,8 +81,8 @@
   },
   {
     "file": "app/index.html",
-    "line": 25638,
-    "text": "host.innerHTML=VabesProjectPlanLaunch.renderProjectWorkspace({esc,language:LANG,projectKey:PROJECT_FOCUS_KEY,projectName:name,activeSub:PROJECT_SUB,navGroupsExpanded:loadProjectNavGroupsExpanded(PROJECT_SUB),plan:PROJECT_PLAN,power,lanes,taskFilter:PROJECT_PLAN_FILTER,projectStatus,goal:status?.goal||null,target:status?.targetDate||status?.target?.date||null,blockers:[status?.blocker,status?.nextStep].filter(Boolean),loading:PROJECT_PLAN_LOADING,moduleId:PROJECT_MODULE_ID,description:projectWorkspaceDescription(status),folderPath:reg?.folder||'',repository:reg?.repository||'',planningMessages:loadProjectPlanningMessages(PROJECT_FOCUS_KEY,planningActiveThread),planningCompanionName:planningCompanionLabel(),planningBusy:PLANNING_BUSY,planningAttachLabel:planningAttachLabel(draftScope),planningFocusPane:projectPlanningFocusActive(),planningModels:PLANNING_MODEL_CACHE?.list||[],planningModelSelected:loadPlanningModel(PROJECT_FOCUS_KEY),planningModelDefault:PLANNING_MODEL_CACHE?.default||'',planningHeroSelected:loadPlanningHero(PROJECT_FOCUS_KEY),planningChannelSelected:loadPlanningChannel(PROJECT_FOCUS_KEY),planningExecutorPowerSelected:loadPlanningExecutorPower(PROJECT_FOCUS_KEY),planningChannelsAdvanced:loadPlanningChannelsAdvanced(),planningActiveThreadId:planningActiveThread,planningChatThreads,planningChatThreadsSaved:loadPlanningThreadsMeta(PROJECT_FOCUS_KEY),integrOutput:PROJECT_INTEGR_OUTPUT});"
+    "line": 27355,
+    "text": "host.innerHTML=VabesProjectPlanLaunch.renderProjectWorkspace({esc,language:LANG,navV2,...monitorWire,monitorNavState,projectKey:PROJECT_FOCUS_KEY,projectName:name,activeSub:PROJECT_SUB,navGroupsExpanded:loadProjectNavGroupsExpanded(PROJECT_SUB),plan:PROJECT_PLAN,power,lanes,taskFilter:PROJECT_PLAN_FILTER,projectStatus,goal:status?.goal||null,target:status?.targetDate||status?.target?.date||null,blockers:[status?.blocker,status?.nextStep].filter(Boolean),loading:PROJECT_PLAN_LOADING,moduleId:PROJECT_MODULE_ID,description:projectWorkspaceDescription(status),folderPath:reg?.folder||'',repository:reg?.repository||'',planningMessages:loadProjectPlanningMessages(PROJECT_FOCUS_KEY,planningActiveThread),planningCompanionName:planningCompanionLabel(),planningBusy:isPlanningChatBusy(PROJECT_FOCUS_KEY,planningActiveThread),planningAttachLabel:planningAttachLabel(draftScope),planningFocusPane:projectPlanningFocusActive(),planningModels:PLANNING_MODEL_CACHE?.list||[],planningModelSelected:loadPlanningModel(PROJECT_FOCUS_KEY),planningModelDefault:PLANNING_MODEL_CACHE?.default||'',planningHeroSelected:loadPlanningHero(PROJECT_FOCUS_KEY),planningChannelSelected:loadPlanningChannel(PROJECT_FOCUS_KEY),planningExecutorPowerSelected:loadPlanningExecutorPower(PROJECT_FOCUS_KEY),planningChannelsAdvanced:loadPlanningChannelsAdvanced(),planningActiveThreadId:planningActiveThread,planningChatThreads,planningChatThreadsSaved:loadPlanningThreadsMeta(PROJECT_FOCUS_KEY),integrOutput:PROJECT_INTEGR_OUTPUT,renderCycleCard:renderProjectFullCycleCard});"
   },
   {
     "file": "app/index.html",
