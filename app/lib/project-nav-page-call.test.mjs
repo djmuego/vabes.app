@@ -8,10 +8,10 @@ import { fileURLToPath } from 'node:url';
 const appDir = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const html = fs.readFileSync(path.join(appDir, 'index.html'), 'utf8');
 
-test('loadUiProjectNavV2 defaults off on the live page script', () => {
+test('loadUiProjectNavV2 matches the candidate default on the live page script', () => {
   const match = html.match(/function loadUiProjectNavV2\(\)\{return ls\('ui\.projectNavV2','([^']+)'\)==='1';\}/);
   assert.ok(match, 'loadUiProjectNavV2 helper exists on the page');
-  assert.equal(match[1], '0', 'default storage value is off');
+  assert.equal(match[1], '1', 'default storage value is on on the candidate');
   const storage = new Map();
   const context = vm.createContext({
     ls(key, fallback) {
@@ -22,6 +22,8 @@ test('loadUiProjectNavV2 defaults off on the live page script', () => {
     },
   });
   vm.runInContext(match[0], context);
+  assert.equal(vm.runInContext('loadUiProjectNavV2()', context), true);
+  vm.runInContext("lsSet('ui.projectNavV2','0')", context);
   assert.equal(vm.runInContext('loadUiProjectNavV2()', context), false);
   vm.runInContext("lsSet('ui.projectNavV2','1')", context);
   assert.equal(vm.runInContext('loadUiProjectNavV2()', context), true);
