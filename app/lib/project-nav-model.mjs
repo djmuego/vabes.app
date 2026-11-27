@@ -4,7 +4,7 @@ const section = (id, ru, en, purposeRu, purposeEn, tabs = []) => Object.freeze({
   id, label: { ru, en }, purpose: { ru: purposeRu, en: purposeEn }, tabs: Object.freeze(tabs),
 });
 
-const PROJECT_NAV_V2_SECTIONS = Object.freeze([
+export const PROJECT_NAV_V2_SECTIONS = Object.freeze([
   section('overview', 'Обзор', 'Overview', 'Цель, препятствия и текущие задачи проекта.', 'Project goal, blockers and current tasks.'),
   section('plan', 'План', 'Plan', 'Модули, сроки и решения архитектора проекта.', 'Modules, schedule and project architect decisions.', [
     tab('modules', 'Модули', 'Modules'), tab('planning', 'Планирование', 'Planning'),
@@ -32,18 +32,18 @@ const LEGACY_PANELS = new Map(Object.entries({
   evidence: 'board', docs: 'files',
 }));
 
-function resolveLegacyProjectSub(subId) {
+export function resolveLegacyProjectSub(subId) {
   const id = String(subId ?? '').trim();
   const panel = LEGACY_PANELS.get(id) || (id.startsWith('knowledge-') ? 'files' : id);
   return { ...(PANEL_ROUTES.get(panel) || PANEL_ROUTES.get('overview')) };
 }
 
-function projectNavModel() {
+export function projectNavModel() {
   return PROJECT_NAV_V2_SECTIONS.map(group => ({ ...group, tabs: [...group.tabs] }));
 }
 
 /** State-backed suggestions only. Cycle control still requires the existing dialog. */
-function nextActions(state = {}) {
+export function nextActions(state = {}) {
   const tr = (ru, en) => state.language === 'en' ? en : ru;
   const actions = [];
   if (state.openAlerts > 0) actions.push({ kind: 'alerts', panelSub: 'alerts', label: tr(`Разобрать тревоги (${state.openAlerts})`, `Review alerts (${state.openAlerts})`) });

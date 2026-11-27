@@ -38,6 +38,11 @@ import {
   renderViaNetworkBadgeHTML,
   threadChannelsFromMeta,
 } from './planning-agent-networks.mjs';
+import {
+  PROJECT_NAV_V2_SECTIONS,
+  resolveLegacyProjectSub,
+  nextActions,
+} from './project-nav-model.mjs';
 
 /** Top of sidebar — project chat (W156). */
 export const PROJECT_NAV_CHAT = Object.freeze({

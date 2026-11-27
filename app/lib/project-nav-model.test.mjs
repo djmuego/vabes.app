@@ -1,0 +1,38 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  PROJECT_NAV_V2_SECTIONS,
+  projectNavModel,
+  resolveLegacyProjectSub,
+  nextActions,
+} from './project-nav-model.mjs';
+
+test('projectNavModel returns five sections', () => {
+  const model = projectNavModel();
+  assert.equal(model.length, 5);
+  assert.equal(model.map((s) => s.id).join(','), PROJECT_NAV_V2_SECTIONS.map((s) => s.id).join(','));
+});
+
+test('resolveLegacyProjectSub maps chat to planning', () => {
+  const mapped = resolveLegacyProjectSub('chat');
+  assert.equal(mapped.section, 'plan');
+  assert.equal(mapped.panelSub, 'planning');
+  const unknown = resolveLegacyProjectSub('not-a-real-sub');
+  assert.equal(unknown.section, 'overview');
+});
+
+test('nextActions respects alert and merge priorities', () => {
+  const actions = nextActions({
+    language: 'en',
+    openAlerts: 2,
+    pendingAcceptance: 1,
+    hasTasks: true,
+    allCyclesStopped: true,
+    hasPlanModules: true,
+    lanes: [],
+  });
+  assert.equal(actions.length, 3);
+  assert.equal(actions[0].kind, 'alerts');
+  assert.equal(actions[1].kind, 'merge');
+  assert.equal(actions[2].kind, 'cycles');
+});
