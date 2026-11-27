@@ -550,23 +550,30 @@ test('the scope holds when the client gives the server only the env block of the
   }
 });
 
-test('Codex and Cursor routes start without any MCP server at this revision: the read path is Claude-only', async () => {
+test('Codex advice route declares a per-call Vabes MCP server; Cursor advice uses isolated workspace MCP', async () => {
   const f = chatFixture();
   try {
     for (const channel of ['codex', 'cursor']) {
       const spawned = [];
       setPlanningArchitectCliSpawnForTests((cmd, args, opts) => {
-        if (cmd === 'where.exe') return { status: 0, stdout: `C:\bin\${channel}.exe`, stderr: '' };
+        if (cmd === 'where.exe') return { status: 0, stdout: `C:\\bin\\${channel}.exe`, stderr: '' };
         if (args?.[0] === '--version') return { status: 0, stdout: '1', stderr: '' };
-        spawned.push({ args, input: String(opts.input || '') });
+        spawned.push({ args, env: opts.env, argsList: args });
         return { status: 0, stdout: 'plain reply', stderr: '' };
       });
       try {
         await f.brain.handle({ op: 'chat', context: 'planning', architectProvider: channel, lang: 'en', text: 'Check the board.', ...MAIN });
       } finally { setPlanningArchitectCliSpawnForTests(null); }
       assert.equal(spawned.length, 1, channel);
-      const all = spawned[0].args.join(' ') + '\n' + spawned[0].input;
-      assert.doesNotMatch(all, /mcp-config|mcp_servers|mcp__vabes|vabes_board_status/i, channel);
+      const all = spawned[0].argsList.join(' ') + '\n' + String(spawned[0].input || '');
+      if (channel === 'codex') {
+        assert.match(all, /mcp_servers\.vabes/);
+        assert.ok(spawned[0].argsList.includes('--ignore-user-config'));
+      } else {
+        assert.ok(spawned[0].argsList.includes('--workspace'));
+        assert.doesNotMatch(all, /mcp-config|mcp_servers|mcp__vabes|vabes_board_status/i, channel);
+        assert.notEqual(spawned[0].env.USERPROFILE, process.env.USERPROFILE);
+      }
     }
   } finally { f.cleanup(); }
 });

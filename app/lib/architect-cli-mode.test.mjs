@@ -43,7 +43,7 @@ test('built arguments per provider and mode', () => {
   const claudeWork = buildArchitectChannelArgs({ channel: 'claude', mode: 'work', mcpConfigPath: 'C:\\cfg.json' });
   assert.ok(claudeWork.includes('--permission-mode'));
   const codexAdvice = buildArchitectChannelArgs({ channel: 'codex', mode: 'advice' });
-  assert.deepEqual(codexAdvice, ['exec', '--skip-git-repo-check', '--sandbox', 'read-only']);
+  assert.deepEqual(codexAdvice, ['exec', '--ignore-user-config', '--skip-git-repo-check', '--sandbox', 'read-only']);
   const codexWork = buildArchitectChannelArgs({ channel: 'codex', mode: 'work' });
   assert.ok(codexWork.includes('--approve-for-me'));
   const cursorAdvice = buildArchitectChannelArgs({ channel: 'cursor', mode: 'advice' });
