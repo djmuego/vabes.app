@@ -1,8 +1,12 @@
 @echo off
 chcp 65001 >nul
 title vabes.app — забрать index.html из Луны
-rem Пока Codex правит дизайн в D:\project\AI-Assistant-Luna\tools\loops-monitor, этой кнопкой забираем его index.html в текущий репозиторий (с резервной копией).
-set "SRC=D:\project\AI-Assistant-Luna\tools\loops-monitor\index.html"
+rem Синхронизация index.html из внешнего Luna monitor (путь в VABES_LUNA_SYNC_SRC).
+if not defined VABES_LUNA_SYNC_SRC (
+  echo Set VABES_LUNA_SYNC_SRC to the Luna monitor index.html path.
+  exit /b 1
+)
+set "SRC=%VABES_LUNA_SYNC_SRC%"
 set "ROOT=%~dp0.."
 set "DST=%ROOT%\app\index.html"
 if not exist "%SRC%" (echo Нет файла %SRC% & pause & exit /b 1)

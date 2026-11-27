@@ -1,4 +1,4 @@
-// Vabes local cycle dashboard. Physical workspace: D:\project\vabes.app.
+// Vabes local cycle dashboard (loopback-only).
 // Read-only status routes; control uses the page token and an allowed local Origin.
 import http from 'node:http';
 import { createMonitorChatImageRuntime, CHAT_IMAGE_PATHS } from './lib/monitor-chat-image-runtime.mjs';
@@ -97,15 +97,25 @@ import { createStatusVersionStream } from './lib/monitor-status-stream.mjs';
 import { createMonitorLoopLag } from './lib/monitor-loop-lag.mjs';
 import { handleDiagnosticsApi } from './lib/monitor-diagnostics-api.mjs';
 import { resolveMonitorLanesFile } from './lib/monitor-lanes-path.mjs';
+import { defaultOwlDir, parentOfCodeRoot, resolveVabesPaths } from './lib/paths.mjs';
 function spawn(cmd, args, opts) { const c = rawSpawn(cmd, args, opts); c.on('error', (e) => { console.error('spawn error', cmd, e.message); slog(`spawn error ${cmd}: ${e.message}`); }); return c; }
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const annotateStatic = createMonitorAnnotateStatic(here);
 const audioGallery = createAudioGallery({appDir:here,soundDir:path.join(here,'..','widget','sounds')});
-const cfg = JSON.parse(fs.readFileSync(resolveMonitorLanesFile(here), 'utf8'));
+const cfg = JSON.parse(fs.readFileSync(resolveMonitorLanesFile(here, process.env, { owlDir: defaultOwlDir() }), 'utf8'));
+const vabesPaths = resolveVabesPaths({
+  appDir: here,
+  env: process.env,
+  workspace: cfg.workspace || {},
+  runtime: cfg.runtime || {},
+});
+if (vabesPaths.toolDirs.length && !process.env.VABES_TOOL_DIRS) {
+  process.env.VABES_TOOL_DIRS = vabesPaths.toolDirs.join(';');
+}
 const env = (s) => s.replace(/%([^%]+)%/g, (_, k) => process.env[k] ?? '');
 const PORT = Number(process.env.LOOPS_MONITOR_PORT || cfg.port || 7090);
-const LOGS = process.env.LOGS_ROOT || 'D:\\project\\logs';
+const LOGS = vabesPaths.logsDir;
 const LT = path.join(LOGS, '_tools');
 const LINE = /^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2})\S*\s+(.*)$/;
 const IS_WIN = process.platform === 'win32';
@@ -131,6 +141,7 @@ const projectCleanup = createProjectCleanup({
   journalPath: path.join(here, '..', '.tmp', 'project-cleanup.jsonl'),
   log: (msg) => slog(msg),
   readBoard: () => fs.promises.readFile(path.join(here, '..', 'BOARD.md'), 'utf8').catch(() => ''),
+  defaultVolumeRoot: path.parse(vabesPaths.codeRoot).root,
 });
 projectRegistry.apply(cfg);
 const SRVLOG = process.env.LOOPS_MONITOR_LOG || path.join(TMP, 'loops-monitor-server.log');
@@ -579,7 +590,7 @@ function cpuLoad() {
 }
 function machine() {
   let disk = null;
-  try { const s = fs.statfsSync(cfg.disk || 'D:\\'); disk = { freeGB: +(s.bavail * s.bsize / 2 ** 30).toFixed(1), totalGB: +(s.blocks * s.bsize / 2 ** 30).toFixed(0) }; } catch {}
+  try { const s = fs.statfsSync(cfg.disk || path.parse(vabesPaths.codeRoot).root); disk = { freeGB: +(s.bavail * s.bsize / 2 ** 30).toFixed(1), totalGB: +(s.blocks * s.bsize / 2 ** 30).toFixed(0) }; } catch {}
   const slotsDir = env(cfg.locks.machineSlotsDir);
   const slots = [1, 2, 3].map((i) => { const t = readText(path.join(slotsDir, `heavy-${i}.lock`)); return t === null ? (i <= 2 ? { i, busy: false } : null) : { i, busy: true, who: clean(t.replace(/\r?\n/g, ' · ')).slice(0, 80) }; }).filter(Boolean);
   const rel = readText(cfg.locks.lunaReleaseLock);
@@ -955,7 +966,7 @@ let monitorInFlightWork = 0;
 const restartGate = createRestartGate({ getInFlight: () => monitorInFlightWork });
 const RESTART_LEDGER = path.join(TMP, 'board-restarts.jsonl');
 const powerPolicy = createWindowsPowerPolicy();
-const PULT = cfg.pult || 'D:\\project\\_ПУЛЬТ';
+const PULT = cfg.pult || process.env.VABES_PULT || path.join(parentOfCodeRoot(vabesPaths.codeRoot), '_ПУЛЬТ');
 function findPult(name) { for (const d of ['Циклы', 'Приложения', 'Сервис', '']) { const f = path.join(PULT, d, name); if (fs.existsSync(f)) return f; } return null; }
 function launcherOf(l) { if (l.launcher && fs.existsSync(l.launcher)) return l.launcher; return l.launcher ? findPult(path.basename(l.launcher)) : null; }
 function laneRunning(l) { const pid = Number((readText(path.join(l.dir, 'loop.pid')) || '').trim()) || 0; const last = tail(path.join(l.dir, 'logs', 'loop.log'), 4096).lines.filter(Boolean).pop() || ''; return alive(pid) && !/loop finished|exiting/.test(last); }
@@ -973,7 +984,7 @@ function launch(l, { once = false, onLaunch, terminal } = {}) {
     const system = path.join(process.env.SystemRoot || 'C:\\Windows', 'System32');
     const local = process.env.LOCALAPPDATA;
     const toolDirs = IS_WIN ? [
-      'D:\\project\\tools\\node\\node-v24.20.0-win-x64',
+      ...vabesPaths.toolDirs,
       ...(local ? [path.join(local, 'cursor-agent'), path.join(local, 'Programs', 'cursor', 'resources', 'app', 'bin')] : []),
     ].filter(dir => fs.existsSync(dir)) : [];
     terminalPlan = terminalCycleLaunch(l, {
@@ -1515,7 +1526,7 @@ function tokensReport(days) {
 let TOK_TODAY = { at: 0, byLane: {} };
 function tokensToday() { if (Date.now() - TOK_TODAY.at < 120000) return TOK_TODAY.byLane; const r = tokensReport(1); const d = r.days[0]; const byLane = {}; for (const l of r.lanes) { const b = l.byDay[d]; byLane[l.n] = b && b.known ? { total: b.total, known: b.known, iters: b.iters } : null; } TOK_TODAY = { at: Date.now(), byLane }; return byLane; }
 
-// ---------- отчёт за день (для анализа; автосохранение в 23:50 в D:\project\logs\_reports-daily) ----------
+// ---------- отчёт за день (для анализа; автосохранение в 23:50 в logsDir\_reports-daily) ----------
 function dayReport() {
   const S = status(); const now = Date.now(); const day = new Date().toLocaleDateString('ru-RU');
   const dayStart = new Date(); dayStart.setHours(0, 0, 0, 0);
@@ -1602,7 +1613,7 @@ function denyUnlessTokenRoute(req, res) {
 }
 // ---------- сова: мозг (Gemini) и голос (ElevenLabs) — W77/W78; команды владельца архитектору — W70 ----------
 // Ключи — только в %LOCALAPPDATA%\Vabes\secrets (вводит владелец в Настройках), в ответы/логи/доски не попадают.
-const OWLDIR = process.env.VABES_OWL_DIR || path.join(process.env.LOCALAPPDATA || path.join(os.homedir(), '.local', 'share'), 'Vabes');
+const OWLDIR = vabesPaths.owlDir;
 let licenseDeviceDfp = null;
 let licenseDeviceDkt = null;
 const licenseKeyDir = path.join(OWLDIR, 'license');

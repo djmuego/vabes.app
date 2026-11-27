@@ -4,7 +4,6 @@ import {
   buildNodeCandidates,
   isNodeRuntimeSupported,
   NODE_REJECTED_PATH_FRAGMENT,
-  NODE_CANDIDATE_ABSOLUTES,
 } from './resolve-node-candidates.mjs';
 
 test('Node 22 is rejected and Node 24 is accepted', () => {
@@ -15,10 +14,9 @@ test('Node 22 is rejected and Node 24 is accepted', () => {
 });
 
 test('candidate list never returns the Luna Node path', () => {
-  const list = buildNodeCandidates('D:\\project\\vabes.app');
+  const list = buildNodeCandidates('D:\\project\\vabes.app', {
+    toolDirs: ['D:\\project\\tools\\node\\node-v24.20.0-win-x64'],
+  });
   assert.ok(list.every((p) => !p.includes(NODE_REJECTED_PATH_FRAGMENT)));
   assert.ok(list.some((p) => p.includes('node-v24.20.0-win-x64')));
-  for (const abs of NODE_CANDIDATE_ABSOLUTES) {
-    assert.ok(list.includes(abs));
-  }
 });

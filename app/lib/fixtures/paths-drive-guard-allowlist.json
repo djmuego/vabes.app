@@ -1,0 +1,80 @@
+[
+  {
+    "file": "app/lib/chats-hub.mjs",
+    "line": 688,
+    "text": "<div class=\"chats-vsc-root-setup-row\"><input type=\"text\" data-chats-root-input spellcheck=\"false\" autocomplete=\"off\" value=\"${esc(projectsRoot.projectsRoot || projectsRoot.suggested || '')}\" placeholder=\"D:\\\\project\" aria-label=\"${esc(tr(language, 'Папка проектов', 'Projects folder'))}\"><button type=\"submit\">${esc(tr(language, 'Сохранить', 'Save'))}</button></div>",
+    "reason": "AUD-19 base allow"
+  },
+  {
+    "file": "app/lib/chats-terminal.mjs",
+    "line": 43,
+    "text": "const shell = windows ? path.join(process.env.SystemRoot || 'C:\\\\Windows', 'System32', 'WindowsPowerShell', 'v1.0', 'powershell.exe') : '/bin/sh';",
+    "reason": "AUD-19 base allow"
+  },
+  {
+    "file": "app/lib/chats-terminal.mjs",
+    "line": 55,
+    "text": "const taskkill = path.join(process.env.SystemRoot || 'C:\\\\Windows', 'System32', 'taskkill.exe');",
+    "reason": "AUD-19 base allow"
+  },
+  {
+    "file": "app/lib/connector-status-projection.mjs",
+    "line": 8,
+    "text": "if (typeof value !== 'string' || !/^\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\d/.test(value)) return null;",
+    "reason": "AUD-19 base allow"
+  },
+  {
+    "file": "app/lib/disk-guard.mjs",
+    "line": 8,
+    "text": "* @param {string} diskPath — file or folder used to pick the volume (e.g. `D:\\\\project\\\\vabes.app`)",
+    "reason": "AUD-19 base allow"
+  },
+  {
+    "file": "app/lib/project-cycle-templates.mjs",
+    "line": 33,
+    "text": "return arg.split(/D:\\\\project\\\\vabes\\.app/gi).join(to);",
+    "reason": "AUD-19 base allow"
+  },
+  {
+    "file": "app/lib/projects-root.mjs",
+    "line": 3,
+    "text": "* One folder that holds all projects (for example D:\\project). The Orchestrator (Vabes)",
+    "reason": "AUD-19 base allow"
+  },
+  {
+    "file": "app/lib/projects-root.mjs",
+    "line": 14,
+    "text": "'relative': ['Укажи полный путь, например D:\\\\project.', 'Use a full path, for example D:\\\\project.'],",
+    "reason": "AUD-19 base allow"
+  },
+  {
+    "file": "app/lib/projects-root.mjs",
+    "line": 14,
+    "text": "'relative': ['Укажи полный путь, например D:\\\\project.', 'Use a full path, for example D:\\\\project.'],",
+    "reason": "AUD-19 base allow"
+  },
+  {
+    "file": "app/lib/terminal-cycle-launch.windows-acceptance.mjs",
+    "line": 68,
+    "text": "path.join(process.env.SystemRoot || 'C:\\\\Windows', 'System32', 'WindowsPowerShell', 'v1.0', 'powershell.exe'),",
+    "reason": "AUD-19 base allow"
+  },
+  {
+    "file": "app/lib/windows-power-policy.mjs",
+    "line": 36,
+    "text": "const systemRoot = options.systemRoot ?? process.env.SystemRoot ?? 'C:\\\\Windows';",
+    "reason": "AUD-19 base allow"
+  },
+  {
+    "file": "app/monitor.mjs",
+    "line": 952,
+    "text": "const system = path.join(process.env.SystemRoot || 'C:\\\\Windows', 'System32');",
+    "reason": "AUD-19 base allow"
+  },
+  {
+    "file": "launch/recover-monitor.fixture.ps1",
+    "line": 40,
+    "text": "ExecutablePath = 'C:\\Fixture\\foreign.exe'",
+    "reason": "AUD-19 base allow"
+  }
+]

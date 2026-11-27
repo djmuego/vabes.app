@@ -1,10 +1,11 @@
 ﻿# vabes.app — запуск табло (архитектор 31.10): порядок в _ПУЛЬТ, ярлык на рабочем столе, перезапуск сервера без окна, проверка версии, окно табло.
-# Папка продукта — родитель launch\ (канон D:\project\vabes.app; app\ — код, .tmp\ — журналы). Скрипт от имени папки не зависит.
+# Папка продукта — родитель launch\; app\ — код, .tmp\ — журналы. Скрипт от имени папки не зависит.
 param([switch]$Background, [switch]$ForceRestart, [switch]$NoWindow)
 
 $ErrorActionPreference = 'Continue'
 [Console]::OutputEncoding = New-Object System.Text.UTF8Encoding($false)
-$root = Split-Path -Parent $PSScriptRoot; $mon = Join-Path $root 'app'; $P = 'D:\project\_ПУЛЬТ'   # 01.11: папка продукта = родитель launch\ (переименование папки ничего не ломает)
+$root = Split-Path -Parent $PSScriptRoot; $mon = Join-Path $root 'app'
+$P = if ($env:VABES_PULT) { $env:VABES_PULT } else { Join-Path (Split-Path -Parent $root) '_ПУЛЬТ' }
 $tmp = Join-Path $root '.tmp'; New-Item -ItemType Directory -Force -Path $tmp | Out-Null
 if (-not $NoWindow) { try { Start-Transcript -Path (Join-Path $tmp 'loops-monitor-start.log') -Force | Out-Null } catch {} }
 Write-Host "Табло циклов — запуск $(Get-Date -Format 'dd.MM HH:mm:ss')" -ForegroundColor Cyan
@@ -55,9 +56,13 @@ $cursorBin = Join-Path $env:LOCALAPPDATA 'Programs\cursor\resources\app\bin'
 if (Test-Path -LiteralPath $cursorBin) {
   if ($env:PATH -notlike "*$cursorBin*") { $env:PATH = "$cursorBin;$env:PATH" }
 }
-foreach ($nodeTools in @('D:\project\tools\node\node-v24.20.0-win-x64', 'Z:\tools\node\node-v24.20.0-win-x64')) {
-  if (Test-Path -LiteralPath $nodeTools) {
-    if ($env:PATH -notlike "*$nodeTools*") { $env:PATH = "$nodeTools;$env:PATH" }
+if ($env:VABES_TOOL_DIRS) {
+  foreach ($part in $env:VABES_TOOL_DIRS.Split(';')) {
+    $nodeTools = $part.Trim()
+    if (-not $nodeTools) { continue }
+    if (Test-Path -LiteralPath $nodeTools) {
+      if ($env:PATH -notlike "*$nodeTools*") { $env:PATH = "$nodeTools;$env:PATH" }
+    }
   }
 }
 # Machine-local offline speech paths stay outside packaged application files.

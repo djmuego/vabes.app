@@ -1,7 +1,9 @@
-﻿# Порядок в D:\project\_ПУЛЬТ (архитектор 31.10). Раскладывает кнопки по папкам. Ничего не удаляет: замещённые старые версии — в _ПУЛЬТ\_старое.
-# Запускается один раз из start-monitor.ps1 (метка .tidy-31-10.done). Повторный запуск безопасен.
-$P = 'D:\project\_ПУЛЬТ'
-$marker = 'D:\project\AI-Assistant-Luna\.tmp\pult-tidy-31-10.done'
+﻿# Порядок в _ПУЛЬТ (архитектор 31.10). Раскладывает кнопки по папкам. Ничего не удаляет: замещённые старые версии — в _ПУЛЬТ\_старое.
+# Запускается один раз из start-monitor.ps1. Повторный запуск безопасен. Пропускается, если пульт не настроен.
+$repoRoot = Split-Path -Parent $PSScriptRoot
+$P = if ($env:VABES_PULT) { $env:VABES_PULT } else { Join-Path (Split-Path -Parent $repoRoot) '_ПУЛЬТ' }
+if (-not (Test-Path -LiteralPath $P)) { return }
+$marker = Join-Path $repoRoot '.tmp\pult-tidy-31-10.done'
 if (Test-Path -LiteralPath $marker) { return }
 $map = [ordered]@{
   'Циклы'      = @('Цикл — Cursor.cmd','Цикл — Codex.cmd','Цикл — Claude Sonnet.cmd','Цикл — Claude Opus.cmd','Луна — Цикл Cursor B.cmd','WebMoon — Цикл Cursor.cmd','WebMoon — Цикл Cursor B.cmd','WebMoon — Цикл Codex.cmd','WebMoon — Цикл Sonnet.cmd','WebMoon — Цикл SEO.cmd','WebMoon — Цикл SEO (стоп).cmd','Red-Hub — Цикл Cursor.cmd','Red-Hub — Цикл Codex.cmd','Red-Hub — Цикл Sonnet.cmd','Циклы — запустить все.cmd','Циклы — остановить все.cmd')

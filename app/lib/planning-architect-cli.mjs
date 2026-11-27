@@ -247,22 +247,37 @@ function normalizeCliReply(channel, combined) {
 }
 
 /** Windows service / hidden monitor often lacks User PATH — resolve common install dirs. */
-function wellKnownCliPaths(commandName) {
+function codexInstallRoots(toolDirs = []) {
+  const roots = new Set();
+  for (const dir of toolDirs) {
+    const resolved = path.resolve(String(dir));
+    const leaf = path.basename(resolved);
+    if (/^node-v/i.test(leaf)) roots.add(path.dirname(resolved));
+    else roots.add(resolved);
+  }
+  return [...roots];
+}
+
+function parseToolDirsEnv(env = process.env) {
+  const raw = String(env.VABES_TOOL_DIRS || '').trim();
+  if (!raw) return [];
+  return raw.split(';').map((s) => s.trim()).filter(Boolean);
+}
+
+function wellKnownCliPaths(commandName, { toolDirs } = {}) {
   const name = String(commandName || '').toLowerCase();
   const out = [];
   if (process.platform !== 'win32') return out;
   const local = process.env.LOCALAPPDATA || path.join(os.homedir(), 'AppData', 'Local');
   const appData = process.env.APPDATA || path.join(os.homedir(), 'AppData', 'Roaming');
+  const dirs = toolDirs ?? parseToolDirsEnv();
   if (name === 'agent' || name === 'cursor-agent') {
     if (local) {
       out.push(path.join(local, 'cursor-agent', 'agent.cmd'));
     }
   }
   if (name === 'codex') {
-    const roots = [
-      path.join('D:', 'project', 'tools', 'node'),
-      path.join('Z:', 'tools', 'node'),
-    ];
+    const roots = codexInstallRoots(dirs);
     for (const root of roots) {
       try {
         const dirs = fs.readdirSync(root, { withFileTypes: true });

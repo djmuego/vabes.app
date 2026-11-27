@@ -22,11 +22,15 @@ function Test-NodeMajorAtLeast24([string]$NodePath) {
   } catch { return $false }
 }
 
-$candidates = @(
-  (Join-Path $Root 'node\node.exe'),
-  'D:\project\tools\node\node-v24.20.0-win-x64\node.exe',
-  'Z:\tools\node\node-v24.20.0-win-x64\node.exe'
-)
+$candidates = @((Join-Path $Root 'node\node.exe'))
+$extra = $env:VABES_TOOL_DIRS
+if ($extra) {
+  foreach ($part in $extra.Split(';')) {
+    $dir = $part.Trim()
+    if (-not $dir) { continue }
+    $candidates += (Join-Path $dir 'node.exe')
+  }
+}
 
 $chosen = $null
 foreach ($c in $candidates) {

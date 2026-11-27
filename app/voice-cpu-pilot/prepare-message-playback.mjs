@@ -96,7 +96,7 @@ export function prepareMessagePage(source) {
   return transform(source, pageEdits, 'index.html', ['VabesLocalMessagePlayback', 'CHAT_MESSAGE_LOCAL_AUDIO']);
 }
 
-const monitorHead = '// Vabes local cycle dashboard. Physical workspace: D:\\project\\vabes.app.';
+const monitorHead = '// Vabes local cycle dashboard (loopback-only).';
 const monitorInit = 'const localSttApi = createLocalSttApi({ token: TOKEN });';
 const monitorRoute = "    const pathname = req.url?.split('?')[0];";
 const monitorEdits = [

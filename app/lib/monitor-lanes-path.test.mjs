@@ -11,6 +11,14 @@ test('resolveMonitorLanesFile defaults to app lanes.json', () => {
   assert.equal(resolveMonitorLanesFile(appDir, { VABES_LANES_FILE: '' }), path.join(appDir, 'lanes.json'));
 });
 
+test('resolveMonitorLanesFile prefers owlDir lanes.json', () => {
+  const appDir = fs.mkdtempSync(path.join(os.tmpdir(), 'vabes-lanes-owl-'));
+  const owlDir = fs.mkdtempSync(path.join(os.tmpdir(), 'vabes-owl-'));
+  const lanes = path.join(owlDir, 'lanes.json');
+  fs.writeFileSync(lanes, '{"lanes":[]}');
+  assert.equal(resolveMonitorLanesFile(appDir, {}, { owlDir, exists: () => true }), lanes);
+});
+
 test('resolveMonitorLanesFile honors VABES_LANES_FILE', () => {
   const appDir = path.join(os.tmpdir(), 'vabes-lanes-path-2');
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'vabes-lanes-'));
@@ -22,6 +30,6 @@ test('resolveMonitorLanesFile honors VABES_LANES_FILE', () => {
 test('monitor.mjs loads lanes through resolveMonitorLanesFile', () => {
   const monitorPath = path.join(path.dirname(import.meta.dirname), 'monitor.mjs');
   const src = fs.readFileSync(monitorPath, 'utf8');
-  assert.match(src, /resolveMonitorLanesFile\s*\(\s*here\s*\)/);
+  assert.match(src, /resolveMonitorLanesFile\s*\(\s*here\s*,\s*process\.env/);
   assert.doesNotMatch(src, /path\.join\s*\(\s*here\s*,\s*['"]lanes\.json['"]\s*\)/);
 });

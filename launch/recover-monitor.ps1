@@ -1,11 +1,13 @@
 # Independent recovery of the local Vabes board. Do not call the legacy launchers here.
 $script:VabesRoot = [IO.Path]::GetFullPath((Split-Path -Parent $PSScriptRoot))
 $script:VabesMonitor = Join-Path $script:VabesRoot 'app\monitor.mjs'
-$script:VabesNodePaths = @(
-    (Join-Path $script:VabesRoot 'node\node.exe'),
-    'D:\project\tools\node\node-v24.20.0-win-x64\node.exe',
-    'Z:\tools\node\node-v24.20.0-win-x64\node.exe'
-)
+$script:VabesNodePaths = @((Join-Path $script:VabesRoot 'node\node.exe'))
+if ($env:VABES_TOOL_DIRS) {
+    foreach ($part in $env:VABES_TOOL_DIRS.Split(';')) {
+        $dir = $part.Trim()
+        if ($dir) { $script:VabesNodePaths += (Join-Path $dir 'node.exe') }
+    }
+}
 
 function Read-BoardStatus {
     $response = $null; $reader = $null
@@ -103,12 +105,17 @@ function Start-BoardMonitor([string]$node, [string]$monitor) {
     # Adjust only this helper's inherited environment. Preserve existing registry and lane configuration.
     $env:LOOPS_MONITOR_PORT = '7090'
     $env:NODE_OPTIONS = ''
+    $toolPathDirs = @()
+    if ($env:VABES_TOOL_DIRS) {
+        foreach ($part in $env:VABES_TOOL_DIRS.Split(';')) {
+            $d = $part.Trim()
+            if ($d) { $toolPathDirs += $d }
+        }
+    }
     foreach ($directory in @(
         (Join-Path $env:LOCALAPPDATA 'cursor-agent'),
-        (Join-Path $env:LOCALAPPDATA 'Programs\cursor\resources\app\bin'),
-        'D:\project\tools\node\node-v24.20.0-win-x64',
-        'Z:\tools\node\node-v24.20.0-win-x64'
-    )) {
+        (Join-Path $env:LOCALAPPDATA 'Programs\cursor\resources\app\bin')
+    ) + $toolPathDirs) {
         if ((Test-Path -LiteralPath $directory -PathType Container) -and $directory -notin ($env:PATH -split ';')) {
             $env:PATH = "$directory;$env:PATH"
         }

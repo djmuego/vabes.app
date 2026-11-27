@@ -247,7 +247,8 @@ export function createProjectCleanup(deps = {}) {
     job.plan = plan;
     job.state = plan.disabled ? 'ready' : 'ready';
     job.readyAt = now();
-    try { job.diskBefore = await readDiskFree(plan.safe?.[0]?.path || 'D:\\'); } catch { job.diskBefore = null; }
+    const volumeRoot = deps.defaultVolumeRoot || path.parse(process.cwd()).root;
+    try { job.diskBefore = await readDiskFree(plan.safe?.[0]?.path || volumeRoot); } catch { job.diskBefore = null; }
   }
 
   async function applyPlan(jobId, confirmCount, { ownerHeader } = {}) {
@@ -287,7 +288,8 @@ export function createProjectCleanup(deps = {}) {
     for (const repo of new Set((job.plan.safe || []).map((x) => x.repository))) {
       try { await runGit(repo, ['worktree', 'prune'], { exec }); } catch { /* ignore */ }
     }
-    try { job.diskAfter = await readDiskFree(job.plan.safe?.[0]?.path || 'D:\\'); } catch { job.diskAfter = null; }
+    const volumeRoot = deps.defaultVolumeRoot || path.parse(process.cwd()).root;
+    try { job.diskAfter = await readDiskFree(job.plan.safe?.[0]?.path || volumeRoot); } catch { job.diskAfter = null; }
     job.result = { removed, skipped, failed };
     job.state = 'done';
     job.applied = true;
