@@ -30,6 +30,7 @@ import {
   licenseDevMarkVisible,
   normalizeLicenseEnforcement,
 } from './lib/license/license-observe.mjs';
+import { normalizeWebmoonBaseUrl } from './lib/license/webmoon-bridge-adapter.mjs';
 import { architectScopePromptLines, resolveArchitectProjectScope } from './lib/planning-architect-scope.mjs';
 import {
   PLANNING_ROUTE_NOT_CONFIGURED,
@@ -81,7 +82,7 @@ const DEFAULTS = Object.freeze({
   },
   forwardDefault: 'vabes',
   licenseActive: false,
-  license: { enforcement: 'off' },
+  license: { enforcement: 'off', webmoonBaseUrl: null },
   account: { localPassword: false },
   mcp: { enabled: true, privacy: false, primaryConnector: false },
   planning: {
@@ -443,6 +444,7 @@ export function createOwlBrain(options) {
       licenseActive: raw.licenseActive === true,
       license: {
         enforcement: normalizeLicenseEnforcement(raw.license?.enforcement),
+        webmoonBaseUrl: normalizeWebmoonBaseUrl(raw.license?.webmoonBaseUrl),
       },
       mcp: {
         enabled: mcpRaw.enabled !== false,
