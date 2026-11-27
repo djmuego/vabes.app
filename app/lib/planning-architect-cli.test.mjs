@@ -118,6 +118,23 @@ test('codex channel: buildArgs avoid deprecated --full-auto', () => {
   setPlanningArchitectCliSpawnForTests(null);
 });
 
+test('planning CLI success returns voiceTiming durations without reply text', () => {
+  setPlanningArchitectCliSpawnForTests((cmd, args) => {
+    if (args?.[0] === '--version') return { status: 0, stdout: '1', stderr: '' };
+    return { status: 0, stdout: 'hello', stderr: '' };
+  });
+  try {
+    const r = runPlanningArchitectCli({ channel: 'cursor', text: 'ping', lang: 'en', architectMode: 'work' });
+    assert.equal(r.ok, true);
+    assert.ok(r.voiceTiming);
+    assert.equal(typeof r.voiceTiming.dCliStartMs, 'number');
+    assert.equal(typeof r.voiceTiming.dAnswerMs, 'number');
+    assert.equal(r.voiceTiming.transcript, undefined);
+  } finally {
+    setPlanningArchitectCliSpawnForTests(null);
+  }
+});
+
 test('codex channel returns only the final message file, not CLI logs', () => {
   setPlanningArchitectCliSpawnForTests((cmd, args) => {
     if (args?.[0] === '--version') return { status: 0, stdout: '1', stderr: '' };

@@ -133,6 +133,14 @@ export async function probePlanningArchitectCliAsync(channel, lang = 'ru') {
  * project's registered folder is not a usable directory any more. Falling back to another
  * folder would serve that folder's files under the project's key.
  */
+function buildVoiceTimingDurations({ started, cliStartAt, firstOutputAt, answerAt }) {
+  const dCliStartMs = Math.max(0, cliStartAt - started);
+  const dAnswerMs = Math.max(0, answerAt - started);
+  const out = { dCliStartMs, dAnswerMs };
+  if (firstOutputAt != null) out.dFirstOutputMs = Math.max(0, firstOutputAt - cliStartAt);
+  return out;
+}
+
 function projectFolderRefusal(input) {
   if (input.variant === 'owl') return null;
   const projectKey = input.projectKey ? String(input.projectKey) : null;
@@ -473,6 +481,7 @@ function failPlanningCli(channel, lang, fields) {
     ms,
     model: model || (fields.architectModel ? fields.architectModel : null),
     message: usageModel || architectCliFailureMessage({ channel, lang, classified }),
+    ...(fields.voiceTiming ? { voiceTiming: fields.voiceTiming } : {}),
   };
 }
 
@@ -706,6 +715,7 @@ export function runPlanningArchitectCli(input = {}) {
     cursorMcpPrepared?.cleanup();
     return lateRefusal;
   }
+  const cliStartAt = Date.now();
   let run;
   try {
     run = spawnImpl(command, args, {
@@ -726,7 +736,11 @@ export function runPlanningArchitectCli(input = {}) {
     try { lastMessage = fs.readFileSync(lastMessageFile, 'utf8').trim(); } catch {}
     try { fs.unlinkSync(lastMessageFile); } catch {}
   }
-  const ms = Date.now() - started;
+  const answerAt = Date.now();
+  const ms = answerAt - started;
+  const combinedEarly = lastMessage || [run.stdout, run.stderr].filter(Boolean).join('\n').trim();
+  const firstOutputAt = combinedEarly ? answerAt : null;
+  const voiceTiming = buildVoiceTimingDurations({ started, cliStartAt, firstOutputAt, answerAt });
   if (run.signal === 'SIGTERM' || run.error?.code === 'ETIMEDOUT') {
     return failPlanningCli(channel, lang, {
       classified: classifyCliFailure({ channel, signal: run.signal, spawnError: run.error, exitCode: run.status, stdout: run.stdout, stderr: run.stderr }),
@@ -735,6 +749,7 @@ export function runPlanningArchitectCli(input = {}) {
       projectKey,
       architectModel,
       model: modelUsed,
+      voiceTiming,
     });
   }
   if (run.error) {
@@ -745,6 +760,7 @@ export function runPlanningArchitectCli(input = {}) {
       projectKey,
       architectModel,
       model: modelUsed,
+      voiceTiming,
     });
   }
   if (run.status !== 0) {
@@ -755,6 +771,7 @@ export function runPlanningArchitectCli(input = {}) {
       projectKey,
       architectModel,
       model: modelUsed,
+      voiceTiming,
     });
   }
   if (channel === 'codex' && spawnImpl === spawnSync && !lastMessage) {
@@ -765,6 +782,7 @@ export function runPlanningArchitectCli(input = {}) {
       projectKey,
       architectModel,
       model: modelUsed,
+      voiceTiming,
     });
   }
   if (claudeBound) {
@@ -778,14 +796,15 @@ export function runPlanningArchitectCli(input = {}) {
         exitCode: run.status,
         ms,
         projectKey,
+        voiceTiming,
       });
     }
     const reply = String(payload?.result || '').trim();
     const sessionId = String(payload?.session_id || '');
     if (payload?.is_error || !reply || !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(sessionId)) {
-      return { ok: false, source: channel, message: 'Claude Code не вернул ответ и действующую сессию.' };
+      return { ok: false, source: channel, message: 'Claude Code не вернул ответ и действующую сессию.', voiceTiming };
     }
-    return { ok: true, source: channel, reply, sessionId, exitCode: run.status || 0, ms };
+    return { ok: true, source: channel, reply, sessionId, exitCode: run.status || 0, ms, voiceTiming };
   }
   const combined = lastMessage || [run.stdout, run.stderr].filter(Boolean).join('\n').trim();
   const reply = normalizeCliReply(channel, combined);
@@ -795,6 +814,7 @@ export function runPlanningArchitectCli(input = {}) {
       exitCode: run.status,
       ms,
       projectKey,
+      voiceTiming,
     });
   }
   appendArchitectChannelJournal({
@@ -816,6 +836,7 @@ export function runPlanningArchitectCli(input = {}) {
     ms,
     model: modelUsed,
     answeredBy: channel,
+    voiceTiming,
     ...(historyTrimmed ? { historyTrimmed: true } : {}),
   };
 }

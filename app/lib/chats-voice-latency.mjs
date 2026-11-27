@@ -26,11 +26,17 @@ export function createChatsVoiceLatencyTracker(options = {}) {
   let turnId = null;
   let t0 = null;
   const marks = {};
+  let serverDurations = null;
 
   function reset() {
     turnId = null;
     t0 = null;
+    serverDurations = null;
     for (const key of Object.keys(marks)) delete marks[key];
+  }
+
+  function setServerDurations(durations) {
+    serverDurations = durations && typeof durations === 'object' ? { ...durations } : null;
   }
 
   function mark(stage) {
@@ -74,8 +80,10 @@ export function createChatsVoiceLatencyTracker(options = {}) {
       engine: String(getEngine() || 'auto').toLowerCase(),
       outcome,
       ...deltas(),
+      ...(serverDurations || {}),
       ...extra,
     };
+    serverDurations = null;
     for (const key of Object.keys(body)) {
       if (!['turnId', 'engine', 'outcome', 'ttsChunks', ...DURATION_KEYS].includes(key)) delete body[key];
     }
@@ -90,5 +98,5 @@ export function createChatsVoiceLatencyTracker(options = {}) {
     return { ok: result };
   }
 
-  return { mark, finish, reset, get turnId() { return turnId; } };
+  return { mark, finish, reset, setServerDurations, get turnId() { return turnId; } };
 }

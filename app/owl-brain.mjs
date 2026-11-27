@@ -1013,6 +1013,7 @@ export function createOwlBrain(options) {
             executorPower: body.executorPower ? String(body.executorPower).trim() : null,
             architectModel: modelResolve.modelId || null,
             planningHero: resolvedPlanningHero,
+            ...(cli.voiceTiming ? { voiceTiming: cli.voiceTiming } : {}),
           };
         }
         return base;
@@ -1031,6 +1032,7 @@ export function createOwlBrain(options) {
           architectProvider: requestedChannel,
           warning: passportWarning || null,
           planningRoute,
+          ...(cli.voiceTiming ? { voiceTiming: cli.voiceTiming } : {}),
         };
       }
       const failOut = {

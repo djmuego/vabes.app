@@ -17,9 +17,12 @@ test('voice latency tracker posts durations only', async () => {
   });
   tracker.mark('recognitionFinal');
   tracker.mark('requestAccepted');
+  tracker.setServerDurations({ dCliStartMs: 12, dFirstOutputMs: 80, dAnswerMs: 200 });
   tracker.mark('playing');
   await tracker.finish('ok', { ttsChunks: 1 });
   assert.ok(posted);
+  assert.equal(posted.dCliStartMs, 12);
+  assert.equal(posted.dAnswerMs, 200);
   assert.equal(posted.engine, 'cursor');
   assert.equal(typeof posted.dRecognitionMs, 'number');
   assert.equal(posted.transcript, undefined);

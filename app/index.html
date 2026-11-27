@@ -19082,11 +19082,17 @@ function createChatsVoiceLatencyTracker(options = {}) {
   let turnId = null;
   let t0 = null;
   const marks = {};
+  let serverDurations = null;
 
   function reset() {
     turnId = null;
     t0 = null;
+    serverDurations = null;
     for (const key of Object.keys(marks)) delete marks[key];
+  }
+
+  function setServerDurations(durations) {
+    serverDurations = durations && typeof durations === 'object' ? { ...durations } : null;
   }
 
   function mark(stage) {
@@ -19130,8 +19136,10 @@ function createChatsVoiceLatencyTracker(options = {}) {
       engine: String(getEngine() || 'auto').toLowerCase(),
       outcome,
       ...deltas(),
+      ...(serverDurations || {}),
       ...extra,
     };
+    serverDurations = null;
     for (const key of Object.keys(body)) {
       if (!['turnId', 'engine', 'outcome', 'ttsChunks', ...DURATION_KEYS].includes(key)) delete body[key];
     }
@@ -19146,7 +19154,7 @@ function createChatsVoiceLatencyTracker(options = {}) {
     return { ok: result };
   }
 
-  return { mark, finish, reset, get turnId() { return turnId; } };
+  return { mark, finish, reset, setServerDurations, get turnId() { return turnId; } };
 }
 /** Browser voice conversation for Chats. Network requests remain with the caller. */
 
@@ -21938,6 +21946,13 @@ let CHATS_VOICE=null;
 let CHATS_VOICE_MODE=null;
 let CHATS_VOICE_CALL=null,CHATS_VOICE_TURN=null;
 let CHATS_VOICE_CHAT=null,CHATS_TTS_BRIDGE=null,CHATS_VOICE_ERROR='',CHATS_VOICE_LATENCY=null;
+function applyOwlVoiceTiming(r){
+ try{
+  const lat=chatsVoiceLatencyTracker();
+  if(!lat||!r?.voiceTiming||typeof r.voiceTiming!=='object')return;
+  lat.setServerDurations(r.voiceTiming);
+ }catch{}
+}
 function chatsVoiceLatencyTracker(){
  if(CHATS_VOICE_LATENCY)return CHATS_VOICE_LATENCY;
  const make=globalThis.VabesChatsHub?.createChatsVoiceLatencyTracker;
@@ -23678,6 +23693,7 @@ async function submitProjectPlanningMessage(key,bundle,{projectOnly=false}={}){
   }
   const history=planningOwlHistory(loadProjectPlanningMessages(key,threadId).slice(0,-1),key,threadId);
   const planContext=threadId==='architect'?'meta-architect':'planning';
+  if(voiceTurn)try{chatsVoiceLatencyTracker()?.mark('requestAccepted');}catch{}
   let r;
   try{r=await requestPlanningOwlChat({op:'chat',text:outbound,history,project:key,thread:threadId,chatId:chatIdentity.chatId,passportReady,geminiModel,architectProvider:activeProvider,architectMode,executorPower,planningHero,architectProjectKeys,context:planContext,fromPlanning:planContext==='planning',orchestrator:threadId==='architect'});}
   catch{r={ok:false,message:LANG==='en'?'The architect request failed. Try again.':'Запрос к архитектору прервался. Повтори отправку.'};}
@@ -23687,10 +23703,14 @@ async function submitProjectPlanningMessage(key,bundle,{projectOnly=false}={}){
    return true;
   }
   if(!r||r.ok===false){
+   applyOwlVoiceTiming(r);
+   try{chatsVoiceLatencyTracker()?.mark('answerComplete');}catch{}
    const errorText=r?.message||(LANG==='en'?'The board did not answer.':'Табло не ответило.');
    pushProjectPlanningMessage(key,{role:'system',text:errorText,warning:r?.error||null},threadId);
    speakChatsVoiceTurn(voiceTurn,errorText);
   }else{
+   applyOwlVoiceTiming(r);
+   try{chatsVoiceLatencyTracker()?.mark('answerComplete');}catch{}
    const planCh=(selectedProvider||loadPlanningChannel(key)||'cursor').toLowerCase();
    let replyText=normalizePlanningAssistantReply(String(r.reply||'').trim());
    if(!replyText){
