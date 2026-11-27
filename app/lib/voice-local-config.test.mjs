@@ -92,7 +92,19 @@ test('isVenvPython refuses bad paths', () => {
   assert.equal(isVenvPython('\\\\server\\share\\venv\\Scripts\\python.exe', { fileExists: goodCfg, platform: 'win32' }), false);
   assert.equal(isVenvPython('venv\\Scripts\\python.exe', { fileExists: goodCfg, platform: 'win32' }), false);
   assert.equal(
+    isVenvPython('D:\\a\\..\\venv\\Scripts\\python.exe', { fileExists: goodCfg, platform: 'win32' }),
+    false,
+  );
+  assert.equal(
+    isVenvPython('/opt/../v/bin/python3', { fileExists: goodCfg, platform: 'linux' }),
+    false,
+  );
+  assert.equal(
     isVenvPython('D:\\scratch\\venv\\Scripts\\python.exe', { fileExists: goodCfg, tmpDir: 'D:\\scratch', platform: 'win32' }),
+    false,
+  );
+  assert.equal(
+    isVenvPython('D:\\tmp\\v\\Scripts\\python.exe', { fileExists: goodCfg, tmpDir: 'D:\\tmp\\', platform: 'win32' }),
     false,
   );
   assert.equal(isVenvPython(123, { fileExists: goodCfg, platform: 'win32' }), false);

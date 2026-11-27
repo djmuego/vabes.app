@@ -14,16 +14,20 @@ function isAllowedAbsoluteLocal(file, platform) {
   } else if (!file.startsWith('/')) {
     return false;
   }
+  if (file.split(/[\\/]/).some((seg) => seg === '..')) return false;
   const p = pathApi(platform);
   const normalized = p.normalize(file);
-  if (normalized.split(/[\\/]/).filter(Boolean).includes('..')) return false;
   return p.isAbsolute(normalized);
+}
+
+function trimTrailSeps(s) {
+  return s.replace(/[/\\]+$/, '');
 }
 
 function underTmp(normalized, tmpDir, platform) {
   if (!tmpDir) return false;
   const p = pathApi(platform);
-  const normTmp = p.normalize(tmpDir);
+  const normTmp = trimTrailSeps(p.normalize(tmpDir));
   if (win(platform)) {
     const low = normalized.toLowerCase();
     const lowTmp = normTmp.toLowerCase();
@@ -80,7 +84,6 @@ function parseJsonObject(text, label, log) {
 
 function validTts(python, model, fileExists, ctx) {
   const { tmpDir, platform, log } = ctx;
-  const p = pathApi(platform);
   if (!python || !model) return null;
   if (!isVenvPython(python, { fileExists, tmpDir, platform })) {
     log?.(`voice config: python of ${ctx.source} is not a virtual environment`);
@@ -132,7 +135,7 @@ export function readLocalVoiceConfig({
   let tts = null;
   if (env.VABES_PILOT_PYTHON && env.VABES_PILOT_MODEL) {
     const raw = validTts(env.VABES_PILOT_PYTHON, env.VABES_PILOT_MODEL, fileExists, { ...baseCtx, source: 'VABES_PILOT env' });
-  tts = raw === 'reject' ? null : raw;
+    tts = raw === 'reject' ? null : raw;
     if (!tts && raw !== 'reject') log?.('voice config: invalid VABES_PILOT env');
   } else {
     const file = p.join(tmpDir, 'voice-local-tts.json');
