@@ -1,0 +1,272 @@
+[
+  {
+    "file": "app/index.html",
+    "line": 23556,
+    "text": "bar.innerHTML='<span class=\"runtime-bar-txt\">'+text+'</span>'+(kind==='clientBuild'?'<button type=\"button\" class=\"btn runtime-bar-btn\" data-runtime-reload=\"1\">'+(lang==='en'?'Refresh':'Обновить')+'</button>':'');"
+  },
+  {
+    "file": "app/index.html",
+    "line": 23644,
+    "text": "dialog.innerHTML=`<header class=\"dash-dialog__head\"><h2 id=\"dashDialogTitle\"></h2><button type=\"button\" class=\"ibtn dash-dialog__close\" data-dash-dialog-cancel aria-label=\"${tr('Закрыть','Close')}\">×</button></header><div class=\"dash-dialog__body\"></div><footer class=\"dash-dialog__foot\"></footer>`;"
+  },
+  {
+    "file": "app/index.html",
+    "line": 23667,
+    "text": "bodyEl.innerHTML=bodyHtml;"
+  },
+  {
+    "file": "app/index.html",
+    "line": 23668,
+    "text": "footEl.innerHTML=footHtml;"
+  },
+  {
+    "file": "app/index.html",
+    "line": 23986,
+    "text": "template.innerHTML=render({...view.context,messages:loadProjectPlanningMessages(key,threadId),busy:isPlanningChatBusy(key,threadId)});"
+  },
+  {
+    "file": "app/index.html",
+    "line": 24297,
+    "text": "dialog.innerHTML=`<div class=\"chats-history-head\"><h2>${label}</h2><button type=\"button\" class=\"chats-history-close\" aria-label=\"${LANG==='en'?'Close':'Закрыть'}\">×</button></div><label class=\"chats-history-sort-label\">${LANG==='en'?'Sort by':'Сортировать по'} <select class=\"chats-history-sort\"><option value=\"updated\">${LANG==='en'?'Last change':'Последнему изменению'}</option><option value=\"date\">${LANG==='en'?'Creation date':'Дате создания'}</option><option value=\"name\">${LANG==='en'?'Name':'Названию'}</option></select></label><div class=\"chats-history-list\"></div>`;"
+  },
+  {
+    "file": "app/index.html",
+    "line": 24535,
+    "text": "panel.innerHTML=VabesChatsHub.renderPlanningContextHTML(esc,LANG,breakdown);"
+  },
+  {
+    "file": "app/index.html",
+    "line": 24626,
+    "text": "if(!globalThis.VabesChatsHub?.renderChatsHubPage){host.innerHTML='<p class=\"mut\">'+text('Модуль чатов не встроен.','Chats module missing.')+'</p>';return;}"
+  },
+  {
+    "file": "app/index.html",
+    "line": 24687,
+    "text": "host.innerHTML=VabesChatsHub.renderChatsHubPage({esc,language:LANG,projects,projectKey:key,projectName:name,messages,planningPanelHtml:planningPanel,planningComposeHtml,contextPercent,activeChannel,activeTerminalChannel:activeTerminal,planningChatThreads,projectChatThreadsByKey,planningActiveThreadId:planningActiveThread,navFocus:CHATS_NAV_FOCUS,workspaceScope:orchFocus?'all':'project',workspaceProjectKey:CHATS_WS_KEY,projectsOverview,sidebarCollapsed:ls('chats.sidebar.collapsed','0')==='1',projectsRoot:CHATS_PROJECTS_ROOT&&!CHATS_PROJECTS_ROOT.unsupported?{name:CHATS_PROJECTS_ROOT.name,available:!!CHATS_PROJECTS_ROOT.available,projectsRoot:CHATS_PROJECTS_ROOT.projectsRoot||'',suggested:CHATS_PROJECTS_ROOT.suggested||''}:null,activeChatName,metaLastMessageAt:planningSidebarLastMessageAt(META_ARCHITECT_STORAGE_KEY,'architect'),workspaceTab:savedWorkspaceTab,workspaceOpen:ls('chats.workspace.open','1')!=='0',busyChats:planningBusyChatKeys()});"
+  },
+  {
+    "file": "app/index.html",
+    "line": 24800,
+    "text": "if(svg){node.innerHTML=svg;node.dataset.hydrated='1';return;}"
+  },
+  {
+    "file": "app/index.html",
+    "line": 24872,
+    "text": "if(!menu){menu=document.createElement('div');menu.id='chatsProjectAppearanceMenu';menu.className='chats-project-appearance-menu';menu.setAttribute('role','menu');menu.hidden=true;menu.innerHTML='<button type=\"button\" role=\"menuitem\" data-planning-add-agent data-chats-menu-add-agent></button><button type=\"button\" role=\"menuitem\" data-chats-project-appearance-open></button>';document.body.append(menu);"
+  },
+  {
+    "file": "app/index.html",
+    "line": 24905,
+    "text": "dialog.innerHTML=`<form method=\"dialog\"><h2>${esc(LANG==='en'?'Project appearance':'Оформление проекта')}</h2><p>${esc(name)}</p><fieldset><legend>${esc(LANG==='en'?'Icon':'Иконка')}</legend><div class=\"chats-project-appearance-icons\">${iconChoices}</div></fieldset><fieldset><legend>${esc(LANG==='en'?'Color':'Цвет')}</legend><div class=\"chats-project-appearance-colors\">${colorChoices}</div></fieldset><div class=\"chats-project-appearance-actions\"><button type=\"button\" data-chats-project-appearance-cancel>${esc(LANG==='en'?'Cancel':'Отмена')}</button><button type=\"submit\">${esc(LANG==='en'?'Save':'Сохранить')}</button></div></form>`;"
+  },
+  {
+    "file": "app/index.html",
+    "line": 25603,
+    "text": "host.innerHTML='<p class=\"mut\">'+text('Нет связи с табло. Запусти «ТАБЛО ЦИКЛОВ.cmd» или подожди обновления.','Dashboard offline. Start the cycle tablo or wait for reconnect.')+'</p>';"
+  },
+  {
+    "file": "app/index.html",
+    "line": 25611,
+    "text": "if(!globalThis.VabesProjectPlanLaunch?.renderProjectList){host.innerHTML='<p class=\"mut\">'+text('Сборка интерфейса проекта не встроена.','Project UI bundle missing.')+'</p>';return;}"
+  },
+  {
+    "file": "app/index.html",
+    "line": 25612,
+    "text": "host.innerHTML=VabesProjectPlanLaunch.renderProjectList({esc,language:LANG,projects:buildProjectListRows()});"
+  },
+  {
+    "file": "app/index.html",
+    "line": 25624,
+    "text": "if(!globalThis.VabesProjectPlanLaunch){host.innerHTML='<p class=\"mut\">'+text('Сборка интерфейса проекта не встроена.','Project UI bundle missing.')+'</p>';return;}"
+  },
+  {
+    "file": "app/index.html",
+    "line": 27355,
+    "text": "host.innerHTML=VabesProjectPlanLaunch.renderProjectWorkspace({esc,language:LANG,navV2,...monitorWire,monitorNavState,projectKey:PROJECT_FOCUS_KEY,projectName:name,activeSub:PROJECT_SUB,navGroupsExpanded:loadProjectNavGroupsExpanded(PROJECT_SUB),plan:PROJECT_PLAN,power,lanes,taskFilter:PROJECT_PLAN_FILTER,projectStatus,goal:status?.goal||null,target:status?.targetDate||status?.target?.date||null,blockers:[status?.blocker,status?.nextStep].filter(Boolean),loading:PROJECT_PLAN_LOADING,moduleId:PROJECT_MODULE_ID,description:projectWorkspaceDescription(status),folderPath:reg?.folder||'',repository:reg?.repository||'',planningMessages:loadProjectPlanningMessages(PROJECT_FOCUS_KEY,planningActiveThread),planningCompanionName:planningCompanionLabel(),planningBusy:isPlanningChatBusy(PROJECT_FOCUS_KEY,planningActiveThread),planningAttachLabel:planningAttachLabel(draftScope),planningFocusPane:projectPlanningFocusActive(),planningModels:PLANNING_MODEL_CACHE?.list||[],planningModelSelected:loadPlanningModel(PROJECT_FOCUS_KEY),planningModelDefault:PLANNING_MODEL_CACHE?.default||'',planningHeroSelected:loadPlanningHero(PROJECT_FOCUS_KEY),planningChannelSelected:loadPlanningChannel(PROJECT_FOCUS_KEY),planningExecutorPowerSelected:loadPlanningExecutorPower(PROJECT_FOCUS_KEY),planningChannelsAdvanced:loadPlanningChannelsAdvanced(),planningActiveThreadId:planningActiveThread,planningChatThreads,planningChatThreadsSaved:loadPlanningThreadsMeta(PROJECT_FOCUS_KEY),integrOutput:PROJECT_INTEGR_OUTPUT,renderCycleCard:renderProjectFullCycleCard});"
+  },
+  {
+    "file": "app/index.html",
+    "line": 25650,
+    "text": "host.innerHTML='<p class=\"mut\">'+text('Не удалось отрисовать раздел «План». Проверь, что табло циклов запущено.','Could not render the Plan workspace. Check that the cycle dashboard is running.')+'</p>';"
+  },
+  {
+    "file": "app/index.html",
+    "line": 25858,
+    "text": "dialog.innerHTML=`<form data-forward-form><h3 id=\"pplForwardTitle\">${en?'Forward message':'Переслать сообщение'}</h3><p>${en?'Choose project architect queues. This records a command; reading or execution is not confirmed.':'Выбери очереди архитекторов проектов. Запись команды не подтверждает прочтение или выполнение.'}</p><label for=\"pplForwardText\">${en?'Message (800 characters max, stored as one line)':'Сообщение (до 800 символов, сохраняется одной строкой)'}</label><textarea id=\"pplForwardText\" name=\"forwardText\" required></textarea><div data-forward-length class=\"mut\"></div><fieldset><legend>${en?'Project architects':'Архитекторы проектов'}</legend>${rows}</fieldset><p data-forward-feedback role=\"status\"></p><div class=\"ppl-forward-dialog__actions\"><button type=\"button\" class=\"btn\" data-forward-close>${en?'Close':'Закрыть'}</button><button type=\"submit\" class=\"btn pri\" data-forward-submit>${en?'Add to queues':'Записать в очереди'}</button></div></form>`;"
+  },
+  {
+    "file": "app/index.html",
+    "line": 26127,
+    "text": "$('filters').innerHTML=[['all','все'],['working','работают'],['idle','ждут'],['cap','лимит'],['stopped','остановлены'],['stuck','зависли'],['attention','внимание']].map(([k,t])=>{const v=cnt(k);const bad=(k==='stuck'||k==='attention')&&v;return `<button class=\"pill ${FILTER===k?'on':''} ${bad?'bad':''}\" data-flt=\"${k}\">${t} <b>${v}</b></button>`}).join('');"
+  },
+  {
+    "file": "app/index.html",
+    "line": 26128,
+    "text": "$('metrics').innerHTML=[['work','сейчас в работе',s.working],['iter','итераций сегодня',s.unitsToday],['rel','выпусков сегодня',s.releasesToday],['blk','блоков сегодня',s.blockedToday]].map(([k,t,v])=>`<button class=\"pill met ${POP===k?'open':''}\" data-pop=\"${k}\">${t} <b>${v}</b><span class=\"car\">▼</span></button>`).join('');"
+  },
+  {
+    "file": "app/index.html",
+    "line": 26143,
+    "text": "function renderNeck(){const n=D.bottlenecks||[];$('neck').innerHTML=n.length?`<span class=\"nk lbl\">Что тормозит сейчас</span>`+n.map(b=>`<span class=\"nk ${b.level} ${b.pop?'click':''}\" ${b.pop?`data-pop=\"${b.pop}\"`:''}>${b.icon} ${esc(b.text)}</span>`).join(''):`<span class=\"nk ok\">✓ Ничего не тормозит — все циклы в работе, решений от тебя не ждут</span>`}"
+  },
+  {
+    "file": "app/index.html",
+    "line": 26204,
+    "text": "host.innerHTML=readings.map(([key,label,reading,title])=>"
+  },
+  {
+    "file": "app/index.html",
+    "line": 26227,
+    "text": "$('tiles').innerHTML="
+  },
+  {
+    "file": "app/index.html",
+    "line": 26258,
+    "text": "$('ovProjects').innerHTML=groups.map(([k,name])=>{const lanes=D.lanes.filter(l=>l.key===k);const p=D.power.find(x=>x.key===k),status=st[k]?.status;return `<section class=\"ovp\" data-overview-project=\"${esc(k)}\">${projectHeader(k,name,status,p,st[k],true)}${projectBrief(status)}${projectNews(status)}<div class=\"section-label\">Циклы проекта</div><div class=\"lrow\">${lanes.length?lanes.map(laneRow).join(''):'<p class=\"settings-note\">'+(LANG==='en'?'No agents yet. Add one in project settings.':'Агентов пока нет. Добавь первого в настройках проекта.')+'</p><button class=\"btn\" data-project-action=\"cycle\" data-project-key=\"'+esc(k)+'\">'+(LANG==='en'?'Add agent':'Добавить агента')+'</button>'}</div></section>`}).join('')||emptyState('Пока нет проектов','Подключённые проекты появятся здесь.');"
+  },
+  {
+    "file": "app/index.html",
+    "line": 26271,
+    "text": "$('own').innerHTML=(open.length?`<div class=\"box own\"><h3>Требуют ответа · ${open.length}</h3>${bulk}${open.map(decision).join('')}</div>`:emptyState('Решений нет','Сейчас от тебя не требуется новых решений.','<button class=\"btn pri\" data-go=\"overview\">Обзор</button><button class=\"btn\" data-go=\"lanes\">Циклы</button>'))+(answered.length?`<details class=\"answers-history\" id=\"answersHistory\" ${ANSWERS_HISTORY?'open':''}><summary>Отвечено · ${answered.length} — ждут архитектора</summary>${answered.map(decision).join('')}</details>`:'');"
+  },
+  {
+    "file": "app/index.html",
+    "line": 26307,
+    "text": "$('guardBox').innerHTML=`<div class=\"box\"><h3>${tr(`Выключено вручную: ${off.length}`,`Manually stopped: ${off.length}`)}</h3>${off.length?off.map(row).join(''):`<p class=\"mut\" style=\"font-size:12px\">${tr('Вручную выключенных циклов нет.','No manually stopped agent runs.')}</p>`}</div>`;"
+  },
+  {
+    "file": "app/index.html",
+    "line": 26311,
+    "text": "$('alBody').innerHTML=alertsHtml+`<div class=\"box safety-guard\"><h3>${tr('Защита от дурака','Safety guard')}</h3><p class=\"mut safety-guard-hint\">${guardHint}</p>${ev.length?ev.map(e=>`<div class=\"arow\"><span class=\"lv orange\"></span><span class=\"who\">${hm(e.t)} · №${e.n} ${esc(e.project)} · ${esc(e.lane)}</span><span class=\"txt\">${esc(e.text)}</span>${actBtn('start',e.n)}</div>`).join(''):`<div class=\"mut\" style=\"font-size:12px\">${guardEmpty}</div>`}</div>`;"
+  },
+  {
+    "file": "app/index.html",
+    "line": 26477,
+    "text": "pop.innerHTML=`<div class=\"notify-pop-head\"><b id=\"powerPopTitle\">Электропитание</b><button type=\"button\" class=\"x\" data-power-close aria-label=\"Закрыть\">✕</button></div>"
+  },
+  {
+    "file": "app/index.html",
+    "line": 26565,
+    "text": "pop.innerHTML=`<div class=\"notify-pop-head\"><b id=\"profilePopTitle\">${esc(txNotify('Профиль','Profile'))}</b><button type=\"button\" class=\"x\" data-profile-close title=\"${esc(txNotify('Закрыть','Close'))}\">✕</button></div>"
+  },
+  {
+    "file": "app/index.html",
+    "line": 26606,
+    "text": "if(!D){pop.innerHTML=`<p class=\"notify-empty\">${esc(txNotify('Загрузка…','Loading…'))}</p>`;return;}"
+  },
+  {
+    "file": "app/index.html",
+    "line": 26625,
+    "text": "pop.innerHTML=`<div class=\"notify-pop-head\"><b id=\"notifyPopTitle\">${esc(txNotify('Уведомления','Notifications'))} · ${notifyBadgeCount()}</b><button type=\"button\" class=\"notify-clear\" data-notify-clear ${visibleCount?'':'disabled'}>${esc(txNotify('Очистить всё','Clear all'))}</button><button type=\"button\" class=\"x\" data-notify-close title=\"${esc(txNotify('Закрыть','Close'))}\">✕</button></div>"
+  },
+  {
+    "file": "app/index.html",
+    "line": 26657,
+    "text": "$('projects').innerHTML=projectPowerList().filter(item=>item.key!=='all').map(item=>[item.key,item.name]).map(([k,name])=>{const actualLanes=D.lanes.filter(l=>l.key===k),lanes=actualLanes.filter(FILT[FILTER]||FILT.all);if(!lanes.length&&actualLanes.length)return '';const status=st[k]?.status,p=D.power.find(x=>x.key===k);return `<section class=\"proj\">${projectHeader(k,name,status,p,st[k])}${status&&(status.blocker||status.nextStep||status.whatsNew?.length)?`<details class=\"project-details\" data-project-details=\"${k}\" ${PROJECT_DETAILS[k]?'open':''}><summary>Контекст проекта и последние изменения</summary>${projectBrief(status)}${projectNews(status)}</details>`:''}<div class=\"grid\">${lanes.length?lanes.map(card).join(''):'<button class=\"btn\" data-project-action=\"cycle\" data-project-key=\"'+esc(k)+'\">'+(LANG==='en'?'Add first agent':'Добавить первого агента')+'</button>'}</div></section>`}).join('')||emptyState('Циклов не найдено','Попробуй выбрать другой фильтр.','<button class=\"btn\" data-flt=\"all\">Показать все</button>');"
+  },
+  {
+    "file": "app/index.html",
+    "line": 26668,
+    "text": "$('lastev').innerHTML=e0?`${hm(e0.t)} · ${esc(e0.project)} · ${esc(e0.lane)} — ${esc(e0.text)}${e0.ru?' · '+esc(e0.ru):''}`:'';"
+  },
+  {
+    "file": "app/index.html",
+    "line": 26669,
+    "text": "if(DOCK)$('feed').innerHTML=rows.map(e=>`<div class=\"ev\" data-card=\"${e.n}\" title=\"${esc(e.raw)}\"><span class=\"t\">${hm(e.t)}</span><span class=\"w\" data-user-content>${esc(e.project)} · ${esc(e.lane)}</span><span class=\"ex\"><span class=\"k ${e.type}\">${esc(e.label)}</span>${esc(e.text)}${e.ru?` <span class=\"ru\">— ${esc(e.ru)}</span>`:''}</span></div>`).join('')||'<div class=\"empty\">Событий пока нет</div>';"
+  },
+  {
+    "file": "app/index.html",
+    "line": 26692,
+    "text": "p.innerHTML=`<div class=\"ph2\"><b>${T[POP]||''}</b><button class=\"x\" data-x=\"pop\" title=\"закрыть\">✕</button></div>${body}`;"
+  },
+  {
+    "file": "app/index.html",
+    "line": 26702,
+    "text": "function renderPultBox(){if(document.activeElement&&document.activeElement.closest('#pultBox'))return;$('pultBox').innerHTML=pultBody()}"
+  },
+  {
+    "file": "app/index.html",
+    "line": 26703,
+    "text": "function renderLogsBox(){$('logsBox').innerHTML=logsBody()}"
+  },
+  {
+    "file": "app/index.html",
+    "line": 26742,
+    "text": "async function loadHistory(){const generation=++REPORT_HISTORY_GENERATION;HLOAD=true;if(!H)renderArchive();try{const range=reportWindow(false),r=await fetch('/api/history?'+new URLSearchParams(range),{cache:'no-store'});if(!r.ok)throw Error('History unavailable');const result=await r.json();if(generation!==REPORT_HISTORY_GENERATION)return;H=result;renderArchive();}catch{if(generation===REPORT_HISTORY_GENERATION)$('atable').innerHTML='<div class=\"empty\">'+(LANG==='en'?'Could not load reports. Check the selected dates.':'Не удалось загрузить отчёты. Проверь выбранные даты.')+'</div>';}finally{if(generation===REPORT_HISTORY_GENERATION)HLOAD=false;}}"
+  },
+  {
+    "file": "app/index.html",
+    "line": 26749,
+    "text": "$('abar').innerHTML=pills('Период',[[1,'сегодня'],[7,'7 дней'],[14,'14 дней'],[30,'30 дней']],A.from?null:A.days,'days')+pills('Проект',[['all','все'],...projectPowerList().filter(item=>item.key!=='all').map(item=>[item.key,item.name])],A.proj,'proj')+pills('Что',Object.entries(KINDS).map(([k,v])=>[k,v[0]]),A.kind,'kind')+pills('Нейросеть',[['all','все'],['cursor','Cursor'],['codex','Codex'],['claude','Claude']],A.vendor,'vendor')"
+  },
+  {
+    "file": "app/index.html",
+    "line": 26751,
+    "text": "if(!H){$('astats').innerHTML='';$('achart').innerHTML='';$('atable').innerHTML='<div class=\"loading-state\" role=\"status\">Загрузка…</div>';return}"
+  },
+  {
+    "file": "app/index.html",
+    "line": 26755,
+    "text": "$('astats').innerHTML=PR.map(([k,n])=>{const a=all.filter(e=>e.key===k);const rel=a.filter(e=>e.type==='RELEASE');const items=new Set(rel.map(e=>e.item).filter(Boolean));const useful=a.filter(e=>USEFUL.includes(e.type)).length;"
+  },
+  {
+    "file": "app/index.html",
+    "line": 26763,
+    "text": "$('achart').innerHTML=`<div class=\"hd\"><h4>Действия по дням</h4><span class=\"mut\" style=\"font-size:12px\">${A.day?`выбран день ${dstr(A.day)} — нажми ещё раз, чтобы снять`:'нажми на столбик — отфильтровать день'}</span></div>"
+  },
+  {
+    "file": "app/index.html",
+    "line": 26771,
+    "text": "$('atable').innerHTML=rows.length?`<div class=\"table-scroll\" tabindex=\"0\" role=\"region\" aria-label=\"Архив работ, прокрутка таблицы\"><table class=\"arch\"><thead><tr><th>Время</th><th>Проект · цикл</th><th style=\"white-space:nowrap\">Нейросеть · модель</th><th>Действие</th><th>Задача</th><th>Что именно</th></tr></thead><tbody>${rows.join('')}</tbody></table></div><div class=\"mut\" style=\"font-size:12px;margin-top:8px\">Показано ${ev.length} из ${all.length} записей за период. Время — локальное, источник — журналы циклов и твой журнал.</div>`:'<div class=\"empty\">За этот период записей нет</div>';"
+  },
+  {
+    "file": "app/index.html",
+    "line": 26787,
+    "text": "async function loadTokens(){if(TKLOAD)return;TKLOAD=true;if(!TKD)renderTokens();try{const r=await fetch('/api/tokens?days='+TK.days,{cache:'no-store'});TKD=await r.json();renderTokens()}catch(e){$('tkBody').innerHTML='<div class=\"empty\">Не удалось загрузить данные о токенах</div>'}TKLOAD=false}"
+  },
+  {
+    "file": "app/index.html",
+    "line": 26789,
+    "text": "$('tkbar').innerHTML=[[1,'сегодня'],[7,'7 дней'],[14,'14 дней'],[30,'30 дней']].map(([d,t])=>`<button class=\"pill ${TK.days===d?'on':''}\" data-tk=\"${d}\">${t}</button>`).join('');"
+  },
+  {
+    "file": "app/index.html",
+    "line": 26790,
+    "text": "if(!TKD){$('tkBody').innerHTML='<div class=\"loading-state\" role=\"status\">Загрузка…</div>';return}"
+  },
+  {
+    "file": "app/index.html",
+    "line": 26807,
+    "text": "$('tkBody').innerHTML=`<div class=\"tkgrid\">${cards}</div>${chart}<div class=\"table-scroll\" tabindex=\"0\" role=\"region\" aria-label=\"Токены, прокрутка таблицы\"><table class=\"tkt\"><thead><tr><th>Цикл</th><th>Нейросеть · модель</th>${showDays.map(d=>`<th class=\"r\">${new Date(d).toLocaleDateString(uiLocale(),{day:'2-digit',month:'2-digit'})}</th>`).join('')}<th class=\"r\">Всего</th><th class=\"r\">На итерацию</th><th class=\"r\">Известно</th></tr></thead><tbody>${rows}${tot}</tbody></table></div>"
+  },
+  {
+    "file": "app/index.html",
+    "line": 26816,
+    "text": "function openModal(n){const id=+n;if(!Number.isFinite(id)||id<=0){toast(LANG==='en'?'Invalid agent number.':'Некорректный номер цикла.');return;}MODAL_LOAD_SEQ++;MODAL=id;MD=null;RAWOPEN=false;$('modal').hidden=false;$('mbody').innerHTML='<div class=\"mb\">Загрузка…</div>';$('mbox').scrollTop=0;void loadModal()}"
+  },
+  {
+    "file": "app/index.html",
+    "line": 26818,
+    "text": "async function loadModal(){const lane=MODAL;if(!lane||!Number.isFinite(lane))return;const seq=MODAL_LOAD_SEQ;const text=(ru,en)=>LANG==='en'?en:ru;try{const r=await fetch('/api/lane?n='+encodeURIComponent(lane),{cache:'no-store'});let data;try{data=await r.json();}catch{data=null;}if(seq!==MODAL_LOAD_SEQ||MODAL!==lane)return;if(!r.ok||!data||data.error){$('mbody').innerHTML='<div class=\"mb\">'+esc(text(data?.error||'Нет данных','No data'))+'</div>';return}MD=data;renderModal()}catch(e){if(seq===MODAL_LOAD_SEQ&&MODAL)$('mbody').innerHTML='<div class=\"mb\">'+esc(text('Не удалось загрузить цикл — проверь, что табло отвечает.','Could not load agent — check that the dashboard is running.'))+'</div>';}}"
+  },
+  {
+    "file": "app/index.html",
+    "line": 26822,
+    "text": "const l=MD; if(!l||l.error){$('mbody').innerHTML='<div class=\"mb\">'+esc(text('Нет данных','No data'))+'</div>';return}"
+  },
+  {
+    "file": "app/index.html",
+    "line": 26828,
+    "text": "$('mbody').innerHTML=`<div class=\"mh\"><span class=\"num\" style=\"font-size:12px;width:auto\">№${l.n}</span><h2 data-user-content>${esc(l.project)} · ${esc(l.lane)}</h2><span class=\"vd ${l.vendor}\">${VN[l.vendor]||l.vendor}</span><span class=\"mut\" data-user-content>${esc(l.role)}</span><span class=\"spacer\"></span>"
+  },
+  {
+    "file": "app/index.html",
+    "line": 26857,
+    "text": "}catch(e){$('mbody').innerHTML='<div class=\"mb\">'+esc(text('Ошибка отрисовки окна цикла.','Error rendering agent window.'))+'</div>';}"
+  },
+  {
+    "file": "app/index.html",
+    "line": 27155,
+    "text": "dialog.innerHTML='<div class=\"batch-head\"><h2 id=\"batchTitle\">'+tr('Управление циклами','Manage agent runs')+'</h2><button class=\"btn\" data-bc-action=\"close\" aria-label=\"'+tr('Закрыть','Close')+'\">×</button></div><p class=\"settings-note\">'+tr('Проект объединяет циклы. Команду получат только отмеченные строки, а не весь проект.','Projects group agent runs. Commands target checked rows only, never the whole project.')+'</p>'+"
+  }
+]
