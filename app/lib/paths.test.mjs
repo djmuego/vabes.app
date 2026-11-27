@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict';
 import path from 'node:path';
 import test from 'node:test';
-import { defaultOwlDir, parentOfCodeRoot, resolveVabesPaths } from './paths.mjs';
+import fs from 'node:fs';
+import os from 'node:os';
+import { defaultOwlDir, parentOfCodeRoot, readOwlWorkspaceForPaths, resolveVabesPaths } from './paths.mjs';
 
 test('resolveVabesPaths defaults owl and logs under state', () => {
   const appDir = 'C:\\repo\\app';
@@ -48,4 +50,21 @@ test('defaultOwlDir prefers VABES_OWL_DIR', () => {
 
 test('parentOfCodeRoot', () => {
   assert.equal(parentOfCodeRoot('D:\\project\\vabes.app'), 'D:\\project');
+});
+
+test('readOwlWorkspaceForPaths reads projectsRoot from owl.json', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'vabes-owl-ws-'));
+  fs.writeFileSync(path.join(dir, 'owl.json'), JSON.stringify({ workspace: { projectsRoot: 'E:\\\\work' } }));
+  assert.deepEqual(readOwlWorkspaceForPaths(dir), { projectsRoot: 'E:\\\\work' });
+  assert.deepEqual(readOwlWorkspaceForPaths(dir, { exists: () => false }), {});
+});
+
+test('resolveVabesPaths logs under projectsRoot from owl workspace', () => {
+  const projectsRoot = path.join('C:', 'owner', 'projects');
+  const p = resolveVabesPaths({
+    appDir: path.join('C:', 'repo', 'app'),
+    env: {},
+    workspace: { projectsRoot },
+  });
+  assert.equal(p.logsDir, path.join(projectsRoot, 'logs'));
 });

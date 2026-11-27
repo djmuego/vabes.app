@@ -5,7 +5,8 @@ const MCP_STATES = new Set(['off', 'running', 'missing', 'error']);
 const SUBSCRIPTION_CLI_IDS = new Set(['cursor', 'codex']);
 
 function timestamp(value) {
-  if (typeof value !== 'string' || !/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d/.test(value)) return null;
+  if (typeof value !== 'string' || value.length < 19) return null;
+  if (value[4] !== '-' || value[7] !== '-' || value[10] !== 'T') return null;
   const parsed = Date.parse(value);
   return Number.isFinite(parsed) ? new Date(parsed).toISOString() : null;
 }

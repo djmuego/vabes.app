@@ -22,6 +22,9 @@ function Test-NodeMajorAtLeast24([string]$NodePath) {
   } catch { return $false }
 }
 
+. (Join-Path $PSScriptRoot 'lanes-runtime.ps1')
+Import-VabesLanesRuntimeEnv -Root $Root
+
 $candidates = @((Join-Path $Root 'node\node.exe'))
 $extra = $env:VABES_TOOL_DIRS
 if ($extra) {

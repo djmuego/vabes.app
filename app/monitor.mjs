@@ -97,17 +97,19 @@ import { createStatusVersionStream } from './lib/monitor-status-stream.mjs';
 import { createMonitorLoopLag } from './lib/monitor-loop-lag.mjs';
 import { handleDiagnosticsApi } from './lib/monitor-diagnostics-api.mjs';
 import { resolveMonitorLanesFile } from './lib/monitor-lanes-path.mjs';
-import { defaultOwlDir, parentOfCodeRoot, resolveVabesPaths } from './lib/paths.mjs';
+import { defaultOwlDir, parentOfCodeRoot, readOwlWorkspaceForPaths, resolveVabesPaths } from './lib/paths.mjs';
 function spawn(cmd, args, opts) { const c = rawSpawn(cmd, args, opts); c.on('error', (e) => { console.error('spawn error', cmd, e.message); slog(`spawn error ${cmd}: ${e.message}`); }); return c; }
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const annotateStatic = createMonitorAnnotateStatic(here);
 const audioGallery = createAudioGallery({appDir:here,soundDir:path.join(here,'..','widget','sounds')});
-const cfg = JSON.parse(fs.readFileSync(resolveMonitorLanesFile(here, process.env, { owlDir: defaultOwlDir() }), 'utf8'));
+const owlDirEarly = defaultOwlDir(process.env);
+const lanesFile = resolveMonitorLanesFile(here, process.env, { owlDir: owlDirEarly });
+const cfg = JSON.parse(fs.readFileSync(lanesFile, 'utf8'));
 const vabesPaths = resolveVabesPaths({
   appDir: here,
   env: process.env,
-  workspace: cfg.workspace || {},
+  workspace: { ...(cfg.workspace || {}), ...readOwlWorkspaceForPaths(owlDirEarly) },
   runtime: cfg.runtime || {},
 });
 if (vabesPaths.toolDirs.length && !process.env.VABES_TOOL_DIRS) {

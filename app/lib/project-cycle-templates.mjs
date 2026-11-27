@@ -30,7 +30,11 @@ function replaceWorkdirInArgs(args, templateWorkdir, projectFolder) {
     } catch { /* not a path */ }
     if (arg === templateWorkdir) return to;
     if (templateWorkdir && arg.includes(templateWorkdir)) return arg.split(templateWorkdir).join(to);
-    return arg.split(/D:\\project\\vabes\.app/gi).join(to);
+    const legacyRoot = defaultAppRoot();
+    if (arg.toLowerCase().includes(legacyRoot.toLowerCase())) {
+      return arg.split(legacyRoot).join(to);
+    }
+    return arg;
   };
   return args.map(mapArg);
 }

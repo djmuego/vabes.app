@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { resolveMonitorLanesFile } from './monitor-lanes-path.mjs';
+import { readRuntimeToolDirsFromLanes, resolveMonitorLanesFile } from './monitor-lanes-path.mjs';
 
 test('resolveMonitorLanesFile defaults to app lanes.json', () => {
   const appDir = path.join(os.tmpdir(), 'vabes-lanes-path');
@@ -25,6 +25,13 @@ test('resolveMonitorLanesFile honors VABES_LANES_FILE', () => {
   const custom = path.join(dir, 'lanes-smoke.json');
   fs.writeFileSync(custom, '{"lanes":[],"projects":{}}');
   assert.equal(resolveMonitorLanesFile(appDir, { VABES_LANES_FILE: custom }), custom);
+});
+
+test('readRuntimeToolDirsFromLanes reads runtime.toolDirs', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'vabes-lanes-tool-'));
+  const file = path.join(dir, 'lanes.json');
+  fs.writeFileSync(file, JSON.stringify({ runtime: { toolDirs: [' D:\\\\node\\\\tools ', ''] } }));
+  assert.deepEqual(readRuntimeToolDirsFromLanes(file), ['D:\\\\node\\\\tools']);
 });
 
 test('monitor.mjs loads lanes through resolveMonitorLanesFile', () => {

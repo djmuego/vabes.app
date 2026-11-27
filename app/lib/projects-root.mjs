@@ -1,6 +1,6 @@
 /**
  * W196 / CHATS-PROJECTS-ROOT-1111 — the owner's «Папка проектов».
- * One folder that holds all projects (for example D:\project). The Orchestrator (Vabes)
+ * One folder that holds all projects (a full path on the host drive). The Orchestrator (Vabes)
  * workspace opens it as «Все проекты» in Files and Terminal. Pure helpers, no I/O beyond
  * stat/realpath through an injectable fs.
  */
@@ -11,7 +11,7 @@ import os from 'node:os';
 export const ALL_PROJECTS_SCOPE = 'all';
 const MAX_HIDDEN = 50;
 const MESSAGES = {
-  'relative': ['Укажи полный путь, например D:\\project.', 'Use a full path, for example D:\\project.'],
+  'relative': ['Укажи полный путь к папке, не относительный.', 'Use a full folder path, not a relative one.'],
   'not-found': ['Такой папки нет.', 'This folder does not exist.'],
   'not-directory': ['Это файл, а нужна папка.', 'This is a file, not a folder.'],
   'drive-root': ['Корень диска выбрать нельзя: укажи папку с проектами.', 'A drive root is not allowed: pick the folder with your projects.'],

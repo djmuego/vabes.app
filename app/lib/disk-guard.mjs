@@ -5,7 +5,7 @@ import path from 'node:path';
 /** @typedef {'warn'|'alarm'|'clear'} DiskAlertEvent */
 
 /**
- * @param {string} diskPath — file or folder used to pick the volume (e.g. `D:\\project\\vabes.app`)
+ * @param {string} diskPath — file or folder used to pick the volume (e.g. the install `codeRoot`)
  * @returns {Promise<{ freeBytes: number, totalBytes: number, usedPct: number }>}
  */
 export async function readDiskFree(diskPath) {

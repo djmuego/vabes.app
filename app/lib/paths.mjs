@@ -1,3 +1,4 @@
+import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
 
@@ -59,4 +60,17 @@ export function resolveVabesPaths({ appDir, env = process.env, workspace = {}, r
 /** Parent of codeRoot (e.g. owner's projects folder); used instead of a hard-coded drive. */
 export function parentOfCodeRoot(codeRoot) {
   return path.dirname(path.resolve(codeRoot));
+}
+
+/** Workspace.projectsRoot from owl.json before the brain starts (AUD-19 item 5). */
+export function readOwlWorkspaceForPaths(owlDir, { exists = fs.existsSync, readFile = fs.readFileSync } = {}) {
+  const file = path.join(path.resolve(owlDir), 'owl.json');
+  if (!exists(file)) return {};
+  try {
+    const raw = JSON.parse(readFile(file, 'utf8'));
+    const pr = raw?.workspace?.projectsRoot;
+    return typeof pr === 'string' && pr.trim() ? { projectsRoot: pr.trim() } : {};
+  } catch {
+    return {};
+  }
 }

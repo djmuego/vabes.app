@@ -56,6 +56,8 @@ $cursorBin = Join-Path $env:LOCALAPPDATA 'Programs\cursor\resources\app\bin'
 if (Test-Path -LiteralPath $cursorBin) {
   if ($env:PATH -notlike "*$cursorBin*") { $env:PATH = "$cursorBin;$env:PATH" }
 }
+. (Join-Path $PSScriptRoot 'lanes-runtime.ps1')
+Import-VabesLanesRuntimeEnv -Root $root
 if ($env:VABES_TOOL_DIRS) {
   foreach ($part in $env:VABES_TOOL_DIRS.Split(';')) {
     $nodeTools = $part.Trim()

@@ -1,6 +1,8 @@
 # Independent recovery of the local Vabes board. Do not call the legacy launchers here.
 $script:VabesRoot = [IO.Path]::GetFullPath((Split-Path -Parent $PSScriptRoot))
 $script:VabesMonitor = Join-Path $script:VabesRoot 'app\monitor.mjs'
+. (Join-Path $PSScriptRoot 'lanes-runtime.ps1')
+Import-VabesLanesRuntimeEnv -Root $script:VabesRoot
 $script:VabesNodePaths = @((Join-Path $script:VabesRoot 'node\node.exe'))
 if ($env:VABES_TOOL_DIRS) {
     foreach ($part in $env:VABES_TOOL_DIRS.Split(';')) {
