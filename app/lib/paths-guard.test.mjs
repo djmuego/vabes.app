@@ -18,6 +18,7 @@ function driveHits(text) {
   while ((m = DRIVE_RX.exec(text)) !== null) {
     const full = `${m[1]}:\\${m[2]}`;
     if (full.startsWith('C:\\Windows')) continue;
+    if (full.length < 7) continue;
     hits.push(full);
   }
   return hits;
