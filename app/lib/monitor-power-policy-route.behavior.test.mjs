@@ -70,7 +70,9 @@ function installClose() {
     __vabesMcpHost: { stopAll() {} },
     __chatTerminal: { dispose() {} },
     __powerPolicy: { dispose() { disposeCalls.push(1); } },
+    __statusVersionStream: { closeAll() {} },
     disposeCalls,
+    statusStreamRefresh: null,
   };
   const script = `function runServerClose() {
   const dashboardMessageTts = __dashboardMessageTts;
@@ -80,6 +82,8 @@ function installClose() {
   const vabesMcpHost = __vabesMcpHost;
   const chatTerminal = __chatTerminal;
   const powerPolicy = __powerPolicy;
+  const statusVersionStream = __statusVersionStream;
+  const setStatusStreamRefresh = (v) => { statusStreamRefresh = v; };
   const clearTimeout = () => {};
   ${closeHandlerBody(readMonitor())}
 }
