@@ -22,3 +22,15 @@ test('repeat within twelve hours is refused', () => {
   assert.equal(policy.shouldEscalate('p', { id: 'D-1' }), true);
   fs.rmSync(dir, { recursive: true, force: true });
 });
+
+test('restart over the same ledger file does not allow another handoff', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'esc-pol-rs-'));
+  const file = path.join(dir, 'esc.jsonl');
+  const t0 = 1_700_000_000_000;
+  const first = createMonitorEscalationPolicy({ file, now: () => t0 });
+  assert.equal(first.shouldEscalate('p', { id: 'D-2' }), true);
+  first.recordHandoff('p', { id: 'D-2' });
+  const second = createMonitorEscalationPolicy({ file, now: () => t0 + 60_000 });
+  assert.equal(second.shouldEscalate('p', { id: 'D-2' }), false);
+  fs.rmSync(dir, { recursive: true, force: true });
+});

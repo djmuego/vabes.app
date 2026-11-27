@@ -32,3 +32,17 @@ test('threshold crossing emits one feed event', async () => {
   assert.match(alert.text, /диск:/);
   assert.equal(watch.drainFeedEvents().length, 0);
 });
+
+test('warn crossing feed alert is orange', async () => {
+  const watch = createMonitorDiskWatch({
+    diskPath: 'D:\\project\\vabes.app',
+    now: () => 2,
+    readDiskFree: async () => ({ freeBytes: 8e9, totalBytes: 100e9, usedPct: 92 }),
+  });
+  await watch.sample();
+  const events = watch.drainFeedEvents();
+  assert.equal(events[0].event, 'warn');
+  const alert = diskFeedAlertFromEvent(events[0]);
+  assert.equal(alert.level, 'orange');
+  assert.match(alert.text, /мало места/);
+});

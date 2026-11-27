@@ -25,8 +25,8 @@ test('other errors pass through', () => {
 });
 
 test('guardDiskSpace rejects below 2 GiB', () => {
-  assert.throws(() => guardDiskSpace(DISK_WRITE_MIN_FREE_BYTES - 1), (e) => e.message === DISK_FULL_USER_MESSAGE);
-  guardDiskSpace(DISK_WRITE_MIN_FREE_BYTES);
+  assert.throws(() => guardDiskSpace(2_147_483_647), (e) => e.message === DISK_FULL_USER_MESSAGE);
+  guardDiskSpace(2_147_483_648);
   guardDiskSpace(undefined);
 });
 
@@ -36,7 +36,7 @@ test('writeJsonAtomicSync maps ENOSPC', () => {
   assert.throws(
     () =>
       writeJsonAtomicSync(file, { ok: 1 }, {
-        freeBytes: DISK_WRITE_MIN_FREE_BYTES - 1,
+        freeBytes: 2_147_483_647,
       }),
     (e) => e.message === DISK_FULL_USER_MESSAGE,
   );

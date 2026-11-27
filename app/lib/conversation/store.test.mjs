@@ -33,7 +33,7 @@ test('append rejects low free bytes before touching the store', async () => {
     () =>
       appendEvent(
         { dispatchDir, conversationId, type: 'user.message', payload: { text: 'x' } },
-        { freeBytes: 1024 },
+        { freeBytes: 2_147_483_647 },
       ),
     (err) => err.message === DISK_FULL_USER_MESSAGE,
   );

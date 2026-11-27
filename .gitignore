@@ -10,6 +10,7 @@ logs/
 *.pid
 **/.dispatch/chats/planning-*.json
 **/.dispatch/chats/archive/
+**/.dispatch/escalation-ledger.jsonl
 **/secrets/
 .claude/settings.local.json
 **/telegram.json

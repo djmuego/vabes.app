@@ -89,7 +89,8 @@ import { parseStatusSectionQuery, pickStatusSections } from './lib/monitor-statu
 import { createIncrementalSectionedStatus } from './lib/monitor-status-build.mjs';
 import { laneSectionSignature as computeLaneSectionSignature } from './lib/monitor-lane-section-signature.mjs';
 import { createAsyncLogsSnapshot } from './lib/monitor-status-async-logs.mjs';
-import { createMonitorDiskWatch, diskFeedAlertFromEvent } from './lib/monitor-disk-watch.mjs';
+import { createMonitorDiskWatch } from './lib/monitor-disk-watch.mjs';
+import { buildDiskStatusSlice } from './lib/monitor-disk-events.mjs';
 import { createMonitorEscalationPolicy } from './lib/monitor-escalation-policy.mjs';
 import { writeJsonAtomicSync } from './lib/fs-disk-full.mjs';
 import { createStatusVersionStream } from './lib/monitor-status-stream.mjs';
@@ -732,12 +733,15 @@ const statusSectioned = createIncrementalSectionedStatus({
       signature: (now) => `${laneSectionSignature(now)}|${projectInputsSignature()}`,
       build(now, ctx) {
         const lanes = lanesFromCtx(now, ctx).map((l) => ({ ...l, _today: l._today ? [...l._today] : [] }));
-        const feed = lanes.flatMap((l) => l.recent.map((r) => ({ ...r, n: l.n, project: l.project, lane: l.lane, vendor: l.vendor }))).sort((a, b) => b.t - a.t).slice(0, 60);
         const flat = (type) => lanes.flatMap((l) => (l._today || []).filter((r) => r.type === type).map((r) => ({ ...decorate(l.key, r), n: l.n, project: l.project, lane: l.lane }))).sort((a, b) => b.t - a.t);
         const releasesToday = flat('RELEASE'); const blockedToday = flat('BLOCKED');
+        const diskSlice = buildDiskStatusSlice(diskWatch.getStatus(), diskWatch.drainFeedEvents(), now);
+        const feed = [...diskSlice.feed, ...lanes.flatMap((l) => l.recent.map((r) => ({ ...r, n: l.n, project: l.project, lane: l.lane, vendor: l.vendor })))]
+          .sort((a, b) => b.t - a.t)
+          .slice(0, 60);
         const m = machine(); const malerts = [];
         if (m.ramFreeGB < 4) malerts.push({ level: 'red', text: `память: свободно ${m.ramFreeGB} ГБ — тяжёлые задачи ждут`, action: null });
-        for (const ev of diskWatch.drainFeedEvents()) malerts.push(diskFeedAlertFromEvent(ev));
+        for (const a of diskSlice.attention) malerts.push(a);
         const attention = [...malerts.map((a) => ({ ...a, who: 'Компьютер', n: null })), ...lanes.flatMap((l) => l.alerts.map((a) => ({ ...a, who: `${l.n} · ${l.project} · ${l.lane}`, n: l.n })))]
           .sort((a, b) => ({ red: 0, orange: 1, gray: 2 }[a.level] - { red: 0, orange: 1, gray: 2 }[b.level]));
         const busy2h = lanes.reduce((a, l) => a + l.recent.filter((r) => r.t > now - 2 * 3600000 && /машина занята/.test(r.text)).length, 0);
