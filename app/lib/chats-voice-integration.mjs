@@ -73,6 +73,8 @@ export function chatsVoiceErrorText(code, language = 'ru') {
   const en = language === 'en';
   if (/auth|token/.test(code || '')) return en ? 'Voice authorization failed. Check the connection in settings.' : 'Нет доступа к озвучке. Проверьте подключение в настройках.';
   if (/quota|daily-limit|limit-exceeded/.test(code || '')) return en ? 'Voice limit reached. The reply remains in the chat.' : 'Лимит озвучки исчерпан. Ответ сохранён в чате.';
+  if (code === 'local-unavailable') return en ? 'The local voice is not installed on this computer. The reply remains in the chat.' : 'Локальный голос не установлен на этом компьютере. Ответ сохранён в чате.';
+  if (code === 'local-busy') return en ? 'The local voice is busy with another playback. The reply remains in the chat.' : 'Локальный голос занят другой озвучкой. Ответ сохранён в чате.';
   if (/no-key|not-configured/.test(code || '')) return en ? 'Connect ElevenLabs in voice settings.' : 'Подключите ElevenLabs в настройках голоса.';
   if (/eleven-voice/.test(code || '')) return en ? 'The selected ElevenLabs voice is unavailable.' : 'Выбранный голос ElevenLabs недоступен.';
   if (/timeout/.test(code || '')) return en ? 'Voice timed out. Playback stopped; start the call again to continue.' : 'Озвучка не ответила вовремя и остановлена. Чтобы продолжить, начните звонок снова.';
@@ -85,7 +87,11 @@ export function chatsVoicePlaybackText(playback, language = 'ru') {
   const en = language === 'en';
   if (playback?.state === 'error') return chatsVoiceErrorText(playback.code, language);
   if (playback?.state === 'preparing' && playback?.engine === 'off') return en ? 'Checking voice settings…' : 'Проверяю настройки голоса…';
-  const engine = playback?.engine === 'browser' ? (en ? 'browser voice' : 'голос браузера') : 'ElevenLabs';
+  const engine = playback?.engine === 'local'
+    ? (en ? 'local voice' : 'локальный голос')
+    : playback?.engine === 'browser'
+      ? (en ? 'browser voice' : 'голос браузера')
+      : 'ElevenLabs';
   if (playback?.state === 'preparing') return en ? `Preparing ${engine}…` : `Готовлю ${engine}…`;
   if (playback?.state === 'playing') return en ? `Speaking · ${engine}` : `Говорю · ${engine}`;
   return '';

@@ -391,6 +391,19 @@ test('Gemini отклонил ключ → локальный ответ с пр
   assert.equal(st.gemini.lastError.code, 'gemini-auth');
 });
 
+test('settings accept local and tts operation refuses it without outbound calls', async () => {
+  const ctx = setup();
+  await ctx.brain.handle({ op: 'save', voice: { provider: 'local' } });
+  const st = (await ctx.brain.handle({ op: 'status' })).data.owl;
+  assert.equal(st.voice.provider, 'local');
+  const blocked = await ctx.brain.handle({ op: 'tts', text: 'Привет', lang: 'ru' });
+  assert.equal(blocked.code, 409);
+  assert.equal(blocked.data.error, 'provider-browser');
+  assert.equal(ctx.calls.length, 0);
+  const bad = await ctx.brain.handle({ op: 'save', voice: { provider: 'unknown' } });
+  assert.equal(bad.data?.error, 'invalid-provider');
+});
+
 test('TTS: голос по языку, language_code для flash, кэш и дневной лимит', async () => {
   const audio = () => new Response(new Uint8Array([0x49, 0x44, 0x33, 1, 2, 3]), { status: 200, headers: { 'content-type': 'audio/mpeg' } });
   const ctx = setup({ responses: [audio, audio] });

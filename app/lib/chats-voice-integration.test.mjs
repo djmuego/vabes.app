@@ -127,6 +127,9 @@ test('bridge cancels scheduled speech even before its asynchronous work starts',
 test('safe localized status distinguishes browser and ElevenLabs and never echoes raw errors', () => {
   assert.match(chatsVoicePlaybackText({ state: 'playing', engine: 'elevenlabs' }), /ElevenLabs/);
   assert.match(chatsVoicePlaybackText({ state: 'playing', engine: 'browser' }), /браузера/);
+  assert.match(chatsVoicePlaybackText({ state: 'preparing', engine: 'local' }), /локальный голос/);
+  assert.match(chatsVoiceErrorText('local-unavailable'), /не установлен/);
+  assert.match(chatsVoiceErrorText('local-busy'), /занят/);
   assert.match(chatsVoiceErrorText('daily-limit'), /Лимит/);
   assert.match(chatsVoiceErrorText('settings-auth'), /доступ/);
   assert.doesNotMatch(chatsVoiceErrorText('secret-provider-payload'), /secret-provider/);

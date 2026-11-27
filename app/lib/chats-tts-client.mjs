@@ -10,6 +10,7 @@ const CHATS_TTS_SAFE_CODES = new Set([
   'invalid-audio', 'audio-too-large', 'browser-unavailable', 'disposed',
   'text-too-long', 'text-too-many-chunks', 'invalid-limits', 'auth-required',
   'settings-auth', 'settings-http', 'settings-invalid',
+  'local-unavailable', 'local-busy',
 ]);
 
 function chatsTtsError(code) {
@@ -147,6 +148,72 @@ export function createChatsTtsClient(options = {}) {
     if (response.status === 401 || response.status === 403) return chatsTtsError('eleven-auth');
     if (response.status === 429) return chatsTtsError('eleven-quota');
     return chatsTtsError('network');
+  }
+
+  async function fetchLocalAudio(session, text) {
+    if (!fetchImpl) throw chatsTtsError('network');
+    return bounded(session, async () => {
+      const token = await getToken();
+      for (let attempt = 0; attempt <= 8; attempt += 1) {
+        if (!current(session)) throw CHATS_TTS_CANCELED;
+        const response = await fetchImpl('/api/tts', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json', 'x-loops-token': token },
+          cache: 'no-store',
+          signal: session.controller?.signal,
+          body: JSON.stringify({ text }),
+        });
+        if (!current(session)) throw CHATS_TTS_CANCELED;
+        if (response.status === 409 && attempt < 8) {
+          await bounded(session, () => new Promise((resolve, reject) => {
+            const timer = setTimer(() => resolve(), 250);
+            session.cleanups.add(() => clearTimer(timer));
+            session.cancelPromise.then(() => reject(CHATS_TTS_CANCELED), () => reject(CHATS_TTS_CANCELED));
+          }), 2000);
+          continue;
+        }
+        if (!response.ok) {
+          if (response.status === 503) throw chatsTtsError('local-unavailable');
+          if (response.status === 401 || response.status === 403) throw chatsTtsError('auth-required');
+          if (response.status === 409) throw chatsTtsError('local-busy');
+          if (response.status === 400 || response.status === 413) throw chatsTtsError('text-too-long');
+          throw chatsTtsError('network');
+        }
+        const mime = String(response.headers?.get?.('content-type') || '').split(';')[0].trim().toLowerCase();
+        if (mime !== 'audio/wav') throw chatsTtsError('invalid-audio');
+        const length = Number(response.headers?.get?.('content-length'));
+        if (Number.isFinite(length) && length > CHATS_TTS_MAX_AUDIO_BYTES) throw chatsTtsError('audio-too-large');
+        let blob;
+        if (response.body?.getReader) {
+          const reader = response.body.getReader();
+          const release = () => { try { Promise.resolve(reader.cancel()).catch(() => {}); } catch {} };
+          session.cleanups.add(release);
+          try {
+            const parts = [];
+            let size = 0;
+            for (;;) {
+              const part = await reader.read();
+              if (!current(session)) throw CHATS_TTS_CANCELED;
+              if (part.done) break;
+              size += part.value.byteLength;
+              if (size > CHATS_TTS_MAX_AUDIO_BYTES) throw chatsTtsError('audio-too-large');
+              parts.push(part.value);
+            }
+            blob = new Blob(parts, { type: 'audio/wav' });
+          } finally {
+            session.cleanups.delete(release);
+            release();
+          }
+        } else {
+          blob = await response.blob();
+        }
+        if (!current(session)) throw CHATS_TTS_CANCELED;
+        if (!blob?.size) throw chatsTtsError('invalid-audio');
+        if (blob.size > CHATS_TTS_MAX_AUDIO_BYTES) throw chatsTtsError('audio-too-large');
+        return blob;
+      }
+      throw chatsTtsError('local-busy');
+    });
   }
 
   async function fetchAudio(session, text, voice, language) {
@@ -297,8 +364,8 @@ export function createChatsTtsClient(options = {}) {
       const voice = { ...settings?.voice };
       const provider = voice.provider ?? 'auto';
       if (provider === 'off' || voice.speakReplies === false) { finish(session, 'silent'); return; }
-      if (!['auto', 'elevenlabs', 'browser'].includes(provider)) throw chatsTtsError('invalid-provider');
-      session.engine = provider === 'browser' ? 'browser' : 'elevenlabs';
+      if (!['auto', 'elevenlabs', 'browser', 'local'].includes(provider)) throw chatsTtsError('invalid-provider');
+      session.engine = provider === 'browser' ? 'browser' : provider === 'local' ? 'local' : 'elevenlabs';
       const chunks = splitChatsSpeech(text);
       session.chunks = chunks.length;
       if (!chunks.length) { finish(session, 'silent'); return; }
@@ -307,7 +374,10 @@ export function createChatsTtsClient(options = {}) {
         if (!current(session)) return;
         notify(session, 'preparing', { chunk: i + 1, chunks: chunks.length });
         if (session.engine === 'browser') await playBrowser(session, chunks[i], voice, language, i + 1);
-        else {
+        else if (session.engine === 'local') {
+          const blob = await fetchLocalAudio(session, chunks[i]);
+          await playAudio(session, blob, voice, i + 1);
+        } else {
           const blob = await fetchAudio(session, chunks[i], voice, language);
           await playAudio(session, blob, voice, i + 1);
         }

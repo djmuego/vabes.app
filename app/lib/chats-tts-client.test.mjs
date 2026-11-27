@@ -526,3 +526,80 @@ test('overlong requests fail before TTS network or audio', async () => {
   assert.equal(h.requests.length, 0);
   assert.equal(h.audio.length, 0);
 });
+
+const wavResponse = (bytes = new Uint8Array([82, 73, 70, 70, 1, 2])) => new Response(bytes, {
+  status: 200,
+  headers: { 'content-type': 'audio/wav' },
+});
+
+test('local: asks /api/tts with token and JSON body, not /api/owl', async () => {
+  const h = harness({ settings: settings({ provider: 'local' }), fetch: () => wavResponse() });
+  const result = h.client.speak('Локально.');
+  await flush();
+  assert.equal(h.requests.length, 1);
+  assert.equal(h.requests[0].url, '/api/tts');
+  assert.equal(h.requests[0].init.method, 'POST');
+  assert.deepEqual(JSON.parse(h.requests[0].init.body), { text: 'Локально.' });
+  assert.equal(new Headers(h.requests[0].init.headers).get('x-loops-token'), 'test-page-token');
+  await h.finish();
+  assert.equal((await result).engine, 'local');
+});
+
+test('local: maps route errors and retries 409 then plays', async () => {
+  let ttsCalls = 0;
+  const h = harness({
+    settings: settings({ provider: 'local' }),
+    fetch: () => {
+      ttsCalls += 1;
+      if (ttsCalls < 3) return new Response('{}', { status: 409 });
+      return wavResponse();
+    },
+  });
+  const result = h.client.speak('Занято.');
+  await flush();
+  h.fireTimer(250);
+  await flush();
+  h.fireTimer(250);
+  await flush();
+  await h.finish();
+  assert.equal(ttsCalls, 3);
+  assert.equal((await result).engine, 'local');
+  for (const [code, status] of [['local-unavailable', 503], ['auth-required', 403], ['text-too-long', 400], ['text-too-long', 413]]) {
+    const fail = harness({ settings: settings({ provider: 'local' }), fetch: () => new Response('{}', { status }) });
+    await assert.rejects(fail.client.speak('Ошибка.'), typedCode(code));
+    assert.ok(fail.requests.every((r) => r.url === '/api/tts'));
+    assert.equal(fail.requests.filter((r) => r.url === '/api/owl').length, 0);
+  }
+});
+
+test('local: nine consecutive 409 answers busy and never falls back', async () => {
+  const h = harness({
+    settings: settings({ provider: 'local' }),
+    fetch: () => new Response('{}', { status: 409 }),
+  });
+  const rejection = assert.rejects(h.client.speak('Очередь.'), typedCode('local-busy'));
+  for (let i = 0; i < 8; i += 1) {
+    await flush();
+    if (h.timers.size) h.fireTimer(250);
+    await flush();
+  }
+  await rejection;
+  assert.ok(h.requests.every((r) => r.url === '/api/tts'));
+});
+
+test('local: mpeg from /api/tts is invalid-audio', async () => {
+  const h = harness({
+    settings: settings({ provider: 'local' }),
+    fetch: () => audioResponse(),
+  });
+  await assert.rejects(h.client.speak('Неверный тип.'), typedCode('invalid-audio'));
+});
+
+test('local failure does not ask a second URL', async () => {
+  const h = harness({
+    settings: settings({ provider: 'local' }),
+    fetch: () => new Response('{}', { status: 503 }),
+  });
+  await assert.rejects(h.client.speak('Нет голоса.'), typedCode('local-unavailable'));
+  assert.equal(h.requests.length, 1);
+});
