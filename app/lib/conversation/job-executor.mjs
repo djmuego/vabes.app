@@ -1,6 +1,7 @@
 import { maskChatSecrets } from '../chat-sessions.mjs';
 import { runMcpPrimaryWithFailover } from '../vabes-connector-executor.mjs';
-import { appendEvent } from './store.mjs';
+import { appendEvent, readEvents } from './store.mjs';
+import { formatMcpUntrustedPromptBlock, injectMcpUntrustedBlock } from './mcp-untrusted-prompt.mjs';
 import { createStreamingProviderExecutor } from './streaming-executor.mjs';
 
 export function fakeConversationExecutor(input = {}) {
@@ -41,11 +42,20 @@ export function createConversationJobExecutor(deps) {
     const history = [];
     if (typeof deps.loadHistory === 'function') {
       history.push(...(await deps.loadHistory(job, limit)));
+    } else if (deps.dispatchDir && job.conversationId) {
+      const events = await readEvents({
+        dispatchDir: deps.dispatchDir,
+        conversationId: job.conversationId,
+        limit,
+      });
+      history.push(...events);
     }
+    const mcpBlock = formatMcpUntrustedPromptBlock(history);
+    const prompt = injectMcpUntrustedBlock(job.text, mcpBlock);
     let run;
     try {
       run = await executor({
-        text: job.text,
+        text: prompt,
         project: job.project,
         thread: job.thread,
         conversationId: job.conversationId,

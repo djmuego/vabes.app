@@ -12,6 +12,7 @@ export const PERSISTED_EVENT_TYPES = Object.freeze([
   'job.finished',
   'import.external',
   'meta.changed',
+  'mcp.message',
 ]);
 
 export const LIVE_ONLY_EVENT_TYPES = Object.freeze(['assistant.delta']);

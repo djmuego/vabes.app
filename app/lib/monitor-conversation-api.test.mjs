@@ -103,3 +103,46 @@ test('HTTP send authorisation body limit and SSE catch-up', async () => {
     }
   } finally { f.cleanup(); }
 });
+
+test('mcp-post accepts bridge token and never runs a job', async () => {
+  const f = fixture();
+  const bridge = 'bridge-fixture-32-chars-abcdefghij';
+  try {
+    const req = new EventEmitter();
+    req.method = 'POST';
+    req.url = '/api/conv/mcp-post';
+    req.headers = { host: '127.0.0.1:7090', 'x-vabes-bridge-token': bridge, 'content-type': 'application/json' };
+    const res = {
+      code: 0,
+      raw: '',
+      headersSent: false,
+      writeHead(c) { this.code = c; this.headersSent = true; },
+      end(v = '') { this.raw += v; },
+    };
+    const body = {
+      project: 'demo',
+      conversationId,
+      text: 'agent summary',
+      requestId: 'mcp-http-test-00001',
+      clientName: 'claude-code',
+    };
+    const done = handleConversationApi(req, res, {
+      token: 'page-token',
+      bridgeToken: bridge,
+      port: 7090,
+      projects: f.projects,
+      executor: async () => { throw new Error('job should not start'); },
+    });
+    queueMicrotask(() => { req.emit('data', Buffer.from(JSON.stringify(body))); req.emit('end'); });
+    await done;
+    assert.equal(res.code, 200);
+    const parsed = JSON.parse(res.raw);
+    assert.equal(parsed.ok, true);
+    assert.equal(typeof parsed.seq, 'number');
+    const events = await readEvents({ dispatchDir: resolveChatDispatchDir('demo', f.projects).dispatchDir, conversationId, limit: 10 });
+    assert.equal(events.some((e) => e.type === 'mcp.message' && e.text === 'agent summary'), true);
+    assert.equal(events.some((e) => e.type === 'job.started'), false);
+  } finally {
+    f.cleanup();
+  }
+});

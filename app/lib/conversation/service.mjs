@@ -153,6 +153,12 @@ export function createConversationService(opts) {
       };
     },
 
+    isBusy(conversationId) {
+      const id = String(conversationId || '');
+      const state = conversations.get(id);
+      return Boolean(state?.running || (state?.jobs?.length > 0));
+    },
+
     async markInterruptedJobs() {
       const lines = [];
       for (const job of jobs.values()) {
