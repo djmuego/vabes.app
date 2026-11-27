@@ -100,8 +100,8 @@ const monitorHead = '// Vabes local cycle dashboard. Physical workspace: D:\\pro
 const monitorInit = 'const localSttApi = createLocalSttApi({ token: TOKEN });';
 const monitorRoute = "    const pathname = req.url?.split('?')[0];";
 const monitorEdits = [
-  [monitorHead, `import { createCpuEngine } from '../tools/voice-cpu-pilot/engine.mjs';
-import { createMessagePlaybackHandler } from '../tools/voice-cpu-pilot/message-playback-api.mjs';
+  [monitorHead, `import { createCpuEngine } from './engine.mjs';
+import { createMessagePlaybackHandler } from './message-playback-api.mjs';
 ${monitorHead}`],
   [monitorInit, `// VOICE-MESSAGE-INTEGRATION-1119: explicit local paths; worker starts on first playback.
 const messagePlaybackEngine = createCpuEngine({ python: process.env.VABES_PILOT_PYTHON, model: process.env.VABES_PILOT_MODEL });
