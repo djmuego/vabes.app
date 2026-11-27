@@ -124,6 +124,14 @@ export function createDeviceIdentity(deps = {}) {
       if (!keys.ok) return keys;
       return { ok: true, thumbprint: thumbprintPublicKey(keys.publicKey) };
     },
+    async getDevicePublicKeyBase64url() {
+      const keys = await ensureKeyPair();
+      if (!keys.ok) return keys;
+      return {
+        ok: true,
+        value: keys.publicKey.export({ format: 'der', type: 'spki' }).toString('base64url'),
+      };
+    },
     async sign(data) {
       const keys = await ensureKeyPair();
       if (!keys.ok) return keys;
