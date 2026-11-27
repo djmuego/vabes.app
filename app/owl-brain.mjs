@@ -31,6 +31,7 @@ import {
   normalizeLicenseEnforcement,
 } from './lib/license/license-observe.mjs';
 import { architectScopePromptLines, resolveArchitectProjectScope } from './lib/planning-architect-scope.mjs';
+import { CHIEF_ARCHITECT_THREAD, architectChatProjects, chatThreadIsCanonical, projectFolderUnavailable } from './lib/architect-mcp-env.mjs';
 import {
   PLANNING_ROUTE_NOT_CONFIGURED,
   probePlanningArchitectCli,
@@ -745,17 +746,41 @@ export function createOwlBrain(options) {
     if (!text.trim()) throw new OwlError('empty', lang === 'en' ? 'Say something to the owl.' : 'Скажи сове что-нибудь.');
     let S = null; try { S = getStatus(); } catch (e) { log('owl: status failed ' + e.message); }
     const cmds = commands(8); const projs = projectList(); const s = settings();
+    // A planning chat names its thread exactly or not at all. Later code trims, folds case and
+    // converts to string in places (the Claude session bridge does); a thread that needs that to
+    // look like one must not reach another chat's session or scope.
+    if (planning && !chatThreadIsCanonical(body.thread)) {
+      return { ok: false, error: 'bad-thread', message: lang === 'en' ? 'Unknown chat thread.' : 'Неизвестный поток чата.' };
+    }
     const uiProject = resolveProject(body.project, projs, s.forwardDefault);
     const projectLabel = projs.find((p) => p.key === uiProject)?.name || uiProject;
-    const architectScope =
-      planning && Array.isArray(body.architectProjectKeys)
-        ? resolveArchitectProjectScope(body.architectProjectKeys, projs)
-        : planning
-          ? resolveArchitectProjectScope(
-              body.context === 'meta-architect' ? projs.map((p) => p.key) : [uiProject],
-              projs,
-            )
-          : null;
+    // Owner ruling 2026-11-19: only the chief chat (thread `architect`) spans projects; any other
+    // architect chat is its own project. Keys are exact registry keys; a selection that names
+    // nothing known never moves the chat to another project.
+    const chatProjects = planning
+      ? architectChatProjects({
+          thread: body.thread,
+          // The chat's own project as the page sent it. `uiProject` is a general fallback (names,
+          // aliases, a global default) and is not an identity: a project chat without a key is refused.
+          project: typeof body.project === 'string' ? body.project : undefined,
+          selectedKeys: Array.isArray(body.architectProjectKeys)
+            ? body.architectProjectKeys
+            : body.context === 'meta-architect' ? projs.map((p) => p.key) : [uiProject],
+          registryKeys: projs.map((p) => p.key),
+        })
+      : null;
+    const projectRefusal = () => ({
+      ok: false,
+      error: chatProjects.error,
+      message: lang === 'en' ? 'This project is not available to this chat.' : 'Этот проект недоступен этому чату.',
+    });
+    // A project that was named and is not an exact registry key is refused on every route.
+    if (chatProjects && !chatProjects.ok && typeof body.project === 'string' && body.project !== '') return projectRefusal();
+    // A chat with no project identity at all is refused below, before any CLI route is entered.
+    // Routes that start no CLI and no MCP server keep their old prompt-only fallback.
+    const architectScope = chatProjects
+      ? resolveArchitectProjectScope(chatProjects.ok ? chatProjects.keys : [uiProject], projs)
+      : null;
     const scopeLines =
       architectScope && planning ? architectScopePromptLines(lang, architectScope) : [];
     const focusForGemini = architectScope?.mode === 'single' ? architectScope.keys[0] : null;
@@ -770,7 +795,7 @@ export function createOwlBrain(options) {
       : null;
     const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
     const resolvePlanningCliWorkdir = (scopeKey, threadId) => {
-      const orchestrator = String(threadId || '') === 'architect';
+      const orchestrator = threadId === CHIEF_ARCHITECT_THREAD;
       if (orchestrator) return { workdir: repoRoot };
       const folder = projectFolders().find((row) => row.key === scopeKey)?.folder;
       if (!folder || typeof folder !== 'string') {
@@ -831,6 +856,7 @@ export function createOwlBrain(options) {
 
     const reasoning = s.reasoning || normalizeReasoningSettings({});
     if (isCliArchitectChannel(requestedChannel) || isMcpPlanningConnector(requestedChannel)) {
+      if (chatProjects && !chatProjects.ok) return { ...projectRefusal(), architectProvider: requestedChannel };
       const mcpSnapshot =
         typeof options.mcpSnapshot === 'function' ? options.mcpSnapshot() : options.mcpSnapshot || null;
       const gate = gateArchitectSubscriptionRoute({
@@ -875,7 +901,7 @@ export function createOwlBrain(options) {
       const projectSystemPrompt = scopeRecord?.systemPrompt || planningFocusRecord?.systemPrompt || '';
       const cliChannel = resolveCliChannelForPlanningConnector(requestedChannel);
       const mcpHost = typeof options.getMcpHost === 'function' ? options.getMcpHost() : options.mcpHost;
-      const cliVariant = planningArchitectVariant(body.context, body.fromPlanning === true);
+      const cliVariant = planning ? planningArchitectVariant(body.context, body.fromPlanning === true) : 'owl';
       let passportContext;
       let passportWarning;
       if (planning && body.chatId) {
@@ -912,12 +938,13 @@ export function createOwlBrain(options) {
         history: body.history,
         lang,
         projectLabel,
-        workdir: workdirResolved?.workdir || repoRoot,
+        workdir: planning ? workdirResolved.workdir : repoRoot,
         projectKey: scopeWorkKey,
         variant: cliVariant,
         boardDigest: digest,
         projectSystemPrompt,
         architectScope: architectScope || undefined,
+        architectThread: body.thread,
         architectMode: normalizeArchitectMode(body.architectMode),
         architectModel: modelResolve.modelId || undefined,
         owlDir: options.dir,
@@ -939,6 +966,14 @@ export function createOwlBrain(options) {
             now,
           }, { mcpHost, healthStore: providerHealth, now })
         : runPlanningArchitectCliAsync(input);
+      if (planning && projectFolderUnavailable({ thread: body.thread, projectKey: scopeWorkKey, workdir: cliInput.workdir })) {
+        return {
+          ok: false,
+          error: 'missing-folder',
+          message: lang === 'en' ? 'The project folder is no longer available.' : 'Папка проекта больше недоступна.',
+          architectProvider: requestedChannel,
+        };
+      }
       const cli = planning && cliChannel === 'claude' && body.chatId
         ? await claudeChatSessions.run(
             { project: uiProject, thread: body.thread, chatId: body.chatId },

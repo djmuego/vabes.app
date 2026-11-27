@@ -8,6 +8,7 @@ import {
   resolveCursorNative,
   runPlanningArchitectCli,
   runPlanningArchitectCliAsync,
+  setPlanningArchitectCliExecFileForTests,
   setPlanningArchitectCliSpawnForTests,
 } from './planning-architect-cli.mjs';
 import { setArchitectChannelJournalPathForTests } from './architect-channel-journal.mjs';
@@ -167,7 +168,7 @@ test('planning CLI passes project MCP scope in child environment', () => {
     return { status: 0, stdout: 'OK', stderr: '' };
   });
   try {
-    const r = runPlanningArchitectCli({ channel: 'codex', text: 'ping', lang: 'ru', architectMode: 'work',
+    const r = runPlanningArchitectCli({ channel: 'codex', text: 'ping', lang: 'ru', architectMode: 'work', architectThread: 'architect',
       architectScope: { mode: 'multi', keys: ['vabes', 'luna'], labels: ['Vabes', 'Луна'] } });
     assert.equal(r.ok, true);
   } finally { setPlanningArchitectCliSpawnForTests(null); }
@@ -214,6 +215,7 @@ test('Claude prompt injects MCP status guidance; Cursor and Codex do not', () =>
         architectMode: row.architectMode,
         variant: row.variant,
         owlDir,
+        architectThread: 'architect',
         architectScope: scope,
       });
       assert.equal(r.ok, true, row.channel);
@@ -237,7 +239,7 @@ test('Claude prompt injects MCP status guidance; Cursor and Codex do not', () =>
   }
 });
 
-test('architect child env keeps status star across scope modes and CLI modes', () => {
+test('chief architect child env keeps status star across scope modes and CLI modes', () => {
   const table = [
     { mode: 'single', keys: ['vabes'], work: 'vabes', architectMode: 'advice', channel: 'codex' },
     { mode: 'single', keys: ['vabes'], work: 'vabes', architectMode: 'work', channel: 'claude' },
@@ -267,11 +269,136 @@ test('architect child env keeps status star across scope modes and CLI modes', (
         text: 'ping',
         lang: 'ru',
         architectMode: row.architectMode,
+        architectThread: 'architect',
         architectScope: { mode: row.mode, keys: row.keys, labels: row.keys },
         owlDir: fs.mkdtempSync(path.join(os.tmpdir(), 'vabes-architect-owl-')),
       });
       assert.equal(r.ok, true, row.mode);
     } finally { setPlanningArchitectCliSpawnForTests(null); }
+  }
+});
+
+test('a project architect child is bound to its own project; without a project there is no MCP at all', () => {
+  const owlDir = fs.mkdtempSync(path.join(os.tmpdir(), 'vabes-architect-owl-'));
+  const workdir = fs.mkdtempSync(path.join(os.tmpdir(), 'vabes-architect-project-'));
+  const seen = [];
+  setPlanningArchitectCliSpawnForTests((cmd, args, opts) => {
+    if (cmd === 'where.exe' || String(cmd).toLowerCase().includes('where')) return { status: 0, stdout: 'C:\bin\claude.exe', stderr: '' };
+    if (args?.[0] === '--version' || args?.[0] === '-V') return { status: 0, stdout: '1', stderr: '' };
+    seen.push({ args, env: opts.env });
+    return { status: 0, stdout: 'ok', stderr: '' };
+  });
+  try {
+    // Several keys selected and no chief thread: only the chat's own project counts.
+    const scope = { mode: 'multi', keys: ['luna', 'vabes'], labels: ['Луна', 'Vabes'] };
+    for (const architectThread of ['project-architect', 'lane-3', undefined]) {
+      runPlanningArchitectCli({ channel: 'claude', text: 'ping', owlDir, workdir, projectKey: 'luna', architectThread, architectScope: scope });
+    }
+    runPlanningArchitectCli({ channel: 'claude', text: 'ping', owlDir, workdir, architectThread: 'project-architect', architectScope: scope });
+    for (const run of seen.slice(0, 3)) {
+      assert.equal(run.env.VABES_MCP_ALLOWED_PROJECTS, 'luna');
+      assert.equal(run.env.VABES_MCP_STATUS_PROJECTS, 'luna');
+      assert.equal(run.env.VABES_MCP_WORKSPACE_PROJECT, 'luna');
+      assert.equal(run.env.VABES_MCP_KNOWLEDGE_ROOT, workdir);
+      const config = JSON.parse(fs.readFileSync(run.args[run.args.indexOf('--mcp-config') + 1], 'utf8'));
+      assert.equal(config.mcpServers.vabes.env.VABES_MCP_STATUS_PROJECTS, 'luna');
+    }
+    assert.equal(seen[3].args.includes('--mcp-config'), false);
+    assert.equal(seen[3].env.VABES_MCP_ALLOWED_PROJECTS, process.env.VABES_MCP_ALLOWED_PROJECTS);
+    assert.equal(seen[3].env.VABES_MCP_STATUS_PROJECTS, process.env.VABES_MCP_STATUS_PROJECTS);
+  } finally {
+    setPlanningArchitectCliSpawnForTests(null);
+    fs.rmSync(owlDir, { recursive: true, force: true });
+    fs.rmSync(workdir, { recursive: true, force: true });
+  }
+});
+
+test('a project-bound call whose requested folder is gone or is not a folder starts nothing; the chief is not affected', () => {
+  const owlDir = fs.mkdtempSync(path.join(os.tmpdir(), 'vabes-architect-owl-'));
+  const gone = path.join(owlDir, 'no-such-project-folder');
+  const aFile = path.join(owlDir, 'a-file');
+  fs.writeFileSync(aFile, 'x');
+  const calls = [];
+  setPlanningArchitectCliSpawnForTests((cmd, args, opts) => {
+    calls.push({ cmd, args, cwd: opts?.cwd, env: opts?.env });
+    if (cmd === 'where.exe' || String(cmd).toLowerCase().includes('where')) return { status: 0, stdout: 'C:\\bin\\claude.exe', stderr: '' };
+    if (args?.[0] === '--version' || args?.[0] === '-V') return { status: 0, stdout: '1', stderr: '' };
+    return { status: 0, stdout: 'ok', stderr: '' };
+  });
+  try {
+    // `.` exists as a directory for this process; a relative path is still not a registered folder.
+    for (const workdir of [gone, aFile, 'relative/folder', '.']) {
+      for (const architectThread of ['project-architect', 'lane-3', undefined]) {
+        const r = runPlanningArchitectCli({ channel: 'claude', text: 'ping', lang: 'en', owlDir, workdir, projectKey: 'luna', architectThread });
+        assert.deepEqual([r.ok, r.class], [false, 'missing-folder'], workdir);
+        assert.match(r.message, /project folder is not available/);
+      }
+    }
+    // Nothing was resolved or started, not even a version probe, and no MCP config was written.
+    assert.deepEqual(calls, []);
+    assert.equal(fs.existsSync(path.join(owlDir, 'config')), false);
+
+    // A bound call that requests no folder keeps the old fallback directory and gets no MCP scope:
+    // the fallback directory is never bound to the project's key.
+    const noFolder = runPlanningArchitectCli({ channel: 'claude', text: 'ping', owlDir, projectKey: 'luna', architectThread: 'project-architect' });
+    assert.equal(noFolder.ok, true);
+    assert.equal(calls.at(-1).args.includes('--mcp-config'), false);
+    assert.equal(calls.at(-1).env.VABES_MCP_WORKSPACE_PROJECT, process.env.VABES_MCP_WORKSPACE_PROJECT);
+    assert.equal(calls.at(-1).env.VABES_MCP_KNOWLEDGE_ROOT, process.env.VABES_MCP_KNOWLEDGE_ROOT);
+
+    // The chief keeps its repository binding whatever folder was passed.
+    const chief = runPlanningArchitectCli({ channel: 'claude', text: 'ping', owlDir, workdir: gone, projectKey: 'luna', architectThread: 'architect',
+      architectScope: { mode: 'single', keys: ['vabes'], labels: ['Vabes'] } });
+    assert.equal(chief.ok, true);
+    const run = calls.at(-1);
+    assert.equal(run.env.VABES_MCP_WORKSPACE_PROJECT, 'vabes');
+    assert.equal(run.env.VABES_MCP_KNOWLEDGE_ROOT, run.cwd);
+    assert.notEqual(run.cwd, gone);
+  } finally {
+    setPlanningArchitectCliSpawnForTests(null);
+    fs.rmSync(owlDir, { recursive: true, force: true });
+  }
+});
+
+test('a bound folder that goes away while the CLI is being resolved stops the call before the CLI starts', () => {
+  const owlDir = fs.mkdtempSync(path.join(os.tmpdir(), 'vabes-architect-owl-'));
+  const workdir = fs.mkdtempSync(path.join(os.tmpdir(), 'vabes-architect-project-'));
+  const started = [];
+  setPlanningArchitectCliSpawnForTests((cmd, args, opts) => {
+    if (cmd === 'where.exe' || String(cmd).toLowerCase().includes('where')) {
+      // The folder is there at the first check and gone by the time the executable is known.
+      fs.rmSync(workdir, { recursive: true, force: true });
+      return { status: 0, stdout: 'C:\\bin\\claude.exe', stderr: '' };
+    }
+    if (args?.[0] === '--version' || args?.[0] === '-V') return { status: 0, stdout: '1', stderr: '' };
+    started.push({ cmd, cwd: opts?.cwd });
+    return { status: 0, stdout: 'must not run', stderr: '' };
+  });
+  try {
+    const r = runPlanningArchitectCli({ channel: 'claude', text: 'ping', lang: 'en', owlDir, workdir, projectKey: 'luna', architectThread: 'project-architect' });
+    assert.deepEqual([r.ok, r.class], [false, 'missing-folder']);
+    assert.deepEqual(started, []);
+  } finally {
+    setPlanningArchitectCliSpawnForTests(null);
+    fs.rmSync(owlDir, { recursive: true, force: true });
+    fs.rmSync(workdir, { recursive: true, force: true });
+  }
+});
+
+test('the worker path refuses a bound call with a missing folder before it resolves any CLI', async () => {
+  const gone = path.join(os.tmpdir(), 'vabes-no-such-project-folder-' + process.pid);
+  const probes = [];
+  setPlanningArchitectCliSpawnForTests(null);
+  setPlanningArchitectCliExecFileForTests((file, args, options, callback) => {
+    probes.push(file);
+    callback(Object.assign(new Error('not resolved in this test'), { code: 'ENOENT' }), '', '');
+  });
+  try {
+    const r = await runPlanningArchitectCliAsync({ channel: 'claude', text: 'ping', lang: 'en', workdir: gone, projectKey: 'luna', architectThread: 'project-architect' });
+    assert.deepEqual([r.ok, r.class], [false, 'missing-folder']);
+    assert.deepEqual(probes, []);
+  } finally {
+    setPlanningArchitectCliExecFileForTests(null);
   }
 });
 
