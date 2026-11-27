@@ -29,6 +29,10 @@ test('hash mismatch, traversal and wrong method are refused', async () => {
     const wrongHash = response();
     assert.equal(serveHashedAsset({ url: '/assets/sample.deadbeefdeadbeef.svg', method: 'GET' }, wrongHash, dir, manifest), true);
     assert.equal(wrongHash.status, 404);
+    const staleBytes = response();
+    await writeFile(path.join(dir, 'assets', rel), bytes + '-stale', 'utf8');
+    assert.equal(serveHashedAsset({ url: `/assets/sample.${hash}.svg`, method: 'GET' }, staleBytes, dir, manifest), true);
+    assert.equal(staleBytes.status, 404);
     const traverse = response();
     assert.equal(serveHashedAsset({ url: '/assets/../sample.svg', method: 'GET' }, traverse, dir, manifest), true);
     assert.equal(traverse.status, 400);
