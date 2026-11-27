@@ -28913,7 +28913,9 @@ document.addEventListener('change',event=>{const allToggle=event.target.matches?
 let HOME_FLOW=null;
 function renderHome(){/* Legacy ship map (VabesFlowHome) retired — canonical hub: /galaxy/ */}
 window.addEventListener('pagehide',()=>{HOME_FLOW?.destroy();HOME_FLOW=null;});
-function render(){
+function statusView(changedSections,view){return!changedSections?.length||window.__vabesShouldRepaintView?.(view,changedSections,SEC)!==false;}
+function partialStatusSkip(changedSections){return changedSections?.length&&window.__vabesPlanStatusRenders&&!window.__vabesPlanStatusRenders(changedSections,SEC).size;}
+function render(changedSections){
   if(CARD_DRAG)return;
   UI_OBSERVER?.disconnect();
   try{
@@ -28922,19 +28924,35 @@ function render(){
     return;
   }
   syncChatsOrchestratorClock();
+  if(partialStatusSkip(changedSections))return;
   const s=D.summary; document.title='Vabes.app';
   const offN=D.lanes.filter(l=>l.power==='down'||l.power==='off'||l.state==='stuck').length, onN=D.lanes.filter(l=>l.power==='on').length;
   $('startAll').disabled=false; const startLabel=$('startAll').querySelector('.top-cycle-label');if(startLabel)startLabel.textContent=LANG==='en'?'Start':'Запустить'; $('stopAll').disabled=false; const stopLabel=$('stopAll').querySelector('.top-cycle-label');if(stopLabel)stopLabel.textContent=LANG==='en'?'Stop':'Остановить'; $('startAll').title=LANG==='en'?'Choose agent runs':'Выбрать циклы для запуска'; $('stopAll').title=LANG==='en'?'Choose agent runs':'Выбрать циклы для мягкой остановки';
   syncHeaderSoundToggle(); syncNotifyBadge();
   if(HEADER_NOTIFY_OPEN&&!document.activeElement?.closest?.('#headerNotifyPop'))renderHeaderNotifyPop();
   const cnt=k=>D.lanes.filter(FILT[k]).length;
+  if(statusView(changedSections,'header')){
   $('filters').innerHTML=[['all','все'],['working','работают'],['idle','ждут'],['cap','лимит'],['stopped','остановлены'],['stuck','зависли'],['attention','внимание']].map(([k,t])=>{const v=cnt(k);const bad=(k==='stuck'||k==='attention')&&v;return `<button class="pill ${FILTER===k?'on':''} ${bad?'bad':''}" data-flt="${k}">${t} <b>${v}</b></button>`}).join('');
   $('metrics').innerHTML=[['work','сейчас в работе',s.working],['iter','итераций сегодня',s.unitsToday],['rel','выпусков сегодня',s.releasesToday],['blk','блоков сегодня',s.blockedToday]].map(([k,t,v])=>`<button class="pill met ${POP===k?'open':''}" data-pop="${k}">${t} <b>${v}</b><span class="car">▼</span></button>`).join('');
   const ds=D.decisions||[], openDs=ds.filter(x=>!x.answered).length, reds=(D.attention||[]).filter(a=>a.level==='red').length, ors=(D.attention||[]).filter(a=>a.level==='orange').length;
   const badge=(id,v,cls)=>{const e=$(id);if(!e)return;e.hidden=!v;e.textContent=v;e.className='bd '+(cls||'')};
   badge('b-lanes',s.working,'ok');
   const [lc0]=logsLamp(D.logs); badge('b-logs',lc0==='red'?'!':'',lc0==='red'?'red':'');
-  renderNeck(); renderTiles(); renderHeaderSystemSensors(); refreshHeaderPowerMetrics(); syncChatsSidebarSensors(); renderOverview(); renderOwn(); renderAlerts(); renderProjects(); renderDock(); if(SEC==='logs')renderLogsBox(); refreshProjectWorkspaceFromStatus(); if(SEC==='chats'&&!MODAL)maybeRefreshChatsHubFromStatus(); if(POP)renderPop(); notify(); syncHeaderSettingsToggle(); if(SEC==='settings')renderSettings(); renderHome();
+  }
+  if(statusView(changedSections,'neck'))renderNeck();
+  if(statusView(changedSections,'tiles'))renderTiles();
+  if(statusView(changedSections,'header')){renderHeaderSystemSensors(); refreshHeaderPowerMetrics(); syncChatsSidebarSensors(); syncHeaderSettingsToggle(); if(POP)renderPop(); notify();}
+  if(statusView(changedSections,'overview'))renderOverview();
+  if(statusView(changedSections,'own'))renderOwn();
+  if(statusView(changedSections,'alerts'))renderAlerts();
+  if(statusView(changedSections,'projects'))renderProjects();
+  if(statusView(changedSections,'dock'))renderDock();
+  if(SEC==='logs'&&statusView(changedSections,'logs'))renderLogsBox();
+  if(!changedSections?.length||statusView(changedSections,'project'))refreshProjectWorkspaceFromStatus();
+  if(SEC==='project'&&!MODAL&&(!PROJECT_FOCUS_KEY||PROJECT_PLAN_LOADING)&&statusView(changedSections,'project'))renderProjectPage();
+  if(SEC==='chats'&&!MODAL&&statusView(changedSections,'chats'))maybeRefreshChatsHubFromStatus();
+  if(SEC==='settings'&&statusView(changedSections,'settings'))renderSettings();
+  renderHome();
   }finally{UI_OBSERVER?.observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['title','placeholder','aria-label']});}
 }
 document.addEventListener('focusout',event=>{
@@ -31145,7 +31163,12 @@ const REPORT_VIEW=VabesReportView.mount({
 });
 const [initialSection,initialChatRouteKey]=decodeWorkspaceHash(location.hash);
 const initialChat=projectChatFromAddress(initialSection,initialChatRouteKey);
-applyDashboardResolution();renderSettings();setSec(SEC,initialChat?.project,initialChat?.thread,initialChat?initialChatRouteKey||'':'');tick();setInterval(tick,5000);setInterval(()=>{if(MODAL)loadModal()},5000);setInterval(()=>{if(SEC==='archive'&&!POP&&!document.activeElement.matches('input')){H=null;loadHistory()}if(SEC==='tokens'&&!POP){TKD=null;loadTokens()}},120000);
+applyDashboardResolution();renderSettings();setSec(SEC,initialChat?.project,initialChat?.thread,initialChat?initialChatRouteKey||'':'');
+window.__vabesStartStatusTransport=async()=>{const{startBoardStatusTransport}=await import('/monitor-status-transport-client.mjs');const{mergePartialStatus,planStatusRenders,shouldRepaintView}=await import('/lib/monitor-status-transport-page.mjs');window.__vabesPlanStatusRenders=planStatusRenders;window.__vabesShouldRepaintView=shouldRepaintView;
+const applyStatus=async(payload,changedSections)=>{const next=changedSections?.length?mergePartialStatus(D,payload):payload;const rt=VabesPageRuntime.afterStatus(window.__SV,next);if(rt.stop)return;D=next;window.__SV=rt.snap||{v:next.version,s:next.started,b:next.runtime?.clientBuild||next.clientBuild};$('err').hidden=true;$('conn').classList.remove('off');try{render(changedSections)}catch(re){console.error('render after status',re);$('err').hidden=false;$('conn').classList.add('off');window.VabesDashboard?.offline(LANG)}};
+startBoardStatusTransport({onApply:applyStatus,onError:()=>{$('err').hidden=false;$('conn').classList.add('off');window.VabesDashboard?.offline(LANG)}});};
+window.__vabesStartStatusTransport().catch(()=>{tick();setInterval(tick,5000)});
+setInterval(()=>{if(MODAL)loadModal()},5000);setInterval(()=>{if(SEC==='archive'&&!POP&&!document.activeElement.matches('input')){H=null;loadHistory()}if(SEC==='tokens'&&!POP){TKD=null;loadTokens()}},120000);
 window.addEventListener('hashchange',()=>{if(ROUTE_HASH_SUPPRESS>0)return;
  const previousSec=SEC,previousKey=PROJECT_FOCUS_KEY;
  parseRouteHash(location.hash);

@@ -81,6 +81,11 @@ import { appendBoardRestartEntry } from './lib/monitor-board-restart-ledger.mjs'
 import { probeBoardStatus } from './lib/monitor-single-instance.mjs';
 import { writeMonitorPageTokenFile } from './lib/monitor-page-token-file.mjs';
 import { createMonitorStatusCache } from './lib/monitor-status-cache.mjs';
+import { parseStatusSectionQuery, pickStatusSections } from './lib/monitor-status-sections.mjs';
+import { createIncrementalSectionedStatus } from './lib/monitor-status-build.mjs';
+import { laneSectionSignature as computeLaneSectionSignature } from './lib/monitor-lane-section-signature.mjs';
+import { createAsyncLogsSnapshot } from './lib/monitor-status-async-logs.mjs';
+import { createStatusVersionStream } from './lib/monitor-status-stream.mjs';
 import { createMonitorLoopLag } from './lib/monitor-loop-lag.mjs';
 import { handleDiagnosticsApi } from './lib/monitor-diagnostics-api.mjs';
 import { resolveMonitorLanesFile } from './lib/monitor-lanes-path.mjs';
@@ -155,6 +160,14 @@ function tail(file, bytes = 96 * 1024) {
   } catch { return { lines: [], mtime: 0 }; }
 }
 const readJson = (f) => { try { return JSON.parse(fs.readFileSync(f, 'utf8').replace(/^\uFEFF/, '')); } catch { return null; } };
+const readJsonAsync = async (f) => {
+  try {
+    const raw = await fs.promises.readFile(f, 'utf8');
+    return JSON.parse(raw.replace(/^\uFEFF/, ''));
+  } catch {
+    return null;
+  }
+};
 const readText = (f) => { try { return fs.readFileSync(f, 'utf8').replace(/^\uFEFF/, ''); } catch { return null; } };
 const mtimeOf = (f) => { try { return fs.statSync(f).mtimeMs; } catch { return 0; } };
 function alive(pid) { if (!pid) return false; try { process.kill(pid, 0); return true; } catch (e) { return e.code === 'EPERM'; } }
@@ -535,6 +548,44 @@ function logsState() {
   let running = false; const lm = mtimeOf(path.join(LT, '.sync.lock')); if (lm && Date.now() - lm < 30 * 60000) running = true;
   return { root: LOGS, sync: readJson(path.join(LT, 'last-sync.json')), running, export: readJson(path.join(LT, 'last-export.json')), exports: readJson(path.join(LT, 'exports.json')) };
 }
+async function logsStateAsyncRead() {
+  let running = false;
+  const lm = mtimeOf(path.join(LT, '.sync.lock'));
+  if (lm && Date.now() - lm < 30 * 60000) running = true;
+  const [sync, exp, exportsJ] = await Promise.all([
+    readJsonAsync(path.join(LT, 'last-sync.json')),
+    readJsonAsync(path.join(LT, 'last-export.json')),
+    readJsonAsync(path.join(LT, 'exports.json')),
+  ]);
+  return { root: LOGS, sync, running, export: exp, exports: exportsJ };
+}
+const logsStateAsync = createAsyncLogsSnapshot({ read: logsState, readAsync: logsStateAsyncRead });
+
+function projectInputsSignature() {
+  let s = '';
+  for (const [key, pr] of Object.entries(cfg.projects || {})) {
+    s += `${key}:${mtimeOf(pr.statusFile)};`;
+  }
+  return `${s}g:${galaxyReadinessAt}`;
+}
+
+function laneInputsSignature() {
+  return cfg.lanes
+    .map((l) => {
+      const loopLog = path.join(l.dir, 'logs', 'loop.log');
+      return `${l.n}:${mtimeOf(loopLog)}:${mtimeOf(path.join(l.dir, 'config.json'))}:${mtimeOf(path.join(l.dir, 'STOP'))}:${mtimeOf(path.join(l.dir, 'loop.pid'))}`;
+    })
+    .join('|');
+}
+
+function laneSectionSignature(now) {
+  return computeLaneSectionSignature(cfg.lanes, now, {
+    pathJoin: path.join,
+    mtimeOf,
+    readText,
+    alive,
+  });
+}
 
 // ---------- сводка ----------
 const PROJ = [['luna', 'Луна'], ['webmoon', 'WebMoon'], ['redhub', 'Red Hub']];
@@ -565,86 +616,210 @@ function readGalaxyReadiness(projects, now) {
   galaxyReadinessAt = now + 30_000;
   return galaxyReadiness;
 }
-function buildStatus() {
-  const now = Date.now();
-  RU = {}; WAIT = {};
-  const projectConfig = cfg.projects || {};
-  const readiness = readGalaxyReadiness(projectConfig, now);
-  const projects = Object.entries(projectConfig).map(([key, pr]) => {
-    const st = readJson(pr.statusFile); const mt = mtimeOf(pr.statusFile);
-    RU[key] = (st && st.tasks) || {}; WAIT[key] = (st && st.waiting) || {};
-    return { key, name: pr.name || key, icon: typeof pr.icon === 'string' ? pr.icon : null, status: st, readiness: readiness.get(key) ?? null, ageMin: mt ? Math.round((now - mt) / 60000) : null };
-  });
-  const lanes = cfg.lanes.map((l) => laneStatus(l, now));
-  const feed = lanes.flatMap((l) => l.recent.map((r) => ({ ...r, n: l.n, project: l.project, lane: l.lane, vendor: l.vendor }))).sort((a, b) => b.t - a.t).slice(0, 60);
-  const dayStart = new Date(); dayStart.setHours(0, 0, 0, 0);
-  const flat = (type) => lanes.flatMap((l) => l._today.filter((r) => r.type === type).map((r) => ({ ...decorate(l.key, r), n: l.n, project: l.project, lane: l.lane }))).sort((a, b) => b.t - a.t);
-  const releasesToday = flat('RELEASE'); const blockedToday = flat('BLOCKED');
-  lanes.forEach((l) => delete l._today);
-  const m = machine(); const malerts = [];
-  if (m.ramFreeGB < 4) malerts.push({ level: 'red', text: `память: свободно ${m.ramFreeGB} ГБ — тяжёлые задачи ждут`, action: null });
-  if (m.disk && m.disk.freeGB < 20) malerts.push({ level: 'red', text: `диск D: свободно ${m.disk.freeGB} ГБ — нужна уборка`, action: null });
-  const attention = [...malerts.map((a) => ({ ...a, who: 'Компьютер', n: null })), ...lanes.flatMap((l) => l.alerts.map((a) => ({ ...a, who: `${l.n} · ${l.project} · ${l.lane}`, n: l.n })))]
-    .sort((a, b) => ({ red: 0, orange: 1, gray: 2 }[a.level] - { red: 0, orange: 1, gray: 2 }[b.level]));
-  const decisions = projects.flatMap((p) => ((p.status && p.status.decisions) || []).map((d) => ({ ...d, project: p.name, key: p.key, answered: answeredDecision(p.key, d), escalated: escalatedDecision(p.key, d) }))).sort((a, b) => String(a.since || '').localeCompare(String(b.since || '')));
-  let TOKS = {}; try { TOKS = tokensToday(); } catch (e) { slog('tokens error ' + e.message); }
-  lanes.forEach((l) => { l.tokensToday = TOKS[l.n] || null; });
-  const power = Object.entries(cfg.projects || {}).map(([key, project]) => ({ key, name: project.name || key, ...lamp(lanes.filter((l) => l.key === key)) }));
-  power.push({ key: 'all', name: 'Все', ...lamp(lanes) });
-  const count = (f) => lanes.filter(f).length;
-  const L2 = logsState(); m.logs = L2.sync ? { at: L2.sync.at, sizeGB: L2.sync.sizeGB } : null;
-  const busy2h = lanes.reduce((a, l) => a + l.recent.filter((r) => r.t > now - 2 * 3600000 && /машина занята/.test(r.text)).length, 0);
-  const neck = [];
-  const down = lanes.filter((l) => l.power === 'down' || l.state === 'stuck');
-  const dups = lanes.filter((l) => l.dup > 1); if (dups.length) neck.push({ level: 'red', icon: '🛡', text: `Защита: циклы запущены дважды — ${dups.map((l) => '№' + l.n).join(', ')}. Нажми «убрать лишние копии» в тревогах` });
-  const circ = lanes.filter((l) => l.guard); if (circ.length) neck.push({ level: 'red', icon: '🛡', text: `Защита: ходят по кругу — ${circ.map((l) => '№' + l.n).join(', ')} (остановлю сам через минуту)` });
-  if (down.length) neck.push({ level: 'red', icon: '⛔', text: `Упали или зависли: ${down.map((l) => '№' + l.n).join(', ')} — нажми красную кнопку проекта или «Перезапустить»` });
-  const gstop = lanes.filter((l) => (l.alerts || []).some((a) => /остановлен защитой/.test(a.text || '')));
-  if (gstop.length) { const age = (n) => { const cl = cfg.lanes.find((x) => x.n === n); const t = cl ? mtimeOf(path.join(cl.dir, 'STOP')) : 0; return t ? Math.round((now - t) / 60000) : null; }; neck.push({ level: 'red', icon: '🛡', text: `Остановлены защитой, ждут разбора: ${gstop.map((l) => '№' + l.n + (age(l.n) != null ? ` (${age(l.n)} мин)` : '')).join(', ')}` }); }
-  if (m.ramFreeGB < 4) neck.push({ level: 'red', icon: '🧠', text: `Память: свободно ${m.ramFreeGB} ГБ из ${m.ramTotalGB} — тесты и ревью ждут слот${busy2h ? ` (за 2 ч «машина занята» ${busy2h} раз)` : ''}. Закрой лишние программы или выключи один цикл`, pop: 'mem' });
-  const waitingOwner = decisions.filter((d) => !d.answered && !d.escalated);
-  if (waitingOwner.length) neck.push({ level: 'amber', icon: '✋', text: `Ждёт тебя: ${waitingOwner.length} ${ruPlural(waitingOwner.length, 'решение', 'решения', 'решений')}` });
-  const delegatedN = decisions.filter((d) => !d.answered && d.escalated);
-  if (delegatedN.length) neck.push({ level: 'gray', icon: '🧭', text: `Передано архитектору: ${delegatedN.length} ${ruPlural(delegatedN.length, 'решение', 'решения', 'решений')}` });
-  const opus = lanes.find((l) => l.letter === 'O'); if (opus && opus.state === 'cap') neck.push({ level: 'amber', icon: '🧭', text: 'Opus выбрал дневной лимит — новые планы и ответы на вопросы появятся после сброса лимита' });
-  const idleN = lanes.filter((l) => l.state === 'idle').length; if (idleN >= 3) neck.push({ level: 'amber', icon: '⏸', text: `${idleN} циклов без задач — очереди пустые или ждут планов Opus` });
-  const capN = lanes.filter((l) => l.state === 'cap').length; if (capN >= 4) neck.push({ level: 'gray', icon: '🔋', text: `${capN} циклов выбрали дневной лимит — подписки используются на полную` });
-  const sum = { working: count((l) => l.state === 'working'), idle: count((l) => l.state === 'idle' || l.state === 'pause'), cap: count((l) => l.state === 'cap'), stopped: count((l) => l.state === 'stopped' || l.state === 'hold'), stuck: count((l) => l.state === 'stuck'), attention: attention.filter((a) => a.level !== 'gray').length, warn: lanes.filter((l) => (l.alerts || []).some((a) => a.level !== 'gray')).length, releasesToday: releasesToday.length, blockedToday: blockedToday.length, unitsToday: lanes.reduce((a, l) => a + l.doneToday, 0) };
-  const mcpSnapshot = mcpStatusSafe();
-  const owlPublic = owlStatusSafe();
-  restartGate.tick();
-  const gateView = restartGate.statusSnapshot();
-  const clientBuild = clientBuildTracker.clientBuild;
-  return {
-    version: VERSION, started: STARTED, clientBuild, node: NODE_VERSION, now, machine: m, logs: L2, bottlenecks: neck, apps: (cfg.apps || []).map((a) => ({ id: a.id, group: a.group, title: a.title, confirm: a.confirm || null, ok: !!findPult(a.file) })), attention, decisions, projects, power, lanes, feed, releasesToday, blockedToday,
-    systemEvents: readHubVerificationEvents(hubVerificationDirectory(path.join(here, '..')), now),
-    summary: sum, telegram: tgStatus(), projectRegistry: projectRegistry.status(), attentionPolicy: attentionSettings.publicStatus(), guard: { ...GUARD, events: guardEvents.slice(0, 10), dups: lanes.filter((l) => l.dup > 1).map((l) => l.n) },
-    caps: { total: lanes.reduce((a, l) => a + (l.cap || 0), 0), used: lanes.reduce((a, l) => a + (l.capUsed || 0), 0) }, tokens: TOKS,
-    owl: owlStatusSafe(),
-    mcp: mcpSnapshot,
-    connectorStatus: projectConnectorStatus({
-      mcp: mcpSnapshot,
-      providers: owlPublic?.providers,
-      cliRoutes: [{ id: 'claude' }, { id: 'cursor' }, { id: 'codex' }],
-    }),
-    runtime: {
-      node: NODE_VERSION,
-      nodeOutdated: NODE_OUTDATED,
-      clientBuild,
-      ...gateView,
-    },
-    diagnostics: {
-      loopLag: loopLag.snapshot(),
-    },
-    voiceLocal: {
-      tts: voiceLocalConfig.tts ? 'ready' : 'unconfigured',
-      stt: voiceLocalConfig.stt ? 'ready' : 'unconfigured',
-    },
-    ...gateView,
-  };
+function lanesFromCtx(now, ctx) {
+  const cached = ctx?.sectionSlice?.('lanes');
+  if (cached?.lanes) return cached.lanes;
+  return cfg.lanes.map((l) => laneStatus(l, now));
 }
 
-const statusCache = createMonitorStatusCache({ compute: buildStatus, ttlMs: 1000 });
+const statusSectioned = createIncrementalSectionedStatus({
+  core: () => ({
+    version: VERSION,
+    started: STARTED,
+    clientBuild: clientBuildTracker.clientBuild,
+    node: NODE_VERSION,
+    now: Date.now(),
+  }),
+  slices: {
+    projects: {
+      signature: () => projectInputsSignature(),
+      build(now) {
+        RU = {}; WAIT = {};
+        const projectConfig = cfg.projects || {};
+        const readiness = readGalaxyReadiness(projectConfig, now);
+        const projects = Object.entries(projectConfig).map(([key, pr]) => {
+          const st = readJson(pr.statusFile); const mt = mtimeOf(pr.statusFile);
+          RU[key] = (st && st.tasks) || {}; WAIT[key] = (st && st.waiting) || {};
+          return { key, name: pr.name || key, icon: typeof pr.icon === 'string' ? pr.icon : null, status: st, readiness: readiness.get(key) ?? null, ageMin: mt ? Math.round((now - mt) / 60000) : null };
+        });
+        return { projects, projectRegistry: projectRegistry.status() };
+      },
+    },
+    lanes: {
+      signature: (now) => laneSectionSignature(now),
+      build(now) {
+        const lanes = cfg.lanes.map((l) => laneStatus(l, now));
+        const power = Object.entries(cfg.projects || {}).map(([key, project]) => ({ key, name: project.name || key, ...lamp(lanes.filter((l) => l.key === key)) }));
+        power.push({ key: 'all', name: 'Все', ...lamp(lanes) });
+        return {
+          lanes,
+          power,
+          caps: { total: lanes.reduce((a, l) => a + (l.cap || 0), 0), used: lanes.reduce((a, l) => a + (l.capUsed || 0), 0) },
+          guard: { ...GUARD, events: guardEvents.slice(0, 10), dups: lanes.filter((l) => l.dup > 1).map((l) => l.n) },
+        };
+      },
+    },
+    events: {
+      signature: (now) => `${laneSectionSignature(now)}|${projectInputsSignature()}`,
+      build(now, ctx) {
+        const lanes = lanesFromCtx(now, ctx).map((l) => ({ ...l, _today: l._today ? [...l._today] : [] }));
+        const feed = lanes.flatMap((l) => l.recent.map((r) => ({ ...r, n: l.n, project: l.project, lane: l.lane, vendor: l.vendor }))).sort((a, b) => b.t - a.t).slice(0, 60);
+        const flat = (type) => lanes.flatMap((l) => (l._today || []).filter((r) => r.type === type).map((r) => ({ ...decorate(l.key, r), n: l.n, project: l.project, lane: l.lane }))).sort((a, b) => b.t - a.t);
+        const releasesToday = flat('RELEASE'); const blockedToday = flat('BLOCKED');
+        const m = machine(); const malerts = [];
+        if (m.ramFreeGB < 4) malerts.push({ level: 'red', text: `память: свободно ${m.ramFreeGB} ГБ — тяжёлые задачи ждут`, action: null });
+        if (m.disk && m.disk.freeGB < 20) malerts.push({ level: 'red', text: `диск D: свободно ${m.disk.freeGB} ГБ — нужна уборка`, action: null });
+        const attention = [...malerts.map((a) => ({ ...a, who: 'Компьютер', n: null })), ...lanes.flatMap((l) => l.alerts.map((a) => ({ ...a, who: `${l.n} · ${l.project} · ${l.lane}`, n: l.n })))]
+          .sort((a, b) => ({ red: 0, orange: 1, gray: 2 }[a.level] - { red: 0, orange: 1, gray: 2 }[b.level]));
+        const busy2h = lanes.reduce((a, l) => a + l.recent.filter((r) => r.t > now - 2 * 3600000 && /машина занята/.test(r.text)).length, 0);
+        const neck = [];
+        const down = lanes.filter((l) => l.power === 'down' || l.state === 'stuck');
+        const dups = lanes.filter((l) => l.dup > 1); if (dups.length) neck.push({ level: 'red', icon: '🛡', text: `Защита: циклы запущены дважды — ${dups.map((l) => '№' + l.n).join(', ')}. Нажми «убрать лишние копии» в тревогах` });
+        const circ = lanes.filter((l) => l.guard); if (circ.length) neck.push({ level: 'red', icon: '🛡', text: `Защита: ходят по кругу — ${circ.map((l) => '№' + l.n).join(', ')} (остановлю сам через минуту)` });
+        if (down.length) neck.push({ level: 'red', icon: '⛔', text: `Упали или зависли: ${down.map((l) => '№' + l.n).join(', ')} — нажми красную кнопку проекта или «Перезапустить»` });
+        const gstop = lanes.filter((l) => (l.alerts || []).some((a) => /остановлен защитой/.test(a.text || '')));
+        if (gstop.length) { const age = (n) => { const cl = cfg.lanes.find((x) => x.n === n); const t = cl ? mtimeOf(path.join(cl.dir, 'STOP')) : 0; return t ? Math.round((now - t) / 60000) : null; }; neck.push({ level: 'red', icon: '🛡', text: `Остановлены защитой, ждут разбора: ${gstop.map((l) => '№' + l.n + (age(l.n) != null ? ` (${age(l.n)} мин)` : '')).join(', ')}` }); }
+        if (m.ramFreeGB < 4) neck.push({ level: 'red', icon: '🧠', text: `Память: свободно ${m.ramFreeGB} ГБ из ${m.ramTotalGB} — тесты и ревью ждут слот${busy2h ? ` (за 2 ч «машина занята» ${busy2h} раз)` : ''}. Закрой лишние программы или выключи один цикл`, pop: 'mem' });
+        const projectList = ctx.sectionSlice('projects')?.projects;
+        const decisions = (projectList || []).flatMap((p) => ((p.status && p.status.decisions) || []).map((d) => ({ ...d, answered: answeredDecision(p.key, d), escalated: escalatedDecision(p.key, d) })));
+        const waitingOwner = decisions.filter((d) => !d.answered && !d.escalated);
+        if (waitingOwner.length) neck.push({ level: 'amber', icon: '✋', text: `Ждёт тебя: ${waitingOwner.length} ${ruPlural(waitingOwner.length, 'решение', 'решения', 'решений')}` });
+        const delegatedN = decisions.filter((d) => !d.answered && d.escalated);
+        if (delegatedN.length) neck.push({ level: 'gray', icon: '🧭', text: `Передано архитектору: ${delegatedN.length} ${ruPlural(delegatedN.length, 'решение', 'решения', 'решений')}` });
+        const count = (f) => lanes.filter(f).length;
+        const sum = { working: count((l) => l.state === 'working'), idle: count((l) => l.state === 'idle' || l.state === 'pause'), cap: count((l) => l.state === 'cap'), stopped: count((l) => l.state === 'stopped' || l.state === 'hold'), stuck: count((l) => l.state === 'stuck'), attention: attention.filter((a) => a.level !== 'gray').length, warn: lanes.filter((l) => (l.alerts || []).some((a) => a.level !== 'gray')).length, releasesToday: releasesToday.length, blockedToday: blockedToday.length, unitsToday: lanes.reduce((a, l) => a + l.doneToday, 0) };
+        return {
+          feed,
+          releasesToday,
+          blockedToday,
+          systemEvents: readHubVerificationEvents(hubVerificationDirectory(path.join(here, '..')), now),
+          bottlenecks: neck,
+          attention,
+          apps: (cfg.apps || []).map((a) => ({ id: a.id, group: a.group, title: a.title, confirm: a.confirm || null, ok: !!findPult(a.file) })),
+          summary: sum,
+        };
+      },
+    },
+    connectors: {
+      signature: (now) => String(Math.floor(now / 2000)),
+      build() {
+        const mcpSnapshot = mcpStatusSafe();
+        const owlPublic = owlStatusSafe();
+        return {
+          mcp: mcpSnapshot,
+          owl: owlStatusSafe(),
+          telegram: tgStatus(),
+          connectorStatus: projectConnectorStatus({
+            mcp: mcpSnapshot,
+            providers: owlPublic?.providers,
+            cliRoutes: [{ id: 'claude' }, { id: 'cursor' }, { id: 'codex' }],
+          }),
+        };
+      },
+    },
+    diagnostics: {
+      signature: (now) => `${Math.floor(now / 2000)}:${mtimeOf(path.join(LT, 'last-sync.json'))}`,
+      build(now) {
+        const m = machine();
+        const L2 = logsStateAsync.get();
+        if (L2.sync) m.logs = { at: L2.sync.at, sizeGB: L2.sync.sizeGB };
+        restartGate.tick();
+        const gateView = restartGate.statusSnapshot();
+        const clientBuild = clientBuildTracker.clientBuild;
+        return {
+          machine: m,
+          logs: L2,
+          runtime: {
+            node: NODE_VERSION,
+            nodeOutdated: NODE_OUTDATED,
+            clientBuild,
+            ...gateView,
+          },
+          diagnostics: { loopLag: loopLag.snapshot() },
+          voiceLocal: {
+            tts: voiceLocalConfig.tts ? 'ready' : 'unconfigured',
+            stt: voiceLocalConfig.stt ? 'ready' : 'unconfigured',
+          },
+          ...gateView,
+        };
+      },
+    },
+    ownerQuestions: {
+      signature: () => projectInputsSignature(),
+      build(now, ctx) {
+        const projects = ctx.sectionSlice('projects')?.projects;
+        const list = projects || Object.entries(cfg.projects || {}).map(([key, pr]) => {
+          const st = readJson(pr.statusFile);
+          return { key, name: pr.name || key, status: st };
+        });
+        const decisions = list.flatMap((p) => ((p.status && p.status.decisions) || []).map((d) => ({ ...d, project: p.name, key: p.key, answered: answeredDecision(p.key, d), escalated: escalatedDecision(p.key, d) }))).sort((a, b) => String(a.since || '').localeCompare(String(b.since || '')));
+        return { decisions };
+      },
+    },
+    tokensSummary: {
+      signature: (now) => `${laneSectionSignature(now)}:${Math.floor(now / 30_000)}`,
+      build(now, ctx) {
+        let TOKS = {}; try { TOKS = tokensToday(); } catch (e) { slog('tokens error ' + e.message); }
+        const lanes = lanesFromCtx(now, ctx).map((l) => ({ ...l, tokensToday: TOKS[l.n] || null }));
+        return { tokens: TOKS, attentionPolicy: attentionSettings.publicStatus(), lanes };
+      },
+    },
+  },
+});
+
+const STATUS_STREAM_REBUILD_MS = 5000;
+const STATUS_STREAM_STALE_GUARD_MS = STATUS_STREAM_REBUILD_MS - 250;
+let statusStreamRefreshTimer = null;
+let statusStreamRebuildInFlight = false;
+let lastStatusStreamFullBuildAt = 0;
+function setStatusStreamRefresh(active) {
+  if (statusStreamRefreshTimer) {
+    clearInterval(statusStreamRefreshTimer);
+    statusStreamRefreshTimer = null;
+  }
+  if (!active) return;
+  statusStreamRefreshTimer = setInterval(() => {
+    if (statusVersionStream.clientCount() <= 0) return;
+    statusStreamRebuildInFlight = true;
+    try {
+      statusCache.get();
+    } finally {
+      statusStreamRebuildInFlight = false;
+    }
+  }, STATUS_STREAM_REBUILD_MS);
+  if (statusStreamRefreshTimer.unref) statusStreamRefreshTimer.unref();
+}
+const statusVersionStream = createStatusVersionStream({
+  heartbeatMs: 15_000,
+  minIntervalMs: 500,
+  onClientCount(count) {
+    setStatusStreamRefresh(count > 0);
+  },
+});
+let lastStreamVersions = '';
+let lastStatusFullBody = null;
+const statusCache = createMonitorStatusCache({
+  ttlMs: 1000,
+  compute() {
+    const now = Date.now();
+    if (
+      statusStreamRebuildInFlight
+      && lastStatusFullBody
+      && now - lastStatusStreamFullBuildAt <= STATUS_STREAM_STALE_GUARD_MS
+    ) {
+      return { ...lastStatusFullBody, now };
+    }
+    const { body } = statusSectioned.refresh();
+    lastStatusFullBody = body;
+    lastStatusStreamFullBuildAt = now;
+    const payload = JSON.stringify(body.versions || {});
+    if (payload !== lastStreamVersions) {
+      lastStreamVersions = payload;
+      statusVersionStream.notify(body.versions || {});
+    }
+    return body;
+  },
+});
 function status() {
   return statusCache.get().body;
 }
@@ -1862,16 +2037,36 @@ const server = http.createServer((req, res) => {
       loopLag,
       restartLedgerPath: RESTART_LEDGER,
     })) return;
+    if (req.method === 'GET' && req.url.split('?')[0] === '/api/status/events') {
+      cors(req, res);
+      if (!hostAllowed(req, PORT)) {
+        res.writeHead(403);
+        return res.end('forbidden');
+      }
+      res.writeHead(200, {
+        'content-type': 'text/event-stream; charset=utf-8',
+        'cache-control': 'no-store',
+        connection: 'keep-alive',
+      });
+      statusVersionStream.subscribe(res);
+      const versions = statusSectioned.versions();
+      if (Object.values(versions).some((n) => n > 0)) {
+        res.write(`data: ${JSON.stringify({ versions })}\n\n`);
+      }
+      return;
+    }
     if (req.method === 'GET' && req.url.startsWith('/api/status')) {
       cors(req, res);
       const inm = req.headers['if-none-match'];
-      const { body, etag } = statusCache.get();
-      if (inm && etag && inm === etag) {
+      const { body: full, etag } = statusCache.get();
+      const wanted = parseStatusSectionQuery(new URL(req.url, 'http://x').searchParams.get('sections'));
+      const body = wanted ? pickStatusSections(full, wanted) : full;
+      if (!wanted && inm && etag && inm === etag) {
         res.writeHead(304, { etag, 'cache-control': 'no-store' });
         return res.end();
       }
       const json = JSON.stringify(body);
-      res.writeHead(200, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', etag });
+      res.writeHead(200, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', etag: wanted ? undefined : etag });
       return res.end(json);
     }
     if (req.method === 'GET' && req.url.startsWith('/api/lane')) { cors(req, res); const n = Number(new URL(req.url, 'http://x').searchParams.get('n')); const d = laneDetail(n); return d ? sendJson(res, d) : sendJson(res, { error: 'нет такого цикла' }, 404); }
@@ -1973,6 +2168,8 @@ function scheduleMcpHealthCheck() {
 }
 server.on('close', () => {
   void dashboardMessageTts.close();
+  setStatusStreamRefresh(false);
+  statusVersionStream.closeAll();
   accountRuntime.close();
   mcpHealthStopped = true;
   clearTimeout(mcpHealthTimer);

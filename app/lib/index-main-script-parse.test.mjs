@@ -6,6 +6,13 @@ import { fileURLToPath } from 'node:url';
 
 const html = fs.readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'index.html'), 'utf8');
 
+test('index.html ends with a single closing html and no trailing document body', () => {
+  const matches = [...html.matchAll(/<\/html>/gi)];
+  assert.equal(matches.length, 1, 'exactly one </html>');
+  const after = html.slice(matches[0].index + '</html>'.length);
+  assert.match(after, /^\s*$/);
+});
+
 test('main dashboard script block parses (no duplicate const in click handler)', () => {
   const start = html.search(/<script>\r?\n(?:const|let) TOKEN=/);
   assert.ok(start >= 0, 'main script block');
