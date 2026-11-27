@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import { DEFAULT_DOWN_RESTART_SETTINGS, planDownRestarts } from './down-restart-policy.mjs';
 
 const base = { enabled: true, afterMinutes: 3, maxPerHour: 3, maxPerDay: 8, perTick: 3, lowRamGB: 3, maxAgeHours: 12 };
+const HOUR = 60 * 60 * 1000;
+const DAY = 24 * HOUR;
 const t0 = Date.parse('2026-11-27T12:00:00+08:00');
 const downLane = (n, extra = {}) => ({
   n,
