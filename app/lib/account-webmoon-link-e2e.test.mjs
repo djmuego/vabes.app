@@ -82,7 +82,14 @@ test('account API link start and claim against HTTPS mock', async (t) => {
   t.after(() => { process.env.NODE_TLS_REJECT_UNAUTHORIZED = prevTls; });
 
   const { privateKey, publicKey } = generateKeyPairSync('ed25519');
-  const deviceIdentity = createDeviceIdentity({ platform: 'win32' });
+  const deviceIdentity = createDeviceIdentity({
+    platform: 'win32',
+    readMachineGuid: async () => 'guid-aud24-mock',
+    readDiskSerial: async () => 'disk-aud24-mock',
+    readOrCreateInstallSalt: async () => 'salt-aud24-mock',
+    runDpapi: async () => {},
+    keyDir: join(owlDir, 'keys'),
+  });
   deviceIdentity.loadTestKeyPair(
     privateKey.export({ format: 'der', type: 'pkcs8' }),
     publicKey.export({ format: 'der', type: 'spki' }),
@@ -96,7 +103,7 @@ test('account API link start and claim against HTTPS mock', async (t) => {
     owlDir,
     repoRoot: process.cwd(),
     deviceFingerprintHash: fp.hash,
-    deviceKeyThumbprint: dkt.value,
+    deviceKeyThumbprint: dkt.thumbprint,
     nowSec: () => 1_700_000_000,
   });
   const license = buildMonitorAccountLicense({
@@ -106,7 +113,7 @@ test('account API link start and claim against HTTPS mock', async (t) => {
     owlDir,
     repoRoot: process.cwd(),
     getDeviceFingerprintHash: () => fp.hash,
-    getDeviceKeyThumbprint: () => dkt.value,
+    getDeviceKeyThumbprint: () => dkt.thumbprint,
   });
   assert.equal(license.configured, true);
 

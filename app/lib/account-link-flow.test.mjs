@@ -19,3 +19,33 @@ test('link flow reducer transitions', () => {
   s = reduceAccountLinkFlow(s, { type: 'cancel' });
   assert.equal(s.phase, 'cancelled');
 });
+
+test('link flow denied, expired and device_limit clear ids', () => {
+  let s = reduceAccountLinkFlow(
+    { phase: 'polling', userCode: 'ABCD', linkId: 'lnk-1' },
+    { type: 'poll_denied', code: 'user_denied' },
+  );
+  assert.equal(s.phase, 'denied');
+  assert.equal(s.errorCode, 'user_denied');
+  assert.equal(s.linkId, null);
+  assert.equal(s.userCode, null);
+
+  s = reduceAccountLinkFlow(
+    { phase: 'polling', userCode: 'WXYZ', linkId: 'lnk-2' },
+    { type: 'poll_expired' },
+  );
+  assert.equal(s.phase, 'expired');
+  assert.equal(s.errorCode, 'expired');
+  assert.equal(s.linkId, null);
+  assert.equal(s.userCode, null);
+
+  s = reduceAccountLinkFlow(
+    { phase: 'polling', userCode: 'EFGH', linkId: 'lnk-3' },
+    { type: 'poll_device_limit', manageUri: 'https://cabinet.test/devices' },
+  );
+  assert.equal(s.phase, 'denied');
+  assert.equal(s.errorCode, 'device_limit');
+  assert.equal(s.manageUri, 'https://cabinet.test/devices');
+  assert.equal(s.linkId, null);
+  assert.equal(s.userCode, null);
+});

@@ -169,7 +169,7 @@ test('transport against live mock HTTPS server', async (t) => {
   const transport = createWebmoonTransport({
     baseUrl: host.origin,
     deviceIdentity: identity,
-    now: () => 1_700_000_000_000,
+    now: () => Date.now(),
   });
   const started = await transport.startLink({
     device: { name: 'PC', platform: 'win32', app_version: '7.0', fingerprint_hash: 'sha256:bb', public_key: pubB64 },

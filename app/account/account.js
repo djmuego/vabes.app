@@ -169,8 +169,17 @@ async function pollClaim() {
   }
 }
 
+function showLocalPasswordUi() {
+  signedOut.querySelector('.auth-tabs')?.removeAttribute('hidden');
+  for (const id of ['signInForm', 'signUpForm']) $(id)?.removeAttribute('hidden');
+  $('passwordForm')?.removeAttribute('hidden');
+}
+
 function hideLocalPasswordUi() {
-  if (features.localPassword) return;
+  if (features.localPassword) {
+    showLocalPasswordUi();
+    return;
+  }
   for (const id of ['signInForm', 'signUpForm', 'resetForm']) $(id)?.remove();
   signedOut.querySelector('.auth-tabs')?.remove();
   $('resetRequest')?.remove();
