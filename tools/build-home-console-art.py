@@ -13,7 +13,7 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 ASSET_DIR = PROJECT_ROOT / "brand" / "mascot" / "control-console-v01"
 SOURCE = ASSET_DIR / "control-console.png"
 WEBP = ASSET_DIR / "control-console.webp"
-PAYLOAD = PROJECT_ROOT / "app" / "home-console-art.js"
+PAYLOAD = PROJECT_ROOT / "app" / "assets" / "home-console-art.js"
 PROVENANCE = ASSET_DIR / "provenance.json"
 
 
@@ -57,7 +57,7 @@ def build():
 
     runtime = {
         "asset": "control-console.webp",
-        "payload": "app/home-console-art.js",
+        "payload": "app/assets/home-console-art.js",
         "buildScript": "tools/build-home-console-art.py",
         "encoding": "lossless WebP with exact RGBA preservation",
         "size": [width, height],
@@ -81,6 +81,7 @@ def build():
     provenance = json.loads(PROVENANCE.read_text(encoding="utf-8"))
     provenance["runtime"] = runtime
     WEBP.write_bytes(webp_bytes)
+    PAYLOAD.parent.mkdir(parents=True, exist_ok=True)
     PAYLOAD.write_bytes(javascript)
     PROVENANCE.write_text(json.dumps(provenance, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(runtime, indent=2))
