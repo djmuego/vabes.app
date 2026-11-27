@@ -288,11 +288,17 @@ test('buildStatus voiceLocal from monitor uses only readiness words', () => {
   const paths = ['/p', '/m', '/s', '/r'];
   const blob = JSON.stringify(voiceLocalBlockFromMonitor(readyCfg));
   for (const p of paths) assert.equal(blob.includes(p), false);
+  const py = '/opt/voice/venv/bin/python3';
+  const pyCfg = '/opt/voice/venv/pyvenv.cfg';
+  const ttsJson = '/tmp/voice-local-tts.json';
+  const sttJson = '/tmp/voice-local-stt.json';
   const fromFile = readLocalVoiceConfig({
     tmpDir: '/tmp',
+    platform: 'linux',
     env: {},
-    fileExists: () => true,
-    readFile: (p) => (p.includes('tts') ? '{"python":"/tmp/p.py","model":"/tmp/m.onnx"}' : '{"python":"/tmp/s.py","modelRu":"/tmp/ru"}'),
+    fileExists: (p) =>
+      [py, pyCfg, ttsJson, sttJson, '/tmp/m.onnx', '/tmp/m.onnx.json', '/tmp/ru', '/tmp/ru/am/final.mdl'].includes(p),
+    readFile: (p) => (p.includes('tts') ? `{"python":"${py}","model":"/tmp/m.onnx"}` : `{"python":"${py}","modelRu":"/tmp/ru"}`),
   });
   const status = voiceLocalBlockFromMonitor(fromFile);
   assert.equal(status.tts, 'ready');
@@ -301,14 +307,18 @@ test('buildStatus voiceLocal from monitor uses only readiness words', () => {
 });
 
 test('createLocalSttApi receives file paths when env absent', () => {
+  const py = '/opt/pv1/venv/bin/python3';
+  const sttJson = '/tmp/pv1/voice-local-stt.json';
   const cfg = readLocalVoiceConfig({
     tmpDir: '/tmp/pv1',
+    platform: 'linux',
     env: {},
-    fileExists: () => true,
-    readFile: () => '{"python":"/tmp/pv1/stt.exe","modelRu":"/tmp/pv1/ru"}',
+    fileExists: (p) =>
+      [py, '/opt/pv1/venv/pyvenv.cfg', sttJson, '/tmp/pv1/ru', '/tmp/pv1/ru/am/final.mdl'].includes(p),
+    readFile: () => `{"python":"${py}","modelRu":"/tmp/pv1/ru"}`,
   });
   const opts = wireLocalSttFromMonitor(cfg);
-  assert.equal(opts.pythonPath, '/tmp/pv1/stt.exe');
+  assert.equal(opts.pythonPath, py);
   assert.equal(opts.modelPaths.ru, '/tmp/pv1/ru');
   assert.equal(opts.modelPaths.en, undefined);
 });
