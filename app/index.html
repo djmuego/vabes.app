@@ -30217,6 +30217,70 @@ function projectWizardSteps(){return PROJECT_EDITOR.mode==='edit'?[0,2]:PROJECT_
 function projectWizardValue(id){return $(id).value.trim()}
 function projectWizardHeroLabel(heroId){const heroes=globalThis.VabesProjectPlanLaunch?.PLANNING_SUPERHEROES||[];const hero=heroes.find(h=>h.id===heroId);if(!hero)return heroId||'';return LANG==='en'?hero.nameEn:hero.nameRu;}
 function ensureProjectWizardHeroSelect(){const select=$('projectWizardPlanningHero');if(!select)return;const sig='v2-'+LANG;if(select.dataset.signature===sig)return;const heroes=globalThis.VabesProjectPlanLaunch?.PLANNING_SUPERHEROES||[];select.replaceChildren();const auto=document.createElement('option');auto.value='';auto.textContent=PROJECT_TEXT.planningHeroAuto[LANG==='en'?1:0];select.append(auto);for(const hero of heroes){const opt=document.createElement('option');opt.value=hero.id;opt.textContent=(LANG==='en'?hero.nameEn:hero.nameRu)+' · '+hero.id;select.append(opt);}select.dataset.signature=sig;}
+function replaceProjectCycleOptions(element, rows, emptyLabel, preferred) {
+  const signature = JSON.stringify([rows, emptyLabel]);
+  if (element.dataset.signature === signature && element.options.length) return;
+  const selected = preferred || element.value;
+  element.replaceChildren(new Option(emptyLabel, ''));
+  for (const [id, title] of rows) element.add(new Option(title, id));
+  element.value = rows.some(([id]) => id === selected) ? selected : '';
+  element.dataset.signature = signature;
+}
+function updateProjectCycleFields() {
+  const editor = PROJECT_EDITOR;
+  const box = $('projectWizardAssignment');
+  if (!box) return;
+  const managed = $('projectWizardAgentMode').value === 'managed';
+  box.hidden = editor.mode !== 'cycle' || !managed || !editor.cyclePlan;
+  if (box.hidden) return;
+  const labels = {
+    assignment: ['Назначение', 'Assignment'], module: ['Модуль', 'Module'], task: ['Задача из проекта', 'Project task'],
+    brief: ['Свою задачу можно описать в поле инструкции ниже.', 'Use the instructions field below for a custom task.'],
+  };
+  for (const element of box.querySelectorAll('[data-project-cycle-label]')) {
+    element.textContent = projectText(...labels[element.dataset.projectCycleLabel]);
+  }
+  const modules = editor.cyclePlan.modules || editor.cyclePlan.groups?.flatMap(group => group.modules || []) || [];
+  const moduleSelect = $('projectWizardModule');
+  replaceProjectCycleOptions(moduleSelect, modules.filter(module => !module.hidden).map(module => [String(module.id), module.title || String(module.id)]),
+    projectText('Выбрать модуль', 'Choose module'), editor.moduleSeed);
+  editor.moduleSeed = '';
+  const selectedModule = moduleSelect.value;
+  const tasks = globalThis.VabesProjectPlanLaunch.buildProjectTaskRows({ tasks: editor.cycleTasks, plan: editor.cyclePlan });
+  replaceProjectCycleOptions($('projectWizardTask'), tasks.filter(row => row.moduleId === selectedModule)
+    .map(row => [row.id, row.id + ' · ' + row.text]), projectText('Указать задачу в инструкции', 'Describe the task in instructions'));
+}
+function projectCycleReview() {
+  if ($('projectWizardAssignment').hidden) return '';
+  const module = $('projectWizardModule').selectedOptions[0];
+  const task = $('projectWizardTask').selectedOptions[0];
+  return (module?.value ? projectText('Модуль: ', 'Module: ') + module.text + '\n' : '') +
+    (task?.value ? projectText('Задача: ', 'Task: ') + task.text + '\n' : '');
+}
+function projectCyclePrompt(prompt) {
+  if ($('projectWizardAssignment').hidden) return prompt;
+  const module = $('projectWizardModule').selectedOptions[0];
+  const task = $('projectWizardTask').selectedOptions[0];
+  return [module?.value ? 'Project module: ' + module.text + ' (' + module.value + ')' : '',
+    task?.value ? 'Project task: ' + task.text : '', prompt].filter(Boolean).join('\n');
+}
+function projectCycleAssignment() {
+  if ($('projectWizardAssignment').hidden || !$('projectWizardModule').value) return undefined;
+  return { moduleId: $('projectWizardModule').value, taskId: $('projectWizardTask').value || undefined };
+}
+function validateProjectCycleAssignment(data) {
+  const promptField = $('projectWizardPrompt');
+  promptField.setCustomValidity('');
+  const usesModule = !$('projectWizardAssignment').hidden && $('projectWizardModule').value;
+  if (usesModule && !$('projectWizardTask').value && !data.prompt) {
+    promptField.setCustomValidity(projectText('Выберите задачу или опишите ожидаемый результат.', 'Choose a task or describe the expected result.'));
+  } else if (projectCyclePrompt(data.prompt).length > 2000) {
+    promptField.setCustomValidity(projectText('Сократите инструкцию: вместе с назначением до 2000 символов.', 'Shorten the instructions to 2,000 characters including the assignment.'));
+  }
+  if (promptField.validity.valid) return true;
+  promptField.reportValidity();
+  return false;
+}
 function projectWizardData(){return{name:projectWizardValue('projectWizardName'),icon:$('projectWizardIcon').value||'app',folder:projectWizardValue('projectWizardFolder'),repository:projectWizardValue('projectWizardRepository'),planningHero:projectWizardPlanningHeroValue(),systemPrompt:projectWizardValue('projectWizardSystemPrompt'),agentMode:PROJECT_EDITOR.mode==='edit'?'none':$('projectWizardAgentMode').value,provider:$('projectWizardProvider').value,role:$('projectWizardRole').value,agentName:projectWizardValue('projectWizardAgentName'),model:projectWizardValue('projectWizardModel'),prompt:projectWizardValue('projectWizardPrompt'),cycleFolder:projectWizardValue('projectWizardCycleFolder'),launcher:projectWizardValue('projectWizardLauncher')}}
 function projectWizardPlanningHeroValue(){return $('projectWizardPlanningHero')?.value||'';}
 function renderProjectWizard(){const dialog=$('projectWizard');if(!dialog?.open)return;const editor=PROJECT_EDITOR,registry=editor.registry||{},data=projectWizardData(),steps=projectWizardSteps();dialog.querySelectorAll('[data-project-copy]').forEach(el=>{const pair=PROJECT_TEXT[el.dataset.projectCopy];if(pair)el.textContent=pair[LANG==='en'?1:0]});$('projectWizardTitle').textContent=PROJECT_TEXT[editor.mode==='edit'?'editTitle':editor.mode==='cycle-edit'?'cycleEditTitle':editor.mode==='cycle'?'cycleTitle':'title'][LANG==='en'?1:0];$('projectWizardClose').setAttribute('aria-label',projectText('Закрыть мастер','Close setup'));dialog.querySelectorAll('[data-project-step]').forEach(el=>{const step=Number(el.dataset.projectStep);el.hidden=!steps.includes(step);el.textContent=[projectText('Проект','Project'),projectText('Агент','Agent'),projectText('Проверка','Review')][step];if(step===editor.step)el.setAttribute('aria-current','step');else el.removeAttribute('aria-current');});dialog.querySelectorAll('[data-project-panel]').forEach(el=>el.hidden=Number(el.dataset.projectPanel)!==editor.step);
@@ -30226,7 +30290,7 @@ function renderProjectWizard(){const dialog=$('projectWizard');if(!dialog?.open)
  for(const id of ['projectWizardName','projectWizardFolder','projectWizardRepository'])$(id).readOnly=!!editor.savedKey||editor.mode==='cycle'||editor.mode==='cycle-edit';dialog.querySelectorAll('input,select,textarea,button').forEach(el=>el.disabled=editor.busy||editor.loading||editor.picking||!!el.dataset.projectPick&&(!!editor.pickerCancellation||!registry.capabilities?.folderPicker||el.dataset.projectPick==='projectWizardFolder'&&(!!editor.savedKey||editor.mode==='cycle'||editor.mode==='cycle-edit')));$('projectWizardBack').hidden=editor.step===steps[0];$('projectWizardBack').textContent=projectText('Назад','Back');$('projectWizardNext').disabled=editor.busy||editor.loading||editor.picking||!editor.ready;$('projectWizardNext').textContent=editor.picking?projectText('Выбираю папку…','Choosing folder…'):editor.busy?projectText('Сохраняю…','Saving…'):editor.step===2?projectText('Сохранить','Save'):projectText('Далее','Continue');$('projectWizardCancelPick').hidden=!editor.picking;$('projectWizardCancelPick').disabled=false;$('projectWizardCancelPick').textContent=projectText('Отменить выбор — ввести путь вручную','Cancel chooser — enter the path manually');$('projectWizardClose').disabled=editor.busy||editor.loading;$('projectWizardFeedback').textContent=editor.picking?projectText('Выбери папку в окне Windows. Если оно не появилось, отмени выбор и введи путь вручную. Ожидание — до 60 секунд.','Choose a folder in the Windows dialog. If it does not appear, cancel and enter the path manually. Waiting is limited to 60 seconds.'):editor.feedback?.kind==='picker-cancelled'?projectText('Выбор отменён. Можно ввести или вставить полный путь вручную.','Folder selection cancelled. You can type or paste the full path manually.'):editor.feedback?.errorCode?(editor.savedKey?projectText('Проект сохранён. Агент ещё не добавлен. ','Project saved. The agent has not been added yet. '):'')+projectError(editor.feedback.errorCode):editor.loading?projectText('Загружаю возможности сервера…','Loading server capabilities…'):'';
  $('projectWizardIconLegend').textContent=projectText('Иконка проекта','Project icon');$('projectWizardIconHint').textContent=projectText('Выберите близкую к проекту иконку. Её можно изменить позже.','Choose an icon that fits the project. You can change it later.');$('projectWizardIconFieldset').hidden=editor.mode==='cycle'||editor.mode==='cycle-edit';globalThis.VabesProjectIcons?.renderPicker($('projectWizardIcons'),data.icon,LANG,editor.busy||editor.loading||editor.picking||!!editor.savedKey||editor.mode==='cycle'||editor.mode==='cycle-edit');
  ensureProjectWizardHeroSelect();const heroBlockHidden=editor.mode==='cycle'||editor.mode==='cycle-edit';for(const id of['projectWizardPlanningHero','projectWizardSystemPrompt']){const el=$(id);if(!el)continue;const label=dialog.querySelector('label[for="'+id+'"]');if(label)label.hidden=heroBlockHidden;if(el.tagName==='TEXTAREA'||el.tagName==='SELECT'){el.hidden=heroBlockHidden;const hint=el.nextElementSibling;if(hint?.classList?.contains('settings-note'))hint.hidden=heroBlockHidden;}}const heroPick=data.planningHero||'';const heroResolved=globalThis.VabesProjectPlanLaunch?.resolveProjectPlanningHeroId?.({projectKey:editor.projectKey||editor.savedKey||'',preferredHeroId:heroPick})||heroPick;$('projectWizardPlanningHero').value=heroPick||'';const heroLine='\n'+projectText('Архитектор: ','Architect: ')+(heroPick?projectWizardHeroLabel(heroPick):projectText('по умолчанию · ','default · ')+projectWizardHeroLabel(heroResolved));
- const provider=providers.find(p=>p.id===$('projectWizardProvider').value);$('projectWizardReview').textContent=data.name+'\n'+projectText('Иконка: ','Icon: ')+(globalThis.VabesProjectIcons?.entries.find(entry=>entry.id===data.icon)?.[LANG==='en'?'en':'ru']||data.icon)+'\n'+heroLine+(data.systemPrompt?'\n'+projectText('Системный промпт: ','System prompt: ')+data.systemPrompt.slice(0,400)+(data.systemPrompt.length>400?'…':''):'')+'\n'+data.folder+(data.repository?'\n'+data.repository:'')+'\n\n'+(data.agentMode==='none'?projectText('Без нового агента.','No new agent.'):((provider?.name||data.provider)+' · '+(PROJECT_TEXT[{architect:'roleArchitect',coder:'roleCoder',reviewer:'roleReviewer'}[data.role]]?.[LANG==='en'?1:0]||data.role)+(data.agentName?' · '+data.agentName:'')+(data.agentMode==='import'?'\n'+data.cycleFolder+'\n'+data.launcher:data.model?'\n'+data.model:'')));
+  updateProjectCycleFields();const provider=providers.find(p=>p.id===$('projectWizardProvider').value);$('projectWizardReview').textContent=data.name+'\n'+projectText('Иконка: ','Icon: ')+(globalThis.VabesProjectIcons?.entries.find(entry=>entry.id===data.icon)?.[LANG==='en'?'en':'ru']||data.icon)+'\n'+heroLine+(data.systemPrompt?'\n'+projectText('Системный промпт: ','System prompt: ')+data.systemPrompt.slice(0,400)+(data.systemPrompt.length>400?'…':''):'')+'\n'+data.folder+(data.repository?'\n'+data.repository:'')+'\n\n'+projectCycleReview()+(data.agentMode==='none'?projectText('Без нового агента.','No new agent.'):((provider?.name||data.provider)+' · '+(PROJECT_TEXT[{architect:'roleArchitect',coder:'roleCoder',reviewer:'roleReviewer'}[data.role]]?.[LANG==='en'?1:0]||data.role)+(data.agentName?' · '+data.agentName:'')+(data.agentMode==='import'?'\n'+data.cycleFolder+'\n'+data.launcher:data.model?'\n'+data.model:'')));
 }
 async function openProjectWizard(mode='create',key=null,extra=null){const editor=PROJECT_EDITOR;if(editor.busy||editor.loading||editor.picking)return;editor.returnFocus=document.activeElement;editor.ready=false;editor.projectKey=null;editor.mode=mode;editor.iconChosen=false;editor.step=mode==='cycle'||mode==='cycle-edit'?1:0;editor.cycleId=mode==='cycle-edit'?extra:null;editor.moduleSeed=mode==='cycle'?(extra||''):'';editor.cyclePlan=mode==='cycle'&&key===PROJECT_FOCUS_KEY?PROJECT_PLAN:null;editor.cycleTasks=editor.cyclePlan?(D.projects||[]).find(row=>row.key===key)?.status?.tasks||{}:{};$('projectWizardModule').replaceChildren();$('projectWizardTask').replaceChildren();editor.savedKey=mode==='cycle'?key:null;editor.feedback=null;$('projectWizardForm').reset();$('projectWizardProvider').dataset.signature='';$('projectWizardAgentMode').value='none';$('projectWizardRole').value='architect';$('projectWizard').showModal();renderProjectWizard();editor.loading=true;renderProjectWizard();try{await projectRequest('project-status');const registry=editor.registry;if(mode!=='create'){const project=registry.projects?.find(p=>p.key===key);if(!project)throw{code:'project-not-found'};if(mode==='edit'&&!project.editable)throw{code:'legacy-read-only'};$('projectWizardName').value=project.name;$('projectWizardFolder').value=project.folder;$('projectWizardRepository').value=project.repository||'';$('projectWizardIcon').value=globalThis.VabesProjectIcons?.valid(project.icon)?project.icon:globalThis.VabesProjectIcons?.suggest(project.name)||'app';$('projectWizardPlanningHero').value=project.planningHero||'';$('projectWizardSystemPrompt').value=project.systemPrompt||'';editor.iconChosen=true;if(mode==='edit')editor.savedKey=null;editor.projectKey=key;}
  if(mode==='cycle-edit'){const project=registry.projects?.find(p=>p.key===key);const cycle=project?.cycles?.find(c=>c.id===extra);if(!cycle||!cycle.editable)throw{code:'cycle-not-found'};editor.projectKey=key;editor.savedKey=key;$('projectWizardAgentMode').value='managed';$('projectWizardProvider').value=cycle.provider;$('projectWizardRole').value=cycle.role;$('projectWizardAgentName').value=cycle.name;$('projectWizardModel').value=cycle.model||''; if(mode==='cycle'&&extra){$('projectWizardRole').value='coder';}}else if(mode!=='edit')$('projectWizardAgentMode').value=registry.capabilities?.managedCycleCreation&&registry.providers?.some(p=>p.managed&&p.connection!=='missing')?'managed':mode==='cycle'?'import':'none';editor.ready=true;
@@ -30247,7 +30311,7 @@ document.addEventListener('vabes-home-add-agent',async event=>{await openProject
 document.addEventListener('click',event=>{if(event.target.closest?.('#projectWizardCancelPick')){cancelProjectFolderPick();return;}if(event.target.closest?.('#projectHubAdd')||event.target.closest?.('#projectSettingsAdd')){void openProjectWizard();return;}if(event.target.closest?.('#projectRegistryRefresh')){void refreshProjectRegistry();return;}if(event.target.closest?.('#projectWizardClose')){closeProjectWizard();return;}if(event.target.closest?.('#projectWizardBack')){const steps=projectWizardSteps();PROJECT_EDITOR.step=steps[Math.max(0,steps.indexOf(PROJECT_EDITOR.step)-1)];PROJECT_EDITOR.feedback=null;renderProjectWizard();return;}const picker=event.target.closest?.('[data-project-pick]');if(picker){void pickWizardFolder(picker.dataset.projectPick);return;}const button=event.target.closest?.('[data-project-action]');if(button){const action=button.dataset.projectAction,key=button.dataset.projectKey;if(action==='edit'||action==='cycle')void openProjectWizard(action,key,button.dataset.projectModule||'');else if(action==='edit-cycle')void openProjectWizard('cycle-edit',key,button.dataset.projectCycleId);else void removeProjectRecord(action,key);}});
 document.addEventListener('submit',event=>{if(event.target.id!=='projectWizardForm')return;event.preventDefault();if(PROJECT_EDITOR.busy||PROJECT_EDITOR.loading||PROJECT_EDITOR.picking||!PROJECT_EDITOR.ready)return;if(PROJECT_EDITOR.step===2){void saveProjectWizard();return;}if(!validateProjectWizard(PROJECT_EDITOR.step))return;const steps=projectWizardSteps();PROJECT_EDITOR.step=steps[steps.indexOf(PROJECT_EDITOR.step)+1];renderProjectWizard();$('projectWizardNext').focus();});
 document.addEventListener('input',event=>{if(event.target.id==='projectWizardName'&&PROJECT_EDITOR.mode==='create'&&!PROJECT_EDITOR.iconChosen&&!PROJECT_EDITOR.savedKey){$('projectWizardIcon').value=globalThis.VabesProjectIcons?.suggest(event.target.value)||'app';renderProjectWizard();}});
-document.addEventListener('change',event=>{if(event.target.name==='projectIconChoice'){$('projectWizardIcon').value=event.target.value;PROJECT_EDITOR.iconChosen=true;renderProjectWizard();}else if(event.target.id==='projectWizardAgentMode')renderProjectWizard();});
+document.addEventListener('change',event=>{if(event.target.name==='projectIconChoice'){$('projectWizardIcon').value=event.target.value;PROJECT_EDITOR.iconChosen=true;renderProjectWizard();}else if(['projectWizardAgentMode','projectWizardModule','projectWizardTask'].includes(event.target.id))renderProjectWizard();});
 document.addEventListener('cancel',event=>{if(event.target.id!=='projectWizard')return;if(PROJECT_EDITOR.picking){event.preventDefault();cancelProjectFolderPick();}else if(PROJECT_EDITOR.busy||PROJECT_EDITOR.loading)event.preventDefault();},true);
 // End project setup.
 </script>

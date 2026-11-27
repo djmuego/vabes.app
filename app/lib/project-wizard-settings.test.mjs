@@ -8,6 +8,13 @@ import { fileURLToPath } from 'node:url';
 const appDir = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const html = fs.readFileSync(path.join(appDir, 'index.html'), 'utf8');
 
+test('cycle wizard save calls define assignment helpers on the page', () => {
+  const chunk = projectWizardRendererChunk();
+  for (const name of ['replaceProjectCycleOptions', 'updateProjectCycleFields', 'projectCycleReview', 'projectCyclePrompt', 'projectCycleAssignment', 'validateProjectCycleAssignment']) {
+    assert.match(chunk, new RegExp(`function ${name}\\b`), name);
+  }
+});
+
 test('registry list offers remove only for user-sourced projects', () => {
   assert.match(html, /if\(project\.source==='user'\)addButton\(projectText\('Убрать из табло'/);
   assert.match(html, /badge\.textContent=project\.source==='user'\?projectText\('Твой проект'/);
