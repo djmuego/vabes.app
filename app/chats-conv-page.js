@@ -155,6 +155,9 @@
   function handleConvEvent(deps, ctx, evt) {
     const type = String(evt?.type || '');
     if (type === 'assistant.delta' || type === 'assistant.message') {
+      if (type === 'assistant.delta') {
+        try { deps.onAssistantDelta?.(String(evt.text || evt.payload?.text || ''), ctx); } catch { /* ignore */ }
+      }
       streamThrottle.schedule(() => {
         const text = String(evt.text || evt.payload?.text || '');
         upsertPendingRow(deps, { phase: evt.phase || 'streaming', elapsedSec: evt.elapsedSec, previewText: renderMarkdown(text), jobId: evt.jobId });

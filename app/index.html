@@ -20669,6 +20669,7 @@ globalThis.VabesChatsHub = Object.freeze({
   refreshCallLobbyLayout,
   parseCallLobbyPos,
   chatsCallBargeInFromVoiceSetting,
+  createChatsVoiceLatencyTracker,
   createChatsVoiceController,
   createChatsVoiceIntegration,
   chatsVoiceErrorText,
@@ -23566,6 +23567,7 @@ async function bootChatsConvThread(key,threadId,ctx){
   esc,language:LANG,
   syncSidebarBusy:(conversationId,view)=>{syncChatsConvSidebarDot(key,threadId,view);},
   onUserAccepted:(text)=>{try{captureChatsVoiceTurn(key,threadId);chatsVoiceLatencyTracker()?.mark('requestAccepted');}catch{}},
+  onAssistantDelta:()=>{try{chatsVoiceLatencyTracker()?.mark('firstOutput');}catch{}},
   onAssistantFinal:(text)=>{
    try{chatsVoiceLatencyTracker()?.mark('answerComplete');}catch{}
    speakChatsVoiceTurn(CHATS_VOICE_MODE==='call'?CHATS_VOICE_CALL:null,text);
@@ -23601,6 +23603,7 @@ async function submitProjectPlanningMessageConv(key,bundle,opts){
   provider:planningRouteToArchitectProvider(loadPlanningChannel(key)),
   mode:loadPlanningArchitectMode(key,threadId),power:loadPlanningExecutorPower(key),
   onUserAccepted:()=>{try{captureChatsVoiceTurn(key,threadId);chatsVoiceLatencyTracker()?.mark('requestAccepted');}catch{}},
+  onAssistantDelta:()=>{try{chatsVoiceLatencyTracker()?.mark('firstOutput');}catch{}},
   scrollToEnd:()=>{scrollPlanningChatToEnd();scrollChatsHubToEnd();},
  });
  if(res.ok){clearCompose();return true;}

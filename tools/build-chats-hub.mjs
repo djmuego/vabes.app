@@ -74,6 +74,7 @@ globalThis.VabesChatsHub = Object.freeze({
   refreshCallLobbyLayout,
   parseCallLobbyPos,
   chatsCallBargeInFromVoiceSetting,
+  createChatsVoiceLatencyTracker,
   createChatsVoiceController,
   createChatsVoiceIntegration,
   chatsVoiceErrorText,

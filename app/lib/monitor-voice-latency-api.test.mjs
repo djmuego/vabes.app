@@ -21,6 +21,28 @@ function mockRes() {
   };
 }
 
+test('voice-latency-report returns medians without transcript fields', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'vabes-vlat-rep-'));
+  setVoiceLatencyLogPathForTests(path.join(dir, 't.jsonl'));
+  try {
+    const req = {
+      method: 'GET',
+      url: '/api/voice-latency-report',
+      headers: { host: '127.0.0.1:7090', 'x-loops-token': 'tok' },
+    };
+    const res = mockRes();
+    const handled = await handleMonitorVoiceLatencyApi(req, res, { token: 'tok', port: 7090 });
+    assert.equal(handled, true);
+    assert.equal(res.status(), 200);
+    const json = res.json();
+    assert.equal(json.titleRu, 'Задержка голоса');
+    assert.equal(json.transcript, undefined);
+  } finally {
+    setVoiceLatencyLogPathForTests(null);
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 test('voice-latency-turn refuses unknown fields', async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'vabes-vlat-api-'));
   setVoiceLatencyLogPathForTests(path.join(dir, 't.jsonl'));
