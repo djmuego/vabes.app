@@ -8,6 +8,7 @@ const MODULES = new Map([
   ['/lib/library-professions-stub-ui.mjs', path.join('lib', 'library-professions-stub-ui.mjs')],
   ['/lib/library-professions-stub-envelope.mjs', path.join('lib', 'library-professions-stub-envelope.mjs')],
   ['/lib/knowledge-catalog-phase01.mjs', path.join('lib', 'knowledge-catalog-phase01.mjs')],
+  ['/lib/library-presentation.mjs', path.join('lib', 'library-presentation.mjs')],
   ['/voice-cpu-pilot/message-playback.mjs', path.join('voice-cpu-pilot', 'message-playback.mjs')],
   ['/voice-cpu-pilot/client.mjs', path.join('voice-cpu-pilot', 'client.mjs')],
 ]);
