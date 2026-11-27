@@ -417,9 +417,11 @@ import {
   buildArchitectChannelArgs,
   normalizeArchitectMode,
   rejectsShellWithPromptArgv,
+  buildCodexMcpOverrides,
 } from './architect-cli-mode.mjs';
 import { architectModelRejectedMessage } from './architect-provider-models.mjs';
 import { ensureArchitectMcpConfig } from './architect-mcp-config.mjs';
+import { buildCursorMcpArgv, prepareArchitectCursorMcp } from './architect-mcp-cursor-workspace.mjs';
 import { CHIEF_ARCHITECT_THREAD, architectMcpEnv, projectFolderUnavailable } from './architect-mcp-env.mjs';
 
 /**
@@ -567,12 +569,43 @@ export function runPlanningArchitectCli(input = {}) {
     prompt = [...modePrompt, '', prompt].join('\n');
   }
   let historyTrimmed = false;
-  const childEnv = safeChildEnv(mcpEnv || {});
+  let childEnv = safeChildEnv(mcpEnv || {});
+  const codexMcpArgs = channel === 'codex' && mcpEnv && architectMode === 'advice'
+    ? buildCodexMcpOverrides({ ...mcpEnv, VABES_MCP_TOOLSET: 'read-only' }, { nodePath: process.execPath })
+    : [];
+  if (channel === 'codex' && mcpEnv && architectMode === 'advice') {
+    childEnv = Object.fromEntries(Object.entries(childEnv).filter(([key]) => !/^VABES_MCP_/.test(key)));
+  }
+  /** @type {ReturnType<typeof prepareArchitectCursorMcp> | null} */
+  let cursorMcpPrepared = null;
+  const cursorMcpArgs = [];
+  if (channel === 'cursor' && mcpEnv && architectMode === 'advice') {
+    try {
+      cursorMcpPrepared = prepareArchitectCursorMcp({
+        mcpEnv: { ...mcpEnv, VABES_MCP_TOOLSET: 'read-only' },
+        repoRoot: REPO_ROOT,
+        nodePath: process.execPath,
+      });
+      childEnv = Object.fromEntries(Object.entries(childEnv).filter(([key]) => !/^VABES_MCP_/.test(key)));
+      childEnv.USERPROFILE = cursorMcpPrepared.isolatedHome;
+      childEnv.HOME = cursorMcpPrepared.isolatedHome;
+      cursorMcpArgs.push(...buildCursorMcpArgv(cursorMcpPrepared));
+    } catch {
+      const ms = Date.now() - started;
+      return failPlanningCli(channel, lang, {
+        classified: { class: 'not-configured', retryAt: null, detail: 'cursor-mcp-isolation-failed' },
+        exitCode: null,
+        ms,
+        projectKey,
+      });
+    }
+  }
   const cursorNative = channel === 'cursor' && process.platform === 'win32' && /\.cmd$/i.test(exe)
     && spawnImpl === spawnSync ? resolveCursorNative(exe) : null;
   if (channel === 'cursor' && process.platform === 'win32' && /\.cmd$/i.test(exe)
     && spawnImpl === spawnSync && !cursorNative) {
     const ms = Date.now() - started;
+    cursorMcpPrepared?.cleanup();
     return failPlanningCli(channel, lang, {
       classified: { class: 'not-installed', retryAt: null, detail: 'cursor-agent.cmd requires native node entry' },
       exitCode: null,
@@ -606,6 +639,7 @@ export function runPlanningArchitectCli(input = {}) {
       historyTrimmed = true;
     }
     if (commandChars() > maxPromptChars) {
+      cursorMcpPrepared?.cleanup();
       return {
         ok: false,
         source: channel,
@@ -629,6 +663,8 @@ export function runPlanningArchitectCli(input = {}) {
   const args = [
     ...(cursorNative ? [cursorNative.entry] : []),
     ...modeArgs,
+    ...codexMcpArgs,
+    ...cursorMcpArgs,
     ...(claudeBound
       ? ['-p', '--output-format', 'json', ...(claudeResumeId ? ['--resume', claudeResumeId] : [])]
       : []),
@@ -640,6 +676,7 @@ export function runPlanningArchitectCli(input = {}) {
   const useShell = cursorNative ? false : spawnShellForExe(command);
   if (rejectsShellWithPromptArgv({ shell: useShell, argv: args })) {
     const ms = Date.now() - started;
+    cursorMcpPrepared?.cleanup();
     return failPlanningCli(channel, lang, {
       classified: { class: 'not-installed', retryAt: null, detail: 'shell launcher cannot carry prompt argv' },
       exitCode: null,
@@ -650,17 +687,25 @@ export function runPlanningArchitectCli(input = {}) {
   const stdinPayload = spec.promptInArgv ? undefined : prompt;
   // The folder is looked at once more, last thing before the CLI starts.
   const lateRefusal = projectFolderRefusal(input);
-  if (lateRefusal) return lateRefusal;
-  const run = spawnImpl(command, args, {
-    cwd,
-    env: childEnv,
-    encoding: 'utf8',
-    windowsHide: true,
-    timeout,
-    maxBuffer: 4 * 1024 * 1024,
-    shell: useShell,
-    ...(stdinPayload != null ? { input: stdinPayload } : {}),
-  });
+  if (lateRefusal) {
+    cursorMcpPrepared?.cleanup();
+    return lateRefusal;
+  }
+  let run;
+  try {
+    run = spawnImpl(command, args, {
+      cwd,
+      env: childEnv,
+      encoding: 'utf8',
+      windowsHide: true,
+      timeout,
+      maxBuffer: 4 * 1024 * 1024,
+      shell: useShell,
+      ...(stdinPayload != null ? { input: stdinPayload } : {}),
+    });
+  } finally {
+    cursorMcpPrepared?.cleanup();
+  }
   let lastMessage = '';
   if (lastMessageFile) {
     try { lastMessage = fs.readFileSync(lastMessageFile, 'utf8').trim(); } catch {}

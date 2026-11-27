@@ -2,6 +2,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
+const MCP_BUILTIN_SERVER = path.join(REPO_ROOT, 'app', 'lib', 'vabes-mcp-builtin-server.mjs');
 
 export const VABES_MCP_READ_TOOL_NAMES = Object.freeze([
   'vabes_connection_check',
@@ -58,7 +59,7 @@ export function buildArchitectChannelArgs(input = {}) {
   if (channel === 'codex') {
     const base = mode === 'work'
       ? ['exec', '--skip-git-repo-check', '--approve-for-me']
-      : ['exec', '--skip-git-repo-check', '--sandbox', 'read-only'];
+      : ['exec', '--ignore-user-config', '--skip-git-repo-check', '--sandbox', 'read-only'];
     return modelOverride ? [...base, '-m', modelOverride] : base;
   }
   if (channel === 'cursor') {
@@ -91,6 +92,22 @@ export function defaultArchitectMcpServerPath(owlDir) {
 
 export function resolveRepoRoot() {
   return REPO_ROOT;
+}
+
+function tomlLiteralString(value) {
+  const text = String(value);
+  if (text.includes("'") || /[\r\n]/.test(text)) throw new Error('not a TOML literal string');
+  return `'${text}'`;
+}
+
+/** Per-call codex exec -c mcp_servers… overrides (ARCH-EQUAL-1B/C). */
+export function buildCodexMcpOverrides(mcpEnv, { name = 'vabes', nodePath = process.execPath, serverPath = MCP_BUILTIN_SERVER } = {}) {
+  const scope = Object.fromEntries(Object.entries(mcpEnv || {}).filter(([, value]) => typeof value === 'string' && value !== ''));
+  return [
+    '-c', `mcp_servers.${name}.command=${tomlLiteralString(nodePath)}`,
+    '-c', `mcp_servers.${name}.args=[${tomlLiteralString(serverPath)}]`,
+    ...Object.entries(scope).flatMap(([key, value]) => ['-c', `mcp_servers.${name}.env.${key}=${tomlLiteralString(value)}`]),
+  ];
 }
 
 /** True when spawn must not use shell:true while user prompt text is passed as argv. */

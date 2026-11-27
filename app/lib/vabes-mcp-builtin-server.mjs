@@ -17,8 +17,12 @@ const server = new Server(
   { capabilities: { tools: {} } },
 );
 
-server.setRequestHandler(ListToolsRequestSchema, async () => ({
-  tools: [{
+const READ_ONLY_HIDDEN_TOOLS = new Set([
+  'vabes_project_note', 'vabes_conversations_list', 'vabes_chat_read', 'vabes_chat_post',
+]);
+
+function allBuiltinTools() {
+  return [{
     name: 'vabes_connection_check',
     description: 'Check that the local Vabes MCP stdio connection responds. Read-only; no cycle is started.',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
@@ -108,8 +112,18 @@ server.setRequestHandler(ListToolsRequestSchema, async () => ({
       required: ['path'], additionalProperties: false,
     },
     annotations: { readOnlyHint: true, destructiveHint: false },
-  }, ...mcpChatToolDefinitions()],
-}));
+  }, ...mcpChatToolDefinitions()];
+}
+
+function listedMcpTools() {
+  const tools = allBuiltinTools();
+  if (process.env.VABES_MCP_TOOLSET === 'read-only') {
+    return tools.filter((tool) => !READ_ONLY_HIDDEN_TOOLS.has(tool.name));
+  }
+  return tools;
+}
+
+server.setRequestHandler(ListToolsRequestSchema, async () => ({ tools: listedMcpTools() }));
 
 server.setRequestHandler(CallToolRequestSchema, async (request) => {
   if (request.params.name === 'vabes_workspace_list' || request.params.name === 'vabes_workspace_read_text') {
@@ -138,6 +152,9 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
     }
   }
   if (request.params.name === 'vabes_project_note') {
+    if (process.env.VABES_MCP_TOOLSET === 'read-only') {
+      return { isError: true, content: [{ type: 'text', text: 'tool-not-available' }] };
+    }
     try {
       const result = await writeProjectNote(request.params.arguments);
       return { content: [{ type: 'text', text: JSON.stringify(result) }] };
@@ -171,13 +188,14 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
       return { isError: true, content: [{ type: 'text', text: 'Vabes board is unavailable on localhost' }] };
     }
   }
-  if (request.params.name === 'vabes_conversations_list') {
-    return chatHandlers.list(request.params.arguments);
-  }
-  if (request.params.name === 'vabes_chat_read') {
-    return chatHandlers.read(request.params.arguments);
-  }
-  if (request.params.name === 'vabes_chat_post') {
+  if (request.params.name === 'vabes_conversations_list'
+    || request.params.name === 'vabes_chat_read'
+    || request.params.name === 'vabes_chat_post') {
+    if (process.env.VABES_MCP_TOOLSET === 'read-only') {
+      return { isError: true, content: [{ type: 'text', text: 'tool-not-available' }] };
+    }
+    if (request.params.name === 'vabes_conversations_list') return chatHandlers.list(request.params.arguments);
+    if (request.params.name === 'vabes_chat_read') return chatHandlers.read(request.params.arguments);
     return chatHandlers.post(request.params.arguments);
   }
   if (request.params.name === 'vabes_board_status') {
@@ -195,8 +213,9 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
   if (request.params.name !== 'vabes_connection_check') {
     return { isError: true, content: [{ type: 'text', text: 'Unknown tool' }] };
   }
+  const readOnly = process.env.VABES_MCP_TOOLSET === 'read-only';
   return {
-    content: [{ type: 'text', text: JSON.stringify({ connected: true, transport: 'stdio', readOnly: false, tools: 12 }) }],
+    content: [{ type: 'text', text: JSON.stringify({ connected: true, transport: 'stdio', readOnly, tools: listedMcpTools().length }) }],
   };
 });
 
