@@ -23,7 +23,7 @@ test('monitor account route retains a local account session after runtime recrea
     server.listen(0, '127.0.0.1');
     await once(server, 'listening');
     const baseURL = `http://127.0.0.1:${server.address().port}`;
-    runtime = await createMonitorAccountRuntime({ dataDir: directory, baseURL });
+    runtime = await createMonitorAccountRuntime({ dataDir: directory, baseURL, localPassword: true });
     assert.equal(runtime.available, true);
     const page = await fetch(baseURL + '/account/');
     assert.equal(page.status, 200);
@@ -36,7 +36,7 @@ test('monitor account route retains a local account session after runtime recrea
     const cookie = signup.headers.get('set-cookie')?.split(';')[0];
     assert.match(cookie, /session_token/);
     runtime.close();
-    runtime = await createMonitorAccountRuntime({ dataDir: directory, baseURL });
+    runtime = await createMonitorAccountRuntime({ dataDir: directory, baseURL, localPassword: true });
     assert.equal(runtime.available, true);
     const me = await fetch(baseURL + '/api/account/me', { headers: { cookie } });
     assert.equal((await me.json()).user.email, 'owner@example.test');
