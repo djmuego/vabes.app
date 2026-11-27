@@ -231,7 +231,7 @@
         selectedButton?.focus();
       });
       header.append(icon(fileKind(relative)), name, save, close);
-      return header;
+      return { header, save };
     }
     async function openFile(relative, button) {
       const sequence = ++previewSequence;
@@ -240,7 +240,7 @@
       tree.querySelector('[aria-current="true"]')?.removeAttribute('aria-current');
       button.setAttribute('aria-current', 'true');
       preview.hidden = false;
-      const header = previewHeader(relative);
+      const { header, save } = previewHeader(relative);
       const loading = document.createElement('p');
       loading.textContent = label('Открываем файл…', 'Opening file…');
       loading.setAttribute('role', 'status');
@@ -262,7 +262,11 @@
           content.textContent = label('Этот файл доступен для скачивания.', 'This file is available for download.');
         }
         preview.replaceChildren(header, content);
-      } catch (error) { if (sequence === previewSequence) loading.textContent = errorText(error); }
+      } catch (error) {
+        if (sequence !== previewSequence) return;
+        if (error.message === 'not-found') save.disabled = true;
+        loading.textContent = errorText(error);
+      }
     }
 
     function createEntry(relative, name, isDirectory) {
