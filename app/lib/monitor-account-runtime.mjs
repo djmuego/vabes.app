@@ -40,16 +40,18 @@ function localSecret(directory) {
   return secret;
 }
 
-export async function createMonitorAccountRuntime({ dataDir, baseURL, secret, sendMail, license, log } = {}) {
+export async function createMonitorAccountRuntime({ dataDir, baseURL, secret, sendMail, license, log, localPassword = false } = {}) {
   try {
     if (typeof dataDir !== 'string' || !dataDir) throw new TypeError('account data directory required');
+    const passwordOn = localPassword === true;
     const account = await createAccountAuth({
       databasePath: join(dataDir, 'accounts.sqlite'),
-      secret: secret || localSecret(dataDir), baseURL, sendMail,
+      secret: secret || localSecret(dataDir), baseURL, sendMail, localPassword: passwordOn,
     });
     const accountApi = createAccountApi({ auth: account.auth, profiles: account.profiles,
-      baseURL, mailReady: account.mailReady, license, accountDataDir: dataDir });
-    return { available: true, reason: null, handle: createAccountNodeHandler({ auth: account.auth, accountApi, baseURL }),
+      baseURL, mailReady: account.mailReady, license, webmoonActions: license?.webmoonActions ?? null,
+      accountDataDir: dataDir, localPassword: passwordOn });
+    return { available: true, reason: null, handle: createAccountNodeHandler({ auth: account.auth, accountApi, baseURL, localPassword: passwordOn }),
       close: account.close };
   } catch (error) {
     const reason = classifyAccountRuntimeError(error);

@@ -5,7 +5,7 @@ import { betterAuth } from 'better-auth';
 import { getMigrations } from 'better-auth/db/migration';
 import { createAccountProfileStore } from './account-profile-store.mjs';
 
-export async function createAccountAuth({ databasePath, secret, baseURL, sendMail } = {}) {
+export async function createAccountAuth({ databasePath, secret, baseURL, sendMail, localPassword = false } = {}) {
   if (typeof databasePath !== 'string' || !databasePath) throw new TypeError('account database path required');
   if (typeof secret !== 'string' || secret.length < 32) throw new TypeError('account secret must contain at least 32 characters');
   const origin = new URL(baseURL);
@@ -25,7 +25,7 @@ export async function createAccountAuth({ databasePath, secret, baseURL, sendMai
     baseURL: origin.origin,
     trustedOrigins: [origin.origin],
     emailAndPassword: {
-      enabled: true,
+      enabled: localPassword === true,
       minPasswordLength: 12,
       maxPasswordLength: 128,
       requireEmailVerification: mailReady,

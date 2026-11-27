@@ -30,6 +30,7 @@ import {
   licenseDevMarkVisible,
   normalizeLicenseEnforcement,
 } from './lib/license/license-observe.mjs';
+import { normalizeWebmoonBaseUrl } from './lib/license/webmoon-bridge-adapter.mjs';
 import { architectScopePromptLines, resolveArchitectProjectScope } from './lib/planning-architect-scope.mjs';
 import { CHIEF_ARCHITECT_THREAD, architectChatProjects, chatThreadIsCanonical, projectFolderUnavailable } from './lib/architect-mcp-env.mjs';
 import {
@@ -82,7 +83,8 @@ const DEFAULTS = Object.freeze({
   },
   forwardDefault: 'vabes',
   licenseActive: false,
-  license: { enforcement: 'off' },
+  license: { enforcement: 'off', webmoonBaseUrl: null },
+  account: { localPassword: false },
   mcp: { enabled: true, privacy: false, primaryConnector: false },
   planning: {
     architectChannel: PLANNING_DEFAULT_ARCHITECT_CHANNEL,
@@ -443,6 +445,7 @@ export function createOwlBrain(options) {
       licenseActive: raw.licenseActive === true,
       license: {
         enforcement: normalizeLicenseEnforcement(raw.license?.enforcement),
+        webmoonBaseUrl: normalizeWebmoonBaseUrl(raw.license?.webmoonBaseUrl),
       },
       mcp: {
         enabled: mcpRaw.enabled !== false,
@@ -453,6 +456,7 @@ export function createOwlBrain(options) {
       reasoning,
       workspace: normalizeWorkspaceSettings(raw.workspace),
       chat: { serviceV2: raw.chat?.serviceV2 === true },
+      account: { localPassword: raw.account?.localPassword === true },
       ownerCommands: raw.ownerCommands !== false,
     };
   }

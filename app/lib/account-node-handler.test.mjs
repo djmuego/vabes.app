@@ -19,9 +19,9 @@ test('standalone account page and authenticated API work through the Node HTTP a
     server.listen(0, '127.0.0.1');
     await once(server, 'listening');
     const baseURL = `http://127.0.0.1:${server.address().port}`;
-    account = await createAccountAuth({ databasePath: ':memory:', secret: randomBytes(32).toString('base64url'), baseURL });
+    account = await createAccountAuth({ databasePath: ':memory:', secret: randomBytes(32).toString('base64url'), baseURL, localPassword: true });
     handle = createAccountNodeHandler({ auth: account.auth,
-      accountApi: createAccountApi({ auth: account.auth, profiles: account.profiles, baseURL }), baseURL });
+      accountApi: createAccountApi({ auth: account.auth, profiles: account.profiles, baseURL, localPassword: true }), baseURL, localPassword: true });
 
     const page = await fetch(baseURL + '/account/');
     assert.equal(page.status, 200);

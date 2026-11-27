@@ -17,7 +17,7 @@ async function post(auth, path, body, cookie = '') {
 }
 
 test('Better Auth signs up, signs in, persists a server session, and signs out', async () => {
-  const account = await createAccountAuth({ databasePath: ':memory:', secret: randomBytes(32).toString('base64url'), baseURL });
+  const account = await createAccountAuth({ databasePath: ':memory:', secret: randomBytes(32).toString('base64url'), baseURL, localPassword: true });
   try {
     const signup = await post(account.auth, 'sign-up/email', credentials);
     assert.equal(signup.status, 200, await signup.text());
@@ -37,7 +37,7 @@ test('Better Auth signs up, signs in, persists a server session, and signs out',
 
 test('configured mail delivery gates sign-in on verification and exposes recovery mail', async () => {
   const sent = [];
-  const account = await createAccountAuth({ databasePath: ':memory:', secret: randomBytes(32).toString('base64url'), baseURL,
+  const account = await createAccountAuth({ databasePath: ':memory:', secret: randomBytes(32).toString('base64url'), baseURL, localPassword: true,
     sendMail: async message => { sent.push(message); } });
   try {
     const signup = await post(account.auth, 'sign-up/email', credentials);
@@ -54,7 +54,7 @@ test('configured mail delivery gates sign-in on verification and exposes recover
 });
 
 test('profile is scoped by account and cannot grant age or operational rights by legacy defaults', async () => {
-  const account = await createAccountAuth({ databasePath: ':memory:', secret: randomBytes(32).toString('base64url'), baseURL });
+  const account = await createAccountAuth({ databasePath: ':memory:', secret: randomBytes(32).toString('base64url'), baseURL, localPassword: true });
   try {
     const saved = account.profiles.patch('user_1', {
       displayName: 'Alex', locale: 'ru', timezone: 'Asia/Bangkok', experience: 'expert',
@@ -78,7 +78,7 @@ test('profile is scoped by account and cannot grant age or operational rights by
 });
 
 test('avatar rejects spoofed types and oversized files', async () => {
-  const account = await createAccountAuth({ databasePath: ':memory:', secret: randomBytes(32).toString('base64url'), baseURL });
+  const account = await createAccountAuth({ databasePath: ':memory:', secret: randomBytes(32).toString('base64url'), baseURL, localPassword: true });
   try {
     assert.throws(() => account.profiles.setAvatar('user_1', Buffer.from('<svg>'), 'image/png'), /avatar type/);
     assert.throws(() => account.profiles.setAvatar('user_1', Buffer.alloc(2 * 1024 * 1024 + 1), 'image/png'), /avatar size/);
@@ -90,7 +90,7 @@ test('avatar rejects spoofed types and oversized files', async () => {
 });
 
 test('account API requires a session and a same-origin mutation; it never confirms an unconfigured license', async () => {
-  const account = await createAccountAuth({ databasePath: ':memory:', secret: randomBytes(32).toString('base64url'), baseURL });
+  const account = await createAccountAuth({ databasePath: ':memory:', secret: randomBytes(32).toString('base64url'), baseURL, localPassword: true });
   try {
     const handle = createAccountApi({ auth: account.auth, profiles: account.profiles, baseURL });
     const local = await handle(new Request(baseURL + '/api/account/me'));
@@ -123,6 +123,32 @@ test('account API requires a session and a same-origin mutation; it never confir
     const avatar = await handle(new Request(baseURL + '/api/account/avatar', { headers: { cookie } }));
     assert.equal(avatar.headers.get('content-type'), 'image/png');
     assert.equal(avatar.headers.get('cache-control'), 'no-store');
+  } finally { account.close(); }
+});
+
+test('me JSON shape includes license projection and password feature flags', async () => {
+  const account = await createAccountAuth({ databasePath: ':memory:', secret: randomBytes(32).toString('base64url'), baseURL, localPassword: false });
+  try {
+    const license = {
+      configured: true,
+      localEntitlement: () => ({
+        state: 'trial', mode: 'full', edition: 'Pro', reason: null,
+        updatesUntil: null, offlineUntil: null, nextRefreshAt: null, devices: { current: { label: 'TestPC' } },
+      }),
+    };
+    const handle = createAccountApi({
+      auth: account.auth, profiles: account.profiles, baseURL, localPassword: false, license,
+    });
+    const me = await (await handle(new Request(baseURL + '/api/account/me'))).json();
+    assert.equal(me.mode, 'local');
+    assert.equal(me.authenticated, false);
+    assert.equal(me.features.localPassword, false);
+    assert.equal(me.features.passwordRecovery, false);
+    assert.equal(me.licenseConfigured, true);
+    assert.equal(me.license.state, 'trial');
+    assert.equal(me.license.edition, 'Pro');
+    assert.equal(me.license.devices.current.label, 'TestPC');
+    assert.doesNotMatch(JSON.stringify(me), /eyJ[a-zA-Z0-9_-]+\.[a-zA-Z0-9_-]+\./);
   } finally { account.close(); }
 });
 

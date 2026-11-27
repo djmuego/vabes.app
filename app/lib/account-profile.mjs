@@ -1,5 +1,7 @@
 /** Account preferences are presentation data, never an operational permission grant. */
 export const PROFILE_VERSION = 1;
+/** Profile row used before a WebMoon identity is linked (AUD-24). */
+export const LOCAL_PROFILE_USER_ID = 'local';
 export const AVATAR_MAX_BYTES = 2 * 1024 * 1024;
 
 const EXPERIENCE = new Set(['beginner', 'intermediate', 'expert']);

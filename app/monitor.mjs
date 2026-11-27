@@ -28,7 +28,7 @@ import { handleChatApi } from './lib/monitor-chat-api.mjs';
 import { CONV_API_PATHS, conversationApiEnabled, handleConversationApi } from './lib/monitor-conversation-api.mjs';
 import { createLocalSttApi } from './lib/monitor-local-stt-api.mjs';
 import { createMonitorAccountRuntime } from './lib/monitor-account-runtime.mjs';
-import { createWebmoonLicenseBridge } from './lib/webmoon-license-bridge.mjs';
+import { buildMonitorAccountLicense } from './lib/monitor-account-license.mjs';
 import {
   createLicenseObserveRuntime,
   effectiveLicenseActive,
@@ -1612,20 +1612,21 @@ const localSttApi = createLocalSttApi({
   modelPaths: { ru: voiceLocalConfig.stt?.modelRu, en: voiceLocalConfig.stt?.modelEn },
 });
 process.once('exit', () => localSttApi.close());
-const webmoonLicenseBridge = createWebmoonLicenseBridge();
-const accountLicense = {
-  ...webmoonLicenseBridge,
-  localEntitlement: () => licenseObserve.projection(),
-  async status(accountId) {
-    const base = await webmoonLicenseBridge.status(accountId);
-    return { ...base, entitlement: licenseObserve.projection() };
-  },
-};
+const accountLicense = buildMonitorAccountLicense({
+  webmoonBaseUrl: owlBrain.settings().license?.webmoonBaseUrl,
+  deviceIdentity: licenseDeviceIdentity,
+  licenseObserve,
+  owlDir: OWLDIR,
+  repoRoot: path.join(here, '..'),
+  getDeviceFingerprintHash: () => licenseDeviceDfp,
+  getDeviceKeyThumbprint: () => licenseDeviceDkt,
+});
 const accountRuntime = await createMonitorAccountRuntime({
   dataDir: path.join(OWLDIR, 'account'),
   baseURL: `http://127.0.0.1:${PORT}`,
   log: slog,
   license: accountLicense,
+  localPassword: owlBrain.settings().account?.localPassword === true,
 });
 const chatImageRuntime = createMonitorChatImageRuntime({ token: TOKEN, projects: () => cfg.projects || {}, settings: () => owlBrain.settings(), appDir: here, port: PORT });
 chatImageRuntime.start();
