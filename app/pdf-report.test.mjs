@@ -32,6 +32,16 @@ function serviceFixture(t) {
   return f;
 }
 
+test('PDF export keeps registry display name in selected project roster', async () => {
+  const renamed = [{ key: 'pulsatoria', name: 'Катюша Help (edited)' }];
+  const events = [{ key: 'pulsatoria', t: NOW, type: 'RELEASE', ru: 'Smoke', text: 'ok' }];
+  const selected = selectReportData({ events, projects: renamed, project: 'pulsatoria', day: '2026-11-02', now: NOW });
+  assert.equal(selected.projects[0].name, 'Катюша Help (edited)');
+  const result = await createPdfReport({ ...selected, days: 1, now: NOW, language: 'ru' });
+  assert.equal(result.report.projectKeys[0], 'pulsatoria');
+  assert.ok(result.buffer.length > 1000);
+});
+
 test('canonical selection keeps project/day/period/timezone filters and optional shared owner notes', () => {
   const events = [
     {key:'alpha',t:Date.parse('2026-10-31T17:00:00Z'),type:'RELEASE'},

@@ -53,6 +53,34 @@ test('renderProjectList uses simple responsive grid', () => {
   assert.match(html, /data-project-select="vabes"/);
 });
 
+test('renderProjectList shows localized Edit on editable projects', () => {
+  const html = renderProjectList({
+    esc,
+    language: 'ru',
+    projects: [{
+      key: 'vabes', name: 'Vabes', lamp: 'gray', on: 0, total: 1, editable: true,
+      planState: 'pending', lanes: [],
+    }],
+  });
+  assert.match(html, /data-project-edit="vabes"/);
+  assert.match(html, />Изменить</);
+});
+
+test('renderProjectWorkspace header includes edit when editable', () => {
+  const html = renderProjectWorkspace({
+    esc,
+    language: 'en',
+    projectKey: 'vabes',
+    projectName: 'Vabes',
+    projectEditable: true,
+    activeSub: 'plan',
+    plan: { state: 'no-data' },
+    lanes: [],
+  });
+  assert.match(html, /data-project-edit="vabes"/);
+  assert.match(html, /Edit project/);
+});
+
 test('hub compact card shows cycle lamp when plan percent missing', () => {
   const html = renderProjectList({
     esc,
