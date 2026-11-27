@@ -3,11 +3,39 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 function once(source, before, after) {
-  if(source.includes(after))return source;
+  if(source.includes(after) || source.includes(after.replace(/\n/g,'\r\n')))return source;
   if(source.split(before).length !== 2)throw new Error('Capture integration anchor missing or ambiguous: '+before.slice(0,80));
   return source.replace(before,after);
 }
+function alreadyWired(source, markers, label) {
+  const counts = markers.map(marker => [...source.matchAll(marker)].length);
+  if (counts.every(count => count === 0)) return false;
+  if (counts.every(count => count === 1)) return true;
+  throw new Error('Capture integration incomplete or duplicated: ' + label);
+}
+const MONITOR_WIRE_MARKERS = [
+  /import\s*\{[^}]*createMonitorChatImageRuntime[^}]*\}\s*from/g,
+  /\bconst chatImageRuntime\s*=\s*createMonitorChatImageRuntime\s*\(/g,
+  /\bchatImageRuntime\.start\s*\(\s*\)\s*;/g,
+  /\bCHAT_IMAGE_PATHS\.has\s*\(\s*pathname\s*\)/g,
+];
+const INDEX_ASSET_MARKERS = [
+  /<script defer src="\/chat-workspace\/capture-core\.js"><\/script>/g,
+  /<script defer src="\/chat-workspace\/capture-ui\.js"><\/script>/g,
+  /<script defer src="\/chat-workspace\/capture-message\.js"><\/script>/g,
+  /<script defer src="\/chat-workspace\/capture-workspace\.js"><\/script>/g,
+  /m\.kind==='image'&&m\.attachment\?\.id/g,
+];
+const INDEX_WORKSPACE_MARKERS = [
+  /\blet CHATS_CAPTURE_WORKSPACE\s*=\s*null\s*;/g,
+  /\bfunction installChatsCapture\s*\(/g,
+  /\bCHATS_CAPTURE_WORKSPACE\s*=\s*VabesChatCaptureWorkspace\.install\s*\(/g,
+  /document\.addEventListener\(\s*['"]DOMContentLoaded['"]\s*,\s*installChatsCapture/g,
+  /\bfunction syncChatsBrowser\s*\(\)\s*\{\s*installChatsCapture\s*\(\s*\)\s*;/g,
+];
+
 export function wireCaptureMonitor(source) {
+  if (alreadyWired(source, MONITOR_WIRE_MARKERS, 'monitor')) return source;
   source=once(source,"import http from 'node:http';","import http from 'node:http';\nimport { createMonitorChatImageRuntime, CHAT_IMAGE_PATHS } from './lib/monitor-chat-image-runtime.mjs';");
   source=once(source,'const server = http.createServer((req, res) => {',`const chatImageRuntime = createMonitorChatImageRuntime({ token: TOKEN, projects: () => cfg.projects || {}, settings: () => owlBrain.settings(), appDir: here });
 chatImageRuntime.start();
@@ -20,14 +48,17 @@ const server = http.createServer((req, res) => {`);
     }`);
 }
 export function wireCaptureIndex(source) {
-  source=once(source,'<script defer src="/chat-workspace/browser.js"></script>',`<script defer src="/chat-workspace/browser.js"></script>
+  const assetsWired = alreadyWired(source, INDEX_ASSET_MARKERS, 'index assets');
+  if (!assetsWired) {
+    source = once(source, '<script defer src="/chat-workspace/browser.js"></script>', `<script defer src="/chat-workspace/browser.js"></script>
 <script defer src="/chat-workspace/capture-core.js"></script>
 <script defer src="/chat-workspace/capture-ui.js"></script>
 <script defer src="/chat-workspace/capture-message.js"></script>
 <script defer src="/chat-workspace/capture-workspace.js"></script>`);
-  source=once(source,"data.filter(m=>m&&typeof m.text==='string'&&m.text.trim())","data.filter(m=>m&&typeof m.text==='string'&&(m.text.trim()||m.kind==='image'&&m.attachment?.id))");
+    source = once(source, "data.filter(m=>m&&typeof m.text==='string'&&m.text.trim())", "data.filter(m=>m&&typeof m.text==='string'&&(m.text.trim()||m.kind==='image'&&m.attachment?.id))");
+  }
   // The module keeps the composer outside rerendered chat DOM, and rebinds the pencil without losing a crop.
-  source=once(source,'function syncChatsBrowser(){',`// Browser region capture uses its own scoped image ledger and does not control voice.
+  if (!alreadyWired(source, INDEX_WORKSPACE_MARKERS, 'index workspace')) source = once(source, 'function syncChatsBrowser(){', `// Browser region capture uses its own scoped image ledger and does not control voice.
 let CHATS_CAPTURE_WORKSPACE=null;
 function installChatsCapture(){
  if(CHATS_CAPTURE_WORKSPACE||!globalThis.VabesChatCaptureWorkspace)return;
