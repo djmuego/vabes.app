@@ -1,0 +1,221 @@
+{
+  "task": "SOUND-RELEASE-CONTRACT-1120",
+  "combinedHtmlSha256": "d48976faf88a6acf5a2ff480f6e8c78b6f43accb5b5968bf3984644401a711ad",
+  "assetManifestSha256": "e3773f5511a588b9a48cc39ff60cebca922ff0901ec9f68d1f6ae6a488081e5a",
+  "composerRevision": "665f860e214fbfb646fa4467dd0e5f1dec0ed04d",
+  "soundWireRevision": "8be8dbe3a143d4e22aeff15e36dd11f57f4dd022",
+  "proposedAppRoot": "<installation>/app",
+  "runtimeAssets": [
+    {
+      "role": "mic-ready",
+      "url": "/brand/agents/chat-sounds-1119/mic-ready-soft.wav",
+      "sourcePath": "brand/agents/chat-sounds-1119/mic-ready-soft.wav",
+      "stagePath": "assets/brand/agents/chat-sounds-1119/mic-ready-soft.wav",
+      "packagePath": "app/brand/agents/chat-sounds-1119/mic-ready-soft.wav",
+      "revision": "a610867d10660bca78514707c09ab5dd4ab0553a",
+      "blob": "7bf1f8c02bad1181f268910fe9071c73031f515f",
+      "sha256": "b9816e5f619b6168459c5158920df827680c292369820f03c65a431a638bf5e4",
+      "bytes": 12716,
+      "wave": {
+        "format": 1,
+        "channels": 1,
+        "sampleRate": 48000,
+        "blockAlign": 2,
+        "bits": 16,
+        "frames": 6336,
+        "durationMs": 132,
+        "peak": 2603
+      }
+    },
+    {
+      "role": "message-sent",
+      "url": "/brand/agents/chat-sounds-1119/message-sent-soft.wav",
+      "sourcePath": "brand/agents/chat-sounds-1119/message-sent-soft.wav",
+      "stagePath": "assets/brand/agents/chat-sounds-1119/message-sent-soft.wav",
+      "packagePath": "app/brand/agents/chat-sounds-1119/message-sent-soft.wav",
+      "revision": "a610867d10660bca78514707c09ab5dd4ab0553a",
+      "blob": "cb90c5b1ce392bb7bfa4d4caa4f514f05c9cd3a9",
+      "sha256": "a5573cb22392fdecb8f5aaa6943e8c02c279a2dd99fb164e32247503be149668",
+      "bytes": 9260,
+      "wave": {
+        "format": 1,
+        "channels": 1,
+        "sampleRate": 48000,
+        "blockAlign": 2,
+        "bits": 16,
+        "frames": 4608,
+        "durationMs": 96,
+        "peak": 2320
+      }
+    },
+    {
+      "role": "notification",
+      "url": "/brand/agents/chat-sounds-1119/notification-soft.wav",
+      "sourcePath": "brand/agents/chat-sounds-1119/notification-soft.wav",
+      "stagePath": "assets/brand/agents/chat-sounds-1119/notification-soft.wav",
+      "packagePath": "app/brand/agents/chat-sounds-1119/notification-soft.wav",
+      "revision": "a610867d10660bca78514707c09ab5dd4ab0553a",
+      "blob": "0336dcf3013ee1dbaa89f92e77344e6ae2fe408b",
+      "sha256": "97bf9354c54093fd71e64d04a2679040ea52e1bd0727b5c60057851d0632789d",
+      "bytes": 21548,
+      "wave": {
+        "format": 1,
+        "channels": 1,
+        "sampleRate": 48000,
+        "blockAlign": 2,
+        "bits": 16,
+        "frames": 10752,
+        "durationMs": 224,
+        "peak": 2067
+      }
+    }
+  ],
+  "bundle": {
+    "location": "app/index.html VABES_CHAT_EVENT_SOUND_RUNTIME_START/END",
+    "bytes": 21828,
+    "sha256": "7f9af1428baa90b816344fed33569f67ac9234533022f64c498416936a2eefd7",
+    "externalSoundModuleFetchesRequired": false,
+    "sourceModules": [
+      {
+        "sourcePath": "app/lib/sound-events.mjs",
+        "revision": "a610867d10660bca78514707c09ab5dd4ab0553a",
+        "sha256": "c22d73b9a1a9a0f9b0b4fd483cf0f17ec77d8f6f75fe90cdc432ef878d2ca680",
+        "canonicalPresent": true,
+        "canonicalRawSha256": "91c38145f260c433eac489e793b16838c5750264ee4f7c03465726e589467dbb",
+        "normalizedParity": true
+      },
+      {
+        "sourcePath": "app/lib/chat-interaction-sounds.mjs",
+        "revision": "a610867d10660bca78514707c09ab5dd4ab0553a",
+        "sha256": "c190c5918841e92b53a2e0c4741e1727880cbd4b34e3a61301e22c113d43fa7e",
+        "canonicalPresent": false,
+        "canonicalRawSha256": null,
+        "normalizedParity": false
+      },
+      {
+        "sourcePath": "app/lib/chat-release-sound-source.mjs",
+        "revision": "a610867d10660bca78514707c09ab5dd4ab0553a",
+        "sha256": "0d514373f8eea463ceddab8221671f10db14b3b45809b9377c2e94c947bd183d",
+        "canonicalPresent": false,
+        "canonicalRawSha256": null,
+        "normalizedParity": false
+      },
+      {
+        "sourcePath": "app/lib/chat-event-sound-adapter.mjs",
+        "revision": "a610867d10660bca78514707c09ab5dd4ab0553a",
+        "sha256": "79c330aa5142e896a21c646ae299984e5826012f7baf6ccc05b0030daf100487",
+        "canonicalPresent": false,
+        "canonicalRawSha256": null,
+        "normalizedParity": false
+      }
+    ]
+  },
+  "sourceTasks": [
+    {
+      "file": "app/owl-dashboard.js",
+      "sha256": "d42a2eec7bc287fbda3d1cf288e75cc1ea375bc1bfe3f6808e95a1c2319677c2",
+      "rebuild": "app/sync-owl-assets.ps1",
+      "normalizedSourceSha256": null,
+      "normalizedAcceptedSha256": null,
+      "hookChecks": [
+        {
+          "hook": "function decideOrdinaryRelease(now)",
+          "sourcePresent": false,
+          "acceptedPresent": true
+        },
+        {
+          "hook": "vabes-status-snapshot",
+          "sourcePresent": false,
+          "acceptedPresent": true
+        },
+        {
+          "hook": "Ordinary release audio belongs to the single page adapter.",
+          "sourcePresent": false,
+          "acceptedPresent": true
+        }
+      ],
+      "state": "source-reconciliation-required"
+    },
+    {
+      "file": "app/lib/chats-voice-controller.mjs",
+      "sha256": "f5ae459fdfc1871e770e31894df9a1561997e37721f107b8d5684fe6df72cedc",
+      "rebuild": "tools/build-chats-hub.mjs",
+      "normalizedSourceSha256": "c9a8a0ca8e0ca9dd171316bab405290d3a797903a8b058ccd74737a82c288371",
+      "normalizedAcceptedSha256": "ef1389e8964b6e8f4a52861fa33660b499876ba11d81955731f11ae35574e056",
+      "hookChecks": [
+        {
+          "hook": "options.onMicrophoneReady?.({ generation: epoch })",
+          "sourcePresent": false,
+          "acceptedPresent": true
+        },
+        {
+          "hook": "current.onstart = null",
+          "sourcePresent": false,
+          "acceptedPresent": true
+        }
+      ],
+      "state": "source-reconciliation-required"
+    },
+    {
+      "file": "app/lib/chats-local-recognition.mjs",
+      "sha256": "ac3c5a6ad152e0bdd93f1808154eddf6e042e4a3604a6ae02383f6ce149f7304",
+      "rebuild": "tools/build-chats-hub.mjs",
+      "normalizedSourceSha256": "7b94db87a01915d12d940a68b82a10cea907a17e048129df7021909441061786",
+      "normalizedAcceptedSha256": "eb2397110ec7cf60a95a17b73cff692a272aafddf73943f5cfaf99cc5e52e6fe",
+      "hookChecks": [
+        {
+          "hook": "onstart = null",
+          "sourcePresent": false,
+          "acceptedPresent": true
+        },
+        {
+          "hook": "this.onstart?.()",
+          "sourcePresent": false,
+          "acceptedPresent": true
+        }
+      ],
+      "state": "source-reconciliation-required"
+    }
+  ],
+  "ordinaryDashboardBaseline": {
+    "canonicalSource": "app/owl-dashboard.js",
+    "currentHasIdleWalk": true,
+    "acceptedHasDesktopHero": true,
+    "resolution": "Reconcile minimal sound hunks on the owner-selected dashboard baseline; do not wholesale replace this broader-drift source from HTML."
+  },
+  "buildTools": [
+    {
+      "file": "app/sync-owl-assets.ps1",
+      "sha256": "1b27ed21387c01c5c79717621c9af30eba0b20ef239d45e96f9b7969459e6aa5"
+    },
+    {
+      "file": "tools/build-chats-hub.mjs",
+      "sha256": "e57043fab3f625259f959508dde8c53c03fbd78e94f5c09c9fec861ce2b32c4e"
+    }
+  ],
+  "releaseGenerator": {
+    "file": "tools/prepare-chat-event-sound-release-wire-1120.mjs",
+    "revision": "8be8dbe3a143d4e22aeff15e36dd11f57f4dd022",
+    "sha256": "7a5ecd837802b6a7abc0d71cbb69e8fd62ae23b97d074673681ff7850b14b13c",
+    "canonicalPresent": false,
+    "rebuildContract": "Retain/promote the approved sound sources and generator; this historical generator requires the exact8a5b413b common preimage and manifest. Future changed bases require a newly reviewed composition."
+  },
+  "markerRetainedOutsideHub": true,
+  "rebuildRisk": "Hub/OWL replacements keep the separate runtime block but overwrite unreconciled microphone/dashboard source hooks.",
+  "staticHandler": {
+    "candidate": "docs/audit-2026-11-11/evidence/release-static-candidate-1120/dashboard-browser-modules.candidate.mjs",
+    "sha256": "35b7749f320c7eb026cb3496737ce34863840457f1f08f708d27f4e0c00effc5",
+    "deployment": "not-promoted-by-this-task",
+    "cueDestinationRule": "path.join(appDir, URL.pathname.slice(1))"
+  },
+  "dependencies": [
+    "authoritative installer/release target not established here",
+    "candidate dispatcher promotion plus exact app/brand file inclusion",
+    "source hook reconciliation and generated-source parity before rebuild",
+    "retain approved sound modules and release generator in the release source/build contract",
+    "installed route acceptance belongs to installer owner",
+    "voice assets/CPU worker and voice/browser release reviews remain separate"
+  ],
+  "state": "offline-package-contract-only",
+  "liveChecksPerformed": false
+}

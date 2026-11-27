@@ -1,0 +1,321 @@
+{
+  "task": "SOUND-SOURCE-GENERATION-PARITY-1120",
+  "packageManifestSha256": "83794f3cb1a2775dd527c7bc991ed31265a3b44a7aadae0289f630a79eb686bd",
+  "sourceRevision": "665f860e214fbfb646fa4467dd0e5f1dec0ed04d",
+  "packageHtmlSha256": "d48976faf88a6acf5a2ff480f6e8c78b6f43accb5b5968bf3984644401a711ad",
+  "generatedBaselineSha256": "b66062e15eadbb4726cc015e9ec38195e6c56d050a899f94cba9dc987076b230",
+  "generatedAmendedSha256": "28bbfac1357eff4ebf5326c30e3b18c6f950b7cd45eb3df304531f3854b1339f",
+  "sourceInputs": [
+    {
+      "path": "tools/build-chats-hub.mjs",
+      "sha256": "e57043fab3f625259f959508dde8c53c03fbd78e94f5c09c9fec861ce2b32c4e",
+      "bytes": 4125
+    },
+    {
+      "path": "app/sync-owl-assets.ps1",
+      "sha256": "03deef60be09ceffbba4ffac99253ac1e94e41c07c65fca50d1e361dae27e021",
+      "bytes": 5293
+    },
+    {
+      "path": "app/lib/chats-hub.mjs",
+      "sha256": "e2f27f53b31fb8f83fcbff31d51eb540818ff6665d64d1c435189380ca79f9a8",
+      "bytes": 58615
+    },
+    {
+      "path": "app/lib/chats-channel-skin.mjs",
+      "sha256": "726cb42c41ae9117ae0f82e46dbe5363f351f50744cbad679c0f2b50e974bc1f",
+      "bytes": 1183
+    },
+    {
+      "path": "app/lib/planning-compose-options.mjs",
+      "sha256": "6448c3cfacdf8cf67401061be8cbf11eb6821b36bedf07dfa6c8432df6f1af70",
+      "bytes": 10681
+    },
+    {
+      "path": "app/lib/planning-agent-networks.mjs",
+      "sha256": "7e0048b7a64e001907c397c794aa84b431c4e817969f464b1ec738f9d8ee1d38",
+      "bytes": 9495
+    },
+    {
+      "path": "app/lib/planning-chat-threads.mjs",
+      "sha256": "99396f5f709ae409e095d48f0b4f91a6468f1ac990202afc96079b1ebab1ed66",
+      "bytes": 16100
+    },
+    {
+      "path": "app/lib/chats-voice-controller.mjs",
+      "sha256": "f5ae459fdfc1871e770e31894df9a1561997e37721f107b8d5684fe6df72cedc",
+      "bytes": 10575
+    },
+    {
+      "path": "app/lib/chats-tts-client.mjs",
+      "sha256": "26516644a78d525b038ff01b45f54f0deb0dfad9f9fe69707dff1664c3127845",
+      "bytes": 14475
+    },
+    {
+      "path": "app/lib/chats-voice-integration.mjs",
+      "sha256": "3bfeae2811badd82e9771557b5ed5948b7fc53656944f0cd13a44d4400c4600d",
+      "bytes": 5574
+    },
+    {
+      "path": "app/lib/chats-local-recognition.mjs",
+      "sha256": "ac3c5a6ad152e0bdd93f1808154eddf6e042e4a3604a6ae02383f6ce149f7304",
+      "bytes": 7069
+    },
+    {
+      "path": "app/lib/chats-call-lobby.mjs",
+      "sha256": "28e2bfb7d99dbb1f84e50cd1aefc873e2731303fdb4b554f45183cef5556daa0",
+      "bytes": 844
+    },
+    {
+      "path": "app/lib/planning-context.mjs",
+      "sha256": "d539cd8753f5b352abaeb443274d5b088ee4113834800935b2df74eb2a814661",
+      "bytes": 6106
+    },
+    {
+      "path": "app/lib/chats-history-store.mjs",
+      "sha256": "aa14268c062d69efca21f5b1755bb1199e3c298dd7b53c36c9a64e9f1cd0c912",
+      "bytes": 9072
+    },
+    {
+      "path": "widget/owl-art.js",
+      "sha256": "5b2e86183fcd1e1ebd4dd32322831adff75972c09c9b33497534af039609418b",
+      "bytes": 5334
+    },
+    {
+      "path": "widget/vabes-owl.js",
+      "sha256": "a0d4fb5c71811b5ada0c5e8f1d6f159b586591f7daa3fcfb71d42df52ceb28da",
+      "bytes": 25575
+    },
+    {
+      "path": "widget/owl-sounds.js",
+      "sha256": "d0e8fd054ed172be875fd0a6abfa2969b70498e57c954f5c615debb847d69de6",
+      "bytes": 7269
+    },
+    {
+      "path": "app/cyber-status-feed-runtime.js",
+      "sha256": "0b5f58a8ac8cf26162f44643aa97e89f9a8f24139414752fcff0b993624a2e1c",
+      "bytes": 2563
+    },
+    {
+      "path": "app/owl-dashboard.js",
+      "sha256": "2fe41b9690714465c38d564d123555d7d8d7647b3cee538e0fe4a509e27287be",
+      "bytes": 54802
+    },
+    {
+      "path": "app/home-console-art.js",
+      "sha256": "03ccab929448b9eb068e71e139e58ae8172e85b44480d4078da70f1d2baa8f6e",
+      "bytes": 1166992
+    },
+    {
+      "path": "app/project-icons.js",
+      "sha256": "2b16bfeb264353c416669017d700266a0f9b53b88a24dd885adeeeaf889f2f26",
+      "bytes": 6585
+    },
+    {
+      "path": "app/provider-logos.js",
+      "sha256": "8f74f748c873758361907cb5264f01967555e74214e8ab42daf76ccd7823656d",
+      "bytes": 97843
+    },
+    {
+      "path": "app/home-console.js",
+      "sha256": "f5bd844f5ab33cd51550c063c06907e0c6d1e27d309c42ef1a0eed9e31fed659",
+      "bytes": 11019
+    },
+    {
+      "path": "app/home-assistants.js",
+      "sha256": "c2e2603542c0a26dee5b2b783baffe9f0ec2517319141953b99e0f91979f7f2e",
+      "bytes": 36247
+    },
+    {
+      "path": "app/flow-home.js",
+      "sha256": "a574d86b7954f5539be8d7bef10dfb64bb396d17e3e09d956fd06dd7eea1eeb1",
+      "bytes": 81631
+    },
+    {
+      "path": "app/overview-collapse.js",
+      "sha256": "7fa82b82876b9082f274da846854fee8763279190aefd35c1e1f9ebc5a691645",
+      "bytes": 8276
+    },
+    {
+      "path": "app/live-speech-volume-runtime.js",
+      "sha256": "6fce95bffabcd36046b97c78c4282594abe7395bbb88dfaafaa657c12eccaf0f",
+      "bytes": 5879
+    },
+    {
+      "path": "app/owl-wake-names-runtime.js",
+      "sha256": "8432512f77cda88209d582327b899a539a89f109f6afc2655cfb8a41a2ff6ba5",
+      "bytes": 4804
+    },
+    {
+      "path": "app/voice-live-runtime.js",
+      "sha256": "4cea017c87a7b9b4fc7829b2e7ce52a1a9e802eb51cc659204292a79da6e3332",
+      "bytes": 12664
+    },
+    {
+      "path": "app/owl-audio-runtime.js",
+      "sha256": "47fddbd863142014771b8ca0743a88885c845e73964fd7bfbd775137f31e90de",
+      "bytes": 26885
+    },
+    {
+      "path": "app/owl-voice-chrome-runtime.js",
+      "sha256": "cb81a7e2b7f3e411a32cbf9f5a8d3ec7e6d2efa35c85dd90e002d9eaa1290901",
+      "bytes": 10310
+    },
+    {
+      "path": "app/owl-event-announce-runtime.js",
+      "sha256": "44328a783abf05b8558dba05523cd7b77b4e0e78ee9d3e961dac2139ad52b2ee",
+      "bytes": 2355
+    },
+    {
+      "path": "app/owl-chat.js",
+      "sha256": "c5e8b9b913d3ccc1a2809244b06a8c26579448ca4064850e8bc6702ec8a1d06a",
+      "bytes": 5678
+    },
+    {
+      "path": "widget/sounds/bank-catalog.json",
+      "sha256": "9737130258b1324015b185dbf0d7cf0bc383ff5585d7fc2e7a0b1d0fdedaf1d7",
+      "bytes": 9002
+    },
+    {
+      "path": "widget/sounds/library/owl-event.wav",
+      "sha256": "e4209d49abf8f83cf2227b11d2caeef3e035b88e6732211bd53cb4f53b095383",
+      "bytes": 30914
+    },
+    {
+      "path": "widget/sounds/library/owl-attention.wav",
+      "sha256": "7c477d3180dbcc4f61a83912a55bebb1e17a28f6178c93b6a7b37e619626b2a9",
+      "bytes": 45466
+    },
+    {
+      "path": "widget/sounds/library/owl-alert.wav",
+      "sha256": "9754b36a5593265e1b5f08f2e585bd2c22044506d7009b80849a6bce90f7df7f",
+      "bytes": 35324
+    },
+    {
+      "path": "widget/sounds/library/owl-success.wav",
+      "sha256": "5479c6414599026846c990979e8d22cc3160ca9ff9d780dbc132c755be94d050",
+      "bytes": 44144
+    },
+    {
+      "path": "widget/sounds/library/owl-flight.wav",
+      "sha256": "a1549cb7af0919f0043e0d27f648c576ad64aff42338502b12a0b649b66e29dd",
+      "bytes": 114704
+    },
+    {
+      "path": "widget/sounds/library/system-event.wav",
+      "sha256": "a056841d824ffd3a9b1a3e3447c7a5afc29c0845f0f4884c4dad52a4f40d2b3b",
+      "bytes": 22976
+    },
+    {
+      "path": "widget/sounds/library/system-attention.wav",
+      "sha256": "4d7ef2b2228c864e1c81f6994c8af6faf5ee8ba481a4ea23fffe1f96aba836b5",
+      "bytes": 41056
+    },
+    {
+      "path": "widget/sounds/library/system-alert.wav",
+      "sha256": "d9a682271cffe2870c8a6759c8e280ee41fc874e4cbeb28f173011869557c9ba",
+      "bytes": 45026
+    },
+    {
+      "path": "widget/sounds/library/system-success.wav",
+      "sha256": "0ee7b8e60a9838a9451e93f15a48a009436c2e0ab778789406acaf65a87c4a0f",
+      "bytes": 48112
+    },
+    {
+      "path": "widget/sounds/library/system-flight.wav",
+      "sha256": "5d28c6ba2eafe9b704e7f6e734f01f47d6144e353f1900239f815e7338b0f969",
+      "bytes": 114704
+    }
+  ],
+  "overlays": [
+    {
+      "path": "app/lib/chats-voice-controller.mjs",
+      "sha256": "739adfc7df6afca416672e3fc148dc04304ab94ae412a246787efd3a2f6c9483"
+    },
+    {
+      "path": "app/lib/chats-local-recognition.mjs",
+      "sha256": "1c67cd49f053efdb86235423b1cb1d94b2af041dd2a6eb08b50d55dd05564927"
+    },
+    {
+      "path": "app/owl-dashboard.js",
+      "sha256": "800bec39eed005b966d954332c6e31ba5704a2eecad6cde361568d06bcb53a17"
+    }
+  ],
+  "generatorsUnmodified": true,
+  "classicScriptsParsed": 9,
+  "idempotent": true,
+  "cases": [
+    {
+      "name": "real-generators-and-idempotence",
+      "passed": true,
+      "sourceFiles": 44,
+      "classicScripts": 9
+    },
+    {
+      "name": "unamended-generation-negative",
+      "passed": true,
+      "micReady": false,
+      "publisher": false,
+      "legacySuccessRequested": true
+    },
+    {
+      "name": "actual-hub-source-parity",
+      "passed": true,
+      "releasedHubSha256": "dd2edbb362249ceaf869e54fe9cba34282d155d028ef634fceba6527765b22ed"
+    },
+    {
+      "name": "handwritten-source-retained",
+      "passed": true,
+      "submitSha256": "b8f7bb893d816192188ae9f874e0b67189b24dac9bfe424d9acbb6f62d19ab00",
+      "runtimeSha256": "d403a8d792bc1deef26ed662f113990d1dc44dfa120b568232224a3c42de2036",
+      "mounts": 1
+    },
+    {
+      "name": "owl-sound-hooks-retained",
+      "passed": true,
+      "generatedDashboardSha256": "800bec39eed005b966d954332c6e31ba5704a2eecad6cde361568d06bcb53a17",
+      "releasedDashboardSha256": "a0b17d7258968dfc1ae4e7ff07fcf80d15e8833e3714242cf548e7ea8bc53ddf",
+      "fullPageEqualityClaimed": false
+    },
+    {
+      "name": "regenerated-confirmed-send-once",
+      "passed": true,
+      "cues": [
+        "message-sent"
+      ],
+      "repeatedIdQuiet": true
+    },
+    {
+      "name": "regenerated-native-ready-once",
+      "passed": true,
+      "cues": [
+        "mic-ready"
+      ],
+      "staleAndRearmQuiet": true
+    },
+    {
+      "name": "regenerated-local-ready-once",
+      "passed": true,
+      "cues": [
+        "mic-ready"
+      ],
+      "preAcknowledgementQuiet": true
+    },
+    {
+      "name": "regenerated-notification-once-and-mute",
+      "passed": true,
+      "cues": [
+        "notification",
+        "notification"
+      ],
+      "mutedCountNeverReplayed": true,
+      "legacyOwnerCalls": 0
+    }
+  ],
+  "packageInputsUnchanged": true,
+  "packageEntriesVerified": 25,
+  "fullDashboardParity": false,
+  "generatorOwnerBlocker": "Package dashboard800bec39 sound delta survives generation but source baseline2fe41b96 differs from accepted page baseline6b096d75. Owner must reconcile idle-walk/desktop-hero before full source/page equality; no wholesale block replacement.",
+  "liveActions": false,
+  "scratch": ".tmp/sound-source-generation-parity-1120"
+}
