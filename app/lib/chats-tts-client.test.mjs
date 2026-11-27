@@ -590,9 +590,64 @@ test('local: nine consecutive 409 answers busy and never falls back', async () =
 test('local: mpeg from /api/tts is invalid-audio', async () => {
   const h = harness({
     settings: settings({ provider: 'local' }),
-    fetch: () => audioResponse(),
+    fetch: () => new Response(new Uint8Array([82, 73, 70, 70, 1, 2, 3, 4]), {
+      status: 200,
+      headers: { 'content-type': 'audio/mpeg' },
+    }),
   });
   await assert.rejects(h.client.speak('Неверный тип.'), typedCode('invalid-audio'));
+  assert.equal(h.requests.length, 1);
+  assert.equal(h.audio.length, 0);
+  assert.equal(h.created.length, 0);
+});
+
+test('local: cancel during fetch aborts the request', async () => {
+  const pending = deferred();
+  const h = harness({
+    settings: settings({ provider: 'local' }),
+    fetch: (_url, init) => {
+      assert.equal(init.signal.aborted, false);
+      return pending.promise;
+    },
+  });
+  const result = h.client.speak('Прервать.');
+  await flush();
+  h.client.cancel();
+  await flush();
+  assert.equal((await result).status, 'canceled');
+  assert.equal(h.requests.length, 1);
+  assert.equal(h.requests[0].init.signal.aborted, true);
+  pending.resolve(wavResponse());
+  await flush();
+  assert.equal(h.audio.length, 0);
+});
+
+test('local: cancel during 409 wait stops retries', async () => {
+  let calls = 0;
+  const h = harness({
+    settings: settings({ provider: 'local' }),
+    fetch: () => {
+      calls += 1;
+      return new Response('{}', { status: 409 });
+    },
+  });
+  const result = h.client.speak('Очередь.');
+  await flush();
+  h.client.cancel();
+  await flush();
+  assert.equal((await result).status, 'canceled');
+  assert.equal(calls, 1);
+  assert.equal(h.timers.size, 0);
+});
+
+test('local: unknown status becomes network', async () => {
+  const h = harness({
+    settings: settings({ provider: 'local' }),
+    fetch: () => new Response('{}', { status: 502 }),
+  });
+  await assert.rejects(h.client.speak('Сеть.'), typedCode('network'));
+  assert.equal(h.requests.length, 1);
+  assert.equal(h.audio.length, 0);
 });
 
 test('local failure does not ask a second URL', async () => {
