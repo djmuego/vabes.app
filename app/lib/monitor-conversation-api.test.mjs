@@ -104,14 +104,18 @@ test('HTTP send authorisation body limit and SSE catch-up', async () => {
   } finally { f.cleanup(); }
 });
 
-test('mcp-post accepts bridge token and never runs a job', async () => {
+test('mcp-post requires page token and never runs a job', async () => {
   const f = fixture();
-  const bridge = 'bridge-fixture-32-chars-abcdefghij';
+  const pageToken = 'page-token-fixture-32-chars-abcdef';
   try {
     const req = new EventEmitter();
     req.method = 'POST';
     req.url = '/api/conv/mcp-post';
-    req.headers = { host: '127.0.0.1:7090', 'x-vabes-bridge-token': bridge, 'content-type': 'application/json' };
+    req.headers = {
+      host: '127.0.0.1:7090',
+      'x-loops-token': pageToken,
+      'content-type': 'application/json',
+    };
     const res = {
       code: 0,
       raw: '',
@@ -127,8 +131,7 @@ test('mcp-post accepts bridge token and never runs a job', async () => {
       clientName: 'claude-code',
     };
     const done = handleConversationApi(req, res, {
-      token: 'page-token',
-      bridgeToken: bridge,
+      token: pageToken,
       port: 7090,
       projects: f.projects,
       executor: async () => { throw new Error('job should not start'); },
@@ -140,8 +143,39 @@ test('mcp-post accepts bridge token and never runs a job', async () => {
     assert.equal(parsed.ok, true);
     assert.equal(typeof parsed.seq, 'number');
     const events = await readEvents({ dispatchDir: resolveChatDispatchDir('demo', f.projects).dispatchDir, conversationId, limit: 10 });
-    assert.equal(events.some((e) => e.type === 'mcp.message' && e.text === 'agent summary'), true);
+    assert.equal(events.some((e) => e.type === 'mcp.message' && e.text === 'agent summary' && e.role === 'mcp'), true);
     assert.equal(events.some((e) => e.type === 'job.started'), false);
+  } finally {
+    f.cleanup();
+  }
+});
+
+test('conv send rejects bridge token without page token', async () => {
+  const f = fixture();
+  try {
+    const req = new EventEmitter();
+    req.method = 'POST';
+    req.url = '/api/conv/send';
+    req.headers = {
+      host: '127.0.0.1:7090',
+      'x-vabes-bridge-token': 'bridge-fixture-32-chars-abcdefghij',
+      'content-type': 'application/json',
+    };
+    const res = {
+      code: 0,
+      raw: '',
+      headersSent: false,
+      writeHead(c) { this.code = c; this.headersSent = true; },
+      end(v = '') { this.raw += v; },
+    };
+    const done = handleConversationApi(req, res, {
+      token: 'page-token',
+      port: 7090,
+      projects: f.projects,
+    });
+    queueMicrotask(() => { req.emit('data', Buffer.from('{}')); req.emit('end'); });
+    await done;
+    assert.equal(res.code, 403);
   } finally {
     f.cleanup();
   }

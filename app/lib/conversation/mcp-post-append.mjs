@@ -68,7 +68,7 @@ export async function appendMcpChatPost(input, deps = {}) {
       untrusted: true,
       clientName,
       requestId,
-      role: 'user',
+      role: 'mcp',
     },
     now: nowFn,
   });

@@ -1734,7 +1734,6 @@ const server = http.createServer((req, res) => {
         return void handleConversationApi(req, res, {
           token: TOKEN,
           port: PORT,
-          bridgeToken: process.env.VABES_MCP_BRIDGE_TOKEN,
           projects: cfg.projects || {},
           mcpHost: vabesMcpHost,
           settings: () => owlBrain.settings(),

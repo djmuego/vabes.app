@@ -1,7 +1,6 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { authorizeLocalRequest } from './local-request-auth.mjs';
-import { authorizeConversationRequest } from './conv-mcp-bridge-auth.mjs';
 import { appendMcpChatPost } from './conversation/mcp-post-append.mjs';
 import { resolveChatDispatchDir, sanitizeThreadId } from './chat-sessions.mjs';
 import { createConversationService } from './conversation/service.mjs';
@@ -22,7 +21,8 @@ export const CONV_API_PATHS = Object.freeze([
 const BODY_LIMIT = 256 * 1024;
 
 function authorized(req, deps) {
-  return authorizeConversationRequest(req, deps).ok;
+  const port = Number(deps.port || 7090);
+  return authorizeLocalRequest(req, { token: deps.token, port, requireToken: true }).ok;
 }
 
 function readBody(req, limit = BODY_LIMIT) {

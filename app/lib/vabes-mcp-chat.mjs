@@ -1,4 +1,4 @@
-/** AUD-13 chat tools: scoped list/read/post over the board API (bridge token only). */
+/** AUD-13 chat tools: scoped list/read/post over an injected board transport (item 2 deferred). */
 import { normalizeMcpProjectKey, workProjectAllowed } from './vabes-mcp-board-status.mjs';
 
 const PROJECT_KEY = /^[a-z0-9_-]{1,64}$/i;
@@ -8,8 +8,6 @@ const READ_LIMIT_MAX = 30;
 const MSG_CHARS = 4000;
 const READ_TOTAL_CHARS = 40_000;
 const POST_TEXT_MAX = 8000;
-const POSTS_PER_HOUR = 30;
-const HOUR_MS = 60 * 60 * 1000;
 
 function toolErr(code) {
   return Object.assign(new Error(code), { code, mcp: true });
@@ -25,42 +23,6 @@ function assertAllowedProject(project, env) {
 function clipText(text, max) {
   const s = String(text ?? '');
   return s.length <= max ? s : s.slice(0, max);
-}
-
-function createPostJournal({ root, io }) {
-  const seen = new Map();
-  const journal = [];
-  return {
-    checkIdempotent(requestId) {
-      return seen.has(requestId) ? seen.get(requestId) : null;
-    },
-    remember(requestId, record) {
-      seen.set(requestId, record);
-      journal.push(record);
-      return record;
-    },
-    entries: journal,
-    root,
-    io,
-  };
-}
-
-function createRateLimiter({ now = () => Date.now() } = {}) {
-  const buckets = new Map();
-  return {
-    allow(conversationId) {
-      const t = now();
-      const windowStart = t - HOUR_MS;
-      let arr = buckets.get(conversationId);
-      if (!arr) arr = [];
-      arr = arr.filter((ts) => ts > windowStart);
-      if (arr.length >= POSTS_PER_HOUR) return false;
-      arr.push(t);
-      buckets.set(conversationId, arr);
-      return true;
-    },
-    buckets,
-  };
 }
 
 export function mcpChatToolDefinitions() {
@@ -109,25 +71,19 @@ export function mcpChatToolDefinitions() {
 
 export function createMcpChatBoardClient({
   fetch: fetchFn,
-  env = process.env,
-  port = Number(env.VABES_MCP_BOARD_PORT || 7090),
+  getBoardHeaders,
+  port = 7090,
   baseUrl = `http://127.0.0.1:${port}`,
 } = {}) {
   if (typeof fetchFn !== 'function') throw new Error('fetch required');
-  const bridgeToken = env.VABES_MCP_BRIDGE_TOKEN;
-  function authHeaders(extra = {}) {
-    if (!bridgeToken) return null;
-    return {
-      'content-type': 'application/json',
-      'x-vabes-bridge-token': String(bridgeToken),
-      ...extra,
-    };
-  }
   async function request(path, init = {}) {
-    const headers = authHeaders(init.headers);
-    if (!headers) return { unavailable: true, error: 'board-unavailable' };
+    const auth = typeof getBoardHeaders === 'function' ? getBoardHeaders() : null;
+    if (!auth) return { unavailable: true, error: 'board-unavailable' };
     try {
-      const res = await fetchFn(`${baseUrl}${path}`, { ...init, headers });
+      const res = await fetchFn(`${baseUrl}${path}`, {
+        ...init,
+        headers: { ...auth, ...(init.headers || {}) },
+      });
       let body = null;
       try { body = await res.json(); } catch { body = null; }
       if (!res.ok) return { unavailable: false, ok: false, status: res.status, body };
@@ -164,9 +120,14 @@ export function createMcpChatBoardClient({
 
 export function createMcpChatHandlers(deps = {}) {
   const env = deps.env ?? process.env;
-  const client = deps.client ?? (deps.fetch ? createMcpChatBoardClient({ fetch: deps.fetch, env, port: deps.port, baseUrl: deps.baseUrl }) : null);
-  const journal = deps.journal ?? createPostJournal(deps);
-  const limiter = deps.limiter ?? createRateLimiter({ now: deps.now });
+  const client = deps.client ?? (deps.fetch
+    ? createMcpChatBoardClient({
+      fetch: deps.fetch,
+      getBoardHeaders: deps.getBoardHeaders,
+      port: deps.port,
+      baseUrl: deps.baseUrl,
+    })
+    : null);
   const clientName = deps.clientName ?? 'mcp-agent';
 
   function mapList(rows) {
@@ -244,16 +205,12 @@ export function createMcpChatHandlers(deps = {}) {
         if (!conversationId) throw toolErr('invalid-conversation');
         if (text.length < 1 || text.length > POST_TEXT_MAX) throw toolErr('invalid-text');
         if (!REQUEST_KEY.test(requestId)) throw toolErr('invalid-request-id');
-        const prior = journal.checkIdempotent(requestId);
-        if (prior) {
-          return { content: [{ type: 'text', text: JSON.stringify({ ...prior, duplicate: true }) }] };
-        }
-        if (!limiter.allow(conversationId)) {
-          return { isError: true, content: [{ type: 'text', text: 'rate-limit' }] };
-        }
         if (!client) return { isError: true, content: [{ type: 'text', text: 'board-unavailable' }] };
         const res = await client.postMessage(project, conversationId, { text, requestId, clientName });
         if (res.unavailable) return { isError: true, content: [{ type: 'text', text: 'board-unavailable' }] };
+        if (!res.ok && res.status === 429) {
+          return { isError: true, content: [{ type: 'text', text: 'rate-limit' }] };
+        }
         if (!res.ok) return { isError: true, content: [{ type: 'text', text: res.body?.error || 'board-error' }] };
         const record = {
           project,
@@ -261,16 +218,13 @@ export function createMcpChatHandlers(deps = {}) {
           requestId,
           clientName,
           seq: res.body?.seq ?? null,
-          duplicate: false,
+          duplicate: Boolean(res.body?.duplicate),
         };
-        journal.remember(requestId, record);
         return { content: [{ type: 'text', text: JSON.stringify(record) }] };
       } catch (error) {
         if (error?.mcp) return { isError: true, content: [{ type: 'text', text: error.code }] };
         return { isError: true, content: [{ type: 'text', text: 'board-unavailable' }] };
       }
     },
-    journal,
-    limiter,
   };
 }
