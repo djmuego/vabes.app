@@ -14,9 +14,11 @@ const SHIP_ASSET_REL = 'home-ship-art.js';
 const SHIP_SCRIPT_MARKER = '<!-- VABES_HOME_SHIP_ART_ASSET -->';
 const CONSOLE_ASSET_REL = 'home-console-art.js';
 const CONSOLE_SCRIPT_MARKER = '<!-- VABES_HOME_CONSOLE_ART_ASSET -->';
+const LUNA_SCENE_ASSET_REL = 'home-luna-scene-runtime.js';
+const LUNA_SCENE_SCRIPT_MARKER = '<!-- VABES_HOME_LUNA_SCENE_ASSET -->';
 const pythonExe = 'python';
 
-const sources = ['app/project-icons.js', 'app/provider-logos.js', 'app/home-layout-presets.js', 'app/home-ship-model.js', 'app/home-layout.js', 'app/home-ships.js', 'app/home-luna-scene-runtime.js', 'app/home-sphere.js', 'app/home-energy-pipeline.js', 'app/home-galaxy.js', 'app/home-console.js', 'app/home-agent-skeleton.js', 'app/home-agent-menu.js', 'app/home-assistants.js', 'app/home-fleet.js', 'app/home-routing.js', 'app/home-route-geometry.js', 'app/home-map-actions.js', 'app/home-map-zoom.js', 'app/home-map-scenes.js', 'app/home-connections.js', 'app/home-default-mesh.js', 'app/home-link-path.js', 'app/home-link-anim.js', 'app/home-reserves.js', 'app/home-boat-visits.js', 'app/home-crew-motion.js', 'app/home-four-perches-ui.js', 'app/home-owl-idle-scheduler.js', 'app/home-atom-motif.js', 'app/flow-home.js'].map(file => fs.readFileSync(path.join(root, file), 'utf8').trim());
+const sources = ['app/project-icons.js', 'app/provider-logos.js', 'app/home-layout-presets.js', 'app/home-ship-model.js', 'app/home-layout.js', 'app/home-ships.js', 'app/home-sphere.js', 'app/home-energy-pipeline.js', 'app/home-galaxy.js', 'app/home-console.js', 'app/home-agent-skeleton.js', 'app/home-agent-menu.js', 'app/home-assistants.js', 'app/home-fleet.js', 'app/home-routing.js', 'app/home-route-geometry.js', 'app/home-map-actions.js', 'app/home-map-zoom.js', 'app/home-map-scenes.js', 'app/home-connections.js', 'app/home-default-mesh.js', 'app/home-link-path.js', 'app/home-link-anim.js', 'app/home-reserves.js', 'app/home-boat-visits.js', 'app/home-crew-motion.js', 'app/home-four-perches-ui.js', 'app/home-owl-idle-scheduler.js', 'app/home-atom-motif.js', 'app/flow-home.js'].map(file => fs.readFileSync(path.join(root, file), 'utf8').trim());
 
 export function buildHomeShipArtJs() {
   const payload = Object.fromEntries(shipVariants.map(id => [id, 'data:image/svg+xml;base64,' + Buffer.from(fs.readFileSync(path.join(root, 'brand/mascot/ship-hulls-v06', id + '-opaque.svg'), 'utf8').replace(/\s+xlink:href="[^"]*"/g, '')).toString('base64')]));
@@ -93,6 +95,40 @@ function stripLegacyInlineConsoleArt(html) {
   return html.replace(/\r?\n\s*globalThis\.VabesConsoleArt\s*=\s*Object\.freeze\([\s\S]*?\}\);\r?\n/, '\n');
 }
 
+export function buildHomeLunaSceneJs() {
+  const legacy = path.join(root, 'app/home-luna-scene-runtime.js');
+  const asset = path.join(root, 'app/assets', LUNA_SCENE_ASSET_REL);
+  if (fs.existsSync(asset)) return fs.readFileSync(asset, 'utf8');
+  if (fs.existsSync(legacy)) return fs.readFileSync(legacy, 'utf8');
+  throw new Error('home-luna-scene-runtime missing');
+}
+
+function lunaSceneAssetUrl() {
+  const manifest = loadHashedAssetManifest(path.join(root, 'app'));
+  const pair = Object.entries(manifest.entries || {}).find(([, v]) => v.path === LUNA_SCENE_ASSET_REL);
+  if (!pair) throw new Error('manifest missing home-luna-scene-runtime.js');
+  return `/assets/${pair[0]}`;
+}
+
+function writeLunaSceneAsset() {
+  const assetPath = path.join(root, 'app/assets', LUNA_SCENE_ASSET_REL);
+  fs.mkdirSync(path.dirname(assetPath), { recursive: true });
+  fs.writeFileSync(assetPath, buildHomeLunaSceneJs(), 'utf8');
+  refreshManifest();
+  return lunaSceneAssetUrl();
+}
+
+function injectLunaSceneScript(html, url) {
+  const tag = `${LUNA_SCENE_SCRIPT_MARKER}\n<script src="${url}"></script>`;
+  if (html.includes(LUNA_SCENE_SCRIPT_MARKER)) return html.replace(/<!-- VABES_HOME_LUNA_SCENE_ASSET -->[\s\S]*?<\/script>\s*/, `${tag}\n`);
+  const markerIdx = html.indexOf(CONSOLE_SCRIPT_MARKER);
+  if (markerIdx < 0) throw new Error('console art marker missing');
+  const closeIdx = html.indexOf('</script>', markerIdx);
+  if (closeIdx < 0) throw new Error('console art script tag incomplete');
+  const after = closeIdx + '</script>'.length;
+  return `${html.slice(0, after)}\n${tag}\n${html.slice(after)}`;
+}
+
 const start = '/* VABES_HOME_CONSOLE_START */';
 const end = '/* VABES_HOME_CONSOLE_END */';
 
@@ -109,12 +145,15 @@ function buildEmbeddedHomePage(source) {
   output = injectShipArtScript(output, shipUrl);
   const consoleUrl = writeConsoleArtAsset();
   output = injectConsoleArtScript(output, consoleUrl);
+  const lunaUrl = writeLunaSceneAsset();
+  output = injectLunaSceneScript(output, lunaUrl);
   for (const match of output.matchAll(/<script([^>]*)>([\s\S]*?)<\/script>/g)) {
     if (/type\s*=\s*["']?(?:module|application\/json)\b/i.test(match[1])) continue;
     new vm.Script(match[2], { filename: 'home-embedded.js' });
   }
   new vm.Script(fs.readFileSync(path.join(root, 'app/assets', SHIP_ASSET_REL), 'utf8'), { filename: SHIP_ASSET_REL });
   new vm.Script(fs.readFileSync(path.join(root, 'app/assets', CONSOLE_ASSET_REL), 'utf8'), { filename: CONSOLE_ASSET_REL });
+  new vm.Script(fs.readFileSync(path.join(root, 'app/assets', LUNA_SCENE_ASSET_REL), 'utf8'), { filename: LUNA_SCENE_ASSET_REL });
   return output;
 }
 
