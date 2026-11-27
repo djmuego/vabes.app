@@ -54,6 +54,8 @@ import { createWifiSignalTelemetry } from './lib/monitor-network-telemetry.mjs';
 import { projectConnectorStatus } from './lib/connector-status-projection.mjs';
 import { handleMcpApi } from './lib/monitor-mcp-api.mjs';
 import { serveDashboardBrowserModule } from './lib/dashboard-browser-modules.mjs';
+import { createDashboardMessageTts } from './lib/project-release-message-tts.mjs';
+import { readLocalVoiceConfig } from './lib/voice-local-config.mjs';
 import { createVabesMcpStack, VABES_MCP_STACK_ALLOWED } from './lib/vabes-mcp-stack.mjs';
 import { handleStackLibraryApi } from './lib/monitor-stack-library-api.mjs';
 import { handleLibraryCatalogApi } from './lib/monitor-library-catalog-api.mjs';
@@ -609,6 +611,10 @@ function buildStatus() {
     diagnostics: {
       loopLag: loopLag.snapshot(),
     },
+    voiceLocal: {
+      tts: voiceLocalConfig.tts ? 'ready' : 'unconfigured',
+      stt: voiceLocalConfig.stt ? 'ready' : 'unconfigured',
+    },
     ...gateView,
   };
 }
@@ -650,6 +656,19 @@ function laneDetail(n) {
 
 // ---------- управление ----------
 const TOKEN = crypto.randomBytes(16).toString('hex');
+const voiceLocalConfig = readLocalVoiceConfig({
+  tmpDir: TMP,
+  env: process.env,
+  fileExists: (p) => fs.existsSync(p),
+  readFile: (p) => fs.readFileSync(p, 'utf8'),
+  log: (line) => slog(line),
+});
+const dashboardMessageTts = createDashboardMessageTts({
+  token: TOKEN,
+  getPort: () => PORT,
+  python: voiceLocalConfig.tts?.python,
+  model: voiceLocalConfig.tts?.model,
+});
 const clientBuildTracker = createClientBuildTracker({ appDir: here });
 let monitorInFlightWork = 0;
 const restartGate = createRestartGate({ getInFlight: () => monitorInFlightWork });
@@ -1586,7 +1605,11 @@ const terminalCycles = {
 const chatTerminal = createChatTerminal({
   token: TOKEN, projects: () => cfg.projects || {}, cycles: terminalCycles, workspace: chatWorkspaceSettings, appRoot: here,
 });
-const localSttApi = createLocalSttApi({ token: TOKEN });
+const localSttApi = createLocalSttApi({
+  token: TOKEN,
+  pythonPath: voiceLocalConfig.stt?.python,
+  modelPaths: { ru: voiceLocalConfig.stt?.modelRu, en: voiceLocalConfig.stt?.modelEn },
+});
 process.once('exit', () => localSttApi.close());
 const webmoonLicenseBridge = createWebmoonLicenseBridge();
 const accountLicense = {
@@ -1697,6 +1720,11 @@ const server = http.createServer((req, res) => {
     if (serveMascotRequest(req,res)) return;
     if (audioGallery.handle(req,res)) return;
     if (serveDashboardBrowserModule(req, res, here)) return;
+    if (pathname === '/api/tts') {
+      return void dashboardMessageTts.handle(req, res).catch(() => {
+        if (!res.headersSent) sendJson(res, { error: 'local-unavailable' }, 503);
+      });
+    }
     if (handleHubRoute(req, res, { appDir: here })) return;
     if (conversationApiEnabled(owlBrain?.settings?.())) {
       const convPath = req.url?.split('?')[0];
@@ -1880,6 +1908,7 @@ function scheduleMcpHealthCheck() {
   mcpHealthTimer.unref?.();
 }
 server.on('close', () => {
+  void dashboardMessageTts.close();
   accountRuntime.close();
   mcpHealthStopped = true;
   clearTimeout(mcpHealthTimer);
