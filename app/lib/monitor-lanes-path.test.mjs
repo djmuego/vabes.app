@@ -40,3 +40,16 @@ test('monitor.mjs loads lanes through resolveMonitorLanesFile', () => {
   assert.match(src, /resolveMonitorLanesFile\s*\(\s*here\s*,\s*process\.env/);
   assert.doesNotMatch(src, /path\.join\s*\(\s*here\s*,\s*['"]lanes\.json['"]\s*\)/);
 });
+
+test('monitor.mjs merges owl workspace into resolveVabesPaths before LOGS', () => {
+  const monitorPath = path.join(path.dirname(import.meta.dirname), 'monitor.mjs');
+  const src = fs.readFileSync(monitorPath, 'utf8');
+  const owlMerge = src.indexOf('readOwlWorkspaceForPaths');
+  const logsAssign = src.search(/const\s+LOGS\s*=\s*vabesPaths\.logsDir/);
+  assert.ok(owlMerge >= 0, 'readOwlWorkspaceForPaths must be called');
+  assert.ok(logsAssign > owlMerge, 'readOwlWorkspaceForPaths must stand before LOGS assignment');
+  assert.match(
+    src,
+    /resolveVabesPaths\s*\(\s*\{[\s\S]*workspace:\s*\{[\s\S]*readOwlWorkspaceForPaths\s*\(/,
+  );
+});
