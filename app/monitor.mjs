@@ -17,6 +17,8 @@ import { createTelegramBotInbound } from './telegram-bot-inbound.mjs';
 import { createPdfReport, normalizeReportPeriod, selectReportData } from './pdf-report.mjs';
 import { compactReportMarkdown } from './lib/report-compact.mjs';
 import { createAttentionSettings, createAttentionIncidents, attentionDecisionEligible, appendAttentionHandoff } from './attention-settings.mjs';
+import { createDownRestartSettings } from './lib/down-restart-settings.mjs';
+import { applyDownRestartAlert, readDownRestartState, runDownRestartTick, writeDownRestartState } from './lib/monitor-down-restart.mjs';
 import { providerLimitLabel } from './provider-limit.mjs';
 import { resolveMonitorProviderLimit } from './lib/monitor-provider-limit.mjs';
 import { scheduledSilenceThresholdMinutes } from './lib/monitor-lane-silence.mjs';
@@ -355,6 +357,7 @@ function laneStatus(l, now, P) {
   const alerts = [];
   if (state === 'stuck') alerts.push({ level: 'red', text: `завис: ${note}`, action: 'restart' });
   if (power === 'down') alerts.push({ level: 'red', text: `остановлен: ${stopWhy}`, action: 'start' });
+  applyDownRestartAlert(alerts, l.n, downRestartUi, 'ru');
   if (power === 'off') alerts.push({ level: 'gray', text: 'выключен кнопкой', action: 'start' });
   if (power === 'hold') alerts.push({ level: 'gray', text: stopWhy, action: null });
   if (quotaWaiting) alerts.push({ level: 'amber', text: note, action: null, kind: 'provider-limit' });
@@ -385,6 +388,10 @@ function laneStatus(l, now, P) {
 //    повтор в течение 2 ч → HOLD (снимает только владелец). Пороги — lanes.json → guard.
 const GUARD = Object.assign({ burstIters: 6, burstMin: 30, shortIterMin: 4, repeatSame: 4, repeatBlocked: 3, autoStop: true, capMax: 200, capConfirm: 100, idleBackoff: true, idleBase: 30, idleMax: 180, staleDecisionHours: 4 }, cfg.guard || {});
 const attentionSettings = createAttentionSettings({ file: path.join(TMP, 'attention-policy.json'), defaultEnabled: GUARD.autoStop !== false && Number(GUARD.staleDecisionHours) > 0, defaultAfterMinutes: Number(GUARD.staleDecisionHours) > 0 ? Number(GUARD.staleDecisionHours) * 60 : 240 });
+const DOWN_RESTART_STATE = path.join(TMP, 'down-restart-state.json');
+const downRestartSettings = createDownRestartSettings({ file: path.join(TMP, 'down-restart.json'), fileDefaults: GUARD.downRestart });
+let downRestartUi = { enabled: false, byLane: {} };
+let downRestartState = readDownRestartState(DOWN_RESTART_STATE) || { downSince: {}, starts: {} };
 const guardEvents = []; const guardSeen = new Map();
 // 7.3.1: «то же самое» для сторожа = тот же тип + задача + то же доказательство (первый хеш коммита в строке итерации). Новый коммит — это прогресс, а не круг: раньше сторож останавливал кодера, который на каждой итерации делал новый коммит.
 const evidenceKey = (r) => { const m = String((r && r.raw) || '').match(/\b(?=[0-9a-f]*\d)[0-9a-f]{7,40}\b/i); return m ? m[0].slice(0, 7).toLowerCase() : ''; };
@@ -415,8 +422,48 @@ function guardCheck(l, results0, conf) {
   if (!burst && GUARD.repeatBlocked && tb.length === GUARD.repeatBlocked && tb.every((r) => r.type === 'BLOCKED' && r.item && r.item === tb[0].item) && (tb[tb.length - 1].t - tb[0].t) < 3 * 3600000) burst = `${GUARD.repeatBlocked} блока подряд на одной задаче (${tb[0].item}: ${tb[0].text}) — задача не по силам этому циклу`;
   return { dup, burst };
 }
+function downRestartLaneInput(l, now) {
+  const st = laneStatus(l, now);
+  const stopTxt = readText(path.join(l.dir, 'STOP'));
+  const P = parseLog(l);
+  const lastLine = P.lines.length ? P.lines[P.lines.length - 1].s : '';
+  return {
+    n: l.n,
+    power: st.power,
+    hasStop: !!(stopTxt && String(stopTxt).trim()),
+    hasRestart: fs.existsSync(path.join(l.dir, 'RESTART')),
+    state: st.state,
+    lastLogLine: lastLine,
+    lastLogAgeMs: P.mtime ? now - P.mtime : Number.POSITIVE_INFINITY,
+  };
+}
+function downRestartTick() {
+  const now = Date.now();
+  const settings = downRestartSettings.effectiveSettings();
+  const m = machine();
+  const out = runDownRestartTick({
+    lanes: cfg.lanes,
+    now,
+    settings,
+    state: downRestartState,
+    ramFreeGB: m.ramFreeGB,
+    laneInput: downRestartLaneInput,
+    launch,
+    slog,
+    appendOwnerLog,
+    guardEvents,
+    stampLocal,
+  });
+  downRestartState = out.state;
+  try { writeDownRestartState(DOWN_RESTART_STATE, downRestartState); } catch (e) { slog('down-restart state error ' + e.message); }
+  downRestartUi = out.ui;
+}
 function guardTick() {
-  if (!GUARD.autoStop) { try { escalateStaleDecisions(); } catch (e) { slog('escalate error ' + e.message); } return; }
+  if (!GUARD.autoStop) {
+    try { downRestartTick(); } catch (e) { slog('down-restart error ' + e.message); }
+    try { escalateStaleDecisions(); } catch (e) { slog('escalate error ' + e.message); }
+    return;
+  }
   for (const l of cfg.lanes) {
     try {
       const P = parseLog(l); const conf = readJson(path.join(l.dir, 'config.json')) || {};
@@ -433,6 +480,7 @@ function guardTick() {
   }
   try { idleBackoffTick(); } catch (e) { slog('idle backoff error ' + e.message); }
   try { restartFlagsTick(); } catch (e) { slog('restart flag error ' + e.message); }
+  try { downRestartTick(); } catch (e) { slog('down-restart error ' + e.message); }
   try { escalateStaleDecisions(); } catch (e) { slog('escalate error ' + e.message); }
 }
 setInterval(guardTick, 60000);
@@ -442,7 +490,7 @@ function writeBoardState() {
   try {
     const m = machine(); const now = Date.now();
     const lanes = cfg.lanes.map((l) => { const s = laneStatus(l, now); return { n: l.n, project: l.project, lane: l.lane, letter: l.letter, key: l.key, state: s.state, power: s.power, note: s.note, cap: s.cap, capUsed: s.capUsed, hopsToday: s.hopsToday, guard: s.guard || null, dir: l.dir }; });
-    const out = { at: new Date(now).toISOString(), atLocal: stampLocal(), version: VERSION, machine: { ramFreeGB: m.ramFreeGB, ramTotalGB: m.ramTotalGB, cpu: m.cpu, slots: m.slots }, heavyOk: m.ramFreeGB >= 4.5, lanes, guardEvents: guardEvents.slice(0, 10) };
+    const out = { at: new Date(now).toISOString(), atLocal: stampLocal(), version: VERSION, machine: { ramFreeGB: m.ramFreeGB, ramTotalGB: m.ramTotalGB, cpu: m.cpu, slots: m.slots }, heavyOk: m.ramFreeGB >= 4.5, lanes, guardEvents: guardEvents.slice(0, 10), downRestart: { enabled: downRestartSettings.publicStatus().enabled } };
     fs.mkdirSync(path.dirname(STATEFILE), { recursive: true }); fs.writeFileSync(STATEFILE, JSON.stringify(out, null, 2) + '\n');
   } catch (e) { slog('board-state error ' + e.message); }
 }
@@ -655,7 +703,7 @@ const statusSectioned = createIncrementalSectionedStatus({
           lanes,
           power,
           caps: { total: lanes.reduce((a, l) => a + (l.cap || 0), 0), used: lanes.reduce((a, l) => a + (l.capUsed || 0), 0) },
-          guard: { ...GUARD, events: guardEvents.slice(0, 10), dups: lanes.filter((l) => l.dup > 1).map((l) => l.n) },
+          guard: { ...GUARD, downRestart: downRestartSettings.publicStatus(), events: guardEvents.slice(0, 10), dups: lanes.filter((l) => l.dup > 1).map((l) => l.n) },
         };
       },
     },
@@ -1106,6 +1154,7 @@ function act(body) {
     case 'dedupe': return [l ? `${l.n} · ${l.lane}: ${dedupeLane(l)}` : 'нет цикла'];
     case 'attention-status': return [{ ok: true, attentionPolicy: attentionSettings.publicStatus() }];
     case 'attention-configure': return [attentionSettings.configure(body)];
+    case 'down-restart': return [downRestartSettings.configure(body)];
     case 'tg-status': return [{ ok: true, telegram: tgStatus() }];
     case 'tg-configure': return [telegram.configure(body)];
     case 'tg-verify': return [{ async: true, run: () => telegram.verify() }];
