@@ -232,6 +232,11 @@ function projectNavGroupForSub(subId) {
  */
 export function wrapProjectWorkspacePanel(subId, bodyHtml, ctx) {
   const esc = ctx.esc;
+  if (ctx.navV2) {
+    return `<div class="ppl-workspace-panel ppl-workspace-panel--v2" data-project-part="${esc(subId)}">
+    <div class="ppl-workspace-panel-inner">${bodyHtml}</div>
+  </div>`;
+  }
   const language = ctx.language === 'en' ? 'en' : 'ru';
   const meta = projectNavItemMeta(subId);
   const group = projectNavGroupForSub(subId);
@@ -260,6 +265,75 @@ export function wrapProjectWorkspacePanel(subId, bodyHtml, ctx) {
     </header>
     <div class="ppl-workspace-panel-inner">${bodyHtml}</div>
   </div>`;
+}
+
+export function renderProjectNavV2SectionTabs(navCtx, esc, language) {
+  const tabs = PROJECT_NAV_V2_SECTIONS.map((section) => {
+    const on = section.id === navCtx.section ? ' ppl-nav-v2-tab--on' : '';
+    const current = section.id === navCtx.section ? ' aria-current="true"' : '';
+    const label = trProject(language, section.label.ru, section.label.en);
+    const panel = section.tabs[0]?.panelSub || (section.id === 'materials' ? 'files' : section.id);
+    return `<button type="button" class="ppl-nav-v2-tab ppl-nav-v2-tab--section${on}" data-project-nav-v2-section="${esc(section.id)}" data-project-sub="${esc(panel)}"${current}>${esc(label)}</button>`;
+  }).join('');
+  return `<nav class="ppl-nav-v2-tabs ppl-nav-v2-tabs--sections" aria-label="${esc(trProject(language, 'Разделы проекта', 'Project sections'))}">${tabs}</nav>`;
+}
+
+export function renderProjectNavV2InnerTabs(section, navCtx, esc, language) {
+  if (!section?.tabs?.length) return '';
+  const tabs = section.tabs.map((tab) => {
+    const on = tab.id === navCtx.tab ? ' ppl-nav-v2-tab--on' : '';
+    const current = tab.id === navCtx.tab ? ' aria-current="true"' : '';
+    const label = trProject(language, tab.label.ru, tab.label.en);
+    return `<button type="button" class="ppl-nav-v2-tab ppl-nav-v2-tab--inner${on}" data-project-nav-v2-tab="${esc(tab.id)}" data-project-sub="${esc(tab.panelSub)}"${current}>${esc(label)}</button>`;
+  }).join('');
+  return `<nav class="ppl-nav-v2-tabs ppl-nav-v2-tabs--inner" aria-label="${esc(trProject(language, 'Вкладки раздела', 'Section tabs'))}">${tabs}</nav>`;
+}
+
+export function renderProjectCompactHeader(input, navCtx, esc, language) {
+  const bar = moduleBarModel(input.written, input.verified, language);
+  const section = PROJECT_NAV_V2_SECTIONS.find((s) => s.id === navCtx.section);
+  const purpose = section ? trProject(language, section.purpose.ru, section.purpose.en) : '';
+  return `<header class="ppl-header ppl-header--compact">
+    <p class="ppl-header-compact-line"><strong data-user-content>${esc(input.projectName)}</strong> · ${esc(trProject(language, 'проверено', 'verified'))} ${esc(bar.verifiedPct)}${input.target ? ` · ${esc(String(input.target))}` : ''}</p>
+    ${purpose ? `<p class="ppl-header-purpose mut">${esc(purpose)}</p>` : ''}
+  </header>`;
+}
+
+export function renderProjectNextActionsBlock(input, esc, language) {
+  const lanes = input.lanes || [];
+  const projectStatus = input.projectStatus || {};
+  const tasks = buildProjectTaskRows({ tasks: projectStatus.tasks || {}, decisions: projectStatus.decisions || [], lanes, plan: input.plan });
+  const [action] = nextActions({
+    language,
+    openAlerts: input.monitorNavState?.openAlerts ?? input.attention?.filter(row => row && row.level !== 'gray').length,
+    pendingAcceptance: input.pendingMergeCount,
+    hasTasks: tasks.length > 0,
+    allCyclesStopped: lanes.length > 0 && lanes.every(lane => lane.power === 'off' && lane.state === 'stopped'),
+    hasPlanModules: input.plan?.state === 'ok' ? collectPlanModules(input.plan, language).length > 0
+      : input.plan?.state === 'no-data' && ['missing-modules', 'modules.json-missing'].includes(input.plan.reason) ? false : undefined,
+  });
+  const age = input.projectRecord?.ageMin;
+  const freshness = Number.isFinite(age) ? trProject(language, `Статус обновлён ${age} мин назад`, `Status updated ${age} min ago`)
+    : trProject(language, 'Время обновления статуса недоступно', 'Status update time unavailable');
+  const actionTarget = action?.kind === 'cycles' ? 'data-project-nav-v2-power'
+    : action ? `data-project-sub="${esc(action.panelSub)}"` : '';
+  return `<section class="ppl-panel-body">
+    <p class="mut">${esc(freshness)}</p>
+    ${action ? `<button type="button" class="btn pri ppl-nav-v2-action" ${actionTarget}>${esc(action.label)}</button>` : ''}
+    <div class="ppl-now box"><h3>${esc(trProject(language, 'Задачи сейчас', 'Tasks now'))}</h3>
+      ${renderTasksNow(tasks.slice(0, 5), { esc, language })}
+      ${tasks.length > 5 ? `<button type="button" class="btn" data-project-sub="modules">${esc(trProject(language, 'Все задачи плана', 'All plan tasks'))}</button>` : ''}
+    </div>
+  </section>`;
+}
+
+export function renderProjectMaterialsSoonBlock(esc, language) {
+  const text = trProject(
+    language,
+    'Готовятся база знаний, ссылки на доказательства, назначение циклов и журнал проекта.',
+    'Project knowledge, evidence links, agent assignments and activity are in preparation.',
+  );
+  return `<details class="ppl-materials-soon"><summary>${esc(trProject(language, 'Скоро', 'Soon'))}</summary><p class="mut">${esc(text)}</p></details>`;
 }
 
 const PROJECT_SUB_IDS = new Set(PROJECT_WORKSPACE_NAV.map((item) => item.id));
@@ -438,7 +512,7 @@ export function renderProjectHeader(input) {
   const goal = input.goal ? String(input.goal) : '';
   const target = input.target ? String(input.target) : '';
   const instructions = projectInstructionsBlurb({ language, description: input.description, goal: input.goal });
-  const instructionsHtml = instructions
+  const instructionsHtml = instructions && !(input.navV2 && instructions === goal)
     ? `<p class="ppl-project-instructions"><span class="instructions-label">${esc(trProject(language, 'Инструкции', 'Instructions'))}</span> <span data-user-content>${esc(instructions)}</span></p>`
     : '';
   const blockersHtml = blockers.length
@@ -766,10 +840,10 @@ export function renderPlanLaunchPanel(ctx) {
       <h3>${esc(trProject(language, 'Задачи сейчас', 'Tasks now'))}</h3>
       ${renderTasksNow(taskRows, { esc, language })}
     </div>
-    ${ctx.loading ? '' : renderProjectModulesDashboard(ctx.plan, { esc, language })}
+    ${ctx.loading || ctx.navV2 ? '' : renderProjectModulesDashboard(ctx.plan, { esc, language })}
     <h3 class="ppl-section-title">${esc(trProject(language, 'Карта модулей', 'Module map'))}</h3>
     ${map}
-    ${renderLaunchTray(ctx.power || {}, { esc, language, draftCount: 0, lanes: ctx.lanes })}
+    ${ctx.navV2 ? '' : renderLaunchTray(ctx.power || {}, { esc, language, draftCount: 0, lanes: ctx.lanes })}
   </section>`;
 }
 
@@ -860,6 +934,7 @@ function renderAlertRow(item, ctx) {
  *   language?: 'ru' | 'en',
  *   projectKey?: string,
  *   attention?: unknown[],
+ *   monitorAvailability?: { alerts?: string, guard?: string },
  *   guardEvents?: unknown[],
  *   guardMeta?: { dups?: number[], burstIters?: number, burstMin?: number, repeatSame?: number, capMax?: number, capConfirm?: number },
  * }} ctx
@@ -875,7 +950,9 @@ export function renderProjectAlertsPanel(ctx) {
   const body =
     (at.length
       ? `<div class="box alr"><h3>${esc(trProject(language, `Тревоги: ${at.length}`, `Alerts: ${at.length}`))}</h3>${at.map((row) => renderAlertRow(row, ctx)).join('')}</div>`
-      : `<div class="box okline">✓ ${esc(trProject(language, 'Тревог нет — циклы проекта в норме', 'No alerts — project agents are healthy'))}</div>`) +
+      : ctx.monitorAvailability?.alerts === 'unavailable' || (ctx.navV2 && !Array.isArray(ctx.attention))
+        ? `<div class="box mut">${esc(trProject(language, 'Данные о тревогах проекта недоступны.', 'Project alert data is unavailable.'))}</div>`
+        : `<div class="box okline">✓ ${esc(trProject(language, 'Тревог нет — циклы проекта в норме', 'No alerts — project agents are healthy'))}</div>`) +
     (off.length
       ? `<div class="box"><h3>${esc(trProject(language, `Выключено вручную: ${off.length}`, `Manually off: ${off.length}`))}</h3>${off.map((row) => renderAlertRow(row, ctx)).join('')}</div>`
       : '');
@@ -886,7 +963,9 @@ export function renderProjectAlertsPanel(ctx) {
   );
   const guardBody = ev.length
     ? ev.map((e) => renderAlertRow({ level: 'orange', who: `${e.t ? String(e.t) : ''} · №${e.n} ${e.project || ''} · ${e.lane || ''}`, text: e.text, action: 'start', n: e.n }, ctx)).join('')
-    : `<div class="mut" style="font-size:12px">${esc(trProject(language, 'Срабатываний защиты по этому проекту не было.', 'No guard trips for this project.'))}</div>`;
+    : `<div class="mut" style="font-size:12px">${esc(ctx.monitorAvailability?.guard === 'unavailable' || (ctx.navV2 && !Array.isArray(ctx.guardEvents))
+      ? trProject(language, 'Данные журнала защиты недоступны.', 'Safeguard log data is unavailable.')
+      : trProject(language, 'Срабатываний защиты по этому проекту не было.', 'No guard trips for this project.'))}</div>`;
   const guardBox = `<div class="box"><h3>${esc(trProject(language, 'Защита от дурака', 'Safety guard'))}</h3><p class="mut" style="font-size:12.5px;line-height:1.55;margin-bottom:6px">${esc(guardHint)}</p>${guardBody}</div>`;
   return `<section class="ppl-panel-body ppl-alerts-defense" data-project-part="alerts">
     <p class="mut">${esc(trProject(language, 'Только тревоги и HOLD этого проекта. Общие тревоги «Компьютер» — в настройках и на главной.', 'Alerts for this project only. Machine-wide items stay on Home and in settings.'))}</p>
@@ -954,6 +1033,7 @@ function renderProjectNewsBlock(status, ctx) {
  *   power?: { lamp?: string, on?: number, total?: number } | null,
  *   lanes?: unknown[],
  *   feed?: unknown[],
+ *   monitorAvailability?: { reviews?: string },
  *   hm?: (t: unknown) => string,
  * }} ctx
  */
@@ -981,7 +1061,9 @@ export function renderProjectReviewsPanel(ctx) {
           (e) => `<div class="ev"><span class="t">${esc(ctx.hm ? ctx.hm(e.t) : '')}</span><span class="w" data-user-content>${esc(String(e.lane || ''))}</span><span class="ex"><span class="k ${esc(String(e.type))}">${esc(String(e.label || e.type))}</span> <span data-user-content>${esc(String(e.text || ''))}</span></span></div>`,
         )
         .join('')}</div>`
-    : `<p class="mut">${esc(trProject(language, 'Записей ревью и выпусков по проекту пока нет в ленте.', 'No review or release events for this project in the feed yet.'))}</p>`;
+    : `<p class="mut">${esc(ctx.monitorAvailability?.reviews === 'unavailable' || (ctx.navV2 && !Array.isArray(ctx.feed))
+      ? trProject(language, 'Лента ревью проекта недоступна.', 'The project review feed is unavailable.')
+      : trProject(language, 'Записей ревью и выпусков по проекту пока нет в ленте.', 'No review or release events for this project in the feed yet.'))}</p>`;
   const lanes = Array.isArray(ctx.lanes) ? ctx.lanes : [];
   const cycleHint =
     lanes.length > 0
@@ -2944,24 +3026,38 @@ export function renderPlanningPanel(ctx) {
  * Sticky bar: section nav toggle + back to project list (two buttons only).
  * @param {{ esc: (s: string) => string, language: 'ru' | 'en', sectionNavHidden?: boolean }} ctx
  */
-function renderProjectWorkspaceBar(ctx) {
+export function renderProjectWorkspaceBar(ctx) {
   const esc = ctx.esc;
   const language = ctx.language === 'en' ? 'en' : 'ru';
-  const sectionsLabel = trProject(language, 'Разделы проекта', 'Project sections');
-  const backLabel = trProject(language, 'Назад — все проекты', 'Back — all projects');
-  const homeLabel = trProject(language, 'На главную табло', 'Dashboard home');
+  const backLabel = ctx.navV2 ? trProject(language, 'Проекты', 'Projects') : trProject(language, 'Назад — все проекты', 'Back — all projects');
+  const chatLabel = trProject(language, 'Чат проекта', 'Project chat');
   const barLabel = trProject(language, 'Навигация проекта', 'Project navigation');
+  const v2Switch = `<label class="ppl-nav-v2-switch"><input type="checkbox" data-project-nav-v2-toggle${ctx.navV2 ? ' checked' : ''}><span>${esc(trProject(language, 'Новый вид разделов', 'New section layout'))}</span></label>`;
+  if (ctx.navV2) {
+    return `<nav class="ppl-workspace-bar ppl-workspace-bar--v2" aria-label="${esc(barLabel)}">
+    <button type="button" class="ppl-workspace-bar__btn ppl-workspace-bar__btn--back" data-project-back title="${esc(backLabel)}"><span class="ppl-workspace-bar__back-glyph" aria-hidden="true">←</span><span>${esc(backLabel)}</span></button>
+    <button type="button" class="ppl-workspace-bar__btn" data-project-open-chats title="${esc(chatLabel)}">${esc(chatLabel)}</button>
+    ${ctx.lanes?.length ? `<button type="button" class="ppl-workspace-bar__btn" data-project-nav-v2-power>${esc(trProject(language, 'Управление циклами', 'Agent controls'))}</button>` : ''}
+    ${v2Switch}
+  </nav>`;
+  }
+  const sectionsLabel = trProject(language, 'Разделы проекта', 'Project sections');
+  const homeLabel = trProject(language, 'На главную табло', 'Dashboard home');
   return `<nav class="ppl-workspace-bar" aria-label="${esc(barLabel)}">
     <button type="button" class="ppl-workspace-bar__btn ppl-workspace-bar__btn--sections" data-ppl-section-menu aria-pressed="${ctx.sectionNavHidden ? 'false' : 'true'}" title="${esc(sectionsLabel)}"><span class="ppl-workspace-bar__sections-glyph" aria-hidden="true">☰</span><span>${esc(sectionsLabel)}</span></button>
     <button type="button" class="ppl-workspace-bar__btn ppl-workspace-bar__btn--back" data-project-back title="${esc(backLabel)}"><span class="ppl-workspace-bar__back-glyph" aria-hidden="true">←</span><span>${esc(backLabel)}</span></button>
     <button type="button" class="ppl-workspace-bar__btn ppl-workspace-bar__btn--home" data-project-exit-home title="${esc(homeLabel)}"><span class="ppl-workspace-bar__back-glyph" aria-hidden="true">⌂</span><span>${esc(homeLabel)}</span></button>
+    ${v2Switch}
   </nav>`;
 }
 
 export function renderProjectWorkspace(input) {
   const esc = input.esc;
   const language = input.language === 'en' ? 'en' : 'ru';
-  const activeSub = normalizeProjectSub(input.activeSub);
+  const navV2 = input.navV2 === true;
+  const sub = input.activeSub === 'module-card' && !input.moduleId ? 'modules' : input.activeSub;
+  const navCtx = navV2 ? resolveLegacyProjectSub(sub) : null;
+  const activeSub = navCtx?.panelSub || normalizeProjectSub(input.activeSub);
   const planRec = input.plan && typeof input.plan === 'object' ? input.plan : null;
   const totals = planRec && planRec.state !== 'no-data' ? planRec.totals : {};
   const planTarget =
@@ -2973,6 +3069,7 @@ export function renderProjectWorkspace(input) {
   const header = renderProjectHeader({
     esc,
     language,
+    navV2,
     projectName: input.projectName,
     goal: input.goal,
     description: input.description,
@@ -2983,7 +3080,11 @@ export function renderProjectWorkspace(input) {
     stallHints,
   });
   let body;
-  if (activeSub === 'planning') {
+  if (activeSub === 'overview') {
+    body = renderProjectNextActionsBlock(input, esc, language);
+  } else if (activeSub === 'scope') {
+    body = planRec?.state === 'ok' ? renderScopeSummary(planRec, { esc, language }) : renderPlanMap(planRec, { esc, language });
+  } else if (activeSub === 'planning') {
     body = renderPlanningPanel({
       esc,
       language,
@@ -3007,7 +3108,7 @@ export function renderProjectWorkspace(input) {
       planningChatThreads: input.planningChatThreads,
       planningChatThreadsSaved: input.planningChatThreadsSaved,
     });
-  } else if (activeSub === 'plan' || activeSub === 'plan-launch') {
+  } else if (activeSub === 'plan' || activeSub === 'plan-launch' || activeSub === 'modules') {
     body = renderPlanLaunchPanel({
       esc,
       language,
@@ -3017,6 +3118,7 @@ export function renderProjectWorkspace(input) {
       taskFilter: input.taskFilter,
       projectStatus: input.projectStatus,
       lanes: input.lanes,
+      navV2,
     });
   } else if (activeSub === 'module-card') {
     body = renderModuleCardPanel(input.plan, input.moduleId, { esc, language, navV2: input.navV2, projectKey: input.projectKey, projectStatus: input.projectStatus, lanes: input.lanes });
@@ -3050,6 +3152,8 @@ export function renderProjectWorkspace(input) {
       attention: input.attention,
       guardEvents: input.guardEvents,
       guardMeta: input.guardMeta,
+      monitorAvailability: input.monitorFeed?.availability,
+      navV2,
     });
   } else if (activeSub === 'reviews') {
     body = renderProjectReviewsPanel({
@@ -3062,7 +3166,9 @@ export function renderProjectWorkspace(input) {
       power: input.power,
       lanes: input.lanes,
       feed: input.feed,
+      monitorAvailability: input.monitorFeed?.availability,
       hm: input.hm,
+      navV2,
     });
   } else if (activeSub === 'standards') {
     body = renderProjectStandardsPanel(input.plan, { esc, language });
@@ -3084,26 +3190,63 @@ export function renderProjectWorkspace(input) {
   } else {
     body = renderSubsectionStub(activeSub, { esc, language, plan: input.plan, moduleId: input.moduleId });
   }
-  body = wrapProjectControlPanel(activeSub, body, { esc, language });
-  body = wrapProjectWorkspacePanel(activeSub, body, { esc, language });
-  const sideRail = renderProjectSideRail({
-    esc,
-    language,
-    projectKey: input.projectKey,
-    projectName: input.projectName,
-    goal: input.goal,
-    description: input.description,
-    folderPath: input.folderPath,
-    repository: input.repository,
-    plan: input.plan,
-    activeSub,
-    navGroupsExpanded: input.navGroupsExpanded,
-  });
+  if (!navV2) body = wrapProjectControlPanel(activeSub, body, { esc, language });
+  body = wrapProjectWorkspacePanel(activeSub, body, { esc, language, navV2 });
+  const sideRail = navV2
+    ? ''
+    : renderProjectSideRail({
+        esc,
+        language,
+        projectKey: input.projectKey,
+        projectName: input.projectName,
+        goal: input.goal,
+        description: input.description,
+        folderPath: input.folderPath,
+        repository: input.repository,
+        plan: input.plan,
+        activeSub,
+        navGroupsExpanded: input.navGroupsExpanded,
+      });
   const workspaceBar = renderProjectWorkspaceBar({
     esc,
     language,
     sectionNavHidden: !!input.planningFocusPane,
+    navV2,
+    lanes: input.lanes,
   });
+  if (navV2) {
+    const sectionDef = PROJECT_NAV_V2_SECTIONS.find((s) => s.id === navCtx.section);
+    const sectionTabs = renderProjectNavV2SectionTabs(navCtx, esc, language);
+    const innerTabs = renderProjectNavV2InnerTabs(sectionDef, navCtx, esc, language);
+    const mainHeader =
+      navCtx.section === 'overview'
+        ? header
+        : renderProjectCompactHeader(
+            {
+              projectName: input.projectName,
+              written: totals?.written ?? null,
+              verified: totals?.verified ?? null,
+              target: planTarget,
+            },
+            navCtx,
+            esc,
+            language,
+          );
+    const materialsSoon =
+      navCtx.section === 'materials' && activeSub === 'files' ? renderProjectMaterialsSoonBlock(esc, language) : '';
+    const layoutCls = navV2 ? 'ppl-workspace-layout ppl-workspace-layout--v2' : 'ppl-workspace-layout';
+    return `<div class="ppl-shell ppl-shell--nav-v2" data-project-key="${esc(input.projectKey)}" data-project-nav-v2="1">
+    ${workspaceBar}
+    ${sectionTabs}
+    ${innerTabs}
+    <div class="${layoutCls}">
+      <div class="ppl-workspace-main">
+        ${mainHeader}
+        <div class="ppl-panel" tabindex="-1">${body}${materialsSoon}</div>
+      </div>
+    </div>
+  </div>`;
+  }
   return `<div class="ppl-shell" data-project-key="${esc(input.projectKey)}">
     ${workspaceBar}
     <div class="ppl-workspace-layout">
