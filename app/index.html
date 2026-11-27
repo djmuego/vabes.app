@@ -18896,7 +18896,7 @@ function renderChatsHubPage(ctx) {
     ? `<form class="chats-vsc-root-setup" data-chats-root-setup>
         <strong>${esc(projectsRoot.projectsRoot ? tr(language, 'Папка проектов не найдена', 'Projects folder not found') : tr(language, 'Назначь папку проектов', 'Set your projects folder'))}</strong>
         <p>${esc(tr(language, 'Папка, где лежат все твои проекты. Vabes откроет её как «Все проекты» в файлах и терминале. Потом её можно поменять в «Настройки → Подключения».', 'The folder that holds all your projects. Vabes opens it as «All projects» in Files and Terminal. You can change it later in Settings → Connections.'))}</p>
-        <div class="chats-vsc-root-setup-row"><input type="text" data-chats-root-input spellcheck="false" autocomplete="off" value="${esc(projectsRoot.projectsRoot || projectsRoot.suggested || '')}" placeholder="D:\\project" aria-label="${esc(tr(language, 'Папка проектов', 'Projects folder'))}"><button type="submit">${esc(tr(language, 'Сохранить', 'Save'))}</button></div>
+        <div class="chats-vsc-root-setup-row"><input type="text" data-chats-root-input spellcheck="false" autocomplete="off" value="${esc(projectsRoot.projectsRoot || projectsRoot.suggested || '')}" placeholder="C:\\Projects" aria-label="${esc(tr(language, 'Папка проектов', 'Projects folder'))}"><button type="submit">${esc(tr(language, 'Сохранить', 'Save'))}</button></div>
         <p class="chats-vsc-root-setup-status" data-chats-root-status role="status"></p>
       </form>`
     : '';
@@ -25039,7 +25039,7 @@ function logsBody(){
   <div class="acts" style="margin:10px 0"><button class="btn pri" data-lact="sync">⟳ Собрать сейчас</button><button class="btn" data-lact="export">⬇ Выгрузить архив…</button><button class="btn" data-lact="open">Папка логов</button>${e&&e.zip?`<button class="btn" data-lact="openexp">Последний архив</button>`:''}</div>
   ${e?`<div class="prow"><span class="grow">${e.state==='running'?'⏳ Идёт выгрузка архива…':e.state==='done'?`Архив готов ${hm(new Date(e.at))}: ${num(e.files,0)} файлов за ${e.days} дн.`:e.state==='error'?'❌ Ошибка выгрузки: '+esc(e.message||''):''}</span></div>`:''}
   <h4 class="ph4">Источники</h4>${rows}
-  <div class="mut" style="font-size:12px;margin-top:8px">Папка: <code>D:\\project\\logs</code>. Ключи и входы не копируются; в архивах ключи маскируются.</div>`;
+  <div class="mut" style="font-size:12px;margin-top:8px">Папка: <code>${esc(L.root||'')}</code>. Ключи и входы не копируются; в архивах ключи маскируются.</div>`;
 }
 function tgBody(){
   const t=D.telegram||{},text=(ru,en)=>LANG==='en'?en:ru,on=t.enabled??!!t.daily;
@@ -25077,7 +25077,7 @@ function aEvents(){
 function renderArchive(){
   const pills=(name,list,cur,key)=>`<span class="grp"><span class="lbl">${name}</span>${list.map(([k,t])=>`<button class="pill ${cur===k?'on':''}" data-a="${key}" data-v="${k}">${esc(t)}</button>`).join('')}</span>`;
   $('abar').innerHTML=pills('Период',[[1,'сегодня'],[7,'7 дней'],[14,'14 дней'],[30,'30 дней']],A.from?null:A.days,'days')+pills('Проект',[['all','все'],...projectPowerList().filter(item=>item.key!=='all').map(item=>[item.key,item.name])],A.proj,'proj')+pills('Что',Object.entries(KINDS).map(([k,v])=>[k,v[0]]),A.kind,'kind')+pills('Нейросеть',[['all','все'],['cursor','Cursor'],['codex','Codex'],['claude','Claude']],A.vendor,'vendor')
-   +reportRangeControls()+`<span class="spacer"></span><input type="text" id="aq" placeholder="Поиск: задача, слово…" value="${esc(A.q)}"><button class="btn" data-ax="copy" title="Скопировать сводку текстом — для письма или чата">Скопировать сводку</button><button class="btn" data-ax="save" title="Сохранить отчёт за период в D:\\project\\logs\\_reports-archive">Сохранить .md</button><button class="btn" data-ax="print" title="Печать или сохранить в PDF">Печать</button><button class="btn" data-ax="pdf">${LANG==='en'?'Download PDF':'Скачать PDF'}</button><button class="btn pri" data-ax="tg" title="Отправить сводку за период в Telegram руководству">✈ PDF в Telegram</button>`;
+   +reportRangeControls()+`<span class="spacer"></span><input type="text" id="aq" placeholder="Поиск: задача, слово…" value="${esc(A.q)}"><button class="btn" data-ax="copy" title="Скопировать сводку текстом — для письма или чата">Скопировать сводку</button><button class="btn" data-ax="save" title="Сохранить отчёт за период в ${esc((D.logs&&D.logs.root)||'logs')}\\_reports-archive">Сохранить .md</button><button class="btn" data-ax="print" title="Печать или сохранить в PDF">Печать</button><button class="btn" data-ax="pdf">${LANG==='en'?'Download PDF':'Скачать PDF'}</button><button class="btn pri" data-ax="tg" title="Отправить сводку за период в Telegram руководству">✈ PDF в Telegram</button>`;
   if(!H){$('astats').innerHTML='';$('achart').innerHTML='';$('atable').innerHTML='<div class="loading-state" role="status">Загрузка…</div>';return}
   const ev=aEvents(); const all=H.events.filter(e=>(A.proj==='all'||e.key===A.proj)&&(A.vendor==='all'||e.vendor===A.vendor)&&(!A.day||e.date===A.day));
   const PR=projectPowerList().filter(item=>item.key!=='all').map(item=>[item.key,item.name]).filter(([k])=>A.proj==='all'||k===A.proj);
@@ -25619,7 +25619,7 @@ const UI_EN={
  'Красное — требует действия, жёлтое — присмотреться, серое — выключено вручную':'Red needs action. Amber needs attention. Gray means manually stopped.',
  'Что сделано по дням, проектам и нейросетям — для тебя и для руководства':'Completed work by day, project, and AI provider',
  'Где и сколько съедено — только по честным данным от нейросетей':'Token usage from reported provider data, without estimates',
- 'Автосбор в D:\\project\\logs каждые 15 минут, архив за N дней — одной кнопкой':'Logs collected every 15 minutes. Export a date range in one click.',
+ 'Автосбор в папку логов каждые 15 минут, архив за N дней — одной кнопкой':'Logs collected every 15 minutes. Export a date range in one click.',
  'Все кнопки папки _ПУЛЬТ, лимиты, защита, Telegram':'Agent controls, applications, limits, safeguards, and Telegram',
  'Цифры 0–9 — разделы.':'Keys 1–9 switch sections.','Esc — закрыть окно.':'Esc closes the current window.','Обновление каждые 5 секунд.':'Updates every 5 seconds.',
  'Свернуть меню':'Collapse menu','Развернуть меню':'Expand menu','Открыть меню':'Open menu','Закрыть меню':'Close menu','Разделы табло':'Dashboard sections',
@@ -26578,7 +26578,7 @@ function renderSettings(){
 function renderProjectsRootSettings(){
  const form=$('projectsRootForm');if(!form)return;const tx=(ru,en)=>LANG==='en'?en:ru;
  $('settingsProjectsRootTitle').textContent=tx('Папка проектов','Projects folder');
- $('settingProjectsRootNote').textContent=tx('Где лежат все твои проекты, например D:\\project. В чате Vabes она открывается как «Все проекты» в файлах и терминале.','Where all your projects live, for example D:\\project. In the Vabes chat it opens as «All projects» in Files and Terminal.');
+ $('settingProjectsRootNote').textContent=tx('Где лежат все твои проекты, например C:\\Projects. В чате Vabes она открывается как «Все проекты» в файлах и терминале.','Where all your projects live, for example C:\\Projects. In the Vabes chat it opens as «All projects» in Files and Terminal.');
  $('settingProjectsRootLabel').textContent=tx('Путь к папке','Folder path');$('settingProjectsHiddenLabel').textContent=tx('Скрыть папки','Hide folders');
  $('settingProjectsRootSuggest').textContent=tx('Подставить','Suggest');$('settingProjectsRootSave').textContent=tx('Сохранить','Save');
  const ws=CHATS_PROJECTS_ROOT;
