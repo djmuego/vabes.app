@@ -5,6 +5,7 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { once } from 'node:events';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import test from 'node:test';
 import { randomBytes } from 'node:crypto';
 import { createAccountAuth } from './account-auth.mjs';
@@ -14,6 +15,8 @@ import { createDeviceIdentity } from './license/device-identity.mjs';
 import { createLicenseObserveRuntime } from './license/license-observe.mjs';
 import { buildMonitorAccountLicense } from './monitor-account-license.mjs';
 import { startWebmoonMockServer } from '../../tools/webmoon-mock.mjs';
+
+const repoRoot = join(fileURLToPath(new URL('.', import.meta.url)), '..', '..');
 
 test('account webmoon link routes end-to-end with configured stub', async () => {
   let handle;
@@ -80,6 +83,12 @@ test('account API link start and claim against HTTPS mock', async (t) => {
   const prevTls = process.env.NODE_TLS_REJECT_UNAUTHORIZED;
   process.env.NODE_TLS_REJECT_UNAUTHORIZED = '0';
   t.after(() => { process.env.NODE_TLS_REJECT_UNAUTHORIZED = prevTls; });
+  const prevDevLicense = process.env.VABES_DEV_LICENSE;
+  process.env.VABES_DEV_LICENSE = '1';
+  t.after(() => {
+    if (prevDevLicense === undefined) delete process.env.VABES_DEV_LICENSE;
+    else process.env.VABES_DEV_LICENSE = prevDevLicense;
+  });
 
   const { privateKey, publicKey } = generateKeyPairSync('ed25519');
   const deviceIdentity = createDeviceIdentity({
@@ -101,7 +110,7 @@ test('account API link start and claim against HTTPS mock', async (t) => {
 
   const licenseObserve = createLicenseObserveRuntime({
     owlDir,
-    repoRoot: process.cwd(),
+    repoRoot,
     deviceFingerprintHash: fp.hash,
     deviceKeyThumbprint: dkt.thumbprint,
     nowSec: () => 1_700_000_000,
@@ -111,7 +120,7 @@ test('account API link start and claim against HTTPS mock', async (t) => {
     deviceIdentity,
     licenseObserve,
     owlDir,
-    repoRoot: process.cwd(),
+    repoRoot,
     getDeviceFingerprintHash: () => fp.hash,
     getDeviceKeyThumbprint: () => dkt.thumbprint,
   });
