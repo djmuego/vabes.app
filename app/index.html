@@ -21946,13 +21946,6 @@ let CHATS_VOICE=null;
 let CHATS_VOICE_MODE=null;
 let CHATS_VOICE_CALL=null,CHATS_VOICE_TURN=null;
 let CHATS_VOICE_CHAT=null,CHATS_TTS_BRIDGE=null,CHATS_VOICE_ERROR='',CHATS_VOICE_LATENCY=null;
-function applyOwlVoiceTiming(r){
- try{
-  const lat=chatsVoiceLatencyTracker();
-  if(!lat||!r?.voiceTiming||typeof r.voiceTiming!=='object')return;
-  lat.setServerDurations(r.voiceTiming);
- }catch{}
-}
 function chatsVoiceLatencyTracker(){
  if(CHATS_VOICE_LATENCY)return CHATS_VOICE_LATENCY;
  const make=globalThis.VabesChatsHub?.createChatsVoiceLatencyTracker;
@@ -23703,13 +23696,13 @@ async function submitProjectPlanningMessage(key,bundle,{projectOnly=false}={}){
    return true;
   }
   if(!r||r.ok===false){
-   applyOwlVoiceTiming(r);
+   try{const lat=chatsVoiceLatencyTracker();if(lat&&r?.voiceTiming&&typeof r.voiceTiming==='object')lat.setServerDurations(r.voiceTiming);}catch{}
    try{chatsVoiceLatencyTracker()?.mark('answerComplete');}catch{}
    const errorText=r?.message||(LANG==='en'?'The board did not answer.':'Табло не ответило.');
    pushProjectPlanningMessage(key,{role:'system',text:errorText,warning:r?.error||null},threadId);
    speakChatsVoiceTurn(voiceTurn,errorText);
   }else{
-   applyOwlVoiceTiming(r);
+   try{const lat=chatsVoiceLatencyTracker();if(lat&&r?.voiceTiming&&typeof r.voiceTiming==='object')lat.setServerDurations(r.voiceTiming);}catch{}
    try{chatsVoiceLatencyTracker()?.mark('answerComplete');}catch{}
    const planCh=(selectedProvider||loadPlanningChannel(key)||'cursor').toLowerCase();
    let replyText=normalizePlanningAssistantReply(String(r.reply||'').trim());
