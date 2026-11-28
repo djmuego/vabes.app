@@ -7,6 +7,7 @@ import { sessionTokenRouteAllowed } from './monitor-session-token-route.mjs';
 import { conversationApiEnabled, CONV_API_PATHS } from './monitor-conversation-api.mjs';
 import { handleDiagnosticsApi } from './monitor-diagnostics-api.mjs';
 import { parseStatusSectionQuery, pickStatusSections } from './monitor-status-sections.mjs';
+import { CSP_REPORT_ONLY_POLICY, handleMonitorCspReportApi } from './monitor-csp-report-api.mjs';
 
 const PORT = 7090;
 const TOKEN = 'host-gate-fixture-token';
@@ -74,6 +75,8 @@ function loadMonitorRequestHandler() {
     handlePlanningChatState: noopAsync,
     planningPassport: { handle: noopAsync },
     handleMonitorPowerPolicyApi: noopAsync,
+    handleMonitorCspReportApi,
+    CSP_REPORT_ONLY_POLICY,
     powerPolicy: {},
     serveHashedAsset: noop,
     serveMascotRequest: noop,

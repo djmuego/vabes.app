@@ -96,11 +96,13 @@ import { writeJsonAtomicSync } from './lib/fs-disk-full.mjs';
 import { createStatusVersionStream } from './lib/monitor-status-stream.mjs';
 import { createMonitorLoopLag } from './lib/monitor-loop-lag.mjs';
 import { handleDiagnosticsApi } from './lib/monitor-diagnostics-api.mjs';
+import { CSP_REPORT_ONLY_POLICY, handleMonitorCspReportApi } from './lib/monitor-csp-report-api.mjs';
 import { resolveMonitorLanesFile } from './lib/monitor-lanes-path.mjs';
 import { defaultOwlDir, parentOfCodeRoot, readOwlWorkspaceForPaths, resolveVabesPaths } from './lib/paths.mjs';
 function spawn(cmd, args, opts) { const c = rawSpawn(cmd, args, opts); c.on('error', (e) => { console.error('spawn error', cmd, e.message); slog(`spawn error ${cmd}: ${e.message}`); }); return c; }
 
 const here = path.dirname(fileURLToPath(import.meta.url));
+const CSP_REPORT_PATH = path.join(here, '.tmp', 'csp-report.jsonl');
 const annotateStatic = createMonitorAnnotateStatic(here);
 const audioGallery = createAudioGallery({appDir:here,soundDir:path.join(here,'..','widget','sounds')});
 const owlDirEarly = defaultOwlDir(process.env);
@@ -2221,10 +2223,19 @@ const server = http.createServer((req, res) => {
     if (req.method === 'GET' && (req.url === '/' || req.url.startsWith('/?'))) {
       const inm = req.headers['if-none-match'];
       const { body, etag } = pageHtmlCache.get();
-      const headers = { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache', 'x-frame-options': 'SAMEORIGIN', etag };
+      const headers = {
+        'content-type': 'text/html; charset=utf-8',
+        'cache-control': 'no-cache',
+        'x-frame-options': 'SAMEORIGIN',
+        'content-security-policy-report-only': CSP_REPORT_ONLY_POLICY,
+        etag,
+      };
       if (inm && etag && inm === etag) { res.writeHead(304, headers); return res.end(); }
       res.writeHead(200, headers);
       return res.end(body);
+    }
+    if (req.url?.split('?')[0] === '/api/csp-report' && req.method === 'POST') {
+      return void handleMonitorCspReportApi(req, res, { port: PORT, reportPath: CSP_REPORT_PATH });
     }
     if (req.url === '/api/owl' && req.method === 'POST') return owlRoute(req, res);
     if (req.url === '/api/control' && req.method === 'POST') {

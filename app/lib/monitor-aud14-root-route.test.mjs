@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { hostAllowed } from './local-request-auth.mjs';
 import { createMonitorHtmlCache } from './monitor-html-cache.mjs';
 import { serveHashedAsset, shortFileHash } from './hashed-assets.mjs';
+import { CSP_REPORT_ONLY_POLICY, handleMonitorCspReportApi } from './monitor-csp-report-api.mjs';
 
 let boundPort = 7091;
 const TOKEN = 'aud14-route-fixture-token';
@@ -45,6 +46,8 @@ function loadRootAndAssetHandler() {
     handleChatFiles: noopAsync,
     handlePlanningChatState: noopAsync,
     handleMonitorPowerPolicyApi: noopAsync,
+    handleMonitorCspReportApi,
+    CSP_REPORT_ONLY_POLICY,
     handleMonitorProjectCleanupApi: noopAsync,
     planningPassport: { handle: noopAsync },
     dashboardMessageTts: { handle: noopAsync, close: () => {} },
