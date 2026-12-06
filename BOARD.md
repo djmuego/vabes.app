@@ -5,3 +5,5 @@
 - 2026-12-06T22:15+08:00 READY FOR REVIEW codex/night-smoke-0612 9c4b5af4c8e2e2eea2f760739305e9a233f1c18e reviewer: unassigned (project.md names no reviewer); NSMOKE-0612 iteration 2 receipt and clean status verified; root queue synchronization remains a planner action.
 - 2026-12-06T22:15+08:00 RELEASE NSMOKE-0612 night-codex Vabes; iteration 2.
 - 2026-12-06T22:18+08:00 CLAIM NSMOKE-0612 night-codex Vabes; iteration 3 revalidation of the first unchecked root queue entry; existing isolated worktree; root queue synchronization remains a planner action.
+- 2026-12-06T22:18+08:00 READY FOR REVIEW codex/night-smoke-0612 b3588b6cac8946d057dafb7d37143254c7e59860 reviewer: unassigned (project.md names no reviewer); NSMOKE-0612 iteration 3 receipt, origin/main ancestry and clean status verified; local only; root queue synchronization remains a planner action.
+- 2026-12-06T22:18+08:00 RELEASE NSMOKE-0612 night-codex Vabes; iteration 3.
