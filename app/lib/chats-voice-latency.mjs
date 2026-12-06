@@ -99,19 +99,18 @@ export function createChatsVoiceLatencyTracker(options = {}) {
       ...extra,
     };
     fillServerOnly(body, serverDurations);
-    serverDurations = null;
     for (const key of Object.keys(body)) {
       if (!['turnId', 'engine', 'outcome', 'ttsChunks', ...DURATION_KEYS].includes(key)) delete body[key];
     }
+    // Clear the turn before the await so a concurrent idle/playing finish cannot post the same turnId twice.
+    reset();
     const response = await request('/api/voice-latency-turn', {
       method: 'POST',
       cache: 'no-store',
       headers: { 'content-type': 'application/json', 'x-loops-token': token },
       body: JSON.stringify(body),
     });
-    const result = response.ok;
-    reset();
-    return { ok: result };
+    return { ok: response.ok };
   }
 
   return { mark, finish, reset, setServerDurations, get turnId() { return turnId; } };

@@ -130,6 +130,8 @@ test('planning CLI success returns voiceTiming durations without reply text', ()
     assert.equal(typeof r.voiceTiming.dCliStartMs, 'number');
     assert.equal(typeof r.voiceTiming.dAnswerMs, 'number');
     assert.equal(r.voiceTiming.transcript, undefined);
+    // Sync path has no streaming, so no first-output duration may be reported.
+    assert.equal(r.voiceTiming.dFirstOutputMs, undefined);
   } finally {
     setPlanningArchitectCliSpawnForTests(null);
   }

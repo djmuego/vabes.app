@@ -21993,7 +21993,7 @@ function getChatsTtsBridge(){
    try{
     const lat=chatsVoiceLatencyTracker();
     if(lat&&event?.state==='preparing')lat.mark('ttsRequest');
-    if(lat&&event?.state==='playing'){lat.mark('audioReady');lat.mark('playing');lat.finish(event?.code?'fail':'ok',{ttsChunks:event?.chunks||1}).catch(()=>{});}
+    if(lat&&event?.state==='playing'&&lat.turnId){lat.mark('audioReady');lat.mark('playing');lat.finish(event?.code?'fail':'ok',{ttsChunks:event?.chunks||1}).catch(()=>{});}
     if(lat&&event?.state==='error')lat.finish('fail').catch(()=>{});
     if(lat&&event?.state==='idle'&&event?.latencyOutcome&&lat.turnId)lat.finish(event.latencyOutcome,{ttsChunks:event?.chunks||0}).catch(()=>{});
    }catch{}
