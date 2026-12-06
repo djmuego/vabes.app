@@ -794,6 +794,7 @@ function powerClass(power) {
  *   capUsed?: number | null,
  *   taskItem?: string,
  *   taskLabel?: string,
+ *   assignment?: { moduleId?: string, moduleTitle?: string, taskId?: string, paths?: string[] },
  * }} lane
  * @param {{ esc: (s: string) => string, language?: 'ru' | 'en' }} ctx
  */
@@ -818,10 +819,29 @@ export function renderProjectCycleRow(lane, ctx) {
       <b class="ppl-cycle-lane" data-user-content>${esc(String(lane.lane || ''))}</b>
       <span class="ppl-cycle-meta mut">${esc([lane.vendor, lane.model].filter(Boolean).join(' · '))}</span>
     </div>
-    <div class="ppl-cycle-now">${note}</div>
+    <div class="ppl-cycle-now">${note}${renderCycleAssignment(lane, ctx)}</div>
     <div class="ppl-cycle-cap" title="${esc(trProject(language, 'Итерации сегодня', 'Iterations today'))}">${esc(cap)}</div>
     <button type="button" class="btn ppl-cycle-open" data-lane-open="${esc(String(n))}">${esc(trProject(language, 'Окно', 'Open'))}</button>
   </article>`;
+}
+
+/** Render saved assignment independently of the current runtime task. */
+function renderCycleAssignment(lane, ctx) {
+  const assignment = lane?.assignment;
+  if (!assignment || typeof assignment !== 'object') return '';
+  const language = ctx.language === 'en' ? 'en' : 'ru';
+  const text = value => typeof value === 'string' ? value.trim() : '';
+  const module = text(assignment.moduleTitle) || text(assignment.moduleId);
+  const task = text(assignment.taskId);
+  const paths = Array.isArray(assignment.paths) ? assignment.paths.map(text).filter(Boolean) : [];
+  if (!module && !task && !paths.length) return '';
+  const parts = [
+    module ? `${trProject(language, 'Модуль', 'Module')}: ${module}` : '',
+    task ? `${trProject(language, 'Задача', 'Task')}: ${task}` : '',
+    paths.length ? `${trProject(language, 'Пути', 'Paths')}: ${paths.join(', ')}`
+      : trProject(language, 'Пути не указаны', 'Paths not specified'),
+  ].filter(Boolean);
+  return `<div class="mut" data-project-cycle-assignment style="overflow-wrap:anywhere" data-user-content>${ctx.esc(parts.join(' · '))}</div>`;
 }
 
 /**
@@ -1014,9 +1034,10 @@ export function renderProjectCyclesPanel(ctx) {
         if (!full) return renderProjectCycleRow(lane, ctx);
         const module = lane.taskItem ? buildProjectTaskRows({ lanes: [lane], plan: ctx.plan })[0] : null;
         const moduleLabel = module?.moduleTitle || '';
-        return `<div class="ppl-cycle-card">${ctx.renderCycleCard(lane)}${moduleLabel
+        const assignment = renderCycleAssignment(lane, ctx);
+        return `<div class="ppl-cycle-card">${ctx.renderCycleCard(lane)}${assignment || (moduleLabel
           ? `<p class="mut">${esc(trProject(language, 'Модуль', 'Module'))} · ${esc(moduleLabel)}</p>`
-          : ''}</div>`;
+          : '')}</div>`;
       }).join('')}</div>`
     : `<p class="ppl-empty mut">${esc(trProject(language, 'У этого проекта пока нет циклов.', 'This project has no agents yet.'))}</p>`;
   return `<section class="ppl-panel-body ppl-cycles" data-project-part="cycles">

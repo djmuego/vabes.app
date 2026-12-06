@@ -453,6 +453,89 @@ test('renderProjectCyclesPanel lists lanes', () => {
   assert.match(html, /data-tog="14"/);
 });
 
+const assignedLane = {
+  n: 41, lane: 'Synthetic coder', vendor: 'Codex', model: 'fixture-model',
+  state: 'idle', stateLabel: 'Idle', power: 'off', cap: 20, capUsed: 3,
+  assignment: { moduleId: 'library', moduleTitle: 'Библиотека', taskId: 'LIB-1', paths: ['app/lib', 'docs/library.md'] },
+};
+
+test('compact cycle row renders saved assignment in Russian and English with existing metadata', () => {
+  for (const [language, labels] of [
+    ['ru', ['Модуль: Библиотека', 'Задача: LIB-1', 'Пути: app/lib, docs/library.md']],
+    ['en', ['Module: Библиотека', 'Task: LIB-1', 'Paths: app/lib, docs/library.md']],
+  ]) {
+    const html = renderProjectCyclesPanel({ esc, language, lanes: [assignedLane] });
+    for (const label of labels) assert.ok(html.includes(label));
+    assert.match(html, /Codex · fixture-model/);
+    assert.match(html, />Idle<\/span>/);
+    assert.match(html, />3\/20<\/div>/);
+    assert.match(html, /data-lane-open="41"/);
+  }
+});
+
+test('compact cycle assignment escapes saved text and preserves the runtime task', () => {
+  const payload = '<img src=x onerror="boom"> & data';
+  const lane = {
+    ...assignedLane, taskItem: 'LIVE-2', taskLabel: 'Review',
+    assignment: { moduleTitle: payload, taskId: payload, paths: [payload] },
+  };
+  const html = renderProjectCyclesPanel({ esc, language: 'en', lanes: [lane] });
+  assert.doesNotMatch(html, /<img|<script/);
+  assert.equal(html.split(esc(payload)).length - 1, 3);
+  assert.match(html, /LIVE-2/);
+  assert.match(html, />Review<\/span>/);
+});
+
+test('legacy cycles omit assignment and partial assignments use saved IDs without invented paths', () => {
+  for (const assignment of [undefined, null, {}]) {
+    const html = renderProjectCyclesPanel({ esc, lanes: [{ ...assignedLane, assignment }] });
+    assert.doesNotMatch(html, /data-project-cycle-assignment/);
+    assert.match(html, /Codex · fixture-model/);
+    assert.match(html, /Idle/);
+  }
+  for (const [language, expected] of [['ru', 'Пути не указаны'], ['en', 'Paths not specified']]) {
+    const html = renderProjectCyclesPanel({ esc, language, lanes: [{
+      ...assignedLane, assignment: { moduleId: 'library' },
+    }] });
+    assert.ok(html.includes(expected));
+    assert.match(html, /: library/);
+    assert.doesNotMatch(html, /Задача:|Task:|docs\/library/);
+  }
+});
+
+test('assignment survives compact/full/collapsed/reopened rendering without mutating the lane', () => {
+  const lane = structuredClone(assignedLane);
+  const before = structuredClone(lane);
+  const ctx = { esc, language: 'en', lanes: [lane] };
+  const compact = renderProjectCyclesPanel(ctx);
+  // A synthetic card renderer owns its collapse state; the summary stays outside it.
+  const renderCard = collapsed => renderProjectCyclesPanel({
+    ...ctx,
+    renderCycleCard: () => `<div class="card${collapsed ? ' is-collapsed' : ''}"><span>Codex · fixture-model · Idle</span></div>`,
+  });
+  const opened = renderCard(false);
+  const collapsed = renderCard(true);
+  const reopened = renderCard(false);
+  for (const html of [compact, opened, collapsed, reopened, renderProjectCyclesPanel(ctx)]) {
+    assert.match(html, /Module: Библиотека · Task: LIB-1 · Paths: app\/lib, docs\/library.md/);
+    assert.match(html, /Codex · fixture-model/);
+    assert.match(html, /Idle/);
+    assert.equal(html.split('data-project-cycle-assignment').length - 1, 1);
+  }
+  assert.match(collapsed, /<\/span><\/div><div class="mut" data-project-cycle-assignment/);
+  assert.equal(opened, reopened);
+  assert.equal(compact, renderProjectCyclesPanel(ctx));
+  assert.deepEqual(lane, before);
+});
+
+test('project workspace forwards saved assignment to its compact cycle panel', () => {
+  const html = renderProjectWorkspace({
+    esc, language: 'en', projectKey: 'synthetic', projectName: 'Synthetic',
+    activeSub: 'cycles', plan: { state: 'no-data' }, lanes: [assignedLane],
+  });
+  assert.match(html, /Module: Библиотека · Task: LIB-1 · Paths: app\/lib, docs\/library.md/);
+});
+
 test('moduleReadinessBucket and side readiness render', () => {
   assert.equal(moduleReadinessBucket(null), 'idle');
   assert.equal(moduleReadinessBucket(10), 'active');
