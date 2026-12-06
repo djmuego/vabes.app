@@ -29,6 +29,7 @@ import { createOwlBrain, parseCommands, newCommandId } from './owl-brain.mjs';
 import { spawn as rawSpawn, execFileSync } from 'node:child_process';
 import { createHerdrAdapter, herdrEndpoint, herdrForLane, herdrLaneAlert, herdrStatus, herdrBottlenecks } from './lib/herdr-adapter.mjs';
 import { createHerdrPrompter } from './lib/herdr-write.mjs';
+import { readControlBody } from './lib/control-body.mjs';
 function spawn(cmd, args, opts) { const c = rawSpawn(cmd, args, opts); c.on('error', (e) => { console.error('spawn error', cmd, e.message); slog(`spawn error ${cmd}: ${e.message}`); }); return c; }
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -54,6 +55,8 @@ const SECRET_RX = /\b\d{8,10}:[A-Za-z0-9_-]{30,}\b|\bsk-[A-Za-z0-9_-]{20,}\b|\bs
 const maskSecrets = (s) => String(s).replace(SECRET_RX, '[SECRET]');
 // HERDR-2: prompt to the agent in the lane's Herdr pane; refused unless lanes.json → herdr.write === true.
 const herdrPrompter = createHerdrPrompter({ endpoint: herdrEndpoint(cfg.herdr), auditFile: path.join(LOGS, '_herdr', 'herdr-prompts.jsonl'), isSecret: (s) => maskSecrets(s) !== s });
+// Read live on every check: the herdr.write kill switch from lanes.json, STOP by existence like the loops (empty or unreadable = stopped).
+const herdrGuard = (l) => { const sf = path.join(l.dir, 'STOP'), stop = fs.existsSync(sf); return { enabled: readJson(path.join(here, 'lanes.json'))?.herdr?.write === true, stop, hold: stop && /HOLD/.test(readText(sf) || ''), dup: laneProcs(l).length }; };
 let owlBrain = null; // W77/W78 — создаётся ниже, перед сервером
 function slog(msg) { try { fs.appendFileSync(SRVLOG, `${new Date().toISOString()} ${maskSecrets(msg)}\n`); } catch {} }
 process.on('uncaughtException', (e) => { slog('uncaught: ' + (e && e.stack || e)); });
@@ -703,7 +706,7 @@ function act(body) {
     case 'cap': return setCap(body);
     case 'cap-reset': return resetCap(body);
     case 'agent-limits': return setAgentLimits(body);
-    case 'herdr-prompt': return [l ? { async: true, run: () => herdrPrompter.send({ lane: l, text: body.text, by: body.by, enabled: cfg.herdr?.write === true, stopText: readText(path.join(l.dir, 'STOP')), dup: laneProcs(l).length }).then((r) => r.message) } : 'нет цикла'];
+    case 'herdr-prompt': return [l ? { async: true, run: () => herdrPrompter.send({ lane: l, text: body.text, guard: () => herdrGuard(l) }).then((r) => r.message) } : 'нет цикла'];
     case 'dedupe': return [l ? `${l.n} · ${l.lane}: ${dedupeLane(l)}` : 'нет цикла'];
     case 'attention-status': return [{ ok: true, attentionPolicy: attentionSettings.publicStatus() }];
     case 'attention-configure': return [attentionSettings.configure(body)];
@@ -1224,8 +1227,7 @@ const server = http.createServer((req, res) => {
     if (req.url === '/api/control' && req.method === 'POST') {
       const origin = req.headers.origin || '';
       if (req.headers['x-loops-token'] !== TOKEN || (origin && !/^http:\/\/(127\.0\.0\.1|localhost):\d+$/.test(origin))) { res.writeHead(403); return res.end('forbidden'); }
-      let b = ''; req.on('data', (c) => { b += c; if (b.length > 4000) req.destroy(); });
-      return req.on('end', async () => { try { const out = act(JSON.parse(b || '{}')); const flat = []; for (const x of out) { if (x && x.async) { try { flat.push(await x.run()); } catch (e) { flat.push('ошибка: ' + e.message); } } else flat.push(x); } sendJson(res, flat); } catch (e) { res.writeHead(400); res.end(String(e.message)); } });
+      return readControlBody(req).then(async (rb) => { if (rb.error) { res.writeHead(rb.status, { 'content-type': 'text/plain; charset=utf-8' }); return res.end(rb.error); } try { const out = act(rb.body); const flat = []; for (const x of out) { if (x && x.async) { try { flat.push(await x.run()); } catch (e) { flat.push('ошибка: ' + e.message); } } else flat.push(x); } sendJson(res, flat); } catch (e) { res.writeHead(400); res.end(String(e.message)); } });
     }
     if (req.url === '/favicon.ico') { res.writeHead(204); return res.end(); }
     res.writeHead(404); res.end();
