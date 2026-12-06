@@ -81,6 +81,10 @@ function tail(file, bytes = 96 * 1024) {
   } catch { return { lines: [], mtime: 0 }; }
 }
 const readJson = (f) => { try { return JSON.parse(fs.readFileSync(f, 'utf8').replace(/^\uFEFF/, '')); } catch { return null; } };
+// HERDR-2: STOP is by existence (as the loops treat it): null = no file, a string (even '') = stopped; an unreadable file counts as stopped.
+const stopFileText = (l) => { try { return fs.readFileSync(path.join(l.dir, 'STOP'), 'utf8').replace(/^﻿/, ''); } catch (e) { return e && e.code === 'ENOENT' ? null : ''; } };
+// HERDR-2 kill switch: lanes.json is re-read on every send, so herdr.write=false takes effect without a restart; unreadable = off.
+const herdrWriteOn = () => { try { return JSON.parse(fs.readFileSync(path.join(here, 'lanes.json'), 'utf8')).herdr?.write === true; } catch { return false; } };
 const readText = (f) => { try { return fs.readFileSync(f, 'utf8').replace(/^\uFEFF/, ''); } catch { return null; } };
 const mtimeOf = (f) => { try { return fs.statSync(f).mtimeMs; } catch { return 0; } };
 function alive(pid) { if (!pid) return false; try { process.kill(pid, 0); return true; } catch (e) { return e.code === 'EPERM'; } }
@@ -431,13 +435,16 @@ function machine() {
 // кто занимает память (Windows, раз в 30 с, асинхронно)
 let PROCS = null;
 function refreshProcs() {
-  if (!IS_WIN) return;
+  if (!IS_WIN) return Promise.resolve();
   const ps = "$top = Get-Process | Group-Object ProcessName | ForEach-Object { [pscustomobject]@{ n=$_.Name; c=$_.Count; mb=[math]::Round((($_.Group | Measure-Object WorkingSet64 -Sum).Sum)/1MB) } } | Sort-Object mb -Descending | Select-Object -First 12; $loops = @(Get-CimInstance Win32_Process -Filter \"Name='powershell.exe' OR Name='node.exe'\" | Where-Object { $_.CommandLine -like '*cursor-loop.ps1*' -or $_.CommandLine -like '*managed-loop.mjs*' } | ForEach-Object { [pscustomobject]@{ pid=$_.ProcessId; cmd=$_.CommandLine } }); [pscustomobject]@{ top=@($top); loops=$loops } | ConvertTo-Json -Compress -Depth 3";
-  try {
-    const c = rawSpawn('powershell.exe', ['-NoLogo', '-NoProfile', '-NonInteractive', '-WindowStyle', 'Hidden', '-Command', ps], { windowsHide: true });
-    let out = ''; c.stdout.on('data', (b) => { out += b; }); c.on('error', () => {});
-    c.on('close', () => { try { const j = JSON.parse(out); const top = j.top ? (Array.isArray(j.top) ? j.top : [j.top]) : (Array.isArray(j) ? j : [j]); const loops = j.loops ? (Array.isArray(j.loops) ? j.loops : [j.loops]) : []; PROCS = { at: Date.now(), list: top, loops }; } catch {} });
-  } catch {}
+  // resolves when this snapshot is stored (HERDR-2 awaits it for a fresh duplicate check); never rejects
+  return new Promise((resolve) => {
+    try {
+      const c = rawSpawn('powershell.exe', ['-NoLogo', '-NoProfile', '-NonInteractive', '-WindowStyle', 'Hidden', '-Command', ps], { windowsHide: true });
+      let out = ''; c.stdout.on('data', (b) => { out += b; }); c.on('error', () => resolve());
+      c.on('close', () => { try { const j = JSON.parse(out); const top = j.top ? (Array.isArray(j.top) ? j.top : [j.top]) : (Array.isArray(j) ? j : [j]); const loops = j.loops ? (Array.isArray(j.loops) ? j.loops : [j.loops]) : []; PROCS = { at: Date.now(), list: top, loops }; } catch {} resolve(); });
+    } catch { resolve(); }
+  });
 }
 if (IS_WIN) { setTimeout(refreshProcs, 3000); setInterval(refreshProcs, 30000); }
 function logsState() {
@@ -703,7 +710,7 @@ function act(body) {
     case 'cap': return setCap(body);
     case 'cap-reset': return resetCap(body);
     case 'agent-limits': return setAgentLimits(body);
-    case 'herdr-prompt': return [l ? { async: true, run: () => herdrPrompter.send({ lane: l, text: body.text, by: body.by, enabled: cfg.herdr?.write === true, stopText: readText(path.join(l.dir, 'STOP')), dup: laneProcs(l).length }).then((r) => r.message) } : 'нет цикла'];
+    case 'herdr-prompt': return [l ? { async: true, run: () => herdrPrompter.send({ lane: l, text: body.text, enabled: herdrWriteOn, stopText: () => stopFileText(l), dup: async () => { await refreshProcs(); return laneProcs(l).length; } }).then((r) => r.message) } : 'нет цикла'];
     case 'dedupe': return [l ? `${l.n} · ${l.lane}: ${dedupeLane(l)}` : 'нет цикла'];
     case 'attention-status': return [{ ok: true, attentionPolicy: attentionSettings.publicStatus() }];
     case 'attention-configure': return [attentionSettings.configure(body)];
@@ -1224,8 +1231,9 @@ const server = http.createServer((req, res) => {
     if (req.url === '/api/control' && req.method === 'POST') {
       const origin = req.headers.origin || '';
       if (req.headers['x-loops-token'] !== TOKEN || (origin && !/^http:\/\/(127\.0\.0\.1|localhost):\d+$/.test(origin))) { res.writeHead(403); return res.end('forbidden'); }
-      let b = ''; req.on('data', (c) => { b += c; if (b.length > 4000) req.destroy(); });
-      return req.on('end', async () => { try { const out = act(JSON.parse(b || '{}')); const flat = []; for (const x of out) { if (x && x.async) { try { flat.push(await x.run()); } catch (e) { flat.push('ошибка: ' + e.message); } } else flat.push(x); } sendJson(res, flat); } catch (e) { res.writeHead(400); res.end(String(e.message)); } });
+      // 3000-char prompts grow up to ~6x under JSON escaping; over the cap answer 413 instead of dropping the connection
+      let b = '', tooBig = false; req.on('data', (c) => { if (tooBig) return; b += c; if (b.length > 24000) { tooBig = true; b = ''; } });
+      return req.on('end', async () => { if (tooBig) { res.writeHead(413, { 'content-type': 'text/plain; charset=utf-8' }); return res.end('Слишком большой запрос'); } try { const out = act(JSON.parse(b || '{}')); const flat = []; for (const x of out) { if (x && x.async) { try { flat.push(await x.run()); } catch (e) { flat.push('ошибка: ' + e.message); } } else flat.push(x); } sendJson(res, flat); } catch (e) { res.writeHead(400); res.end(String(e.message)); } });
     }
     if (req.url === '/favicon.ico') { res.writeHead(204); return res.end(); }
     res.writeHead(404); res.end();

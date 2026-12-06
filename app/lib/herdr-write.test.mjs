@@ -86,7 +86,7 @@ test('send: idle agent gets the prompt, readback sees working, journal keeps has
     assert.deepEqual(methods.slice(0, 3), ['agent.list', 'agent.prompt', 'agent.get']);
     assert.ok(methods.every((m) => ['agent.list', 'agent.prompt', 'agent.get'].includes(m)), 'no other Herdr method');
     assert.deepEqual(h.seen[1].params, { target: 'w1:p2', text });
-    const [e] = readAudit(auditFile);
+    const e = readAudit(auditFile).find((x) => x.phase === 'result');
     assert.equal(e.result, 'delivered'); assert.equal(e.sent, true); assert.equal(e.by, 'табло');
     assert.equal(e.textSha256, crypto.createHash('sha256').update(text).digest('hex')); assert.equal(e.textChars, text.length);
     assert.doesNotMatch(fs.readFileSync(auditFile, 'utf8'), /Проверь/);
@@ -146,6 +146,79 @@ test('Herdr errors: explicit refusal is not counted as sent; lost reply may have
   p = createHerdrPrompter({ endpoint: endpoint(), auditFile: tmpAudit(), ...fast });
   const r = await p.send({ lane: lane(), text: 'go', enabled: true });
   assert.equal(r.result, 'unavailable'); assert.equal(r.herdrError, 'not-running');
+});
+
+test('STOP is by existence: an empty STOP file refuses, also through a function; nothing reaches Herdr', async () => {
+  const at = endpoint(); const h = await fakeHerdr(at); const auditFile = tmpAudit();
+  const p = createHerdrPrompter({ endpoint: at, auditFile, ...fast });
+  try {
+    assert.equal((await p.send({ lane: lane(), text: 'go', enabled: true, stopText: '' })).result, 'stopped');
+    assert.equal((await p.send({ lane: lane(), text: 'go', enabled: true, stopText: () => '' })).result, 'stopped');
+    assert.equal((await p.send({ lane: lane(), text: 'go', enabled: true, stopText: async () => 'HOLD x' })).result, 'hold');
+    assert.deepEqual(h.seen, []);
+  } finally { await h.close(); }
+});
+
+test('guards are re-read right before agent.prompt: STOP, duplicate process and the kill switch appearing during agent.list', async () => {
+  for (const [late, want] of [[{ stopText: (n) => (n > 1 ? '' : null) }, 'stopped'], [{ dup: (n) => (n > 1 ? 2 : 1) }, 'duplicate-process'], [{ enabled: (n) => n <= 2 }, 'disabled']]) {
+    const at = endpoint(); const h = await fakeHerdr(at);
+    const p = createHerdrPrompter({ endpoint: at, auditFile: tmpAudit(), ...fast });
+    const calls = { stopText: 0, dup: 0, enabled: 0 }; const a = { lane: lane(), text: 'go', enabled: true };
+    for (const [k, f] of Object.entries(late)) a[k] = () => f(++calls[k]);
+    try {
+      assert.equal((await p.send(a)).result, want, want);
+      assert.deepEqual(h.seen.map((m) => m.method), ['agent.list'], want);
+    } finally { await h.close(); }
+  }
+});
+
+test('journal: reserve line exists before agent.prompt is answered; unwritable journal refuses; reserve survives a crash', async () => {
+  const auditFile = tmpAudit(); let during = null;
+  const at = endpoint(); const h = await fakeHerdr(at, { promptReply: (m, s) => { during = readAudit(auditFile); s.destroy(); } });
+  const p = createHerdrPrompter({ endpoint: at, auditFile, ...fast });
+  try {
+    await p.send({ lane: lane(), text: 'go', enabled: true });
+    assert.equal(during.length, 1); assert.equal(during[0].phase, 'reserve'); assert.equal(during[0].sent, true);
+    assert.equal((await createHerdrPrompter({ endpoint: at, auditFile, ...fast }).send({ lane: lane(), text: 'go', enabled: true })).result, 'repeat');
+  } finally { await h.close(); }
+
+  const at2 = endpoint(); const h2 = await fakeHerdr(at2);
+  const blocker = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'vabes-herdr-blk-')), 'file'); fs.writeFileSync(blocker, 'x');
+  try {
+    const r = await createHerdrPrompter({ endpoint: at2, auditFile: path.join(blocker, 'j.jsonl'), ...fast }).send({ lane: lane(), text: 'go', enabled: true });
+    assert.equal(r.result, 'journal'); assert.equal(r.ok, false); assert.deepEqual(h2.typed, []);
+  } finally { await h2.close(); }
+
+  // an explicit Herdr refusal voids its reserve, also after a restart
+  const at3 = endpoint(); const h3 = await fakeHerdr(at3, { promptReply: (m) => ({ id: m.id, error: { code: 'agent_blocked', message: 'x' } }) }); const f3 = tmpAudit();
+  try {
+    await createHerdrPrompter({ endpoint: at3, auditFile: f3, ...fast }).send({ lane: lane(), text: 'go', enabled: true });
+    assert.equal((await createHerdrPrompter({ endpoint: at3, auditFile: f3, ...fast }).send({ lane: lane(), text: 'go', enabled: true })).result, 'herdr-error');
+  } finally { await h3.close(); }
+});
+
+test('journal never takes the caller-supplied actor and never hashes refused text', async () => {
+  const at = endpoint(); const h = await fakeHerdr(at); const auditFile = tmpAudit();
+  const p = createHerdrPrompter({ endpoint: at, auditFile, isSecret, ...fast });
+  try {
+    await p.send({ lane: lane(), text: 'Сделай обзор', by: 'Сделай обзор sk-abcdefghijklmnopqrstuvwxyz123', enabled: false });
+    await p.send({ lane: lane(), text: 'Сделай обзор', by: 'Сделай обзор', enabled: true });
+    const raw = fs.readFileSync(auditFile, 'utf8');
+    assert.doesNotMatch(raw, /Сделай|sk-abc/);
+    const log = readAudit(auditFile);
+    assert.equal(log[0].textSha256, null, 'disabled refusal carries no hash');
+    assert.ok(log.every((e) => e.by === 'табло'));
+  } finally { await h.close(); }
+});
+
+test('readback is bounded by wall-clock time, not only by iteration count', async () => {
+  const at = endpoint(); const h = await fakeHerdr(at, { after: 'idle' });
+  let t = 0; const p = createHerdrPrompter({ endpoint: at, auditFile: tmpAudit(), mono: () => (t += 100), readbackMs: 1000, pollMs: 10, sleep: async () => {} });
+  try {
+    assert.equal((await p.send({ lane: lane(), text: 'go', enabled: true })).result, 'unconfirmed');
+    const gets = h.seen.filter((m) => m.method === 'agent.get').length;
+    assert.ok(gets >= 1 && gets <= 10, `gets=${gets}`);
+  } finally { await h.close(); }
 });
 
 test('duplicate guard: repeat, gap, hourly limit, concurrent send, and the journal keeps them across a restart', async () => {
