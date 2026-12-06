@@ -1533,26 +1533,34 @@ function tokensToday() { if (Date.now() - TOK_TODAY.at < 120000) return TOK_TODA
 
 // ---------- отчёт за день (для анализа; автосохранение в 23:50 в logsDir\_reports-daily) ----------
 function dayReport() {
-  const S = status(); const now = Date.now(); const day = new Date().toLocaleDateString('ru-RU');
-  const dayStart = new Date(); dayStart.setHours(0, 0, 0, 0);
-  const per = cfg.lanes.map((l) => { const P = parseLog(l, 512 * 1024); const t = P.iters.filter((r) => r.t >= dayStart.getTime()); return { l, t }; });
-  const useful = (t) => t.filter((r) => !['BLOCKED', 'NONE', 'IDLE'].includes(r.type)).length;
+  const S = status(); const now = Date.now(); const day = new Date(now).toLocaleDateString('ru-RU');
+  const dayStart = new Date(now); dayStart.setHours(0, 0, 0, 0);
+  const fromT = dayStart.getTime(), toT = now;
+  const inRange = (t) => Number.isFinite(t) && t >= fromT && t <= toT;
+  const projects = tgProjects();
+  const main = mainMergeEvents(projects, { fromT, toT, inRange, eventDay: (t) => new Date(t).toLocaleDateString('sv-SE') });
+  const per = cfg.lanes.map((l) => { const P = parseLog(l, 512 * 1024); const t = P.iters.filter((r) => inRange(r.t)); return { l, t }; });
+  const useful = (t) => t.filter((r) => USEFUL_TYPES.has(r.type)).length;
   const pct = (a, b) => (b ? Math.round((100 * a) / b) + '%' : '—');
   const all = per.flatMap((x) => x.t);
   const md = [];
   md.push(`# Отчёт за день — ${day}`, '', `_Сформирован ${new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' })}. Итерации — техническая метрика; результат — выпуски и строки проектов._`, '');
-  md.push('## Итог', '', `- Итераций: **${all.length}**, полезных: **${pct(useful(all), all.length)}**`, `- Выпусков в main: **${all.filter((r) => r.type === 'RELEASE').length}**, блоков: **${all.filter(isReportBlock).length}**, без отчёта: **${all.filter((r) => r.type === 'NONE').length}**, простоев: **${all.filter((r) => r.type === 'IDLE').length}**`, '');
+  md.push('## Итог', '', `- Итераций: **${all.length}**, полезных: **${pct(useful(all), all.length)}**`, `- Выпусков в main: **${all.filter((r) => r.type === 'RELEASE').length + main.length}**, блоков: **${all.filter(isReportBlock).length}**, без отчёта: **${all.filter((r) => r.type === 'NONE').length}**, простоев: **${all.filter((r) => r.type === 'IDLE').length}**`, '');
   md.push('## По нейросетям', '', '| Нейросеть | Итераций | Полезных | Выпусков | Блоков |', '|---|---|---|---|---|');
   for (const v of ['cursor', 'codex', 'claude']) { const t = per.filter((x) => x.l.vendor === v).flatMap((x) => x.t); md.push(`| ${v === 'cursor' ? 'Cursor' : v === 'codex' ? 'Codex' : 'Claude'} | ${t.length} | ${pct(useful(t), t.length)} | ${t.filter((r) => r.type === 'RELEASE').length} | ${t.filter(isReportBlock).length} |`); }
   md.push('', '## Что тормозит (на момент отчёта)', '');
   (S.bottlenecks.length ? S.bottlenecks : [{ icon: '✓', text: 'ничего не тормозит' }]).forEach((b) => md.push(`- ${b.icon} ${b.text}`));
   if (S.decisions.length) { md.push('', '## Ждёт решения Алекса', ''); S.decisions.forEach((d) => md.push(`- **${d.project}**: ${d.what}${d.waitCost ? ` — пока ждём: ${d.waitCost}` : ''}`)); }
-  for (const [key, name] of PROJ) {
+  for (const { key, name } of projects) {
     const pr = S.projects.find((p) => p.key === key); const st = pr && pr.status;
     md.push('', `## ${name}`, '');
     if (st) { if (st.goal) md.push(`- Цель: ${st.goal}`); if (st.blocker) md.push(`- Блокер: ${st.blocker}`); if (st.nextStep) md.push(`- Дальше: ${st.nextStep}`); md.push(''); }
     md.push('| Цикл | Итераций | Полезных | Выпусков | Блоков | Сейчас |', '|---|---|---|---|---|---|');
     for (const x of per.filter((y) => y.l.key === key)) { const ls = S.lanes.find((q) => q.n === x.l.n); md.push(`| ${x.l.n} · ${x.l.lane} | ${x.t.length} | ${pct(useful(x.t), x.t.length)} | ${x.t.filter((r) => r.type === 'RELEASE').length} | ${x.t.filter(isReportBlock).length} | ${ls ? (ls.state === 'working' && ls.task ? 'работает: ' + ls.task.item : ({ working: 'работает', idle: 'ждёт задач', pause: 'пауза', cap: 'лимит', stuck: 'ЗАВИС', stopped: 'остановлен', hold: 'HOLD' })[ls.state]) : ''} |`); }
+    const mainReleases = main.filter((r) => r.key === key);
+    // Main landings have no provider or loop iteration; keep technical totals lane-only.
+    if (mainReleases.length) md.push(`| 0 · main | 0 | — | ${mainReleases.length} | 0 | — |`);
+    // This detail list intentionally remains loop.log-only, as does S.releasesToday.
     const rel = S.releasesToday.filter((r) => S.lanes.find((q) => q.n === r.n)?.key === key);
     if (rel.length) { md.push('', 'Выпуски:'); rel.forEach((r) => md.push(`- ${new Date(r.t).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' })} ${r.item}${r.ru ? ' — ' + r.ru : ''}`)); }
     const bl = {}; S.blockedToday.filter((r) => S.lanes.find((q) => q.n === r.n)?.key === key).forEach((r) => { bl[r.text] = (bl[r.text] || 0) + 1; });
