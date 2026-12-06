@@ -1,1 +1,3 @@
 - 2026-12-06T22:05+08:00 CLAIM NSMOKE-0612 night-codex Vabes; isolated environment smoke task; base origin/main f8f85d5870db02201e1741593247ce463100a945.
+- 2026-12-06T22:05+08:00 READY FOR REVIEW codex/night-smoke-0612 ea0c6f9cbe662ca1c9ef016d8c5a84b1dd0b1fdb reviewer: unassigned (project.md names no reviewer); NSMOKE-0612 receipt verified, commit exists, worktree clean; local only.
+- 2026-12-06T22:05+08:00 RELEASE NSMOKE-0612 night-codex Vabes.
