@@ -27,11 +27,16 @@ import { handleProjectIntegrPost } from './lib/monitor-project-integr-api.mjs';
 import { validateProjectPriorityPayload } from './lib/plan-model.mjs';
 import { createOwlBrain, parseCommands, newCommandId } from './owl-brain.mjs';
 import { spawn as rawSpawn, execFileSync } from 'node:child_process';
+import { createHerdrAdapter, herdrEndpoint, herdrForLane, herdrLaneAlert, herdrStatus, herdrBottlenecks } from './lib/herdr-adapter.mjs';
 function spawn(cmd, args, opts) { const c = rawSpawn(cmd, args, opts); c.on('error', (e) => { console.error('spawn error', cmd, e.message); slog(`spawn error ${cmd}: ${e.message}`); }); return c; }
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const audioGallery = createAudioGallery({appDir:here,soundDir:path.join(here,'..','widget','sounds')});
 const cfg = JSON.parse(fs.readFileSync(path.join(here, 'lanes.json'), 'utf8'));
+// HERDR-1: read-only agent states from Herdr (lanes.json → herdr { enabled, socket, pollMs }, lanes[].herdr, guard.herdrBlockedMin).
+const herdr = createHerdrAdapter({ endpoint: herdrEndpoint(cfg.herdr), enabled: cfg.herdr?.enabled !== false, pollMs: cfg.herdr?.pollMs });
+const laneHerdr = (l) => herdrForLane(l, herdr.snapshot());
+const herdrAlert = (hz, now) => herdrLaneAlert(hz, now, GUARD.herdrBlockedMin);
 const env = (s) => s.replace(/%([^%]+)%/g, (_, k) => process.env[k] ?? '');
 const PORT = Number(process.env.LOOPS_MONITOR_PORT || cfg.port || 7090);
 const LOGS = process.env.LOGS_ROOT || 'D:\\project\\logs';
@@ -232,7 +237,8 @@ function laneStatus(l, now, P) {
   else if (last && /cap reached/.test(last.s)) { state = 'cap'; note = 'дневной лимит'; }
   else if (last && /idle - sleeping/.test(last.s)) { state = 'idle'; note = 'нет задач, ждёт'; }
   else { state = 'pause'; note = 'пауза между итерациями'; }
-  if (procAlive && state !== 'working' && state !== 'stuck' && now - mtime > 75 * 60000) { state = 'stuck'; note = `лог молчит ${Math.round((now - mtime) / 60000)} мин`; }
+  const hz = laneHerdr(l);
+  if (procAlive && state !== 'working' && state !== 'stuck' && hz?.state !== 'working' && now - mtime > 75 * 60000) { state = 'stuck'; note = `лог молчит ${Math.round((now - mtime) / 60000)} мин`; }
   const lastLine = lines.slice(-3).map((x) => x.s).join(' | ');
   let stopWhy = /too many failures/.test(lastLine) ? '3 ошибки запуска подряд' : /STOP file/.test(lastLine) ? 'остановлен кнопкой' : /loop finished|exiting/.test(lastLine) ? 'цикл завершился' : 'процесс не запущен';
   const intended = !!stopTxt && !/HOLD/.test(stopTxt);
@@ -259,6 +265,7 @@ function laneStatus(l, now, P) {
   if (streakNone >= 2 && procAlive && !quotaWaiting) alerts.push({ level: 'red', text: `${streakNone} итерации подряд без отчёта — ошибка запуска`, action: 'log' });
   if (g.dup > 1) alerts.push({ level: 'red', text: `цикл запущен ${g.dup} раза одновременно — лишние копии жгут лимит`, action: 'dedupe' });
   if (g.burst) alerts.push({ level: 'red', text: g.burst, action: procAlive ? 'restart' : 'log' });
+  const ha = herdrAlert(hz, now); if (ha) alerts.push(ha);
   if (/AUTO-STOP/.test(stopTxt || '')) alerts.push({ level: 'orange', text: 'остановлен защитой: ' + clean(stopTxt.split(/\r?\n/)[0]).replace(/^AUTO-STOP[^:]*:\s*/, '').slice(0, 140), action: 'log' });
   const recent = results.slice(-8).reverse().map((r) => decorate(l.key, r));
   return {
@@ -268,7 +275,7 @@ function laneStatus(l, now, P) {
     state, power, note, alerts, providerLimit: quotaWaiting ? providerLimit : null, procAlive, inIteration, iterMin, timeoutMin, pendingRestart: pendingRestart.has(l.n),
     task: (state === 'working' || state === 'stuck') ? currentTask(l, inIteration ? open.start : 0) : null,
     waiting: (state === 'idle' || state === 'pause' || state === 'cap') ? ((WAIT[l.key] || {})[l.letter] || '') : '',
-    lastResult: recent[0] || null, logAgeMin: mtime ? Math.round((now - mtime) / 60000) : null, recent,
+    lastResult: recent[0] || null, logAgeMin: mtime ? Math.round((now - mtime) / 60000) : null, recent, herdr: hz,
     _today: today,
   };
 }
@@ -488,11 +495,12 @@ function status() {
   const opus = lanes.find((l) => l.letter === 'O'); if (opus && opus.state === 'cap') neck.push({ level: 'amber', icon: '🧭', text: 'Opus выбрал дневной лимит — новые планы и ответы на вопросы появятся после сброса лимита' });
   const idleN = lanes.filter((l) => l.state === 'idle').length; if (idleN >= 3) neck.push({ level: 'amber', icon: '⏸', text: `${idleN} циклов без задач — очереди пустые или ждут планов Opus` });
   const capN = lanes.filter((l) => l.state === 'cap').length; if (capN >= 4) neck.push({ level: 'gray', icon: '🔋', text: `${capN} циклов выбрали дневной лимит — подписки используются на полную` });
+  const hs = herdr.snapshot(), herdrView = herdrStatus(cfg.lanes, hs); neck.push(...herdrBottlenecks(cfg.lanes, herdrView, hs.everConnected));
   const sum = { working: count((l) => l.state === 'working'), idle: count((l) => l.state === 'idle' || l.state === 'pause'), cap: count((l) => l.state === 'cap'), stopped: count((l) => l.state === 'stopped' || l.state === 'hold'), stuck: count((l) => l.state === 'stuck'), attention: attention.filter((a) => a.level !== 'gray').length, warn: lanes.filter((l) => (l.alerts || []).some((a) => a.level !== 'gray')).length, releasesToday: releasesToday.length, blockedToday: blockedToday.length, unitsToday: lanes.reduce((a, l) => a + l.doneToday, 0) };
   return {
     version: VERSION, started: STARTED, now, machine: m, logs: L2, bottlenecks: neck, apps: (cfg.apps || []).map((a) => ({ id: a.id, group: a.group, title: a.title, confirm: a.confirm || null, ok: !!findPult(a.file) })), attention, decisions, projects, power, lanes, feed, releasesToday, blockedToday,
     summary: sum, telegram: tgStatus(), projectRegistry: projectRegistry.status(), attentionPolicy: attentionSettings.publicStatus(), guard: { ...GUARD, events: guardEvents.slice(0, 10), dups: lanes.filter((l) => l.dup > 1).map((l) => l.n) },
-    caps: { total: lanes.reduce((a, l) => a + (l.cap || 0), 0), used: lanes.reduce((a, l) => a + (l.capUsed || 0), 0) }, tokens: TOKS,
+    caps: { total: lanes.reduce((a, l) => a + (l.cap || 0), 0), used: lanes.reduce((a, l) => a + (l.capUsed || 0), 0) }, tokens: TOKS, herdr: herdrView,
     owl: owlStatusSafe(),
     mcp: mcpStatusSafe(),
   };
@@ -1220,4 +1228,4 @@ const server = http.createServer((req, res) => {
   } catch (e) { slog('request error: ' + (e && e.stack || e)); try { res.writeHead(500); res.end(String(e.message)); } catch {} }
 });
 server.on('error', (e) => { slog(`listen error on ${PORT}: ${e.code || e.message}`); console.error('listen error', e.code || e.message); process.exit(1); });
-server.listen(PORT, '127.0.0.1', () => { slog(`started v${VERSION} on ${PORT}`); console.log(`Табло циклов v${VERSION}: http://127.0.0.1:${PORT}`); });
+server.listen(PORT, '127.0.0.1', () => { herdr.start(); slog(`started v${VERSION} on ${PORT}`); console.log(`Табло циклов v${VERSION}: http://127.0.0.1:${PORT}`); });

@@ -38,6 +38,8 @@ function status(
     decorate: (_, row) => row,
     WAIT: {},
     isHop: () => false,
+    laneHerdr: () => null,
+    herdrAlert: () => null,
     parseLog: () => {
       throw new Error('No real logs');
     },
