@@ -14,6 +14,7 @@ const BODY_MAX = 8 * 1024;
 const FILE_MAX = 1024 * 1024;
 const RATE_MAX = 60;
 const RATE_WINDOW_MS = 60_000;
+const moduleRateState = { windowStart: 0, count: 0 };
 
 function contentTypeAllowed(req) {
   const raw = String(req.headers?.['content-type'] || '').split(';')[0].trim().toLowerCase();
@@ -31,12 +32,24 @@ function documentPathOnly(uri) {
   }
 }
 
+function blockedUriOnly(uri) {
+  const value = String(uri || '');
+  if (/^(inline|eval|data|blob)$/.test(value)) return value;
+  if (/^(data|blob):/i.test(value)) return value.slice(0, value.indexOf(':')).toLowerCase();
+  try {
+    const url = new URL(value);
+    return (url.origin === 'null' ? url.protocol : url.origin + url.pathname).slice(0, 200);
+  } catch {
+    return value.split(/[?#]/, 1)[0].slice(0, 200);
+  }
+}
+
 function pickReportRecord(raw) {
   if (!raw || typeof raw !== 'object') return null;
   const body = raw.body && typeof raw.body === 'object' ? raw.body : raw;
   const violated =
     body['violated-directive'] || body.violatedDirective || body.effectiveDirective || '';
-  const blocked = String(body['blocked-uri'] || body.blockedURL || '').slice(0, 200);
+  const blocked = blockedUriOnly(body['blocked-uri'] || body.blockedURL);
   const disposition = body.disposition || '';
   const documentPath = documentPathOnly(body['document-uri'] || body.documentURL || body.url || '');
   if (!violated && !blocked && !documentPath && !disposition) return null;
@@ -95,7 +108,7 @@ export async function handleMonitorCspReportApi(req, res, opts) {
   const bodyMax = opts.bodyMax ?? BODY_MAX;
   const fileMax = opts.fileMax ?? FILE_MAX;
   const rateMax = opts.rateMax ?? RATE_MAX;
-  const rateState = opts.rateState ?? { windowStart: 0, count: 0 };
+  const rateState = opts.rateState ?? moduleRateState;
   const reportPath = opts.reportPath;
 
   const chunks = [];

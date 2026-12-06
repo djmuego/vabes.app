@@ -22,13 +22,16 @@ function tempReportPath() {
   return path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'vabes-csp-')), 'csp-report.jsonl');
 }
 
-async function postReport({ body, reportPath = tempReportPath(), rateState = { windowStart: 0, count: 0 }, bodyMax, fileMax, rateMax } = {}) {
+async function postReport({ body, reportPath = tempReportPath(), rateState = { windowStart: 0, count: 0 }, omitRateState = false, bodyMax, fileMax, rateMax } = {}) {
   const req = Readable.from([Buffer.from(body)]);
   req.method = 'POST';
   req.url = '/api/csp-report';
   req.headers = { ...loopbackHeaders(7090), 'content-type': 'application/csp-report' };
   const res = { code: null, headersSent: false, writeHead(c) { this.code = c; this.headersSent = true; }, end() {} };
-  const handled = await handleMonitorCspReportApi(req, res, { port: 7090, reportPath, rateState, bodyMax, fileMax, rateMax });
+  const opts = omitRateState
+    ? { port: 7090, reportPath }
+    : { port: 7090, reportPath, rateState, bodyMax, fileMax, rateMax };
+  const handled = await handleMonitorCspReportApi(req, res, opts);
   return { handled, res, reportPath, rateState };
 }
 
@@ -80,4 +83,48 @@ test('document-uri query string is stripped', async () => {
   });
   await postReport({ body, reportPath });
   assert.equal(JSON.parse(fs.readFileSync(reportPath, 'utf8').trim()).documentPath, '/dashboard');
+});
+
+test('production options without rateState limit reports to 60 per minute and reset next window', async (t) => {
+  let now = Date.parse('2026-12-06T22:35:00+08:00');
+  t.mock.method(Date, 'now', () => now);
+  const reportPath = tempReportPath();
+  const countLines = () => fs.readFileSync(reportPath, 'utf8').trim().split('\n').length;
+  for (let i = 0; i < 100; i++) {
+    const out = await postReport({ body: sampleBody, reportPath, omitRateState: true });
+    assert.equal(out.handled, true);
+    assert.equal(out.res.code, 204);
+  }
+  assert.equal(countLines(), 60);
+  now += 59_999;
+  await postReport({ body: sampleBody, reportPath, omitRateState: true });
+  assert.equal(countLines(), 60);
+  now += 1;
+  await postReport({ body: sampleBody, reportPath, omitRateState: true });
+  assert.equal(countLines(), 61);
+});
+
+test('blocked URI keeps origin and path but strips credentials, query and fragment in both report formats', async () => {
+  const cases = [
+    ['https://user:secret@example.test/assets/app.js?token=secret#secret', 'https://example.test/assets/app.js'],
+    ['/assets/app.js?token=secret#secret', '/assets/app.js'],
+    ['inline', 'inline'],
+    ['eval', 'eval'],
+    ['data', 'data'],
+    ['blob', 'blob'],
+    ['data:text/plain,secret', 'data'],
+    ['blob:https://example.test/secret?token=secret', 'blob'],
+  ];
+  for (const [blocked, expected] of cases) {
+    for (const report of [
+      { 'csp-report': { 'violated-directive': 'script-src', 'blocked-uri': blocked } },
+      [{ type: 'csp-violation', body: { effectiveDirective: 'script-src', blockedURL: blocked } }],
+    ]) {
+      const out = await postReport({ body: JSON.stringify(report) });
+      assert.equal(out.res.code, 204);
+      const saved = fs.readFileSync(out.reportPath, 'utf8');
+      assert.equal(saved.includes('secret'), false);
+      assert.equal(JSON.parse(saved.trim()).blockedUri, expected);
+    }
+  }
 });
