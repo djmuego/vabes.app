@@ -19155,19 +19155,18 @@ function createChatsVoiceLatencyTracker(options = {}) {
       ...extra,
     };
     fillServerOnly(body, serverDurations);
-    serverDurations = null;
     for (const key of Object.keys(body)) {
       if (!['turnId', 'engine', 'outcome', 'ttsChunks', ...DURATION_KEYS].includes(key)) delete body[key];
     }
+    // Clear the turn before the await so a concurrent idle/playing finish cannot post the same turnId twice.
+    reset();
     const response = await request('/api/voice-latency-turn', {
       method: 'POST',
       cache: 'no-store',
       headers: { 'content-type': 'application/json', 'x-loops-token': token },
       body: JSON.stringify(body),
     });
-    const result = response.ok;
-    reset();
-    return { ok: result };
+    return { ok: response.ok };
   }
 
   return { mark, finish, reset, setServerDurations, get turnId() { return turnId; } };
@@ -21992,7 +21991,7 @@ function getChatsTtsBridge(){
    try{globalThis.VabesChatSounds?.onSpeech(event);}catch{}
    try{
     const lat=chatsVoiceLatencyTracker();
-    if(lat&&event?.state==='preparing')lat.mark('ttsRequest');
+    if(lat&&event?.state==='preparing'&&lat.turnId)lat.mark('ttsRequest');
     if(lat&&event?.state==='playing'&&lat.turnId){lat.mark('audioReady');lat.mark('playing');lat.finish(event?.code?'fail':'ok',{ttsChunks:event?.chunks||1}).catch(()=>{});}
     if(lat&&event?.state==='error')lat.finish('fail').catch(()=>{});
     if(lat&&event?.state==='idle'&&event?.latencyOutcome&&lat.turnId)lat.finish(event.latencyOutcome,{ttsChunks:event?.chunks||0}).catch(()=>{});
