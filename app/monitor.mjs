@@ -28,6 +28,7 @@ import { validateProjectPriorityPayload } from './lib/plan-model.mjs';
 import { createOwlBrain, parseCommands, newCommandId } from './owl-brain.mjs';
 import { spawn as rawSpawn, execFileSync } from 'node:child_process';
 import { createHerdrAdapter, herdrEndpoint, herdrForLane, herdrLaneAlert, herdrStatus, herdrBottlenecks } from './lib/herdr-adapter.mjs';
+import { createHerdrPrompter } from './lib/herdr-write.mjs';
 function spawn(cmd, args, opts) { const c = rawSpawn(cmd, args, opts); c.on('error', (e) => { console.error('spawn error', cmd, e.message); slog(`spawn error ${cmd}: ${e.message}`); }); return c; }
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -51,6 +52,8 @@ const SRVLOG = process.env.LOOPS_MONITOR_LOG || path.join(TMP, 'loops-monitor-se
 // Секреты (токены ботов, ключи API, приватные ключи) никогда не попадают в доски, OWNER-ANSWERS и журнал сервера.
 const SECRET_RX = /\b\d{8,10}:[A-Za-z0-9_-]{30,}\b|\bsk-[A-Za-z0-9_-]{20,}\b|\bsk_[A-Za-z0-9]{30,}\b|\bAIza[0-9A-Za-z_-]{30,}\b|\bgh[pousr]_[A-Za-z0-9]{30,}\b|\bAKIA[0-9A-Z]{16}\b|\bxox[baprs]-[A-Za-z0-9-]{20,}\b|-----BEGIN [A-Z ]*PRIVATE KEY-----/g;
 const maskSecrets = (s) => String(s).replace(SECRET_RX, '[SECRET]');
+// HERDR-2: prompt to the agent in the lane's Herdr pane; refused unless lanes.json → herdr.write === true.
+const herdrPrompter = createHerdrPrompter({ endpoint: herdrEndpoint(cfg.herdr), auditFile: path.join(LOGS, '_herdr', 'herdr-prompts.jsonl'), isSecret: (s) => maskSecrets(s) !== s });
 let owlBrain = null; // W77/W78 — создаётся ниже, перед сервером
 function slog(msg) { try { fs.appendFileSync(SRVLOG, `${new Date().toISOString()} ${maskSecrets(msg)}\n`); } catch {} }
 process.on('uncaughtException', (e) => { slog('uncaught: ' + (e && e.stack || e)); });
@@ -500,7 +503,7 @@ function status() {
   return {
     version: VERSION, started: STARTED, now, machine: m, logs: L2, bottlenecks: neck, apps: (cfg.apps || []).map((a) => ({ id: a.id, group: a.group, title: a.title, confirm: a.confirm || null, ok: !!findPult(a.file) })), attention, decisions, projects, power, lanes, feed, releasesToday, blockedToday,
     summary: sum, telegram: tgStatus(), projectRegistry: projectRegistry.status(), attentionPolicy: attentionSettings.publicStatus(), guard: { ...GUARD, events: guardEvents.slice(0, 10), dups: lanes.filter((l) => l.dup > 1).map((l) => l.n) },
-    caps: { total: lanes.reduce((a, l) => a + (l.cap || 0), 0), used: lanes.reduce((a, l) => a + (l.capUsed || 0), 0) }, tokens: TOKS, herdr: herdrView,
+    caps: { total: lanes.reduce((a, l) => a + (l.cap || 0), 0), used: lanes.reduce((a, l) => a + (l.capUsed || 0), 0) }, tokens: TOKS, herdr: { ...herdrView, write: cfg.herdr?.write === true },
     owl: owlStatusSafe(),
     mcp: mcpStatusSafe(),
   };
@@ -700,6 +703,7 @@ function act(body) {
     case 'cap': return setCap(body);
     case 'cap-reset': return resetCap(body);
     case 'agent-limits': return setAgentLimits(body);
+    case 'herdr-prompt': return [l ? { async: true, run: () => herdrPrompter.send({ lane: l, text: body.text, by: body.by, enabled: cfg.herdr?.write === true, stopText: readText(path.join(l.dir, 'STOP')), dup: laneProcs(l).length }).then((r) => r.message) } : 'нет цикла'];
     case 'dedupe': return [l ? `${l.n} · ${l.lane}: ${dedupeLane(l)}` : 'нет цикла'];
     case 'attention-status': return [{ ok: true, attentionPolicy: attentionSettings.publicStatus() }];
     case 'attention-configure': return [attentionSettings.configure(body)];

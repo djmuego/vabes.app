@@ -9,7 +9,7 @@ export const HERDR_RU = { working: 'работает', blocked: 'ждёт отв
 const MAX_LINE = 1 << 20;
 const PIPE = '\\\\.\\pipe\\';
 
-const fail = (code, detail) => Object.assign(new Error(`herdr ${code}${detail ? ' ' + detail : ''}`), { code });
+const fail = (code, detail) => Object.assign(new Error(`herdr ${code}${detail ? ' ' + detail : ''}`), { code, detail: detail || null });
 const str = (v, max = 200) => (typeof v === 'string' && v ? v.slice(0, max) : null);
 
 // Herdr on Windows listens on a named pipe named after the socket path; the .sock file is only a pid marker.
