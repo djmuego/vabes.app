@@ -110,7 +110,7 @@ test('manual compact seven-day Telegram report keeps selected-project and no-own
 
 test('history range reads all available fake log data and returns matching day keys, not only the current tail', () => {
   const source=fs.readFileSync(new URL('./monitor.mjs',import.meta.url),'utf8'),start=source.indexOf('function history('),end=source.indexOf('const USEFUL =',start);let bytes;
-  const ctx={cfg:{projects:{alpha:{name:'Alpha',statusFile:'fixture-status'}},lanes:[{key:'alpha',n:1,dir:'fixture',project:'Alpha',lane:'Agent',vendor:'codex'}]},path,RU:{},WAIT:{},readJson:()=>({}),parseLog:(lane,size)=>{bytes=size;return {iters:[{t:Date.parse('2020-02-28T17:00:00Z'),type:'RELEASE',item:'A'},{t:Date.parse('2020-03-01T17:00:00Z'),type:'REVIEW',item:'B'}]}},decorate:(key,item)=>item,itemRefs:key=>({k:key}),readJournal:()=>[],normalizeReportPeriod};
+  const ctx={cfg:{projects:{alpha:{name:'Alpha',statusFile:'fixture-status'}},lanes:[{key:'alpha',n:1,dir:'fixture',project:'Alpha',lane:'Agent',vendor:'codex'}]},path,RU:{},WAIT:{},readJson:()=>({}),parseLog:(lane,size)=>{bytes=size;return {iters:[{t:Date.parse('2020-02-28T17:00:00Z'),type:'RELEASE',item:'A'},{t:Date.parse('2020-03-01T17:00:00Z'),type:'REVIEW',item:'B'}]}},decorate:(key,item)=>item,itemRefs:key=>({k:key}),readJournal:()=>[],mainMergeEvents:()=>[],normalizeReportPeriod};
   vm.createContext(ctx);vm.runInContext(source.slice(start,end)+";this.result=history(1,{from:'2020-02-29',to:'2020-03-01',timeZone:'Asia/Bangkok'});",ctx);
   assert.equal(bytes,Number.MAX_SAFE_INTEGER);assert.equal(ctx.result.events.length,1);assert.equal(ctx.result.events[0].date,'2020-02-29');assert.deepEqual(Array.from(ctx.result.days),['2020-02-29','2020-03-01']);
 });

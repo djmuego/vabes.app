@@ -16,7 +16,8 @@ import { hubVerificationDirectory, readHubVerificationEvents } from './lib/hub-v
 import { createTelegramSettings } from './telegram-settings.mjs';
 import { createTelegramBotInbound } from './telegram-bot-inbound.mjs';
 import { createPdfReport, normalizeReportPeriod, selectReportData } from './pdf-report.mjs';
-import { compactReportMarkdown } from './lib/report-compact.mjs';
+import { compactReportMarkdown, USEFUL_TYPES, isReportBlock } from './lib/report-compact.mjs';
+import { mainMergeEvents } from './lib/report-main-merges.mjs';
 import { createAttentionSettings, createAttentionIncidents, attentionDecisionEligible, appendAttentionHandoff } from './attention-settings.mjs';
 import { createDownRestartSettings } from './lib/down-restart-settings.mjs';
 import { applyDownRestartAlert, readDownRestartState, runDownRestartTick, writeDownRestartState } from './lib/monitor-down-restart.mjs';
@@ -1360,13 +1361,15 @@ function history(days, options = {}) {
     for (const r of P.iters) { if (!inRange(r.t)) continue; const x = decorate(l.key, r); const { k } = itemRefs(l.key, r.item); const pk = cfg.projects?.[k] ? k : l.key;
       events.push({ tokens: tokenIndex.get(l.n+':'+r.t) ?? null, t: r.t, date: eventDay(r.t), n: l.n, key: pk, project: (cfg.projects?.[pk]?.name) || l.project, lane: l.lane, vendor: l.vendor, model, type: r.type, item: r.item, ru: x.ru, title: x.title, text: r.text, dur: r.dur, exit: r.exit, raw: r.raw }); }
   }
+  const projectList = Object.entries(cfg.projects || {}).map(([key, pr]) => ({ key, name: pr.name || key }));
+  events.push(...mainMergeEvents(projectList, { fromT: Math.max(fromT, 0), toT, inRange, eventDay }));
   const journal = readJournal(fromT).filter(j => inRange(new Date(j.at).getTime()));
   for (const j of journal) { const t = new Date(j.at).getTime(); events.push({ t, date: eventDay(t), n: null, key: 'owner', project: 'Алекс', lane: '', vendor: '', model: '', type: 'OWNER', item: '', ru: '', title: '', text: j.text, dur: null, exit: null, raw: j.text }); }
   events.sort((a, b) => b.t - a.t);
   const daysList = []; for (let i = 0; i < (range ? range.span : d); i++) { const x = range ? new Date(range.start + 'T12:00:00Z') : new Date(from); if (range) { x.setUTCDate(x.getUTCDate() + i); daysList.push(x.toISOString().slice(0, 10)); } else { x.setDate(from.getDate() + i); daysList.push(x.toLocaleDateString('sv-SE')); } }
   return { from: range ? range.start + 'T00:00:00.000Z' : from.toISOString(), ...(range ? { range: { from: range.start, to: range.end, timeZone: range.timeZone } } : {}), days: daysList, events, journal };
 }
-const USEFUL = new Set(['RELEASE', 'REVIEW', 'IMPLEMENT', 'FIX', 'REBASE', 'PLAN', 'DECIDE', 'POSTREVIEW', 'LANES', 'MAP', 'STATUS', 'OWNER']);
+const USEFUL = new Set([...USEFUL_TYPES, 'OWNER']);
 function archiveText(opts, html, H = history(opts.days, opts)) {
   let ev = H.events.filter((e) => (!opts.project || opts.project === 'all' || e.key === opts.project || e.key === 'owner') && (H.range || !opts.day || e.date === opts.day));
   const dates = [...new Set(ev.map((e) => e.date))].sort(); const fmt = (x) => x.split('-').reverse().join('.');
@@ -1538,9 +1541,9 @@ function dayReport() {
   const all = per.flatMap((x) => x.t);
   const md = [];
   md.push(`# Отчёт за день — ${day}`, '', `_Сформирован ${new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' })}. Итерации — техническая метрика; результат — выпуски и строки проектов._`, '');
-  md.push('## Итог', '', `- Итераций: **${all.length}**, полезных: **${pct(useful(all), all.length)}**`, `- Выпусков в main: **${all.filter((r) => r.type === 'RELEASE').length}**, блоков: **${all.filter((r) => r.type === 'BLOCKED').length}**, без отчёта: **${all.filter((r) => r.type === 'NONE').length}**, простоев: **${all.filter((r) => r.type === 'IDLE').length}**`, '');
+  md.push('## Итог', '', `- Итераций: **${all.length}**, полезных: **${pct(useful(all), all.length)}**`, `- Выпусков в main: **${all.filter((r) => r.type === 'RELEASE').length}**, блоков: **${all.filter(isReportBlock).length}**, без отчёта: **${all.filter((r) => r.type === 'NONE').length}**, простоев: **${all.filter((r) => r.type === 'IDLE').length}**`, '');
   md.push('## По нейросетям', '', '| Нейросеть | Итераций | Полезных | Выпусков | Блоков |', '|---|---|---|---|---|');
-  for (const v of ['cursor', 'codex', 'claude']) { const t = per.filter((x) => x.l.vendor === v).flatMap((x) => x.t); md.push(`| ${v === 'cursor' ? 'Cursor' : v === 'codex' ? 'Codex' : 'Claude'} | ${t.length} | ${pct(useful(t), t.length)} | ${t.filter((r) => r.type === 'RELEASE').length} | ${t.filter((r) => r.type === 'BLOCKED').length} |`); }
+  for (const v of ['cursor', 'codex', 'claude']) { const t = per.filter((x) => x.l.vendor === v).flatMap((x) => x.t); md.push(`| ${v === 'cursor' ? 'Cursor' : v === 'codex' ? 'Codex' : 'Claude'} | ${t.length} | ${pct(useful(t), t.length)} | ${t.filter((r) => r.type === 'RELEASE').length} | ${t.filter(isReportBlock).length} |`); }
   md.push('', '## Что тормозит (на момент отчёта)', '');
   (S.bottlenecks.length ? S.bottlenecks : [{ icon: '✓', text: 'ничего не тормозит' }]).forEach((b) => md.push(`- ${b.icon} ${b.text}`));
   if (S.decisions.length) { md.push('', '## Ждёт решения Алекса', ''); S.decisions.forEach((d) => md.push(`- **${d.project}**: ${d.what}${d.waitCost ? ` — пока ждём: ${d.waitCost}` : ''}`)); }
@@ -1549,7 +1552,7 @@ function dayReport() {
     md.push('', `## ${name}`, '');
     if (st) { if (st.goal) md.push(`- Цель: ${st.goal}`); if (st.blocker) md.push(`- Блокер: ${st.blocker}`); if (st.nextStep) md.push(`- Дальше: ${st.nextStep}`); md.push(''); }
     md.push('| Цикл | Итераций | Полезных | Выпусков | Блоков | Сейчас |', '|---|---|---|---|---|---|');
-    for (const x of per.filter((y) => y.l.key === key)) { const ls = S.lanes.find((q) => q.n === x.l.n); md.push(`| ${x.l.n} · ${x.l.lane} | ${x.t.length} | ${pct(useful(x.t), x.t.length)} | ${x.t.filter((r) => r.type === 'RELEASE').length} | ${x.t.filter((r) => r.type === 'BLOCKED').length} | ${ls ? (ls.state === 'working' && ls.task ? 'работает: ' + ls.task.item : ({ working: 'работает', idle: 'ждёт задач', pause: 'пауза', cap: 'лимит', stuck: 'ЗАВИС', stopped: 'остановлен', hold: 'HOLD' })[ls.state]) : ''} |`); }
+    for (const x of per.filter((y) => y.l.key === key)) { const ls = S.lanes.find((q) => q.n === x.l.n); md.push(`| ${x.l.n} · ${x.l.lane} | ${x.t.length} | ${pct(useful(x.t), x.t.length)} | ${x.t.filter((r) => r.type === 'RELEASE').length} | ${x.t.filter(isReportBlock).length} | ${ls ? (ls.state === 'working' && ls.task ? 'работает: ' + ls.task.item : ({ working: 'работает', idle: 'ждёт задач', pause: 'пауза', cap: 'лимит', stuck: 'ЗАВИС', stopped: 'остановлен', hold: 'HOLD' })[ls.state]) : ''} |`); }
     const rel = S.releasesToday.filter((r) => S.lanes.find((q) => q.n === r.n)?.key === key);
     if (rel.length) { md.push('', 'Выпуски:'); rel.forEach((r) => md.push(`- ${new Date(r.t).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' })} ${r.item}${r.ru ? ' — ' + r.ru : ''}`)); }
     const bl = {}; S.blockedToday.filter((r) => S.lanes.find((q) => q.n === r.n)?.key === key).forEach((r) => { bl[r.text] = (bl[r.text] || 0) + 1; });

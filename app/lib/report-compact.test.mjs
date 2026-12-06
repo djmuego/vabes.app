@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { compactReportGroups, compactReportMarkdown } from './report-compact.mjs';
+import { compactReportGroups, compactReportMarkdown, isReportBlock } from './report-compact.mjs';
+import { mainMergeEvents } from './report-main-merges.mjs';
 import { createPdfReport } from '../pdf-report.mjs';
 
 const NOW = Date.parse('2026-11-10T03:00:00Z');
@@ -30,6 +31,36 @@ test('compact seven-day summary shows project and cycle counts without owner not
   assert.match(markdown, /Проект А/);
   assert.match(markdown, /Нет записанных циклов за период/);
   assert.doesNotMatch(markdown, /PRIVATE|OWNER/);
+});
+
+const row = events => compactReportGroups({ projects: [{ key: 'a' }], events: events.map(e => ({ key: 'a', n: 1, lane: 'L', ...e })) })[0].lanes;
+
+test('classifier: NO-GO review is a block (checked before GO), GO review is neither', () => {
+  for (const raw of ['RESULT: REVIEW X NO-GO', 'RESULT: REVIEW X NOGO', 'VERDICT: NO-GO']) {
+    assert.deepEqual(row([{ type: 'REVIEW', raw }]).map(r => [r.releases, r.blocks]), [[0, 1]], raw);
+  }
+  assert.deepEqual(row([{ type: 'REVIEW', raw: 'VERDICT: GO' }, { type: 'REVIEW', raw: 'GO' }]).map(r => [r.releases, r.blocks]), [[0, 0]]);
+  assert.equal(isReportBlock({ type: 'REVIEW', raw: 'GO then NO-GO' }), true);
+  assert.equal(isReportBlock({ type: 'BLOCKED', raw: 'BLOCKED x' }), true);
+});
+
+test('classifier: synthetic main release and extra useful types', () => {
+  const [r] = row([{ type: 'RELEASE', n: 0, lane: 'main' }, ...['AUDIT', 'INTEGRATE', 'APPLY', 'READY', 'IDLE', 'NONE'].map(type => ({ type, n: 0, lane: 'main' }))]);
+  assert.deepEqual([r.n, r.lane, r.releases, r.useful], [0, 'main', 1, 5]);
+  assert.equal(row([{ type: 'RELEASE', n: null }]).length, 0);
+});
+
+test('main merges: parses fake git log, never fetches, survives failures, caches', () => {
+  const calls = [];
+  const git = (repo, args) => { calls.push(args); if (args[0] === 'rev-parse') return 'abc\n'; return 'aaaaaaaaffff\t1700000000\tMerge x\nbad line\n'; };
+  const opts = { fromT: 0, toT: Infinity, inRange: () => true, eventDay: () => '2023-11-14', git, paths: { a: ['R'] }, exists: () => true };
+  const ev = mainMergeEvents([{ key: 'a', name: 'A' }], opts);
+  assert.deepEqual(ev.map(e => [e.n, e.lane, e.type, e.item, e.text]), [[0, 'main', 'RELEASE', 'aaaaaaaa', 'Merge x']]);
+  mainMergeEvents([{ key: 'a', name: 'A' }], opts);
+  assert.equal(calls.filter(a => a[0] === 'log').length, 1);
+  assert.ok(calls.every(a => !['fetch', 'pull', 'push'].includes(a[0])));
+  assert.deepEqual(mainMergeEvents([{ key: 'a', name: 'A' }], { ...opts, git: () => null }), []);
+  assert.deepEqual(mainMergeEvents([{ key: 'a', name: 'A' }], { ...opts, exists: () => false }), []);
 });
 
 test('compact PDF keeps the same project/cycle totals and omits detailed events', async () => {

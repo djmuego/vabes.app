@@ -2,13 +2,13 @@ import PDFDocument from 'pdfkit';
 import { openSync } from 'fontkit';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { compactReportGroups } from './lib/report-compact.mjs';
+import { compactReportGroups, USEFUL_TYPES, isReportBlock } from './lib/report-compact.mjs';
 
 const FONT_ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'vendor', 'fonts', 'notosans');
 const REGULAR = path.join(FONT_ROOT, 'NotoSans-Regular.ttf');
 const BOLD = path.join(FONT_ROOT, 'NotoSans-Bold.ttf');
 const FONT = openSync(REGULAR);
-const USEFUL = new Set(['RELEASE', 'REVIEW', 'IMPLEMENT', 'FIX', 'REBASE', 'PLAN', 'DECIDE', 'POSTREVIEW', 'LANES', 'MAP', 'STATUS', 'OWNER']);
+const USEFUL = new Set([...USEFUL_TYPES, 'OWNER']);
 const COLORS = { ink: '#242A29', muted: '#6F7874', gold: '#89724D', line: '#DCE1DC', wash: '#F5F6F2', white: '#FFFFFF' };
 const COPY = {
   ru: {
@@ -58,7 +58,7 @@ export function normalizeReportPeriod({ from, to, day = null, days = 1, timeZone
 }
 function numbers(events) {
   const count = types => events.filter(item => types.includes(item.type)).length;
-  return { events: events.length, useful: events.filter(item => USEFUL.has(item.type)).length, releases: count(['RELEASE']), code: count(['IMPLEMENT', 'FIX', 'REBASE']), reviews: count(['REVIEW']), blocks: count(['BLOCKED']), idle: count(['IDLE']), missing: count(['NONE']) };
+  return { events: events.length, useful: events.filter(item => USEFUL.has(item.type)).length, releases: count(['RELEASE']), code: count(['IMPLEMENT', 'FIX', 'REBASE']), reviews: count(['REVIEW']), blocks: events.filter(isReportBlock).length, idle: count(['IDLE']), missing: count(['NONE']) };
 }
 
 const OPAQUE_TASK_REF = /\bW\d{3,4}\b\s*/g;

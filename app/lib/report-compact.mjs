@@ -1,4 +1,14 @@
-const USEFUL_TYPES = new Set(['RELEASE', 'REVIEW', 'IMPLEMENT', 'FIX', 'REBASE', 'PLAN', 'DECIDE', 'POSTREVIEW', 'LANES', 'MAP', 'STATUS']);
+export const USEFUL_TYPES = new Set(['RELEASE', 'REVIEW', 'IMPLEMENT', 'FIX', 'REBASE', 'PLAN', 'DECIDE', 'POSTREVIEW', 'LANES', 'MAP', 'STATUS', 'AUDIT', 'INTEGRATE', 'APPLY', 'READY']);
+
+// GO is a verdict, not a landing: only RELEASE (lane result or synthetic main row) counts.
+export const isReportRelease = event => event?.type === 'RELEASE';
+
+// NO-GO is tested first because GO is a substring of it; a review that says NO-GO is a block.
+export function isReportBlock(event) {
+  if (!event) return false;
+  if (event.type === 'REVIEW') return /\bNO-?GO\b/i.test(`${event.raw || ''} ${event.text || ''}`);
+  return event.type === 'BLOCKED';
+}
 
 export function compactReportGroups(report) {
   return (report.projects || []).map(project => {
@@ -10,8 +20,8 @@ export function compactReportGroups(report) {
       const row = lanes.get(key);
       row.iterations++;
       if (USEFUL_TYPES.has(event.type)) row.useful++;
-      if (event.type === 'RELEASE') row.releases++;
-      if (event.type === 'BLOCKED') row.blocks++;
+      if (isReportRelease(event)) row.releases++;
+      if (isReportBlock(event)) row.blocks++;
     }
     return { key: project.key, name: project.name || project.key, lanes: [...lanes.values()].sort((a, b) => Number(a.n) - Number(b.n) || String(a.lane).localeCompare(String(b.lane), 'ru')) };
   });
