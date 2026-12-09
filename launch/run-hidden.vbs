@@ -9,7 +9,11 @@ Set shell = CreateObject("WScript.Shell")
 commandLine = Quote(shell.ExpandEnvironmentStrings("%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe")) & _
   " -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File " & Quote(WScript.Arguments(0))
 For i = 1 To WScript.Arguments.Count - 1
-  commandLine = commandLine & " " & WScript.Arguments(i)
+  If InStr(WScript.Arguments(i), " ") > 0 Then
+    commandLine = commandLine & " " & Quote(WScript.Arguments(i))
+  Else
+    commandLine = commandLine & " " & WScript.Arguments(i)
+  End If
 Next
 WScript.Quit shell.Run(commandLine, 0, True)
 

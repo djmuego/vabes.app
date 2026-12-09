@@ -5,5 +5,5 @@
 // tree inherits. libuv's job lets cmd's children break away silently, so a lane started this way keeps running
 // after a board restart; only the cmd wrapper itself ends with the board.
 export function hiddenCmd(line, env) {
-  return ['cmd.exe', ['/d', '/s', '/c', `"${line}"`], { env, windowsHide: true, stdio: 'ignore', windowsVerbatimArguments: true }];
+  return ['cmd.exe', ['/d', '/v:off', '/s', '/c', `"${line}"`], { env, windowsHide: true, stdio: 'ignore', windowsVerbatimArguments: true }];
 }

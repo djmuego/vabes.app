@@ -20,7 +20,7 @@ function walk(dir, ext, out = []) {
 test('hiddenCmd gives cmd a windowless console instead of no console', () => {
   const [cmd, args, opts] = hiddenCmd('"C:\\x y\\a.cmd"', { A: '1' });
   assert.equal(cmd, 'cmd.exe');
-  assert.deepEqual(args, ['/d', '/s', '/c', '""C:\\x y\\a.cmd""']);
+  assert.deepEqual(args, ['/d', '/v:off', '/s', '/c', '""C:\\x y\\a.cmd""']);
   assert.equal(opts.windowsHide, true);
   assert.notEqual(opts.detached, true, 'detached = DETACHED_PROCESS: every console program under it opens a window');
   assert.equal(opts.stdio, 'ignore');
@@ -49,6 +49,11 @@ test('board lanes and log sync go through hiddenCmd', () => {
   assert.deepEqual(src.split('\n').filter(l => /spawn\('cmd\.exe'/.test(l)).map(l => /"start "" /.test(l)), [true],
     'the only direct cmd spawn is the owner-clicked pult app');
   assert.doesNotMatch(src, /[^a-zA-Z]spawn\('powershell/, 'a lane PowerShell must run under hiddenCmd to outlive a board restart');
+  assert.deepEqual(src.split('\n').filter(l => /=\s*spawn\(.*,\s*opts\)/.test(l)).map(l => /managed-loop\.mjs/.test(l)), [true],
+    'the detached opts are allowlisted for the managed lane only');
+  assert.doesNotMatch(src, /\.\.\.opts\b/);
+  assert.match(src, /if \(script\.includes\('%'\)\) return/, 'cmd would expand %NAME% in a lane script path');
+  assert.match(src, /\$pp\.CreationDate -le \$p\.CreationDate/, 'the wrapper cmd dies with the board, so its PID can be reused: kill only a parent older than the lane');
 });
 
 test('PowerShell launchers start processes hidden', () => {

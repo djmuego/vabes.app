@@ -690,8 +690,9 @@ function launch(l, { once = false, onLaunch, terminal } = {}) {
     child = spawn(process.execPath, [path.join(here, 'managed-loop.mjs'), '--cycle', l.dir, ...(once ? ['--once'] : [])], opts);
   } else {
     const lf = launcherOf(l); if (!lf) return 'нет лаунчера ' + (l.launcher || '');
-    const ps = file => `powershell.exe -NoLogo -NoProfile -NonInteractive -WindowStyle Hidden -ExecutionPolicy Bypass -File "${file}"`;
-    const line = once ? ps(path.join(l.dir, 'cursor-loop.ps1')) : l.imported && /\.ps1$/i.test(lf) ? ps(lf) : `"${lf}"`;
+    const script = once ? path.join(l.dir, 'cursor-loop.ps1') : l.imported && /\.ps1$/i.test(lf) ? lf : '';
+    if (script.includes('%')) return 'путь цикла содержит «%» — скрытый запуск через cmd его исказит, не запускаю'; // cmd expands %NAME% even inside quotes
+    const line = script ? `powershell.exe -NoLogo -NoProfile -NonInteractive -WindowStyle Hidden -ExecutionPolicy Bypass -File "${script}"` : `"${lf}"`;
     child = spawn(...hiddenCmd(line, env));
   }
   const pending = { until: Date.now() + 15_000 };
@@ -721,7 +722,7 @@ function pauseLane(l) {
 function killLane(l) {
   if (!IS_WIN) return 'не Windows';
   const pid = Number((readText(path.join(l.dir, 'loop.pid')) || '').trim()) || 0; if (!pid || !alive(pid)) return 'gone';
-  const ps = "$p=Get-CimInstance Win32_Process -Filter ('ProcessId='+[int]$env:LANE_PID); if(-not $p){'gone';exit}; $valid=if($env:MANAGED_LOOP -eq '1'){$p.Name -eq 'node.exe' -and $p.CommandLine -like '*managed-loop.mjs*' -and $p.CommandLine -like ('*'+$env:LANE_DIR+'*')}else{$p.CommandLine -like ('*'+$env:LANE_DIR+'*cursor-loop.ps1*')}; if(-not $valid){'foreign';exit}; $t=$p.ProcessId; $pp=Get-CimInstance Win32_Process -Filter ('ProcessId='+[int]$p.ParentProcessId); if($pp -and $pp.Name -eq 'cmd.exe' -and $pp.CommandLine -like '*.cmd*'){$t=$pp.ProcessId}; taskkill /PID $t /T /F | Out-Null; 'killed'";
+  const ps = "$p=Get-CimInstance Win32_Process -Filter ('ProcessId='+[int]$env:LANE_PID); if(-not $p){'gone';exit}; $valid=if($env:MANAGED_LOOP -eq '1'){$p.Name -eq 'node.exe' -and $p.CommandLine -like '*managed-loop.mjs*' -and $p.CommandLine -like ('*'+$env:LANE_DIR+'*')}else{$p.CommandLine -like ('*'+$env:LANE_DIR+'*cursor-loop.ps1*')}; if(-not $valid){'foreign';exit}; $t=$p.ProcessId; $pp=Get-CimInstance Win32_Process -Filter ('ProcessId='+[int]$p.ParentProcessId); if($pp -and $pp.Name -eq 'cmd.exe' -and $pp.CommandLine -like '*.cmd*' -and $pp.CreationDate -le $p.CreationDate){$t=$pp.ProcessId}; taskkill /PID $t /T /F | Out-Null; 'killed'";
   try { return execFileSync('powershell.exe', ['-NoLogo', '-NoProfile', '-NonInteractive', '-WindowStyle', 'Hidden', '-Command', ps], { env: { ...process.env, LANE_PID: String(pid), LANE_DIR: l.dir, MANAGED_LOOP: l.managed ? '1' : '0' }, windowsHide: true, timeout: 20000, encoding: 'utf8' }).trim(); } catch (e) { return 'kill error: ' + e.message; }
 }
 function restartLane(l) {
