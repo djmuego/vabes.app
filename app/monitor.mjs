@@ -656,7 +656,8 @@ function refreshTokens() {
 function tokensSnapshot() { if (tokensDue()) void refreshTokens(); return TOK_TODAY.byLane; }
 function statusPrefetch() {
   return statusRound ??= (async () => {
-    await within1s(Promise.all([laneStat.prefetch(), warmLanes(), TOK_TODAY.at && tokensDue() ? refreshTokens() : null]));
+    // The lane warm-up is awaited in full (it runs one lane per task): capping it let a slow disk leave lanes for one long build.
+    await Promise.all([within1s(Promise.all([laneStat.prefetch(), TOK_TODAY.at && tokensDue() ? refreshTokens() : null])), warmLanes()]);
     await new Promise((r) => setImmediate(() => setImmediate(r))); // two hops put an I/O poll between a token count and the build
   })().finally(() => { statusRound = null; });
 }

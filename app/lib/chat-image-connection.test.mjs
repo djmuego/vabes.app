@@ -27,3 +27,18 @@ test('the codex CLI probe is awaited, so the async probe keeps the board respons
     fs.rmSync(home, { recursive: true, force: true });
   }
 });
+
+test('every channel hands the subscription gate a probe result, so the gate never runs its sync probe (AUTOSTART-1)', async () => {
+  const empty = fs.mkdtempSync(path.join(os.tmpdir(), 'vabes-chat-image-conn-'));
+  try {
+    const calls = [];
+    const read = createChatImageConnectionReader({ home: empty, probe: async (cli) => { calls.push(cli); return { ok: true, configured: true, channel: cli, executable: 'fixture-' + cli }; } });
+    assert.deepEqual((await read('cursor')).probeResult, { ok: true, configured: true, channel: 'cursor', executable: 'fixture-cursor' });
+    assert.deepEqual((await read('codex')).probeResult, { ok: true, configured: true, channel: 'codex', executable: 'fixture-codex' }, 'codex without a usable config still carries the probe');
+    assert.deepEqual(calls, ['cursor', 'codex']);
+    const failing = createChatImageConnectionReader({ home: empty, probe: async () => { throw new Error('probe crashed'); } });
+    assert.equal((await failing('claude')).probeResult, undefined, 'a crashed probe leaves the gate its own check');
+  } finally {
+    fs.rmSync(empty, { recursive: true, force: true });
+  }
+});

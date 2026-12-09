@@ -15,10 +15,13 @@ export function createChatImageConnectionReader({
   now = Date.now,
 } = {}) {
   let cached;
+  const probeOr = async (cli) => { try { return await probe(cli, 'ru'); } catch { return undefined; } }; // a failed probe leaves the gate its own check
   return async channel => {
-    if (channel !== 'codex') return { channel, model: 'unavailable', inputModalities: [] };
+    // AUTOSTART-1: always hand the subscription gate a probe result. Without one it runs the sync probe (spawnSync --version on
+    // the main thread: 0.5-6 s per selection); the async probe has the same result shape and its own 10 min cache.
+    if (channel !== 'codex') return { channel, model: 'unavailable', inputModalities: [], probeResult: await probeOr(String(channel || '').toLowerCase()) };
     if (cached && now() - cached.at < 30000) return cached.value;
-    const value = { channel, model: 'unavailable', provider: 'unknown', authMode: 'unknown', billing: 'subscription-cli', inputModalities: [], imageFlag: false, ephemeralFlag: false };
+    const value = { channel, model: 'unavailable', provider: 'unknown', authMode: 'unknown', billing: 'subscription-cli', inputModalities: [], imageFlag: false, ephemeralFlag: false, probeResult: await probeOr('codex') };
     try {
       const configPath = path.join(home, 'config.toml'), cataloguePath = path.join(home, 'models_cache.json');
       for (const file of [configPath, cataloguePath]) {
@@ -36,8 +39,7 @@ export function createChatImageConnectionReader({
       if (!Number.isFinite(age) || age < -60000 || age > 7 * 86400000) throw new Error('stale-catalogue');
       const item = catalogue.models?.find(row => row.slug === model);
       value.inputModalities = Array.isArray(item?.input_modalities) ? item.input_modalities.filter(x => ['text', 'image'].includes(x)) : [];
-      // AUTOSTART-1: async probe; the sync one ran codex --version via spawnSync and blocked the board 0.5-1.4 s per selection
-      const installed = await probe('codex', 'ru'); value.probeResult = installed; value.executable = installed.executable;
+      const installed = value.probeResult; value.executable = installed.executable;
       const native = installed.ok && await resolveCommand(installed.executable);
       if (!native || provider !== 'openai') throw new Error('unsupported-installation');
       const [help, status] = await Promise.all([run(native.command, [...native.prefix, 'exec', '--help']), run(native.command, [...native.prefix, 'login', 'status'])]);
