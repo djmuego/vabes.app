@@ -69,6 +69,7 @@ import { writeMonitorPageTokenFile } from './lib/monitor-page-token-file.mjs';
 import { createMonitorStatusCache } from './lib/monitor-status-cache.mjs';
 import { createMonitorLoopLag } from './lib/monitor-loop-lag.mjs';
 import { handleDiagnosticsApi } from './lib/monitor-diagnostics-api.mjs';
+import { hiddenCmd } from './lib/hidden-cmd.mjs';
 function spawn(cmd, args, opts) { const c = rawSpawn(cmd, args, opts); c.on('error', (e) => { console.error('spawn error', cmd, e.message); slog(`spawn error ${cmd}: ${e.message}`); }); return c; }
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -689,13 +690,9 @@ function launch(l, { once = false, onLaunch, terminal } = {}) {
     child = spawn(process.execPath, [path.join(here, 'managed-loop.mjs'), '--cycle', l.dir, ...(once ? ['--once'] : [])], opts);
   } else {
     const lf = launcherOf(l); if (!lf) return 'нет лаунчера ' + (l.launcher || '');
-    if (once) {
-      child = spawn('powershell.exe', ['-NoLogo', '-NoProfile', '-NonInteractive', '-WindowStyle', 'Hidden', '-ExecutionPolicy', 'Bypass', '-File', path.join(l.dir, 'cursor-loop.ps1')], opts);
-    } else if (l.imported && /\.ps1$/i.test(lf)) {
-      child = spawn('powershell.exe', ['-NoLogo', '-NoProfile', '-NonInteractive', '-WindowStyle', 'Hidden', '-ExecutionPolicy', 'Bypass', '-File', lf], opts);
-    } else {
-      child = spawn('cmd.exe', ['/d', '/s', '/c', `""${lf}""`], { ...opts, windowsVerbatimArguments: true });
-    }
+    const ps = file => `powershell.exe -NoLogo -NoProfile -NonInteractive -WindowStyle Hidden -ExecutionPolicy Bypass -File "${file}"`;
+    const line = once ? ps(path.join(l.dir, 'cursor-loop.ps1')) : l.imported && /\.ps1$/i.test(lf) ? ps(lf) : `"${lf}"`;
+    child = spawn(...hiddenCmd(line, env));
   }
   const pending = { until: Date.now() + 15_000 };
   launchingLanes.set(l.n, pending);
@@ -782,7 +779,7 @@ const SYNC = path.join(LT, 'sync-logs.ps1'); const EXPORT = path.join(LT, 'expor
 function psHidden(script, args, logFile) { // запуск PowerShell-скрипта тем же способом, что и лаунчеры циклов (через cmd.exe) — проверенный путь на этой машине
   const q = (x) => '"' + String(x).replace(/"/g, '""') + '"';
   const line = `powershell -NoLogo -NoProfile -NonInteractive -WindowStyle Hidden -ExecutionPolicy Bypass -File ${q(script)} ${(args || []).map(q).join(' ')} >> ${q(logFile)} 2>&1`;
-  const c = spawn('cmd.exe', ['/d', '/s', '/c', `"${line}"`], { windowsVerbatimArguments: true, windowsHide: true, detached: true, stdio: 'ignore' });
+  const c = spawn(...hiddenCmd(line));
   c.on('exit', (code) => slog(`${path.basename(script)} exit ${code}`)); c.unref();
 }
 function runSync(force) {

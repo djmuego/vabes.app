@@ -8,7 +8,12 @@ $root = [IO.Path]::GetFullPath((Split-Path -Parent $PSScriptRoot))
 $marker = Join-Path $root '.tmp\install-autostart-registered.marker'
 $startScript = Join-Path $PSScriptRoot 'start-monitor.ps1'
 $watchdogScript = Join-Path $PSScriptRoot 'board-watchdog.ps1'
-$pwsh = Join-Path $env:WINDIR 'System32\WindowsPowerShell\v1.0\powershell.exe'
+# A task that starts powershell.exe directly shows its console (a Windows Terminal window) before -WindowStyle Hidden
+# applies. wscript has no console; run-hidden.vbs starts the same PowerShell command with its console hidden from the start.
+$wscript = Join-Path $env:WINDIR 'System32\wscript.exe'
+$hiddenRunner = Join-Path $PSScriptRoot 'run-hidden.vbs'
+$startArgs = "//B //Nologo `"$hiddenRunner`" `"$startScript`" -NoWindow"
+$watchArgs = "//B //Nologo `"$hiddenRunner`" `"$watchdogScript`""
 
 function Get-TaskXml([string]$description, [string]$command, [string]$arguments, [hashtable]$trigger) {
   $startBoundary = if ($trigger.AtLogon) { '' } else { "<StartBoundary>$([datetime]::Now.ToString('s'))</StartBoundary>" }
@@ -46,16 +51,14 @@ function Get-TaskXml([string]$description, [string]$command, [string]$arguments,
 }
 
 function Show-TaskDefinitions {
-  $startArgs = "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$startScript`" -NoWindow"
-  $watchArgs = "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$watchdogScript`""
   Write-Output "TASK $TaskStartName"
   Write-Output "  trigger: At logon (current user)"
   Write-Output "  hidden: true"
-  Write-Output "  action: $pwsh $startArgs"
+  Write-Output "  action: $wscript $startArgs"
   Write-Output "TASK $TaskWatchdogName"
   Write-Output "  trigger: every 5 minutes"
   Write-Output "  hidden: true"
-  Write-Output "  action: $pwsh $watchArgs"
+  Write-Output "  action: $wscript $watchArgs"
 }
 
 function Remove-VabesAutostartTasks {
@@ -68,10 +71,8 @@ function Remove-VabesAutostartTasks {
 }
 
 function Install-VabesAutostartTasks {
-  $startXml = Get-TaskXml 'Start Vabes board hidden at logon.' $pwsh `
-    "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$startScript`" -NoWindow" @{ AtLogon = $true }
-  $watchXml = Get-TaskXml 'Watch Vabes board health every five minutes.' $pwsh `
-    "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$watchdogScript`"" @{ IntervalMinutes = 5 }
+  $startXml = Get-TaskXml 'Start Vabes board hidden at logon.' $wscript $startArgs @{ AtLogon = $true }
+  $watchXml = Get-TaskXml 'Watch Vabes board health every five minutes.' $wscript $watchArgs @{ IntervalMinutes = 5 }
   Register-ScheduledTask -TaskName $TaskStartName -Xml $startXml -Force | Out-Null
   Register-ScheduledTask -TaskName $TaskWatchdogName -Xml $watchXml -Force | Out-Null
   if (!(Test-Path -LiteralPath (Split-Path $marker) -PathType Container)) {

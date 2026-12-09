@@ -54,6 +54,9 @@ test('install-autostart -WhatIf prints definitions and skips registration marker
   assert.match(out, /every 5 minutes/i);
   assert.match(out, /hidden: true/i);
   assert.match(out, /-NoWindow/);
+  assert.match(out, /action: \S*\\wscript\.exe \/\/B \/\/Nologo "\S*\\run-hidden\.vbs" "\S*\\start-monitor\.ps1" -NoWindow/i);
+  assert.match(out, /action: \S*\\wscript\.exe \/\/B \/\/Nologo "\S*\\run-hidden\.vbs" "\S*\\board-watchdog\.ps1"/i);
+  assert.doesNotMatch(out, /action: \S*powershell\.exe/i);
   assert.match(out, /WHATIF: no scheduled tasks were registered/);
   assert.equal(fs.existsSync(marker), false);
 });
