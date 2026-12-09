@@ -851,6 +851,7 @@ export function createOwlBrain(options) {
         boardDigest: digest,
         projectSystemPrompt,
         architectScope: architectScope || undefined,
+        allowedProjectKeys: projs.map((p) => p.key),
         architectMode: normalizeArchitectMode(body.architectMode),
         owlDir: options.dir,
         passportContext,

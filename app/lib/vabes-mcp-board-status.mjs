@@ -11,6 +11,15 @@ function trim(value, limit = 500) {
   return typeof value === 'string' ? value.slice(0, limit) : '';
 }
 
+function projectFacts(project) {
+  const dir = trim(project?.dir || project?.folder, 1024);
+  return {
+    key: trim(project?.key, 64),
+    name: trim(project?.name, 100),
+    ...(dir ? { dir } : {}),
+  };
+}
+
 function projectAllowed(key, env) {
   const raw = String(env.VABES_MCP_ALLOWED_PROJECTS || 'vabes').trim();
   if (raw === '*') return true;
@@ -26,7 +35,7 @@ export function summarizeBoardStatus(status, projectKey = '', env = process.env)
   const base = {
     connected: true,
     version: trim(status?.version, 40),
-    projects: projects.map((p) => ({ key: trim(p?.key, 64), name: trim(p?.name, 100) })),
+    projects: projects.map(projectFacts),
   };
   if (!projectKey) {
     return {
@@ -47,8 +56,7 @@ export function summarizeBoardStatus(status, projectKey = '', env = process.env)
   return {
     ...base,
     project: {
-      key: trim(project.key, 64),
-      name: trim(project.name, 100),
+      ...projectFacts(project),
       goal: trim(project.status?.goal),
       blocker: trim(project.status?.blocker),
       nextStep: trim(project.status?.nextStep),

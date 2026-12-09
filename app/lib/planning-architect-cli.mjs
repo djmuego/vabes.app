@@ -507,6 +507,10 @@ export function runPlanningArchitectCli(input = {}) {
   const scopedKeys = Array.isArray(input.architectScope?.keys)
     ? input.architectScope.keys.filter((key) => /^[a-z0-9_-]{1,64}$/i.test(key))
     : [];
+  const portfolioKeys = Array.isArray(input.allowedProjectKeys)
+    ? input.allowedProjectKeys.filter((key) => /^[a-z0-9_-]{1,64}$/i.test(String(key)))
+    : [];
+  const toolKeys = portfolioKeys.length ? portfolioKeys : scopedKeys;
   const owlDir = input.owlDir || process.env.VABES_OWL_DIR || path.join(process.env.LOCALAPPDATA || '', 'Vabes');
   const mcpConfigPath = channel === 'claude'
     ? ensureArchitectMcpConfig(owlDir, { nodePath: process.execPath })
@@ -517,7 +521,7 @@ export function runPlanningArchitectCli(input = {}) {
   }
   let historyTrimmed = false;
   const childEnv = safeChildEnv({
-    VABES_MCP_ALLOWED_PROJECTS: scopedKeys.length ? scopedKeys.join(',') : 'vabes',
+    VABES_MCP_ALLOWED_PROJECTS: toolKeys.length ? toolKeys.join(',') : 'vabes',
     VABES_MCP_KNOWLEDGE_ROOT: cwd,
   });
   const cursorNative = channel === 'cursor' && process.platform === 'win32' && /\.cmd$/i.test(exe)

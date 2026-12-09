@@ -350,10 +350,9 @@ export function createMcpHost(options) {
       row.toolCount = 1;
       return;
     }
-    const env = enrichMcpConnectorEnv(
-      row.config.command,
-      buildMcpChildEnv(row.config.secretNames, options.getSecret),
-    );
+    const childEnv = buildMcpChildEnv(row.config.secretNames, options.getSecret);
+    if (builtin) childEnv.VABES_MCP_ALLOWED_PROJECTS = '*';
+    const env = enrichMcpConnectorEnv(row.config.command, childEnv);
     try {
       const session = await connect({
         command: builtin ? process.execPath : row.config.command,

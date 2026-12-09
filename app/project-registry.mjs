@@ -4,6 +4,7 @@ import crypto from 'node:crypto';
 import { spawn } from 'node:child_process';
 import { isKnownPlanningHeroId } from './lib/planning-compose-options.mjs';
 import { validateProjectsRoot } from './lib/projects-root.mjs';
+import { projectDirectory } from './lib/project-directory.mjs';
 import { parseJsonDocument } from './lib/plan-model.mjs';
 import { matchTaskToModule } from './lib/plan-project-tasks.mjs';
 
@@ -129,7 +130,7 @@ export function createProjectRegistry({ file, legacyProjects = {}, legacyLanes =
       return {
         key,
         name: project.name || key,
-        folder: project.folder || '',
+        folder: project.folder || projectDirectory(project),
         repository: project.repository || '',
         icon: typeof project.icon === 'string' && project.icon ? project.icon : null,
         planningHero: typeof project.planningHero === 'string' && project.planningHero ? project.planningHero : '',

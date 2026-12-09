@@ -172,6 +172,24 @@ test('planning CLI passes project MCP scope in child environment', () => {
   } finally { setPlanningArchitectCliSpawnForTests(null); }
 });
 
+test('planning CLI can show the whole portfolio even when the prompt scope is one project', () => {
+  setPlanningArchitectCliSpawnForTests((cmd, args, opts) => {
+    const name = String(cmd).toLowerCase();
+    if (name.includes('where')) return { status: 0, stdout: 'C:\\bin\\codex.exe', stderr: '' };
+    if (args?.[0] === '--version') return { status: 0, stdout: '1', stderr: '' };
+    assert.equal(opts.env.VABES_MCP_ALLOWED_PROJECTS, 'vabes,luna,webmoon,redhub,pulsatoria,moon-control');
+    return { status: 0, stdout: 'OK', stderr: '' };
+  });
+  try {
+    const r = runPlanningArchitectCli({
+      channel: 'codex', text: 'покажи все проекты', lang: 'ru', architectMode: 'work',
+      architectScope: { mode: 'single', keys: ['luna'], labels: ['Луна'] },
+      allowedProjectKeys: ['vabes', 'luna', 'webmoon', 'redhub', 'pulsatoria', 'moon-control'],
+    });
+    assert.equal(r.ok, true);
+  } finally { setPlanningArchitectCliSpawnForTests(null); }
+});
+
 test('cursor channel: success stdout', () => {
   setPlanningArchitectCliSpawnForTests((cmd, args) => {
     const name = String(cmd).toLowerCase();

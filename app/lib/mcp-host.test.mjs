@@ -50,6 +50,7 @@ test('vabes id with builtin marker uses node builtin server file', async () => {
   assert.equal(listed.servers.find((s) => s.id === 'vabes')?.state, 'running');
   assert.equal(captured.command, process.execPath);
   assert.match(captured.args[0], /vabes-mcp-builtin-server\.mjs$/);
+  assert.equal(captured.env.VABES_MCP_ALLOWED_PROJECTS, '*');
   host.stopAll();
 });
 

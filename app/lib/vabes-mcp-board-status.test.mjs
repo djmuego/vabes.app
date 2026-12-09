@@ -50,6 +50,26 @@ test('board totals distinguish active, waiting, limited and stalled lanes within
   assert.deepEqual(result.lanes, { running: 2, hold: 1, stopped: 1, waiting: 2, limited: 1, stalled: 1 });
 });
 
+test('connector list keeps every portfolio project and its folder', () => {
+  const status = {
+    projects: [
+      { key: 'vabes', name: 'Vabes', dir: 'D:\\project\\vabes.app', status: null },
+      { key: 'luna', name: 'Луна', dir: 'D:\\project\\AI-Assistant-Luna' },
+      { key: 'webmoon', name: 'WebMoon', dir: 'D:\\project\\webmoon' },
+      { key: 'redhub', name: 'Red Hub', dir: 'D:\\project\\Red-Hub-Pro' },
+      { key: 'pulsatoria', name: 'katusha.halp', dir: 'D:\\project\\katusha.halp' },
+      { key: 'moon-control', name: 'Moon-control', dir: 'D:\\project\\akvigor.com' },
+    ],
+    lanes: [],
+  };
+  const result = summarizeBoardStatus(status, '', { VABES_MCP_ALLOWED_PROJECTS: '*' });
+  assert.deepEqual(result.projects.map((p) => p.key), [
+    'vabes', 'luna', 'webmoon', 'redhub', 'pulsatoria', 'moon-control',
+  ]);
+  assert.equal(result.projects.find((p) => p.key === 'luna').dir, 'D:\\project\\AI-Assistant-Luna');
+  assert.equal(result.projects.find((p) => p.key === 'vabes').dir, 'D:\\project\\vabes.app');
+});
+
 test('project scope hides other projects unless explicitly included', () => {
   const extended = {
     ...sample,

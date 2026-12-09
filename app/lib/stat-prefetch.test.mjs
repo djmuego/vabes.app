@@ -36,6 +36,16 @@ test('concurrent prefetches share one round; bad paths are ignored', async () =>
   p.statSync('a'); await p.prefetch(); assert.equal(calls.async, 2, 'a path answered from the snapshot is re-fetched next round');
 });
 
+test('a file missing from an incomplete snapshot is still found', async () => {
+  const { p, calls } = fixture();
+  p.statSync('a');
+  await p.prefetch();
+  p.use(() => {
+    assert.equal(p.statSync('b').size, 2);
+  });
+  assert.equal(calls.sync >= 1, true);
+});
+
 test('a sync stat that throws reads as missing', () => {
   const p = createStatPrefetch({ statSync: () => { throw new Error('EPERM'); } });
   assert.equal(p.statSync('x'), undefined);

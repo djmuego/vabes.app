@@ -13,6 +13,28 @@ function fixture() {
   const registry = createProjectRegistry({ file, legacyProjects, legacyLanes, isRunning: () => false, managedProviders: () => ['codex'], providerDetails: () => [{ id: 'codex', managed: true, available: true, auth: 'not-checked' }], createManagedCycle: input => createManagedCycleFiles({ ...input, findExecutable: () => 'fake-codex.exe' }) });
   return { dir, project, file, registry, legacyProjects, legacyLanes };
 }
+test('legacy project without a folder still exposes the directory of its status file', () => {
+  const dir = fs.mkdtempSync(path.join(process.cwd(), '.tmp', 'registry-dir-'));
+  const root = path.join(dir, 'AI-Assistant-Luna');
+  fs.mkdirSync(path.join(root, '.dispatch'), { recursive: true });
+  const statusFile = path.join(root, '.dispatch', 'status.json');
+  fs.writeFileSync(statusFile, '{}');
+  const file = path.join(dir, 'private', 'projects.json');
+  const registry = createProjectRegistry({
+    file,
+    legacyProjects: { luna: { name: 'Луна', statusFile }, vabes: { name: 'Vabes', folder: path.join(dir, 'vabes.app') } },
+    legacyLanes: [],
+    isRunning: () => false,
+    managedProviders: () => [],
+    providerDetails: () => [],
+  });
+  const row = registry.status().projects.find((p) => p.key === 'luna');
+  assert.equal(row.folder, root);
+  const cfg = { projects: { luna: { name: 'Луна', statusFile } }, lanes: [] };
+  assert.equal(registry.apply(cfg), true);
+  assert.equal(cfg.projects.luna.folder, undefined);
+});
+
 test('status is read-only; user project CRUD preserves all legacy projects and real files', () => {
   const f = fixture(); assert.equal(f.registry.status().projects.length, 3); assert.ok(!fs.existsSync(path.dirname(f.file)));
   assert.equal(f.registry.create({ name: 'User project', key: 'user-project', folder: f.project }).ok, true); assert.equal(f.registry.status().projects.length, 4);

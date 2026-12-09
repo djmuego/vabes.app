@@ -4,7 +4,8 @@ import fs from 'node:fs';
 /**
  * statSync(p) behaves like fs.statSync(p, { throwIfNoEntry: false }) (undefined when missing or unreadable) and records p.
  * prefetch() re-stats every recorded path asynchronously; for maxAgeMs afterwards statSync answers from that snapshot,
- * but only inside use(fn): callers outside it (timers, controls that write a file and read it back) always stat synchronously.
+ * but only inside use(fn) and only when the path is already in the snapshot. A path the snapshot does not contain
+ * is a real stat, never "missing". Callers outside use() always stat synchronously.
  */
 export function createStatPrefetch({ maxAgeMs = 1000, now = () => Date.now(), stat = (p) => fs.promises.stat(p), statSync = (p) => fs.statSync(p, { throwIfNoEntry: false }) } = {}) {
   let wanted = new Set(); let snap = new Map(); let at = -Infinity; let pending = null; let active = 0;

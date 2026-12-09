@@ -22,6 +22,7 @@ import { resolveMonitorProviderLimit } from './lib/monitor-provider-limit.mjs';
 import { scheduledSilenceThresholdMinutes } from './lib/monitor-lane-silence.mjs';
 import { enrichMonitorOwlStatus } from './lib/monitor-owl-voice-module.mjs';
 import { createProjectRegistry, pickProjectFolder, cancelProjectFolder } from './project-registry.mjs';
+import { projectDirectory } from './lib/project-directory.mjs';
 import { createManagedCycleFiles, MANAGED_PROVIDERS, managedProviderStatus } from './managed-loop.mjs';
 import { handlePlanApiGet } from './lib/monitor-plan-api.mjs';
 import { handleChatApi } from './lib/monitor-chat-api.mjs';
@@ -356,7 +357,7 @@ function laneStatus(l, now, P) {
   if (/AUTO-STOP/.test(stopTxt || '')) alerts.push({ level: 'orange', text: 'остановлен защитой: ' + clean(stopTxt.split(/\r?\n/)[0]).replace(/^AUTO-STOP[^:]*:\s*/, '').slice(0, 140), action: 'log' });
   const recent = results.slice(-8).reverse().map((r) => decorate(l.key, r));
   return {
-    n: l.n, key: l.key, project: l.project, lane: l.lane, role: l.role, vendor: l.vendor, letter: l.letter, dup: g.dup, guard: g.burst || null,
+    n: l.n, key: l.key, project: l.project, lane: l.lane, role: l.role, vendor: l.vendor, letter: l.letter, dir: l.dir, dup: g.dup, guard: g.burst || null,
     pauseSec: Number(conf.pauseSeconds || conf.pauseSec || 0) || null,
     model: conf.model || '', cap: Number(conf.dailyMaxIterations || 0), weeklyCap: Number(conf.weeklyMaxIterations || 0) || null, doneToday: today.length, capUsed, hopsToday, capFrom, byType, hours,
     state, power, note, alerts, providerLimit: quotaWaiting ? providerLimit : null, procAlive, inIteration, iterMin, timeoutMin, pendingRestart: pendingRestart.has(l.n),
@@ -567,7 +568,7 @@ function buildStatus() {
   const projects = Object.entries(projectConfig).map(([key, pr]) => {
     const st = cachedJson(pr.statusFile); const mt = laneStat.statSync(pr.statusFile)?.mtimeMs || 0;
     RU[key] = (st && st.tasks) || {}; WAIT[key] = (st && st.waiting) || {};
-    return { key, name: pr.name || key, icon: typeof pr.icon === 'string' ? pr.icon : null, status: st, readiness: readiness.get(key) ?? null, ageMin: mt ? Math.round((now - mt) / 60000) : null };
+    return { key, name: pr.name || key, icon: typeof pr.icon === 'string' ? pr.icon : null, dir: projectDirectory(pr), status: st, readiness: readiness.get(key) ?? null, ageMin: mt ? Math.round((now - mt) / 60000) : null };
   });
   const lanes = cfg.lanes.map((l) => laneStatus(l, now));
   const feed = lanes.flatMap((l) => l.recent.map((r) => ({ ...r, n: l.n, project: l.project, lane: l.lane, vendor: l.vendor }))).sort((a, b) => b.t - a.t).slice(0, 60);
