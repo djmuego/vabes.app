@@ -2094,6 +2094,7 @@ body.dashboard-sec-chats .chats-browser iframe{min-height:180px}
 <script src="/mascot/team-art.js"></script>
 <script defer src="/chat-terminal/xterm.js"></script><script defer src="/chat-terminal/fit.js"></script><script defer src="/chat-terminal/ui.js"></script>
 <script defer src="/chat-workspace/files.js"></script>
+<script defer src="/chat-workspace/agents.js"></script>
 <script defer src="/chat-workspace/browser.js"></script>
 <script defer src="/chat-workspace/capture-core.js"></script>
 <script defer src="/chat-workspace/capture-ui.js"></script>
@@ -21916,7 +21917,7 @@ function renderChatsHubPage(ctx) {
         ? { [projectKey]: threads }
         : {};
   const activeThreadId = String(ctx.planningActiveThreadId || ORCHESTRATOR_THREAD_ID);
-  const workspaceTab = ['project', 'browser', 'files', 'terminal'].includes(ctx.workspaceTab) ? ctx.workspaceTab : 'project';
+  const workspaceTab = ['project', 'browser', 'files', 'terminal', 'agents'].includes(ctx.workspaceTab) ? ctx.workspaceTab : 'project';
   // W194: the Orchestrator (Vabes) gets a global workspace; every project keeps its own.
   const orchestratorScope = ctx.workspaceScope === 'all';
   const projectList = Array.isArray(ctx.projects) ? ctx.projects.filter((p) => p && p.key) : [];
@@ -21941,7 +21942,7 @@ function renderChatsHubPage(ctx) {
     : '';
   const overview = Array.isArray(ctx.projectsOverview) ? ctx.projectsOverview : [];
   const scopeRow = orchestratorScope
-    ? `<div class="chats-vsc-ws-scope" data-chats-ws-scope role="group" aria-label="${esc(tr(language, 'Папка проекта', 'Project folder'))}" ${workspaceTab === 'project' ? 'hidden' : ''}>
+    ? `<div class="chats-vsc-ws-scope" data-chats-ws-scope role="group" aria-label="${esc(tr(language, 'Папка проекта', 'Project folder'))}" ${workspaceTab === 'project' || workspaceTab === 'agents' ? 'hidden' : ''}>
       <span class="chats-vsc-ws-scope-label">${esc(tr(language, 'Папка', 'Folder'))}</span>
       ${rootReady ? `<button type="button" data-chats-ws-project="all" aria-pressed="${wsKey === 'all'}" title="${esc(String(projectsRoot.name || ''))}">${esc(allLabel)}</button>` : ''}
       ${projectList.map((p) => `<button type="button" data-chats-ws-project="${esc(p.key)}" aria-pressed="${p.key === wsKey}">${esc(p.key === 'vabes' ? 'Vabes' : String(p.name || p.key))}</button>`).join('')}
@@ -21971,12 +21972,15 @@ function renderChatsHubPage(ctx) {
     .filter(Boolean).slice(-6).reverse();
   const workspace = `<aside class="chats-vsc-workspace" data-chats-workspace-scope="${orchestratorScope ? 'all' : esc(projectKey)}" aria-label="${esc(tr(language, 'Рабочая область', 'Workspace'))}">
     <div class="chats-vsc-workspace-tabs" role="tablist" aria-label="${esc(tr(language, 'Материалы чата', 'Chat materials'))}">
-      ${[['project', 'Проект', 'Project'], ['browser', 'Браузер', 'Browser'], ['files', 'Файлы', 'Files'], ['terminal', 'Терминал', 'Terminal']].map(([id,ru,en]) => `<button type="button" role="tab" data-chats-workspace-tab="${id}" aria-selected="${workspaceTab === id}">${esc(tr(language,ru,en))}</button>`).join('')}
+      ${[['project', 'Проект', 'Project'], ['browser', 'Браузер', 'Browser'], ['files', 'Файлы', 'Files'], ['terminal', 'Терминал', 'Terminal'], ['agents', 'Агенты', 'Agents']].map(([id,ru,en]) => `<button type="button" role="tab" data-chats-workspace-tab="${id}" aria-selected="${workspaceTab === id}">${esc(tr(language,ru,en))}</button>`).join('')}
       <button type="button" class="chats-vsc-workspace-expand" data-chats-workspace-expand aria-pressed="false" title="${esc(tr(language, 'Развернуть рабочий отсек', 'Expand workspace'))}" aria-label="${esc(tr(language, 'Развернуть рабочий отсек', 'Expand workspace'))}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6m0-6-6 6M10 20H4v-6m0 6 6-6"/></svg></button>
     </div>
     ${scopeRow}
     <div class="chats-vsc-workspace-content" data-chats-workspace-view="project" ${workspaceTab !== 'project' ? 'hidden' : ''}>
       ${projectView}
+    </div>
+    <div class="chats-vsc-workspace-content" data-chats-workspace-view="agents" ${workspaceTab !== 'agents' ? 'hidden' : ''}>
+      <section data-chats-agents></section>
     </div>
     <div class="chats-vsc-workspace-content chats-vsc-workspace-content--browser" data-chats-workspace-view="browser" ${workspaceTab !== 'browser' ? 'hidden' : ''}>
       <section class="chats-browser" data-chat-browser data-project="${esc(wsKey)}" data-ws-scope="${orchestratorScope ? 'all' : 'project'}">
@@ -24169,6 +24173,12 @@ function syncTerminalWindowState(host, detached){
  const label=host.querySelector('[data-terminal-detached-label]');
  if(label)label.hidden=!detached;
 }
+// HERDR-CHAT-1: the Agents tab; runs after every Chats render and every status tick.
+function syncChatsAgents(){
+ const host=document.querySelector('#chatsHubHost [data-chats-workspace-view="agents"]:not([hidden]) [data-chats-agents]');
+ if(!host||SEC!=='chats'||!D)return;
+ globalThis.VabesHerdrAgents?.sync(host,{status:D,token:TOKEN,language:LANG,heroFor:resolvePlanningHeroForKey,hydrate:hydratePlanningSessionAvatars,send:(lane,text)=>api({action:'herdr-prompt',lane,text}),openTerminal:()=>{lsSet(chatsWsStore('chats.workspace.tab'),'terminal');renderChatsPage(true);}});
+}
 function syncChatsTerminal(){
  const host=$('chatsHubHost');
  const surface=host?.querySelector('[data-chats-workspace-view="terminal"]:not([hidden]) [data-chat-terminal]');
@@ -24460,6 +24470,7 @@ function renderChatsPage(force){
  if(split){setChatsWorkspaceWidth(split,chatsWsGet('chats.workspace.width','45'));setChatsWorkspaceFull(split,chatsWsGet('chats.workspace.full','0')==='1');}
  syncChatsTerminal();
  syncChatsFiles();
+ syncChatsAgents();
  syncChatsBrowser();
  const freshInput=bindPlanningComposer(host,draftScope);
  const settingsMenu=host.querySelector('[data-chats-compose-menu]');
@@ -25550,7 +25561,7 @@ document.addEventListener('click',event=>{
   const workspaceTab=event.target.closest?.('[data-chats-workspace-tab]');
   if(workspaceTab){
    const root=workspaceTab.closest('.chats-vsc-workspace'),selected=workspaceTab.dataset.chatsWorkspaceTab;
-   if(root&&['project','browser','files','terminal'].includes(selected)){
+   if(root&&['project','browser','files','terminal','agents'].includes(selected)){
     lsSet(chatsWsStore('chats.workspace.tab'),selected);
     renderChatsPage(true);
    }
@@ -25719,7 +25730,7 @@ function render(){
   const badge=(id,v,cls)=>{const e=$(id);if(!e)return;e.hidden=!v;e.textContent=v;e.className='bd '+(cls||'')};
   badge('b-lanes',s.working,'ok');
   const [lc0]=logsLamp(D.logs); badge('b-logs',lc0==='red'?'!':'',lc0==='red'?'red':'');
-  renderNeck(); renderTiles(); renderHeaderSystemSensors(); refreshHeaderPowerMetrics(); syncChatsSidebarSensors(); renderOverview(); renderOwn(); renderAlerts(); renderProjects(); renderDock(); if(SEC==='logs')renderLogsBox(); if(SEC==='project'&&!MODAL&&(!PROJECT_FOCUS_KEY||PROJECT_PLAN_LOADING))renderProjectPage(); if(SEC==='chats'&&!MODAL)maybeRefreshChatsHubFromStatus(); if(POP)renderPop(); notify(); syncHeaderSettingsToggle(); if(SEC==='settings')renderSettings(); renderHome();
+  renderNeck(); renderTiles(); renderHeaderSystemSensors(); refreshHeaderPowerMetrics(); syncChatsSidebarSensors(); syncChatsAgents(); renderOverview(); renderOwn(); renderAlerts(); renderProjects(); renderDock(); if(SEC==='logs')renderLogsBox(); if(SEC==='project'&&!MODAL&&(!PROJECT_FOCUS_KEY||PROJECT_PLAN_LOADING))renderProjectPage(); if(SEC==='chats'&&!MODAL)maybeRefreshChatsHubFromStatus(); if(POP)renderPop(); notify(); syncHeaderSettingsToggle(); if(SEC==='settings')renderSettings(); renderHome();
   }finally{UI_OBSERVER?.observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['title','placeholder','aria-label']});}
 }
 document.addEventListener('focusout',event=>{

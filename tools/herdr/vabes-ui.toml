@@ -1,0 +1,18 @@
+# Vabes look for Herdr's own sidebar (HERDR-CHAT-1): agent rows close to the Vabes chat list.
+# Keys and tokens from the Herdr 0.9.5 default config. Applied by apply-vabes-ui.ps1 (backup first).
+# Colors: brand/tokens.css (text #f1efea, secondary #a7a59f, dim #a09e98, champagne #d6c4a5).
+# A Vabes character name needs a pane metadata token ($character); that is a write to Herdr and is not done here.
+
+[ui.sidebar.agents]
+row_gap = 1
+rows = [
+  ["state_icon", { token = "tab", fg = "#f1efea", bold = true }],
+  [{ token = "agent", fg = "#a7a59f" }, { token = "state_text", fg = "#a09e98", dim = true }],
+]
+
+[ui.sidebar.spaces]
+row_gap = 1
+rows = [
+  ["state_icon", { token = "workspace", fg = "#d6c4a5", bold = true }],
+  [{ token = "branch", fg = "#a7a59f" }],
+]

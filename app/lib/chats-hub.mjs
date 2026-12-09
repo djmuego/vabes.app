@@ -614,7 +614,7 @@ export function renderChatsHubPage(ctx) {
         ? { [projectKey]: threads }
         : {};
   const activeThreadId = String(ctx.planningActiveThreadId || ORCHESTRATOR_THREAD_ID);
-  const workspaceTab = ['project', 'browser', 'files', 'terminal'].includes(ctx.workspaceTab) ? ctx.workspaceTab : 'project';
+  const workspaceTab = ['project', 'browser', 'files', 'terminal', 'agents'].includes(ctx.workspaceTab) ? ctx.workspaceTab : 'project';
   // W194: the Orchestrator (Vabes) gets a global workspace; every project keeps its own.
   const orchestratorScope = ctx.workspaceScope === 'all';
   const projectList = Array.isArray(ctx.projects) ? ctx.projects.filter((p) => p && p.key) : [];
@@ -639,7 +639,7 @@ export function renderChatsHubPage(ctx) {
     : '';
   const overview = Array.isArray(ctx.projectsOverview) ? ctx.projectsOverview : [];
   const scopeRow = orchestratorScope
-    ? `<div class="chats-vsc-ws-scope" data-chats-ws-scope role="group" aria-label="${esc(tr(language, 'Папка проекта', 'Project folder'))}" ${workspaceTab === 'project' ? 'hidden' : ''}>
+    ? `<div class="chats-vsc-ws-scope" data-chats-ws-scope role="group" aria-label="${esc(tr(language, 'Папка проекта', 'Project folder'))}" ${workspaceTab === 'project' || workspaceTab === 'agents' ? 'hidden' : ''}>
       <span class="chats-vsc-ws-scope-label">${esc(tr(language, 'Папка', 'Folder'))}</span>
       ${rootReady ? `<button type="button" data-chats-ws-project="all" aria-pressed="${wsKey === 'all'}" title="${esc(String(projectsRoot.name || ''))}">${esc(allLabel)}</button>` : ''}
       ${projectList.map((p) => `<button type="button" data-chats-ws-project="${esc(p.key)}" aria-pressed="${p.key === wsKey}">${esc(p.key === 'vabes' ? 'Vabes' : String(p.name || p.key))}</button>`).join('')}
@@ -669,12 +669,15 @@ export function renderChatsHubPage(ctx) {
     .filter(Boolean).slice(-6).reverse();
   const workspace = `<aside class="chats-vsc-workspace" data-chats-workspace-scope="${orchestratorScope ? 'all' : esc(projectKey)}" aria-label="${esc(tr(language, 'Рабочая область', 'Workspace'))}">
     <div class="chats-vsc-workspace-tabs" role="tablist" aria-label="${esc(tr(language, 'Материалы чата', 'Chat materials'))}">
-      ${[['project', 'Проект', 'Project'], ['browser', 'Браузер', 'Browser'], ['files', 'Файлы', 'Files'], ['terminal', 'Терминал', 'Terminal']].map(([id,ru,en]) => `<button type="button" role="tab" data-chats-workspace-tab="${id}" aria-selected="${workspaceTab === id}">${esc(tr(language,ru,en))}</button>`).join('')}
+      ${[['project', 'Проект', 'Project'], ['browser', 'Браузер', 'Browser'], ['files', 'Файлы', 'Files'], ['terminal', 'Терминал', 'Terminal'], ['agents', 'Агенты', 'Agents']].map(([id,ru,en]) => `<button type="button" role="tab" data-chats-workspace-tab="${id}" aria-selected="${workspaceTab === id}">${esc(tr(language,ru,en))}</button>`).join('')}
       <button type="button" class="chats-vsc-workspace-expand" data-chats-workspace-expand aria-pressed="false" title="${esc(tr(language, 'Развернуть рабочий отсек', 'Expand workspace'))}" aria-label="${esc(tr(language, 'Развернуть рабочий отсек', 'Expand workspace'))}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6m0-6-6 6M10 20H4v-6m0 6 6-6"/></svg></button>
     </div>
     ${scopeRow}
     <div class="chats-vsc-workspace-content" data-chats-workspace-view="project" ${workspaceTab !== 'project' ? 'hidden' : ''}>
       ${projectView}
+    </div>
+    <div class="chats-vsc-workspace-content" data-chats-workspace-view="agents" ${workspaceTab !== 'agents' ? 'hidden' : ''}>
+      <section data-chats-agents></section>
     </div>
     <div class="chats-vsc-workspace-content chats-vsc-workspace-content--browser" data-chats-workspace-view="browser" ${workspaceTab !== 'browser' ? 'hidden' : ''}>
       <section class="chats-browser" data-chat-browser data-project="${esc(wsKey)}" data-ws-scope="${orchestratorScope ? 'all' : 'project'}">

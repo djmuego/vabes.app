@@ -52,6 +52,7 @@ import { createOwlBrain, parseCommands, newCommandId } from './owl-brain.mjs';
 import { spawn as rawSpawn, execFileSync } from 'node:child_process';
 import { createHerdrAdapter, herdrEndpoint, herdrForLane, herdrLaneAlert, herdrStatus, herdrBottlenecks, herdrRuleMatches } from './lib/herdr-adapter.mjs';
 import { createHerdrStateLog, createHerdrPaneArchive } from './lib/herdr-log.mjs';
+import { readHerdrAgentPane } from './lib/herdr-agents-view.mjs';
 import { createHerdrPrompter } from './lib/herdr-write.mjs';
 import { readControlBody } from './lib/control-body.mjs';
 import { readPackageVersion, createClientBuildTracker } from './lib/monitor-client-build.mjs';
@@ -1767,6 +1768,10 @@ const server = http.createServer((req, res) => {
     if (req.method === 'GET' && (pathname === '/annotate-bridge.js' || pathname === '/chat-workspace/browser.js')) {
       if (annotateStatic.respond(pathname, res)) return;
     }
+    if (req.method === 'GET' && pathname === '/chat-workspace/agents.js') {
+      res.writeHead(200, { 'content-type': 'text/javascript; charset=utf-8', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' });
+      return res.end(fs.readFileSync(path.join(here, 'herdr-agents-ui.js')));
+    }
     if (req.method === 'GET' && pathname === '/chat-workspace/files.js') {
       res.writeHead(200, { 'content-type': 'text/javascript; charset=utf-8', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' });
       return res.end(fs.readFileSync(path.join(here, 'chats-files-ui.js')));
@@ -1919,6 +1924,13 @@ const server = http.createServer((req, res) => {
       };
       // A rebuild first re-stats lane files off the event loop (STATUS-PERF-1).
       return statusCache.fresh() ? send() : void statusPrefetch().then(send);
+    }
+    // HERDR-CHAT-1: an agent pane's recent output for the "Агенты" view; pane text needs the page token.
+    if (req.method === 'GET' && req.url.split('?')[0] === '/api/herdr/pane') {
+      if (!denyUnlessTokenRoute(req, res)) return;
+      const pane = new URL(req.url, 'http://x').searchParams.get('pane');
+      return void readHerdrAgentPane({ endpoint: herdrEndpoint(cfg.herdr), pane, agents: herdr.snapshot().agents, mask: maskSecrets })
+        .then((r) => sendJson(res, r, r.ok ? 200 : r.status), () => sendJson(res, { ok: false, error: 'internal' }, 500));
     }
     if (req.method === 'GET' && req.url.startsWith('/api/lane')) { cors(req, res); const n = Number(new URL(req.url, 'http://x').searchParams.get('n')); const d = laneDetail(n); return d ? sendJson(res, d) : sendJson(res, { error: 'нет такого цикла' }, 404); }
     if (req.method === 'GET' && req.url.startsWith('/api/tokens')) { cors(req, res); const d = new URL(req.url, 'http://x').searchParams.get('days'); return sendJson(res, tokensReport(d)); }
