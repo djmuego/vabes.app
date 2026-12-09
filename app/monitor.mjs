@@ -581,7 +581,7 @@ function buildStatus() {
   const attention = [...malerts.map((a) => ({ ...a, who: 'Компьютер', n: null })), ...lanes.flatMap((l) => l.alerts.map((a) => ({ ...a, who: `${l.n} · ${l.project} · ${l.lane}`, n: l.n })))]
     .sort((a, b) => ({ red: 0, orange: 1, gray: 2 }[a.level] - { red: 0, orange: 1, gray: 2 }[b.level]));
   const decisions = projects.flatMap((p) => ((p.status && p.status.decisions) || []).map((d) => ({ ...d, project: p.name, key: p.key, answered: answeredDecision(p.key, d), escalated: escalatedDecision(p.key, d) }))).sort((a, b) => String(a.since || '').localeCompare(String(b.since || '')));
-  let TOKS = {}; try { TOKS = tokensToday(); } catch (e) { slog('tokens error ' + e.message); }
+  let TOKS = {}; try { TOKS = tokensSnapshot(); } catch (e) { slog('tokens error ' + e.message); }
   lanes.forEach((l) => { l.tokensToday = TOKS[l.n] || null; });
   const power = Object.entries(cfg.projects || {}).map(([key, project]) => ({ key, name: project.name || key, ...lamp(lanes.filter((l) => l.key === key)) }));
   power.push({ key: 'all', name: 'Все', ...lamp(lanes) });
@@ -636,14 +636,24 @@ function buildStatus() {
 }
 
 const statusCache = createMonitorStatusCache({ compute: buildStatus, ttlMs: 1000 });
-// STATUS-PERF-1: GET /api/status re-stats lane files (and, when the 2-min token count is due, Claude Code session files) off the
-// event loop first; only that request's build reads the snapshot, timers and controls keep stat-ing synchronously.
+// STATUS-PERF-1: GET /api/status re-stats lane files off the event loop first; only that request's build reads the snapshot,
+// timers and controls keep stat-ing synchronously. The 2-min token count stats Claude Code session files the same way and runs
+// as its own task; concurrent requests share one round, so no build ever runs in the same task as a token count.
 const tokStat = createStatPrefetch();
-async function statusPrefetch() {
-  await Promise.race([Promise.all([laneStat.prefetch(), tokensDue() ? tokStat.prefetch() : null]), new Promise((r) => setTimeout(r, 1000))]); // a hung stat delays the answer by 1 s at most
-  if (!tokensDue()) return;
-  try { tokStat.use(tokensToday); } catch (e) { slog('tokens error ' + e.message); }
-  await new Promise((r) => setImmediate(() => setImmediate(r))); // two hops put an I/O poll between the token count and the build
+const within1s = (p) => Promise.race([Promise.resolve(p).then(() => true), new Promise((r) => setTimeout(r, 1000, false))]); // a hung stat costs 1 s at most
+let tokRound = null, statusRound = null;
+function refreshTokens() {
+  return tokRound ??= (async () => {
+    if (await within1s(tokStat.prefetch()) && tokensDue()) { try { tokStat.use(tokensToday); } catch (e) { slog('tokens error ' + e.message); } } // no fresh stats: next round
+  })().finally(() => { tokRound = null; });
+}
+// After the first count a build never counts tokens itself: it serves the last count and starts an async refresh when due.
+function tokensSnapshot() { if (!TOK_TODAY.at) return tokensToday(); if (tokensDue()) void refreshTokens(); return TOK_TODAY.byLane; }
+function statusPrefetch() {
+  return statusRound ??= (async () => {
+    await within1s(Promise.all([laneStat.prefetch(), TOK_TODAY.at && tokensDue() ? refreshTokens() : null]));
+    await new Promise((r) => setImmediate(() => setImmediate(r))); // two hops put an I/O poll between a token count and the build
+  })().finally(() => { statusRound = null; });
 }
 const statusForRequest = () => laneStat.use(() => tokStat.use(() => statusCache.get()));
 function status() {
