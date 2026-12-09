@@ -51,7 +51,8 @@ import { handleProjectIntegrPost } from './lib/monitor-project-integr-api.mjs';
 import { validateProjectPriorityPayload } from './lib/plan-model.mjs';
 import { createOwlBrain, parseCommands, newCommandId } from './owl-brain.mjs';
 import { spawn as rawSpawn, execFileSync } from 'node:child_process';
-import { createHerdrAdapter, herdrEndpoint, herdrForLane, herdrLaneAlert, herdrStatus, herdrBottlenecks } from './lib/herdr-adapter.mjs';
+import { createHerdrAdapter, herdrEndpoint, herdrForLane, herdrLaneAlert, herdrStatus, herdrBottlenecks, herdrRuleMatches } from './lib/herdr-adapter.mjs';
+import { createHerdrStateLog, createHerdrPaneArchive } from './lib/herdr-log.mjs';
 import { createHerdrPrompter } from './lib/herdr-write.mjs';
 import { readControlBody } from './lib/control-body.mjs';
 import { readPackageVersion, createClientBuildTracker } from './lib/monitor-client-build.mjs';
@@ -77,7 +78,8 @@ const annotateStatic = createMonitorAnnotateStatic(here);
 const audioGallery = createAudioGallery({appDir:here,soundDir:path.join(here,'..','widget','sounds')});
 const cfg = JSON.parse(fs.readFileSync(path.join(here, 'lanes.json'), 'utf8'));
 // HERDR-1: read-only agent states from Herdr (lanes.json → herdr { enabled, socket, pollMs }, lanes[].herdr, guard.herdrBlockedMin).
-const herdr = createHerdrAdapter({ endpoint: herdrEndpoint(cfg.herdr), enabled: cfg.herdr?.enabled !== false, pollMs: cfg.herdr?.pollMs });
+const herdr = createHerdrAdapter({ endpoint: herdrEndpoint(cfg.herdr), enabled: cfg.herdr?.enabled !== false, pollMs: cfg.herdr?.pollMs,
+  laneOf: (a) => cfg.lanes.find((l) => herdrRuleMatches(l.herdr, a))?.n, onTransition: (ev) => herdrStates.record(ev) });
 const laneHerdr = (l) => herdrForLane(l, herdr.snapshot());
 const herdrAlert = (hz, now) => herdrLaneAlert(hz, now, GUARD.herdrBlockedMin);
 const env = (s) => s.replace(/%([^%]+)%/g, (_, k) => process.env[k] ?? '');
@@ -103,6 +105,10 @@ const SECRET_RX = /\b\d{8,10}:[A-Za-z0-9_-]{30,}\b|\bsk-[A-Za-z0-9_-]{20,}\b|\bs
 const maskSecrets = (s) => String(s).replace(SECRET_RX, '[SECRET]');
 // HERDR-2: prompt to the agent in the lane's Herdr pane; refused unless lanes.json → herdr.write === true.
 const herdrPrompter = createHerdrPrompter({ endpoint: herdrEndpoint(cfg.herdr), auditFile: path.join(LOGS, '_herdr', 'herdr-prompts.jsonl'), isSecret: (s) => maskSecrets(s) !== s });
+// HERDR-LOG-1: transition journal and per-lane pane archive under logs_herdr (read-only towards Herdr: agent.list, pane.read).
+const herdrStates = createHerdrStateLog({ dir: path.join(LOGS, '_herdr') });
+const herdrPanes = createHerdrPaneArchive({ dir: path.join(LOGS, '_herdr', 'panes'), endpoint: herdrEndpoint(cfg.herdr), mask: maskSecrets });
+const archiveHerdrPanes = () => { for (const l of cfg.lanes) if (l.herdr) { const pane = laneHerdr(l)?.pane; if (pane) herdrPanes.poll(l.n, pane); else herdrPanes.flush(l.n); } };
 // Read live on every check: the herdr.write kill switch from lanes.json, STOP by existence like the loops (empty or unreadable = stopped).
 const herdrGuard = (l) => { const sf = path.join(l.dir, 'STOP'), stop = fs.existsSync(sf); return { enabled: readJson(path.join(here, 'lanes.json'))?.herdr?.write === true, stop, hold: stop && /HOLD/.test(readText(sf) || ''), dup: laneProcs(l).length }; };
 let owlBrain = null; // W77/W78 — создаётся ниже, перед сервером
@@ -1948,7 +1954,7 @@ server.on('close', () => {
   void powerPolicy.dispose();
 });
 server.listen(PORT, '127.0.0.1', () => {
-  herdr.start();
+  herdr.start(); setInterval(archiveHerdrPanes, 10_000).unref();
   try { writeMonitorPageTokenFile(TMP, TOKEN); } catch (e) { slog('page token file: ' + e.message); }
   try {
     appendBoardRestartEntry(RESTART_LEDGER, {

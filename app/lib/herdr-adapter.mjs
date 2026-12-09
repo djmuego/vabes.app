@@ -59,9 +59,12 @@ export function normalizeAgents(result) {
 }
 
 // shortcut: polls agent.list instead of events.subscribe (0.9.5 needs one status subscription per pane); switch to subscriptions if sub-second latency is needed.
-export function createHerdrAdapter({ endpoint, enabled = true, pollMs = 1500, maxBackoffMs = 30000, request = herdrRequest, now = Date.now } = {}) {
-  let state = enabled ? 'connecting' : 'off', since = now(), error = null, everConnected = false, agents = [], timer = null, backoff = 0, stopped = true;
-  const set = (next, err = null) => { if (next !== state) { state = next; since = now(); } error = err; };
+// HERDR-LOG-1: onTransition gets only safe fields (no title/name/cwd); `seen` outlives Herdr outages so a reconnect reports only real changes.
+export function createHerdrAdapter({ endpoint, enabled = true, pollMs = 1500, maxBackoffMs = 30000, request = herdrRequest, now = Date.now, onTransition = null, laneOf = () => null } = {}) {
+  let state = enabled ? 'connecting' : 'off', since = now(), error = null, everConnected = false, agents = [], timer = null, backoff = 0, stopped = true, seen = new Map();
+  const emit = (ev) => { try { onTransition?.({ ts: new Date(now()).toISOString(), ...ev }); } catch {} };
+  const set = (next, err = null) => { if (next !== state) { emit({ kind: 'herdr', from: state, to: next, error: err }); state = next; since = now(); } error = err; };
+  const agentEvent = (a, from, to) => emit({ kind: 'agent', lane: laneOf(a) ?? null, pane: a.pane, agent: a.agent, from, to });
   async function tick() {
     timer = null;
     try {
@@ -69,6 +72,9 @@ export function createHerdrAdapter({ endpoint, enabled = true, pollMs = 1500, ma
       const t = now(), prev = new Map(agents.map((a) => [a.pane, a]));
       agents = list.map((a) => { const p = prev.get(a.pane); return { ...a, since: p && p.state === a.state ? p.since : t }; });
       everConnected = true; backoff = 0; set('connected');
+      for (const a of list) { const p = seen.get(a.pane); if (p?.state !== a.state) agentEvent(a, p?.state ?? null, a.state); }
+      for (const [pane, p] of seen) if (!list.some((a) => a.pane === pane)) agentEvent(p, p.state, null);
+      seen = new Map(list.map((a) => [a.pane, a]));
     } catch (e) {
       agents = []; set('unavailable', e.code || 'io');
       backoff = Math.min(maxBackoffMs, backoff ? backoff * 2 : 2000);
