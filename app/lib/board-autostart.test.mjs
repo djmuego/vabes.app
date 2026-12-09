@@ -47,7 +47,7 @@ test('install-autostart -WhatIf prints definitions and skips registration marker
   const marker = path.join(tmpDir, 'install-autostart-registered.marker');
   const before = fs.existsSync(marker);
   if (before) fs.unlinkSync(marker);
-  const out = runPwsh(path.join(launchDir, 'install-autostart.ps1'), ['-WhatIf']);
+  const out = runPwsh(path.join(launchDir, 'install-autostart.ps1'), ['-WhatIf', '-TestVbsProbeExitCode', '7']); // VBScript works, whatever this machine allows
   assert.match(out, /TASK Vabes Board Start/);
   assert.match(out, /TASK Vabes Board Watchdog/);
   assert.match(out, /trigger: At logon/i);

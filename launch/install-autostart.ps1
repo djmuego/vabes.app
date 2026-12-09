@@ -27,8 +27,10 @@ function Get-VbsProblem {
     $probe = Join-Path $env:TEMP ('vabes-vbs-probe-' + [guid]::NewGuid().ToString('N') + '.vbs')
     try {
       [IO.File]::WriteAllText($probe, 'WScript.Quit 7', [Text.Encoding]::ASCII)
-      & (Join-Path $env:WINDIR 'System32\cscript.exe') //B //Nologo $probe | Out-Null
-      $code = $LASTEXITCODE
+      # Probe wscript itself (the tasks run it): a rule that blocks only wscript must fail here, not at logon.
+      $p = Start-Process -FilePath $wscript -ArgumentList @('//B', '//Nologo', "`"$probe`"") -WindowStyle Hidden -PassThru
+      $null = $p.Handle # PowerShell 5.1 keeps ExitCode only while a handle is open
+      if ($p.WaitForExit(15000)) { $code = $p.ExitCode } else { try { $p.Kill() } catch {}; $code = -3 }
     } catch { $code = -2 } finally { Remove-Item -LiteralPath $probe -Force -ErrorAction SilentlyContinue }
   }
   if ($code -ne 7) { return "пробный VBScript не выполнился (код $code): Windows Script Host отключён политикой или VBScript не установлен" }
@@ -110,6 +112,7 @@ if (-not $Remove) {
     }
     Write-Output "Внимание: VBScript недоступен ($vbsProblem). Задачи будут запускаться через conhost.exe --headless, тоже без окна."
     $runner = $conhost
+    # conhost waits for the script (IgnoreNew still works) but always reports exit code 0; nothing reads LastTaskResult.
     $psCommand = "--headless `"$(Join-Path $env:WINDIR 'System32\WindowsPowerShell\v1.0\powershell.exe')`" -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File"
     $startArgs = "$psCommand `"$startScript`" -NoWindow"
     $watchArgs = "$psCommand `"$watchdogScript`""

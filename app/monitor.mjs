@@ -1728,7 +1728,8 @@ const chatTerminal = createChatTerminal({
 const localSttApi = createLocalSttApi({ token: TOKEN });
 process.once('exit', () => localSttApi.close());
 // AUTOSTART-1: the account stack (better-auth, kysely, its database) loads on the first account request, not at board start
-// (~1 s of startup); the board page never calls these routes. shortcut: that first request waits ~1 s once.
+// (~1 s of startup); the board page never calls these routes. shortcut: the first account request blocks the whole board ~1 s
+// once (synchronous module load); load it in a worker or split the module if account pages become part of the board page.
 let accountRuntimeP = null;
 const accountRuntime = () => accountRuntimeP ??= import('./lib/monitor-account-runtime.mjs').then(({ createMonitorAccountRuntime }) => createMonitorAccountRuntime({
   dataDir: path.join(OWLDIR, 'account'),
