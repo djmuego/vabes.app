@@ -113,6 +113,7 @@ function Start-BoardMonitor([string]$node, [string]$monitor) {
             $env:PATH = "$directory;$env:PATH"
         }
     }
+    $env:VABES_RESTART_BY = 'recover-monitor.ps1'; $env:VABES_RESTART_REASON = 'recover'
     Start-Process -FilePath $node -ArgumentList ('"' + $monitor + '"') -WorkingDirectory (Split-Path -Parent $monitor) -WindowStyle Hidden -PassThru -ErrorAction Stop
 }
 

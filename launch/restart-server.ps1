@@ -30,6 +30,7 @@ function Get-ProductMonitorProcesses {
 }
 
 function Start-MonitorServer([string]$nodeExe) {
+  $env:VABES_RESTART_BY = 'restart-server.ps1'; $env:VABES_RESTART_REASON = 'launch-script'
   Start-Process -FilePath $nodeExe -ArgumentList ('"' + $monitorPath + '"') -WorkingDirectory $mon -WindowStyle Hidden
   $ver = $null
   for ($i = 0; $i -lt 40 -and -not $ver; $i++) {

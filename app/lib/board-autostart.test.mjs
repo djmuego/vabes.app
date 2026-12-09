@@ -34,6 +34,22 @@ test('start-monitor -NoWindow avoids browser and desktop tidying', () => {
   assert.ok(noWindowMsedge, 'expected an early -NoWindow exit before the browser launch section');
 });
 
+test('server start opens no window unless -OpenWindow; only the owner shortcut passes it', () => {
+  const ps = readLaunch('start-monitor.ps1');
+  const launches = ps.split(/\r?\n/).filter((l) => /Start-Process msedge|start-companion\.ps1/.test(l));
+  assert.ok(launches.length >= 2);
+  // every window launch sits on an `if ($OpenWindow)` line or inside its block
+  assert.match(ps, /if \(\$OpenWindow\) \{ Start-Process msedge/);
+  assert.match(ps, /if \(\$OpenWindow\) \{\r?\n\s+try \{ & \(Join-Path \$PSScriptRoot 'start-companion\.ps1'\)[^\n]*\n\s+Start-Process msedge/);
+  assert.equal(launches.length, 3, 'a new unguarded window launch needs its own guard and test');
+  assert.match(readLaunch('start-monitor.vbs'), /-OpenWindow/);
+  for (const name of ['restart-server.ps1', 'recover-monitor.ps1']) {
+    const t = readLaunch(name);
+    assert.doesNotMatch(t, /msedge|start-companion/, `${name} must not open windows`);
+    assert.match(t, /VABES_RESTART_BY/);
+  }
+});
+
 test('new launch scripts avoid foreign project paths', () => {
   for (const name of ['board-watchdog.ps1', 'install-autostart.ps1']) {
     const text = readLaunch(name);

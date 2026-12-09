@@ -63,7 +63,7 @@ import {
   hostAllowed,
 } from './lib/local-request-auth.mjs';
 import { createRestartGate } from './lib/monitor-restart-gate.mjs';
-import { appendBoardRestartEntry } from './lib/monitor-board-restart-ledger.mjs';
+import { appendBoardRestartEntry, restartOriginFromEnv } from './lib/monitor-board-restart-ledger.mjs';
 import { probeBoardStatus } from './lib/monitor-single-instance.mjs';
 import { writeMonitorPageTokenFile } from './lib/monitor-page-token-file.mjs';
 import { createMonitorStatusCache } from './lib/monitor-status-cache.mjs';
@@ -2027,8 +2027,7 @@ server.listen(PORT, '127.0.0.1', () => {
   try {
     appendBoardRestartEntry(RESTART_LEDGER, {
       at: new Date().toISOString(),
-      by: 'monitor',
-      reason: 'start',
+      ...restartOriginFromEnv(),
       version: VERSION,
       clientBuild: clientBuildTracker.clientBuild,
       node: NODE_VERSION,
