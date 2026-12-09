@@ -4,7 +4,16 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { appendBoardRestartEntry, readBoardRestartEntries } from './monitor-board-restart-ledger.mjs';
+import { appendBoardRestartEntry, readBoardRestartEntries, restartOriginFromEnv } from './monitor-board-restart-ledger.mjs';
+
+test('restart origin comes from launch env, sanitized, with defaults', () => {
+  assert.deepEqual(restartOriginFromEnv({}), { by: 'monitor', reason: 'start' });
+  assert.deepEqual(
+    restartOriginFromEnv({ VABES_RESTART_BY: 'restart-server.ps1', VABES_RESTART_REASON: 'launch-script"\n<x>' }),
+    { by: 'restart-server.ps1', reason: 'launch-scriptx' },
+  );
+  assert.equal(restartOriginFromEnv({ VABES_RESTART_BY: 'a'.repeat(300) }).by.length, 80);
+});
 
 test('restart ledger appends JSON lines', () => {
   const dir = mkdtempSync(path.join(tmpdir(), 'vabes-restart-ledger-'));

@@ -7,7 +7,7 @@ Set files = CreateObject("Scripting.FileSystemObject")
 launchDir = files.GetParentFolderName(WScript.ScriptFullName)
 scriptPath = files.BuildPath(launchDir, "start-monitor.ps1")
 powershellPath = shell.ExpandEnvironmentStrings("%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe")
-commandLine = Quote(powershellPath) & " -NoLogo -NoProfile -NonInteractive -WindowStyle Hidden -ExecutionPolicy Bypass -File " & Quote(scriptPath) & " -Background"
+commandLine = Quote(powershellPath) & " -NoLogo -NoProfile -NonInteractive -WindowStyle Hidden -ExecutionPolicy Bypass -File " & Quote(scriptPath) & " -Background -OpenWindow -RequestedBy owner-shortcut -Reason shortcut"
 
 On Error Resume Next
 shell.Run commandLine, 0, False

@@ -1,6 +1,8 @@
 ﻿# vabes.app — запуск табло (архитектор 31.10): порядок в _ПУЛЬТ, ярлык на рабочем столе, перезапуск сервера без окна, проверка версии, окно табло.
 # Папка продукта — родитель launch\; app\ — код, .tmp\ — журналы. Скрипт от имени папки не зависит.
-param([switch]$Background, [switch]$ForceRestart, [switch]$NoWindow)
+# Windows open only with -OpenWindow (the owner's shortcut via start-monitor.vbs); any other caller, including agents, never opens one.
+param([switch]$Background, [switch]$ForceRestart, [switch]$NoWindow, [switch]$OpenWindow, [string]$RequestedBy = 'start-monitor.ps1', [string]$Reason = 'start')
+$env:VABES_RESTART_BY = $RequestedBy; $env:VABES_RESTART_REASON = $Reason
 
 $ErrorActionPreference = 'Continue'
 [Console]::OutputEncoding = New-Object System.Text.UTF8Encoding($false)
@@ -15,8 +17,8 @@ if (-not $ForceRestart) {
     $existingStatus = Invoke-RestMethod 'http://127.0.0.1:7090/api/status' -TimeoutSec 2 -UseBasicParsing
     if ($existingStatus.version) {
       if ($NoWindow) { try { Stop-Transcript | Out-Null } catch {}; exit 0 }
-      Write-Host "Табло v$($existingStatus.version) уже работает; открываю существующую сессию." -ForegroundColor Green
-      Start-Process msedge -ArgumentList '--app=http://127.0.0.1:7090', '--start-maximized'
+      Write-Host "Табло v$($existingStatus.version) уже работает." -ForegroundColor Green
+      if ($OpenWindow) { Start-Process msedge -ArgumentList '--app=http://127.0.0.1:7090', '--start-maximized' }
       try { Stop-Transcript | Out-Null } catch {}
       exit 0
     }
@@ -103,7 +105,9 @@ if ($NoWindow) {
   exit 0
 }
 Write-Host "Табло v$ver запущено ✓  Закрой старые окна табло, если открыты." -ForegroundColor Green
-try { & (Join-Path $PSScriptRoot 'start-companion.ps1') } catch { Write-Host 'Vabes companion could not be started; dashboard remains available.' -ForegroundColor Yellow }
-Start-Process msedge -ArgumentList '--app=http://127.0.0.1:7090', '--start-maximized'
+if ($OpenWindow) {
+  try { & (Join-Path $PSScriptRoot 'start-companion.ps1') } catch { Write-Host 'Vabes companion could not be started; dashboard remains available.' -ForegroundColor Yellow }
+  Start-Process msedge -ArgumentList '--app=http://127.0.0.1:7090', '--start-maximized'
+}
 try { Stop-Transcript | Out-Null } catch {}
 Start-Sleep -Seconds 2
