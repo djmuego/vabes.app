@@ -94,10 +94,20 @@ test('redaction masks board patterns, named secrets, URL passwords, JWTs and key
     ['token eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJmaXh0dXJlIn0.Zml4dHVyZXNpZ25hdHVyZQ', 'token [SECRET]'],
     ['Fixture0Fixture0Fixture0abc_-12 (wrapped tail)', '[SECRET] (wrapped tail)'],
     ['MIIEvQIBADANBgkqhkiG9w0BAQEFAASCBKcwggSjAgEAAoIBAQ', '[SECRET]'],
+    ['"dbPassword": "fixture1"', '"dbPassword": "[SECRET]"'],
+    ['appSecret=fixture2x', 'appSecret=[SECRET]'],
+    ['sessionToken: fx12', 'sessionToken: [SECRET]'],
+    ['PGPASSWORD=fixture3 psql', 'PGPASSWORD=[SECRET] psql'],
+    ['MYSQL_PWD=fx1234', 'MYSQL_PWD=[SECRET]'],
+    ['DB_PASS=fx1234', 'DB_PASS=[SECRET]'],
+    ['login --password fixture4', 'login --password [SECRET]'],
+    ['curl -u admin:fixture5 https://x.local', 'curl -u admin:[SECRET] https://x.local'],
+    ['"Blob": "Fx/Secret+Key0123456789abcdefGHIJ"', '"Blob": "[SECRET]"'],
   ];
   for (const [input, want] of cases) assert.equal(r(input), want, input);
   for (const keep of ['-'.repeat(60), 'commit 3f2a9c1d0e8b7a6f5e4d3c2b1a0f9e8d7c6b5a49 ok', 'see https://github.com/Owner/Repo2Name/pull/123',
-    'C:/Users/Fixture/AppData/Local/Temp/claude/s/793011157659/scratchpad', 'max_tokens: 4096, tokens used 1234567', 'secret: true', 'Get-CimInstance Win32_OperatingSystem'])
+    'C:/Users/Fixture/AppData/Local/Temp/claude/s/793011157659/scratchpad', 'max_tokens: 4096, tokens used 1234567', 'secret: true', 'Get-CimInstance Win32_OperatingSystem',
+    'mkdir -p D:\\project\\x', '"src/Components/Widget2.tsx"', 'bypass=enabled', 'tokenizer: cl100k'])
     assert.equal(r(keep), keep);
   assert.equal(overlapLength(['a', 'b', 'c'], ['b', 'c', 'd']), 2);
   assert.equal(overlapLength(['x', 'x'], ['x', 'x', 'y']), 2);
@@ -212,6 +222,42 @@ test('pane archive marks a gap, masks secrets, starts over on another pane and r
   const capLines = archived(capped, 1, day);
   assert.equal(capLines.filter((l) => l.includes('предел')).length, 1, 'one cap notice per day');
   assert.ok(!capLines.some((l) => l.startsWith('more')), 'nothing written after the cap');
+});
+
+test('pane archive: a spinner changing between the two reads does not hold history back', async () => {
+  const dir = tmp(), pane = fakePane(8);
+  pane.footer = ['> prompt box', 'status: fixture'];
+  pane.print(...out(1, 13), 'spinner 1'); // cursor row is the spinner
+  const request = async (ep, method, params) => {
+    const r = await pane.request(ep, method, params);
+    if (params.source === 'visible') r.read.text = r.read.text.replace('spinner 1', 'spinner 2'); // redrawn between the reads
+    return r;
+  };
+  const a = createHerdrPaneArchive({ dir, endpoint: 'x', request, now: () => new Date(2026, 11, 9, 7).getTime() });
+  await a.poll(4, 'p');
+  assert.deepEqual(content(archived(dir, 4, '2026-12-09')), out(1, 8));
+});
+
+test('pane archive: moving to another pane after the grace period starts a new history without a gap mark', async () => {
+  const dir = tmp(), one = fakePane(3), two = fakePane(3);
+  let t = new Date(2026, 11, 9, 9).getTime();
+  one.print(...out(1, 6)); two.print('n1', 'n2', 'n3', 'n4', 'n5');
+  const a = createHerdrPaneArchive({ dir, endpoint: 'x', request: (...x) => (x[2].pane_id === 'p2' ? two : one).request(...x), now: () => t });
+  await a.poll(5, 'p1');
+  a.flush(5); t += 61_000; a.flush(5); // p1 is gone, its screen is saved
+  await a.poll(5, 'p2');
+  const lines = archived(dir, 5, '2026-12-09');
+  assert.ok(!lines.some((l) => l.includes('нет совпадения')), lines.join('\n'));
+  assert.deepEqual(lines.slice(-3), ['--- 09:01:01 вкладка p2 ---', 'n1', 'n2']);
+});
+
+test('pane archive reports a write failure once to the server log', async () => {
+  const dir = tmp(), p = fakePane(1), notes = [];
+  fs.writeFileSync(path.join(dir, '6'), 'a file where the lane folder should be');
+  const a = createHerdrPaneArchive({ dir, endpoint: 'x', request: p.request, now: () => new Date(2026, 11, 9).getTime(), log: (m) => notes.push(m) });
+  p.print('x', 'y'); await a.poll(6, 'p');
+  p.print('z'); await a.poll(6, 'p');
+  assert.equal(notes.length, 1); assert.match(notes[0], /herdr-panes write failed/);
 });
 
 test('pane archive keeps a dot-only lane name inside its folder', async () => {
