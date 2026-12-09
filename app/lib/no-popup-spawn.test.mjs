@@ -49,7 +49,7 @@ test('board lanes and log sync go through hiddenCmd', () => {
   assert.deepEqual(src.split('\n').filter(l => /spawn\('cmd\.exe'/.test(l)).map(l => /"start "" /.test(l)), [true],
     'the only direct cmd spawn is the owner-clicked pult app');
   assert.doesNotMatch(src, /[^a-zA-Z]spawn\('powershell/, 'a lane PowerShell must run under hiddenCmd to outlive a board restart');
-  assert.deepEqual(src.split('\n').filter(l => /=\s*spawn\(.*,\s*opts\)/.test(l)).map(l => /managed-loop\.mjs/.test(l)), [true],
+  assert.deepEqual(src.split('\n').filter(l => /spawn\(.*\],\s*opts\s*\)/i.test(l)).map(l => /managed-loop\.mjs/.test(l)), [true],
     'the detached opts are allowlisted for the managed lane only');
   assert.doesNotMatch(src, /\.\.\.opts\b/);
   assert.match(src, /if \(script\.includes\('%'\)\) return/, 'cmd would expand %NAME% in a lane script path');
