@@ -5,8 +5,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { patchBatchUiSmartDefaults } from './batch-ui-index-patch.mjs';
 
-const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
-const primaryIndex = path.join(root, '..', '..', 'app', 'index.html');
+const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
+const primaryIndex = path.join(root, 'index.html');
 
 test('primary index patch is idempotent and wires VabesBatchControls', () => {
   if (!fs.existsSync(primaryIndex)) return;

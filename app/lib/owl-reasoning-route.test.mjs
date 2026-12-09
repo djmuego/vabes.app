@@ -7,10 +7,10 @@ import {
   reasoningSubscriptionReady,
 } from './owl-reasoning-route.mjs';
 
-test('normalizeReasoningSettings defaults to auto + Codex channel', () => {
+test('normalizeReasoningSettings defaults to auto + Claude channel', () => {
   const r = normalizeReasoningSettings({});
   assert.equal(r.mode, 'auto');
-  assert.equal(r.channel, 'codex');
+  assert.equal(r.channel, 'claude');
   assert.equal(r.enabled.codex, true);
   assert.equal(r.enabled.claude, true);
 });

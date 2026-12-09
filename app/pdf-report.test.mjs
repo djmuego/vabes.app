@@ -88,6 +88,16 @@ test('manual Telegram forwards custom from/to and timezone without converting it
   assert.equal(f.reports[0].from,'2020-02-29');assert.equal(f.reports[0].to,'2020-03-01');assert.equal(f.reports[0].project,'beta');assert.equal(f.requests[0].method,'sendDocument');
 });
 
+test('manual compact seven-day Telegram report keeps selected-project and no-owner scope', async t => {
+  const f=serviceFixture(t);
+  await f.service.sendReport({days:7,compact:true,project:'beta'});
+  assert.equal(f.requests[0].method,'sendDocument');
+  assert.equal(f.reports[0].days,7);
+  assert.equal(f.reports[0].compact,true);
+  assert.equal(f.reports[0].includeOwner,false);
+  assert.deepEqual(f.reports[0].projects.map(project=>project.key),['beta']);
+});
+
 test('history range reads all available fake log data and returns matching day keys, not only the current tail', () => {
   const source=fs.readFileSync(new URL('./monitor.mjs',import.meta.url),'utf8'),start=source.indexOf('function history('),end=source.indexOf('const USEFUL =',start);let bytes;
   const ctx={cfg:{projects:{alpha:{name:'Alpha',statusFile:'fixture-status'}},lanes:[{key:'alpha',n:1,dir:'fixture',project:'Alpha',lane:'Agent',vendor:'codex'}]},path,RU:{},WAIT:{},readJson:()=>({}),parseLog:(lane,size)=>{bytes=size;return {iters:[{t:Date.parse('2020-02-28T17:00:00Z'),type:'RELEASE',item:'A'},{t:Date.parse('2020-03-01T17:00:00Z'),type:'REVIEW',item:'B'}]}},decorate:(key,item)=>item,itemRefs:key=>({k:key}),readJournal:()=>[],normalizeReportPeriod};
@@ -96,14 +106,18 @@ test('history range reads all available fake log data and returns matching day k
 });
 
 test('PDF export route requires header auth and rejects bad dates before data reads; no server or socket is started', async () => {
-  const source=fs.readFileSync(new URL('./monitor.mjs',import.meta.url),'utf8'),start=source.indexOf('function sendJson('),end=source.indexOf("server.on('error'",start);let handle,reads=0;
-  const ctx={http:{createServer:fn=>{handle=fn;return {}}},TOKEN:'session-fixture',URL,normalizeReportPeriod,history:(days,options)=>{normalizeReportPeriod(options);reads++;return {events:[]}},tgProjects:()=>PROJECTS,createPdfReport:async options=>({buffer:Buffer.from('%PDF-1.4\nfixture'),filename:'vabes-report-test.pdf'}),slog:()=>{}};
-  vm.createContext(ctx);vm.runInContext(source.slice(start,end),ctx);
-  const call=(url,headers={})=>new Promise(resolve=>{let code,outputHeaders={};handle({method:'GET',url,headers},{writeHead:(c,h)=>{code=c;outputHeaders={...outputHeaders,...h}},setHeader:(k,v)=>outputHeaders[k]=v,end:body=>resolve({code,headers:outputHeaders,body})})});
+  const source=fs.readFileSync(new URL('./monitor.mjs',import.meta.url),'utf8');const sendJsonStart=source.indexOf('function sendJson('),owlStart=source.indexOf('// ---------- сова'),serverStart=source.indexOf('const server = http.createServer'),serverEnd=source.indexOf("server.on('error'",serverStart);let handle,reads=0;
+  const noop=()=>false,ctx={http:{createServer:fn=>{handle=fn;return {}}},TOKEN:'session-fixture',PORT:7090,RESTART_LEDGER:'fixture-restarts.jsonl',statusCache:{get:()=>({body:{}})},loopLag:{snapshot:()=>({})},authorizeLocalRequest:()=>({ok:false}),URL,CHAT_IMAGE_PATHS:new Set(),cfg:{projects:{}},here:'',normalizeReportPeriod,history:(days,options)=>{normalizeReportPeriod(options);reads++;return {events:[]}},tgProjects:()=>PROJECTS,createPdfReport:async options=>({buffer:Buffer.from('%PDF-1.4\nfixture'),filename:'vabes-report-test.pdf'}),compactWeeklyReport:()=>({}),compactReportMarkdown:()=> '# weekly report',dayReport:()=> '# daily report',mdToHtml:md=>`<h1>${md}</h1>`,renderStandaloneReportPage:(search)=>search.get('days')==='7'?`<h1>weekly report</h1>← Назад<button>Отправить 7 дней в Telegram</button>`:'<h1>daily report</h1>',serveMascotRequest:noop,audioGallery:{handle:noop},serveDashboardBrowserModule:noop,handleHubRoute:noop,handlePlanningChatState:async()=>{},handleMonitorPowerPolicyApi:async()=>{},powerPolicy:{},conversationApiEnabled:()=>false,CONV_API_PATHS:[],handleConversationApi:async()=>{},owlBrain:{settings:()=>({})},vabesMcpHost:null,handleChatApi:async()=>{},handleMcpApi:async()=>{},handleStackLibraryApi:async()=>{},handleDiagnosticsApi:noop,slog:()=>{}};
+  const loopback={host:'127.0.0.1:7090',origin:'http://127.0.0.1:7090'};
+  const authStub=`function hostAllowed(){return true;}function denyUnlessTokenRoute(req,res){if(req.headers['x-loops-token']!==TOKEN){res.writeHead(403);res.end('forbidden');return false;}const o=req.headers.origin;if(o==='https://evil.test'){res.writeHead(403);res.end('forbidden');return false;}return true;}`;
+  vm.createContext(ctx);vm.runInContext(source.slice(sendJsonStart,owlStart)+'\n'+authStub+'\n'+source.slice(serverStart,serverEnd),ctx);
+  const call=(url,headers={})=>new Promise(resolve=>{let code,outputHeaders={};handle({method:'GET',url,headers:{...loopback,...headers}},{writeHead:(c,h)=>{code=c;outputHeaders={...outputHeaders,...h}},setHeader:(k,v)=>outputHeaders[k]=v,end:body=>resolve({code,headers:outputHeaders,body})})});
   assert.equal((await call('/api/report.pdf?from=2020-01-01&to=2020-01-02')).code,403);assert.equal(reads,0);
   assert.equal((await call('/api/report.pdf?from=2020-01-01&to=2020-01-02',{'x-loops-token':'session-fixture',origin:'https://evil.test'})).code,403);
   const bad=await call('/api/report.pdf?from=2020-01-02&to=2020-01-01',{'x-loops-token':'session-fixture'});assert.equal(bad.code,400);assert.equal(JSON.parse(bad.body).errorCode,'invalid-report-range');assert.equal(reads,0);
   const ok=await call('/api/report.pdf?from=2020-01-01&to=2020-01-02&project=alpha&language=en',{'x-loops-token':'session-fixture'});assert.equal(ok.code,200);assert.equal(ok.headers['content-type'],'application/pdf');assert.match(ok.headers['content-disposition'],/attachment/);assert.equal(reads,1);
+  const weekly=await call('/report?days=7');assert.equal(weekly.code,200);assert.match(weekly.body,/weekly report/);assert.match(weekly.body,/Отправить 7 дней в Telegram/);assert.match(weekly.body,/← Назад/);
+  const daily=await call('/report');assert.equal(daily.code,200);assert.match(daily.body,/daily report/);
 });
 
 test('daily default is PDF with selected projects, previous day and successful-send dedup', async t => {

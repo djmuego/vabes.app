@@ -31,6 +31,6 @@ test('isMcpPlanningConnector', () => {
 });
 
 test('resolveCliChannelForPlanningConnector fallback', () => {
-  assert.equal(resolveCliChannelForPlanningConnector('github'), 'codex');
+  assert.equal(resolveCliChannelForPlanningConnector('github'), 'claude');
   assert.equal(resolveCliChannelForPlanningConnector('cursor'), 'cursor');
 });

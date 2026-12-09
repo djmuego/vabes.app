@@ -1,6 +1,6 @@
 /** GitHub read-only MCP preset (ported from Luna). */
 import { existsSync } from 'node:fs';
-import { spawnSync } from 'node:child_process';
+import { execFile, spawnSync } from 'node:child_process';
 
 export const GITHUB_MCP_COMMAND = 'github-mcp-server';
 export const GITHUB_MCP_SECRET = 'GITHUB_MCP_TOKEN';
@@ -41,6 +41,52 @@ export function enrichGithubMcpEnv(command, env) {
  * @param {string} command
  * @param {{ exists?: (p: string) => boolean, which?: (command: string) => string|undefined }} [deps]
  */
+const pathProbeCache = new Map();
+const PATH_PROBE_TTL_MS = 10 * 60 * 1000;
+
+function execFilePromise(file, args, options) {
+  return new Promise((resolve, reject) => {
+    execFile(file, args, options, (error, stdout, stderr) => {
+      if (error) reject(error);
+      else resolve({ stdout, stderr });
+    });
+  });
+}
+
+async function mcpCommandOnPathAsyncImpl(command, deps = {}) {
+  const exists = deps.exists ?? existsSync;
+  if (!command.trim()) return false;
+  if (/[\\/]/.test(command) || /^[A-Za-z]:/.test(command)) return exists(command);
+  if (deps.which) return Boolean(deps.which(command));
+  const finder = process.platform === 'win32' ? 'where.exe' : 'which';
+  try {
+    const found = await execFilePromise(finder, [command], { encoding: 'utf8', timeout: 2_000, windowsHide: true });
+    if (!found.stdout) return false;
+    for (const line of found.stdout.split(/\r?\n/)) {
+      const p = line.trim();
+      if (p && exists(p)) return true;
+    }
+    return false;
+  } catch {
+    return false;
+  }
+}
+
+/** Async PATH probe with a short-lived cache (AUD-03). */
+export async function mcpCommandOnPathAsync(command, deps = {}) {
+  const key = String(command || '').trim();
+  if (!key) return false;
+  const hit = pathProbeCache.get(key);
+  if (hit && Date.now() - hit.at < PATH_PROBE_TTL_MS) return hit.ok;
+  const ok = await mcpCommandOnPathAsyncImpl(command, deps);
+  pathProbeCache.set(key, { ok, at: Date.now() });
+  return ok;
+}
+
+export function clearMcpCommandOnPathCacheForTests() {
+  pathProbeCache.clear();
+}
+
 export function mcpCommandOnPath(command, deps = {}) {
   const exists = deps.exists ?? existsSync;
   if (!command.trim()) return false;

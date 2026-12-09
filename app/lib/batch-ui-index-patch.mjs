@@ -38,9 +38,12 @@ export function patchBatchUiSmartDefaults(html) {
   if (!out.includes(RUNTIME_SNIPPET.trim())) {
     out = out.replace('const BATCH_UI=(()=>{', `${RUNTIME_SNIPPET}const BATCH_UI=(()=>{`);
   }
+  const openAlreadyWired =
+    out.includes('VabesBatchControls.defaultBatchStartSelection(D.lanes,visible)') &&
+    out.includes("scope.action==='stop'");
   if (!out.includes(OPEN_BUSY_EXIT_PATCH)) {
-    if (!out.includes(OPEN_BUSY_EXIT)) throw new Error('BATCH_UI open() pattern missing');
-    out = out.replace(OPEN_BUSY_EXIT, OPEN_BUSY_EXIT_PATCH);
+    if (out.includes(OPEN_BUSY_EXIT)) out = out.replace(OPEN_BUSY_EXIT, OPEN_BUSY_EXIT_PATCH);
+    else if (!openAlreadyWired) throw new Error('BATCH_UI open() pattern missing');
   }
   if (!out.includes('function applyBatchCapPrefill')) {
     out = out.replace(' function draw(){', ` ${DRAW_CAP_HELPERS}function draw(){`);

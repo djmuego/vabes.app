@@ -7,7 +7,7 @@ import { mcpVibesAppBuiltinPreset } from './mcp-vibes-app-preset.mjs';
 
 /** @type {Readonly<McpCatalogEntry[]>} */
 export const MCP_CONNECTOR_CATALOG = Object.freeze([
-  { id: 'vibes-app', preset: mcpVibesAppBuiltinPreset, kind: 'builtin' },
+  { id: 'vabes', preset: mcpVibesAppBuiltinPreset, kind: 'builtin' },
   { id: 'cursor', preset: mcpCursorPreset, kind: 'subscription-cli' },
   { id: 'codex', preset: mcpCodexPreset, kind: 'subscription-cli' },
   { id: 'github', preset: mcpGithubPreset, kind: 'stdio' },
