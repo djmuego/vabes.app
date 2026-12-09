@@ -69,3 +69,56 @@ test('page wiring: Agents tab in both hub copies, a token-gated pane read, sends
   assert.match(js, /fetch\('\/api\/herdr\/pane\?pane=' \+ encodeURIComponent\(pane\), \{ cache: 'no-store', headers: \{ 'x-loops-token': v\.ctx\.token \} \}\)/);
   assert.doesNotMatch(js, /\/api\/control|method: 'POST'/, 'the view itself never writes');
 });
+
+// Fake DOM just big enough for sync/poll/submit (HERDR-CHAT-1 pre-review: stale feed, refused sends, pane switch).
+function fakePage({ paneText, send }) {
+  const el = (extra = {}) => ({ innerHTML: '', textContent: '', value: '', hidden: false, disabled: false, dataset: {}, scrollHeight: 0, scrollTop: 0, clientHeight: 0, listeners: {},
+    addEventListener(t, f) { this.listeners[t] = f; }, setAttribute() {}, querySelectorAll: () => [], classList: { toggle() {} }, ...extra });
+  const textarea = el(), button = el(), form = el({ querySelector: (s) => (s === 'button' ? button : textarea) });
+  const parts = { '.herdr-agents': el(), '[data-herdr-list]': el(), textarea, '[data-herdr-compose]': form, '[data-herdr-feed]': el(), '[data-herdr-note]': el(), '[data-herdr-compose] button': button, '[data-herdr-reason]': el() };
+  const host = el({ isConnected: true, offsetParent: {}, closest: () => null, querySelector: (s) => parts[s] });
+  let interval = null;
+  const page = vm.createContext({ document: { activeElement: null, hidden: false, getElementById: () => ({}), createElement: () => ({}), head: { append() {} } },
+    setInterval: (f) => { interval = f; return 1; }, clearInterval() {}, fetch: async (url) => ({ json: async () => ({ ok: true, lines: paneText(decodeURIComponent(url.split('pane=')[1])) }) }) });
+  vm.runInContext(fs.readFileSync(path.join(here, '..', 'herdr-agents-ui.js'), 'utf8'), page);
+  const settle = () => new Promise((r) => setTimeout(r, 5));
+  const base = { token: 't', language: 'ru', heroFor: () => null, hydrate() {}, openTerminal() {} };
+  return { parts, textarea, form, host, settle, tick: async () => { interval(); await settle(); },
+    sync: (st) => page.VabesHerdrAgents.sync(host, { ...base, status: st, send: (lane, text) => send(lane, text) }) };
+}
+const live = (agents, state = 'connected') => ({ lanes: [{ n: 1, key: 'vabes', lane: 'L1' }, { n: 2, key: 'vabes', lane: 'L2' }], herdr: { state, write: true, agents } });
+const A = { pane: 'p1', agent: 'claude', state: 'blocked', lane: 1 }, B = { pane: 'p2', agent: 'codex', state: 'idle', lane: 2 };
+
+test('a short Herdr outage does not leave the thread blank when the agent output did not change', async () => {
+  const p = fakePage({ paneText: () => ['> question from the agent?', 'waiting for you'], send: async () => '' });
+  p.sync(live([A, B])); await p.settle();
+  assert.match(p.parts['[data-herdr-feed]'].innerHTML, /waiting for you/, 'first mount shows the feed at once');
+  p.sync(live([], 'unavailable')); assert.equal(p.parts['[data-herdr-note]'].textContent, 'Нет связи с Herdr — агенты не видны.');
+  p.sync(live([A, B])); await p.tick();
+  assert.match(p.parts['[data-herdr-feed]'].innerHTML, /waiting for you/);
+});
+
+test('a refused send keeps the text; switching agents during a send never clears the other draft', async () => {
+  let release, sent = [];
+  const p = fakePage({ paneText: () => ['ok'], send: (lane, text) => { sent.push([lane, text]); return new Promise((r) => { release = r; }); } });
+  p.sync(live([A, B])); await p.settle();
+  p.textarea.value = 'apply the migration'; p.textarea.listeners.input({ target: p.textarea });
+  const busy = p.form.listeners.submit({ preventDefault() {}, target: p.form }); release('Агент занят — дождись, пока он закончит'); await busy;
+  assert.equal(p.textarea.value, 'apply the migration', 'HERDR-2 refusal comes back as HTTP 200 text');
+  const delivered = p.form.listeners.submit({ preventDefault() {}, target: p.form });
+  p.host.listeners.click({ target: { closest: (s) => (s === '[data-herdr-agent]' ? { dataset: { herdrAgent: 'p2' } } : null) } });
+  p.textarea.value = 'draft for codex'; p.textarea.listeners.input({ target: p.textarea });
+  release('Доставлено, агент работает'); await delivered;
+  assert.equal(p.textarea.value, 'draft for codex');
+  assert.deepEqual(sent, [[1, 'apply the migration'], [1, 'apply the migration']]);
+  assert.equal(UI.sentOk('Отправлено, но агент не начал работу — проверь вкладку'), true);
+  assert.equal(UI.sentOk('ошибка: internal'), false);
+});
+
+test('every Herdr-provided string is escaped in the agent list', () => {
+  const evil = '<img src=x onerror=alert(1)>';
+  const rows = UI.agentRows({ lanes: [{ n: 1, key: 'vabes', lane: evil }], herdr: { agents: [{ pane: evil, agent: evil, state: 'idle', lane: 1 }, { pane: 'p"x', agent: 'a', state: 'done', lane: null }] } }, () => null, []);
+  const html = UI.listHTML(rows, '', 'ru');
+  assert.doesNotMatch(html, /<img/);
+  assert.match(html, /data-herdr-agent="p&quot;x"/);
+});

@@ -50,6 +50,8 @@
 
   const CSS = `[data-chats-agents]{height:100%}
 .herdr-agents{display:grid;grid-template-columns:minmax(200px,32%) minmax(0,1fr);gap:12px;height:100%;min-height:0}
+.herdr-agents--empty{grid-template-columns:minmax(0,1fr)}
+.herdr-agents--empty .herdr-agents-list{display:none}
 .herdr-agents-list{list-style:none;margin:0;padding:0;overflow:auto;display:flex;flex-direction:column;gap:4px}
 .herdr-agents-row{width:100%;display:grid;grid-template-columns:28px minmax(0,1fr);align-items:center;gap:8px;padding:8px;border:1px solid transparent;border-radius:10px;background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
 .herdr-agents-row:hover,.herdr-agents-row[aria-pressed="true"]{background:var(--card);border-color:var(--line)}
@@ -75,45 +77,63 @@
 
   function mount(host, lang) {
     if (!document.getElementById('herdr-agents-css')) { const s = document.createElement('style'); s.id = 'herdr-agents-css'; s.textContent = CSS; document.head.append(s); }
-    host.innerHTML = `<div class="herdr-agents"><ul class="herdr-agents-list" data-herdr-list aria-label="${esc(tr(lang, 'Агенты Herdr', 'Herdr agents'))}"></ul><section class="herdr-agents-thread"><div class="herdr-agents-head"><p class="herdr-agents-note" data-herdr-note role="status"></p><button type="button" class="btn" data-herdr-terminal>${esc(tr(lang, 'Открыть терминал', 'Open terminal'))}</button></div><div class="herdr-agents-feed" data-herdr-feed aria-live="polite"></div><form class="herdr-agents-compose" data-herdr-compose><textarea rows="2" maxlength="4000" aria-label="${esc(tr(lang, 'Сообщение агенту', 'Message to the agent'))}"></textarea><button type="submit" class="btn">${esc(tr(lang, 'Отправить', 'Send'))}</button><p class="herdr-agents-note" data-herdr-reason></p></form></section></div>`;
+    host.innerHTML = `<div class="herdr-agents"><ul class="herdr-agents-list" data-herdr-list aria-label="${esc(tr(lang, 'Агенты Herdr', 'Herdr agents'))}"></ul><section class="herdr-agents-thread"><div class="herdr-agents-head"><p class="herdr-agents-note" data-herdr-note role="status"></p><button type="button" class="btn" data-herdr-terminal>${esc(tr(lang, 'Открыть терминал', 'Open terminal'))}</button></div><div class="herdr-agents-feed" data-herdr-feed></div><form class="herdr-agents-compose" data-herdr-compose><textarea rows="2" maxlength="3000" aria-label="${esc(tr(lang, 'Сообщение агенту', 'Message to the agent'))}"></textarea><button type="submit" class="btn">${esc(tr(lang, 'Отправить', 'Send'))}</button><p class="herdr-agents-note" data-herdr-reason></p></form></section></div>`;
     host.addEventListener('click', (e) => {
       const row = e.target.closest('[data-herdr-agent]');
-      if (row) { state.pane = row.dataset.herdrAgent; view.lines = null; refresh(); void poll(); return; }
+      if (row) { select(row.dataset.herdrAgent); refresh(); void poll(); return; }
       if (e.target.closest('[data-herdr-terminal]')) view.ctx.openTerminal?.();
     });
     host.querySelector('textarea').addEventListener('input', (e) => state.draft.set(state.pane, e.target.value));
     host.querySelector('[data-herdr-compose]').addEventListener('submit', async (e) => {
       e.preventDefault();
-      const area = e.target.querySelector('textarea'), text = area.value.trim(), row = view.rows.find((r) => r.pane === state.pane);
-      if (!text || !row || composeBlock(view.ctx.status, row, view.ctx.language)) return;
-      const r = await view.ctx.send(row.lane, text);
-      if (r != null && !/^Ошибка/.test(r)) { area.value = ''; state.draft.delete(state.pane); }
+      const area = e.target.querySelector('textarea'), button = e.target.querySelector('button'), text = area.value.trim();
+      const pane = state.pane, row = view.rows.find((r) => r.pane === pane);
+      if (!text || !row || view.sending || composeBlock(view.ctx.status, row, view.ctx.language)) return;
+      view.sending = true; button.disabled = true;
+      try {
+        const r = await view.ctx.send(row.lane, text);
+        // HERDR-2 answers refusals with HTTP 200 and a reason: only a real delivery may clear the text.
+        if (sentOk(r)) { state.draft.delete(pane); if (state.pane === pane) area.value = ''; }
+      } finally { view.sending = false; refresh(); }
     });
+  }
+
+  const sentOk = (reply) => /^(Доставлено|Отправлено)/.test(String(reply ?? ''));
+
+  // A new pane or a cleared feed must be redrawn by the next poll even when the pane text is unchanged.
+  function select(pane) { if (state.pane !== pane) { state.pane = pane; view.lines = null; view.host.querySelector('[data-herdr-feed]').innerHTML = ''; } }
+
+  function emptyNote(h, rows, lang) {
+    if (!h || h.state === 'off') return tr(lang, 'Herdr не подключён к табло.', 'Herdr is not connected to the board.');
+    if (h.state === 'connecting') return tr(lang, 'Подключаюсь к Herdr…', 'Connecting to Herdr…');
+    if (h.state === 'unavailable') return tr(lang, 'Нет связи с Herdr — агенты не видны.', 'No connection to Herdr — agents are not visible.');
+    return rows.length ? '' : tr(lang, 'В Herdr сейчас нет агентов.', 'No agents in Herdr right now.');
   }
 
   function refresh() {
     const { host, ctx } = view, lang = ctx.language;
-    const h = ctx.status?.herdr;
     view.rows = agentRows(ctx.status, ctx.heroFor, globalThis.VabesTeamArt?.characters || []);
-    if (!view.rows.some((r) => r.pane === state.pane)) state.pane = view.rows[0]?.pane || '';
-    const list = host.querySelector('[data-herdr-list]'), html = listHTML(view.rows, state.pane, lang);
+    if (!view.rows.some((r) => r.pane === state.pane)) select(view.rows[0]?.pane || '');
+    // The list is rebuilt only when agents change; selection flips aria-pressed in place, so keyboard focus stays.
+    const list = host.querySelector('[data-herdr-list]'), html = listHTML(view.rows, '', lang);
     if (list.dataset.sig !== html) { list.innerHTML = html; list.dataset.sig = html; ctx.hydrate?.(); }
-    const empty = !h ? tr(lang, 'Herdr не подключён к табло.', 'Herdr is not connected to the board.')
-      : h.state === 'unavailable' ? tr(lang, 'Нет связи с Herdr — агенты не видны.', 'No connection to Herdr — agents are not visible.')
-        : view.rows.length ? '' : tr(lang, 'В Herdr сейчас нет агентов.', 'No agents in Herdr right now.');
-    if (empty) host.querySelector('[data-herdr-feed]').innerHTML = '';
-    host.querySelector('[data-herdr-note]').textContent = empty || (view.error ? view.error : '');
+    for (const b of list.querySelectorAll('[data-herdr-agent]')) b.setAttribute('aria-pressed', String(b.dataset.herdrAgent === state.pane));
+    host.querySelector('.herdr-agents').classList.toggle('herdr-agents--empty', !view.rows.length);
+    host.querySelector('[data-herdr-note]').textContent = emptyNote(ctx.status?.herdr, view.rows, lang) || view.error || '';
     const row = view.rows.find((r) => r.pane === state.pane), reason = composeBlock(ctx.status, row, lang);
     host.querySelector('[data-herdr-compose]').hidden = !row; // no agent to answer -> no reply box, only the note above
     const area = host.querySelector('textarea');
-    area.disabled = !!reason; host.querySelector('[data-herdr-compose] button').disabled = !!reason;
+    area.disabled = !!reason; host.querySelector('[data-herdr-compose] button').disabled = !!reason || view.sending;
     if (document.activeElement !== area) area.value = state.draft.get(state.pane) || '';
     host.querySelector('[data-herdr-reason]').textContent = reason;
   }
 
+  // Polls only while the Agents tab is on screen: other sections are hidden by CSS, not by [hidden].
+  const onScreen = (host) => host.isConnected && !host.closest('[hidden]') && host.offsetParent !== null && !document.hidden;
+
   async function poll() {
     const v = view;
-    if (!v || !v.host.isConnected || v.host.closest('[hidden]') || !state.pane) return;
+    if (!v || !onScreen(v.host) || !state.pane) return;
     const pane = state.pane;
     try {
       const r = await fetch('/api/herdr/pane?pane=' + encodeURIComponent(pane), { cache: 'no-store', headers: { 'x-loops-token': v.ctx.token } });
@@ -126,16 +146,23 @@
         feed.innerHTML = transcriptHTML(j.lines); v.lines = key;
         if (atEnd) feed.scrollTop = feed.scrollHeight;
       }
-    } catch { v.error = tr(v.ctx.language, 'Табло не отвечает.', 'The board is not responding.'); }
-    v.host.querySelector('[data-herdr-note]').textContent = v.error || '';
+    } catch { if (view === v) v.error = tr(v.ctx.language, 'Табло не отвечает.', 'The board is not responding.'); }
+    if (view === v) v.host.querySelector('[data-herdr-note]').textContent = emptyNote(v.ctx.status?.herdr, v.rows, v.ctx.language) || v.error || '';
   }
 
   // Called after every Chats render and every /api/status tick; a re-rendered workspace gets a fresh host.
   function sync(host, ctx) {
-    if (!view || view.host !== host) { clearInterval(view?.timer); view = { host, ctx, lines: null, rows: [], error: '' }; mount(host, ctx.language); view.timer = setInterval(() => { if (!host.isConnected) { clearInterval(view?.host === host ? view.timer : 0); return; } void poll(); }, 2000); void poll(); }
+    const fresh = !view || view.host !== host;
+    if (fresh) {
+      clearInterval(view?.timer);
+      view = { host, ctx, lines: null, rows: [], error: '', sending: false };
+      mount(host, ctx.language);
+      view.timer = setInterval(() => { if (!host.isConnected) { clearInterval(view?.host === host ? view.timer : 0); return; } void poll(); }, 2000);
+    }
     view.ctx = ctx;
     refresh();
+    if (fresh) void poll();
   }
 
-  globalThis.VabesHerdrAgents = Object.freeze({ sync, agentRows, composeBlock, listHTML, transcriptHTML });
+  globalThis.VabesHerdrAgents = Object.freeze({ sync, agentRows, composeBlock, listHTML, transcriptHTML, sentOk });
 })();
