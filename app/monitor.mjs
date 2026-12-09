@@ -68,6 +68,8 @@ import { appendBoardRestartEntry } from './lib/monitor-board-restart-ledger.mjs'
 import { probeBoardStatus } from './lib/monitor-single-instance.mjs';
 import { writeMonitorPageTokenFile } from './lib/monitor-page-token-file.mjs';
 import { createMonitorStatusCache } from './lib/monitor-status-cache.mjs';
+import { createLogTailCache, decodeLines, readTail } from './lib/log-tail-cache.mjs';
+import { createStatPrefetch } from './lib/stat-prefetch.mjs';
 import { createMonitorLoopLag } from './lib/monitor-loop-lag.mjs';
 import { handleDiagnosticsApi } from './lib/monitor-diagnostics-api.mjs';
 import { hiddenCmd } from './lib/hidden-cmd.mjs';
@@ -92,7 +94,10 @@ const wifiTelemetry = createWifiSignalTelemetry();
 wifiTelemetry.start();
 const VERSION = readPackageVersion(path.join(here, '..', 'package.json')); const STARTED = Date.now();
 const TMP = path.join(here, '..', '.tmp'); try { fs.mkdirSync(TMP, { recursive: true }); } catch {}
-const projectRegistry = createProjectRegistry({ file: process.env.VABES_PROJECTS_FILE || path.join(process.env.LOCALAPPDATA || path.join(os.homedir(), '.local', 'share'), 'Vabes', 'projects.json'), legacyProjects: cfg.projects || {}, legacyLanes: cfg.lanes || [], createManagedCycle: createManagedCycleFiles, managedProviders: () => MANAGED_PROVIDERS, providerDetails: managedProviderStatus });
+// Executable discovery walks PATH on every call; status builds reuse it for a minute (a fresh install shows up within 60 s).
+let providerScan = { at: 0, v: null };
+const providerDetailsCached = () => { if (!providerScan.v || Date.now() - providerScan.at > 60_000) providerScan = { at: Date.now(), v: managedProviderStatus() }; return providerScan.v; };
+const projectRegistry = createProjectRegistry({ file: process.env.VABES_PROJECTS_FILE || path.join(process.env.LOCALAPPDATA || path.join(os.homedir(), '.local', 'share'), 'Vabes', 'projects.json'), legacyProjects: cfg.projects || {}, legacyLanes: cfg.lanes || [], createManagedCycle: createManagedCycleFiles, managedProviders: () => MANAGED_PROVIDERS, providerDetails: providerDetailsCached });
 const projectCleanup = createProjectCleanup({
   journalPath: path.join(here, '..', '.tmp', 'project-cleanup.jsonl'),
   log: (msg) => slog(msg),
@@ -121,26 +126,10 @@ const NODE_OUTDATED = nodeMajorVersion(NODE_VERSION) < 24;
 if (NODE_OUTDATED) slog(`node runtime outdated: ${NODE_VERSION}; board expects Node 24+`);
 
 // ---------- чтение файлов ----------
-const dec8 = new TextDecoder('utf-8', { fatal: true }); const dec1251 = new TextDecoder('windows-1251');
-function decodeLines(buf) {
-  const out = []; let start = 0;
-  for (let i = 0; i <= buf.length; i++) {
-    if (i === buf.length || buf[i] === 10) {
-      const b = buf.subarray(start, i); start = i + 1;
-      let t; try { t = dec8.decode(b); } catch { t = dec1251.decode(b); }
-      out.push(t.replace(/\r$/, '').replace(/^\uFEFF/, ''));
-    }
-  }
-  return out;
-}
-function tail(file, bytes = 96 * 1024) {
-  try {
-    const st = fs.statSync(file); const fd = fs.openSync(file, 'r');
-    const len = Math.min(bytes, st.size); const buf = Buffer.alloc(len);
-    fs.readSync(fd, buf, 0, len, st.size - len); fs.closeSync(fd);
-    return { lines: decodeLines(buf), mtime: st.mtimeMs };
-  } catch { return { lines: [], mtime: 0 }; }
-}
+// STATUS-PERF-1: logTails re-reads only bytes appended since the last build; laneStat answers lane file stats from an async
+// prefetch made just before GET /api/status rebuilds, so the synchronous build does no stat syscalls of its own.
+const laneStat = createStatPrefetch();
+const tail = readTail; const logTails = createLogTailCache({ io: { statSync: (p) => laneStat.statSync(p), openSync: fs.openSync, readSync: fs.readSync, closeSync: fs.closeSync } });
 const readJson = (f) => { try { return JSON.parse(fs.readFileSync(f, 'utf8').replace(/^\uFEFF/, '')); } catch { return null; } };
 const readText = (f) => { try { return fs.readFileSync(f, 'utf8').replace(/^\uFEFF/, ''); } catch { return null; } };
 const mtimeOf = (f) => { try { return fs.statSync(f).mtimeMs; } catch { return 0; } };
@@ -236,16 +225,25 @@ function currentTask(l, sinceT) {
   const [label] = TYPES[best.unit] || [best.unit];
   return { ...best, label, block: mt.block, title: mt.title, ru: ruTitle(best.proj, best.item) };
 }
+// Day folder -> { m: folder mtime, best }. A loop writes only its newest iteration log, and a new log changes the folder mtime.
+// shortcut: a second copy of a loop writing an older log is followed only after the listing changes; rescan on a timer if that matters.
+const iterDirs = new Map();
 function latestIterLog(l, t) {
   try {
     const dd = path.join(l.dir, 'logs', new Date(t || Date.now()).toLocaleDateString('sv-SE'));
-    return fs.readdirSync(dd).filter((x) => /^iteration-.*\.log$/i.test(x)).map((x) => path.join(dd, x)).sort((a, b) => mtimeOf(b) - mtimeOf(a))[0] || null;
+    const m = laneStat.statSync(dd).mtimeMs; const c = iterDirs.get(dd); if (c && c.m === m) return c.best;
+    let best = null, bestM = -Infinity; // first newest by mtime, as the former stable sort picked
+    for (const x of fs.readdirSync(dd)) { if (!/^iteration-.*\.log$/i.test(x)) continue; const f = path.join(dd, x); const fm = mtimeOf(f); if (fm > bestM) { best = f; bestM = fm; } }
+    if (iterDirs.size > 512) iterDirs.clear(); iterDirs.set(dd, { m, best }); return best;
   } catch { return null; }
 }
 
 // ---------- разбор лога цикла ----------
+const parsedLogs = new Map(); // file|bytes -> { src: tail result, P }; logTails returns the same object while the file is unchanged
 function parseLog(l, bytes = 96 * 1024) {
-  const { lines: raw, mtime } = tail(path.join(l.dir, 'logs', 'loop.log'), bytes);
+  const file = path.join(l.dir, 'logs', 'loop.log'); const key = file + '|' + bytes; const src = logTails.tail(file, bytes);
+  const hit = parsedLogs.get(key); if (hit && hit.src === src) return hit.P;
+  const { lines: raw, mtime } = src;
   const lines = raw.map((x) => x.match(LINE)).filter(Boolean).map((m) => ({ t: new Date(m[1]).getTime(), s: m[2] }));
   const iters = []; let open = null; let sessionStart = null;
   for (const x of lines) {
@@ -261,7 +259,8 @@ function parseLog(l, bytes = 96 * 1024) {
     }
     if (/TIMEOUT/.test(x.s) && iters.length && !iters[iters.length - 1].timeout) iters[iters.length - 1].timeoutNext = true;
   }
-  return { raw, lines, iters, open, mtime, sessionStart };
+  const P = { raw, lines, iters, open, mtime, sessionStart };
+  if (parsedLogs.size > 512) parsedLogs.clear(); parsedLogs.set(key, { src, P }); return P;
 }
 
 // ---------- состояние цикла ----------
@@ -273,14 +272,26 @@ function laneProviderLimit(l, now, { open, iters }) {
     now,
     latestAttemptAt: open?.start || last?.start || 0,
     successAt: Math.max(0, ...iters.filter(r => r.type !== 'NONE' && (r.exit === 0 || r.exit == null)).map(r => r.t)),
-    iterLogTail: tail(latestIterLog(l, open?.start || last?.t), 64 * 1024),
+    iterLogTail: logTails.tail(latestIterLog(l, open?.start || last?.t), 64 * 1024),
   });
 }
+// Files read on every status build (lane config/STOP/loop.pid, answers, locks, project status): stat first (no exception
+// for a missing file; answered from the async prefetch), re-read only when size or mtime changed.
+const textCache = new Map();
+function cachedText(f) {
+  try {
+    const st = laneStat.statSync(f); if (!st) { textCache.delete(f); return null; }
+    const c = textCache.get(f); if (c && c.m === st.mtimeMs && c.z === st.size) return c.t;
+    const t = readText(f); if (t === null) return null; // a locked file is retried next build, not cached
+    if (textCache.size > 512) textCache.clear(); textCache.set(f, { m: st.mtimeMs, z: st.size, t }); return t;
+  } catch { return null; }
+}
+const cachedJson = (f) => { try { const t = cachedText(f); return t == null ? null : JSON.parse(t); } catch { return null; } };
 function laneStatus(l, now, P) {
   P = P || parseLog(l);
-  const conf = readJson(path.join(l.dir, 'config.json')) || {};
-  const stopTxt = readText(path.join(l.dir, 'STOP'));
-  const pid = Number((readText(path.join(l.dir, 'loop.pid')) || '').trim()) || 0;
+  const conf = cachedJson(path.join(l.dir, 'config.json')) || {};
+  const stopTxt = cachedText(path.join(l.dir, 'STOP'));
+  const pid = Number((cachedText(path.join(l.dir, 'loop.pid')) || '').trim()) || 0;
   const { lines, iters: results, open, mtime } = P;
   const providerLimit = laneProviderLimit(l, now, P);
   const last = lines[lines.length - 1];
@@ -446,7 +457,7 @@ function restartFlagsTick() {
 }
 // Owner-timeout handoff obeys the saved policy and preserves owner-only permissions.
 function escalatedDecision(key, d) {
-  const t = readText(answersFile(key)); if (!t || !d.id) return null;
+  const t = cachedText(answersFile(key)); if (!t || !d.id) return null;
   const marker = `[VABES-OWNER-TIMEOUT:${crypto.createHash('sha256').update(`${key}\0${d.id}\0${d.since}`).digest('hex').slice(0, 24)}]`;
   if (t.includes(marker + '\n') || t.includes(marker + '\r\n')) return { at: Date.parse(d.since) || Date.now() };
   const re = new RegExp('^- (\\d{4}-\\d{2}-\\d{2} \\d{2}:\\d{2}) · ТАБЛО: решение ' + reEsc(d.id) + ' передано архитектору[^\\r\\n]*\\r?\\n', 'gm');
@@ -491,9 +502,9 @@ function machine() {
   let disk = null;
   try { const s = fs.statfsSync(cfg.disk || 'D:\\'); disk = { freeGB: +(s.bavail * s.bsize / 2 ** 30).toFixed(1), totalGB: +(s.blocks * s.bsize / 2 ** 30).toFixed(0) }; } catch {}
   const slotsDir = env(cfg.locks.machineSlotsDir);
-  const slots = [1, 2, 3].map((i) => { const t = readText(path.join(slotsDir, `heavy-${i}.lock`)); return t === null ? (i <= 2 ? { i, busy: false } : null) : { i, busy: true, who: clean(t.replace(/\r?\n/g, ' · ')).slice(0, 80) }; }).filter(Boolean);
-  const rel = readText(cfg.locks.lunaReleaseLock);
-  const stand = (readText(cfg.locks.lunaStandLock) || '').split(/\r?\n/).filter((x) => /owner=/.test(x)).pop() || '';
+  const slots = [1, 2, 3].map((i) => { const t = cachedText(path.join(slotsDir, `heavy-${i}.lock`)); return t === null ? (i <= 2 ? { i, busy: false } : null) : { i, busy: true, who: clean(t.replace(/\r?\n/g, ' · ')).slice(0, 80) }; }).filter(Boolean);
+  const rel = cachedText(cfg.locks.lunaReleaseLock);
+  const stand = (cachedText(cfg.locks.lunaStandLock) || '').split(/\r?\n/).filter((x) => /owner=/.test(x)).pop() || '';
   const rc = (stand.match(/rc\d+\s+[0-9a-f]{7,}/) || [''])[0];
   let release = null;
   if (rel) { const g = (k) => ((rel.match(new RegExp('^\\s*' + k + '\\s*=\\s*(.*)$', 'mi')) || [])[1] || '').trim(); const pur = g('purpose'), own = g('owner').replace(/^lane-/, ''), since = g('since');
@@ -553,7 +564,7 @@ function buildStatus() {
   const projectConfig = cfg.projects || {};
   const readiness = readGalaxyReadiness(projectConfig, now);
   const projects = Object.entries(projectConfig).map(([key, pr]) => {
-    const st = readJson(pr.statusFile); const mt = mtimeOf(pr.statusFile);
+    const st = cachedJson(pr.statusFile); const mt = laneStat.statSync(pr.statusFile)?.mtimeMs || 0;
     RU[key] = (st && st.tasks) || {}; WAIT[key] = (st && st.waiting) || {};
     return { key, name: pr.name || key, icon: typeof pr.icon === 'string' ? pr.icon : null, status: st, readiness: readiness.get(key) ?? null, ageMin: mt ? Math.round((now - mt) / 60000) : null };
   });
@@ -916,7 +927,7 @@ function act(body) {
 // Пишутся в <root>\.dispatch\OWNER-ANSWERS.md (канон, читает Opus в TRIAGE) и дублируются строкой в файл вопросов проекта (append-only).
 function answersFile(key) { const pr = cfg.projects?.[key]; return pr ? path.join(path.dirname(pr.statusFile), 'OWNER-ANSWERS.md') : null; }
 function answeredDecision(key, d) {
-  const f = answersFile(key); const t = readText(f); if (!t || !d.id) return null;
+  const f = answersFile(key); const t = cachedText(f); if (!t || !d.id) return null;
   const re = new RegExp('^- (\\d{4}-\\d{2}-\\d{2} \\d{2}:\\d{2}) · ОТВЕТ (ВЛАДЕЛЬЦА|АРХИТЕКТОРА) · ' + reEsc(d.id) + ' · (.*)$', 'mi');
   const lines = t.split(/\r?\n/).filter((x) => re.test(x)); const last = lines[lines.length - 1]; if (!last) return null;
   const m = last.match(re); const at = new Date(m[1].replace(' ', 'T')).getTime(); if (d.since && at < new Date(d.since).getTime() - 60000) return null;
@@ -1842,15 +1853,20 @@ const server = http.createServer((req, res) => {
     })) return;
     if (req.method === 'GET' && req.url.startsWith('/api/status')) {
       cors(req, res);
-      const inm = req.headers['if-none-match'];
-      const { body, etag } = statusCache.get();
-      if (inm && etag && inm === etag) {
-        res.writeHead(304, { etag, 'cache-control': 'no-store' });
-        return res.end();
-      }
-      const json = JSON.stringify(body);
-      res.writeHead(200, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', etag });
-      return res.end(json);
+      const send = () => {
+        try {
+          const inm = req.headers['if-none-match'];
+          const { json, etag } = statusCache.get();
+          if (inm && etag && inm === etag) {
+            res.writeHead(304, { etag, 'cache-control': 'no-store' });
+            return res.end();
+          }
+          res.writeHead(200, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', etag });
+          return res.end(json);
+        } catch (e) { slog('request error: ' + (e && e.stack || e)); try { res.writeHead(500); res.end(String(e.message)); } catch {} }
+      };
+      // A rebuild first re-stats lane files off the event loop (STATUS-PERF-1).
+      return statusCache.fresh() ? send() : void laneStat.prefetch().then(send);
     }
     if (req.method === 'GET' && req.url.startsWith('/api/lane')) { cors(req, res); const n = Number(new URL(req.url, 'http://x').searchParams.get('n')); const d = laneDetail(n); return d ? sendJson(res, d) : sendJson(res, { error: 'нет такого цикла' }, 404); }
     if (req.method === 'GET' && req.url.startsWith('/api/tokens')) { cors(req, res); const d = new URL(req.url, 'http://x').searchParams.get('days'); return sendJson(res, tokensReport(d)); }

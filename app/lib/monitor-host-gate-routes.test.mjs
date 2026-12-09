@@ -30,7 +30,7 @@ function loadMonitorRequestHandler() {
     handleDiagnosticsApi,
     owlBrain: { settings: () => ({}) },
     vabesMcpHost: null,
-    statusCache: { get: () => ({ body: { fixture: true, port: PORT }, etag: '"fixture-etag"' }) },
+    statusCache: { fresh: () => true, get: () => ({ body: { fixture: true, port: PORT }, json: JSON.stringify({ fixture: true, port: PORT }), etag: '"fixture-etag"' }) },
     loopLag: () => ({ label: 'fixture' }),
     RESTART_LEDGER: '/fixture/restart-ledger.json',
     handleMonitorProjectCleanupApi: noopAsync,

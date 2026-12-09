@@ -10,6 +10,12 @@ const MODULES = new Map([
   ['/lib/knowledge-catalog-phase01.mjs', path.join('lib', 'knowledge-catalog-phase01.mjs')],
   ['/voice-cpu-pilot/message-playback.mjs', path.join('voice-cpu-pilot', 'message-playback.mjs')],
   ['/voice-cpu-pilot/client.mjs', path.join('voice-cpu-pilot', 'client.mjs')],
+  // STATUS-PERF-1: imported by index.html; unlisted they 404ed and were re-requested on every poll.
+  ['/settings-diagnostics-runtime.mjs', 'settings-diagnostics-runtime.mjs'],
+  ['/lib/header-disk-sensor.mjs', path.join('lib', 'header-disk-sensor.mjs')],
+  ['/lib/owl-voice-settings-wire.mjs', path.join('lib', 'owl-voice-settings-wire.mjs')],
+  ['/lib/owl-voice-status-wire.mjs', path.join('lib', 'owl-voice-status-wire.mjs')],
+  ['/lib/owl-voice-route.mjs', path.join('lib', 'owl-voice-route.mjs')],
 ]);
 
 const CUES = new Set([
