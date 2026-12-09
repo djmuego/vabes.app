@@ -59,7 +59,7 @@ function loadMonitorRequestHandler(over = {}) {
     STARTED: 1_700_000_000_000,
     clientBuildTracker: { clientBuild: 'fixture-build' },
     chatImageRuntime: { handle: noopAsync, start: () => {} },
-    accountRuntime: { handle: noopAsync },
+    accountRuntime: async () => ({ handle: noopAsync }),
     handleChatFiles: noopAsync,
     chatTerminal: { handle: noopAsync, asset: () => null },
     localSttApi: { handle: noopAsync, close: () => {} },
@@ -187,4 +187,12 @@ test('GET /api/status rebuild runs after the stat prefetch; a failing build answ
   assert.equal(out.code, 200); assert.equal(out.body, '{"ok":1}'); assert.deepEqual(order, ['prefetch', 'build']);
   const bad = loadMonitorRequestHandler({ statusCache: { fresh: () => false, get: () => { throw new Error('boom'); } } });
   assert.equal((await call(bad, '/api/status', { host: `127.0.0.1:${PORT}` })).code, 500);
+});
+test('account routes wait for the lazily created account runtime; a failed load answers 503 (AUTOSTART-1)', async () => {
+  const handle = loadMonitorRequestHandler({ accountRuntime: async () => ({ handle: async (req, res) => { res.writeHead(200); res.end('acct'); return true; } }) });
+  const out = await call(handle, '/api/account/session', { host: `127.0.0.1:${PORT}` });
+  assert.equal(out.code, 200); assert.equal(out.body, 'acct');
+  const bad = loadMonitorRequestHandler({ accountRuntime: () => Promise.reject(new Error('module load failed')) });
+  const fail = await call(bad, '/api/auth/session', { host: `127.0.0.1:${PORT}` });
+  assert.equal(fail.code, 503); assert.match(fail.body, /account-unavailable/);
 });

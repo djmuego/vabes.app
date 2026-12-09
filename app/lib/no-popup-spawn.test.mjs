@@ -72,10 +72,12 @@ test('PowerShell launchers start processes hidden', () => {
   }
 });
 
-test('scheduled tasks run through the hidden wscript runner', () => {
+test('scheduled tasks run through the hidden wscript runner, or conhost --headless without VBScript (AUTOSTART-1)', () => {
   const install = read('launch/install-autostart.ps1');
-  assert.match(install, /Get-TaskXml '[^']+' \$wscript \$startArgs/);
-  assert.match(install, /Get-TaskXml '[^']+' \$wscript \$watchArgs/);
+  assert.match(install, /^\$runner = \$wscript\r?$/m);
+  assert.match(install, /\$runner = \$conhost\r?\n\s*\$psCommand = "--headless /);
+  assert.match(install, /Get-TaskXml '[^']+' \$runner \$startArgs/);
+  assert.match(install, /Get-TaskXml '[^']+' \$runner \$watchArgs/);
   assert.doesNotMatch(install, /Get-TaskXml '[^']+' \$pwsh/);
   assert.match(read('launch/run-hidden.vbs'), /shell\.Run\(commandLine, 0, True\)/);
 });

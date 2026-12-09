@@ -1,5 +1,5 @@
-# Register or remove per-user autostart tasks for the Vabes board (no elevation).
-param([switch]$WhatIf, [switch]$Remove)
+﻿# Register or remove per-user autostart tasks for the Vabes board (no elevation).
+param([switch]$WhatIf, [switch]$Remove, [switch]$NoVbs, [int]$TestVbsProbeExitCode = -1, [switch]$TestNoConhost)
 
 $ErrorActionPreference = 'Stop'
 $TaskStartName = 'Vabes Board Start'
@@ -14,6 +14,26 @@ $wscript = Join-Path $env:WINDIR 'System32\wscript.exe'
 $hiddenRunner = Join-Path $PSScriptRoot 'run-hidden.vbs'
 $startArgs = "//B //Nologo `"$hiddenRunner`" `"$startScript`" -NoWindow"
 $watchArgs = "//B //Nologo `"$hiddenRunner`" `"$watchdogScript`""
+$runner = $wscript
+$conhost = Join-Path $env:WINDIR 'System32\conhost.exe'
+
+# AUTOSTART-1: with VBScript disabled by policy or not installed, a wscript task fails silently and the board never starts.
+# Probe it first; without it, conhost --headless runs the same PowerShell command with no window; with neither, register nothing.
+function Get-VbsProblem {
+  if ($NoVbs) { return 'задан ключ -NoVbs' }
+  if (-not (Test-Path -LiteralPath $wscript -PathType Leaf)) { return "нет файла $wscript" }
+  $code = $TestVbsProbeExitCode
+  if ($code -lt 0) {
+    $probe = Join-Path $env:TEMP ('vabes-vbs-probe-' + [guid]::NewGuid().ToString('N') + '.vbs')
+    try {
+      [IO.File]::WriteAllText($probe, 'WScript.Quit 7', [Text.Encoding]::ASCII)
+      & (Join-Path $env:WINDIR 'System32\cscript.exe') //B //Nologo $probe | Out-Null
+      $code = $LASTEXITCODE
+    } catch { $code = -2 } finally { Remove-Item -LiteralPath $probe -Force -ErrorAction SilentlyContinue }
+  }
+  if ($code -ne 7) { return "пробный VBScript не выполнился (код $code): Windows Script Host отключён политикой или VBScript не установлен" }
+  return $null
+}
 
 function Get-TaskXml([string]$description, [string]$command, [string]$arguments, [hashtable]$trigger) {
   $startBoundary = if ($trigger.AtLogon) { '' } else { "<StartBoundary>$([datetime]::Now.ToString('s'))</StartBoundary>" }
@@ -54,11 +74,11 @@ function Show-TaskDefinitions {
   Write-Output "TASK $TaskStartName"
   Write-Output "  trigger: At logon (current user)"
   Write-Output "  hidden: true"
-  Write-Output "  action: $wscript $startArgs"
+  Write-Output "  action: $runner $startArgs"
   Write-Output "TASK $TaskWatchdogName"
   Write-Output "  trigger: every 5 minutes"
   Write-Output "  hidden: true"
-  Write-Output "  action: $wscript $watchArgs"
+  Write-Output "  action: $runner $watchArgs"
 }
 
 function Remove-VabesAutostartTasks {
@@ -71,14 +91,29 @@ function Remove-VabesAutostartTasks {
 }
 
 function Install-VabesAutostartTasks {
-  $startXml = Get-TaskXml 'Start Vabes board hidden at logon.' $wscript $startArgs @{ AtLogon = $true }
-  $watchXml = Get-TaskXml 'Watch Vabes board health every five minutes.' $wscript $watchArgs @{ IntervalMinutes = 5 }
+  $startXml = Get-TaskXml 'Start Vabes board hidden at logon.' $runner $startArgs @{ AtLogon = $true }
+  $watchXml = Get-TaskXml 'Watch Vabes board health every five minutes.' $runner $watchArgs @{ IntervalMinutes = 5 }
   Register-ScheduledTask -TaskName $TaskStartName -Xml $startXml -Force | Out-Null
   Register-ScheduledTask -TaskName $TaskWatchdogName -Xml $watchXml -Force | Out-Null
   if (!(Test-Path -LiteralPath (Split-Path $marker) -PathType Container)) {
     New-Item -ItemType Directory -Path (Split-Path $marker) -Force | Out-Null
   }
   [IO.File]::WriteAllText($marker, (Get-Date).ToString('o'), [Text.UTF8Encoding]::new($false))
+}
+
+if (-not $Remove) {
+  $vbsProblem = Get-VbsProblem
+  if ($vbsProblem) {
+    if ($TestNoConhost -or -not (Test-Path -LiteralPath $conhost -PathType Leaf)) {
+      Write-Output "ОШИБКА: автозапуск не установлен. VBScript недоступен ($vbsProblem), а для запуска без окна нет и $conhost. Запускайте табло вручную: launch\start-monitor.ps1"
+      exit 1
+    }
+    Write-Output "Внимание: VBScript недоступен ($vbsProblem). Задачи будут запускаться через conhost.exe --headless, тоже без окна."
+    $runner = $conhost
+    $psCommand = "--headless `"$(Join-Path $env:WINDIR 'System32\WindowsPowerShell\v1.0\powershell.exe')`" -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File"
+    $startArgs = "$psCommand `"$startScript`" -NoWindow"
+    $watchArgs = "$psCommand `"$watchdogScript`""
+  }
 }
 
 if ($WhatIf) {

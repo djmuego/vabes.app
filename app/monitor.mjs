@@ -27,7 +27,6 @@ import { handlePlanApiGet } from './lib/monitor-plan-api.mjs';
 import { handleChatApi } from './lib/monitor-chat-api.mjs';
 import { CONV_API_PATHS, conversationApiEnabled, handleConversationApi } from './lib/monitor-conversation-api.mjs';
 import { createLocalSttApi } from './lib/monitor-local-stt-api.mjs';
-import { createMonitorAccountRuntime } from './lib/monitor-account-runtime.mjs';
 import { handlePlanningChatState } from './lib/planning-chat-state.mjs';
 import { createPlanningPassportRuntime } from './lib/monitor-planning-passport-api.mjs';
 import { chatTerminalAsset, createChatTerminal } from './lib/chats-terminal.mjs';
@@ -70,6 +69,7 @@ import { writeMonitorPageTokenFile } from './lib/monitor-page-token-file.mjs';
 import { createMonitorStatusCache } from './lib/monitor-status-cache.mjs';
 import { createLogTailCache, decodeLines, readTail } from './lib/log-tail-cache.mjs';
 import { createStatPrefetch } from './lib/stat-prefetch.mjs';
+import { claudeUsageEntry, feedClaudeUsage } from './lib/claude-usage-feed.mjs';
 import { createMonitorLoopLag } from './lib/monitor-loop-lag.mjs';
 import { handleDiagnosticsApi } from './lib/monitor-diagnostics-api.mjs';
 import { hiddenCmd } from './lib/hidden-cmd.mjs';
@@ -542,11 +542,16 @@ function lamp(ls) {
   return { lamp: lampC, on, total: ls.length };
 }
 // Only the verified percentage leaves the plan API's protected scope.
-let galaxyReadiness = new Map(), galaxyReadinessAt = 0;
+// AUTOSTART-1: recomputed off the status build, one project per task; a build serves the last map (empty until the first round).
+let galaxyReadiness = new Map(), galaxyReadinessAt = 0, galaxyRound = null;
 function readGalaxyReadiness(projects, now) {
-  if (now < galaxyReadinessAt) return galaxyReadiness;
+  if (now >= galaxyReadinessAt) galaxyRound ??= refreshGalaxyReadiness(projects).finally(() => { galaxyRound = null; });
+  return galaxyReadiness;
+}
+async function refreshGalaxyReadiness(projects) {
   const next = new Map();
   for (const key of Object.keys(projects)) {
+    await new Promise((r) => setImmediate(r));
     try {
       const { body } = handlePlanApiGet(key, projects);
       const value = body.readiness?.verified ?? body.totals?.verified;
@@ -556,8 +561,7 @@ function readGalaxyReadiness(projects, now) {
     }
   }
   galaxyReadiness = next;
-  galaxyReadinessAt = now + 30_000;
-  return galaxyReadiness;
+  galaxyReadinessAt = Date.now() + 30_000;
 }
 function buildStatus() {
   const now = Date.now();
@@ -644,17 +648,21 @@ const within1s = (p) => Promise.race([Promise.resolve(p).then(() => true), new P
 let tokRound = null, statusRound = null;
 function refreshTokens() {
   return tokRound ??= (async () => {
+    if (!TOK_TODAY.at) await claudeWarm(); // AUTOSTART-1: cold logs in async slices first; builds serve {} until this count lands
     if (await within1s(tokStat.prefetch()) && tokensDue()) { try { tokStat.use(tokensToday); } catch (e) { slog('tokens error ' + e.message); } } // no fresh stats: next round
   })().finally(() => { tokRound = null; });
 }
-// After the first count a build never counts tokens itself: it serves the last count and starts an async refresh when due.
-function tokensSnapshot() { if (!TOK_TODAY.at) return tokensToday(); if (tokensDue()) void refreshTokens(); return TOK_TODAY.byLane; }
+// A build never counts tokens itself: it serves the last count ({} before the first) and starts an async refresh when due.
+function tokensSnapshot() { if (tokensDue()) void refreshTokens(); return TOK_TODAY.byLane; }
 function statusPrefetch() {
   return statusRound ??= (async () => {
-    await within1s(Promise.all([laneStat.prefetch(), TOK_TODAY.at && tokensDue() ? refreshTokens() : null]));
+    await within1s(Promise.all([laneStat.prefetch(), warmLanes(), TOK_TODAY.at && tokensDue() ? refreshTokens() : null]));
     await new Promise((r) => setImmediate(() => setImmediate(r))); // two hops put an I/O poll between a token count and the build
   })().finally(() => { statusRound = null; });
 }
+// AUTOSTART-1: after start every lane log is read once, one lane per task, so the first build finds them cached.
+let lanesWarm = null;
+const warmLanes = () => lanesWarm ??= (async () => { for (const l of cfg.lanes) { await new Promise((r) => setImmediate(r)); try { laneStatus(l, Date.now()); } catch {} } })();
 const statusForRequest = () => laneStat.use(() => tokStat.use(() => statusCache.get()));
 function status() {
   return statusCache.get().body;
@@ -865,7 +873,7 @@ function scheduleMonitorShutdown() {
     try { vabesMcpHost?.stopAll(); } catch (e) { slog('shutdown mcp: ' + e.message); }
     try { chatTerminal.dispose?.(); } catch (e) { slog('shutdown terminal: ' + e.message); }
     try { clientBuildTracker.stop(); } catch (e) { slog('shutdown clientBuild: ' + e.message); }
-    try { accountRuntime.close(); } catch (e) { slog('shutdown account: ' + e.message); }
+    void accountRuntimeP?.then((rt) => rt.close()).catch((e) => slog('shutdown account: ' + e.message));
     void powerPolicy.dispose();
     server.close(() => process.exit(0));
     setTimeout(() => process.exit(0), 3000).unref();
@@ -1176,7 +1184,30 @@ function codexIterTokens(file) {
 function iterLogFiles(l, date) { // "iteration-HHMMSS-NNN.log" → { k, t, file }
   try { const dd = path.join(l.dir, 'logs', date); return fs.readdirSync(dd).map((x) => { const m = x.match(/^iteration-(\d{2})(\d{2})(\d{2})-(\d+)\.log$/); return m ? { k: +m[4], t: new Date(`${date}T${m[1]}:${m[2]}:${m[3]}`).getTime(), file: path.join(dd, x) } : null; }).filter(Boolean); } catch { return []; }
 }
-const claudeCache = new Map(); // file -> { size, offset, rest, sess: {sessionId, cwd, start, end, models:{}, in, out, cr, cw, n} }
+const claudeCache = new Map(); // file -> { size, offset, rest, dec, sess: {sessionId, cwd, start, end, models:{}, in, out, cr, cw, n} }
+function claudeEntry(fp, f) { let c = claudeCache.get(fp); if (!c) claudeCache.set(fp, c = claudeUsageEntry(fp, f.replace('.jsonl', ''))); return c; }
+// AUTOSTART-1: the first count after start would read today's Claude Code logs (hundreds of MB) in one task. This reads them
+// first in 4 MiB async slices with a yield after each, so claudeScan then only reads what was appended since.
+async function claudeWarm() {
+  const from = new Date(); from.setHours(0, 0, 0, 0); const oldest = from.getTime() - 86400000; // claudeScan's filter for today
+  let dirs = []; try { dirs = await fs.promises.readdir(CLAUDE_DIR); } catch { return; }
+  for (const d of dirs) {
+    const pd = path.join(CLAUDE_DIR, d); let files = []; try { files = (await fs.promises.readdir(pd)).filter((f) => f.endsWith('.jsonl')); } catch { continue; }
+    for (const f of files) {
+      const fp = path.join(pd, f); let st; try { st = await fs.promises.stat(fp); } catch { continue; }
+      if (st.mtimeMs < oldest) continue;
+      const c = claudeEntry(fp, f); let fh;
+      try {
+        fh = await fs.promises.open(fp, 'r');
+        while (c.offset < st.size) {
+          const at = c.offset; const buf = Buffer.alloc(Math.min(st.size - at, 4 << 20)); const { bytesRead } = await fh.read(buf, 0, buf.length, at);
+          if (!bytesRead || c.offset !== at) break; // a synchronous claudeScan read this file meanwhile: it owns the rest
+          feedClaudeUsage(c, buf.subarray(0, bytesRead)); await new Promise((r) => setImmediate(r));
+        }
+      } catch {} finally { await fh?.close().catch(() => {}); }
+    }
+  }
+}
 function claudeScan(fromT, statFn = fs.statSync) {
   if (!fs.existsSync(CLAUDE_DIR)) return [];
   const out = [];
@@ -1186,17 +1217,11 @@ function claudeScan(fromT, statFn = fs.statSync) {
     for (const f of files) {
       const fp = path.join(pd, f); let st; try { st = statFn(fp); } catch { continue; } if (!st) continue;
       if (st.mtimeMs < fromT - 86400000) continue;
-      let c = claudeCache.get(fp); if (!c) { c = { size: 0, offset: 0, rest: '', sess: { file: fp, sessionId: f.replace('.jsonl', ''), cwd: '', start: 0, end: 0, models: {}, in: 0, out: 0, cr: 0, cw: 0, n: 0 } }; claudeCache.set(fp, c); }
+      const c = claudeEntry(fp, f);
       if (st.size > c.offset) {
         try {
           const fd = fs.openSync(fp, 'r'); const len = Math.min(st.size - c.offset, 64 * 1024 * 1024); const buf = Buffer.alloc(len); fs.readSync(fd, buf, 0, len, c.offset); fs.closeSync(fd);
-          const text = c.rest + buf.toString('utf8'); const lines = text.split('\n'); c.rest = lines.pop() || ''; c.offset += len;
-          for (const ln of lines) {
-            if (!ln.includes('"usage"') && !ln.includes('"cwd"')) continue; let j; try { j = JSON.parse(ln); } catch { continue; }
-            const S = c.sess; if (j.cwd && !S.cwd) S.cwd = String(j.cwd); const ts = j.timestamp ? Date.parse(j.timestamp) : 0;
-            if (ts) { if (!S.start || ts < S.start) S.start = ts; if (ts > S.end) S.end = ts; }
-            const u = j.message && j.message.usage; if (u && j.type === 'assistant') { S.in += u.input_tokens || 0; S.out += u.output_tokens || 0; S.cr += u.cache_read_input_tokens || 0; S.cw += u.cache_creation_input_tokens || 0; S.n++; const mdl = String(j.message.model || ''); if (mdl) S.models[mdl] = (S.models[mdl] || 0) + 1; }
-          }
+          feedClaudeUsage(c, buf);
         } catch {}
         c.size = st.size;
       }
@@ -1702,11 +1727,14 @@ const chatTerminal = createChatTerminal({
 });
 const localSttApi = createLocalSttApi({ token: TOKEN });
 process.once('exit', () => localSttApi.close());
-const accountRuntime = await createMonitorAccountRuntime({
+// AUTOSTART-1: the account stack (better-auth, kysely, its database) loads on the first account request, not at board start
+// (~1 s of startup); the board page never calls these routes. shortcut: that first request waits ~1 s once.
+let accountRuntimeP = null;
+const accountRuntime = () => accountRuntimeP ??= import('./lib/monitor-account-runtime.mjs').then(({ createMonitorAccountRuntime }) => createMonitorAccountRuntime({
   dataDir: path.join(OWLDIR, 'account'),
   baseURL: `http://127.0.0.1:${PORT}`,
   log: slog,
-});
+}));
 const chatImageRuntime = createMonitorChatImageRuntime({ token: TOKEN, projects: () => cfg.projects || {}, settings: () => owlBrain.settings(), appDir: here, port: PORT });
 chatImageRuntime.start();
 const server = http.createServer((req, res) => {
@@ -1723,7 +1751,7 @@ const server = http.createServer((req, res) => {
     }
     if (pathname === '/account' || pathname?.startsWith('/account/')
       || pathname?.startsWith('/api/account/') || pathname?.startsWith('/api/auth/')) {
-      return void accountRuntime.handle(req, res).then(found => {
+      return void accountRuntime().then((rt) => rt.handle(req, res)).then(found => {
         if (!found && !res.headersSent) { res.writeHead(404); res.end(); }
       }).catch(() => {
         if (!res.headersSent) sendJson(res, { error: 'account-unavailable' }, 503);
@@ -1984,7 +2012,7 @@ function scheduleMcpHealthCheck() {
   mcpHealthTimer.unref?.();
 }
 server.on('close', () => {
-  accountRuntime.close();
+  void accountRuntimeP?.then((rt) => rt.close()).catch(() => {});
   mcpHealthStopped = true;
   clearTimeout(mcpHealthTimer);
   vabesMcpHost?.stopAll();
@@ -2005,6 +2033,7 @@ server.listen(PORT, '127.0.0.1', () => {
     });
   } catch (e) { slog('restart ledger: ' + e.message); }
   slog(`started v${VERSION} on ${PORT}`);
+  void warmLanes(); void refreshTokens(); readGalaxyReadiness(cfg.projects || {}, Date.now()); // AUTOSTART-1: warm caches in small tasks
   console.log(`Табло циклов v${VERSION}: http://127.0.0.1:${PORT}`);
   // Restore authorized connectors from the persisted owl.json + mcp.local.json after every dashboard restart.
   if (vabesMcpHost && owlBrain.settings().licenseActive && owlBrain.settings().mcp.enabled) {

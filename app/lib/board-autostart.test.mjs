@@ -61,6 +61,28 @@ test('install-autostart -WhatIf prints definitions and skips registration marker
   assert.equal(fs.existsSync(marker), false);
 });
 
+test('install-autostart falls back to a windowless conhost runner when VBScript is unavailable (AUTOSTART-1)', () => {
+  const script = path.join(launchDir, 'install-autostart.ps1');
+  for (const args of [['-WhatIf', '-NoVbs'], ['-WhatIf', '-TestVbsProbeExitCode', '0']]) {
+    const out = runPwsh(script, args);
+    assert.match(out, /action: \S*\\conhost\.exe --headless "\S*\\powershell\.exe" -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "\S*\\start-monitor\.ps1" -NoWindow/i, args.join(' '));
+    assert.match(out, /action: \S*\\conhost\.exe --headless "\S*\\powershell\.exe" .* -File "\S*\\board-watchdog\.ps1"/i, args.join(' '));
+    assert.doesNotMatch(out, /wscript\.exe/i, args.join(' '));
+    assert.match(out, /WHATIF: no scheduled tasks were registered/);
+  }
+});
+
+test('install-autostart exits 1 and registers nothing when neither VBScript nor conhost can run hidden (AUTOSTART-1)', () => {
+  const marker = path.join(tmpDir, 'install-autostart-registered.marker');
+  if (fs.existsSync(marker)) fs.unlinkSync(marker);
+  let failure;
+  try { runPwsh(path.join(launchDir, 'install-autostart.ps1'), ['-WhatIf', '-NoVbs', '-TestNoConhost']); } catch (error) { failure = error; }
+  assert.equal(failure?.status, 1);
+  assert.match(failure.stdout, /conhost\.exe/);
+  assert.doesNotMatch(failure.stdout, /action:|WHATIF:/);
+  assert.equal(fs.existsSync(marker), false);
+});
+
 test('watchdog exits silently when the board answers', () => {
   const log = path.join(tmpDir, 'board-watchdog.log');
   const state = path.join(tmpDir, 'board-watchdog-state.json');
