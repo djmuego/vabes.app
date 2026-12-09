@@ -3,15 +3,16 @@ import fs from 'node:fs';
 
 /**
  * statSync(p) behaves like fs.statSync(p, { throwIfNoEntry: false }) (undefined when missing or unreadable) and records p.
- * prefetch() re-stats every recorded path asynchronously; for maxAgeMs afterwards statSync answers from that snapshot.
+ * prefetch() re-stats every recorded path asynchronously; for maxAgeMs afterwards statSync answers from that snapshot,
+ * but only inside use(fn): callers outside it (timers, controls that write a file and read it back) always stat synchronously.
  */
 export function createStatPrefetch({ maxAgeMs = 1000, now = () => Date.now(), stat = (p) => fs.promises.stat(p), statSync = (p) => fs.statSync(p, { throwIfNoEntry: false }) } = {}) {
-  let wanted = new Set(); let snap = new Map(); let at = -Infinity; let pending = null;
+  let wanted = new Set(); let snap = new Map(); let at = -Infinity; let pending = null; let active = 0;
   return {
     statSync(p) {
       if (typeof p !== 'string' || !p) return undefined;
       wanted.add(p);
-      if (now() - at <= maxAgeMs && snap.has(p)) return snap.get(p) ?? undefined;
+      if (active && now() - at <= maxAgeMs && snap.has(p)) return snap.get(p) ?? undefined;
       try { return statSync(p); } catch { return undefined; }
     },
     prefetch() {
@@ -23,5 +24,6 @@ export function createStatPrefetch({ maxAgeMs = 1000, now = () => Date.now(), st
       }
       return pending;
     },
+    use(fn) { active++; try { return fn(); } finally { active--; } },
   };
 }

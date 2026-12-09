@@ -127,7 +127,7 @@ if (NODE_OUTDATED) slog(`node runtime outdated: ${NODE_VERSION}; board expects N
 
 // ---------- чтение файлов ----------
 // STATUS-PERF-1: logTails re-reads only bytes appended since the last build; laneStat answers lane file stats from an async
-// prefetch made just before GET /api/status rebuilds, so the synchronous build does no stat syscalls of its own.
+// prefetch made just before GET /api/status rebuilds, so that request's build does no stat syscalls of its own.
 const laneStat = createStatPrefetch();
 const tail = readTail; const logTails = createLogTailCache({ io: { statSync: (p) => laneStat.statSync(p), openSync: fs.openSync, readSync: fs.readSync, closeSync: fs.closeSync } });
 const readJson = (f) => { try { return JSON.parse(fs.readFileSync(f, 'utf8').replace(/^\uFEFF/, '')); } catch { return null; } };
@@ -260,7 +260,8 @@ function parseLog(l, bytes = 96 * 1024) {
     if (/TIMEOUT/.test(x.s) && iters.length && !iters[iters.length - 1].timeout) iters[iters.length - 1].timeoutNext = true;
   }
   const P = { raw, lines, iters, open, mtime, sessionStart };
-  if (parsedLogs.size > 512) parsedLogs.clear(); parsedLogs.set(key, { src, P }); return P;
+  if (logTails.owns(src)) { if (parsedLogs.size > 512) parsedLogs.clear(); parsedLogs.set(key, { src, P }); } // uncached (> 1 MiB) reads are not kept
+  return P;
 }
 
 // ---------- состояние цикла ----------
@@ -635,6 +636,16 @@ function buildStatus() {
 }
 
 const statusCache = createMonitorStatusCache({ compute: buildStatus, ttlMs: 1000 });
+// STATUS-PERF-1: GET /api/status re-stats lane files (and, when the 2-min token count is due, Claude Code session files) off the
+// event loop first; only that request's build reads the snapshot, timers and controls keep stat-ing synchronously.
+const tokStat = createStatPrefetch();
+async function statusPrefetch() {
+  await Promise.race([Promise.all([laneStat.prefetch(), tokensDue() ? tokStat.prefetch() : null]), new Promise((r) => setTimeout(r, 1000))]); // a hung stat delays the answer by 1 s at most
+  if (!tokensDue()) return;
+  try { tokStat.use(tokensToday); } catch (e) { slog('tokens error ' + e.message); }
+  await new Promise((r) => setImmediate(() => setImmediate(r))); // two hops put an I/O poll between the token count and the build
+}
+const statusForRequest = () => laneStat.use(() => tokStat.use(() => statusCache.get()));
 function status() {
   return statusCache.get().body;
 }
@@ -677,7 +688,7 @@ const restartGate = createRestartGate({ getInFlight: () => monitorInFlightWork }
 const RESTART_LEDGER = path.join(TMP, 'board-restarts.jsonl');
 const powerPolicy = createWindowsPowerPolicy();
 const PULT = cfg.pult || 'D:\\project\\_ПУЛЬТ';
-function findPult(name) { for (const d of ['Циклы', 'Приложения', 'Сервис', '']) { const f = path.join(PULT, d, name); if (fs.existsSync(f)) return f; } return null; }
+function findPult(name) { for (const d of ['Циклы', 'Приложения', 'Сервис', '']) { const f = path.join(PULT, d, name); if (laneStat.statSync(f)) return f; } return null; } // status builds answer from the prefetch
 function launcherOf(l) { if (l.launcher && fs.existsSync(l.launcher)) return l.launcher; return l.launcher ? findPult(path.basename(l.launcher)) : null; }
 function laneRunning(l) { const pid = Number((readText(path.join(l.dir, 'loop.pid')) || '').trim()) || 0; const last = tail(path.join(l.dir, 'logs', 'loop.log'), 4096).lines.filter(Boolean).pop() || ''; return alive(pid) && !/loop finished|exiting/.test(last); }
 const launchingLanes = new Map();
@@ -1156,14 +1167,14 @@ function iterLogFiles(l, date) { // "iteration-HHMMSS-NNN.log" → { k, t, file 
   try { const dd = path.join(l.dir, 'logs', date); return fs.readdirSync(dd).map((x) => { const m = x.match(/^iteration-(\d{2})(\d{2})(\d{2})-(\d+)\.log$/); return m ? { k: +m[4], t: new Date(`${date}T${m[1]}:${m[2]}:${m[3]}`).getTime(), file: path.join(dd, x) } : null; }).filter(Boolean); } catch { return []; }
 }
 const claudeCache = new Map(); // file -> { size, offset, rest, sess: {sessionId, cwd, start, end, models:{}, in, out, cr, cw, n} }
-function claudeScan(fromT) {
+function claudeScan(fromT, statFn = fs.statSync) {
   if (!fs.existsSync(CLAUDE_DIR)) return [];
   const out = [];
   let dirs = []; try { dirs = fs.readdirSync(CLAUDE_DIR); } catch { return []; }
   for (const d of dirs) {
     const pd = path.join(CLAUDE_DIR, d); let files = []; try { files = fs.readdirSync(pd).filter((f) => f.endsWith('.jsonl')); } catch { continue; }
     for (const f of files) {
-      const fp = path.join(pd, f); let st; try { st = fs.statSync(fp); } catch { continue; }
+      const fp = path.join(pd, f); let st; try { st = statFn(fp); } catch { continue; } if (!st) continue;
       if (st.mtimeMs < fromT - 86400000) continue;
       let c = claudeCache.get(fp); if (!c) { c = { size: 0, offset: 0, rest: '', sess: { file: fp, sessionId: f.replace('.jsonl', ''), cwd: '', start: 0, end: 0, models: {}, in: 0, out: 0, cr: 0, cw: 0, n: 0 } }; claudeCache.set(fp, c); }
       if (st.size > c.offset) {
@@ -1186,12 +1197,12 @@ function claudeScan(fromT) {
 }
 const tokTotal = (S) => S.in + S.out + S.cr + S.cw;
 function modelKey(m) { m = String(m || '').toLowerCase(); return m.includes('opus') ? 'opus' : m.includes('sonnet') ? 'sonnet' : m.includes('haiku') ? 'haiku' : m; }
-function tokensReport(days) {
+function tokensReport(days, statFn) {
   const d = Math.max(1, Math.min(90, Number(days) || 7)); const from = new Date(); from.setHours(0, 0, 0, 0); from.setDate(from.getDate() - (d - 1)); const fromT = from.getTime();
   const daysList = []; for (let i = 0; i < d; i++) { const x = new Date(from); x.setDate(from.getDate() + i); daysList.push(x.toLocaleDateString('sv-SE')); }
-  const lanes = []; const sessions = claudeScan(fromT); const used = new Set();
+  const lanes = []; const sessions = claudeScan(fromT, statFn); const used = new Set();
   for (const l of cfg.lanes) {
-    const conf = readJson(path.join(l.dir, 'config.json')) || {}; const P = parseLog(l, 8 * 1024 * 1024);
+    const conf = cachedJson(path.join(l.dir, 'config.json')) || {}; const P = parseLog(l, 8 * 1024 * 1024);
     const iters = P.iters.filter((r) => r.t >= fromT); const byDay = {}; const perIter = [];
     const add = (date, t, extra) => { const b = byDay[date] || (byDay[date] = { total: 0, in: 0, out: 0, cr: 0, cw: 0, iters: 0, known: 0 }); b.iters++; if (t != null) { b.known++; b.total += t; if (extra) { b.in += extra.in; b.out += extra.out; b.cr += extra.cr; b.cw += extra.cw; } } };
     let source = null;
@@ -1214,7 +1225,8 @@ function tokensReport(days) {
   return { days: daysList, lanes, manual, sources: { codex: 'строка «tokens used» в журнале итерации', claude: fs.existsSync(CLAUDE_DIR) ? `JSONL Claude Code: ${CLAUDE_DIR}` : `папка Claude Code не найдена: ${CLAUDE_DIR}`, cursor: 'Cursor в текстовом режиме токены не отдаёт — нет данных' } };
 }
 let TOK_TODAY = { at: 0, byLane: {} };
-function tokensToday() { if (Date.now() - TOK_TODAY.at < 120000) return TOK_TODAY.byLane; const r = tokensReport(1); const d = r.days[0]; const byLane = {}; for (const l of r.lanes) { const b = l.byDay[d]; byLane[l.n] = b && b.known ? { total: b.total, known: b.known, iters: b.iters } : null; } TOK_TODAY = { at: Date.now(), byLane }; return byLane; }
+function tokensDue() { return Date.now() - TOK_TODAY.at >= 120000; }
+function tokensToday() { if (!tokensDue()) return TOK_TODAY.byLane; const r = tokensReport(1, tokStat.statSync); const d = r.days[0]; const byLane = {}; for (const l of r.lanes) { const b = l.byDay[d]; byLane[l.n] = b && b.known ? { total: b.total, known: b.known, iters: b.iters } : null; } TOK_TODAY = { at: Date.now(), byLane }; return byLane; }
 
 // ---------- отчёт за день (для анализа; автосохранение в 23:50 в D:\project\logs\_reports-daily) ----------
 function dayReport() {
@@ -1856,7 +1868,7 @@ const server = http.createServer((req, res) => {
       const send = () => {
         try {
           const inm = req.headers['if-none-match'];
-          const { json, etag } = statusCache.get();
+          const { json, etag } = statusForRequest();
           if (inm && etag && inm === etag) {
             res.writeHead(304, { etag, 'cache-control': 'no-store' });
             return res.end();
@@ -1866,7 +1878,7 @@ const server = http.createServer((req, res) => {
         } catch (e) { slog('request error: ' + (e && e.stack || e)); try { res.writeHead(500); res.end(String(e.message)); } catch {} }
       };
       // A rebuild first re-stats lane files off the event loop (STATUS-PERF-1).
-      return statusCache.fresh() ? send() : void laneStat.prefetch().then(send);
+      return statusCache.fresh() ? send() : void statusPrefetch().then(send);
     }
     if (req.method === 'GET' && req.url.startsWith('/api/lane')) { cors(req, res); const n = Number(new URL(req.url, 'http://x').searchParams.get('n')); const d = laneDetail(n); return d ? sendJson(res, d) : sendJson(res, { error: 'нет такого цикла' }, 404); }
     if (req.method === 'GET' && req.url.startsWith('/api/tokens')) { cors(req, res); const d = new URL(req.url, 'http://x').searchParams.get('days'); return sendJson(res, tokensReport(d)); }

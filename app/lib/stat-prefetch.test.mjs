@@ -17,10 +17,14 @@ test('stats come from the async snapshot within maxAgeMs and from a sync stat ot
   assert.equal(p.statSync('a').size, 1); assert.equal(p.statSync('missing'), undefined); assert.equal(calls.sync, 2);
   disk.set('a', { size: 10 });
   await p.prefetch(); assert.equal(calls.async, 2, 'only the recorded paths are prefetched');
-  assert.equal(p.statSync('a').size, 10); assert.equal(p.statSync('missing'), undefined); assert.equal(calls.sync, 2);
-  assert.equal(p.statSync('b').size, 2); assert.equal(calls.sync, 3, 'a path outside the snapshot falls back to a sync stat');
-  disk.set('a', { size: 20 }); tick(501);
-  assert.equal(p.statSync('a').size, 20, 'a stale snapshot is not used'); assert.equal(calls.sync, 4);
+  p.use(() => {
+    assert.equal(p.statSync('a').size, 10); assert.equal(p.statSync('missing'), undefined); assert.equal(calls.sync, 2);
+    assert.equal(p.statSync('b').size, 2); assert.equal(calls.sync, 3, 'a path outside the snapshot falls back to a sync stat');
+  });
+  disk.set('a', { size: 20 });
+  assert.equal(p.statSync('a').size, 20, 'outside use() the snapshot is never used'); assert.equal(calls.sync, 4);
+  tick(501);
+  assert.equal(p.use(() => p.statSync('a').size), 20, 'a stale snapshot is not used'); assert.equal(calls.sync, 5);
 });
 
 test('concurrent prefetches share one round; bad paths are ignored', async () => {

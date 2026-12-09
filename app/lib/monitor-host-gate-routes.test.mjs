@@ -10,7 +10,7 @@ import { handleDiagnosticsApi } from './monitor-diagnostics-api.mjs';
 const PORT = 7090;
 const TOKEN = 'host-gate-fixture-token';
 
-function loadMonitorRequestHandler() {
+function loadMonitorRequestHandler(over = {}) {
   const source = fs.readFileSync(new URL('../monitor.mjs', import.meta.url), 'utf8');
   const sendJsonStart = source.indexOf('function sendJson(');
   const owlStart = source.indexOf('// ---------- сова');
@@ -31,6 +31,8 @@ function loadMonitorRequestHandler() {
     owlBrain: { settings: () => ({}) },
     vabesMcpHost: null,
     statusCache: { fresh: () => true, get: () => ({ body: { fixture: true, port: PORT }, json: JSON.stringify({ fixture: true, port: PORT }), etag: '"fixture-etag"' }) },
+    statusPrefetch: async () => {},
+    statusForRequest: () => ctx.statusCache.get(),
     loopLag: () => ({ label: 'fixture' }),
     RESTART_LEDGER: '/fixture/restart-ledger.json',
     handleMonitorProjectCleanupApi: noopAsync,
@@ -76,6 +78,7 @@ function loadMonitorRequestHandler() {
     slog: () => {},
     fs,
     path: { join: (...p) => p.join('/'), basename: (p) => p, existsSync: () => false },
+    ...over,
   };
   vm.createContext(ctx);
   vm.runInContext(`${source.slice(sendJsonStart, owlStart)}\n${source.slice(serverStart, serverEnd)}`, ctx);
@@ -173,4 +176,15 @@ test('GET /api/session/token allows loopback Host values before token JSON', asy
     assert.equal(json.token, TOKEN);
     assert.equal(json.clientBuild, 'fixture-build');
   }
+});
+test('GET /api/status rebuild runs after the stat prefetch; a failing build answers 500 (STATUS-PERF-1)', async () => {
+  const order = [];
+  const handle = loadMonitorRequestHandler({
+    statusCache: { fresh: () => false, get: () => { order.push('build'); return { json: '{"ok":1}', etag: '"e1"' }; } },
+    statusPrefetch: async () => { order.push('prefetch'); },
+  });
+  const out = await call(handle, '/api/status', { host: `127.0.0.1:${PORT}` });
+  assert.equal(out.code, 200); assert.equal(out.body, '{"ok":1}'); assert.deepEqual(order, ['prefetch', 'build']);
+  const bad = loadMonitorRequestHandler({ statusCache: { fresh: () => false, get: () => { throw new Error('boom'); } } });
+  assert.equal((await call(bad, '/api/status', { host: `127.0.0.1:${PORT}` })).code, 500);
 });

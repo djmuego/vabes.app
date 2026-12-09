@@ -45,7 +45,7 @@ export function readTail(file, bytes = 96 * 1024, io = fs) {
  */
 const GUARD = 64;
 export function createLogTailCache({ maxEntries = 256, maxWindowBytes = 1 << 20, io = fs } = {}) {
-  const entries = new Map();
+  const entries = new Map(); const owned = new WeakSet(); // results held by an entry; uncached reads are never in it
 
   function put(key, e) {
     entries.delete(key); entries.set(key, e);
@@ -72,7 +72,8 @@ export function createLogTailCache({ maxEntries = 256, maxWindowBytes = 1 << 20,
 
   // `buf` ends at st.size; its last GUARD bytes are compared on the next growth to tell an append from a rewrite.
   function entry(st, offs, lines, buf) {
-    return { size: st.size, mtimeMs: st.mtimeMs, ino: st.ino, birth: st.birthtimeMs, offs, lines, guard: Buffer.from(buf.subarray(Math.max(0, buf.length - GUARD))), result: { lines, mtime: st.mtimeMs } };
+    const result = { lines, mtime: st.mtimeMs }; owned.add(result);
+    return { size: st.size, mtimeMs: st.mtimeMs, ino: st.ino, birth: st.birthtimeMs, offs, lines, guard: Buffer.from(buf.subarray(Math.max(0, buf.length - GUARD))), result };
   }
 
   function grow(key, file, st, bytes, e) {
@@ -113,5 +114,7 @@ export function createLogTailCache({ maxEntries = 256, maxWindowBytes = 1 << 20,
       } catch { entries.delete(key); return EMPTY(); }
     },
     size: () => entries.size,
+    /** True for a result this cache may return again unchanged; memoize work on a result only then. */
+    owns: (r) => owned.has(r),
   };
 }

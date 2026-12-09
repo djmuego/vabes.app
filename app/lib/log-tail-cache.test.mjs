@@ -74,7 +74,7 @@ test('an unchanged file returns the same object; growth reads only the unfinishe
   const io = { ...fs, statSync: fs.statSync, openSync: fs.openSync, closeSync: fs.closeSync, readSync: (fd, buf, off, len, pos) => { const n = fs.readSync(fd, buf, off, len, pos); read += n; return n; } };
   const cache = createLogTailCache({ io });
   const a = cache.tail(file, 96 * 1024); assert.ok(read >= 45_000);
-  read = 0; assert.equal(cache.tail(file, 96 * 1024), a); assert.equal(read, 0);
+  read = 0; assert.equal(cache.tail(file, 96 * 1024), a); assert.equal(read, 0); assert.ok(cache.owns(a));
   fs.appendFileSync(file, ' end\nnew line\n');
   const b = cache.tail(file, 96 * 1024);
   assert.equal(read, 64 + ' end\nnew line\n'.length, 'the 64 guard bytes before the old end (they include "partial") and the new bytes');
@@ -91,7 +91,7 @@ test('missing files, null paths and oversize windows behave like the former read
   fs.writeFileSync(file, 'a\n'.repeat(100));
   const big = cache.tail(file, 1000);
   assert.deepEqual(big, refTail(file, 1000));
-  assert.notEqual(cache.tail(file, 1000), big, 'windows over maxWindowBytes are not cached');
+  assert.notEqual(cache.tail(file, 1000), big, 'windows over maxWindowBytes are not cached'); assert.equal(cache.owns(big), false);
   assert.deepEqual(readTail(file, 9), refTail(file, 9));
   assert.deepEqual(decodeLines(Buffer.from('﻿a\r\nb')), ['a', 'b']);
 });
