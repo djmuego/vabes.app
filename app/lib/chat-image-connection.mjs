@@ -4,13 +4,13 @@ import os from 'node:os';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { codexImageCommand } from './chat-image-executor.mjs';
-import { probePlanningArchitectCli } from './planning-architect-cli.mjs';
+import { probePlanningArchitectCliAsync } from './planning-architect-cli.mjs';
 const runFile = promisify(execFile);
 
 /** Read only noncredential configuration/catalogue and CLI help/status; never start a provider job. */
 export function createChatImageConnectionReader({
   home = process.env.CODEX_HOME || path.join(os.homedir(), '.codex'),
-  probe = probePlanningArchitectCli, resolveCommand = codexImageCommand,
+  probe = probePlanningArchitectCliAsync, resolveCommand = codexImageCommand,
   run = (command, args) => runFile(command, args, { windowsHide: true, shell: false, timeout: 12000, maxBuffer: 128000 }),
   now = Date.now,
 } = {}) {
@@ -36,7 +36,8 @@ export function createChatImageConnectionReader({
       if (!Number.isFinite(age) || age < -60000 || age > 7 * 86400000) throw new Error('stale-catalogue');
       const item = catalogue.models?.find(row => row.slug === model);
       value.inputModalities = Array.isArray(item?.input_modalities) ? item.input_modalities.filter(x => ['text', 'image'].includes(x)) : [];
-      const installed = probe('codex', 'ru'); value.probeResult = installed; value.executable = installed.executable;
+      // AUTOSTART-1: async probe; the sync one ran codex --version via spawnSync and blocked the board 0.5-1.4 s per selection
+      const installed = await probe('codex', 'ru'); value.probeResult = installed; value.executable = installed.executable;
       const native = installed.ok && await resolveCommand(installed.executable);
       if (!native || provider !== 'openai') throw new Error('unsupported-installation');
       const [help, status] = await Promise.all([run(native.command, [...native.prefix, 'exec', '--help']), run(native.command, [...native.prefix, 'login', 'status'])]);
