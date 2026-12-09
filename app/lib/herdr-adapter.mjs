@@ -1,5 +1,5 @@
 // HERDR-1: read-only bridge to Herdr's local socket API (verified on Herdr 0.9.5, protocol 22).
-// Spec: Obsidian/50 Спеки/HERDR-адаптер.md. Only `agent.list` is ever sent; no write methods.
+// Spec: Obsidian/50 Спеки/HERDR-адаптер.md. This module sends only `agent.list`; herdr-log.mjs reads pane output with `pane.read`. No write methods.
 import net from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
@@ -62,7 +62,7 @@ export function normalizeAgents(result) {
 // HERDR-LOG-1: onTransition gets only safe fields (no title/name/cwd); `seen` outlives Herdr outages so a reconnect reports only real changes.
 export function createHerdrAdapter({ endpoint, enabled = true, pollMs = 1500, maxBackoffMs = 30000, request = herdrRequest, now = Date.now, onTransition = null, laneOf = () => null } = {}) {
   let state = enabled ? 'connecting' : 'off', since = now(), error = null, everConnected = false, agents = [], timer = null, backoff = 0, stopped = true, seen = new Map();
-  const emit = (ev) => { try { onTransition?.({ ts: new Date(now()).toISOString(), ...ev }); } catch {} };
+  const emit = (ev) => { try { onTransition?.(ev); } catch {} };
   const set = (next, err = null) => { if (next !== state) { emit({ kind: 'herdr', from: state, to: next, error: err }); state = next; since = now(); } error = err; };
   const agentEvent = (a, from, to) => emit({ kind: 'agent', lane: laneOf(a) ?? null, pane: a.pane, agent: a.agent, from, to });
   async function tick() {

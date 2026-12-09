@@ -15,6 +15,7 @@ import { hiddenCmd } from './hidden-cmd.mjs';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const windows = process.platform === 'win32';
 const env = { ...process.env, VABES_LOOP_ONCE: '1' };
+let nodePty = null; try { nodePty = createRequire(import.meta.url)('node-pty'); } catch {} // optional dependency of the terminal page
 
 // Each lane kind with the command its launcher really uses: Control\Cycles .cmd runs cursor-loop.ps1 with -File,
 // the night conveyor runs start-loop.cmd (loop-main.ps1 is UTF-8 without BOM, so -File would misparse it).
@@ -46,7 +47,7 @@ const runBackground = (line) => new Promise((resolve, reject) => {
 });
 
 const runInPane = (dir, line) => new Promise((resolve, reject) => {
-  const pty = createRequire(import.meta.url)('node-pty').spawn('powershell.exe', ['-NoLogo', '-NoProfile'], { name: 'xterm-256color', cols: 120, rows: 30, cwd: dir, env });
+  const pty = nodePty.spawn('powershell.exe', ['-NoLogo', '-NoProfile'], { name: 'xterm-256color', cols: 120, rows: 30, cwd: dir, env });
   let out = '', typed = false;
   const close = () => { try { pty.kill(); } catch {} }; // releases the ConPTY handles so the test process can exit
   const t = setTimeout(() => { close(); reject(new Error('pane run timed out:\n' + out.slice(-2000))); }, 90000);
@@ -65,7 +66,7 @@ const normalized = (dir) => fs.readFileSync(path.join(dir, 'logs', 'loop.log'), 
   .map((l) => l.replace(/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d /, '<ts> ').split(dir).join('<dir>').replace(/\d{4}-\d\d-\d\d \d\d:\d\d(:\d\d)?/g, '<time>'));
 
 for (const kind of KINDS) {
-  test(`${kind.name}: loop.log in a Herdr pane equals a background run`, { skip: !windows && 'Windows-only', timeout: 240000 }, async () => {
+  test(`${kind.name}: loop.log in a Herdr pane equals a background run`, { skip: !windows ? 'Windows-only' : !nodePty && 'node-pty is not installed', timeout: 240000 }, async () => {
     const a = fixture(kind), b = fixture(kind);
     try {
       assert.equal(await runBackground(kind.background(a)), 0);

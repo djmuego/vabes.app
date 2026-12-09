@@ -106,7 +106,7 @@ const maskSecrets = (s) => String(s).replace(SECRET_RX, '[SECRET]');
 // HERDR-2: prompt to the agent in the lane's Herdr pane; refused unless lanes.json → herdr.write === true.
 const herdrPrompter = createHerdrPrompter({ endpoint: herdrEndpoint(cfg.herdr), auditFile: path.join(LOGS, '_herdr', 'herdr-prompts.jsonl'), isSecret: (s) => maskSecrets(s) !== s });
 // HERDR-LOG-1: transition journal and per-lane pane archive under logs_herdr (read-only towards Herdr: agent.list, pane.read).
-const herdrStates = createHerdrStateLog({ dir: path.join(LOGS, '_herdr') });
+const herdrStates = createHerdrStateLog({ dir: path.join(LOGS, '_herdr'), log: (msg) => slog(msg) });
 const herdrPanes = createHerdrPaneArchive({ dir: path.join(LOGS, '_herdr', 'panes'), endpoint: herdrEndpoint(cfg.herdr), mask: maskSecrets });
 const archiveHerdrPanes = () => { for (const l of cfg.lanes) if (l.herdr) { const pane = laneHerdr(l)?.pane; if (pane) herdrPanes.poll(l.n, pane); else herdrPanes.flush(l.n); } };
 // Read live on every check: the herdr.write kill switch from lanes.json, STOP by existence like the loops (empty or unreadable = stopped).
