@@ -1,5 +1,15 @@
 ﻿# vabes.app — перезапуск сервера табло без окон: restart gate when available, else exact monitor.mjs path only.
+param([string]$RequestedBy, [string]$Reason)
 $ErrorActionPreference = 'Continue'
+function Set-RestartOriginEnv([string]$ParamBy, [string]$ParamReason, [string]$DefaultBy, [string]$DefaultReason) {
+  $by = if ($ParamBy) { $ParamBy } elseif ($env:VABES_RESTART_BY) { $env:VABES_RESTART_BY } else { $DefaultBy }
+  $reason = if ($ParamReason) { $ParamReason } elseif ($env:VABES_RESTART_REASON) { $env:VABES_RESTART_REASON } else { $DefaultReason }
+  $script:RestartBy = $by
+  $script:RestartReason = $reason
+  $env:VABES_RESTART_BY = $by
+  $env:VABES_RESTART_REASON = $reason
+}
+Set-RestartOriginEnv -ParamBy $RequestedBy -ParamReason $Reason -DefaultBy 'restart-server.ps1' -DefaultReason 'launch-script'
 $root = Split-Path -Parent $PSScriptRoot
 $mon = Join-Path $root 'app'
 $tmp = Join-Path $root '.tmp'
@@ -30,7 +40,6 @@ function Get-ProductMonitorProcesses {
 }
 
 function Start-MonitorServer([string]$nodeExe) {
-  $env:VABES_RESTART_BY = 'restart-server.ps1'; $env:VABES_RESTART_REASON = 'launch-script'
   Start-Process -FilePath $nodeExe -ArgumentList ('"' + $monitorPath + '"') -WorkingDirectory $mon -WindowStyle Hidden
   $ver = $null
   for ($i = 0; $i -lt 40 -and -not $ver; $i++) {
@@ -60,7 +69,7 @@ $grantId = $null
 $gateReady = $false
 for ($i = 0; $i -lt 240; $i++) {
   try {
-    $out = @(Invoke-GateControl $token @{ action = 'restart-request'; reason = 'launch-script'; by = 'restart-server.ps1' })
+    $out = @(Invoke-GateControl $token @{ action = 'restart-request'; reason = $script:RestartReason; by = $script:RestartBy })
     $first = $out | Select-Object -First 1
     if ($first.grantId) { $grantId = $first.grantId }
     if ($first.granted -eq $true) { $gateReady = $true; break }

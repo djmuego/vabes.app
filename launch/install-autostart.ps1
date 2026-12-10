@@ -12,7 +12,7 @@ $watchdogScript = Join-Path $PSScriptRoot 'board-watchdog.ps1'
 # applies. wscript has no console; run-hidden.vbs starts the same PowerShell command with its console hidden from the start.
 $wscript = Join-Path $env:WINDIR 'System32\wscript.exe'
 $hiddenRunner = Join-Path $PSScriptRoot 'run-hidden.vbs'
-$startArgs = "//B //Nologo `"$hiddenRunner`" `"$startScript`" -NoWindow"
+$startArgs = "//B //Nologo `"$hiddenRunner`" `"$startScript`" -NoWindow -RequestedBy autostart -Reason logon"
 $watchArgs = "//B //Nologo `"$hiddenRunner`" `"$watchdogScript`""
 $runner = $wscript
 $conhost = Join-Path $env:WINDIR 'System32\conhost.exe'

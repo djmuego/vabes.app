@@ -97,7 +97,7 @@ function Test-BoardHealthy {
 
 function Invoke-WatchdogRecover {
   if ($TestSkipRecover) { return $TestRecoverExitCode }
-  & $recoverScript
+  & $recoverScript -RequestedBy 'board-watchdog' -Reason 'watchdog-recover'
   return $LASTEXITCODE
 }
 

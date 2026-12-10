@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { appendBoardRestartEntry, readBoardRestartEntries, restartOriginFromEnv } from './monitor-board-restart-ledger.mjs';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const launchDir = path.join(repoRoot, 'launch');
@@ -35,19 +36,34 @@ test('start-monitor -NoWindow avoids browser and desktop tidying', () => {
 });
 
 test('server start opens no window unless -OpenWindow; only the owner shortcut passes it', () => {
-  const ps = readLaunch('start-monitor.ps1');
-  const launches = ps.split(/\r?\n/).filter((l) => /Start-Process msedge|start-companion\.ps1/.test(l));
-  assert.ok(launches.length >= 2);
-  // every window launch sits on an `if ($OpenWindow)` line or inside its block
-  assert.match(ps, /if \(\$OpenWindow\) \{ Start-Process msedge/);
-  assert.match(ps, /if \(\$OpenWindow\) \{\r?\n\s+try \{ & \(Join-Path \$PSScriptRoot 'start-companion\.ps1'\)[^\n]*\n\s+Start-Process msedge/);
-  assert.equal(launches.length, 3, 'a new unguarded window launch needs its own guard and test');
+  const startScript = path.join(launchDir, 'start-monitor.ps1');
+  const planOff = JSON.parse(runPwsh(startScript, ['-TestWindowLaunchPlan']).trim());
+  const planOn = JSON.parse(runPwsh(startScript, ['-TestWindowLaunchPlan', '-OpenWindow']).trim());
+  assert.deepEqual(planOff, { openWindow: false, msedge: false, companion: false });
+  assert.deepEqual(planOn, { openWindow: true, msedge: true, companion: true });
   assert.match(readLaunch('start-monitor.vbs'), /-OpenWindow/);
   for (const name of ['restart-server.ps1', 'recover-monitor.ps1']) {
     const t = readLaunch(name);
     assert.doesNotMatch(t, /msedge|start-companion/, `${name} must not open windows`);
+    assert.match(t, /param\(\[string\]\$RequestedBy/);
     assert.match(t, /VABES_RESTART_BY/);
   }
+  const restartPs = readLaunch('restart-server.ps1');
+  assert.match(restartPs, /\$script:RestartBy/);
+  assert.match(restartPs, /restart-request.*\$script:RestartReason/s);
+});
+
+test('watchdog and autostart pass restart origin for the ledger', () => {
+  assert.match(readLaunch('board-watchdog.ps1'), /-RequestedBy 'board-watchdog' -Reason 'watchdog-recover'/);
+  assert.match(readLaunch('install-autostart.ps1'), /-RequestedBy autostart -Reason logon/);
+  const origin = restartOriginFromEnv({ VABES_RESTART_BY: 'board-watchdog', VABES_RESTART_REASON: 'watchdog-recover' });
+  const dir = path.join(tmpDir, `vb2-origin-${Date.now()}`);
+  fs.mkdirSync(dir, { recursive: true });
+  const file = path.join(dir, 'board-restarts.jsonl');
+  appendBoardRestartEntry(file, { at: '2026-12-10T06:00:00.000Z', ...origin, version: '1', clientBuild: 'b', node: '24' });
+  assert.equal(readBoardRestartEntries(file)[0].by, 'board-watchdog');
+  assert.equal(readBoardRestartEntries(file)[0].reason, 'watchdog-recover');
+  fs.rmSync(dir, { recursive: true, force: true });
 });
 
 test('new launch scripts avoid foreign project paths', () => {

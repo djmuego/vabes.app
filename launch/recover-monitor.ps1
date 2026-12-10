@@ -1,4 +1,5 @@
 # Independent recovery of the local Vabes board. Do not call the legacy launchers here.
+param([string]$RequestedBy, [string]$Reason)
 $script:VabesRoot = [IO.Path]::GetFullPath((Split-Path -Parent $PSScriptRoot))
 $script:VabesMonitor = Join-Path $script:VabesRoot 'app\monitor.mjs'
 $script:VabesNodePaths = @(
@@ -113,7 +114,6 @@ function Start-BoardMonitor([string]$node, [string]$monitor) {
             $env:PATH = "$directory;$env:PATH"
         }
     }
-    $env:VABES_RESTART_BY = 'recover-monitor.ps1'; $env:VABES_RESTART_REASON = 'recover'
     Start-Process -FilePath $node -ArgumentList ('"' + $monitor + '"') -WorkingDirectory (Split-Path -Parent $monitor) -WindowStyle Hidden -PassThru -ErrorAction Stop
 }
 
@@ -306,6 +306,10 @@ function Write-BoardRecoveryLog([string]$message) {
 
 if ($MyInvocation.InvocationName -ne '.') {
     $ErrorActionPreference = 'Stop'
+    $by = if ($RequestedBy) { $RequestedBy } elseif ($env:VABES_RESTART_BY) { $env:VABES_RESTART_BY } else { 'recover-monitor.ps1' }
+    $reason = if ($Reason) { $Reason } elseif ($env:VABES_RESTART_REASON) { $env:VABES_RESTART_REASON } else { 'recover' }
+    $env:VABES_RESTART_BY = $by
+    $env:VABES_RESTART_REASON = $reason
     $expected = Join-Path $script:VabesRoot 'launch\recover-monitor.ps1'
     if ($args.Count -ne 0 -or $PSCommandPath -ine $expected) { exit 2 }
     foreach ($path in @($script:VabesRoot, $PSScriptRoot, $PSCommandPath)) {
