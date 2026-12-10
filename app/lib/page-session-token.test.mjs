@@ -2,6 +2,32 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createSessionFetchWrapper } from './page-session-token.mjs';
 
+test('renews once on 403 and retries GET with URL input', async () => {
+  let token = 'old';
+  const calls = [];
+  const fetchFn = async (input, init) => {
+    const url = typeof input === 'string' ? input : input.href;
+    calls.push({ url, token: init?.headers?.get('x-loops-token') });
+    if (url.includes('/api/session/token')) {
+      return { ok: true, json: async () => ({ token: 'new' }) };
+    }
+    if (calls.filter((c) => c.url.includes('/api/chat-files')).length === 1) {
+      return { status: 403, ok: false };
+    }
+    return { status: 200, ok: true };
+  };
+  const wrapped = createSessionFetchWrapper({
+    fetchFn,
+    getToken: () => token,
+    setToken: (t) => { token = t; },
+  });
+  const res = await wrapped(new URL('http://127.0.0.1/api/chat-files?project=vabes&path='));
+  assert.equal(res.status, 200);
+  assert.equal(token, 'new');
+  assert.equal(calls.filter((c) => c.url.includes('/api/chat-files')).length, 2);
+  assert.equal(calls.filter((c) => c.url.includes('/api/session/token')).length, 1);
+});
+
 test('renews once on 403 and retries GET once', async () => {
   let token = 'old';
   const calls = [];

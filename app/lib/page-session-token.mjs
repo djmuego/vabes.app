@@ -13,6 +13,7 @@ function mergeHeaders(initHeaders, baseHeaders) {
 
 function requestUrl(input) {
   if (typeof input === 'string') return input;
+  if (input && typeof input.href === 'string') return input.href;
   if (input && typeof input.url === 'string') return input.url;
   return '';
 }
