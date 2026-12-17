@@ -11,7 +11,16 @@ const script = path.join(__dirname, 'apply-herdr-chat.ps1');
 const repoRoot = path.resolve(__dirname, '..', '..');
 const diffBase = '069d3428';
 const diffHead = '67cec5f2';
+const obsidianReport = 'Obsidian/90 Источники/Отчёты/Cursor/2026-12-17 HERDR-CHAT-APPLY-1.md';
 const pwsh = path.join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'WindowsPowerShell', 'v1.0', 'powershell.exe');
+
+function git(args) {
+  const r = spawnSync('git', args, { cwd: repoRoot, encoding: 'utf8' });
+  if (r.status !== 0) throw new Error(`git ${args.join(' ')}: ${r.stderr || r.stdout}`);
+  return (r.stdout || '').trim();
+}
+
+const diffHeadWithMeta = () => git(['rev-parse', 'HEAD']);
 
 function runPs(args, cwd = repoRoot) {
   return spawnSync(pwsh, ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', script, ...args], {
@@ -21,10 +30,8 @@ function runPs(args, cwd = repoRoot) {
   });
 }
 
-function git(args) {
-  const r = spawnSync('git', args, { cwd: repoRoot, encoding: 'utf8' });
-  if (r.status !== 0) throw new Error(`git ${args.join(' ')}: ${r.stderr || r.stdout}`);
-  return (r.stdout || '').trim();
+function allowListedPaths(range) {
+  return git(['diff', '--name-only', `${range}`, '--', 'app', 'tools/herdr']).split(/\r?\n/).filter(Boolean);
 }
 
 function snapshotTree(root, relPaths) {
@@ -32,6 +39,7 @@ function snapshotTree(root, relPaths) {
   for (const rel of relPaths) {
     const p = path.join(root, rel);
     if (fs.existsSync(p)) snap.set(rel, fs.readFileSync(p));
+    else snap.set(rel, null);
   }
   return snap;
 }
@@ -58,7 +66,7 @@ test('apply-herdr-chat.ps1 parses', () => {
 
 test('fixture: dry-run, strict apply+rollback, conflict abort', () => {
   withFixture((fixture) => {
-    const paths = git(['diff', '--name-only', `${diffBase}..${diffHead}`]).split(/\r?\n/).filter(Boolean);
+    const paths = allowListedPaths(`${diffBase}..${diffHead}`);
     const before = snapshotTree(fixture, paths);
 
     const dry = runPs(['-DryRun', '-PrimaryTree', fixture, '-RepoRoot', repoRoot]);
@@ -66,7 +74,7 @@ test('fixture: dry-run, strict apply+rollback, conflict abort', () => {
     assert.deepEqual(snapshotTree(fixture, paths), before);
 
     const apply = runPs(['-PrimaryTree', fixture, '-RepoRoot', repoRoot, '-StrictHeadCheck']);
-    assert.equal(apply.status, 0, apply.stderr || apply.stdout);
+    assert.equal(apply.status, 0, apply.stderr || dry.stdout);
     for (const rel of paths) {
       const blob = git(['rev-parse', `${diffHead}:${rel}`]);
       const onDisk = spawnSync('git', ['hash-object', path.join(fixture, rel)], { cwd: repoRoot, encoding: 'utf8' }).stdout.trim();
@@ -76,10 +84,8 @@ test('fixture: dry-run, strict apply+rollback, conflict abort', () => {
     const roll = runPs(['-Rollback', '-PrimaryTree', fixture, '-RepoRoot', repoRoot]);
     assert.equal(roll.status, 0, roll.stderr || roll.stdout);
     for (const [rel, buf] of before) {
-      assert.deepEqual(fs.readFileSync(path.join(fixture, rel)), buf, rel);
-    }
-    for (const rel of paths) {
-      if (!before.has(rel)) assert.ok(!fs.existsSync(path.join(fixture, rel)), rel);
+      if (buf === null) assert.ok(!fs.existsSync(path.join(fixture, rel)), rel);
+      else assert.deepEqual(fs.readFileSync(path.join(fixture, rel)), buf, rel);
     }
 
     const backupRoot = path.join(fixture, 'logs', '_herdr', 'apply-backup');
@@ -93,7 +99,7 @@ test('fixture: dry-run, strict apply+rollback, conflict abort', () => {
 
 test('fixture: unrelated index.html edit applies and rollback restores edited bytes', () => {
   withFixture((fixture) => {
-    const paths = git(['diff', '--name-only', `${diffBase}..${diffHead}`]).split(/\r?\n/).filter(Boolean);
+    const paths = allowListedPaths(`${diffBase}..${diffHead}`);
     const indexPath = path.join(fixture, 'app/index.html');
     const marker = '\n/* HERDR-CHAT-APPLY-1 unrelated fixture marker */\n';
     const edited = Buffer.concat([fs.readFileSync(indexPath), Buffer.from(marker)]);
@@ -109,5 +115,40 @@ test('fixture: unrelated index.html edit applies and rollback restores edited by
     const roll = runPs(['-Rollback', '-PrimaryTree', fixture, '-RepoRoot', repoRoot]);
     assert.equal(roll.status, 0, roll.stderr || roll.stdout);
     assert.deepEqual(fs.readFileSync(indexPath), edited);
+  });
+});
+
+test('fixture: BOARD and Obsidian excluded from apply when DiffHead includes them', () => {
+  withFixture((fixture) => {
+    const boardPath = path.join(fixture, 'BOARD.md');
+    const boardMarker = '\n/* APPLY-2 fixture BOARD marker */\n';
+    fs.appendFileSync(boardPath, boardMarker);
+    const reportPath = path.join(fixture, obsidianReport);
+    fs.mkdirSync(path.dirname(reportPath), { recursive: true });
+    const reportBytes = Buffer.from('/* APPLY-2 fixture Obsidian marker */\n');
+    fs.writeFileSync(reportPath, reportBytes);
+
+    const metaPaths = ['BOARD.md', obsidianReport];
+    const beforeMeta = snapshotTree(fixture, metaPaths);
+
+    const dry = runPs([
+      '-DryRun', '-PrimaryTree', fixture, '-RepoRoot', repoRoot,
+      '-DiffHead', diffHeadWithMeta(),
+    ]);
+    assert.equal(dry.status, 0, dry.stdout);
+    assert.match(dry.stdout, /Исключены из patch/);
+    assert.match(dry.stdout, /BOARD\.md/);
+    assert.match(dry.stdout, /Obsidian/);
+
+    const apply = runPs([
+      '-PrimaryTree', fixture, '-RepoRoot', repoRoot,
+      '-DiffHead', diffHeadWithMeta(), '-StrictHeadCheck',
+    ]);
+    assert.equal(apply.status, 0, apply.stderr || apply.stdout);
+
+    const afterMeta = snapshotTree(fixture, metaPaths);
+    for (const rel of metaPaths) {
+      assert.deepEqual(afterMeta.get(rel), beforeMeta.get(rel), rel);
+    }
   });
 });

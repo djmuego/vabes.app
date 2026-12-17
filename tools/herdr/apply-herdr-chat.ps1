@@ -13,6 +13,21 @@ $ErrorActionPreference = 'Stop'
 $CanonicalPrimary = 'D:\project\vabes.app'
 $BackupRootRel = 'logs\_herdr\apply-backup'
 $DiffRange = "${DiffBase}..${DiffHead}"
+# Only runtime + herdr tools; never BOARD, Obsidian, dispatch, logs via this script.
+$GitDiffPathSpec = @('app', 'tools/herdr')
+
+function Test-AllowedApplyPath {
+  param([string]$Rel)
+  $r = ($Rel -replace '\\', '/').Trim()
+  if (-not $r) { return $false }
+  if ($r -eq 'BOARD.md') { return $false }
+  if ($r -like 'Obsidian/*' -or $r -like 'Obsidian') { return $false }
+  if ($r -like '.dispatch/*' -or $r -like '.dispatch') { return $false }
+  if ($r -like 'logs/*' -or $r -like 'logs') { return $false }
+  if ($r -like 'app' -or $r -like 'app/*') { return $true }
+  if ($r -like 'tools/herdr' -or $r -like 'tools/herdr/*') { return $true }
+  return $false
+}
 
 function Resolve-RepoRoot {
   param([string]$Tree, [string]$Override)
@@ -26,9 +41,10 @@ function Get-DiffPatch {
   param([string]$Root, [string]$Range, [string]$Dest)
   $dir = Split-Path -Parent $Dest
   if (-not (Test-Path $dir)) { New-Item -ItemType Directory -Force -Path $dir | Out-Null }
+  $pathArg = ($GitDiffPathSpec -join ' ')
   $psi = New-Object System.Diagnostics.ProcessStartInfo
   $psi.FileName = 'git'
-  $psi.Arguments = "-C `"$Root`" diff $Range"
+  $psi.Arguments = "-C `"$Root`" diff $Range -- $pathArg"
   $psi.RedirectStandardOutput = $true
   $psi.UseShellExecute = $false
   $psi.CreateNoWindow = $true
@@ -46,11 +62,29 @@ function Get-DiffPatch {
   }
 }
 
-function Get-PatchPaths {
+function Get-AllDiffPaths {
   param([string]$Root, [string]$Range)
   $lines = & git -C $Root diff --name-only $Range
   if (-not $lines) { return @() }
   return @($lines | ForEach-Object { $_.Trim() } | Where-Object { $_ })
+}
+
+function Get-PatchPaths {
+  param([string]$Root, [string]$Range)
+  $pathArg = $GitDiffPathSpec
+  $lines = & git -C $Root diff --name-only $Range -- @pathArg
+  if (-not $lines) { return @() }
+  $paths = @($lines | ForEach-Object { $_.Trim() } | Where-Object { $_ })
+  return @($paths | Where-Object { Test-AllowedApplyPath $_ })
+}
+
+function Get-ExcludedDiffPaths {
+  param([string]$Root, [string]$Range)
+  $all = Get-AllDiffPaths -Root $Root -Range $Range
+  $allowed = @(Get-PatchPaths -Root $Root -Range $Range)
+  $set = @{}
+  foreach ($a in $allowed) { $set[$a] = $true }
+  return @($all | Where-Object { -not $set[$_] })
 }
 
 function Get-FileSha256 {
@@ -201,6 +235,7 @@ $patchFile = Join-Path $env:TEMP ("herdr-chat-apply-{0}.patch" -f ([guid]::NewGu
 try {
   Get-DiffPatch -Root $repo -Range $DiffRange -Dest $patchFile
   $paths = Get-PatchPaths -Root $repo -Range $DiffRange
+  $excluded = Get-ExcludedDiffPaths -Root $repo -Range $DiffRange
 
   if ($Rollback) {
     $backupDir = Get-NewestBackupDir $PrimaryTree
@@ -232,8 +267,12 @@ try {
 
   $check = Test-GitApplyCheck -Tree $PrimaryTree -Patch $patchFile
   if ($DryRun) {
-    Write-Host "Проверка наложения diff $DiffRange : $(if ($check.Ok) { 'успех' } else { 'конфликт' })"
+    Write-Host "Проверка наложения diff $DiffRange (allow-list: app/, tools/herdr/) : $(if ($check.Ok) { 'успех' } else { 'конфликт' })"
     if (-not $check.Ok -and $check.Output) { Write-Host $check.Output }
+    if ($excluded.Count) {
+      Write-Host 'Исключены из patch (вне allow-list):'
+      $excluded | ForEach-Object { Write-Host "  $_" }
+    }
     Write-Host 'Файлы в patch:'
     $paths | ForEach-Object { Write-Host "  $_" }
     exit $(if ($check.Ok) { 0 } else { 1 })
