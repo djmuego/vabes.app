@@ -1,0 +1,101 @@
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import crypto from 'node:crypto';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { test } from 'node:test';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const script = path.join(__dirname, 'apply-herdr-chat.ps1');
+const repoRoot = path.resolve(__dirname, '..', '..');
+const diffBase = '069d3428';
+const diffHead = '67cec5f2';
+const pwsh = path.join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'WindowsPowerShell', 'v1.0', 'powershell.exe');
+
+function runPs(args, cwd = repoRoot) {
+  return spawnSync(pwsh, ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', script, ...args], {
+    cwd,
+    encoding: 'utf8',
+    timeout: 180_000,
+  });
+}
+
+function git(args) {
+  const r = spawnSync('git', args, { cwd: repoRoot, encoding: 'utf8' });
+  if (r.status !== 0) throw new Error(`git ${args.join(' ')}: ${r.stderr || r.stdout}`);
+  return (r.stdout || '').trim();
+}
+
+function sha256File(file) {
+  return crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex');
+}
+
+function snapshotTree(root, relPaths) {
+  const snap = new Map();
+  for (const rel of relPaths) {
+    const p = path.join(root, rel);
+    if (fs.existsSync(p)) snap.set(rel, fs.readFileSync(p));
+  }
+  return snap;
+}
+
+function restoreSnap(root, snap) {
+  for (const [rel, buf] of snap) {
+    const p = path.join(root, rel);
+    fs.mkdirSync(path.dirname(p), { recursive: true });
+    fs.writeFileSync(p, buf);
+  }
+}
+
+test('apply-herdr-chat.ps1 parses', () => {
+  const r = spawnSync(pwsh, [
+    '-NoProfile', '-NoLogo', '-Command',
+    `$e=$null; [void][System.Management.Automation.Language.Parser]::ParseFile('${script.replace(/'/g, "''")}', [ref]$null, [ref]$e); if ($e) { $e | % { $_.ToString() }; exit 1 }`,
+  ], { encoding: 'utf8' });
+  assert.equal(r.status, 0, r.stderr || r.stdout);
+});
+
+test('fixture: dry-run, apply+rollback, conflict abort', () => {
+  const slot = fs.mkdtempSync(path.join(os.tmpdir(), 'herdr-chat-apply-'));
+  const fixture = path.join(slot, 'tree');
+  git(['worktree', 'add', '--detach', fixture, diffBase]);
+  try {
+    const paths = git(['diff', '--name-only', `${diffBase}..${diffHead}`]).split(/\r?\n/).filter(Boolean);
+    const before = snapshotTree(fixture, paths);
+
+    const dry = runPs(['-DryRun', '-PrimaryTree', fixture, '-RepoRoot', repoRoot]);
+    assert.equal(dry.status, 0, dry.stderr || dry.stdout);
+    assert.deepEqual(snapshotTree(fixture, paths), before);
+
+    const apply = runPs(['-PrimaryTree', fixture, '-RepoRoot', repoRoot]);
+    assert.equal(apply.status, 0, apply.stderr || apply.stdout);
+    for (const rel of paths) {
+      const blob = git(['rev-parse', `${diffHead}:${rel}`]);
+      const onDisk = spawnSync('git', ['hash-object', path.join(fixture, rel)], { cwd: repoRoot, encoding: 'utf8' }).stdout.trim();
+      assert.equal(onDisk, blob, rel);
+    }
+
+    const roll = runPs(['-Rollback', '-PrimaryTree', fixture, '-RepoRoot', repoRoot]);
+    assert.equal(roll.status, 0, roll.stderr || roll.stdout);
+    for (const [rel, buf] of before) {
+      assert.deepEqual(fs.readFileSync(path.join(fixture, rel)), buf, rel);
+    }
+    for (const rel of paths) {
+      if (!before.has(rel)) assert.ok(!fs.existsSync(path.join(fixture, rel)), rel);
+    }
+
+    const backupRoot = path.join(fixture, 'logs', '_herdr', 'apply-backup');
+    const dirCount = fs.readdirSync(backupRoot).length;
+    const conflictRel = 'app/monitor.mjs';
+    assert.ok(before.has(conflictRel));
+    fs.writeFileSync(path.join(fixture, conflictRel), '/* fixture conflict */\n');
+    const bad = runPs(['-PrimaryTree', fixture, '-RepoRoot', repoRoot]);
+    assert.notEqual(bad.status, 0);
+    assert.equal(fs.readdirSync(backupRoot).length, dirCount);
+  } finally {
+  git(['worktree', 'remove', '--force', fixture]);
+  fs.rmSync(slot, { recursive: true, force: true });
+  }
+});

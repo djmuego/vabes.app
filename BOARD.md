@@ -1,3 +1,4 @@
+- 2026-12-17T22:35:00+08:00 CLAIM HERDR-CHAT-APPLY-1 Cursor: worktree .worktrees/cursor-herdr-chat-apply, branch cursor/HERDR-CHAT-APPLY-1 from claude/HERDR-CHAT-1 @ 67cec5f2. Add tools/herdr/apply-herdr-chat.ps1 (-DryRun, -Rollback), fixture test, report. Do not touch primary tree, lanes.json, herdr.write, or live board restart.
 # Vabes вЂ” BOARD (append-only log of the loops; chief architect 01.11)
 
 Rules: one line per event, newest at the end, never rewrite. Formats: `- <ISO local> CLAIM <UNIT> <item> (lane X вЂ¦)`, `- вЂ¦ DONE <UNIT> <item> вЂ¦`, `- вЂ¦ READY FOR REVIEW <branch> <sha> reviewer: <Codex|Sonnet> вЂ” <2 lines>`, `- вЂ¦ VERDICT: GO|NO-GO|GO-SEC <branch> <sha>`, `- вЂ¦ BLOCKED <item> <why>`, `- вЂ¦ IDLE <lane> <time> (lists empty: вЂ¦)`, `- вЂ¦ NEEDS PLAN <item>`, `- вЂ¦ INTEGRATION REQUEST <item>: <file:line, exact change>`, `- вЂ¦ ARCHITECT ANSWER <item> вЂ¦` (lane O or the Vabes architect).
@@ -4729,3 +4730,4 @@ VERDICT Cursor-A AUD-17A cursor/AUD-17A e3238ef GO-with-notes: Rework fixes batc
 
 - 2026-11-14T20:32:40+08:00 VERDICT Cursor-B AUD-01 cursor/AUD-01 207f2825ecd57fdcb40a14ab9fedd9326ce68d20 GO: Independent review-4 — scope clean, 71 focused pass, 20 baseline failures only.
 - 2026-11-14T20:32:40+08:00 VERDICT Cursor-B AUD-02 cursor/AUD-02 a91d06c50e56f6c0b230a097d202417e305718ae NO-GO: createOwlBrain uses `now` before initialization; 21 new suite failures; 9/9 isolated failover tests pass.
+- 2026-12-17T22:36:00+08:00 READY HERDR-CHAT-APPLY-1 Cursor: cursor/HERDR-CHAT-APPLY-1 @ 7c6bbdd7 — tools/herdr/apply-herdr-chat.ps1 (diff 069d3428..67cec5f2, backup logs\_herdr\apply-backup, -DryRun/-Rollback); node --test tools/herdr/apply-herdr-chat.test.mjs 2/2 pass; parse OK. Primary apply not run (local drift). Blockers: owner must reconcile primary tree with 069d3428 before apply; HIGH «Открыть терминал» still open on 67cec5f2. Report: Obsidian/90 Источники/Отчёты/Cursor/2026-12-17 HERDR-CHAT-APPLY-1.md
