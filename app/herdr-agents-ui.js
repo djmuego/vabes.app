@@ -70,7 +70,13 @@
 .herdr-agents-compose{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:end}
 .herdr-agents-compose textarea{width:100%;box-sizing:border-box;resize:vertical;min-height:40px;font:inherit}
 .herdr-agents-compose .herdr-agents-note{grid-column:1/-1}
-.herdr-agents-note{margin:0;color:var(--mut)}`;
+.herdr-agents-note{margin:0;color:var(--mut)}
+.chats-terminal[data-herdr-pane-view] .chats-terminal-cycle-bar,.chats-terminal[data-herdr-pane-view] .chats-terminal-body,.chats-terminal[data-herdr-pane-view] [data-terminal-create],.chats-terminal[data-herdr-pane-view] .chats-terminal-menu,.chats-terminal[data-herdr-pane-view] .chats-terminal-expand{display:none}
+.herdr-pane-terminal{display:flex;flex-direction:column;gap:8px;flex:1;min-height:0;padding:0 8px 8px}
+.herdr-pane-terminal-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.herdr-pane-terminal-title{margin:0;font:600 12px/1.4 var(--sans)}
+.herdr-pane-terminal-feed{flex:1;min-height:120px;overflow:auto;margin:0;padding:10px;border:1px solid var(--line);border-radius:10px;background:#1e1e1e;color:#d4d4d4;font:12px/1.45 var(--mono);white-space:pre-wrap;word-break:break-word}
+.herdr-pane-terminal-note{margin:0;color:var(--mut);font-size:11px}`;
 
   let view = null; // { host, pane, lines, timer, draft, ctx }
   const state = { pane: '', draft: new Map() };
@@ -81,7 +87,7 @@
     host.addEventListener('click', (e) => {
       const row = e.target.closest('[data-herdr-agent]');
       if (row) { select(row.dataset.herdrAgent); refresh(); void poll(); return; }
-      if (e.target.closest('[data-herdr-terminal]')) view.ctx.openTerminal?.();
+      if (e.target.closest('[data-herdr-terminal]')) view.ctx.openTerminal?.(state.pane);
     });
     host.querySelector('textarea').addEventListener('input', (e) => state.draft.set(state.pane, e.target.value));
     host.querySelector('[data-herdr-compose]').addEventListener('submit', async (e) => {
@@ -164,5 +170,57 @@
     if (fresh) void poll();
   }
 
-  globalThis.VabesHerdrAgents = Object.freeze({ sync, agentRows, composeBlock, listHTML, transcriptHTML, sentOk });
+  let termView = null; // { host, pane, ctx, lines, timer, error }
+
+  async function pollTerminal() {
+    const v = termView;
+    if (!v || !v.pane || !v.host.isConnected) return;
+    const pane = v.pane;
+    try {
+      const r = await fetch('/api/herdr/pane?pane=' + encodeURIComponent(pane), { cache: 'no-store', headers: { 'x-loops-token': v.ctx.token } });
+      const j = await r.json().catch(() => ({}));
+      if (termView !== v || v.pane !== pane) return;
+      v.error = j.ok ? '' : (j.error || tr(v.ctx.language, 'Панель Herdr недоступна.', 'Herdr pane is unavailable.'));
+      const text = j.ok ? j.lines.join('\n') : '';
+      if (j.ok && text !== v.lines) {
+        const feed = v.host.querySelector('[data-herdr-pane-feed]');
+        const atEnd = feed.scrollHeight - feed.scrollTop - feed.clientHeight < 24;
+        feed.textContent = text; v.lines = text;
+        if (atEnd) feed.scrollTop = feed.scrollHeight;
+      }
+    } catch { if (termView === v) v.error = tr(v.ctx.language, 'Табло не отвечает.', 'The board is not responding.'); }
+    const note = v.host.querySelector('[data-herdr-pane-note]');
+    if (note) note.textContent = v.error || '';
+  }
+
+  function mountTerminal(shell, ctx) {
+    if (!document.getElementById('herdr-agents-css')) { const s = document.createElement('style'); s.id = 'herdr-agents-css'; s.textContent = CSS; document.head.append(s); }
+    let panel = shell.querySelector('[data-herdr-pane-terminal]');
+    if (!panel) {
+      panel = document.createElement('section');
+      panel.className = 'herdr-pane-terminal';
+      panel.dataset.herdrPaneTerminal = '';
+      panel.innerHTML = `<div class="herdr-pane-terminal-head"><p class="herdr-pane-terminal-title" data-herdr-pane-title></p><button type="button" class="btn" data-herdr-pane-close>${esc(tr(ctx.language, 'Терминал проекта', 'Project terminal'))}</button></div><p class="herdr-pane-terminal-note" data-herdr-pane-note role="status"></p><pre class="herdr-pane-terminal-feed" data-herdr-pane-feed></pre>`;
+      shell.append(panel);
+      panel.addEventListener('click', (e) => { if (e.target.closest('[data-herdr-pane-close]')) termView?.ctx?.onClose?.(); });
+    }
+    panel.querySelector('[data-herdr-pane-title]').textContent = tr(ctx.language, `Herdr · ${ctx.pane}`, `Herdr · ${ctx.pane}`);
+    return panel;
+  }
+
+  function syncTerminal(shell, ctx) {
+    if (!shell || !ctx?.pane) return;
+    const fresh = !termView || termView.shell !== shell || termView.pane !== ctx.pane;
+    if (fresh) {
+      clearInterval(termView?.timer);
+      const host = mountTerminal(shell, ctx);
+      termView = { shell, host, pane: ctx.pane, ctx, lines: null, error: '', timer: null };
+      termView.timer = setInterval(() => { if (!shell.isConnected) { clearInterval(termView?.timer || 0); return; } void pollTerminal(); }, 2000);
+    }
+    termView.ctx = ctx;
+    termView.host.querySelector('[data-herdr-pane-title]').textContent = tr(ctx.language, `Herdr · ${ctx.pane}`, `Herdr · ${ctx.pane}`);
+    void pollTerminal();
+  }
+
+  globalThis.VabesHerdrAgents = Object.freeze({ sync, syncTerminal, agentRows, composeBlock, listHTML, transcriptHTML, sentOk });
 })();

@@ -1,3 +1,4 @@
+- 2026-12-17T23:10:00+08:00 CLAIM HERDR-CHAT-OPENPANE-1 Cursor: worktree .worktrees/cursor-herdr-openpane, branch cursor/HERDR-CHAT-OPENPANE-1 from 67cec5f2. Fix Open terminal → selected Herdr pane (read-only pane view in Chats terminal tab). No primary, lanes.json, herdr.write, board restart.
 # Vabes вЂ” BOARD (append-only log of the loops; chief architect 01.11)
 
 Rules: one line per event, newest at the end, never rewrite. Formats: `- <ISO local> CLAIM <UNIT> <item> (lane X вЂ¦)`, `- вЂ¦ DONE <UNIT> <item> вЂ¦`, `- вЂ¦ READY FOR REVIEW <branch> <sha> reviewer: <Codex|Sonnet> вЂ” <2 lines>`, `- вЂ¦ VERDICT: GO|NO-GO|GO-SEC <branch> <sha>`, `- вЂ¦ BLOCKED <item> <why>`, `- вЂ¦ IDLE <lane> <time> (lists empty: вЂ¦)`, `- вЂ¦ NEEDS PLAN <item>`, `- вЂ¦ INTEGRATION REQUEST <item>: <file:line, exact change>`, `- вЂ¦ ARCHITECT ANSWER <item> вЂ¦` (lane O or the Vabes architect).

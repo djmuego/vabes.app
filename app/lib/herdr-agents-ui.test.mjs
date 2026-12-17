@@ -65,8 +65,12 @@ test('page wiring: Agents tab in both hub copies, a token-gated pane read, sends
   assert.match(html, /\['project','browser','files','terminal','agents'\]\.includes\(selected\)/);
   assert.match(html, /syncChatsSidebarSensors\(\); syncChatsAgents\(\);/, 'every status tick refreshes the agent states');
   assert.match(html, /send:\(lane,text\)=>api\(\{action:'herdr-prompt',lane,text\}\)/);
+  assert.match(html, /openTerminal:\(pane\)=>.*chats\.herdr\.terminal\.pane/);
+  assert.match(html, /syncTerminal\(surface,\{pane:herdrPane/);
   const js = fs.readFileSync(path.join(here, '..', 'herdr-agents-ui.js'), 'utf8');
   assert.match(js, /fetch\('\/api\/herdr\/pane\?pane=' \+ encodeURIComponent\(pane\), \{ cache: 'no-store', headers: \{ 'x-loops-token': v\.ctx\.token \} \}\)/);
+  assert.match(js, /openTerminal\?\.\(state\.pane\)/);
+  assert.match(js, /syncTerminal/);
   assert.doesNotMatch(js, /\/api\/control|method: 'POST'/, 'the view itself never writes');
 });
 
@@ -84,7 +88,7 @@ function fakePage({ paneText, send }) {
   const settle = () => new Promise((r) => setTimeout(r, 5));
   const base = { token: 't', language: 'ru', heroFor: () => null, hydrate() {}, openTerminal() {} };
   return { parts, textarea, form, host, settle, tick: async () => { interval(); await settle(); },
-    sync: (st) => page.VabesHerdrAgents.sync(host, { ...base, status: st, send: (lane, text) => send(lane, text) }) };
+    sync: (ctx) => page.VabesHerdrAgents.sync(host, { ...base, ...ctx, status: ctx.status || ctx, send: (lane, text) => send(lane, text) }) };
 }
 const live = (agents, state = 'connected') => ({ lanes: [{ n: 1, key: 'vabes', lane: 'L1' }, { n: 2, key: 'vabes', lane: 'L2' }], herdr: { state, write: true, agents } });
 const A = { pane: 'p1', agent: 'claude', state: 'blocked', lane: 1 }, B = { pane: 'p2', agent: 'codex', state: 'idle', lane: 2 };
@@ -113,6 +117,19 @@ test('a refused send keeps the text; switching agents during a send never clears
   assert.deepEqual(sent, [[1, 'apply the migration'], [1, 'apply the migration']]);
   assert.equal(UI.sentOk('Отправлено, но агент не начал работу — проверь вкладку'), true);
   assert.equal(UI.sentOk('ошибка: internal'), false);
+});
+
+test('open terminal passes the selected pane id to the page hook', async () => {
+  let opened = null;
+  const p = fakePage({ paneText: () => ['line'], send: async () => 'Доставлено' });
+  p.sync({ status: live([A, B]), openTerminal: (pane) => { opened = pane; } });
+  await p.settle();
+  p.host.listeners.click({ target: { closest: (s) => (s === '[data-herdr-terminal]' ? {} : null) } });
+  assert.equal(opened, 'p1');
+});
+
+test('syncTerminal is exported for the Herdr pane workspace', () => {
+  assert.equal(typeof UI.syncTerminal, 'function');
 });
 
 test('every Herdr-provided string is escaped in the agent list', () => {

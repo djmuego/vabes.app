@@ -24178,15 +24178,20 @@ function syncTerminalWindowState(host, detached){
 function syncChatsAgents(){
  const host=document.querySelector('#chatsHubHost [data-chats-workspace-view="agents"]:not([hidden]) [data-chats-agents]');
  if(!host||SEC!=='chats'||!D)return;
- globalThis.VabesHerdrAgents?.sync(host,{status:D,token:TOKEN,language:LANG,heroFor:resolvePlanningHeroForKey,hydrate:hydratePlanningSessionAvatars,send:(lane,text)=>api({action:'herdr-prompt',lane,text}),openTerminal:()=>{lsSet(chatsWsStore('chats.workspace.tab'),'terminal');renderChatsPage(true);}});
+ globalThis.VabesHerdrAgents?.sync(host,{status:D,token:TOKEN,language:LANG,heroFor:resolvePlanningHeroForKey,hydrate:hydratePlanningSessionAvatars,send:(lane,text)=>api({action:'herdr-prompt',lane,text}),openTerminal:(pane)=>{if(typeof pane==='string'&&pane)lsSet(chatsWsStore('chats.herdr.terminal.pane'),pane);lsSet(chatsWsStore('chats.workspace.tab'),'terminal');renderChatsPage(true);}});
 }
 function syncChatsTerminal(){
  const host=$('chatsHubHost');
  const surface=host?.querySelector('[data-chats-workspace-view="terminal"]:not([hidden]) [data-chat-terminal]');
  if(surface&&SEC==='chats'&&Array.isArray(D?.lanes)){
   const project=surface.dataset.project;
+  const herdrPane=String(ls(chatsWsStore('chats.herdr.terminal.pane'),'')||'').trim();
+  const herdrAgent=herdrPane&&Array.isArray(D?.herdr?.agents)&&D.herdr.agents.some((a)=>a.pane===herdrPane);
+  surface.toggleAttribute('data-herdr-pane-view',!!herdrAgent);
+  if(herdrAgent)globalThis.VabesHerdrAgents?.syncTerminal(surface,{pane:herdrPane,token:TOKEN,language:LANG,onClose:()=>{lsSet(chatsWsStore('chats.herdr.terminal.pane'),'');renderChatsPage(true);}});
+  else if(herdrPane)lsSet(chatsWsStore('chats.herdr.terminal.pane'),'');
   syncTerminalWindowState(surface,Boolean(CHATS_TERMINAL_WINDOWS.get(project)&&!CHATS_TERMINAL_WINDOWS.get(project).closed));
-  globalThis.VabesChatsTerminal?.mount(surface,{project,token:TOKEN,language:LANG});
+  if(!herdrAgent)globalThis.VabesChatsTerminal?.mount(surface,{project,token:TOKEN,language:LANG});
  }
 }
 async function openChatsTerminalWindow(host){
