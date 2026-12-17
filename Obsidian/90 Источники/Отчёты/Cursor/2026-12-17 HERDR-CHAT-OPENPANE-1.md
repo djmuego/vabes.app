@@ -1,7 +1,7 @@
 # HERDR-CHAT-OPENPANE-1
 
 **Исполнитель:** Cursor  
-**Ветка:** `cursor/HERDR-CHAT-OPENPANE-1` (worktree `.worktrees/cursor-herdr-openpane`, база `67cec5f2`)  
+**Ветка:** `cursor/HERDR-CHAT-OPENPANE-1` @ `2e884fde` (worktree `.worktrees/cursor-herdr-openpane`, база `67cec5f2`)  
 **Задача:** HIGH — «Открыть терминал» должно открывать выбранную панель Herdr агента.
 
 ## Herdr CLI (read-only)
