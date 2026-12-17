@@ -1,7 +1,7 @@
 # HERDR-CHAT-APPLY-1
 
 **Исполнитель:** Cursor (executor)  
-**Ветка:** `cursor/HERDR-CHAT-APPLY-1` (worktree `.worktrees/cursor-herdr-chat-apply`, база `claude/HERDR-CHAT-1` @ `67cec5f2`)  
+**Ветка:** `cursor/HERDR-CHAT-APPLY-1` @ `f89b8a99` (worktree `.worktrees/cursor-herdr-chat-apply`, база `claude/HERDR-CHAT-1` @ `67cec5f2`)  
 **Diff применения:** `069d3428..67cec5f2` (9 файлов HERDR-CHAT-1)
 
 ## Цель
