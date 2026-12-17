@@ -1,6 +1,5 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import crypto from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -28,10 +27,6 @@ function git(args) {
   return (r.stdout || '').trim();
 }
 
-function sha256File(file) {
-  return crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex');
-}
-
 function snapshotTree(root, relPaths) {
   const snap = new Map();
   for (const rel of relPaths) {
@@ -41,11 +36,15 @@ function snapshotTree(root, relPaths) {
   return snap;
 }
 
-function restoreSnap(root, snap) {
-  for (const [rel, buf] of snap) {
-    const p = path.join(root, rel);
-    fs.mkdirSync(path.dirname(p), { recursive: true });
-    fs.writeFileSync(p, buf);
+function withFixture(fn) {
+  const slot = fs.mkdtempSync(path.join(os.tmpdir(), 'herdr-chat-apply-'));
+  const fixture = path.join(slot, 'tree');
+  git(['worktree', 'add', '--detach', fixture, diffBase]);
+  try {
+    return fn(fixture);
+  } finally {
+    git(['worktree', 'remove', '--force', fixture]);
+    fs.rmSync(slot, { recursive: true, force: true });
   }
 }
 
@@ -57,11 +56,8 @@ test('apply-herdr-chat.ps1 parses', () => {
   assert.equal(r.status, 0, r.stderr || r.stdout);
 });
 
-test('fixture: dry-run, apply+rollback, conflict abort', () => {
-  const slot = fs.mkdtempSync(path.join(os.tmpdir(), 'herdr-chat-apply-'));
-  const fixture = path.join(slot, 'tree');
-  git(['worktree', 'add', '--detach', fixture, diffBase]);
-  try {
+test('fixture: dry-run, strict apply+rollback, conflict abort', () => {
+  withFixture((fixture) => {
     const paths = git(['diff', '--name-only', `${diffBase}..${diffHead}`]).split(/\r?\n/).filter(Boolean);
     const before = snapshotTree(fixture, paths);
 
@@ -69,7 +65,7 @@ test('fixture: dry-run, apply+rollback, conflict abort', () => {
     assert.equal(dry.status, 0, dry.stderr || dry.stdout);
     assert.deepEqual(snapshotTree(fixture, paths), before);
 
-    const apply = runPs(['-PrimaryTree', fixture, '-RepoRoot', repoRoot]);
+    const apply = runPs(['-PrimaryTree', fixture, '-RepoRoot', repoRoot, '-StrictHeadCheck']);
     assert.equal(apply.status, 0, apply.stderr || apply.stdout);
     for (const rel of paths) {
       const blob = git(['rev-parse', `${diffHead}:${rel}`]);
@@ -88,14 +84,30 @@ test('fixture: dry-run, apply+rollback, conflict abort', () => {
 
     const backupRoot = path.join(fixture, 'logs', '_herdr', 'apply-backup');
     const dirCount = fs.readdirSync(backupRoot).length;
-    const conflictRel = 'app/monitor.mjs';
-    assert.ok(before.has(conflictRel));
-    fs.writeFileSync(path.join(fixture, conflictRel), '/* fixture conflict */\n');
+    fs.writeFileSync(path.join(fixture, 'app/monitor.mjs'), '/* fixture conflict */\n');
     const bad = runPs(['-PrimaryTree', fixture, '-RepoRoot', repoRoot]);
     assert.notEqual(bad.status, 0);
     assert.equal(fs.readdirSync(backupRoot).length, dirCount);
-  } finally {
-  git(['worktree', 'remove', '--force', fixture]);
-  fs.rmSync(slot, { recursive: true, force: true });
-  }
+  });
+});
+
+test('fixture: unrelated index.html edit applies and rollback restores edited bytes', () => {
+  withFixture((fixture) => {
+    const paths = git(['diff', '--name-only', `${diffBase}..${diffHead}`]).split(/\r?\n/).filter(Boolean);
+    const indexPath = path.join(fixture, 'app/index.html');
+    const marker = '\n/* HERDR-CHAT-APPLY-1 unrelated fixture marker */\n';
+    const edited = Buffer.concat([fs.readFileSync(indexPath), Buffer.from(marker)]);
+    fs.writeFileSync(indexPath, edited);
+
+    const before = snapshotTree(fixture, paths);
+    assert.deepEqual(before.get('app/index.html'), edited);
+
+    const apply = runPs(['-PrimaryTree', fixture, '-RepoRoot', repoRoot]);
+    assert.equal(apply.status, 0, apply.stderr || apply.stdout);
+    assert.notDeepEqual(fs.readFileSync(indexPath), edited);
+
+    const roll = runPs(['-Rollback', '-PrimaryTree', fixture, '-RepoRoot', repoRoot]);
+    assert.equal(roll.status, 0, roll.stderr || roll.stdout);
+    assert.deepEqual(fs.readFileSync(indexPath), edited);
+  });
 });

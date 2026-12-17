@@ -2,6 +2,7 @@
 param(
   [switch]$DryRun,
   [switch]$Rollback,
+  [switch]$StrictHeadCheck,
   [string]$PrimaryTree = 'D:\project\vabes.app',
   [string]$RepoRoot = '',
   [string]$DiffBase = '069d3428',
@@ -79,6 +80,12 @@ function Out-GitLines {
   }
 }
 
+function Write-ApplyManifest {
+  param([string]$Dir, [hashtable]$Manifest)
+  $manifestPath = Join-Path $Dir 'manifest.json'
+  ($Manifest | ConvertTo-Json -Depth 6) | Out-File -FilePath $manifestPath -Encoding UTF8
+}
+
 function Read-Manifest {
   param([string]$Dir)
   $path = Join-Path $Dir 'manifest.json'
@@ -87,6 +94,22 @@ function Read-Manifest {
     exit 1
   }
   return (Get-Content $path -Raw -Encoding UTF8 | ConvertFrom-Json)
+}
+
+function Restore-FilesFromBackup {
+  param([string]$Tree, [string]$BackupDir, $ManifestFiles)
+  foreach ($p in $ManifestFiles.PSObject.Properties) {
+    $rel = $p.Name
+    $live = Join-Path $Tree ($rel -replace '/', '\')
+    $src = Join-Path $BackupDir ($rel -replace '/', '\')
+    if (Test-Path -LiteralPath $src) {
+      $parent = Split-Path -Parent $live
+      if (-not (Test-Path $parent)) { New-Item -ItemType Directory -Force -Path $parent | Out-Null }
+      Copy-Item -LiteralPath $src -Destination $live -Force
+    } elseif ($p.Value.wasNew -eq $true -and (Test-Path -LiteralPath $live)) {
+      Remove-Item -LiteralPath $live -Force
+    }
+  }
 }
 
 function Test-GitApplyCheck {
@@ -131,6 +154,7 @@ function Invoke-GitApply {
         $out = ( @(& git apply --whitespace=nowarn $Patch 2>&1 | Out-GitLines) -join [Environment]::NewLine ).Trim()
         if ($LASTEXITCODE -ne 0) { throw "git apply exit $LASTEXITCODE`n$out" }
         if ($out -match 'Skipped patch') { throw "git apply не применил patch (пропуски):`n$out" }
+        return $out
       } finally {
         $ErrorActionPreference = $oldEap
       }
@@ -154,9 +178,7 @@ function Assert-TreeMatchesHead {
     if (-not $want -or $have -ne $want) { $bad += $rel }
   }
   if ($bad.Count) {
-    Write-Host 'Отказ: после git apply содержимое не совпадает с головой ветки HERDR-CHAT-1:' -ForegroundColor Red
-    $bad | ForEach-Object { Write-Host "  $_" }
-    exit 1
+    throw "Содержимое не совпадает с ${Head}: $($bad -join ', ')"
   }
 }
 
@@ -187,31 +209,22 @@ try {
       exit 1
     }
     $manifest = Read-Manifest $backupDir
-    $drift = @()
-    foreach ($p in $manifest.files.PSObject.Properties) {
-      $rel = $p.Name
-      $live = Join-Path $PrimaryTree ($rel -replace '/', '\')
-      $expect = [string]$p.Value.postApplySha256
-      $actual = Get-FileSha256 $live
-      if ($expect -and $actual -ne $expect) { $drift += $rel }
-    }
-    if ($drift.Count) {
-      Write-Host 'Отказ: после применения файлы изменились (откат небезопасен):' -ForegroundColor Red
-      $drift | ForEach-Object { Write-Host "  $_" }
-      exit 1
-    }
-    foreach ($p in $manifest.files.PSObject.Properties) {
-      $rel = $p.Name
-      $live = Join-Path $PrimaryTree ($rel -replace '/', '\')
-      $src = Join-Path $backupDir ($rel -replace '/', '\')
-      if (Test-Path -LiteralPath $src) {
-        $parent = Split-Path -Parent $live
-        if (-not (Test-Path $parent)) { New-Item -ItemType Directory -Force -Path $parent | Out-Null }
-        Copy-Item -LiteralPath $src -Destination $live -Force
-      } elseif ($p.Value.wasNew -eq $true -and (Test-Path -LiteralPath $live)) {
-        Remove-Item -LiteralPath $live -Force
+    if ($manifest.applyComplete -eq $true) {
+      $drift = @()
+      foreach ($p in $manifest.files.PSObject.Properties) {
+        $rel = $p.Name
+        $live = Join-Path $PrimaryTree ($rel -replace '/', '\')
+        $expect = [string]$p.Value.postApplySha256
+        $actual = Get-FileSha256 $live
+        if ($expect -and $actual -ne $expect) { $drift += $rel }
+      }
+      if ($drift.Count) {
+        Write-Host 'Отказ: после применения файлы изменились (откат небезопасен):' -ForegroundColor Red
+        $drift | ForEach-Object { Write-Host "  $_" }
+        exit 1
       }
     }
+    Restore-FilesFromBackup -Tree $PrimaryTree -BackupDir $backupDir -ManifestFiles $manifest.files
     Write-Host "Откат выполнен из: $backupDir" -ForegroundColor Green
     Write-Host 'Apply done. Restart the board separately: launch\restart-server.ps1'
     exit 0
@@ -253,23 +266,41 @@ try {
     }
   }
 
-  Invoke-GitApply -Tree $PrimaryTree -Patch $patchFile
-  Assert-TreeMatchesHead -Tree $PrimaryTree -Root $repo -Head $DiffHead -Paths $paths
-
-  foreach ($rel in $paths) {
-    $live = Join-Path $PrimaryTree ($rel -replace '/', '\')
-    $manifestFiles[$rel]['postApplySha256'] = Get-FileSha256 $live
-  }
-
   $manifest = [ordered]@{
     diffBase = $DiffBase
     diffHead = $DiffHead
-    appliedAt = (Get-Date).ToString('o')
+    startedAt = (Get-Date).ToString('o')
     backupDir = $backupDir
+    applyComplete = $false
+    applyFailed = $false
     files = $manifestFiles
   }
-  $manifestPath = Join-Path $backupDir 'manifest.json'
-  ($manifest | ConvertTo-Json -Depth 6) | Out-File -FilePath $manifestPath -Encoding UTF8
+  Write-ApplyManifest -Dir $backupDir -Manifest $manifest
+
+  try {
+    Invoke-GitApply -Tree $PrimaryTree -Patch $patchFile | Out-Null
+    if ($StrictHeadCheck) {
+      Assert-TreeMatchesHead -Tree $PrimaryTree -Root $repo -Head $DiffHead -Paths $paths
+    }
+    foreach ($rel in $paths) {
+      $live = Join-Path $PrimaryTree ($rel -replace '/', '\')
+      $manifestFiles[$rel]['postApplySha256'] = Get-FileSha256 $live
+    }
+    $manifest.applyComplete = $true
+    $manifest.completedAt = (Get-Date).ToString('o')
+    $manifest.files = $manifestFiles
+    Write-ApplyManifest -Dir $backupDir -Manifest $manifest
+  } catch {
+    Write-Host 'Ошибка после git apply; откатываю файлы из резервной копии…' -ForegroundColor Yellow
+    Restore-FilesFromBackup -Tree $PrimaryTree -BackupDir $backupDir -ManifestFiles $manifest.files
+    $manifest.applyComplete = $false
+    $manifest.applyFailed = $true
+    $manifest.failedAt = (Get-Date).ToString('o')
+    $manifest.failure = $_.Exception.Message
+    Write-ApplyManifest -Dir $backupDir -Manifest $manifest
+    Write-Host $_.Exception.Message -ForegroundColor Red
+    exit 1
+  }
 
   Write-Host "Резервная копия: $backupDir" -ForegroundColor Green
   Write-Host 'Apply done. Restart the board separately: launch\restart-server.ps1'

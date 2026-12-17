@@ -1,3 +1,4 @@
+- 2026-12-17T22:45:00+08:00 CLAIM HERDR-CHAT-APPLY-1-r2 Cursor: fix HIGH review — manifest.json before git apply, auto-restore on post-apply failure, -StrictHeadCheck for fixtures only; test unrelated index.html edit + rollback bytes.
 - 2026-12-17T22:35:00+08:00 CLAIM HERDR-CHAT-APPLY-1 Cursor: worktree .worktrees/cursor-herdr-chat-apply, branch cursor/HERDR-CHAT-APPLY-1 from claude/HERDR-CHAT-1 @ 67cec5f2. Add tools/herdr/apply-herdr-chat.ps1 (-DryRun, -Rollback), fixture test, report. Do not touch primary tree, lanes.json, herdr.write, or live board restart.
 # Vabes вЂ” BOARD (append-only log of the loops; chief architect 01.11)
 
